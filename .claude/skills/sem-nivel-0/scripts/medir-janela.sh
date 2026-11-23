@@ -28,7 +28,9 @@
 #   O status vira handoff em `min >= TETO_MIN - MARGEM_MIN` (MARGEM_MIN, default 5), para
 #   sobrar tempo de escrever o handoff ou o `## Parcial`. Uma pausa maior que
 #   PAUSA_RESET_MIN (default 60) zera o relógio: o agente ficou parado (esperando a
-#   resposta do usuário, por exemplo) e o cache dele já expirou nessa pausa.
+#   resposta do usuário, por exemplo) e o cache dele já expirou nessa pausa. A última
+#   mensagem com `[mensagem do usuário, verbatim]` ou `[resposta do usuário ao
+#   AskUserQuestion, verbatim]` (evento `user` de texto, nunca `tool_result`) também zera.
 #   Por que 45 na sem-nivel-0: o cache dos orquestradores dura 1h, e nenhuma espera por
 #   um filho deve chegar perto disso. Desligado por padrão para não mudar as outras skills.
 #
@@ -288,6 +290,31 @@ if not os.path.isfile(transcript):
 janelas = []
 momentos = []
 ultimo_id = None
+ultima_msg_usuario = None
+
+# Mensagem do usuário repassada pelo nível 0 (texto, nunca `tool_result`): o prefixo vem
+# nas primeiras linhas, depois do cabeçalho do SendMessage ("The coordinator sent a message
+# while you were working:").
+MARCAS_USUARIO = (
+    "[mensagem do usuário, verbatim]",
+    "[resposta do usuário ao AskUserQuestion, verbatim]",
+)
+
+
+def _e_mensagem_do_usuario(conteudo):
+    if isinstance(conteudo, str):
+        textos = [conteudo]
+    elif isinstance(conteudo, list):
+        textos = [
+            b.get("text") or ""
+            for b in conteudo
+            if isinstance(b, dict) and b.get("type") == "text"
+        ]
+    else:
+        return False
+    return any(m in t[:300] for t in textos for m in MARCAS_USUARIO)
+
+
 with open(transcript, "r", encoding="utf-8", errors="replace") as f:
     for linha in f:
         linha = linha.strip()
@@ -300,6 +327,9 @@ with open(transcript, "r", encoding="utf-8", errors="replace") as f:
             continue
         if evento.get("timestamp"):
             momentos.append(evento["timestamp"])
+        if evento.get("type") == "user" and evento.get("timestamp"):
+            if _e_mensagem_do_usuario((evento.get("message") or {}).get("content")):
+                ultima_msg_usuario = evento["timestamp"]
         if evento.get("type") != "assistant":
             continue
         msg = evento.get("message") or {}
@@ -351,7 +381,9 @@ pct = janela * 100 // teto if teto else 0
 # Tempo: minutos desde o início do agente. Uma pausa maior que `pausa_reset_min` zera o
 # relógio, porque o agente estava parado (resposta do usuário, retomada por SendMessage)
 # e o cache dele já expirou: contar essa pausa faria um agente retomado pedir handoff
-# no primeiro turn.
+# no primeiro turn. A última mensagem do usuário também zera: o teto de tempo protege o
+# cache de quem espera, e enquanto o usuário não falava ninguém esperava por este agente.
+# Sem isso, uma pausa de 5 a 59 min depois do `fim` virava handoff e orquestrador novo.
 def _instante(s):
     try:
         return datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
@@ -364,7 +396,10 @@ inicio = pontos[0] if pontos else None
 for antes, depois in zip(pontos, pontos[1:]):
     if (depois - antes).total_seconds() > pausa_reset_min * 60:
         inicio = depois
-agora = datetime.datetime.now(datetime.timezone.utc)
+reset_usuario = _instante(ultima_msg_usuario) if ultima_msg_usuario else None
+if reset_usuario and (inicio is None or reset_usuario > inicio):
+    inicio = reset_usuario
+agora =datetime.datetime.now(datetime.timezone.utc)
 minutos = int((agora - inicio).total_seconds() // 60) if inicio else 0
 restam_min = max(0, teto_min - minutos) if teto_min else 0
 

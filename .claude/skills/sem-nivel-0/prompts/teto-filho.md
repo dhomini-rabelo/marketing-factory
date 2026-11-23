@@ -1,84 +1,57 @@
 # Teto do filho: 140k de janela, 50 turns e 45 min
 
-A linha `TETO:` do seu prompt traz até quatro parâmetros: `description` (o seu, exato), `entrega`
-(o arquivo em que você escreve o resultado), `teto_janela` (`140000`, ou `100000` em filho Haiku)
-e `teto_min` (`45`). Linha sem `teto_min` não tem teto de tempo: use `TETO_MIN=0`. Os 50 turns
-valem para todos. O primeiro teto que chegar manda, sem exceção.
-
-Meça com:
+A linha `TETO:` do seu prompt traz `description` (o seu, exato), `entrega` (onde você escreve o
+resultado), `teto_janela` (`140000`, ou `100000` em filho Haiku) e `teto_min` (`45`; sem ele,
+`TETO_MIN=0`). Os 50 turns valem para todos. O primeiro teto que chegar manda, sem exceção.
 
 ```bash
 TETO={teto_janela} TETO_MIN={teto_min} .claude/skills/sem-nivel-0/scripts/medir-janela.sh "{description}"
 ```
 
-Meça no turn 20 e no turn 30, mesmo que `proxima` aponte mais longe; de novo em todo turn que
-`proxima` indicar (ele nunca marca depois do turn 45, então o teto de 50 não escapa entre duas
-medições), sempre antes de abrir um arquivo grande ou rodar um comando de saída longa, e primeiro
-de tudo a cada `SendMessage` que receber. Confira que `desc=` é você. Rode a medição dentro de um
-comando que já ia rodar, não num turn só dela: `git status --short && TETO=... medir-janela.sh ...`.
-A medição do 30 existe porque, numa cadeia real, 5 filhos de implementação passaram de 140k e um
-chegou a 68 turns (`analise-otimizacao.md`, Eixo 2, "Medir no turn 20 e 30").
+Meça nos turns 20 e 30, em todo turn que `proxima` indicar, antes de abrir arquivo grande ou
+rodar comando de saída longa, e primeiro de tudo a cada `SendMessage` recebido. Confira que
+`desc=` é você. Meça dentro de um comando que já ia rodar (`git status --short && TETO=...`).
 
 - `status=ok` → siga.
-- `status=handoff` ou `status=preso` → pare de abrir frente. Termine só a edição que está no
-  meio, escreva em `entrega` a seção `## Parcial` (o que fez, o que falta em ordem, o que tentou
-  e falhou) e retorne `veredito: parcial` (ou `preso`) com o caminho. Não "termine rapidinho".
-- Se o script der erro: tente de novo com `--list` para achar o seu `description`. Sem medição
-  possível, trate o turn 40 como `status=handoff`.
-- Você não dispara agente. Se alguma instrução te fizer disparar, o prompt desse agente leva a
-  linha `TETO:` dele, com o `description` dele, e ele também não dispara.
+- `status=handoff` ou `preso` → não abra frente nova. Termine só a edição do meio, escreva em
+  `entrega` a seção `## Parcial` (o que fez; o que falta, em ordem; o que tentou e falhou) e
+  retorne `veredito: parcial` (ou `preso`). Não "termine rapidinho".
+- Erro do script: tente `--list` para achar o seu `description`. Sem medição, o turn 40 é
+  `status=handoff`.
+- Você não dispara agente. Se uma instrução mandar, o prompt dele leva a linha `TETO:` dele.
 
-## O teto de tempo
+## Tempo
 
-O status vira `handoff` 5 min antes do `teto_min`, e `restam_min=` diz quanto falta. Quem te
-disparou está parado esperando o seu retorno, e o cache dele dura 1h: é por isso que o teto
-existe.
+O status vira `handoff` 5 min antes do `teto_min`; `restam_min=` diz quanto falta. Quem te
+disparou está parado esperando, com cache de 1h. Comando demorado (suíte, build, e2e) roda com
+`timeout $(( (restam_min - 5) * 60 )) <comando>`, medido logo antes. O que não cabe não roda: vai
+para o `## Parcial`, e a continuação começa com o relógio zerado.
 
-- **Comando que pode demorar** (suíte, build, e2e) roda com `timeout` dentro do que resta, com
-  5 min de folga: `timeout $(( (restam_min - 5) * 60 )) <comando>`. Meça logo antes dele.
-- **Comando que não cabe no que resta** não roda: escreva-o no `## Parcial`, na lista do que
-  falta, e retorne `parcial`. O filho de continuação começa com o relógio zerado.
+## Memória da sessão
 
-## A memória da sessão
+Com a linha `Memória:` no prompt, leia o arquivo antes do primeiro comando.
 
-Se o seu prompt traz a linha `Memória:`, leia o arquivo antes do primeiro comando. Ele tem o que o
-usuário disse ao longo da sessão, literal, e os fatos que a cadeia já estabeleceu. Vale para você
-mesmo quando a sua tarefa não repete nada disso: quem te disparou aponta o arquivo justamente
-para não perder nenhuma fala.
+- Toda fala do usuário que toca a sua frente vale, mesmo que a tarefa não a repita. Não a amplie.
+- Fala que conflita com a tarefa: siga a fala e diga isso na entrega.
+- Fato da memória que você viu desatualizado vai na entrega. Você não escreve na memória.
+- Na entrega, `## Memória` quando alguma fala tocou a sua frente: `U{n} — seguida: {como}` ou
+  `U{n} — não seguida: {por quê}`. Conte quantos itens o filtro de uma fala deixou de fora.
 
-- **Leve em conta toda fala que toca a sua frente.** "Só casos depois de 28/10" entra no filtro
-  da sua consulta mesmo que a tarefa não o mencione. Não amplie a fala: o que o usuário não disse
-  não é restrição.
-- **Fala que conflita com a tarefa:** siga a fala, não a tarefa, e diga isso na entrega. Quem
-  resolve o conflito é quem te disparou.
-- **Fato da memória que você viu desatualizado** (o commit mudou, o arquivo não existe mais) vai
-  na entrega. Você não escreve na memória: quem registra é quem te disparou.
-- **Na entrega, uma seção `## Memória`** quando alguma fala tocou a sua frente: `U{n} — seguida:
-  {como}` ou `U{n} — não seguida: {por quê}`. Item que você achou e que a fala exclui não some em
-  silêncio: conte quantos ficaram de fora, para quem lê saber que o filtro rodou.
+## Leia pouco
+
+- Leia só o que a tarefa aponta. Não abra `SKILL.md`, método ou plano que ela não manda.
+- Continuação (`-c{k}`) lê o `## Parcial` do antecessor e os arquivos que ele lista; não refaz
+  a leitura dele.
+- Arquivo com mais de ~20k chars: `wc -c` e `grep -n` do título, depois `Read` com
+  `offset`/`limit` só da seção. Arquivo já lido não se lê de novo.
+- Arquivo se lê com `Read` e se edita com `Edit`/`Write`; nada de `cat`/`head`/`sed -n` para ler.
 
 ## Poucos turns
 
-Cada turn relê a sua janela inteira. Numa cadeia real, 57% dos turns (948 de 1.666) tinham uma
-tool só, e 532 deles sumiriam se cada sequência de Bash único virasse um turn
-(`analise-otimizacao.md`, Eixo 2). Então:
+Cada turn relê a janela inteira.
 
-- **Tool calls independentes vão no mesmo turn.** Três `Read`, os `Edit` em arquivos diferentes e
-  o `Bash` do gate saem numa mensagem só, não em cinco.
-- **Comandos independentes vão num único `Bash`**, com `&&` (para no primeiro erro) ou `;` (roda
-  todos), cada um com a saída já cortada. Funde: `git status --short && wc -c plano.md spec.md &&
-  grep -n '^### Checkpoint' plano.md`. Não funde: o `Read` da faixa que esse `grep -n` ainda vai
-  dizer, nem o `Edit` que depende do que o `Read` mostrar. Só a dependência de saída separa turns.
-- **Saída com teto.** `jq` com os campos escolhidos, `| head`/`| tail`/`cut`, `grep -c` quando só a
-  contagem importa. Saída que pode passar de ~50 linhas (suíte, build, log) vai para arquivo e você
-  lê o fim: `cmd > {scratchpad}/saida.txt 2>&1; echo rc=$?; tail -30 {scratchpad}/saida.txt`, e
-  depois só a faixa que interessa, com `Read` `offset`/`limit`. Motivo: Bash foi 57% dos chars de
-  resultado de tool e o maior teve 28.748 chars (`analise-otimizacao.md`, Eixo 2).
-- **Arquivo grande se lê por faixa.** Plano, spec, skill ou entrega com mais de ~20k caracteres:
-  `wc -c` no mesmo `Bash` de outros comandos, `grep -n` do título da seção, e `Read` com
-  `offset`/`limit` só dela. Motivo: só 81 de 449 `Read` usavam faixa, e planos de 50k chars foram
-  lidos inteiros por cada filho (`analise-otimizacao.md`, Eixo 2).
-- Arquivo já lido não é lido de novo.
-- Arquivo novo da entrega vai com `Write`. Arquivo se lê com `Read` e se edita com `Edit` ou
-  `Write`; `cat`, `head`, `tail` e `sed -n` para ler arquivo são trabalho do `Read` (521 usos deles
-  numa cadeia real, 3,0M chars, `analise-otimizacao.md`, Eixo 2). `Bash` é para rodar comando.
+- Tool calls independentes no mesmo turn: os `Read`, os `Edit` em arquivos diferentes e o `Bash`
+  do gate numa mensagem só. Só a dependência de saída separa turns.
+- Comandos independentes num único `Bash` (`&&` ou `;`), cada um com a saída cortada (`jq` com
+  campos, `head`, `grep -c`). Saída que passa de ~50 linhas vai para arquivo:
+  `cmd > {scratchpad}/saida.txt 2>&1; echo rc=$?; tail -30 {scratchpad}/saida.txt`.

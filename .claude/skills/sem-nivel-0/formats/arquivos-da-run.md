@@ -1,5 +1,8 @@
 # Formato dos arquivos da run
 
+Leia por seção, só a do arquivo que vai escrever: `grep -n '^## ' .claude/skills/sem-nivel-0/formats/arquivos-da-run.md` e
+`Read` com `offset`/`limit` daquela faixa.
+
 Cinco arquivos vivem em `.claude/tmp/orquestracoes/{YYYY-MM-DD}-{slug}/` e são escritos por
 orquestrador. A pasta também é: O1 a cria no primeiro turn e cada orquestrador seguinte a
 mantém, porque o nível 0 não escreve em disco. Os arquivos de rodada (`r{n}-{papel}.md`) são
