@@ -73,5 +73,17 @@
     "init": "off"
   },
   "verbose": true,
-  "autoMemoryEnabled": false
+  "autoMemoryEnabled": false,
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "date +'[hora local: %Y-%m-%d %H:%M]'"
+          }
+        ]
+      }
+    ]
+  }
 }

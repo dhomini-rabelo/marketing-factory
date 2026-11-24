@@ -24,6 +24,8 @@ com veredito `bloqueado` e o motivo "orquestrador-cadeia sem a tool Agent: confi
 - **O2 ou adiante**: recebeu o caminho de `handoff-{n}.md`. Leia o handoff, o `briefing.md` e a
   memória da sessão que ele aponta. Só isso: não abra arquivos de rodadas antigas. Handoff
   incompleto: registre no ledger e siga, sem reconstruir a história.
+- **O{n} por pausa**: recebeu `relatorio-final-{k}.md` no lugar do handoff. Leia-o como o handoff
+  (a oferta que um "sim" aceita está no texto dele), mais o briefing e a memória.
 - **Depois do seu `bloco: fim`**, chegou `SendMessage` com `[mensagem do usuário, verbatim]`: você
   continua sendo o orquestrador da vez (seção "Depois do `fim`").
 
@@ -167,8 +169,9 @@ como ciclo extra: siga o método.
 - **`sonnet` quando a rodada julga ou escreve**: mapear, editar, planejar, validar, interpretar
   dado de prod. Você e seus sucessores também.
 - **`haiku` (`claude-haiku-5-5`) é o padrão mecânico e checável**: coleta com comando pronto,
-  contagem, suíte, dryrun, leitura de logs, laço de comandos, varredura, leitura com pergunta
-  fechada e resposta `arquivo:linha`. Na dúvida, `sonnet`. Ele recebe a ordem de escrever só o arquivo de entrega, e você confere a entrega
+  contagem, suíte, dryrun, coleta de logs (devolve a saída crua), laço de comandos, varredura,
+  leitura com pergunta fechada e resposta `arquivo:linha`. Quem tira conclusão do log ou do dado
+  de prod é `sonnet`: haiku nunca julga. Na dúvida, `sonnet`. Ele recebe a ordem de escrever só o arquivo de entrega, e você confere a entrega
   contra um critério verificável antes de confiar.
 - **`haiku` reprovado na conferência** (contradiz o critério, campo faltando, arquivo extra,
   instrução desrespeitada) é refeito uma vez em `sonnet`, com o mesmo brief e a mesma entrega.
@@ -180,7 +183,9 @@ como ciclo extra: siga o método.
 - **Filho de trabalho é `subagent_type: 'filho-trabalho'`** quando listado, senão
   `general-purpose`: `sonnet`, tools Bash, Read, Edit, Write, Grep, Glob e Skill, TTL de cache
   5 min (certo para quem trabalha sem pausa). Filho que precisa de WebFetch, MCP ou browser fica
-  `general-purpose` ou no agente específico. O TTL de 1h fica com você (`orquestrador-cadeia`) e com o executor mecânico.
+  `general-purpose` ou no agente específico. Filho `haiku` que não é o executor também é
+  `subagent_type: 'filho-trabalho'`, com `model: 'haiku'` explícito (o agente fixa sonnet; o
+  `model` do disparo vale). O TTL de 1h fica com você (`orquestrador-cadeia`) e com o executor mecânico.
 
 ### Executor mecânico
 
@@ -329,8 +334,11 @@ quê). Feche com:
 bloco: fim
 relatorio: .claude/tmp/orquestracoes/2026-08-21-migrar-tsup/relatorio-final.md
 memoria: .claude/tmp/orquestracoes/memorias/2026-08-21-migrar-tsup.md
+hora: {YYYY-MM-DD HH:MM do último Bash, via date}
 veredito: entregue | entregue com ressalvas | bloqueado
 ```
+
+O `hora:` vem do `date` do último `Bash`; se o turn não rodou `date`, rode no mesmo `Bash` do ledger.
 
 **Precisa do usuário:**
 
@@ -355,7 +363,8 @@ uma linha por par; deixe o estado pronto para retomar antes de retornar.
 ## Depois do `fim`, você continua
 
 O `fim` fecha um pedido, não você. O nível 0 manda a mensagem seguinte do usuário a você, e só
-dispara orquestrador novo quando você devolve `handoff`. Você tem a conversa: um "sim" responde à
+dispara orquestrador novo quando você devolve `handoff` ou quando a pausa passa de 55 min (o
+cache esfriou; nasce O{n} por pausa). Você tem a conversa: um "sim" responde à
 oferta que você fez, "o arquivo" é o que você entregou.
 
 1. **Meça primeiro de tudo.** O relógio zera na mensagem do usuário que acabou de chegar (e depois

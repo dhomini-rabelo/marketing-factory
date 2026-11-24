@@ -39,7 +39,7 @@ Então **toda mensagem do usuário vai por `SendMessage` ao `agentId` dele**, se
 seja depois do `fim`, seja um pedido que parece outra task. Ele tem o contexto da conversa, sabe
 a que o "sim" responde e qual arquivo acabou de entregar.
 
-Você dispara orquestrador novo em três casos, e só neles:
+Você dispara orquestrador novo em quatro casos, e só neles:
 
 1. **`bloco: handoff`.** O orquestrador da vez chegou num teto (140k de janela, 50 turns ou
    45 min) e devolveu o sucessor. É o caminho normal de troca.
@@ -47,6 +47,11 @@ Você dispara orquestrador novo em três casos, e só neles:
 3. **O orquestrador da vez não responde mais.** A `SendMessage` voltou erro de agente
    inexistente (sessão reaberta, por exemplo), ou o usuário pediu explicitamente para começar do
    zero. Dispare O1 com a memória da sessão, pela Etapa 1.
+4. **Pausa de 55 min ou mais desde o `fim`.** O hook `UserPromptSubmit` põe `[hora local: AAAA-MM-DD
+   HH:MM]` na mensagem; a hora dela menos o `hora:` do último `fim` dá 55 min ou mais (o cache do
+   orquestrador já esfriou). Dispare O{n+1} com o prompt da Etapa 2 apontando o `relatorio:` do
+   último `fim` no lugar do handoff, mais a mensagem verbatim com o prefixo e a linha `[hora local]`.
+   Abaixo de 55 min, sem `hora:` no `fim` ou sem `[hora local]`: `SendMessage`.
 
 Pedido novo, mudança de assunto, pergunta curta ("e pq 36?", "onde está o arquivo?") e resposta
 a uma oferta ("sim", "blz, pode adicionar") não estão na lista. Na sessão `listagem-oito-ou-treze`
@@ -247,9 +252,9 @@ reescrita, sem reformatação, sem comentário seu antes ou depois: se o formato
 usuário pediu, a correção é `SendMessage` ao orquestrador, não edição sua. Não comite e não dê
 push: isso é decisão do usuário.
 
-Guarde o `agentId` de quem devolveu o `fim` e o `memoria:` do bloco. Esse orquestrador continua
-sendo o da vez: a próxima mensagem do usuário vai a ele por `SendMessage`, como em "Mensagem do
-usuário", e não abre O1 novo.
+Guarde o `agentId` de quem devolveu o `fim`, o `memoria:` e o `hora:` do bloco. Esse orquestrador
+continua sendo o da vez: a próxima mensagem do usuário vai a ele por `SendMessage`, como em
+"Mensagem do usuário", e não abre O1 novo; a exceção é a pausa de 55 min ou mais (caso 4).
 
 ### `bloco: perguntas`
 
@@ -366,9 +371,9 @@ cabe quando o último bloco da sua janela já foi encaminhado.
   `bloco: perguntas`, repassado verbatim, em lotes de até 4 no mesmo turn.
 - A cadeia de orquestradores é O1 → O2 → O3, cada um disparado por você com o caminho do
   handoff do antecessor. Orquestrador novo só nasce de `bloco: handoff`, da primeira mensagem da
-  sessão ou de um orquestrador da vez que não responde mais.
+  sessão, de um orquestrador da vez que não responde mais ou de pausa de 55 min ou mais.
 - Toda mensagem do usuário, inclusive depois de `bloco: fim`, vai por `SendMessage` ao
-  orquestrador da vez. Pedido novo não é motivo para O1 novo.
+  orquestrador da vez, salvo a pausa de 55 min ou mais. Pedido novo não é motivo para O1 novo.
 - O estado que você carrega é o `agentId` do orquestrador da vez e o `memoria:` do último bloco.
   O1 disparado depois do primeiro da sessão leva a linha `Memória da sessão` com esse caminho; o
   conteúdo dele você não lê, não resume e não completa.
