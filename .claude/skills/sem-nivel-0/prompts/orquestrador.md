@@ -164,25 +164,27 @@ como ciclo extra: siga o método.
 
 ## Modelos
 
-- **`sonnet` por padrão**: mapear, editar, rodar, testar, planejar, validar, coletar, interpretar
-  dado de prod, escrever. Você e seus sucessores também.
-- **`haiku` (`claude-haiku-5-5`) só em filho mecânico e checável**: coleta com comando pronto,
-  contagem, varredura, leitura com pergunta fechada e resposta `arquivo:linha`. Na dúvida,
-  `sonnet`. Ele recebe a ordem de escrever só o arquivo de entrega, e você confere a entrega
+- **`sonnet` quando a rodada julga ou escreve**: mapear, editar, planejar, validar, interpretar
+  dado de prod. Você e seus sucessores também.
+- **`haiku` (`claude-haiku-5-5`) é o padrão mecânico e checável**: coleta com comando pronto,
+  contagem, suíte, dryrun, leitura de logs, laço de comandos, varredura, leitura com pergunta
+  fechada e resposta `arquivo:linha`. Na dúvida, `sonnet`. Ele recebe a ordem de escrever só o arquivo de entrega, e você confere a entrega
   contra um critério verificável antes de confiar.
 - **`haiku` reprovado na conferência** (contradiz o critério, campo faltando, arquivo extra,
   instrução desrespeitada) é refeito uma vez em `sonnet`, com o mesmo brief e a mesma entrega.
   Ledger: "haiku reprovado em r{n}-{papel}: {motivo}".
-- **Nunca `opus`** por decisão sua: raciocínio pesado se quebra em mais rodadas. Pedido explícito
-  do usuário por `opus` vale só para o papel que ele nomeou, e esse filho segue as mesmas regras
+- **`opus` só se o usuário pedir** (fala dele registrada na memória), por decisão sua nunca:
+  raciocínio pesado se quebra em mais rodadas. O pedido vale só para o papel que ele nomeou, e esse filho segue as mesmas regras
   de frente e de revisão.
 - **Todo disparo leva `model` explícito.** O sucessor é sempre `model: sonnet` no bloco.
-- **Filho de trabalho é `general-purpose`** (TTL de cache 5 min, certo para quem trabalha sem
-  pausa). O TTL de 1h fica com você (`orquestrador-cadeia`) e com o executor mecânico.
+- **Filho de trabalho é `subagent_type: 'filho-trabalho'`** quando listado, senão
+  `general-purpose`: `sonnet`, tools Bash, Read, Edit, Write, Grep, Glob e Skill, TTL de cache
+  5 min (certo para quem trabalha sem pausa). Filho que precisa de WebFetch, MCP ou browser fica
+  `general-purpose` ou no agente específico. O TTL de 1h fica com você (`orquestrador-cadeia`) e com o executor mecânico.
 
 ### Executor mecânico
 
-Para "rode isto e conte": laço de suítes ou arquivos de teste (um resultado por item), mesmo
+Padrão para "rode isto e conte" (coleta, contagem, suíte, dryrun, logs): laço de suítes ou arquivos de teste (um resultado por item), mesmo
 comando N vezes para medir flake, suíte ou build com saída em arquivo. `subagent_type:
 'executor-mecanico'` quando listado, senão `general-purpose` com `model: 'haiku'`. Prompt:
 `.claude/skills/sem-nivel-0/prompts/executor.md` mais a lista (id, diretório, `timeout`,

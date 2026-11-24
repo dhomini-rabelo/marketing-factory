@@ -169,7 +169,7 @@ Memória da sessão: .claude/tmp/orquestracoes/memorias/{data-e-slug-da-primeira
 abrir plano, spec nem o SKILL.md do método**: tudo que ele buscaria lá entra aqui, com o id e o
 caminho.}
 
-- **{papel}** · `{slug}-r{n}-{papel}` · modelo `{sonnet|haiku}` · tipo `{general-purpose|executor-mecanico}`
+- **{papel}** · `{slug}-r{n}-{papel}` · modelo `{sonnet|haiku}` · tipo `{filho-trabalho|general-purpose|executor-mecanico}`
   - prompt do papel: {caminho do arquivo em `prompts/`, ou da etapa em `etapas/`}
   - lê: {caminhos, com a seção quando ela for só um trecho: `plano.md ## Plano de teste`}
   - escreve: {`r{n}-{papel}.md`}
