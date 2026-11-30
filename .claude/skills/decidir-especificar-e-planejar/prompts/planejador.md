@@ -214,7 +214,7 @@ para seguir os contratos e a numeração, e escreva só os `plano-checkpoint-{n}
    cria. O que você afasta da convenção de propósito vai em `## Desvios de padrão`, com o passo, a
    regra e o motivo; sem desvio, a seção diz `nenhum`. Desvio sem motivo o revisor corrige.
 
-14. **Meça antes de entregar.** `wc -c` de todos os arquivos do plano somados fica em até 120.000
+14. **Meça antes de entregar.** `wc -c` de todos os arquivos do plano somados fica em até 80.000
    caracteres. Acima, encolha: tire repetição da spec, código além de assinatura e prosa que o
    contrato já diz. Se ainda não cabe, entregue assim e diga o total no retorno: o gate pergunta
    ao usuário se a feature vira duas entregas.

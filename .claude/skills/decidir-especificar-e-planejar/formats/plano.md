@@ -195,7 +195,7 @@ pendente não é desvio, porque ninguém desistiu dele.
 
 ## Teto e arquivos
 
-O plano inteiro, somando todos os seus arquivos com `wc -c`, fica em **até 120.000 caracteres**.
+O plano inteiro, somando todos os seus arquivos com `wc -c`, fica em **até 80.000 caracteres**.
 É o que cabe na leitura de um revisor só. O planejador mede antes de entregar; para caber, o passo
 cita o id da spec e o contrato de `## Contratos` em vez de repetir o texto deles, e não cola código
 além da assinatura. Plano que não cabe mesmo assim vai ao gate com a pergunta "a feature vira duas
@@ -434,7 +434,7 @@ O plano fecha quando as dezesseis linhas abaixo são verdade. Confira uma por um
    passo, a linha `fidelidade` está escrita, o último passo do plano apaga a pasta do protótipo, e
    a lane `codigo` reprova se sobrar arquivo, rota ou import dela. Sem protótipo, a seção diz
    `nenhum`.
-16. **O plano cabe no teto.** A soma de `wc -c` dos arquivos do plano fica em até 120.000; acima de
+16. **O plano cabe no teto.** A soma de `wc -c` dos arquivos do plano fica em até 80.000; acima de
    ~40.000, o plano está dividido como "Teto e arquivos" manda, com uma linha por checkpoint em
    `## Arquivos do plano`.
 

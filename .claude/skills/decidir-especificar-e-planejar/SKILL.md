@@ -1009,7 +1009,7 @@ Um planejador escreve o plano inteiro. Dispare com `model` pelo veredito de difi
 houve, e as respostas às dúvidas, que ele escreve direto nos passos: não há rodada de aplicar
 decisões nem de juntar fatias. O delta diz em uma linha que o `roteiro.md` é contrato fechado:
 prova acrescentada ou dispensada aparece no resumo. O plano segue as seções obrigatórias e o teto
-de `formats/plano.md`: até 120.000 caracteres somados e, acima de ~40.000, o índice `plano.md`
+de `formats/plano.md`: até 80.000 caracteres somados e, acima de ~40.000, o índice `plano.md`
 mais um `plano-checkpoint-{n}.md` por checkpoint.
 
 O retorno traz os arquivos e o total em caracteres, passos, checkpoints, lanes, a cobertura
@@ -1021,7 +1021,7 @@ atualize o `ondas.md` agora.
 - **Planejador em `handoff`:** ele já deixou o índice e os checkpoints que fechou inteiros. Dispare
   um segundo, `plano-{slug}-2`, com o mesmo modelo, os caminhos de sempre e os checkpoints que
   faltam. São no máximo dois planejadores por plano, cada um com checkpoints inteiros.
-- **Total acima de 120.000:** o gate do plano abre antes da revisão com uma pergunta só, se a
+- **Total acima de 80.000:** o gate do plano abre antes da revisão com uma pergunta só, se a
   feature vira duas entregas. Sim: a quebra segue `### A quebra em partes` e a primeira parte
   recomeça no 4.1. Não: siga para a revisão e anote no ledger.
 
