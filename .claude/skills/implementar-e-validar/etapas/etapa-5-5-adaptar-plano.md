@@ -28,7 +28,8 @@ que reprovou, o `review-{n}.md` com o `Plano em dúvida`, ou os dois.
 
 #### A `AC` e a `CB` vencem, e é isso que o adaptador otimiza
 
-O adaptador reescreve `plano.md` e **nunca** `spec.md`. A `AC` e a `CB` são a expectativa que o dev
+O adaptador reescreve o plano (em plano dividido, os arquivos dos checkpoints futuros e, se
+preciso, o índice) e **nunca** `spec.md`. A `AC` e a `CB` são a expectativa que o dev
 aprovou; o `RT` e a `PR` são a tradução dela, escrita antes de alguém ter tocado o código. Quando a realidade
 mostra que a tradução estava errada, a tradução muda — a expectativa não.
 

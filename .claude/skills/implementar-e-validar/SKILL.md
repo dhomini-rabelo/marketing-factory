@@ -536,7 +536,8 @@ skill. `.claude/tmp/` está no `.gitignore`, então nada disso vaza para o commi
 ├── reconhecimento.md        ← leitura dirigida do implementador e do revisor (ver adiante)
 ├── roteiro.md               ← o roteiro de comprovação que o dev fechou; já está dentro do plano,
 │                               e nenhum papel desta skill o abre
-├── plano.md                 ← a entrada desta skill
+├── plano.md                 ← a entrada desta skill; em plano dividido, o índice
+├── plano-checkpoint-{n}.md  ← só em plano dividido: os passos de um checkpoint (ver adiante)
 ├── log-implementacao.md     ← o seu ledger; só o nível 0 escreve
 ├── implementacao.md         ← Etapa 3
 ├── review-{n}.md            ← Etapa 3.5, um por rodada
@@ -548,6 +549,15 @@ skill. `.claude/tmp/` está no `.gitignore`, então nada disso vaza para o commi
 
 O `{slug}` sai do nome da pasta, sem a data. Ele nomeia todo `description` de disparo e a branch
 `task/{slug}`, se ela precisar ser criada.
+
+### Plano dividido: índice mais um arquivo por checkpoint
+
+Quando o `plano.md` tem a seção `## Arquivos do plano`, ele é o **índice**: guarda as seções comuns
+(contratos, marcos, fixtures, plano de teste, cobertura, desvios), e a tabela da seção aponta, para
+cada checkpoint, o arquivo com os passos dele (`plano-checkpoint-{n}.md`). Quem lê o plano abre o
+índice e só os arquivos dos checkpoints do próprio trabalho; o total de checkpoints é o número de
+linhas da tabela. Sem a seção, o plano é um arquivo só e se lê inteiro nele, como sempre. Você
+continua sem abrir nenhum dos dois: o delta leva o caminho do `plano.md`, e o filho segue a tabela.
 
 ### Task em ondas: o mesmo fluxo, com sufixo no nome do arquivo
 
@@ -774,7 +784,7 @@ nenhuma etapa usa antes da sua vez. Os nomes de etapa em qualquer parte deste ar
 - Blocker volta ao implementador; nit vai só para o relatório final.
 - **Plano errado é adaptado, não devolvido.** Três FAILs do mesmo `RT` ou da mesma `PR`, `Plano em dúvida` do
   revisor ou marco reprovado que duas correções não resolveram disparam a Etapa 5.5, no máximo duas
-  vezes por run. O adaptador reescreve só checkpoints futuros do `plano.md`, nunca o `spec.md`, e
+  vezes por run. O adaptador reescreve só checkpoints futuros do plano, nunca o `spec.md`, e
   escolhe sempre o caminho que preserva a `AC` e a `CB` que o dev aprovou — custo é desempate. `AC`
   ou `CB` que ele não conseguiu preservar sai no relatório como não entregue, nunca como desvio.
 - **Máximo de 25 rodadas de teste**, contadas pelo `n` da Etapa 4 desta onda. Adaptação não gasta

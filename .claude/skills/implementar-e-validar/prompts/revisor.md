@@ -12,7 +12,9 @@ requisito nenhum menciona, saem daqui ou não saem de lugar nenhum.
 
 O delta traz:
 
-- o caminho do `plano.md` — seções **Passos**, **Contratos** e **Desvios da spec**;
+- o caminho do `plano.md` — seções **Passos**, **Contratos** e **Desvios da spec**. Com
+  `## Arquivos do plano`, ele é o índice e os passos estão nos arquivos que a tabela aponta: abra
+  só os dos checkpoints do lote;
 - o caminho do `spec.md` — os `RT-00N` e `PR-00N` que os passos citam, e as `AC` de
   `### Continua como hoje`. Passo do plano é uma receita; o `RT` ou a `PR` é o requisito que ela
   existe para cumprir, e é ele que vai ser provado na Etapa 4;

@@ -193,6 +193,37 @@ pendente não é desvio, porque ninguém desistiu dele.
 
 ---
 
+## Teto e arquivos
+
+O plano inteiro, somando todos os seus arquivos com `wc -c`, fica em **até 120.000 caracteres**.
+É o que cabe na leitura de um revisor só. O planejador mede antes de entregar; para caber, o passo
+cita o id da spec e o contrato de `## Contratos` em vez de repetir o texto deles, e não cola código
+além da assinatura. Plano que não cabe mesmo assim vai ao gate com a pergunta "a feature vira duas
+entregas?".
+
+- **Até ~40.000 caracteres**, o plano fica num arquivo só, `plano.md`, com `## Passos` e sem
+  `## Arquivos do plano`.
+- **Acima disso**, ele se divide. O `plano.md` vira o índice: tem todas as seções do template,
+  inclusive `## Plano de teste`, `## Marcos de validação` e `## Cobertura`, menos `## Passos`, que
+  dá lugar a `## Arquivos do plano`. Cada checkpoint vai num `plano-checkpoint-{n}.md` (numa onda
+  `k > 1`, `plano-checkpoint-{n}-o{k}.md`), que começa por `### Checkpoint {n} — {título}` e traz
+  só os passos dele.
+
+```md
+## Arquivos do plano
+
+| Checkpoint | Arquivo |
+|---|---|
+| 1 — {título} | `plano-checkpoint-1.md` |
+| N — {título} | `plano-checkpoint-N.md` |
+```
+
+Uma linha por checkpoint, com o nome do arquivo em cada linha: quem implementa conta os
+checkpoints pelas linhas e abre só o arquivo do que está em execução. A numeração dos passos
+segue contínua entre os arquivos, e nenhum checkpoint diz "ver acima" para outro.
+
+---
+
 ## Formato de `plano.md`
 
 ````md
@@ -240,10 +271,10 @@ do roteiro e as lanes que a fecham: S01, S02, RT-003 na lane curl})}
 
 {numeração dos passos contínua entre os checkpoints; plano pequeno tem um checkpoint só}
 
-{os títulos `## {seção}` e `### Checkpoint {k} — ...` são o índice do plano: o implementador acha a
-fatia do checkpoint dele com `grep -n '^## \|^### Checkpoint' plano.md` e lê só ela. Mantenha o
-nível e o prefixo desses títulos, e todo detalhe de um checkpoint dentro da seção dele, sem
-"ver acima" para outro checkpoint.}
+{no plano dividido, esta seção vira `## Arquivos do plano` (veja "Teto e arquivos"). Num arquivo
+só, o implementador acha a fatia do checkpoint dele com `grep -n '^## \|^### Checkpoint' plano.md`
+e lê só ela. Mantenha o nível e o prefixo desses títulos, e todo detalhe de um checkpoint dentro
+da seção dele, sem "ver acima" para outro checkpoint.}
 
 ## Marcos de validação
 {"nenhum" quando a task é simples, ou o marco não vale a ignição}
@@ -349,7 +380,7 @@ O template acima é o caso comum, não uma forma fixa. As seções se dividem em
 
 | Classe | Seções | Por quê |
 |---|---|---|
-| Obrigatória | `## Resumo do plano` (com as quatro partes), `## Passos`, `## Marcos de validação`, `## Ondas`, `## Protótipo`, `## Fixtures`, `## Plano de teste` (com as linhas `lane`, `ambiente`, `estado` e `url`), `## Cobertura`, `## Desvios da spec`, `## Desvios de padrão`, `## Premissas` | a `/implementar-e-validar` as lê pelo nome, a `## Cobertura` é o que prova `RT`, `PR` e `CB`, e o revisor do plano lê `## Desvios de padrão` para separar desvio declarado de desvio esquecido |
+| Obrigatória | `## Resumo do plano` (com as quatro partes), `## Passos` (no plano dividido, `## Arquivos do plano` no lugar), `## Marcos de validação`, `## Ondas`, `## Protótipo`, `## Fixtures`, `## Plano de teste` (com as linhas `lane`, `ambiente`, `estado` e `url`), `## Cobertura`, `## Desvios da spec`, `## Desvios de padrão`, `## Premissas` | a `/implementar-e-validar` as lê pelo nome, a `## Cobertura` é o que prova `RT`, `PR` e `CB`, e o revisor do plano lê `## Desvios de padrão` para separar desvio declarado de desvio esquecido |
 | Opcional | `## Objetivo`, `## Contratos`, `## Riscos`, e cada subseção de lane do `## Plano de teste` | ajudam o implementador, mas nenhum leitor depende delas |
 
 - **Seção obrigatória nunca some.** Sem conteúdo, ela diz `nenhum`, `nenhuma` ou `onda única`.
@@ -370,7 +401,7 @@ O template acima é o caso comum, não uma forma fixa. As seções se dividem em
 
 ## Critérios de fechamento
 
-O plano fecha quando as quinze linhas abaixo são verdade. Confira uma por uma antes de entregar.
+O plano fecha quando as dezesseis linhas abaixo são verdade. Confira uma por uma antes de entregar.
 
 1. **Todo passo cita `RT` ou `(infra)`**; o passo que apaga o protótipo cita `(protótipo)`.
 2. **Todo passo `(infra)` diz de qual passo é pré-requisito.**
@@ -398,11 +429,14 @@ O plano fecha quando as quinze linhas abaixo são verdade. Confira uma por uma a
 14. **Todo passo foi conferido contra as convenções carregadas** (skills de contexto, doc de
    contexto e, quando existem, `code-write-code` e `code-get-coding-designs`): pasta, camada,
    nomes, local do teste e contratos estáveis. O que se afasta de propósito está em
-   `## Desvios de padrão` com o motivo; desvio sem motivo o revisor do plano bloqueia.
+   `## Desvios de padrão` com o motivo; desvio sem motivo o revisor do plano corrige.
 15. **Com protótipo, a `## Protótipo` fecha a base.** Todo arquivo do `Base:` tem destino e
    passo, a linha `fidelidade` está escrita, o último passo do plano apaga a pasta do protótipo, e
    a lane `codigo` reprova se sobrar arquivo, rota ou import dela. Sem protótipo, a seção diz
    `nenhum`.
+16. **O plano cabe no teto.** A soma de `wc -c` dos arquivos do plano fica em até 120.000; acima de
+   ~40.000, o plano está dividido como "Teto e arquivos" manda, com uma linha por checkpoint em
+   `## Arquivos do plano`.
 
 ## O que o plano não faz
 

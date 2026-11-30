@@ -44,10 +44,9 @@ Roteiro: {{N} provas: {N} screenshots, {N} casos de suíte — roteiro.md | "n/a
 |---|---|---|---|---|
 | 4.1 | reconhecimento | recon-{slug} | sonnet | simples, estado confirma, fixtures: sincronizar |
 | 4.2 | dúvidas e roteiro | — | — | 3 dúvidas / 1 perguntada, roteiro: 9 provas, 2 corrigidas |
-| 4.3 | plano | plano-{slug} | sonnet | 6 passos / 2 cp, 5/5 RT, 6/6 PR, 9/9 CB, marcos: nenhum, onda única |
-| 4.3 | revisão do plano r1 | revisao-plano-{slug}-1 | opus | corrigir: 2 bloqueios (1 padrão, 1 implementabilidade) |
-| 4.3 | plano, volta 1 | plano-{slug}-c1 | sonnet | 2 consertados, 0 recusados, 1 desvio de padrão declarado |
-| 4.3 | revisão do plano r2 | revisao-plano-{slug}-2 | opus | aprovado |
+| 4.3 | plano | plano-{slug} | sonnet | 6 passos / 2 cp, 38.200 chars, 5/5 RT, 6/6 PR, 9/9 CB, onda única |
+| 4.3 | revisão do plano | revisao-plano-{slug}-1 | opus | corrigido: 3 correções, segunda passada sim |
+| 4.3 | conferência | revisao-plano-{slug}-2 | sonnet | 3/3 ok |
 | 4.4 | gate do plano | — | — | aprovado |
 
 ## Dúvidas técnicas (4.2)
@@ -78,12 +77,13 @@ Arquivo: roteiro.md
 {"nenhum" se não houve}
 
 ## Revisão do plano (4.3)
-{aprovado na rodada {n} | achados abertos depois da segunda volta, levados ao gate: um por linha,
-com o arquivo revisao-plano-{n}.md}
+{aprovado | corrigido: {N} correções}; conferência: {não houve | {N}/{N} ok | falhou: itens}
+Abertos levados ao gate: {um por linha, com o arquivo revisao-plano-{n}.md | nenhum}
 
 ## Resultado
 {plano aprovado | abortado: motivo}
-Plano: .claude/tmp/orquestracoes/{YYYY-MM-DD}-{slug}/plano.md
+Plano: .claude/tmp/orquestracoes/{YYYY-MM-DD}-{slug}/plano.md {e os plano-checkpoint-{n}.md,
+quando dividido}; {total} caracteres
 Lanes: {as que aparecem: curl, browser, teste, codigo}
 Cobertura: {N}/{N} RT
 Provas: {N} do roteiro no plano de teste; acrescentadas pelo planejador: {ids | nenhuma};

@@ -36,8 +36,9 @@ Etapa 1). A `/implementar-e-validar` abre a mesma pasta depois e procura `spec.m
 ├── projeto.md          ← passo 4.1, o cartão do projeto
 ├── reconhecimento.md   ← passo 4.1
 ├── roteiro.md          ← passo 4.2, o roteiro de prova aprovado
-├── plano.md            ← passo 4.3
-├── revisao-plano-{n}.md ← passo 4.3, uma por rodada do revisor do plano
+├── plano.md            ← passo 4.3; num plano dividido, o índice com `## Arquivos do plano`
+├── plano-checkpoint-{n}.md ← passo 4.3, só num plano dividido: os passos do checkpoint `n`
+├── revisao-plano-{n}.md ← passo 4.3: 1 a revisão, 2 a conferência, quando houve
 └── ondas.md            ← passo 4.3, só quando o plano declarou onda pendente
 ```
 
@@ -48,7 +49,7 @@ A pasta fica fora do git (`.claude/tmp/` está no `.gitignore`), prints inclusiv
 | A pasta tem | Comece em |
 |---|---|
 | `ondas.md` | a primeira onda não `implementada`: `pendente` começa no passo 4.1; `planejada` não se replaneja, a linha é a da `/implementar-e-validar` |
-| `plano.md` e o `revisao-plano-{n}.md` de `n` mais alto com `## Veredito` `corrigir` | passo 4.3, revisão do plano: com `n` ≤ 2, a volta ao planejador; com `n` = 3, o gate do plano (4.4) com os achados abertos |
+| `plano.md` sem `revisao-plano-1.md`, ou com ele pedindo `## Segunda passada` `sim` e sem `revisao-plano-2.md` | passo 4.3, a passada de revisão que falta; depois dela, o gate do plano (4.4) |
 | `plano.md`, sem `ondas.md` | nada a planejar: entregue a linha da `/implementar-e-validar` |
 | `corte.md` e `spec.md` | passo 4.1, para esta parte |
 | `spec.md` sem `## Gate` no fim | gate da Etapa 2 |
@@ -852,17 +853,17 @@ antes do passo que o usa:
 |---|---|---|
 | [`prompts/reconhecimento.md`](prompts/reconhecimento.md) | o papel do reconhecimento | o filho do passo 4.1 |
 | [`prompts/planejador.md`](prompts/planejador.md) | o papel do planejador | o filho do passo 4.3 |
-| [`prompts/revisor-plano.md`](prompts/revisor-plano.md) | o papel do revisor do plano: implementabilidade e convenções de código | o filho da revisão, no passo 4.3 |
+| [`prompts/revisor-plano.md`](prompts/revisor-plano.md) | o papel do revisor do plano: implementabilidade e convenções de código, corrigidas no próprio plano; e a conferência da segunda passada | os filhos da revisão, no passo 4.3 |
 | [`formats/projeto.md`](formats/projeto.md) | o cartão do projeto: como levantar, template, degradação | o reconhecimento |
 | [`formats/log-planejamento.md`](formats/log-planejamento.md) | o ledger da etapa | você, antes do 4.1 |
 | [`formats/roteiro.md`](formats/roteiro.md) | a anatomia de cada prova | você antes do 4.2, e os dois filhos |
-| [`formats/plano.md`](formats/plano.md) | o plano: lanes, checkpoints, marcos, ondas, seções obrigatórias e opcionais, critérios | o planejador |
+| [`formats/plano.md`](formats/plano.md) | o plano: lanes, checkpoints, marcos, ondas, teto e arquivos, seções obrigatórias e opcionais, critérios | o planejador |
 
 ### A quebra em partes
 
 Uma task grande pode virar duas ou três partes, cada uma planejada e implementada sozinha. A
-quebra é proposta pelo agente e decidida **uma vez**, no gate da Etapa 2; o planejamento não a
-reabre.
+quebra é proposta pelo agente e decidida no gate da Etapa 2; o planejamento só a reabre quando o
+plano passa do teto (passo 4.3).
 
 - **Critério:** duas partes são separadas só quando nenhuma AC é compartilhada e nenhum RT de
   uma precisa do código da outra existir. Parte que depende de outra não é parte: é checkpoint,
@@ -873,8 +874,8 @@ reabre.
 - **Proposta:** uma tabela de partes, cada uma com uma linha do que entrega e as ACs que leva; o
   usuário aceita, junta ou recusa, e escolhe a ordem.
 - **Se o usuário recusa a quebra**, a task vira **uma parte só**: nenhuma pasta de parte é criada,
-  o `## Gate` registra `Partes: 1 — quebra recusada pelo usuário` e a quebra não é proposta de
-  novo, nem quando a spec mudar depois.
+  o `## Gate` registra `Partes: 1 — quebra recusada pelo usuário` e o agente não a propõe de
+  novo, nem quando a spec mudar depois; só o teto do plano a leva de volta ao usuário.
 - **Requisito novo depois da quebra** (por exemplo, ao ver o protótipo) não cria parte nem reabre
   a divisão. Ele entra no `spec.md` da parte do mesmo assunto e, se nenhuma serve, no da última
   parte da ordem, com o próximo id livre da spec inteira. Se for grande demais para caber numa
@@ -913,13 +914,16 @@ implementa a tela; se mais de uma parte usa a base, a remoção fica na última 
 
 ### Regras do nível 0
 
-- **Você não lê código** nem `reconhecimento.md`, `plano.md` ou `projeto.md`: o que precisa chega
+- **Você não lê código** nem `reconhecimento.md`, os arquivos do plano ou `projeto.md`: o que precisa chega
   no retorno dos filhos. Não edita arquivo do projeto, não roda build, teste nem `git`, e não chama
   `Grep`, `Glob` ou `Explore` para "dar uma olhada". Escreve só o ledger, o `roteiro.md`, o
   `corte.md` e o `ondas.md`. O `spec.md` você lê uma vez, quando entrou pela pasta e ele não está
   no seu contexto.
 - **Modelos.** Reconhecimento em `sonnet`; plano em `sonnet` com veredito `simples` e `opus` com
-  `complexa`; revisor do plano sempre em `opus`; os subagentes do protótipo em `sonnet`. Todo
+  `complexa`; revisor do plano em `opus`; a conferência da segunda passada em `sonnet`; os
+  subagentes do protótipo em `sonnet`. Pedido do usuário por `opus` sem nomear o papel vale só
+  para quem escreve ou julga (planejador, revisor, variações do protótipo); o mecânico
+  (reconhecimento, conferência, `proto-{slug}-base`) segue em `sonnet`. Todo
   disparo leva `model` explícito (`sonnet`, `opus` ou, só pela regra abaixo, `haiku`), porque sem
   ele o filho herda o modelo do pai. Quem decide a dificuldade é o reconhecimento, que leu o
   código, nunca você.
@@ -933,7 +937,7 @@ implementa a tela; se mais de uma parte usa a base, a remoção fica na última 
   entrega que não passa na conferência é refeita **uma vez** em `sonnet`, com o mesmo brief e a
   mesma entrega, e o ledger anota `haiku reprovado em {papel}: {motivo}`. Avaliação dos papéis:
   o reconhecimento levanta o cartão e dá o veredito de dificuldade, então interpreta; o protótipo
-  cria páginas; o planejador e o revisor do plano pensam; `proto-{slug}-base` apaga variações e
+  cria páginas; o planejador, o revisor e a conferência do plano julgam; `proto-{slug}-base` apaga variações e
   roda um comando no projeto, o que foge de "escrever só a entrega". Nenhum passa, e nenhum troca
   de modelo. Preço base do Haiku 5.5 (até 100k / acima de 100k de prompt, US$ por 1M tokens):
   input 0,10 / 0,50; output 0,50 / 2,50; cache read 0,01 / 0,05, publicado em
@@ -961,7 +965,7 @@ implementa a tela; se mais de uma parte usa a base, a remoção fica na última 
   `{pasta}/ondas.md` (`| # | Onda | RT e PR | Plano | Estado |`, estados `pendente`, `planejada`,
   `implementada`; quem marca `implementada` é a implementação). Uma onda por vez: a onda `k > 1`
   começa no passo 4.1 depois de a anterior estar implementada, e os arquivos dela levam o sufixo
-  `-o{k}` (`reconhecimento-o2.md`, `roteiro-o2.md`, `plano-o2.md`, `revisao-plano-{n}-o2.md`,
+  `-o{k}` (`reconhecimento-o2.md`, `roteiro-o2.md`, `plano-o2.md`, `plano-checkpoint-{n}-o2.md`, `revisao-plano-{n}-o2.md`,
   `log-planejamento-o2.md`).
 
 ### Passo 4.1 — reconhecimento
@@ -999,39 +1003,51 @@ Sem RT nem PR de lane `browser` ou `teste` e sem dúvida sobrevivente, o gate n�
 
 ### Passo 4.3 — plano
 
-Dispare com `model` pelo veredito de dificuldade e `description: 'plano-{slug}'`, passando os
-caminhos de `prompts/planejador.md`, `spec.md`, `projeto.md`, `reconhecimento.md`, `roteiro.md` e
-`formats/plano.md`, o de `prototipo.md` quando houve, e as respostas às dúvidas. O delta diz em
-uma linha que o `roteiro.md` é contrato fechado: prova acrescentada ou dispensada aparece no
-resumo. O plano segue as seções obrigatórias de `formats/plano.md`; o planejador pode omitir
-opcionais e criar seções novas, cada uma justificada numa linha.
+Um planejador escreve o plano inteiro. Dispare com `model` pelo veredito de dificuldade e
+`description: 'plano-{slug}'`, passando os caminhos de `prompts/planejador.md`, `spec.md`,
+`projeto.md`, `reconhecimento.md`, `roteiro.md` e `formats/plano.md`, o de `prototipo.md` quando
+houve, e as respostas às dúvidas, que ele escreve direto nos passos: não há rodada de aplicar
+decisões nem de juntar fatias. O delta diz em uma linha que o `roteiro.md` é contrato fechado:
+prova acrescentada ou dispensada aparece no resumo. O plano segue as seções obrigatórias e o teto
+de `formats/plano.md`: até 120.000 caracteres somados e, acima de ~40.000, o índice `plano.md`
+mais um `plano-checkpoint-{n}.md` por checkpoint.
 
-O retorno traz passos, checkpoints, lanes, a cobertura (`{N}/{N} RT · {N}/{N} PR · {N}/{N} CB`),
-a onda e o que ficou pendente, os marcos de validação, fixtures e comando de estado, a linha
-`ambiente`, as provas acrescentadas ou dispensadas, as seções novas e o `## Resumo do plano`.
-Anote no ledger. Se ele declarou onda pendente, escreva ou atualize o `ondas.md` agora.
+O retorno traz os arquivos e o total em caracteres, passos, checkpoints, lanes, a cobertura
+(`{N}/{N} RT · {N}/{N} PR · {N}/{N} CB`), a onda e o que ficou pendente, os marcos de validação,
+fixtures e comando de estado, a linha `ambiente`, as provas acrescentadas ou dispensadas, as
+seções novas e o `## Resumo do plano`. Anote no ledger. Se ele declarou onda pendente, escreva ou
+atualize o `ondas.md` agora.
 
-**Revisão do plano.** Antes do gate, um revisor fresco confere o plano: cada passo executável sem
-pergunta e o código que ele manda escrever dentro das convenções do projeto. Dispare com
-`model: 'opus'` e `description: 'revisao-plano-{slug}-{n}'`, rodada `n` a partir de 1, passando os
-caminhos de `prompts/revisor-plano.md`, `plano.md`, `spec.md`, `roteiro.md`, `reconhecimento.md`,
-`projeto.md` e `formats/plano.md`, o de `prototipo.md` quando houve, o número da rodada, o arquivo
-de saída `revisao-plano-{n}.md` e, a partir da rodada 2, o caminho do `revisao-plano-{n-1}.md`.
+- **Planejador em `handoff`:** ele já deixou o índice e os checkpoints que fechou inteiros. Dispare
+  um segundo, `plano-{slug}-2`, com o mesmo modelo, os caminhos de sempre e os checkpoints que
+  faltam. São no máximo dois planejadores por plano, cada um com checkpoints inteiros.
+- **Total acima de 120.000:** o gate do plano abre antes da revisão com uma pergunta só, se a
+  feature vira duas entregas. Sim: a quebra segue `### A quebra em partes` e a primeira parte
+  recomeça no 4.1. Não: siga para a revisão e anote no ledger.
+
+**Revisão do plano.** Antes do gate, um revisor fresco lê o plano inteiro (o índice e todo arquivo
+de checkpoint), confere que cada passo executa sem pergunta e que o código que ele manda escrever
+segue as convenções do projeto, corrige o próprio plano e lista o que mudou. Não há corretor,
+conferente nem revisão por fatias à parte. Dispare com `model: 'opus'` e
+`description: 'revisao-plano-{slug}-1'`, passando os caminhos de `prompts/revisor-plano.md`,
+`plano.md`, `spec.md`, `roteiro.md`, `reconhecimento.md`, `projeto.md` e `formats/plano.md`, o de
+`prototipo.md` quando houve, e a saída `revisao-plano-1.md`.
 
 | O revisor retorna | Você |
 |---|---|
-| `aprovado` | segue para o 4.4 |
-| `corrigir`, rodada 1 ou 2 | dispara um planejador fresco, `description: 'plano-{slug}-c{n}'`, com o modelo do plano original, os caminhos de sempre, o do `plano.md` e o do `revisao-plano-{n}.md`; quando ele volta, dispara a revisão `n + 1` |
-| `corrigir`, rodada 3 | não volta mais ao planejador: os bloqueios abertos vão ao gate como premissa a confirmar |
+| `aprovado`, ou `corrigido` com `## Segunda passada` `não` | segue para o 4.4 |
+| `corrigido` com `## Segunda passada` `sim` (a correção mexeu além dos itens listados) | dispara a conferência: `model: 'sonnet'`, `description: 'revisao-plano-{slug}-2'`, o mesmo prompt, os caminhos do plano, do `revisao-plano-1.md` e a saída `revisao-plano-2.md`. Ela confere só os itens listados e não edita; o que falhar vai ao gate |
+| `## Abertos` preenchida | leva ao gate como premissa a confirmar |
 | `## Spec em dúvida` preenchida | leva ao gate junto do resumo, como contestação de AC, CB, RT ou PR |
 
-São no máximo duas voltas ao planejador por plano. Anote cada rodada e cada volta no ledger.
+O plano não volta ao planejador por causa da revisão. Quando o revisor muda o `## Resumo do
+plano`, o retorno traz o resumo novo, e é ele que vai ao gate. Anote cada passada no ledger.
 
 ### Passo 4.4 — gate do plano
 
 Repasse ao usuário e encerre o turn:
 
-1. o `## Resumo do plano`, literal;
+1. o `## Resumo do plano`, literal (o do revisor, quando ele o mudou);
 2. a linha de cobertura, os `## Desvios da spec` e, quando houve protótipo, a linha
    `desvios da base:` de `## Protótipo`; cobertura abaixo de `N/N` sem desvio nem onda
    pendente é plano incompleto, e volta ao planejador antes de chegar ao usuário;
@@ -1039,15 +1055,15 @@ Repasse ao usuário e encerre o turn:
    dispensadas;
 4. a onda, quando há pendente: o que esta entrega, o que fica e por que planejar agora seria chute;
 5. as seções novas, com a linha de justificativa de cada uma;
-6. a revisão do plano: a rodada em que aprovou e os `## Desvios de padrão` declarados, ou, depois
-   da segunda volta, cada bloqueio aberto em uma linha, com o link do `revisao-plano-{n}.md`, para
-   o usuário aceitar como premissa ou pedir ajuste;
+6. a revisão do plano: quantas correções, se houve conferência, os `## Desvios de padrão`
+   declarados e cada item aberto em uma linha, com o link do `revisao-plano-{n}.md`, para o
+   usuário aceitar como premissa ou pedir ajuste;
 7. o link do `plano.md`.
 
 | O usuário | Você |
 |---|---|
 | aprova | segue para o 4.5 |
-| pede ajuste no plano | dispara um planejador fresco com `description` `plano-{slug}-r{n}`, o plano atual e o ajuste; ajuste em prova edita o `roteiro.md` antes. O plano reescrito passa pela revisão do 4.3 de novo, com rodadas e voltas contadas do zero, antes de voltar ao gate |
+| pede ajuste no plano | dispara um planejador fresco com `description` `plano-{slug}-r{n}`, o plano atual e o ajuste; ajuste em prova edita o `roteiro.md` antes. O plano reescrito passa pela revisão do 4.3 de novo, com as passadas contadas do zero, antes de voltar ao gate |
 | contesta uma AC, CB, RT ou PR | volta ao gate da Etapa 2, corrige o `spec.md` e redispara o 4.1 |
 | muda só a aparência | se a Etapa 3 rodou, volta a ela. Se foi pulada (`Protótipo: não`, design óbvio ou sem tela), **não rode protótipo**: ajuste o `[Visual]` da spec, quando ele existe, e dispare `plano-{slug}-r{n}` com a mudança de aparência, como num ajuste do plano. Só rode a Etapa 3 se o usuário pedir |
 | invalida o mapa (unidade ou fluxo errado) | volta ao 4.1 com a correção no delta |
@@ -1139,7 +1155,8 @@ Decisões tomadas sem o usuário dizer; ele confirma ou corrige.
     cria seção nova quando o caso pede, justificada em uma linha (`formats/plano.md`).
 22. Os passos internos da Etapa 4 são numerados 4.1 a 4.5, e o nível 0 dela não lê código, mas as
     Etapas 1 a 3 leem: a restrição vale só na Etapa 4.
-23. A revisão do plano faz parte do passo 4.3 (a numeração 4.1 a 4.5 não muda): revisor fresco em
-    `opus`, que carrega as skills de contexto do cartão e, quando existem, `code-write-code` e
-    `code-get-coding-designs`; desvio de padrão sem motivo no plano é bloqueio; no máximo duas
-    voltas ao planejador, e o que sobra vai ao gate como premissa a confirmar.
+23. A revisão do plano faz parte do passo 4.3 (a numeração 4.1 a 4.5 não muda): um revisor fresco
+    em `opus`, que carrega as skills de contexto do cartão e, quando existem, `code-write-code` e
+    `code-get-coding-designs`, lê o plano inteiro e corrige ele mesmo; desvio de padrão sem motivo
+    ele conserta; a conferência em `sonnet` roda só quando a correção mexeu além dos itens
+    listados, e o que ninguém resolve sem o usuário vai ao gate como premissa a confirmar.

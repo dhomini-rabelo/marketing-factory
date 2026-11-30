@@ -100,7 +100,7 @@ Este arquivo é o único que você lê nesta skill.
 
 Use **`orquestrador-cadeia`** quando esse nome aparece na lista de agentes disponíveis do seu
 contexto, e `general-purpose` quando não aparece. O agente (`.claude/agents/orquestrador-cadeia.md`)
-fixa `model: sonnet` e o TTL de cache de 1h (`experimental.cacheTtl`). Um orquestrador passa de 20 a
+fixa `model: sonnet` (o `model` do disparo prevalece) e o TTL de cache de 1h (`experimental.cacheTtl`). Um orquestrador passa de 20 a
 45 min parado esperando filho, e com o TTL padrão de 5 min cada despertar regravava o contexto
 inteiro. A lista de agentes é lida na abertura da sessão: agente criado depois só aparece numa
 sessão nova.
@@ -166,7 +166,7 @@ pergunta ao usuário sai de lá.
 
 ```text
 subagent_type: 'orquestrador-cadeia'   # ou 'general-purpose' se ele não estiver listado
-model: 'sonnet'
+model: 'sonnet'   # 'opus' só se a fala do usuário nomeou o orquestrador (etapa 1, item 2)
 description: 'orq-{slug}-o1'
 run_in_background: false
 prompt:
@@ -195,10 +195,13 @@ Quatro coisas neste disparo não são negociáveis:
    o filho recebe texto e lê o arquivo por conta própria, que é o que você quer. Se expandisse
    seria pior: o arquivo inteiro entraria na **sua** janela ao montar a chamada.
 
-2. **`model` explícito, sempre `sonnet`.** Disparo sem `model` herda o modelo do pai. Os
-   orquestradores desta skill são somente `sonnet`: O1 nasce em `sonnet` e todo sucessor também,
-   qualquer que seja o `model` do bloco de handoff (se vier outro valor, dispare em `sonnet` mesmo
-   assim). Quem decide `haiku` para um filho mecânico é o orquestrador, nunca o nível 0, e é ele
+2. **`model` explícito, padrão `sonnet`.** Disparo sem `model` herda o modelo do pai. O1 nasce
+   em `sonnet` e todo sucessor também. Pedido genérico do usuário ("use subagente opus", "opus só
+   para os mais importantes") vale só para os filhos que escrevem ou julgam, e o orquestrador
+   segue em `sonnet`. Só a fala que nomeia o orquestrador ("orquestrador em opus") o põe em
+   `opus`: O1 nasce em `opus` e o campo `model:` do bloco de handoff carrega `opus` para os
+   sucessores. Você respeita o `model` do bloco só nesse caso; sem essa fala, dispare em
+   `sonnet` mesmo que o bloco diga outro valor. Quem decide `haiku` para um filho mecânico é o orquestrador, nunca o nível 0, e é ele
    quem refaz em `sonnet` a entrega `haiku` reprovada (`prompts/orquestrador.md`, "Modelos").
 
 3. **`description` único e estável.** Ele é o endereço pelo qual o filho mede a própria janela.
@@ -225,12 +228,12 @@ memoria: .claude/tmp/orquestracoes/memorias/2026-08-21-migrar-tsup.md
 motivo: janela 128k, projeção passa de 140k, faltam 3 pacotes
 ```
 
-Copie `description` e `handoff` para um disparo novo (o `model` é sempre `sonnet`). A memória
+Copie `description` e `handoff` para um disparo novo (o `model` é `sonnet`, ou `opus` se a fala do usuário nomeou o orquestrador). A memória
 não entra neste disparo: o handoff já aponta para ela.
 
 ```text
 subagent_type: 'orquestrador-cadeia'   # ou 'general-purpose' se ele não estiver listado
-model: 'sonnet'
+model: 'sonnet'   # 'opus' só sob a regra do item 2 da etapa 1
 description: '{description do bloco}'
 run_in_background: false
 prompt:

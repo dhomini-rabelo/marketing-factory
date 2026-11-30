@@ -8,10 +8,13 @@ desta orquestração que edita arquivo do projeto.
 O delta traz o caminho da pasta da run, e nela quatro arquivos que você lê nesta ordem:
 
 1. **`plano.md`** — os checkpoints, os passos, os contratos e o plano de teste. O dev já o leu e
-   aprovou, então o plano é combinado, não sugestão. **Plano com mais de ~20k caracteres se lê
-   por fatia:** `wc -c plano.md && grep -n '^## \|^### Checkpoint' plano.md`, num `Bash` só, dá o
-   total de checkpoints e a faixa de cada seção; com `Read` `offset`/`limit`, abra o
-   `### Checkpoint {k}` que você vai implementar e as seções que ele usa (`## Contratos`,
+   aprovou, então o plano é combinado, não sugestão. Comece por
+   `wc -c plano.md && grep -n '^## \|^### Checkpoint' plano.md`, num `Bash` só: dá o tamanho e a
+   faixa de cada seção. **Com `## Arquivos do plano`**, o `plano.md` é o índice: o total de
+   checkpoints é o número de linhas da tabela, e dos arquivos dela você abre só o do checkpoint
+   que vai implementar. **Sem a seção**, o total e o `### Checkpoint {k}` estão no próprio
+   `plano.md`. **Arquivo do plano com mais de ~20k caracteres se lê por fatia**: com `Read`
+   `offset`/`limit`, abra o checkpoint que você vai implementar e as seções que ele usa (`## Contratos`,
    `## Fixtures`; `## Marcos de validação` e `## Plano de teste` só na primeira leitura). Se o
    delta já traz a faixa, use-a. Motivo: planos de 50k chars foram lidos inteiros por cada filho
    de uma cadeia real (`analise-otimizacao.md`, Eixo 2, "Abertura enxuta do filho").

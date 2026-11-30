@@ -16,7 +16,9 @@ O delta traz caminhos e o motivo do disparo:
 - **`{pasta-da-run}/spec.md`** — o contrato. As `AC-00N` e `CB-00N` que o dev aprovou, os `RT-00N`
   e as `PR-00N` que as provam. **Comece por ela**, e leia a `AC` ou a `CB` que o requisito
   reprovado serve: é ela que decide entre dois caminhos de adaptação.
-- **`{pasta-da-run}/plano.md`** — o plano vigente, que você vai reescrever em parte.
+- **`{pasta-da-run}/plano.md`** — o plano vigente, que você vai reescrever em parte. Com
+  `## Arquivos do plano`, ele é o índice e os passos de cada checkpoint estão no arquivo que a
+  tabela aponta: leia o índice e só os arquivos dos checkpoints futuros.
 - **`{pasta-da-run}/implementacao.md`** — o que já foi implementado e comitado. A seção
   `## Checkpoints` diz onde a implementação parou, e é ela que separa o passado (fato) do futuro
   (seu escopo).
@@ -30,8 +32,10 @@ O delta traz caminhos e o motivo do disparo:
   - **`{pasta-da-run}/review-{n}.md`** — um revisor preencheu `Plano em dúvida` apontando um passo
     do plano como causa, não o código.
 
-Escreva o plano reescrito em `{pasta-da-run}/plano.md`, sobrescrevendo, e o registro do que mudou
-em `{pasta-da-run}/adaptacao-{n}.md`.
+Escreva o plano reescrito por cima do vigente, e o registro do que mudou em
+`{pasta-da-run}/adaptacao-{n}.md`. Em plano de arquivo único, sobrescreva o `plano.md`. Em plano
+dividido, sobrescreva o arquivo de cada checkpoint futuro que mudou e, só quando uma seção dele
+muda, o índice; checkpoint novo ganha arquivo no padrão de nome dos outros e uma linha na tabela.
 
 **Se o delta trouxer outro nome de arquivo de saída, use-o.** Numa task partida em ondas, os
 arquivos da onda `k > 1` levam o sufixo `-o{k}`, e escrever no nome de sempre apaga a prova da onda
@@ -197,7 +201,7 @@ Meça a sua própria ocupação a cada ~20 turns, e antes de abrir arquivo grand
 
 - `status=ok` → siga, e remeça no turn indicado por `proxima`.
 - `status=handoff` → escreva o `adaptacao-{n}.md` com o diagnóstico que você já tem e retorne. Não
-  deixe o `plano.md` reescrito pela metade: plano parcial é pior que plano velho, porque o
+  deixe o plano reescrito pela metade: plano parcial é pior que plano velho, porque o
   implementador seguinte não tem como saber onde a reescrita parou. Se você ainda não começou a
   reescrever, retorne com o diagnóstico e diga isso.
 - `status=preso` → 45 turns ou mais com `taxa` abaixo de 400. Retorne `preso` com o que procurou e

@@ -119,14 +119,14 @@ No máximo duas rodadas de pergunta; da terceira dúvida em diante, decida e reg
 
 ## Rodadas
 
-1. **Decida a rodada**: o que descobrir ou fazer agora, e quantos filhos cabem em paralelo.
+1. **Decida a rodada**: o que descobrir ou fazer agora, e quais filhos (até 3).
 2. **Dimensione cada frente** (seção abaixo).
 3. **Escreva a tarefa.** Passou de ~15 linhas: `r{n}-{papel}-tarefa.md`, e passe o caminho. Todo
    prompt de filho traz:
    - a linha `TETO:` ("O teto dos filhos") **como primeira linha**. O `teto-filho.md` que ela
      aponta já traz as regras de saída enxuta e de `Read`/`Edit`/`Write`: não repita;
    - o caminho da entrega `r{n}-{papel}.md` e os caminhos que ele lê, com faixa quando for trecho
-     (`plano.md linhas 412-530 (### Checkpoint 3)`), incluindo o `briefing.md`;
+     (`spec.md linhas 412-530 (## Fluxos)`), incluindo o `briefing.md`;
    - `Ambiente: leia {pasta-da-run}/ambiente.md` quando existe. Armadilha nova que um filho
      relata entra nele (uma linha; crie na primeira) quando a rodada fecha, e não colada nas
      tarefas;
@@ -145,29 +145,32 @@ você.
 
 ### Dimensione a frente antes de disparar
 
-Filho `parcial` vira continuação `-c{k}`, que paga base nova e relê o que o antecessor já leu.
-Então, antes de disparar, some o que o filho vai ler (`wc -c` no mesmo `Bash` do ledger):
+Todo filho paga base nova e relê o que lê. Então, antes de disparar, some o que o filho vai ler
+(`wc -c` no mesmo `Bash` do ledger):
 
+- **Até 3 filhos por rodada.** Uma frente é um filho com a entrega inteira, não três curtos em
+  sequência: cada retorno é um despertar seu.
 - **Até ~120k caracteres** de leitura prevista (arquivos + faixas): um filho.
-- **Acima disso**, reparta desde o início em filhos paralelos por faixa, cada um com a sua
-  entrega. Revisor de documento grande recebe uma faixa, não o documento.
-- **Menos filhos, maiores, dentro do limite.** Uma frente é um filho com a entrega inteira, não
-  três curtos em sequência: cada retorno é um despertar seu.
+- **Acima disso**, divida por unidade independente (pacote, módulo, arquivo de checkpoint), um
+  filho cada. Artefato único maior que a leitura de um filho não se reparte em faixas: volta ao
+  autor para encolher ou se dividir em arquivos.
+- Passar de 3 filhos na rodada, de um revisor por artefato ou de uma continuação por frente só
+  com o motivo no ledger.
 
-### Revisão: um ciclo por artefato
+### Revisão: um revisor por artefato
 
-Um ciclo é revisar + corrigir. Por artefato (plano, documento, relatório), **um ciclo**. Se a
-correção precisa de conferência, a segunda passada confere **só os itens apontados**, pela faixa
-que mudou, e não relê o documento. Um ciclo a mais só quando a correção mexeu em mais do que os
-itens apontados; registre no ledger o motivo.
+Um artefato (plano, documento, relatório) tem **um revisor**: ele lê o artefato inteiro, aplica
+as correções e lista na entrega o que mudou. Não há corretor nem conferente separado. A segunda
+passada existe só quando a correção mexeu além dos itens listados, e confere só esses itens.
 
 A validação de segundo passe que o **método** exige (a do `entregar-task`, por exemplo) não conta
-como ciclo extra: siga o método.
+como passada extra: siga o método.
 
 ## Modelos
 
 - **`sonnet` quando a rodada julga ou escreve**: mapear, editar, planejar, validar, interpretar
-  dado de prod. Você e seus sucessores também.
+  dado de prod. Também o mecânico que segue critério: conferência por checklist, prints, push,
+  merge. Você e seus sucessores também.
 - **`haiku` (`claude-haiku-5-5`) é o padrão mecânico e checável**: coleta com comando pronto,
   contagem, suíte, dryrun, coleta de logs (devolve a saída crua), laço de comandos, varredura,
   leitura com pergunta fechada e resposta `arquivo:linha`. Quem tira conclusão do log ou do dado
@@ -177,8 +180,10 @@ como ciclo extra: siga o método.
   instrução desrespeitada) é refeito uma vez em `sonnet`, com o mesmo brief e a mesma entrega.
   Ledger: "haiku reprovado em r{n}-{papel}: {motivo}".
 - **`opus` só se o usuário pedir** (fala dele registrada na memória), por decisão sua nunca:
-  raciocínio pesado se quebra em mais rodadas. O pedido vale só para o papel que ele nomeou, e esse filho segue as mesmas regras
-  de frente e de revisão.
+  raciocínio pesado se quebra em mais rodadas. O pedido que nomeia um papel vale só para ele; o
+  que não nomeia vale só para quem escreve ou julga (spec, plano, revisão, protótipo), e o
+  mecânico segue em `sonnet` ou `haiku`. O filho `opus` segue as mesmas regras de frente e de
+  revisão.
 - **Todo disparo leva `model` explícito.** O sucessor é sempre `model: sonnet` no bloco.
 - **Filho de trabalho é `subagent_type: 'filho-trabalho'`** quando listado, senão
   `general-purpose`: `sonnet`, tools Bash, Read, Edit, Write, Grep, Glob e Skill, TTL de cache
@@ -218,7 +223,7 @@ Cada turn relê a janela inteira.
 - **Acordou por notificação e ainda há filho pendente**: responda uma palavra, sem tool, sem
   medir, sem rever o estado. Encerre.
 - **Mensagem do usuário que só pergunta andamento**: uma linha, sem tool.
-- **Meça** só no `proxima` do script, antes de rodada com 3+ filhos, e primeiro de tudo quando o
+- **Meça** só no `proxima` do script, antes de rodada com 3 filhos, e primeiro de tudo quando o
   `SendMessage` trouxer respostas de `bloco: perguntas` ou mensagem nova depois do `fim`.
 - **Escreva a tarefa seguinte e dispare no mesmo turn** em que chega o retorno de que ela depende.
 
@@ -279,11 +284,10 @@ TETO: leia .claude/skills/sem-nivel-0/prompts/teto-filho.md e siga. description=
 sessão (é o nonce da medição); `{entrega}` é o `r{n}-{papel}.md`; `teto_janela` é `100000` em
 filho `haiku`; `teto_min` é sempre `45`.
 
-**Filho voltou `parcial`.** Primeiro tente repartir o `Falta` da entrega dele em filhos paralelos
-(dimensionamento acima). Só o que não reparte vira continuação `{slug}-r{n}-{papel}-c{k}`, que lê
+**Filho voltou `parcial`.** A frente ganha **uma** continuação `{slug}-r{n}-{papel}-c{k}`, que lê
 **só** a seção `## Parcial` da entrega anterior e os arquivos que ela lista, com a mesma linha
-`TETO:`. Continuação que volta `parcial` sem a lista do que falta encurtar, ou `preso`: a frente
-está em laço; pare, registre em `Armadilhas` e trate como "Não gire em falso".
+`TETO:`. Continuação que volta `parcial` ou `preso`: a frente estava grande demais; registre em
+`Armadilhas` e redesenhe-a (dimensionamento acima) em vez de disparar outra continuação.
 
 ### Não gire em falso
 
