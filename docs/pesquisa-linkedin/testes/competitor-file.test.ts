@@ -251,7 +251,7 @@ describe('competitor file checker', () => {
     expect(checkCompetitorFile(example, { now: NOW }).ok).toBe(true)
   })
 
-  it('CB-008 keeps 50 authored posts plus a pinned post and a repost within the limit', () => {
+  it('CB-008 keeps 50 authored posts plus a pinned post and a repost in the full file but refuses them in the app body', () => {
     const file = loadFile()
     const outsideCount = postsOf(file).filter((post) => post.isPinned === true || post.isRepost === true)
     file.posts = [
@@ -260,6 +260,22 @@ describe('competitor file checker', () => {
     ]
 
     expect(checkCompetitorFile(file, { now: NOW }).ok).toBe(true)
+
+    const appBody = checkCompetitorFile(file, { now: NOW, target: 'app-posts' })
+    expect(appBody.ok).toBe(false)
+    expect(fieldsOf(appBody)).toEqual(['posts'])
+  })
+
+  it('CB-008 accepts exactly 50 entries, pinned posts and reposts included, in the app body', () => {
+    const file = loadFile()
+    const outsideCount = postsOf(file).filter((post) => post.isPinned === true || post.isRepost === true)
+    file.posts = [
+      ...Array.from({ length: 50 - outsideCount.length }, (_, position) => authoredPost(position)),
+      ...outsideCount,
+    ]
+
+    expect(file.posts as unknown[]).toHaveLength(50)
+    expect(checkCompetitorFile(file, { now: NOW, target: 'app-posts' }).ok).toBe(true)
   })
 
   it('CB-010 uses the collectedAt date as reference when no date is given', () => {

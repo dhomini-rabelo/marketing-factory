@@ -67,7 +67,7 @@ const postSchema = z.object({
   publishedAt: dateSchema,
   format: formatSchema,
   text: z.string().max(MAX_POST_TEXT),
-  textTruncated: z.boolean(),
+  textTruncated: z.boolean().default(false),
   links: z.array(z.string().max(MAX_URL)).max(MAX_POST_LINKS),
   hashtags: z.array(z.string().max(MAX_HASHTAG)).max(MAX_POST_HASHTAGS),
   reactions: countSchema,
@@ -92,7 +92,7 @@ const representativePostSchema = z
     publishedAt: dateSchema,
     format: formatSchema,
     text: z.string().max(MAX_REPRESENTATIVE_POST_TEXT),
-    textTruncated: z.boolean(),
+    textTruncated: z.boolean().default(false),
     reactions: countSchema,
     comments: countSchema,
     reposts: countSchema,
@@ -145,7 +145,7 @@ const peopleSchema = z
         basis: z.enum(['commenters', 'commenters-and-reactors']),
         roles: z.array(labelCountSchema).max(MAX_AUDIENCE_ROLES),
         sectors: z.array(labelCountSchema).max(MAX_AUDIENCE_SECTORS),
-        note: z.string().max(MAX_NOTE),
+        note: z.string().max(MAX_NOTE).default(''),
       })
       .strict()
       .nullable(),
@@ -198,8 +198,8 @@ const newsletterItemSchema = z
 const newsletterSchema = z
   .object({
     status: z.enum(['has', 'none', 'not_seen']),
-    items: z.array(newsletterItemSchema).max(MAX_NEWSLETTERS),
-    note: z.string().max(MAX_NOTE).nullable(),
+    items: z.array(newsletterItemSchema).max(MAX_NEWSLETTERS).default([]),
+    note: z.string().max(MAX_NOTE).nullable().default(null),
   })
   .strict()
   .refine((newsletter) => newsletter.status === 'has' || !newsletter.items.length, {

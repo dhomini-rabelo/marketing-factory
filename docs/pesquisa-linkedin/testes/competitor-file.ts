@@ -28,7 +28,7 @@ import {
   SENIORITIES,
 } from './limits'
 
-export type CompetitorFileOptions = { now?: Date }
+export type CompetitorFileOptions = { now?: Date; target?: 'file' | 'app-posts' }
 
 const DAY_IN_MILLISECONDS = 86_400_000
 
@@ -75,7 +75,7 @@ function checkPostFields(post: JsonRecord, field: string, issues: Issue[]): void
   if (post.textTruncated !== undefined) checkBoolean(post.textTruncated, `${field}.textTruncated`, issues)
 }
 
-function checkPosts(posts: unknown[], issues: Issue[], reference: Date): void {
+function checkPosts(posts: unknown[], issues: Issue[], reference: Date, target: 'file' | 'app-posts'): void {
   const windowStart = Math.floor(reference.getTime() / DAY_IN_MILLISECONDS) * DAY_IN_MILLISECONDS
   const cutoff = windowStart - POST_LIMITS.windowDays * DAY_IN_MILLISECONDS
   let authoredCount = 0
@@ -97,6 +97,11 @@ function checkPosts(posts: unknown[], issues: Issue[], reference: Date): void {
   })
   if (authoredCount > POST_LIMITS.maxPosts) {
     issues.push({ field: 'posts', message: `must have at most ${POST_LIMITS.maxPosts} authored posts` })
+  } else if (target === 'app-posts' && posts.length > POST_LIMITS.maxPosts) {
+    issues.push({
+      field: 'posts',
+      message: `the app body must have at most ${POST_LIMITS.maxPosts} entries, pinned posts and reposts included`,
+    })
   }
 }
 
@@ -337,7 +342,7 @@ export function checkCompetitorFile(input: unknown, options: CompetitorFileOptio
   checkEnum(file.status, 'status', issues, COMPETITOR_STATUSES)
   checkLimits(file.limits, issues)
   const posts = checkArray(file.posts, 'posts', issues, Number.MAX_SAFE_INTEGER)
-  if (posts) checkPosts(posts, issues, resolveReference(file, options))
+  if (posts) checkPosts(posts, issues, resolveReference(file, options), options.target ?? 'file')
   checkReading(file.reading, issues)
   if (file.people !== undefined) checkPeople(file.people, issues)
   if (file.newsletter !== undefined) checkNewsletter(file.newsletter, issues)

@@ -36,7 +36,7 @@ pesquisa-linkedin/
 - `concorrentes/{slug}.json`: `name` do concorrente em minúsculas, sem acento, espaço vira `-`. Exemplo: "Alfa Pesquisa" vira `alfa-pesquisa`.
 - `analise-anterior-app_{data}.json`: a data é a do `collectedAt` da análise que estava no app (aqui 2026-09-14), não a da coleta nova. Só existe quando o `GET` do canal devolveu 200.
 
-- `app-posts/{slug}.json`: o mesmo conteúdo de `concorrentes/{slug}.json` sem campo extra, com `people` e `newsletter` quando a coleta os fez; é o corpo do `PUT` da rota do concorrente (RT-019).
+- `app-posts/{slug}.json`: o mesmo conteúdo de `concorrentes/{slug}.json`, limitado a 50 entradas (autorais, fixados e reposts juntos; o que passar fica só no arquivo completo, com uma linha em `limits.notes`), sem campo extra, com `people` e `newsletter` quando a coleta os fez; é o corpo do `PUT` da rota do concorrente (RT-019).
 - `analise-anterior-posts_{slug}_{data}.json`: a data é a do `collectedAt` dos posts que estavam no app para aquele concorrente (aqui 2026-09-14). Só existe quando o `GET` da rota do concorrente devolveu 200; concorrente sem posts gravados (404), como a Beta Insights, não tem cópia.
 
 ## Ordem das gravações no fim da coleta (RT-003)

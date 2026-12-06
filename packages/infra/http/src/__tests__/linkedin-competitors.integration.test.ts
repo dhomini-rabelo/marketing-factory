@@ -155,6 +155,31 @@ describe('linkedin competitors routes', () => {
     expect(saved.body.error.code).toBe('COMPETITOR_NOT_FOUND')
   })
 
+  it('accepts posts and representative posts without textTruncated and an audience without note, and returns them complete', async () => {
+    const [{ textTruncated: _postFlag, ...postWithoutFlag }] = example.posts
+    const [{ textTruncated: _representativeFlag, ...representativePostWithoutFlag }] =
+      example.people!.representatives[0].posts
+    const { note: _note, ...audienceWithoutNote } = example.people!.audience!
+    const body = {
+      ...example,
+      posts: [postWithoutFlag],
+      people: {
+        ...example.people,
+        audience: audienceWithoutNote,
+        representatives: [
+          { ...example.people!.representatives[0], posts: [representativePostWithoutFlag] },
+        ],
+      },
+    }
+
+    expect((await put(body)).status).toBe(201)
+
+    const read = (await get()).body
+    expect(read.posts[0].textTruncated).toBe(false)
+    expect(read.people!.representatives[0].posts[0].textTruncated).toBe(false)
+    expect(read.people!.audience!.note).toBe('')
+  })
+
   describe('people', () => {
     const readRepresentative = example.people!.representatives[0]
     const unreadRepresentative = example.people!.representatives[3]
@@ -266,9 +291,13 @@ describe('linkedin competitors routes', () => {
 
     it('accepts none and not_seen without items, null values and an absent newsletter', async () => {
       for (const status of ['none', 'not_seen']) {
-        const body = { ...example, newsletter: { status, items: [], note: null } }
-        expect((await put(body)).status).toBeLessThan(300)
-        expect((await get()).body.newsletter).toEqual(body.newsletter)
+        const withoutItems = { ...example, newsletter: { status } }
+        expect((await put(withoutItems)).status).toBe(status === 'none' ? 201 : 200)
+        expect((await get()).body.newsletter).toEqual({ status, items: [], note: null })
+
+        const withNote = { ...example, newsletter: { status, note: 'x' } }
+        expect((await put(withNote)).status).toBe(200)
+        expect((await get()).body.newsletter).toEqual({ status, items: [], note: 'x' })
       }
 
       const nulls = buildNewsletter({
