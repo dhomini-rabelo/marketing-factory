@@ -3,6 +3,7 @@ import { CompetitorsSection } from '@/layout/components/sidebar/components/compe
 import { InitialResearchSection } from '@/layout/components/sidebar/components/initial-research-section/initial-research-section'
 import { Logo } from '@/layout/components/sidebar/components/logo'
 import { ProjectSelect } from '@/layout/components/sidebar/components/project-select/project-select'
+import { SearchPerformanceSection } from '@/layout/components/sidebar/components/search-performance-section/search-performance-section'
 
 export function Sidebar() {
   const { projectId } = useParams()
@@ -15,6 +16,7 @@ export function Sidebar() {
         <nav aria-label="Projeto" className="-mx-1.5 grid min-h-0 flex-1 content-start gap-4.5 overflow-y-auto px-1.5">
           <CompetitorsSection projectId={projectId} />
           <InitialResearchSection projectId={projectId} />
+          <SearchPerformanceSection projectId={projectId} />
         </nav>
       )}
     </aside>
