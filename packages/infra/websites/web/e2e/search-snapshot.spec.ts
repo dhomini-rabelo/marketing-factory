@@ -23,7 +23,7 @@ test('abre Site no Google, copia o prompt, o agente grava dois retratos pela API
   await expect(page.getByRole('heading', { name: 'Site no Google', level: 1 })).toBeVisible()
   await expect(page.getByText('Nenhum retrato do site no Google gravado ainda.')).toBeVisible()
   await expect(page.getByText('Recarregue esta tela.')).toBeVisible()
-  await expect(page.getByText('Cliques')).toHaveCount(0)
+  await expect(page.getByLabel('Totais do retrato')).toHaveCount(0)
   await page.getByRole('button', { name: 'Copiar prompt' }).click()
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
   expect(prompt).toContain(`/projects/${project.id}/search-snapshots`)
