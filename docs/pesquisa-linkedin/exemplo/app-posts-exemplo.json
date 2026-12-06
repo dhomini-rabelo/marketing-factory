@@ -1,0 +1,437 @@
+{
+  "schema": "linkedin-competitor/1",
+  "collectedAt": "2026-12-06T15:20:00-03:00",
+  "competitor": "Alfa Pesquisa",
+  "pageUrl": "https://www.linkedin.com/company/alfa-pesquisa-exemplo/",
+  "followers": 18400,
+  "status": "complete",
+  "limits": {
+    "windowDays": 90,
+    "windowStart": "2026-09-07",
+    "windowEnd": "2026-12-06",
+    "maxPosts": 50,
+    "reachedMaxPosts": false,
+    "loggedIn": true,
+    "notes": [
+      "Aba Posts lida logado; reações, comentários e reposts apareceram em todos os posts.",
+      "1 post fixado (fora da janela) e 1 repost de terceiro ficam no arquivo e fora da frequência autoral (RT-008)."
+    ]
+  },
+  "posts": [
+    {
+      "publishedAt": "2026-12-02",
+      "format": "carousel",
+      "text": "Você ainda valida hipótese só com entrevista? Veja 5 erros que custam meses de projeto.",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 410,
+      "comments": 31,
+      "reposts": 22,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-26",
+      "format": "text",
+      "text": "Instituto Beta Exemplo: o relatório de tendências do trimestre já saiu.",
+      "links": [],
+      "hashtags": [],
+      "reactions": 55,
+      "comments": 2,
+      "reposts": 1,
+      "author": "Instituto Beta Exemplo",
+      "isRepost": true,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000102/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-18",
+      "format": "text",
+      "text": "Pergunta honesta: quanto do seu roadmap nasceu de uma conversa com cliente? Conta aqui.",
+      "links": [],
+      "hashtags": [
+        "#produto"
+      ],
+      "reactions": 150,
+      "comments": 12,
+      "reposts": 4,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000103/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-05",
+      "format": "video",
+      "text": "Dois minutos para mostrar como resumimos 20 entrevistas em uma página.",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado"
+      ],
+      "reactions": 230,
+      "comments": 18,
+      "reposts": 9,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000104/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-10-22",
+      "format": "carousel",
+      "text": "Checklist de 7 passos para validar uma pesquisa de mercado antes de contratar. Baixe o checklist completo no primeiro comentário.",
+      "links": [
+        "https://alfa-pesquisa.example/checklist"
+      ],
+      "hashtags": [
+        "#pesquisademercado",
+        "#checklist"
+      ],
+      "reactions": 1240,
+      "comments": 87,
+      "reposts": 64,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-10-14",
+      "format": "image",
+      "text": "Bastidores do nosso workshop de quarta: 12 pessoas, 1 problema, 0 slides.",
+      "links": [],
+      "hashtags": [
+        "#workshop"
+      ],
+      "reactions": 120,
+      "comments": 6,
+      "reposts": 2,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000106/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-10-01",
+      "format": "text",
+      "text": "Três perguntas que fazemos antes de aceitar um projeto de pesquisa. A terceira é a que mais assusta.",
+      "links": [],
+      "hashtags": [],
+      "reactions": 98,
+      "comments": 9,
+      "reposts": 1,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000107/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-09-24",
+      "format": "carousel",
+      "text": "Do briefing ao relatório em 5 etapas. Baixe o modelo de briefing no link do primeiro comentário.",
+      "links": [
+        "https://alfa-pesquisa.example/briefing"
+      ],
+      "hashtags": [
+        "#pesquisademercado"
+      ],
+      "reactions": 520,
+      "comments": 40,
+      "reposts": 27,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000108/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-09-10",
+      "format": "poll",
+      "text": "Qual é o maior gargalo da sua pesquisa hoje? Prazo, orçamento ou recrutamento?",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado"
+      ],
+      "reactions": 310,
+      "comments": 54,
+      "reposts": 3,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000109/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-03-12",
+      "format": "image",
+      "text": "Quem somos: 14 pessoas, 3 cidades e uma obsessão por perguntas bem feitas.",
+      "links": [],
+      "hashtags": [],
+      "reactions": 890,
+      "comments": 34,
+      "reposts": 20,
+      "author": "Alfa Pesquisa",
+      "isRepost": false,
+      "isPinned": true,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000110/",
+      "textTruncated": false
+    }
+  ],
+  "reading": {
+    "format": {
+      "text": "Carrossel (3), texto (2), vídeo (1), imagem (1) e enquete (1). Carrossel rende mais: média de 723 reações contra 182 nos outros 5.",
+      "kind": "fact",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/"
+    },
+    "topics": {
+      "text": "Metodologia de pesquisa (carrosséis e textos), bastidores (imagem de workshop) e perguntas ao leitor (enquete).",
+      "kind": "fact",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000103/"
+    },
+    "frequency": {
+      "text": "Cerca de 0,6 posts autorais por semana (8 em 90 dias), em quarta (3) e quinta-feira (5). Contagem do arquivo, sem trecho único de página que a comprove.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "tone": {
+      "text": "Direto, em segunda pessoa, abre com pergunta ou número.",
+      "kind": "fact",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/"
+    },
+    "cta": {
+      "text": "3 dos 8 posts convidam a baixar um material pelo primeiro comentário; os outros 5 não pedem nada.",
+      "kind": "fact",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000108/"
+    },
+    "topPost": {
+      "text": "O carrossel de 22 de outubro: 1.240 reações, 87 comentários, 64 reposts.",
+      "kind": "fact",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/"
+    }
+  },
+  "people": {
+    "sample": {
+      "postsRead": 5,
+      "commentsRead": 90,
+      "reactionsListRead": true
+    },
+    "audience": {
+      "basis": "commenters-and-reactors",
+      "roles": [
+        {
+          "label": "Gerente de produto",
+          "count": 34
+        },
+        {
+          "label": "Analista de pesquisa",
+          "count": 21
+        },
+        {
+          "label": "Diretoria",
+          "count": 9
+        }
+      ],
+      "sectors": [
+        {
+          "label": "Tecnologia",
+          "count": 40
+        },
+        {
+          "label": "Varejo",
+          "count": 18
+        }
+      ],
+      "note": "Inferência de 90 comentários e da lista de reações de 5 posts; o cargo vem do título que o LinkedIn mostra ao lado do comentário. Não é o perfil dos seguidores da página."
+    },
+    "commenters": {
+      "byRole": [
+        {
+          "role": "Gerente de produto",
+          "seniority": "manager",
+          "comments": 34
+        },
+        {
+          "role": "Analista de pesquisa",
+          "seniority": "specialist",
+          "comments": 21
+        },
+        {
+          "role": "Diretora de operações",
+          "seniority": "director",
+          "comments": 9
+        },
+        {
+          "role": "CEO",
+          "seniority": "c-level",
+          "comments": 4
+        }
+      ],
+      "unknownRole": 22
+    },
+    "representatives": [
+      {
+        "name": "Carlos Exemplo",
+        "title": "CEO da Alfa Pesquisa",
+        "seniority": "c-level",
+        "profileUrl": "https://www.linkedin.com/in/carlos-exemplo/",
+        "engagement": [
+          {
+            "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/",
+            "kind": "comment"
+          },
+          {
+            "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/",
+            "kind": "repost"
+          }
+        ],
+        "postsStatus": "read",
+        "posts": [
+          {
+            "publishedAt": "2026-11-20",
+            "format": "text",
+            "text": "Aprendi mais em uma entrevista que deu errado do que em dez que deram certo.",
+            "textTruncated": false,
+            "reactions": 640,
+            "comments": 48,
+            "reposts": 12,
+            "isRepost": false,
+            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000401/"
+          },
+          {
+            "publishedAt": "2026-10-28",
+            "format": "image",
+            "text": "Foto do time no evento de pesquisa: quem pergunta, aprende.",
+            "textTruncated": false,
+            "reactions": 310,
+            "comments": 15,
+            "reposts": 3,
+            "isRepost": false,
+            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000402/"
+          }
+        ],
+        "reading": {
+          "text": "Publica texto curto e pessoal, em primeira pessoa; o retorno por post é maior que o da página.",
+          "kind": "fact",
+          "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000401/"
+        }
+      },
+      {
+        "name": "Helena Exemplo",
+        "title": "Diretora de Pesquisa da Alfa Pesquisa",
+        "seniority": "director",
+        "profileUrl": "https://www.linkedin.com/in/helena-exemplo/",
+        "engagement": [
+          {
+            "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000108/",
+            "kind": "comment"
+          }
+        ],
+        "postsStatus": "read",
+        "posts": [
+          {
+            "publishedAt": "2026-11-12",
+            "format": "carousel",
+            "text": "Como montamos um roteiro de entrevista em três perguntas.",
+            "textTruncated": false,
+            "reactions": 420,
+            "comments": 27,
+            "reposts": 18,
+            "isRepost": false,
+            "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000403/"
+          }
+        ],
+        "reading": {
+          "text": "Carrosséis técnicos de método, no mesmo assunto da página; poucos posts, retorno alto.",
+          "kind": "hypothesis",
+          "url": null
+        }
+      },
+      {
+        "name": "Rafael Modelo",
+        "title": "Gerente de Marketing da Alfa Pesquisa",
+        "seniority": "manager",
+        "profileUrl": null,
+        "engagement": [
+          {
+            "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000104/",
+            "kind": "reaction"
+          }
+        ],
+        "postsStatus": "not_visible",
+        "posts": [],
+        "reading": null
+      },
+      {
+        "name": "Teresa Amostra",
+        "title": "Analista sênior da Alfa Pesquisa",
+        "seniority": "specialist",
+        "profileUrl": "https://www.linkedin.com/in/teresa-amostra/",
+        "engagement": [
+          {
+            "postUrl": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000103/",
+            "kind": "comment"
+          }
+        ],
+        "postsStatus": "not_read",
+        "posts": [],
+        "reading": null
+      }
+    ]
+  },
+  "newsletter": {
+    "status": "has",
+    "items": [
+      {
+        "name": "Pesquisa na Prática",
+        "url": "https://www.linkedin.com/newsletters/pesquisa-na-pratica-7000000000000000301/",
+        "frequency": "Quinzenal",
+        "subscribers": 4200,
+        "editions": [
+          {
+            "title": "Como recrutar 12 entrevistados em uma semana",
+            "publishedAt": "2026-12-01",
+            "url": "https://www.linkedin.com/pulse/como-recrutar-12-entrevistados-alfa-exemplo/"
+          },
+          {
+            "title": "O que fazer quando a amostra é pequena",
+            "publishedAt": "2026-11-17",
+            "url": "https://www.linkedin.com/pulse/amostra-pequena-alfa-exemplo/"
+          },
+          {
+            "title": "Checklist de briefing, versão comentada",
+            "publishedAt": "2026-11-03",
+            "url": "https://www.linkedin.com/pulse/checklist-briefing-alfa-exemplo/"
+          },
+          {
+            "title": "Erros comuns em enquete de produto",
+            "publishedAt": null,
+            "url": "https://www.linkedin.com/pulse/erros-enquete-alfa-exemplo/"
+          },
+          {
+            "title": "Bastidores de um relatório de tendências",
+            "publishedAt": "2026-10-06",
+            "url": null
+          }
+        ],
+        "reading": {
+          "text": "Edições longas sobre método de pesquisa, em tom didático, com checklist para baixar; o ângulo é ensinar o processo.",
+          "kind": "fact",
+          "url": "https://www.linkedin.com/pulse/amostra-pequena-alfa-exemplo/"
+        }
+      }
+    ],
+    "note": "A página tem 1 newsletter; nenhuma além da lida."
+  }
+}

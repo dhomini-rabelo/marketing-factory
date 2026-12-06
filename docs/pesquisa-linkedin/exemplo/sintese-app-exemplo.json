@@ -1,0 +1,102 @@
+{
+  "_aviso": "exemplo, dados fictícios. Campo `_aviso` só existe neste exemplo; o schema da rota (`z.object`, sem `strict`) o descarta, mas o Grok não o envia.",
+  "score": 7,
+  "rationale": "Canal de peso médio para o projeto. A Alfa Pesquisa (principal) publica pouco, cerca de 0,6 posts autorais por semana, mas com retorno alto em carrossel (média de 723 reações contra 182 dos outros formatos). A Beta Insights publica mais, cerca de 1,1 por semana, e rende menos (média de 41 reações, 0,8% dos seguidores). A nota combina a atividade dos dois, com o principal pesando mais, e a aderência do LinkedIn ao projeto. Reposts da Beta Insights não aparecem na página, então o desempenho dela é lido só por reações e comentários.",
+  "bestContent": {
+    "type": "Carrossel de checklist com material para baixar",
+    "evidence": "Carrossel da Alfa Pesquisa de 2026-10-22: 1.240 reações, 87 comentários e 64 reposts, cerca de 4 vezes a média dos demais formatos da página.",
+    "basis": "fact"
+  },
+  "findings": [
+    {
+      "competitor": "Alfa Pesquisa",
+      "aspect": "format",
+      "kind": "fact",
+      "statement": "Carrossel é o formato de maior retorno da Alfa Pesquisa: 3 carrosséis somam média de 723 reações, contra 182 nos outros 5 posts autorais.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/",
+      "excerpt": "Checklist de 7 passos para validar uma pesquisa de mercado antes de contratar.",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Alfa Pesquisa",
+      "aspect": "topic",
+      "kind": "fact",
+      "statement": "Tom direto, em segunda pessoa, abrindo com pergunta ao leitor; o tema dominante é metodologia de pesquisa.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/",
+      "excerpt": "Você ainda valida hipótese só com entrevista? Veja 5 erros que custam meses de projeto.",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Alfa Pesquisa",
+      "aspect": "frequency",
+      "kind": "hypothesis",
+      "statement": "Cerca de 0,6 posts autorais por semana (8 em 90 dias), quase sempre em quarta ou quinta-feira. Contagem feita no arquivo da coleta, sem trecho único de página que a comprove.",
+      "url": null,
+      "excerpt": null,
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Alfa Pesquisa",
+      "aspect": "performance",
+      "kind": "fact",
+      "statement": "Média de 385 reações por post autoral, cerca de 2,1% dos 18.400 seguidores; o melhor post chegou a 1.240 reações.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000105/",
+      "excerpt": "1.240 reações, 87 comentários, 64 reposts",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Alfa Pesquisa",
+      "aspect": "cta",
+      "kind": "fact",
+      "statement": "3 dos 8 posts autorais convidam a baixar um material, sempre pelo link do primeiro comentário; os outros 5 não pedem nada.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000108/",
+      "excerpt": "Baixe o modelo de briefing no link do primeiro comentário.",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Beta Insights",
+      "aspect": "format",
+      "kind": "fact",
+      "statement": "A maioria dos posts da Beta Insights é texto curto com link para o blog (9 de 14); vídeo aparece 2 vezes.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000201/",
+      "excerpt": "Novo estudo: o preço médio de pesquisa qualitativa subiu 12% no ano. Leia no blog.",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Beta Insights",
+      "aspect": "topic",
+      "kind": "fact",
+      "statement": "Tom institucional, em terceira pessoa; temas de benchmarks e notícias do setor, sem opinião própria.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000202/",
+      "excerpt": "A Beta Insights divulga o benchmark trimestral de pesquisa qualitativa.",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Beta Insights",
+      "aspect": "frequency",
+      "kind": "hypothesis",
+      "statement": "Cerca de 1,1 posts autorais por semana (14 em 90 dias), em terça (6), quinta (5) e segunda-feira (3). Contagem feita no arquivo da coleta, sem trecho único de página que a comprove.",
+      "url": null,
+      "excerpt": null,
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Beta Insights",
+      "aspect": "performance",
+      "kind": "fact",
+      "statement": "Média de 41 reações por post, 0,8% dos 5.200 seguidores; o melhor foi um vídeo de 2026-11-12 com 212 reações. Reposts não aparecem na página.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000203/",
+      "excerpt": "212 reações, 19 comentários",
+      "tool": "grok-bot"
+    },
+    {
+      "competitor": "Beta Insights",
+      "aspect": "cta",
+      "kind": "fact",
+      "statement": "9 dos 14 posts levam ao blog; nenhum pede contato, demonstração ou download.",
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000201/",
+      "excerpt": "Leia no blog.",
+      "tool": "grok-bot"
+    }
+  ]
+}
