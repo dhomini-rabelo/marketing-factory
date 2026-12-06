@@ -95,6 +95,18 @@ export function createSchema(database: Database): void {
       body TEXT NOT NULL,
       PRIMARY KEY (round_id, file_name)
     );
+    CREATE TABLE IF NOT EXISTS linkedin_competitors (
+      id TEXT NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      normalized_name TEXT NOT NULL,
+      name TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      status TEXT NOT NULL,
+      followers INTEGER,
+      post_count INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (project_id, normalized_name)
+    );
     CREATE TABLE IF NOT EXISTS competitor_approvals (
       project_id TEXT PRIMARY KEY REFERENCES projects(id),
       approval TEXT NOT NULL
