@@ -110,27 +110,66 @@ describe('linkedin competitors routes', () => {
     expect(read.body).toEqual({ ...example, name: 'Alfa Pesquisa', normalizedName: expect.any(String) })
   })
 
+  function list() {
+    return sendJson<{ competitors: LinkedinCompetitorSummaryHttp[] }>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${projectId}/channels/linkedin/competitors`,
+    })
+  }
+
   it('accepts 50 long posts and replaces only the saved competitor on the second save', async () => {
     const longPosts = Array.from({ length: 50 }, (_, position) => ({
       ...example.posts[0],
       text: 'a'.repeat(1500),
       url: `https://www.linkedin.com/feed/update/urn:li:activity:${position}/`,
     }))
-    expect((await put({ ...example, posts: longPosts })).status).toBe(201)
+    const firstAlfaCollectedAt = '2026-12-01T09:00:00-03:00'
+    const betaCollectedAt = '2026-12-03T11:30:00-03:00'
+    const secondAlfaCollectedAt = '2026-12-06T15:20:00-03:00'
+
+    expect((await put({ ...example, collectedAt: firstAlfaCollectedAt, posts: longPosts })).status).toBe(201)
     expect((await get()).body.posts).toHaveLength(50)
+    expect(
+      (await put({ ...example, competitor: 'Beta Insights', collectedAt: betaCollectedAt, followers: null }, 'Beta Insights'))
+        .status,
+    ).toBe(201)
 
-    expect((await put({ ...example, posts: [example.posts[0]] })).status).toBe(200)
-    expect((await put({ ...example, competitor: 'Beta Insights', followers: null }, 'Beta Insights')).status).toBe(201)
-
-    const list = await sendJson<{ competitors: LinkedinCompetitorSummaryHttp[] }>({
-      baseUrl: app.baseUrl,
-      method: 'GET',
-      path: `/projects/${projectId}/channels/linkedin/competitors`,
-    })
-    expect(list.body.competitors).toEqual([
-      expect.objectContaining({ name: 'Alfa Pesquisa', status: 'complete', followers: 18400, postCount: 1 }),
-      expect.objectContaining({ name: 'Beta Insights', followers: null, postCount: 10 }),
+    const betaBefore = await get('Beta Insights')
+    const listBefore = await list()
+    expect(listBefore.body.competitors).toEqual([
+      expect.objectContaining({
+        name: 'Alfa Pesquisa',
+        status: 'complete',
+        followers: 18400,
+        collectedAt: firstAlfaCollectedAt,
+        postCount: 50,
+      }),
+      expect.objectContaining({
+        name: 'Beta Insights',
+        status: 'complete',
+        followers: null,
+        collectedAt: betaCollectedAt,
+        postCount: 10,
+      }),
     ])
+
+    const replaced = await put({ ...example, collectedAt: secondAlfaCollectedAt, posts: [example.posts[0]] })
+    expect(replaced.status).toBe(200)
+
+    const listAfter = await list()
+    expect(listAfter.body.competitors).toEqual([
+      expect.objectContaining({
+        name: 'Alfa Pesquisa',
+        status: 'complete',
+        followers: 18400,
+        collectedAt: secondAlfaCollectedAt,
+        postCount: 1,
+      }),
+      listBefore.body.competitors[1],
+    ])
+    expect((await get()).body.posts).toHaveLength(1)
+    expect(await get('Beta Insights')).toEqual(betaBefore)
   })
 
   it('refuses posts beyond the limits with the invalid fields named', async () => {
@@ -153,6 +192,34 @@ describe('linkedin competitors routes', () => {
     const saved = await put(example, 'Fantasma')
     expect(saved.status).toBe(404)
     expect(saved.body.error.code).toBe('COMPETITOR_NOT_FOUND')
+  })
+
+  it('keeps the saved posts unchanged when the synthesis is saved afterwards', async () => {
+    await put(example)
+    await put({ ...example, competitor: 'Beta Insights' }, 'Beta Insights')
+    const alfaBefore = await get()
+    const betaBefore = await get('Beta Insights')
+    const listBefore = await list()
+
+    const synthesis = await sendJson({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: `/projects/${projectId}/channels/linkedin`,
+      body: {
+        score: 7,
+        rationale: 'Canal com boa tração',
+        bestContent: { type: 'Vídeo curto', evidence: '10 mil views', basis: 'fact' },
+        findings: [
+          { competitor: 'Alfa Pesquisa', aspect: 'format', kind: 'hypothesis', statement: 'Publica checklists' },
+        ],
+      },
+    })
+    expect(synthesis.status).toBe(201)
+
+    expect(alfaBefore.status).toBe(200)
+    expect(await get()).toEqual(alfaBefore)
+    expect(await get('Beta Insights')).toEqual(betaBefore)
+    expect(await list()).toEqual(listBefore)
   })
 
   it('accepts posts and representative posts without textTruncated and an audience without note, and returns them complete', async () => {
