@@ -1,26 +1,26 @@
 import { CompetitorApproval } from '@/api/models/competitor'
-import { ChannelItem } from '@/layout/components/sidebar/components/initial-research-section/channel-item'
-import { InitialResearchEmpty } from '@/layout/components/sidebar/components/initial-research-section/initial-research-empty'
-import { InitialResearchError } from '@/layout/components/sidebar/components/initial-research-section/initial-research-error'
-import { InitialResearchLoading } from '@/layout/components/sidebar/components/initial-research-section/initial-research-loading'
-import { SeoItem } from '@/layout/components/sidebar/components/initial-research-section/seo-item'
+import { ChannelItem } from '@/layout/components/sidebar/components/social-networks-group/channel-item'
+import { SeoItem } from '@/layout/components/sidebar/components/social-networks-group/seo-item'
+import { SocialNetworksGroupEmpty } from '@/layout/components/sidebar/components/social-networks-group/social-networks-group-empty'
+import { SocialNetworksGroupError } from '@/layout/components/sidebar/components/social-networks-group/social-networks-group-error'
+import { SocialNetworksGroupLoading } from '@/layout/components/sidebar/components/social-networks-group/social-networks-group-loading'
 import { useChannelsData } from '@/layout/hooks/api/use-channels-data'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 
-type InitialResearchSectionProps = {
+type SocialNetworksGroupProps = {
   projectId: string
 }
 
-export function InitialResearchSection({ projectId }: InitialResearchSectionProps) {
+export function SocialNetworksGroup({ projectId }: SocialNetworksGroupProps) {
   const channelsRequest = useChannelsData(projectId)
   const competitorsRequest = useCompetitorsData(projectId)
   const { data, isLoading, isError } = channelsRequest.state
   const isDimmed = competitorsRequest.state.data?.approval === CompetitorApproval.PENDING
 
   function renderChannels() {
-    if (isLoading) return <InitialResearchLoading />
-    if (isError) return <InitialResearchError onRetry={() => channelsRequest.actions.refetch()} />
-    if (!data || data.length === 0) return <InitialResearchEmpty />
+    if (isLoading) return <SocialNetworksGroupLoading />
+    if (isError) return <SocialNetworksGroupError onRetry={() => channelsRequest.actions.refetch()} />
+    if (!data || data.length === 0) return <SocialNetworksGroupEmpty />
 
     return data.map((summary) => (
       <ChannelItem key={summary.channel} projectId={projectId} summary={summary} isDimmed={isDimmed} />
@@ -28,8 +28,8 @@ export function InitialResearchSection({ projectId }: InitialResearchSectionProp
   }
 
   return (
-    <section className="grid content-start gap-px">
-      <h6 className="mb-1 px-2 text-xs font-medium text-white/62">Pesquisa inicial</h6>
+    <section aria-label="Redes sociais" className="grid content-start gap-px">
+      <SeoItem projectId={projectId} />
       {isDimmed && (
         <p className="flex items-start gap-[7px] px-2 pb-2 pt-0.5 text-xs leading-snug text-white/70">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" className="mt-px flex-none">
@@ -40,7 +40,6 @@ export function InitialResearchSection({ projectId }: InitialResearchSectionProp
         </p>
       )}
       {renderChannels()}
-      <SeoItem projectId={projectId} isDimmed={isDimmed} />
     </section>
   )
 }

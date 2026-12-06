@@ -1,8 +1,8 @@
-type InitialResearchErrorProps = {
+type SocialNetworksGroupErrorProps = {
   onRetry: () => void
 }
 
-export function InitialResearchError({ onRetry }: InitialResearchErrorProps) {
+export function SocialNetworksGroupError({ onRetry }: SocialNetworksGroupErrorProps) {
   return (
     <div role="alert" className="px-2 text-sm">
       <p className="text-white/78">Não foi possível carregar os canais.</p>

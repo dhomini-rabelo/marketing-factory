@@ -49,24 +49,24 @@ function renderSidebar(routes: MockRoutes) {
 }
 
 describe('Sidebar SEO item', () => {
-  it('shows "SEO e blog" with no score and opens the new screen when clicked', async () => {
+  it('shows "SEO" with no score and opens the new screen when clicked', async () => {
     const { user } = renderSidebar(buildRoutes(approvedList, { body: { channels: [channel] } }))
 
-    const item = await screen.findByRole('link', { name: 'SEO e blog' })
+    const item = await screen.findByRole('link', { name: 'SEO' })
     expect(item).toHaveAttribute('href', SEO_PATH)
     expect(item).not.toHaveAttribute('aria-current')
     expect(within(item).queryByText(/^\d+$/)).not.toBeInTheDocument()
-    expect(item.textContent).toBe('SEO e blog')
+    expect(item.textContent).toBe('SEO')
 
     await user.click(item)
 
-    expect(screen.getByRole('link', { name: 'SEO e blog' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'SEO' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('shows the item even when the channels list is empty', async () => {
     renderSidebar(buildRoutes(approvedList, { body: { channels: [] } }))
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
   it('shows the item even when the channels list fails to load', async () => {
@@ -77,21 +77,21 @@ describe('Sidebar SEO item', () => {
       }),
     )
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
   it('shows the item while the channels list is still loading', async () => {
     renderSidebar(buildRoutes(approvedList, () => new Promise<never>(() => undefined)))
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
-  it('dims the item together with the channels while the competitors list is pending', async () => {
+  it('does not dim the SEO item while the competitors list is pending', async () => {
     renderSidebar(buildRoutes(pendingList, { body: { channels: [channel] } }))
 
-    const item = await screen.findByRole('link', { name: 'SEO e blog' })
+    const item = await screen.findByRole('link', { name: 'SEO' })
     await screen.findByText(/Libera depois que você aprovar/)
 
-    expect(item.className).toContain('opacity-60')
+    expect(item.className).not.toContain('opacity-60')
   })
 })

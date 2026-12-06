@@ -3,16 +3,15 @@ import { getNavItemClassName } from '@/layout/components/sidebar/utils/nav-item-
 
 type SeoItemProps = {
   projectId: string
-  isDimmed: boolean
 }
 
-export function SeoItem({ projectId, isDimmed }: SeoItemProps) {
+export function SeoItem({ projectId }: SeoItemProps) {
   return (
     <NavLink
       to={`/projects/${projectId}/channels/seo`}
-      className={({ isActive }) => getNavItemClassName(isActive, isDimmed)}
+      className={({ isActive }) => getNavItemClassName(isActive, false)}
     >
-      <span>SEO e blog</span>
+      <span>SEO</span>
     </NavLink>
   )
 }

@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router'
 import type { ChannelSummary } from '@/api/models/channel-analysis'
-import { ChannelBadge } from '@/layout/components/sidebar/components/initial-research-section/channel-badge'
+import { ChannelBadge } from '@/layout/components/sidebar/components/social-networks-group/channel-badge'
 import { Seal } from '@/layout/components/sidebar/components/seal'
 import { getNavItemClassName } from '@/layout/components/sidebar/utils/nav-item-class-names'
 import { CHANNEL_KEYS } from '@/layout/utils/competitor-analysis/keys'

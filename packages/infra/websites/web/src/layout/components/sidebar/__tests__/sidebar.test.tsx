@@ -236,7 +236,9 @@ describe("Sidebar", () => {
       expect(
         requestsTo("GET", API_ROUTES.competitors.list(SECOND_PROJECT_ID)),
       ).toHaveLength(1);
-      expect(await screen.findByText("aprovada")).toBeInTheDocument();
+      expect(screen.getByRole("link", { name: /Reddit/ })).not.toHaveClass(
+        "opacity-60",
+      );
     });
 
     it("shows only the logo and the select, without sections, when no project is open", async () => {
@@ -291,40 +293,125 @@ describe("Sidebar", () => {
     });
   });
 
-  describe("Concorrentes section", () => {
-    it.each([
-      ["no list yet", noList, "sem lista"],
-      ["a list waiting for approval", pendingList, "aguardando aprovação"],
-      ["an approved list", approvedList, "aprovada"],
-    ])(
-      'shows the "Lista de concorrentes" item with the seal for %s',
-      async (_description, list, seal) => {
-        renderSidebar(buildRoutes(FIRST_PROJECT_ID, list, channels));
+  describe("Project menu", () => {
+    const networkChannels: ChannelSummary[] = [
+      ...channels,
+      buildChannel(Channel.SITE_PRICING, { score: 7 }),
+      buildChannel(Channel.ADS, { score: 4 }),
+    ];
 
-        const item = await screen.findByRole("link", {
-          name: /Lista de concorrentes/,
-        });
+    function getProjectNav() {
+      return screen.getByRole("navigation", { name: "Projeto" });
+    }
 
-        expect(await within(item).findByText(seal)).toBeInTheDocument();
-        expect(item).toHaveAttribute(
-          "href",
-          `/projects/${FIRST_PROJECT_ID}/competitors`,
-        );
-      },
-    );
+    it('lists the "Início" link and then the "Redes sociais" group, without group titles', async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels));
 
-    it("shows the item without a seal while the list is loading", () => {
-      renderSidebar({
-        [competitorsRoute(FIRST_PROJECT_ID)]: neverReplies,
-        [channelsRoute(FIRST_PROJECT_ID)]: neverReplies,
+      await screen.findByRole("link", { name: /LinkedIn/ });
+      const nav = getProjectNav();
+      const entries = Array.from(nav.children);
+
+      expect(entries).toHaveLength(2);
+      expect(entries[0]).toHaveAccessibleName("Início");
+      expect(entries[1]).toBe(
+        within(nav).getByRole("region", { name: "Redes sociais" }),
+      );
+      expect(within(nav).queryByRole("heading")).not.toBeInTheDocument();
+    });
+
+    it("has no entry for the competitors list in the menu", async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels));
+
+      await screen.findByRole("link", { name: /LinkedIn/ });
+
+      expect(
+        screen.queryByRole("link", { name: /Lista de concorrentes/ }),
+      ).not.toBeInTheDocument();
+      expect(
+        within(getProjectNav())
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).not.toContain(`/projects/${FIRST_PROJECT_ID}/competitors`);
+    });
+
+    it("shows the house icon in the \"Início\" link, pointing to the project page", async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels));
+
+      const home = await screen.findByRole("link", { name: "Início" });
+
+      expect(home.querySelector("svg")).not.toBeNull();
+      expect(home).toHaveAttribute("href", `/projects/${FIRST_PROJECT_ID}`);
+    });
+
+    it("lists SEO first and then the channels in the order of the API, including site and ads", async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, approvedList, networkChannels));
+
+      await screen.findByRole("link", { name: /Anúncios/ });
+      const group = screen.getByRole("region", { name: "Redes sociais" });
+
+      expect(
+        within(group)
+          .getAllByRole("link")
+          .map((link) => link.getAttribute("href")),
+      ).toEqual([
+        `/projects/${FIRST_PROJECT_ID}/channels/seo`,
+        `/projects/${FIRST_PROJECT_ID}/channels/linkedin`,
+        `/projects/${FIRST_PROJECT_ID}/channels/instagram`,
+        `/projects/${FIRST_PROJECT_ID}/channels/x`,
+        `/projects/${FIRST_PROJECT_ID}/channels/tiktok`,
+        `/projects/${FIRST_PROJECT_ID}/channels/youtube`,
+        `/projects/${FIRST_PROJECT_ID}/channels/site-pricing`,
+        `/projects/${FIRST_PROJECT_ID}/channels/ads`,
+      ]);
+      expect(
+        within(group).getByRole("link", { name: /Site e preço/ }),
+      ).toBeInTheDocument();
+    });
+
+    it("dims the channels but not the SEO link while the list is pending", async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels));
+
+      expect(await screen.findByRole("link", { name: /LinkedIn/ })).toHaveClass(
+        "opacity-60",
+      );
+      expect(screen.getByRole("link", { name: "SEO" })).not.toHaveClass(
+        "opacity-60",
+      );
+    });
+
+    it('marks "Início" as the current page when the competitors tab is open', async () => {
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels), {
+        initialEntry: `/projects/${FIRST_PROJECT_ID}/competitors`,
       });
 
-      expect(screen.queryByText("sem lista")).not.toBeInTheDocument();
-      expect(screen.queryByText("aprovada")).not.toBeInTheDocument();
+      expect(await screen.findByRole("link", { name: "Início" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    it('marks "Início" as the current page on the project page and not on a channel', async () => {
+      const { unmount } = renderSidebar(
+        buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels),
+      );
+
+      expect(await screen.findByRole("link", { name: "Início" })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+      unmount();
+
+      renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, networkChannels), {
+        initialEntry: `/projects/${FIRST_PROJECT_ID}/channels/linkedin`,
+      });
+
+      expect(await screen.findByRole("link", { name: "Início" })).not.toHaveAttribute(
+        "aria-current",
+      );
     });
   });
 
-  describe("Pesquisa inicial section", () => {
+  describe("Redes sociais group", () => {
     it("dims the section and shows the note while the list is not approved", async () => {
       renderSidebar(buildRoutes(FIRST_PROJECT_ID, pendingList, channels));
 
