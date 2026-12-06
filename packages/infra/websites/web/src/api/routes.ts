@@ -17,6 +17,11 @@ export const API_ROUTES = {
       `/projects/${projectId}/competitors/${competitorId}`,
     approval: (projectId: string) => `/projects/${projectId}/competitors-approval`,
   },
+  linkedinCompetitors: {
+    list: (projectId: string) => `/projects/${projectId}/channels/linkedin/competitors`,
+    detail: (projectId: string, competitorName: string) =>
+      `/projects/${projectId}/channels/linkedin/competitors/${encodeURIComponent(competitorName)}`,
+  },
   seo: {
     rounds: (projectId: string) => `/projects/${projectId}/seo/rounds`,
     round: (projectId: string, roundId: string) => `/projects/${projectId}/seo/rounds/${roundId}`,
