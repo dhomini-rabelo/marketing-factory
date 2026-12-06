@@ -1,0 +1,70 @@
+import { useParams } from 'react-router'
+import { ApiError } from '@/api/client'
+import { useChannelData } from '@/layout/hooks/api/use-channel-data'
+import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
+import { useLinkedinCompetitorsFullData } from '@/layout/hooks/api/use-linkedin-competitors-full-data'
+import { BestContent } from '@/pages/channel/components/best-content'
+import { ChannelError } from '@/pages/channel/components/channel-error'
+import { ChannelHeader } from '@/pages/channel/components/channel-header'
+import { ChannelLoading } from '@/pages/channel/components/channel-loading'
+import { ChannelNotFound } from '@/pages/channel/components/channel-not-found'
+import { ChannelScore } from '@/pages/channel/components/channel-score'
+import { PartialNotice } from '@/pages/channel/components/partial-notice'
+import { AspectBlocksWithPosts } from '@/pages/channel/linkedin/components/aspect-blocks-with-posts'
+import { CompetitorsSection } from '@/pages/channel/linkedin/components/competitors-section'
+import { LinkedinNotCollected } from '@/pages/channel/linkedin/components/linkedin-not-collected'
+import { LinkedinPostsNotSaved } from '@/pages/channel/linkedin/components/linkedin-posts-not-saved'
+import { OriginSeal } from '@/pages/channel/linkedin/components/origin-label'
+import { buildCompetitorEntries } from '@/pages/channel/linkedin/utils/competitor-entries'
+import { groupFindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
+
+const CHANNEL_NAME = 'LinkedIn'
+const LINKEDIN_CHANNEL = 'linkedin'
+const CHANNEL_NOT_FOUND_CODE = 'CHANNEL_NOT_FOUND'
+const ANALYSIS_NOT_FOUND_CODE = 'ANALYSIS_NOT_FOUND'
+
+export function LinkedinChannelPage() {
+  const { projectId = '' } = useParams()
+  const channelRequest = useChannelData({ projectId, channel: LINKEDIN_CHANNEL, enabled: true })
+  const competitorsRequest = useCompetitorsData(projectId)
+  const fullRequest = useLinkedinCompetitorsFullData({ projectId, enabled: true })
+  const { data: analysis, isLoading, isError, error } = channelRequest.state
+
+  if (isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) return <ChannelLoading />
+
+  if (isError) {
+    const code = error instanceof ApiError ? error.code : null
+    if (code === CHANNEL_NOT_FOUND_CODE) return <ChannelNotFound />
+    if (code === ANALYSIS_NOT_FOUND_CODE) return <LinkedinNotCollected channelName={CHANNEL_NAME} projectId={projectId} />
+    return <ChannelError onRetry={() => channelRequest.actions.refetch()} />
+  }
+
+  if (!analysis) return <ChannelLoading />
+
+  const approved = competitorsRequest.state.data?.competitors ?? []
+  const findingsByAspect = groupFindingsByAspect(analysis.findings, approved)
+  const entries = buildCompetitorEntries(approved, fullRequest.state.competitors)
+
+  return (
+    <div className="grid content-start gap-5 px-9 pb-10 pt-7">
+      <ChannelHeader
+        projectId={projectId}
+        channelName={CHANNEL_NAME}
+        collectedAt={analysis.collectedAt}
+        findingsByAspect={findingsByAspect}
+        titleAddon={<OriginSeal />}
+      />
+      {analysis.partial && <PartialNotice />}
+      <div className="grid grid-cols-2 gap-4">
+        <ChannelScore score={analysis.score} rationale={analysis.rationale} />
+        <BestContent bestContent={analysis.bestContent} />
+      </div>
+      <AspectBlocksWithPosts findingsByAspect={findingsByAspect} entries={entries} />
+      {entries.length > 0 ? (
+        <CompetitorsSection entries={entries} hasError={fullRequest.state.hasError} />
+      ) : (
+        <LinkedinPostsNotSaved />
+      )}
+    </div>
+  )
+}

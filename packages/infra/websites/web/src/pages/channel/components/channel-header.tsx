@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { formatDate } from '@/pages/project/utils/format-date'
 import type { FindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
@@ -7,13 +8,14 @@ type ChannelHeaderProps = {
   channelName: string
   collectedAt: string
   findingsByAspect: FindingsByAspect
+  titleAddon?: ReactNode
 }
 
 function pluralize(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`
 }
 
-export function ChannelHeader({ projectId, channelName, collectedAt, findingsByAspect }: ChannelHeaderProps) {
+export function ChannelHeader({ projectId, channelName, collectedAt, findingsByAspect, titleAddon }: ChannelHeaderProps) {
   const { findingsCount, factsCount, hypothesesCount, competitorsWithFinding, activeCompetitorsCount } = findingsByAspect
 
   return (
@@ -25,7 +27,10 @@ export function ChannelHeader({ projectId, channelName, collectedAt, findingsByA
         {' / Pesquisa inicial / '}
         {channelName}
       </nav>
-      <h1 className="font-brand text-[34px] font-extrabold leading-tight tracking-[-0.025em]">{channelName}</h1>
+      <h1 className="font-brand text-[34px] font-extrabold leading-tight tracking-[-0.025em]">
+        {channelName}
+        {titleAddon}
+      </h1>
       <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2">
         <span>Coletado {formatDate(collectedAt)}</span>
         {activeCompetitorsCount > 0 && (
