@@ -23,4 +23,9 @@ export const API_ROUTES = {
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
+  searchSnapshots: {
+    list: (projectId: string) => `/projects/${projectId}/search-snapshots`,
+    detail: (projectId: string, snapshotId: string) =>
+      `/projects/${projectId}/search-snapshots/${snapshotId}`,
+  },
 }
