@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Alfa Pesquisa",
+    "role": "main",
+    "marketFocus": "Pesquisa de mercado para validação de produto",
+    "services": "Estudos qualitativos e quantitativos sob demanda",
+    "features": "Carrosséis, checklists e newsletter quinzenal",
+    "audience": "Gerentes de produto e analistas de pesquisa",
+    "rationale": "Maior presença no LinkedIn entre os concorrentes diretos.",
+    "url": "https://alfa-pesquisa.example"
+  },
+  {
+    "name": "Beta Insights",
+    "role": "secondary",
+    "marketFocus": "Estudos de tendências de consumo",
+    "services": "Relatórios anuais e estudos sob medida",
+    "features": "Posts de texto e artigos",
+    "audience": "Marketing de varejo",
+    "rationale": "Publica pouco e com baixo retorno.",
+    "url": "https://beta-insights.example"
+  },
+  {
+    "name": "Gama Dados",
+    "role": "secondary",
+    "marketFocus": "Painéis de dados para marketing",
+    "services": "Painéis e guias",
+    "features": "Documentos e enquetes",
+    "audience": "Equipes de marketing",
+    "rationale": "Coleta parcial por limite de leitura.",
+    "url": "https://gama-dados.example"
+  },
+  {
+    "name": "Delta Mercado",
+    "role": "secondary",
+    "marketFocus": "Percepção de marca",
+    "services": "Estudos trimestrais",
+    "features": "Vídeos e carrosséis",
+    "audience": "Diretoria de marca",
+    "rationale": "Tem três newsletters.",
+    "url": "https://delta-mercado.example"
+  },
+  {
+    "name": "Épsilon Estudos",
+    "role": "secondary",
+    "marketFocus": "Estudos acadêmicos aplicados",
+    "services": "Consultoria em pesquisa",
+    "features": "Sem posts recentes",
+    "audience": "Universidades",
+    "rationale": "Página sem posts na janela.",
+    "url": "https://epsilon-estudos.example"
+  }
+]

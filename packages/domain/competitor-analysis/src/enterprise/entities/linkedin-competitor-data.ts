@@ -25,7 +25,7 @@ export type LinkedinReadingKey = 'format' | 'topics' | 'frequency' | 'tone' | 'c
 export type LinkedinReadingAnswer = {
   text: string
   kind: 'fact' | 'hypothesis'
-  url?: string
+  url?: string | null
 }
 
 export type LinkedinReading = Record<LinkedinReadingKey, LinkedinReadingAnswer>
