@@ -234,6 +234,18 @@ importers:
         specifier: workspace:*
         version: link:../../modules/utils
 
+  packages/domain/search-performance:
+    dependencies:
+      '@domain/base':
+        specifier: workspace:*
+        version: link:../base
+      '@domain/projects':
+        specifier: workspace:*
+        version: link:../projects
+      '@modules/utils':
+        specifier: workspace:*
+        version: link:../../modules/utils
+
   packages/infra/db:
     dependencies:
       '@domain/base':
