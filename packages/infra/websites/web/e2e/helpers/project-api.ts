@@ -1,6 +1,7 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { uniqueName } from '@e2e/helpers/unique-name'
 import { saveSeoRound } from '../../../../http/scripts/seed-demo-seo'
+import { saveSearchSnapshots } from '../../../../http/scripts/seed-demo-search-snapshot'
 
 export const API_URL = 'http://127.0.0.1:7341'
 
@@ -133,4 +134,8 @@ export async function approveCompetitorsViaApi(request: APIRequestContext, proje
 
 export async function saveSeoRoundViaApi(projectId: string): Promise<void> {
   await saveSeoRound(API_URL, projectId, 'complete')
+}
+
+export async function saveSearchSnapshotsViaApi(projectId: string): Promise<void> {
+  await saveSearchSnapshots(API_URL, projectId)
 }
