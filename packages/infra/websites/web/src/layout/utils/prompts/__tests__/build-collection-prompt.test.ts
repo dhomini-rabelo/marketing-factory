@@ -36,10 +36,41 @@ describe('buildCollectionPrompt', () => {
 
   it('does not ask the repository for audience, value proposition, competitors or tone of voice', () => {
     expect(prompt).toContain(
-      'Não procure nem grave público-alvo, dores, proposta de valor, diferenciais, concorrentes, tom de voz',
+      'Não procure no repositório público-alvo, dores, proposta de valor, diferenciais, concorrentes, tom de voz',
     )
     expect(prompt).toContain('coletado em outra etapa')
     expect(prompt).not.toContain('Cubra estas 10 categorias')
+  })
+
+  it('asks the user for audience, pains, value proposition, differentials, tone of voice and positioning', () => {
+    expect(prompt).toContain('pergunte ao usuário, nesta conversa')
+    expect(prompt).toContain(
+      'público-alvo, as dores, a proposta de valor, os diferenciais, o tom de voz e o posicionamento',
+    )
+  })
+
+  it('saves the answers under the fixed audience title', () => {
+    expect(prompt).toContain(
+      `PUT ${API_URL}/projects/${PROJECT_ID}/documents no título "Público-alvo e posicionamento"`,
+    )
+  })
+
+  it('does not search for the audience answers in the repository nor invent them', () => {
+    expect(prompt).toContain('Não procure essas respostas no repositório e não as invente')
+  })
+
+  it('saves only what the user answered', () => {
+    expect(prompt).toContain('"não informado"')
+    expect(prompt).toContain('Sem nenhuma resposta, não grave o documento')
+  })
+
+  it('asks before reading the repository and still saves the overview last', () => {
+    expect(prompt).toContain('antes de ler o repositório')
+    expect(prompt).toContain('grave a visão geral por último')
+  })
+
+  it('reports in the final answer whether the audience document was saved', () => {
+    expect(prompt).toContain('Na resposta final, diga se gravou')
   })
 
   it('marks the prices found in the repository as to be confirmed', () => {
