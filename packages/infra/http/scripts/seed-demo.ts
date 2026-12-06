@@ -1,4 +1,5 @@
 import { DEMO_CHANNEL_ANALYSES, DEMO_COMPETITORS, DemoCompetitor, MARKED_COMPETITOR_NAMES } from './seed-demo-collection'
+import { seedLinkedinPosts } from './seed-demo-linkedin'
 import { SEO_DEMO_COMPETITORS, SeoVariant, saveSeoRound } from './seed-demo-seo'
 import { sendJson } from './send-json'
 
@@ -29,6 +30,7 @@ type SeedOptions = {
   collectionProjectName: string | null
   approveCompetitors: boolean
   seoVariant: SeoVariant | null
+  linkedinPosts: boolean
 }
 
 const DEFAULT_API_URL = 'http://127.0.0.1:7341'
@@ -221,12 +223,19 @@ function readSeedOptions(args: string[]): SeedOptions {
     collectionProjectName: readCollectionProjectName(args),
     approveCompetitors: args.includes('--aprovada'),
     seoVariant: readSeoVariant(args),
+    linkedinPosts: args.includes('--linkedin-posts'),
   }
   if (options.approveCompetitors && options.collectionProjectName === null) {
     throw new Error('--aprovada só vale junto com --coleta')
   }
   if (options.seoVariant !== null && !options.approveCompetitors) {
     throw new Error('--seo só vale junto com --coleta e --aprovada')
+  }
+  if (options.linkedinPosts && !options.approveCompetitors) {
+    throw new Error('--linkedin-posts só vale junto com --coleta e --aprovada')
+  }
+  if (options.linkedinPosts && options.seoVariant !== null) {
+    throw new Error('Use --seo ou --linkedin-posts, não os dois')
   }
   return options
 }
@@ -304,6 +313,12 @@ async function seedDemo(apiUrl: string, options: SeedOptions): Promise<string | 
     if (options.seoVariant !== null) {
       await saveSeoRound(apiUrl, projectId, options.seoVariant)
     }
+    if (options.linkedinPosts) {
+      await seedLinkedinPosts(apiUrl, {
+        projectId,
+        synthesisOnlyProjectId: projectIdsByName.get('Clínica Lume') as string,
+      })
+    }
     return projectId
   }
 
@@ -321,6 +336,9 @@ seedDemo(apiUrl, options)
       const approval = options.approveCompetitors ? 'aprovada' : 'aguardando aprovação'
       const competitorsCount = listCollectionCompetitors(options.seoVariant).length
       console.log(`Coleta gravada em ${options.collectionProjectName}: ${competitorsCount} concorrentes (${approval}) e ${DEMO_CHANNEL_ANALYSES.length} canais`)
+    }
+    if (options.linkedinPosts) {
+      console.log(`Posts do LinkedIn gravados em ${options.collectionProjectName}: 5 concorrentes e síntese`)
     }
     if (options.seoVariant !== null) {
       console.log(`SEO gravado (${options.seoVariant}): projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/seo`)

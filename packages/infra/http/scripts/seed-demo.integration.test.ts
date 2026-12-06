@@ -7,6 +7,10 @@ import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ChannelAnalysisHttp, ChannelSummaryHttp } from '@infra/http/presenters/channel-analysis-presenter'
 import type { CompetitorHttp } from '@infra/http/presenters/competitor-presenter'
 import type { DocumentListItemHttp } from '@infra/http/presenters/document-presenter'
+import type {
+  LinkedinCompetitorHttp,
+  LinkedinCompetitorSummaryHttp,
+} from '@infra/http/presenters/linkedin-competitor-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { SeoRoundHttp, SeoRoundSummaryHttp } from '@infra/http/presenters/seo-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
@@ -94,7 +98,7 @@ describe('seed-demo script', () => {
   describe('with --coleta', () => {
     beforeEach(() => {
       app.database.exec(
-        'DELETE FROM seo_round_documents; DELETE FROM seo_round_competitors; DELETE FROM seo_rounds; DELETE FROM channel_findings; DELETE FROM channel_analyses; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+        'DELETE FROM linkedin_competitors; DELETE FROM seo_round_documents; DELETE FROM seo_round_competitors; DELETE FROM seo_rounds; DELETE FROM channel_findings; DELETE FROM channel_analyses; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
       )
     })
 
@@ -212,6 +216,62 @@ describe('seed-demo script', () => {
     it('rejects --coleta without a project name and --aprovada without --coleta', async () => {
       await expect(runSeed(['--coleta'])).rejects.toMatchObject({ code: 1 })
       await expect(runSeed(['--aprovada'])).rejects.toMatchObject({ code: 1 })
+    })
+
+    describe('with --linkedin-posts', () => {
+      const LINKEDIN_NAMES = ['Alfa Pesquisa', 'Beta Insights', 'Gama Dados', 'Delta Mercado', 'Épsilon Estudos']
+
+      function readLinkedin<Body>(projectId: string | undefined, path: string) {
+        return sendJson<Body>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/channels/linkedin${path}`,
+        })
+      }
+
+      async function readCompetitor(projectId: string | undefined, name: string) {
+        const result = await readLinkedin<LinkedinCompetitorHttp>(projectId, `/competitors/${encodeURIComponent(name)}`)
+        return result.body
+      }
+
+      it('saves the five competitors with the posts, people and newsletter variations', async () => {
+        await runSeed(['--coleta', 'Bancada', '--aprovada', '--linkedin-posts'])
+
+        const projectId = await findProjectId('Bancada')
+        const list = await readLinkedin<{ competitors: LinkedinCompetitorSummaryHttp[] }>(projectId, '/competitors')
+        expect(list.body.competitors.map((competitor) => competitor.name)).toEqual(LINKEDIN_NAMES)
+        expect(list.body.competitors.map((competitor) => competitor.status)).toContain('partial')
+        expect(list.body.competitors.map((competitor) => competitor.status)).toContain('complete')
+
+        const alfa = await readCompetitor(projectId, 'Alfa Pesquisa')
+        expect(alfa.people).toBeDefined()
+        expect(alfa.newsletter).toBeDefined()
+        expect((await readCompetitor(projectId, 'Delta Mercado')).people).toBeUndefined()
+        expect((await readCompetitor(projectId, 'Épsilon Estudos')).newsletter).toBeUndefined()
+      })
+
+      it('saves the synthesis alone in Clínica Lume and nothing in Rota da Feira', async () => {
+        await runSeed(['--coleta', 'Bancada', '--aprovada', '--linkedin-posts'])
+
+        const lume = await findProjectId('Clínica Lume')
+        const synthesis = await readLinkedin<ChannelAnalysisHttp>(lume, '')
+        expect(synthesis.status).toBe(200)
+        expect(synthesis.body.findings.length).toBeGreaterThan(0)
+        const lumePosts = await readLinkedin<{ competitors: LinkedinCompetitorSummaryHttp[] }>(lume, '/competitors')
+        expect(lumePosts.body.competitors).toEqual([])
+
+        const feira = await findProjectId('Rota da Feira')
+        expect((await readLinkedin<ErrorBody>(feira, '')).status).toBe(404)
+      })
+
+      it('rejects the flag without --aprovada and together with --seo', async () => {
+        await expect(runSeed(['--coleta', 'Bancada', '--linkedin-posts'])).rejects.toMatchObject({
+          stderr: expect.stringContaining('--linkedin-posts só vale junto com --coleta e --aprovada'),
+        })
+        await expect(runSeed(['--coleta', 'Bancada', '--aprovada', '--seo', '--linkedin-posts'])).rejects.toMatchObject({
+          stderr: expect.stringContaining('Use --seo ou --linkedin-posts, não os dois'),
+        })
+      })
     })
 
     describe('with the seo flags', () => {

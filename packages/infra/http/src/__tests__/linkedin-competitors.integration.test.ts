@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { CHANNEL_ORDER } from '@domain/competitor-analysis'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type {
@@ -152,5 +153,242 @@ describe('linkedin competitors routes', () => {
     const saved = await put(example, 'Fantasma')
     expect(saved.status).toBe(404)
     expect(saved.body.error.code).toBe('COMPETITOR_NOT_FOUND')
+  })
+
+  describe('people', () => {
+    const readRepresentative = example.people!.representatives[0]
+    const unreadRepresentative = example.people!.representatives[3]
+
+    function buildPeople(representatives: unknown[]) {
+      return { ...example.people, representatives }
+    }
+
+    function representativesWith(readCount: number, total: number) {
+      return Array.from({ length: total }, (_, position) =>
+        position < readCount ? readRepresentative : unreadRepresentative,
+      )
+    }
+
+    async function fieldsOf(body: unknown) {
+      const result = await put(body)
+      expect(result.status).toBe(400)
+      return result.body.error.fields?.map((field) => field.field)
+    }
+
+    it('accepts 10 representatives with 3 reading 5 posts each and returns them as saved', async () => {
+      const fivePosts = Array.from({ length: 5 }, () => readRepresentative.posts[0])
+      const representatives = [
+        ...Array.from({ length: 3 }, () => ({ ...readRepresentative, posts: fivePosts })),
+        ...representativesWith(0, 7),
+      ]
+      const body = { ...example, people: buildPeople(representatives) }
+
+      expect((await put(body)).status).toBe(201)
+      expect((await get()).body.people).toEqual(body.people)
+    })
+
+    it('accepts a file without people', async () => {
+      const { people: _removed, ...withoutPeople } = example
+
+      expect((await put(withoutPeople)).status).toBe(201)
+      expect((await get()).body.people).toBeUndefined()
+    })
+
+    it('refuses 11 representatives, 4 read representatives and 6 posts of one representative', async () => {
+      expect(await fieldsOf({ ...example, people: buildPeople(representativesWith(0, 11)) })).toEqual([
+        'people.representatives',
+      ])
+      expect(await fieldsOf({ ...example, people: buildPeople(representativesWith(4, 4)) })).toEqual([
+        'people.representatives',
+      ])
+
+      const sixPosts = Array.from({ length: 6 }, () => readRepresentative.posts[0])
+      expect(
+        await fieldsOf({
+          ...example,
+          people: buildPeople([{ ...readRepresentative, posts: sixPosts }]),
+        }),
+      ).toEqual(['people.representatives[0].posts'])
+    })
+
+    it('refuses invalid representative values naming each field', async () => {
+      const invalid = {
+        ...readRepresentative,
+        seniority: 'boss',
+        profileUrl: 'não é url',
+        engagement: [{ ...readRepresentative.engagement[0], kind: 'like' }],
+        posts: [{ ...readRepresentative.posts[0], text: 'a'.repeat(601) }],
+      }
+
+      expect(await fieldsOf({ ...example, people: buildPeople([invalid]) })).toEqual([
+        'people.representatives[0].seniority',
+        'people.representatives[0].profileUrl',
+        'people.representatives[0].engagement[0].kind',
+        'people.representatives[0].posts[0].text',
+      ])
+    })
+
+    it('refuses a count of 0 in audience and names the commenter field it does not accept', async () => {
+      const zeroCount = {
+        ...example.people,
+        audience: { ...example.people!.audience, roles: [{ label: 'CEO', count: 0 }] },
+      }
+      expect(await fieldsOf({ ...example, people: zeroCount })).toEqual(['people.audience.roles[0].count'])
+
+      const withName = buildPeople([{ ...readRepresentative, commenterName: 'Maria' }])
+      expect(await fieldsOf({ ...example, people: withName })).toEqual([
+        'people.representatives[0].commenterName',
+      ])
+    })
+  })
+
+  describe('newsletter', () => {
+    const hasNewsletter = example.newsletter!
+    const item = hasNewsletter.items[0]
+
+    function buildNewsletter(overrides: Record<string, unknown>) {
+      return { ...hasNewsletter, ...overrides }
+    }
+
+    async function fieldsOf(newsletter: unknown) {
+      const result = await put({ ...example, newsletter })
+      expect(result.status).toBe(400)
+      return result.body.error.fields?.map((field) => field.field)
+    }
+
+    it('accepts 3 newsletters with 5 editions each and returns them as saved', async () => {
+      const items = Array.from({ length: 3 }, () => item)
+      const body = { ...example, newsletter: buildNewsletter({ items }) }
+
+      expect((await put(body)).status).toBe(201)
+      expect((await get()).body.newsletter).toEqual(body.newsletter)
+    })
+
+    it('accepts none and not_seen without items, null values and an absent newsletter', async () => {
+      for (const status of ['none', 'not_seen']) {
+        const body = { ...example, newsletter: { status, items: [], note: null } }
+        expect((await put(body)).status).toBeLessThan(300)
+        expect((await get()).body.newsletter).toEqual(body.newsletter)
+      }
+
+      const nulls = buildNewsletter({
+        items: [
+          {
+            ...item,
+            url: null,
+            subscribers: null,
+            editions: [{ title: 'Sem data', publishedAt: null, url: null }],
+          },
+        ],
+      })
+      expect((await put({ ...example, newsletter: nulls })).status).toBeLessThan(300)
+
+      const { newsletter: _removed, ...withoutNewsletter } = example
+      expect((await put(withoutNewsletter)).status).toBeLessThan(300)
+      expect((await get()).body.newsletter).toBeUndefined()
+    })
+
+    it('refuses 4 newsletters, 6 editions and long texts naming the fields', async () => {
+      expect(await fieldsOf(buildNewsletter({ items: Array.from({ length: 4 }, () => item) }))).toEqual([
+        'newsletter.items',
+      ])
+      expect(
+        await fieldsOf(
+          buildNewsletter({ items: [{ ...item, editions: Array.from({ length: 6 }, () => item.editions[0]) }] }),
+        ),
+      ).toEqual(['newsletter.items[0].editions'])
+
+      const longTexts = {
+        ...item,
+        editions: [{ ...item.editions[0], title: 'a'.repeat(201) }],
+        reading: { ...item.reading, text: 'b'.repeat(601) },
+      }
+      expect(await fieldsOf(buildNewsletter({ items: [longTexts] }))).toEqual([
+        'newsletter.items[0].editions[0].title',
+        'newsletter.items[0].reading.text',
+      ])
+    })
+
+    it('refuses an unknown status, negative subscribers and items outside the has status', async () => {
+      expect(await fieldsOf(buildNewsletter({ status: 'maybe' }))).toEqual(['newsletter.status'])
+      expect(await fieldsOf(buildNewsletter({ items: [{ ...item, subscribers: -1 }] }))).toEqual([
+        'newsletter.items[0].subscribers',
+      ])
+      expect(await fieldsOf(buildNewsletter({ status: 'none' }))).toEqual(['newsletter.items'])
+    })
+  })
+
+  describe('contracts that stay as before', () => {
+    const otherChannels = CHANNEL_ORDER.filter((channel) => channel !== 'linkedin')
+
+    function buildAnalysis(findingCount = 1) {
+      return {
+        score: 7,
+        rationale: 'Canal com boa tração',
+        bestContent: { type: 'Vídeo curto', evidence: '10 mil views', basis: 'fact' },
+        findings: Array.from({ length: findingCount }, () => ({
+          competitor: 'Alfa Pesquisa',
+          aspect: 'format',
+          kind: 'hypothesis',
+          statement: 'Publica checklists',
+        })),
+      }
+    }
+
+    function read(readPath: string) {
+      return sendJson<unknown>({ baseUrl: app.baseUrl, method: 'GET', path: `/projects/${projectId}${readPath}` })
+    }
+
+    async function snapshot() {
+      const paths = [
+        ...otherChannels.map((channel) => `/channels/${channel}`),
+        '/channels',
+        '/competitors',
+        '/seo/rounds',
+      ]
+      return Promise.all(paths.map(async (readPath) => (await read(readPath)).body))
+    }
+
+    it('keeps the other channels, the list of competitors and SEO unchanged after saving posts', async () => {
+      for (const channel of otherChannels) {
+        await sendJson({
+          baseUrl: app.baseUrl,
+          method: 'PUT',
+          path: `/projects/${projectId}/channels/${channel}`,
+          body: buildAnalysis(),
+        })
+      }
+      const before = await snapshot()
+      const linkedinBefore = await read('/channels/linkedin')
+
+      await put(example)
+      await put({ ...example, competitor: 'Beta Insights' }, 'Beta Insights')
+
+      expect(await snapshot()).toEqual(before)
+      expect(await read('/channels/linkedin')).toEqual(linkedinBefore)
+    })
+
+    it('keeps GET /channels/linkedin as the synthesis only, with 30 findings accepted and 31 refused', async () => {
+      const save = (findingCount: number) =>
+        sendJson<ErrorBody>({
+          baseUrl: app.baseUrl,
+          method: 'PUT',
+          path: `/projects/${projectId}/channels/linkedin`,
+          body: buildAnalysis(findingCount),
+        })
+      await put(example)
+
+      expect((await save(30)).status).toBe(201)
+      const refused = await save(31)
+      expect(refused.status).toBe(400)
+      expect(refused.body.error.fields).toEqual([
+        { field: 'findings', code: 'TOO_MANY_ITEMS', message: 'findings must have at most 30 items' },
+      ])
+
+      const analysis = await read('/channels/linkedin')
+      expect(analysis.status).toBe(200)
+      expect((analysis.body as { findings: unknown[] }).findings).toHaveLength(30)
+      expect(analysis.body).not.toHaveProperty('posts')
+    })
   })
 })
