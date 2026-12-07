@@ -1,4 +1,5 @@
 import type { SeoRoundCompetitor } from '@/api/models/seo'
+import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { cn } from '@/layout/utils/styles'
 import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
@@ -9,9 +10,10 @@ type MetricCellProps = {
   column: OverviewColumn
   competitor: SeoRoundCompetitor
   isBest: boolean
+  columnMax: number
 }
 
-export function MetricCell({ column, competitor, isBest }: MetricCellProps) {
+export function MetricCell({ column, competitor, isBest, columnMax }: MetricCellProps) {
   const value = readProfileNumber(competitor.profile, column.metricKey)
   const cellClassName = cn(
     'border-t border-line px-2 py-1 text-right tabular-nums',
@@ -38,6 +40,7 @@ export function MetricCell({ column, competitor, isBest }: MetricCellProps) {
         )}
       </b>
       {content.detail && <small className="ml-1.5 text-[11px] font-medium text-ink-3">{content.detail}</small>}
+      {content.siteShare === null && <ValueBar value={value} max={columnMax} />}
       {content.siteShare !== null && (
         <span title={content.hint ?? undefined} className="ml-2 inline-block h-1 w-14 overflow-hidden rounded-full bg-line align-middle">
           <i className="block h-full min-w-0.5 bg-brand" style={{ width: `${content.siteShare}%` }} />

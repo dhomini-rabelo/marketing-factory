@@ -2,12 +2,15 @@ import type { SearchPageRow, SearchQueryRow } from '@/api/models/search-snapshot
 import { PositionChip } from '@/pages/search-performance/components/snapshot/position-chip'
 import { formatNumber, formatPercent } from '@/pages/search-performance/utils/format-snapshot-values'
 import { SEARCH_ROWS_LIMIT, type NearTopTenKind } from '@/pages/search-performance/utils/near-top-ten'
+import { getPositionBand } from '@/pages/search-performance/utils/position-band'
 import { stripSiteOrigin } from '@/pages/search-performance/utils/position-tone'
+import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
 
 type NearTopTenListProps = {
   kind: NearTopTenKind
   rows: SearchQueryRow[] | SearchPageRow[]
   totalRows: number
+  showBand?: boolean
 }
 
 type NearTopTenLabels = {
@@ -45,14 +48,15 @@ function readRowKey(row: SearchQueryRow | SearchPageRow): string {
   return 'query' in row ? row.query : row.page
 }
 
-export function NearTopTenList({ kind, rows, totalRows }: NearTopTenListProps) {
+export function NearTopTenList({ kind, rows, totalRows, showBand = false }: NearTopTenListProps) {
   const labels = NEAR_TOP_TEN_LABELS[kind]
+  const maxImpressions = Math.max(0, ...rows.map((row) => row.impressions))
   const formatKey = kind === 'pages' ? stripSiteOrigin : (key: string) => key
 
   return (
     <div className="overflow-hidden rounded-3 bg-card shadow-1">
       <div className="flex items-baseline justify-between px-4 pb-2 pt-3">
-        <h2 className="text-[15px] font-bold">{labels.title}</h2>
+        <h3 className="text-[15px] font-bold">{labels.title}</h3>
       </div>
       {rows.length === 0 ? (
         <p className="px-4 pb-3 text-[13px] text-ink-2">{labels.emptyText}</p>
@@ -63,7 +67,7 @@ export function NearTopTenList({ kind, rows, totalRows }: NearTopTenListProps) {
               <tr>
                 <th className={HEAD_CLASS}>{labels.column}</th>
                 <th className={`${NUMBER_HEAD_CLASS} w-[80px]`}>Cliques</th>
-                <th className={`${NUMBER_HEAD_CLASS} w-[100px]`}>Impressões</th>
+                <th className={`${NUMBER_HEAD_CLASS} w-[200px]`}>Impressões</th>
                 <th className={`${NUMBER_HEAD_CLASS} w-[72px]`}>CTR</th>
                 <th className={`${NUMBER_HEAD_CLASS} w-[92px]`}>Posição</th>
               </tr>
@@ -75,9 +79,16 @@ export function NearTopTenList({ kind, rows, totalRows }: NearTopTenListProps) {
                   <tr key={key} className="even:bg-bg/55 hover:bg-brand-soft/40">
                     <td className={`${CELL_CLASS} truncate font-medium`} title={key}>
                       {formatKey(key)}
+                      {showBand && (
+                        <span className="ml-2 rounded-full bg-brand-soft px-2 py-[2px] text-[11px] font-bold text-brand-deep">
+                          {getPositionBand(row.position)}
+                        </span>
+                      )}
                     </td>
                     <td className={NUMBER_CELL_CLASS}>{formatNumber(row.clicks)}</td>
-                    <td className={NUMBER_CELL_CLASS}>{formatNumber(row.impressions)}</td>
+                    <td className={CELL_CLASS}>
+                      <ValueBar value={row.impressions} max={maxImpressions} label={formatNumber(row.impressions)} />
+                    </td>
                     <td className={`${NUMBER_CELL_CLASS} text-ink-2`}>{formatPercent(row.ctr)}</td>
                     <td className={`${CELL_CLASS} text-right`}>
                       <PositionChip position={row.position} />
