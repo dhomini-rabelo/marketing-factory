@@ -1,0 +1,1 @@
+export const HOT_NEWS_CALENDAR_MAX_AGE_DAYS = 14
