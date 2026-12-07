@@ -13,6 +13,10 @@ type RecentCompetitorPostsSectionProps = {
   projectId: string
 }
 
+function formatUndatedCount(count: number) {
+  return count === 1 ? '1 post sem data ficou de fora' : `${count} posts sem data ficaram de fora`
+}
+
 export function RecentCompetitorPostsSection({ projectId }: RecentCompetitorPostsSectionProps) {
   const roundsRequest = useSeoRoundsData(projectId)
   const hasRounds = (roundsRequest.state.data ?? []).length > 0
@@ -59,7 +63,7 @@ export function RecentCompetitorPostsSection({ projectId }: RecentCompetitorPost
       ) : (
         <RecentPostsTable posts={posts} />
       )}
-      {undatedCount > 0 && <p className="text-[13px] text-ink-3">{undatedCount} posts sem data ficaram de fora</p>}
+      {undatedCount > 0 && <p className="text-[13px] text-ink-3">{formatUndatedCount(undatedCount)}</p>}
     </div>
   )
 }

@@ -120,6 +120,23 @@ describe('Post performance block', () => {
     expect(posts.getByText('2 posts sem data ficaram de fora')).toBeInTheDocument()
   })
 
+  it('writes the undated count in the singular when only one post has no date', async () => {
+    renderSeoTab({
+      routes: {
+        ...buildSnapshotWith(),
+        ...buildRoundRoutes([
+          buildSampleItem({ url: 'https://cally.com/novembro', title: 'Post de novembro', publishedAt: '2026-11-20' }),
+          buildSampleItem({ url: 'https://cally.com/sem-data', title: 'Sem data', publishedAt: null }),
+        ]),
+      },
+    })
+
+    const posts = getRegion('Desempenho dos posts')
+
+    expect(await posts.findByText('1 post sem data ficou de fora')).toBeInTheDocument()
+    expect(posts.getByText(/nos 90 dias antes da coleta da rodada/)).toBeInTheDocument()
+  })
+
   it('keeps the pages of the snapshot in view while the competitors have no round', async () => {
     renderSeoTab({ routes: buildSnapshotWith() })
 
