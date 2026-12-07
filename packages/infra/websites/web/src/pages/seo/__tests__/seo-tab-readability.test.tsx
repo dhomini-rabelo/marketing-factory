@@ -87,18 +87,17 @@ describe('SEO tab readability', () => {
     expect(totals.compareDocumentPosition(firstTable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('draws one bar per row of the near top ten lists, with the impressions of the row written on it', async () => {
+  it('draws one bar per row of the near top ten lists, proportional to the impressions written on it', async () => {
     await renderFullTab()
 
     const rows = getRegion('Palavras-chave').getAllByRole('row').slice(1)
     const impressionsCells = rows.map((row) => within(row).getAllByRole('cell')[2])
+    const bars = impressionsCells.map((cell) => cell.querySelectorAll<HTMLElement>('.bg-brand\\/70'))
 
     expect(rows).toHaveLength(2)
     expect(impressionsCells.map((cell) => cell.textContent)).toEqual(['900', '450'])
-    impressionsCells.forEach((cell) => {
-      expect(within(cell).getByText(cell.textContent ?? '')).toBeInTheDocument()
-      expect(cell.querySelectorAll('span').length).toBeGreaterThanOrEqual(3)
-    })
+    expect(bars.map((cellBars) => cellBars.length)).toEqual([1, 1])
+    expect(bars.map((cellBars) => cellBars[0].style.width)).toEqual(['100%', '50%'])
   })
 
   it('keeps the six blocks in the order of the tab', async () => {

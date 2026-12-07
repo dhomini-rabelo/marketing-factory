@@ -31,8 +31,8 @@ export function MetricCell({ column, competitor, isBest, columnMax }: MetricCell
 
   const content = column.describe(competitor.profile, value)
 
-  return (
-    <td className={cellClassName} data-value={value} data-best={isBest ? 'true' : undefined}>
+  const valueLabel = (
+    <>
       <b title={content.hint ?? undefined} className={cn('text-[15px] font-extrabold', isBest && 'text-support')}>
         {content.main}
         {content.badge && (
@@ -40,11 +40,19 @@ export function MetricCell({ column, competitor, isBest, columnMax }: MetricCell
         )}
       </b>
       {content.detail && <small className="ml-1.5 text-[11px] font-medium text-ink-3">{content.detail}</small>}
-      {content.siteShare === null && <ValueBar value={value} max={columnMax} />}
+    </>
+  )
+
+  return (
+    <td className={cellClassName} data-value={value} data-best={isBest ? 'true' : undefined}>
+      {content.siteShare === null && <ValueBar value={value} max={columnMax} label={valueLabel} />}
       {content.siteShare !== null && (
-        <span title={content.hint ?? undefined} className="ml-2 inline-block h-1 w-14 overflow-hidden rounded-full bg-line align-middle">
-          <i className="block h-full min-w-0.5 bg-brand" style={{ width: `${content.siteShare}%` }} />
-        </span>
+        <>
+          {valueLabel}
+          <span title={content.hint ?? undefined} className="ml-2 inline-block h-1 w-14 overflow-hidden rounded-full bg-line align-middle">
+            <i className="block h-full min-w-0.5 bg-brand" style={{ width: `${content.siteShare}%` }} />
+          </span>
+        </>
       )}
     </td>
   )

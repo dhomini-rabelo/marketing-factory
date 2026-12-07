@@ -132,6 +132,34 @@ describe('SeoOverview comparativo', () => {
     expect(rowNames()).toEqual(['Fireflies', 'Cally'])
   })
 
+  it('draws a bar in each measured cell, proportional to the column maximum, with the value written on it', async () => {
+    renderOverview([cally, fireflies])
+
+    await screen.findByText('Esforço de publicação')
+    const [effortTable] = screen.getAllByRole('table')
+    const readBar = (competitor: string, value: string) => {
+      const cell = effortTable.querySelector(`tr[data-competitor="${competitor}"] td[data-value="${value}"]`) as HTMLElement
+      const bar = cell.querySelector<HTMLElement>('.bg-brand\\/70')
+      return { width: bar?.style.width, label: within(cell).getByText(Number(value).toLocaleString('pt-BR')) }
+    }
+
+    expect(readBar('Cally', '120').width).toBe('40%')
+    expect(readBar('Fireflies', '300').width).toBe('100%')
+    expect(readBar('Cally', '900').width).toBe(`${(900 / 1400) * 100}%`)
+    expect(readBar('Fireflies', '1400').width).toBe('100%')
+    expect(readBar('Cally', '120').label).toBeInTheDocument()
+  })
+
+  it('draws no bar where the value was not measured', async () => {
+    renderOverview([cally, fireflies])
+
+    await screen.findByText('Esforço de publicação')
+    const [effortTable] = screen.getAllByRole('table')
+    const notMeasuredCell = effortTable.querySelector('tr[data-competitor="Fireflies"] td[data-value=""]') as HTMLElement
+
+    expect(notMeasuredCell.querySelector('.bg-brand\\/70')).toBeNull()
+  })
+
   it('shows a single competitor without sorting or best value', async () => {
     renderOverview([cally])
 
