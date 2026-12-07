@@ -1,0 +1,141 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
+import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
+import { API_ROUTES } from '@/api/routes'
+import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
+import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { ChannelPage } from '@/pages/channel/page'
+import { buildCompetitorData } from '@/pages/channel/linkedin/utils/__tests__/linkedin-factory'
+
+const PROJECT_ID = 'p1'
+const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
+const COMPETITOR_NAME = 'Alfa Pesquisa'
+
+const channelRoute = (channel: string) => `GET ${API_ROUTES.channels.detail(PROJECT_ID, channel)}`
+const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
+const linkedinListRoute = `GET ${API_ROUTES.linkedinCompetitors.list(PROJECT_ID)}`
+const linkedinDetailRoute = `GET ${API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, COMPETITOR_NAME)}`
+
+const competitorsList: CompetitorsList = {
+  approval: CompetitorApproval.APPROVED,
+  competitors: [
+    {
+      id: 'alfa',
+      name: COMPETITOR_NAME,
+      role: CompetitorRole.MAIN,
+      marketFocus: 'Foco',
+      services: 'Serviços',
+      features: 'Funções',
+      audience: 'Público',
+      rationale: 'Motivo',
+      url: null,
+      incorrect: false,
+      qualifiedAt: '2026-03-01T12:00:00.000Z',
+    },
+  ],
+}
+
+const summary = {
+  name: COMPETITOR_NAME,
+  normalizedName: 'alfa pesquisa',
+  status: 'complete',
+  followers: 18400,
+  collectedAt: '2026-12-05T14:30:00.000Z',
+  postCount: 1,
+}
+
+const analysis: ChannelAnalysis = {
+  channel: Channel.LINKEDIN,
+  partial: false,
+  score: 7,
+  rationale: 'Canal de peso médio para o projeto.',
+  bestContent: {
+    type: 'Carrossel de checklist',
+    evidence: 'Carrossel com 1.240 reações.',
+    basis: FindingKind.FACT,
+  },
+  findings: [
+    {
+      competitor: COMPETITOR_NAME,
+      aspect: FindingAspect.FORMAT,
+      kind: FindingKind.FACT,
+      statement: 'Carrossel rende mais.',
+      url: 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/',
+      excerpt: 'Você ainda valida hipótese só com entrevista?',
+      tool: 'grok-bot',
+    },
+  ],
+  collectedAt: '2026-12-06T12:00:00.000Z',
+}
+
+const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
+
+function renderPage(routes: MockRoutes, channel = 'linkedin') {
+  const api = mockApi({ [competitorsRoute]: { body: competitorsList }, ...routes })
+  const view = renderWithProviders(<ChannelPage />, {
+    initialEntry: `/projects/${PROJECT_ID}/channels/${channel}`,
+    routePath: '/projects/:projectId/channels/:channel',
+  })
+  return { ...view, ...api }
+}
+
+describe('linkedin channel page', () => {
+  it('shows the origin seal inside the title and the competitor tabs when the synthesis and the posts are saved', async () => {
+    renderPage({
+      [channelRoute('linkedin')]: { body: analysis },
+      [linkedinListRoute]: { body: { competitors: [summary] } },
+      [linkedinDetailRoute]: { body: buildCompetitorData() },
+    })
+
+    const heading = await screen.findByRole('heading', { level: 1, name: /LinkedIn/ })
+
+    expect(heading).toHaveTextContent(SEAL_TEXT)
+    expect(await screen.findByRole('navigation', { name: 'Visão geral ou um concorrente' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
+  })
+
+  it('opens the competitor tab with the saved posts', async () => {
+    const { user } = renderPage({
+      [channelRoute('linkedin')]: { body: analysis },
+      [linkedinListRoute]: { body: { competitors: [summary] } },
+      [linkedinDetailRoute]: { body: buildCompetitorData() },
+    })
+
+    await user.click(await screen.findByRole('button', { name: COMPETITOR_NAME }))
+
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('heading', { level: 3, name: 'Posts lidos' })).toBeInTheDocument()
+  })
+
+  it('shows that the posts were not saved, without error, when the list of competitors is empty', async () => {
+    renderPage({
+      [channelRoute('linkedin')]: { body: analysis },
+      [linkedinListRoute]: { body: { competitors: [] } },
+    })
+
+    expect(await screen.findByText('Os posts dos concorrentes não foram gravados nesta coleta.')).toBeInTheDocument()
+    expect(screen.getByLabelText('Nota 7 de 10')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
+  })
+
+  it('shows that the advanced research was not collected and does not point to the project page', async () => {
+    renderPage({
+      [channelRoute('linkedin')]: notCollected,
+      [linkedinListRoute]: { body: { competitors: [] } },
+    })
+
+    expect(await screen.findByText(/ainda não foi coletada/)).toBeInTheDocument()
+    expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+  })
+
+  it('keeps another channel without the seal and without tabs', async () => {
+    renderPage({ [channelRoute('instagram')]: { body: { ...analysis, channel: Channel.INSTAGRAM } } }, 'instagram')
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
+    expect(screen.queryByText(SEAL_TEXT)).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
+  })
+})
