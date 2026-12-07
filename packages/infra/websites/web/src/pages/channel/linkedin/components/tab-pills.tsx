@@ -1,11 +1,5 @@
 import { cn } from '@/layout/utils/styles'
-
-const MAX_TABS_WITHOUT_SCROLL = 4
-
-export type TabItem = {
-  key: string
-  label: string
-}
+import { MAX_TABS_WITHOUT_SCROLL, type TabItem } from '@/pages/channel/linkedin/utils/tabs'
 
 type TabPillsProps = {
   label: string

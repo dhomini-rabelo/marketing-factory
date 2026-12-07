@@ -4,8 +4,7 @@ import { CompetitorsOverview } from '@/pages/channel/linkedin/components/competi
 import { StateMessage } from '@/pages/channel/linkedin/components/state-message'
 import { TabPills } from '@/pages/channel/linkedin/components/tab-pills'
 import type { CompetitorEntry } from '@/pages/channel/linkedin/utils/competitor-entries'
-
-const OVERVIEW_TAB_KEY = '__overview'
+import { OVERVIEW_TAB_KEY } from '@/pages/channel/linkedin/utils/tabs'
 
 type CompetitorsSectionProps = {
   entries: CompetitorEntry[]

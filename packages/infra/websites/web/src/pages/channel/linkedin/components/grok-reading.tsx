@@ -1,19 +1,9 @@
 import { FindingKind } from '@/api/models/channel-analysis'
-import type { LinkedinCompetitorHttp, ReadingKey } from '@/api/models/linkedin-competitor'
+import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
 import { cn } from '@/layout/utils/styles'
 import { StateMessage } from '@/pages/channel/linkedin/components/state-message'
+import { READING_LABELS, READING_ORDER } from '@/pages/channel/linkedin/utils/reading-labels'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
-
-const READING_LABELS: Record<ReadingKey, string> = {
-  format: 'Formato dos posts',
-  topics: 'Temas',
-  frequency: 'Frequência',
-  tone: 'Tom e maneira de comunicar',
-  cta: 'Chamada para ação',
-  topPost: 'Post de maior reação',
-}
-
-const READING_ORDER: ReadingKey[] = ['format', 'topics', 'frequency', 'tone', 'cta', 'topPost']
 
 type GrokReadingProps = {
   reading?: LinkedinCompetitorHttp['reading']

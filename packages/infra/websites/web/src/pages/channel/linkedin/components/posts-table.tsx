@@ -2,18 +2,10 @@ import { useState } from 'react'
 import { cn } from '@/layout/utils/styles'
 import { PostsTableRow } from '@/pages/channel/linkedin/components/posts-table-row'
 import { sortByDate, sortByReactions } from '@/pages/channel/linkedin/utils/calculos'
+import { SORT_LABELS, VISIBLE_POSTS, type SortMode } from '@/pages/channel/linkedin/utils/posts-table-options'
 import type { LinkedinPost } from '@/api/models/linkedin-competitor'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { HEAD_CELL_CLASS, NUMBER_HEAD_CELL_CLASS } from '@/pages/seo/utils/table-styles'
-
-const VISIBLE_POSTS = 5
-
-type SortMode = 'reactions' | 'date'
-
-const SORT_LABELS: Record<SortMode, string> = {
-  reactions: 'Maiores reações',
-  date: 'Mais recentes',
-}
 
 type PostsTableProps = {
   posts: LinkedinPost[]

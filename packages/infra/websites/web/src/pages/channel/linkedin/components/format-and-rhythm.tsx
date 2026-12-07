@@ -1,9 +1,7 @@
 import { FORMAT_COLORS, FORMAT_LABELS, formatMetric, type CompetitorStats } from '@/pages/channel/linkedin/utils/calculos'
+import { BAR_MAX_HEIGHT_PX, MIN_BAR_HEIGHT_PX } from '@/pages/channel/linkedin/utils/rhythm-chart'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { CELL_CLASS, HEAD_CELL_CLASS, NUMBER_CELL_CLASS, NUMBER_HEAD_CELL_CLASS } from '@/pages/seo/utils/table-styles'
-
-const BAR_MAX_HEIGHT_PX = 72
-const MIN_BAR_HEIGHT_PX = 4
 
 type FormatAndRhythmProps = {
   stats: CompetitorStats

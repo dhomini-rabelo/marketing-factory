@@ -1,23 +1,7 @@
-import type { ReactNode } from 'react'
+import { SummaryCard } from '@/pages/channel/linkedin/components/summary-card'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { FORMAT_LABELS, NOT_SHOWN, formatDecimal, formatMetric, type CompetitorStats } from '@/pages/channel/linkedin/utils/calculos'
 import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
-
-type SummaryCardProps = {
-  label: string
-  value: ReactNode
-  hint: string
-}
-
-function SummaryCard({ label, value, hint }: SummaryCardProps) {
-  return (
-    <div className="rounded-2 border border-line p-3.5">
-      <span className="text-[11.5px] font-bold text-ink-3">{label}</span>
-      <b className="mt-0.5 block font-brand text-[24px] font-extrabold leading-tight tracking-[-0.02em]">{value}</b>
-      <span className="text-[12px] text-ink-3">{hint}</span>
-    </div>
-  )
-}
 
 type ProfileSummaryProps = {
   data: LinkedinCompetitorHttp

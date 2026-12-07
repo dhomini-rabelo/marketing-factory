@@ -16,12 +16,13 @@ import { LinkedinNotCollected } from '@/pages/channel/linkedin/components/linked
 import { LinkedinPostsNotSaved } from '@/pages/channel/linkedin/components/linkedin-posts-not-saved'
 import { OriginSeal } from '@/pages/channel/linkedin/components/origin-label'
 import { buildCompetitorEntries } from '@/pages/channel/linkedin/utils/competitor-entries'
+import {
+  ANALYSIS_NOT_FOUND_CODE,
+  CHANNEL_NAME,
+  CHANNEL_NOT_FOUND_CODE,
+  LINKEDIN_CHANNEL,
+} from '@/pages/channel/linkedin/utils/linkedin-channel'
 import { groupFindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
-
-const CHANNEL_NAME = 'LinkedIn'
-const LINKEDIN_CHANNEL = 'linkedin'
-const CHANNEL_NOT_FOUND_CODE = 'CHANNEL_NOT_FOUND'
-const ANALYSIS_NOT_FOUND_CODE = 'ANALYSIS_NOT_FOUND'
 
 export function LinkedinChannelPage() {
   const { projectId = '' } = useParams()
