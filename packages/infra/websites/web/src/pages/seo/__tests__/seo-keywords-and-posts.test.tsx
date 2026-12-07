@@ -16,6 +16,7 @@ const ALLOWED_PATH_PREFIXES = [
   '/projects/p1/seo/rounds',
   '/projects/p1/channels',
   '/projects/p1/competitors',
+  '/projects/p1/documents',
 ]
 const NEAR_TOP_TEN_NOTE = 'A soma das consultas fica abaixo do total porque o Google esconde as consultas raras.'
 
@@ -140,7 +141,7 @@ describe('Post performance block', () => {
     expect(posts.getByText('Gravar um novo retrato')).toBeInTheDocument()
   })
 
-  it('reads only the snapshot, round, channel and competitor routes', async () => {
+  it('reads only the snapshot, round, channel, competitor and document routes', async () => {
     const { fetchMock } = renderSeoTab({
       routes: {
         ...buildSnapshotWith(),

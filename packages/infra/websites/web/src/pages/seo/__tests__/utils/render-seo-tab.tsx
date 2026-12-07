@@ -23,6 +23,7 @@ export function buildDefaultRoutes(): MockRoutes {
       body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem análise' } },
     },
     [`GET ${API_ROUTES.searchSnapshots.list(PROJECT_ID)}`]: { body: { snapshots: [] } },
+    [`GET ${API_ROUTES.documents.list(PROJECT_ID)}`]: { body: { documents: [] } },
   }
 }
 

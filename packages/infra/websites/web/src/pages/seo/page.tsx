@@ -1,4 +1,6 @@
 import { useParams } from 'react-router'
+import { PostCalendarMonthBlock } from '@/pages/seo/components/post-calendar/post-calendar-month-block'
+import { PostCalendarPlanBlock } from '@/pages/seo/components/post-calendar/post-calendar-plan-block'
 import { KeywordsBlock } from '@/pages/seo/components/seo-tab/keywords-block'
 import { PostPerformanceBlock } from '@/pages/seo/components/seo-tab/post-performance-block'
 import { ResearchBlock } from '@/pages/seo/components/seo-tab/research-block'
@@ -28,13 +30,17 @@ export function SeoPage() {
           step="4"
           title="Planejamento de posts"
           description="Pauta de blog e site do mês, montada a partir das três fontes abaixo, com notícias quentes verificadas como gancho."
-        />
+        >
+          <PostCalendarPlanBlock projectId={projectId} />
+        </SeoBlock>
         <SeoBlock
           id="calendario-de-posts"
           step="5"
           title="Calendário (blog e site)"
           description="Só o que é publicado no blog e no site, porque é o que conta para o Google."
-        />
+        >
+          <PostCalendarMonthBlock projectId={projectId} />
+        </SeoBlock>
         <PostPerformanceBlock projectId={projectId} />
       </main>
     </div>
