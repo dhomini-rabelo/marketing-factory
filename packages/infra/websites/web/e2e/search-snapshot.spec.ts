@@ -20,7 +20,7 @@ test('abre Site no Google, copia o prompt, o agente grava dois retratos pela API
 
   await page.goto(`/projects/${project.id}`)
   await page.getByRole('navigation', { name: 'Projeto' }).getByRole('link', { name: 'Site no Google' }).click()
-  await expect(page.getByRole('heading', { name: 'Site no Google', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Site no Google', level: 2 })).toBeVisible()
   await expect(page.getByText('Nenhum retrato do site no Google gravado ainda.')).toBeVisible()
   await expect(page.getByText('Recarregue esta tela.')).toBeVisible()
   await expect(page.getByLabel('Totais do retrato')).toHaveCount(0)
@@ -43,10 +43,10 @@ test('abre Site no Google, copia o prompt, o agente grava dois retratos pela API
   await expect(indexing.getByText('Indexadas 120')).toBeVisible()
   await expect(indexing.getByText('Não indexadas 35')).toBeVisible()
 
-  await expect(page.getByRole('table', { name: QUERIES_TABLE_NAME }).getByRole('row')).toHaveCount(
+  await expect(page.getByRole('region', { name: 'Palavras-chave' }).getByRole('table', { name: QUERIES_TABLE_NAME }).getByRole('row')).toHaveCount(
     NEAR_TOP_TEN_QUERY_COUNT + HEADER_ROW_COUNT,
   )
-  await expect(page.getByRole('table', { name: PAGES_TABLE_NAME }).getByRole('row')).toHaveCount(
+  await expect(page.getByRole('region', { name: 'Desempenho dos posts' }).getByRole('table', { name: PAGES_TABLE_NAME }).getByRole('row')).toHaveCount(
     NEAR_TOP_TEN_PAGE_COUNT + HEADER_ROW_COUNT,
   )
 

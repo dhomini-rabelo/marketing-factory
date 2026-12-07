@@ -23,9 +23,9 @@ test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba
   await approveCompetitorsViaApi(request, project.id)
 
   await page.goto(`/projects/${project.id}/channels/seo`)
-  await expect(page.getByRole('heading', { name: 'SEO e blog', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
   await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
-  await page.getByRole('button', { name: 'Copiar prompt' }).click()
+  await page.getByRole('region', { name: 'Pesquisa inicial e avançada' }).getByRole('button', { name: 'Copiar prompt' }).click()
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
   expect(prompt).toContain(`/projects/${project.id}/seo/rounds`)
 

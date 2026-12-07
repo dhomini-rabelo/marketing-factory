@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   createProjectViaApi,
   saveChannelViaApi,
@@ -18,8 +18,11 @@ const CHANNEL_ANALYSIS: ChannelAnalysisInput = {
   ],
 }
 
-const LIST_ITEM_NAME = /Lista de concorrentes/
 const PENDING_PROMPT_LABEL = 'Pesquisa inicial dos canais (bloqueado)'
+
+function competitorsTab(page: Page) {
+  return page.getByRole('navigation', { name: 'Abas do projeto' }).getByRole('link', { name: /Concorrentes/ })
+}
 
 async function createProjectWithCompetitors(request: Parameters<typeof createProjectViaApi>[0]) {
   const project = await createProjectViaApi(request)
@@ -39,7 +42,7 @@ test('mostra a lista gravada pela API aguardando aprovação, com o prompt 2 blo
   const sidebar = page.getByRole('complementary')
 
   await expect(page.getByRole('heading', { name: 'Sem lista de concorrentes' })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('sem lista')
+  await expect(competitorsTab(page)).toContainText('sem lista')
   await expect(page.getByRole('button', { name: 'Aprovar lista' })).toBeDisabled()
   await expect(page.getByText('Nenhum concorrente definido ainda.')).toBeVisible()
   await expect(page.getByText(/Não há lista de concorrentes para aprovar/)).toBeVisible()
@@ -52,7 +55,7 @@ test('mostra a lista gravada pela API aguardando aprovação, com o prompt 2 blo
   await returnToWindow(page)
 
   await expect(page.getByRole('heading', { name: 'Lista aguardando sua aprovação' })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
   await expect(sidebar.getByText('Libera depois que você aprovar a lista de concorrentes.')).toBeVisible()
   await expect(page.getByText('3 identificados')).toBeVisible()
 
@@ -85,11 +88,11 @@ test('marca um concorrente, aprova a lista, vê o prompt 2 liberado e o canal se
   await expect(page.getByText('1 marcado “Não é concorrente”')).toBeVisible()
   await expect(page.getByText('2 na análise · 1 principais, 1 secundários')).toBeVisible()
   expect(await page.getByRole('article').last().getAttribute('aria-label')).toBe('Marcenaria Fácil')
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
 
   await page.getByRole('button', { name: 'Aprovar lista' }).click()
   await expect(page.getByRole('heading', { name: 'Lista aprovada' })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aprovada')
+  await expect(competitorsTab(page)).toContainText('aprovada')
   await expect(sidebar.getByText('Libera depois que você aprovar a lista de concorrentes.')).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Copiar prompt da pesquisa inicial' })).toBeEnabled()
   await expect(page.getByRole('region', { name: PENDING_PROMPT_LABEL })).toHaveCount(0)
@@ -103,15 +106,16 @@ test('marca um concorrente, aprova a lista, vê o prompt 2 liberado e o canal se
   await expect(page.getByText('Posta sorteios')).toHaveCount(0)
   await expect(page.getByText('2 de 2 concorrentes com achado')).toBeVisible()
 
-  await sidebar.getByRole('link', { name: LIST_ITEM_NAME }).click()
+  await sidebar.getByRole('link', { name: 'Início', exact: true }).click()
+  await competitorsTab(page).click()
   await page.getByRole('button', { name: 'Reabrir lista' }).click()
   await expect(page.getByRole('heading', { name: 'Lista aguardando sua aprovação' })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
   await expect(page.getByRole('region', { name: PENDING_PROMPT_LABEL })).toBeVisible()
 
   await markedCard.getByRole('button', { name: 'Desfazer' }).click()
   await expect(markedCard).toHaveAttribute('data-incorrect', 'false')
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
 })
 
 test('regrava a lista pela API, volta a aguardando aprovação e mantém a marca do fundador', async ({
@@ -120,12 +124,11 @@ test('regrava a lista pela API, volta a aguardando aprovação e mantém a marca
 }) => {
   const project = await createProjectWithCompetitors(request)
   await page.goto(`/projects/${project.id}/competitors`)
-  const sidebar = page.getByRole('complementary')
 
   await page.getByRole('article', { name: 'Marcenaria Fácil' }).getByRole('button', { name: 'Não é concorrente' }).click()
   await expect(page.getByRole('article', { name: 'Marcenaria Fácil' })).toHaveAttribute('data-incorrect', 'true')
   await page.getByRole('button', { name: 'Aprovar lista' }).click()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aprovada')
+  await expect(competitorsTab(page)).toContainText('aprovada')
 
   const rewrite = await saveCompetitorsViaApi(request, project.id, [
     { name: 'Promob', role: 'main', marketFocus: 'Foco novo do Promob' },
@@ -136,7 +139,7 @@ test('regrava a lista pela API, volta a aguardando aprovação e mantém a marca
   await returnToWindow(page)
 
   await expect(page.getByRole('heading', { name: 'Lista aguardando sua aprovação' })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
   await expect(page.getByRole('region', { name: PENDING_PROMPT_LABEL })).toBeVisible()
   await expect(page.getByRole('article', { name: 'Promob' })).toContainText('Foco novo do Promob')
   await expect(page.getByRole('article', { name: 'Gestão de Oficina' })).toBeVisible()
@@ -150,19 +153,19 @@ test('troca de projeto pelo select e mostra a situação da lista de cada projet
   const withoutList = await createProjectViaApi(request)
   await page.goto(`/projects/${withList.id}/competitors`)
   const sidebar = page.getByRole('complementary')
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
 
   await chooseProjectInSelect(page, withoutList.name)
   await expect(page).toHaveURL(`/projects/${withoutList.id}`)
   await expect(page.getByRole('heading', { name: withoutList.name, level: 1 })).toBeVisible()
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('sem lista')
+  await expect(competitorsTab(page)).toContainText('sem lista')
   await expect(sidebar.getByText('Libera depois que você aprovar a lista de concorrentes.')).toBeVisible()
 
-  await sidebar.getByRole('link', { name: LIST_ITEM_NAME }).click()
+  await competitorsTab(page).click()
   await expect(page).toHaveURL(`/projects/${withoutList.id}/competitors`)
   await expect(page.getByRole('heading', { name: 'Sem lista de concorrentes' })).toBeVisible()
 
   await chooseProjectInSelect(page, withList.name)
   await expect(page).toHaveURL(`/projects/${withList.id}`)
-  await expect(sidebar.getByRole('link', { name: LIST_ITEM_NAME })).toContainText('aguardando aprovação')
+  await expect(competitorsTab(page)).toContainText('aguardando aprovação')
 })
