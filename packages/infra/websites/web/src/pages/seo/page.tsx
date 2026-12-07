@@ -1,4 +1,6 @@
 import { useParams } from 'react-router'
+import { CalendarOutdatedNotice } from '@/pages/seo/components/hot-news/calendar-outdated-notice'
+import { HotNewsPart } from '@/pages/seo/components/hot-news/hot-news-part'
 import { PostCalendarMonthBlock } from '@/pages/seo/components/post-calendar/post-calendar-month-block'
 import { PostCalendarPlanBlock } from '@/pages/seo/components/post-calendar/post-calendar-plan-block'
 import { KeywordsBlock } from '@/pages/seo/components/seo-tab/keywords-block'
@@ -31,6 +33,8 @@ export function SeoPage() {
           title="Planejamento de posts"
           description="Pauta de blog e site do mês, montada a partir das três fontes abaixo, com notícias quentes verificadas como gancho."
         >
+          <HotNewsPart projectId={projectId} />
+          <CalendarOutdatedNotice projectId={projectId} />
           <PostCalendarPlanBlock projectId={projectId} />
         </SeoBlock>
         <SeoBlock
