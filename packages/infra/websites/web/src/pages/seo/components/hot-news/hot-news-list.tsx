@@ -1,6 +1,6 @@
 import { HOT_NEWS_WINDOW_DAYS } from '@/layout/utils/prompts/hot-news-limits'
 import { HotNewsItemCard } from '@/pages/seo/components/hot-news/hot-news-item-card'
-import { formatCalendarDate } from '@/pages/seo/utils/format-calendar-date'
+import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { HotNewsResearch } from '@/pages/seo/utils/hot-news-types'
 
 type HotNewsListProps = {

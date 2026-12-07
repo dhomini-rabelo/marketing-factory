@@ -1,4 +1,4 @@
-import { formatCalendarDate } from '@/pages/seo/utils/format-calendar-date'
+import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { HotNewsItem } from '@/pages/seo/utils/hot-news-types'
 
 type HotNewsItemCardProps = {

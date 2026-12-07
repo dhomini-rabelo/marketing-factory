@@ -22,7 +22,7 @@ import {
   POST_CALENDAR_DOCUMENT_TITLE,
 } from '../src/layout/utils/prompts/document-titles'
 import { HOT_NEWS_WINDOW_DAYS } from '../src/layout/utils/prompts/hot-news-limits'
-import { formatCalendarDate } from '../src/pages/seo/utils/format-calendar-date'
+import { formatCalendarDate } from '../src/pages/search-performance/utils/format-snapshot-values'
 import { SEO_CHANNEL_STYLES } from '../src/pages/seo/utils/seo-channel-styles'
 
 const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
@@ -209,7 +209,7 @@ test.describe('aba SEO e navegação do projeto', () => {
 
       await saveDocumentViaApi(request, project.id, {
         title: POST_CALENDAR_DOCUMENT_TITLE,
-        description: 'Calendário de posts gravado pelo e2e',
+        description: 'Documento do calendário gravado pelo e2e',
         body: buildPostCalendarBody({ generatedAt: today, posts: calendarPosts }),
       })
     })
@@ -242,7 +242,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       const replacingPost: CalendarBodyPost = { ...sitePost, title: 'Página nova de garantia da oficina' }
       await saveDocumentViaApi(request, project.id, {
         title: POST_CALENDAR_DOCUMENT_TITLE,
-        description: 'Calendário de posts regravado pelo e2e',
+        description: 'Documento do calendário regravado pelo e2e',
         body: buildPostCalendarBody({ generatedAt: today, posts: [replacingPost] }),
       })
       await page.reload()

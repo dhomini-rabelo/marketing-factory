@@ -1,5 +1,5 @@
 import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
-import { formatCalendarDate } from '@/pages/seo/utils/format-calendar-date'
+import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { PostCalendar } from '@/pages/seo/utils/post-calendar-types'
 import { SEO_CHANNEL_STYLES } from '@/pages/seo/utils/seo-channel-styles'
 import { cn } from '@/layout/utils/styles'

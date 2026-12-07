@@ -1,5 +1,5 @@
 import { PostCalendarPromptCard } from '@/pages/seo/components/post-calendar/post-calendar-prompt-card'
-import { formatCalendarDate } from '@/pages/seo/utils/format-calendar-date'
+import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
 
 type CalendarOutdatedWarningProps = {
   projectId: string

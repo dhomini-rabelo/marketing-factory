@@ -2,7 +2,7 @@ import { AudiencesAgent } from '@/pages/seo/components/competitor/audiences-agen
 import { AudiencesShare } from '@/pages/seo/components/competitor/audiences-share'
 import { CompetitorEmpty } from '@/pages/seo/components/competitor/competitor-empty'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
-import { formatNumber } from '@/pages/seo/utils/format-number'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { countClassifiedExamples, type SeoAudience } from '@/pages/seo/utils/seo-audiences'
 import type { SeoExample } from '@/pages/seo/utils/seo-examples'
 import { findLimitReason } from '@/pages/seo/utils/seo-limits'

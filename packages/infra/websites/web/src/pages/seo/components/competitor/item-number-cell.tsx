@@ -1,5 +1,5 @@
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
-import { formatDecimal, formatNumber } from '@/pages/seo/utils/format-number'
+import { formatDecimal, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { SeoSampleItem } from '@/pages/seo/utils/seo-items'
 import { describeMissingReason, type LimitReasonKey } from '@/pages/seo/utils/seo-limits'
 import { readProfileNumber } from '@/pages/seo/utils/seo-profile'

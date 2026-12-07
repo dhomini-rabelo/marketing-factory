@@ -1,4 +1,4 @@
-import { formatDecimal, formatNumber } from '@/pages/seo/utils/format-number'
+import { formatDecimal, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { calculateTopicShare, type SeoTopic } from '@/pages/seo/utils/seo-topics'
 
 type TopicRowProps = {
