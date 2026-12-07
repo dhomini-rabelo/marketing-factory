@@ -4,7 +4,7 @@ type SeoSectionNavProps = {
 
 export function SeoSectionNav({ sections }: SeoSectionNavProps) {
   return (
-    <nav aria-label="Seções de SEO" className="sticky top-0 z-20 -mx-9 border-b border-line bg-bg/95 px-9 py-2.5 backdrop-blur">
+    <nav aria-label="Seções de SEO" className="sticky top-0 z-20 border-b border-line bg-bg/95 px-9 py-2.5 backdrop-blur">
       <ul className="flex flex-wrap gap-1.5">
         {sections.map((section, index) => (
           <li key={section.id}>
