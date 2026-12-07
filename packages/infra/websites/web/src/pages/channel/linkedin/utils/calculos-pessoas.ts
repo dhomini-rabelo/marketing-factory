@@ -7,7 +7,7 @@ import type {
   RoleComments,
   Seniority,
 } from '@/api/models/linkedin-competitor'
-import { FORMAT_LABELS } from '@/pages/channel/linkedin/utils/calculos'
+import { FORMAT_LABELS, NOT_SHOWN } from '@/pages/channel/linkedin/utils/calculos'
 
 export const SMALL_SAMPLE_LIMIT = 20
 export const MAX_PROFILES_READ = 3
@@ -37,6 +37,12 @@ export const POSTS_STATUS_LABELS: Record<PostsStatus, string> = {
   not_visible: 'perfil não abre',
   none_in_window: 'não publicou nos 90 dias',
   not_read: 'posts não lidos',
+}
+
+export const POSTS_STATUS_NOTES: Record<Exclude<PostsStatus, 'read'>, string> = {
+  not_visible: 'O perfil não abriu para a conta logada; o Grok não tentou outra via.',
+  none_in_window: 'O perfil abriu e não tem post autoral nos últimos 90 dias.',
+  not_read: `Fora dos ${MAX_PROFILES_READ} perfis que o Grok abre por concorrente (os de maior cargo primeiro).`,
 }
 
 export type SeniorityStat = {
@@ -125,4 +131,19 @@ export function topKnownRole(people: PeopleData): RoleStat | null {
 
 export function countOpenedProfiles(people: PeopleData): number {
   return people.representatives.filter((item) => item.postsStatus !== 'not_read').length
+}
+
+export function describeTopRole(people: PeopleData): string {
+  const top = topKnownRole(people)
+  if (!hasCommentersSample(people) || !top) return NOT_SHOWN
+  const smallNote = isSmallSample(people) ? ' (amostra pequena)' : ''
+  return `${top.role} (${top.comments} comentários)${smallNote}`
+}
+
+export function describeRepresentatives(people: PeopleData): string {
+  if (!hasCommentersSample(people)) return NOT_SHOWN
+  const representatives = sortRepresentatives(people.representatives)
+  if (representatives.length === 0) return 'nenhum representante apareceu na amostra'
+  const highest = representatives[0]
+  return `${representatives.length} (${highest.name}, ${SENIORITY_LABELS[highest.seniority]})`
 }

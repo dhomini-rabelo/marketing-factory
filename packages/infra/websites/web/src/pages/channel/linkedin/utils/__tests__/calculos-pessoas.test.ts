@@ -3,6 +3,8 @@ import {
   averageReactions,
   countEngagement,
   countOpenedProfiles,
+  describeRepresentatives,
+  describeTopRole,
   hasCommentersSample,
   isSmallSample,
   rankRoles,
@@ -83,5 +85,16 @@ describe('linkedin people calculations', () => {
 
     expect(averageReactions([{ ...post, reactions: 100 }, { ...post, reactions: null }, { ...post, reactions: 201 }])).toBe(151)
     expect(averageReactions([{ ...post, reactions: null }])).toBeNull()
+  })
+
+  it('describes the top role and the representatives for the overview', () => {
+    const small = buildPeople({ sample: { postsRead: 3, commentsRead: 12, reactionsListRead: true } })
+
+    expect(describeTopRole(buildPeople())).toBe('Analista de insights (34 comentários)')
+    expect(describeTopRole(small)).toBe('Analista de insights (34 comentários) (amostra pequena)')
+    expect(describeTopRole(buildPeople({ commenters: null }))).toBe('não aparece')
+    expect(describeRepresentatives(buildPeople())).toBe('1 (Marina Teixeira, C-level)')
+    expect(describeRepresentatives(buildPeople({ representatives: [] }))).toBe('nenhum representante apareceu na amostra')
+    expect(describeRepresentatives(buildPeople({ commenters: null }))).toBe('não aparece')
   })
 })
