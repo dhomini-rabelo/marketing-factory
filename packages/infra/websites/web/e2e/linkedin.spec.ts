@@ -2,6 +2,7 @@ import { expect, test, type APIRequestContext, type Locator, type Page } from '@
 import {
   readLinkedinCompetitorFixtures,
   saveLinkedinFixturesViaApi,
+  type LinkedinCompetitorFixture,
   type LinkedinScenario,
 } from '@e2e/helpers/linkedin-fixtures'
 import { createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
@@ -50,6 +51,23 @@ function findCompetitorName(predicate: (posts: number, status: string) => boolea
   const index = FIXTURES.competitorFiles.findIndex((file) => predicate(file.posts.length, file.status))
   expect(index).toBeGreaterThanOrEqual(0)
   return FIXTURES.competitors[index].name
+}
+
+type FoundCompetitor = {
+  name: string
+  file: LinkedinCompetitorFixture
+}
+
+function findCompetitor(predicate: (file: LinkedinCompetitorFixture) => boolean): FoundCompetitor {
+  const index = FIXTURES.competitorFiles.findIndex(predicate)
+  expect(index).toBeGreaterThanOrEqual(0)
+  return { name: FIXTURES.competitors[index].name, file: FIXTURES.competitorFiles[index] }
+}
+
+async function openCompetitorPage(page: Page, request: APIRequestContext, competitorName: string): Promise<void> {
+  const projectId = await createLinkedinProject(request, 'full')
+  await openLinkedinPage(page, projectId)
+  await openCompetitorTab(page, competitorName)
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -310,5 +328,262 @@ test.describe('linkedin channel page', () => {
     await expect(page.getByRole('heading', { name: 'SEO e blog', level: 1 })).toBeVisible()
     await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
     await expect(page.getByText(SEAL_TEXT)).toHaveCount(0)
+  })
+})
+
+test.describe('linkedin channel page people', () => {
+  const withReactionsClosed = () => findCompetitor((file) => file.people?.sample.reactionsListRead === false && !!file.people.audience)
+  const withSmallSample = () => findCompetitor((file) => !!file.people?.commenters && file.people.sample.commentsRead < 20 && file.people.representatives.length === 0)
+  const withRepresentatives = () => findCompetitor((file) => (file.people?.representatives.length ?? 0) > 0 && (file.people?.sample.commentsRead ?? 0) >= 20)
+
+  test('o bloco de audiência diz que é inferido de quem comenta e reage e que o perfil real dos seguidores não aparece', async ({
+    page,
+    request,
+  }) => {
+    const { name } = withReactionsClosed()
+    await openCompetitorPage(page, request, name)
+
+    const audience = section(page, 'Quem acompanha a marca')
+    await expect(audience.getByText('inferido de quem comenta e reage')).toBeVisible()
+    await expect(audience.locator('[data-estado="nao-aparece"]')).toContainText(NOT_SHOWN)
+    await expect(audience).toContainText('Perfil real dos seguidores')
+    await expect(audience).toContainText('lista de reações não abriu')
+  })
+
+  test('os cargos que mais comentam saem ranqueados por cargo e por nível, com a base em posts e comentários e sem nome', async ({
+    page,
+    request,
+  }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const commenters = section(page, 'Cargos que mais comentam')
+    await expect(commenters).toContainText(
+      `${file.people?.sample.commentsRead} comentários em ${file.people?.sample.postsRead} posts`,
+    )
+    const topRole = file.people?.commenters?.byRole[0]
+    const roleRow = commenters.locator(`li[data-cargo="${topRole?.role}"]`)
+    await expect(roleRow).toContainText(String(topRole?.comments))
+    await expect(roleRow).toContainText('%')
+    await expect(commenters.locator(`li[data-nivel="${topRole?.seniority}"]`)).toContainText(String(topRole?.comments))
+    for (const representative of file.people?.representatives ?? []) {
+      await expect(commenters).not.toContainText(representative.name)
+    }
+  })
+
+  test('os comentários sem cargo aparecem como "cargo não aparece" com a contagem', async ({ page, request }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const unknownRow = section(page, 'Cargos que mais comentam').locator('li[data-cargo="nao-aparece"]')
+    await expect(unknownRow).toContainText('cargo não aparece')
+    await expect(unknownRow).toContainText(String(file.people?.commenters?.unknownRole))
+  })
+
+  test('com poucos comentários mostra "amostra pequena" e o ranking sem percentual', async ({ page, request }) => {
+    const { name, file } = withSmallSample()
+    await openCompetitorPage(page, request, name)
+
+    const commenters = section(page, 'Cargos que mais comentam')
+    await expect(commenters).toContainText(`amostra pequena (${file.people?.sample.commentsRead} comentários)`)
+    await expect(commenters.locator('li[data-cargo]').first()).toBeVisible()
+    await expect(commenters).not.toContainText('%')
+  })
+
+  test('os representantes que engajam aparecem com nome, cargo e os posts onde interagiram', async ({ page, request }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const representative = file.people?.representatives[0]
+    const row = section(page, 'Representantes da empresa que engajam').locator(`tr[data-representante="${representative?.name}"]`)
+    await expect(row).toContainText(representative?.title ?? '')
+    await expect(row).toContainText('C-level')
+    const engagedPosts = new Set(representative?.engagement.map((item) => item.postUrl)).size
+    await expect(row).toContainText(`${engagedPosts} de ${file.people?.sample.postsRead}`)
+  })
+
+  test('sem representante na amostra diz quantos comentários foram lidos', async ({ page, request }) => {
+    const { name, file } = withSmallSample()
+    await openCompetitorPage(page, request, name)
+
+    await expect(section(page, 'Representantes da empresa que engajam')).toContainText(
+      `nenhum representante apareceu na amostra de ${file.people?.sample.commentsRead} comentários`,
+    )
+  })
+
+  test('os posts do CEO aparecem com data, formato, trecho, métricas, link e a leitura', async ({ page, request }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const representative = file.people?.representatives.find((item) => item.postsStatus === 'read')
+    const post = representative?.posts[0]
+    const card = section(page, 'O que os representantes publicam').locator(`article[data-representante="${representative?.name}"]`)
+    const row = card.locator(`tr[data-post="${post?.url}"]`)
+    await expect(row).toContainText(/20 de nov\.? de 2026/)
+    await expect(row).toContainText('Texto')
+    await expect(row).toContainText(post?.text ?? '')
+    await expect(row.getByRole('cell').nth(3)).toHaveText(String(post?.reactions))
+    await expect(row.getByRole('cell').nth(4)).toHaveText(String(post?.comments))
+    await expect(row.getByRole('cell').nth(5)).toHaveText(String(post?.reposts))
+    await expect(row.getByRole('link', { name: 'abrir post' })).toHaveAttribute('href', post?.url ?? '')
+    await expect(card).toContainText('Fato')
+    await expect(card).toContainText(representative?.reading?.text ?? '')
+  })
+
+  test('o representante de perfil que não abre aparece com "perfil não abre"', async ({ page, request }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const closed = file.people?.representatives.find((item) => item.postsStatus === 'not_visible')
+    const card = section(page, 'O que os representantes publicam').locator(`article[data-representante="${closed?.name}"]`)
+    await expect(card).toHaveAttribute('data-posts-status', 'not_visible')
+    await expect(card).toContainText('perfil não abre')
+  })
+
+  test('o representante além do terceiro perfil aparece com "posts não lidos"', async ({ page, request }) => {
+    const { name, file } = withRepresentatives()
+    await openCompetitorPage(page, request, name)
+
+    const unread = file.people?.representatives.find((item) => item.postsStatus === 'not_read')
+    const card = section(page, 'O que os representantes publicam').locator(`article[data-representante="${unread?.name}"]`)
+    await expect(card).toHaveAttribute('data-posts-status', 'not_read')
+    await expect(card).toContainText('posts não lidos')
+  })
+
+  test('sem pessoas coletadas mostra "pessoas não coletadas nesta coleta" no lugar dos 4 blocos e mantém os posts', async ({
+    page,
+    request,
+  }) => {
+    const { name } = findCompetitor((file) => file.people === undefined && file.posts.length > 0)
+    await openCompetitorPage(page, request, name)
+
+    await expect(page.locator('[data-secao="pessoas"]')).toContainText('pessoas não coletadas nesta coleta')
+    for (const title of [
+      'Quem acompanha a marca',
+      'Cargos que mais comentam',
+      'Representantes da empresa que engajam',
+      'O que os representantes publicam',
+    ]) {
+      await expect(section(page, title)).toHaveCount(0)
+    }
+    await expect(section(page, 'Posts lidos')).toBeVisible()
+  })
+})
+
+test.describe('linkedin channel page newsletter', () => {
+  const withEditionsWithoutDate = () =>
+    findCompetitor((file) => file.newsletter?.items.some((item) => item.editions.some((edition) => edition.publishedAt === null) && item.editions.some((edition) => edition.publishedAt !== null)) === true)
+  const withSubscribersHidden = () => findCompetitor((file) => file.newsletter?.items.some((item) => item.subscribers === null) === true)
+  const withStatus = (status: string) => findCompetitor((file) => file.newsletter?.status === status)
+
+  test('o bloco da newsletter mostra nome, frequência, assinantes, as edições e a leitura com Fato', async ({ page, request }) => {
+    const { name, file } = withEditionsWithoutDate()
+    await openCompetitorPage(page, request, name)
+
+    const item = file.newsletter?.items.find((candidate) => candidate.reading?.kind === 'fact')
+    const card = section(page, 'Newsletter').locator(`article[data-newsletter="${item?.name}"]`)
+    await expect(card).toContainText(item?.frequency ?? '')
+    await expect(card).toContainText(`Assinantes: ${item?.subscribers?.toLocaleString('pt-BR')}`)
+    await expect(card.locator('tr[data-edicao]')).toHaveCount(item?.editions.length ?? 0)
+    await expect(card).toContainText('Fato')
+    await expect(card).toContainText(item?.reading?.text ?? '')
+  })
+
+  test('a edição sem data aparece como "sem data" depois das datadas', async ({ page, request }) => {
+    const { name, file } = withEditionsWithoutDate()
+    await openCompetitorPage(page, request, name)
+
+    const item = file.newsletter?.items.find((candidate) => candidate.editions.some((edition) => edition.publishedAt === null))
+    const undated = item?.editions.find((edition) => edition.publishedAt === null)
+    const rows = section(page, 'Newsletter').locator(`article[data-newsletter="${item?.name}"] tr[data-edicao]`)
+    await expect(rows.last()).toHaveAttribute('data-edicao', undated?.title ?? '')
+    await expect(rows.last()).toContainText('sem data')
+    await expect(rows.first()).not.toContainText('sem data')
+  })
+
+  test('a edição sem endereço mostra o título sem link', async ({ page, request }) => {
+    const { name, file } = findCompetitor((file) => file.newsletter?.items.some((item) => item.editions.some((edition) => edition.url === null)) === true)
+    await openCompetitorPage(page, request, name)
+
+    const item = file.newsletter?.items.find((candidate) => candidate.editions.some((edition) => edition.url === null))
+    const edition = item?.editions.find((candidate) => candidate.url === null)
+    const row = section(page, 'Newsletter').locator(`tr[data-edicao="${edition?.title}"]`)
+    await expect(row).toContainText(edition?.title ?? '')
+    await expect(row).toContainText('sem link')
+    await expect(row.getByRole('link')).toHaveCount(0)
+  })
+
+  test('sem newsletter diz "não tem newsletter", onde o Grok olhou e que o recurso pode não estar liberado', async ({
+    page,
+    request,
+  }) => {
+    const { name, file } = withStatus('none')
+    await openCompetitorPage(page, request, name)
+
+    const message = section(page, 'Newsletter').locator('[data-estado="nao-tem"]')
+    await expect(message).toContainText('não tem newsletter')
+    await expect(message).toContainText(file.newsletter?.note ?? '')
+    await expect(message).toContainText('a página não tenha o recurso liberado')
+  })
+
+  test('com a seção que não carregou diz "não apareceu" e nunca "não tem newsletter"', async ({ page, request }) => {
+    const { name } = withStatus('not_seen')
+    await openCompetitorPage(page, request, name)
+
+    const newsletter = section(page, 'Newsletter')
+    await expect(newsletter.locator('[data-estado="nao-apareceu"]')).toContainText('não apareceu')
+    await expect(newsletter).not.toContainText('não tem newsletter')
+  })
+
+  test('sem o campo newsletter diz "newsletter não coletada nesta coleta"', async ({ page, request }) => {
+    const { name } = findCompetitor((file) => file.newsletter === undefined)
+    await openCompetitorPage(page, request, name)
+
+    await expect(section(page, 'Newsletter')).toContainText('newsletter não coletada nesta coleta')
+  })
+
+  test('assinantes ausentes aparecem como "não aparece" e nunca como 0', async ({ page, request }) => {
+    const { name, file } = withSubscribersHidden()
+    await openCompetitorPage(page, request, name)
+
+    const item = file.newsletter?.items.find((candidate) => candidate.subscribers === null)
+    const card = section(page, 'Newsletter').locator(`article[data-newsletter="${item?.name}"]`)
+    await expect(card).toContainText(`Assinantes: ${NOT_SHOWN}`)
+    await expect(card).not.toContainText('Assinantes: 0')
+  })
+
+  test('a newsletter sem edições mostra o nome e "nenhuma edição visível" e a nota diz quantas outras existem', async ({
+    page,
+    request,
+  }) => {
+    const { name, file } = findCompetitor((file) => file.newsletter?.items.some((item) => item.editions.length === 0) === true)
+    await openCompetitorPage(page, request, name)
+
+    const item = file.newsletter?.items.find((candidate) => candidate.editions.length === 0)
+    const newsletter = section(page, 'Newsletter')
+    const card = newsletter.locator(`article[data-newsletter="${item?.name}"]`)
+    await expect(card).toContainText(item?.name ?? '')
+    await expect(card).toContainText('nenhuma edição visível')
+    await expect(newsletter).toContainText('A página tem mais de 3 newsletters')
+  })
+
+  test('a Visão geral mostra a coluna Newsletter com sim, não e não apareceu, e a frequência quando há', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    const overview = section(page, 'Newsletter, lado a lado')
+    const expectations = [
+      { name: withStatus('has').name, status: 'sim', frequency: withStatus('has').file.newsletter?.items[0].frequency ?? '' },
+      { name: withStatus('none').name, status: 'não', frequency: '—' },
+      { name: withStatus('not_seen').name, status: 'não apareceu', frequency: '—' },
+    ]
+    for (const expected of expectations) {
+      const cells = overview.locator(`tr[data-competitor="${expected.name}"]`).getByRole('cell')
+      await expect(cells.nth(1)).toHaveText(expected.status)
+      await expect(cells.nth(2)).toHaveText(expected.frequency)
+    }
   })
 })

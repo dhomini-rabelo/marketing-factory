@@ -1,5 +1,7 @@
 import { FormatAndRhythm } from '@/pages/channel/linkedin/components/format-and-rhythm'
 import { GrokReading } from '@/pages/channel/linkedin/components/grok-reading'
+import { NewsletterBlock } from '@/pages/channel/linkedin/components/newsletter-block'
+import { PeopleSection } from '@/pages/channel/linkedin/components/people-section'
 import { PostsTable } from '@/pages/channel/linkedin/components/posts-table'
 import { ProfileSummary } from '@/pages/channel/linkedin/components/profile-summary'
 import { StateMessage } from '@/pages/channel/linkedin/components/state-message'
@@ -46,6 +48,8 @@ export function CompetitorDetail({ data }: CompetitorDetailProps) {
         </StateMessage>
       )}
       <GrokReading reading={data.reading} />
+      <PeopleSection data={data} />
+      <NewsletterBlock newsletter={data.newsletter} />
     </div>
   )
 }
