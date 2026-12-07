@@ -2,6 +2,7 @@ import { CompetitorApproval } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { screen, within } from '@testing-library/react'
 import { SeoPage } from '@/pages/seo/page'
 
 const PROJECT_ID = 'p1'
@@ -11,7 +12,7 @@ type RenderSeoTabInput = {
   search?: string
 }
 
-function buildDefaultRoutes(): MockRoutes {
+export function buildDefaultRoutes(): MockRoutes {
   return {
     [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [] } },
     [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: {
@@ -19,10 +20,14 @@ function buildDefaultRoutes(): MockRoutes {
     },
     [`GET ${API_ROUTES.channels.detail(PROJECT_ID, 'site-pricing')}`]: {
       status: 404,
-      body: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem análise' },
+      body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem análise' } },
     },
     [`GET ${API_ROUTES.searchSnapshots.list(PROJECT_ID)}`]: { body: { snapshots: [] } },
   }
+}
+
+export function getRegion(name: string) {
+  return within(screen.getByRole('region', { name }))
 }
 
 export function renderSeoTab({ routes = {}, search = '' }: RenderSeoTabInput = {}) {

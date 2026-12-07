@@ -1,11 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { SearchSnapshotWarningCheck, type SearchSnapshot } from '@/api/models/search-snapshot'
-import { mockApi } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SearchPerformancePage } from '@/pages/search-performance/page'
+import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 import {
-  PROJECT_ID,
   buildSearchSnapshot,
   buildSnapshotRoutes,
   buildSnapshotSummary,
@@ -16,20 +13,18 @@ const PAGES_TITLE = 'Páginas quase no top 10 (posição 8 a 20)'
 const QUERIES_NOTE = 'A soma das consultas fica abaixo do total porque o Google esconde as consultas raras.'
 
 async function renderSnapshot(snapshot: SearchSnapshot) {
-  mockApi(buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }))
-  renderWithProviders(<SearchPerformancePage />, {
-    initialEntry: `/projects/${PROJECT_ID}/search-performance`,
-    routePath: '/projects/:projectId/search-performance',
-  })
-  await screen.findByLabelText('Totais do retrato')
+  renderSeoTab({ routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }) })
+  await getRegion('Site no Google').findByLabelText('Totais do retrato')
 }
 
-describe('SearchPerformancePage with a snapshot', () => {
+describe('Site no Google block with a snapshot', () => {
   it('says the indexing was not informed instead of showing the counts', async () => {
     await renderSnapshot(buildSearchSnapshot({ indexing: null }))
 
-    expect(screen.getByText('Indexação não informada')).toBeInTheDocument()
-    expect(screen.queryByText(/Indexadas/)).not.toBeInTheDocument()
+    const block = getRegion('Site no Google')
+
+    expect(block.getByText('Indexação não informada')).toBeInTheDocument()
+    expect(block.queryByText(/Indexadas/)).not.toBeInTheDocument()
   })
 
   it('lists the three warnings of the snapshot, naming both properties on the property one', async () => {
@@ -48,7 +43,7 @@ describe('SearchPerformancePage with a snapshot', () => {
       }),
     )
 
-    const warnings = within(screen.getByRole('list', { name: 'Avisos do retrato' }))
+    const warnings = within(getRegion('Site no Google').getByRole('list', { name: 'Avisos do retrato' }))
 
     expect(warnings.getAllByRole('listitem')).toHaveLength(3)
     expect(warnings.getByText(/O CTR de 3 linha\(s\) de consultas não bate/)).toBeInTheDocument()
@@ -61,9 +56,13 @@ describe('SearchPerformancePage with a snapshot', () => {
   it('says there is no query nor page between positions 8 and 20 when the lists are empty and the site has impressions', async () => {
     await renderSnapshot(buildSearchSnapshot({ nearTopTen: { queries: [], pages: [] } }))
 
-    expect(screen.getByText('Nenhuma consulta entre as posições 8 e 20 neste retrato')).toBeInTheDocument()
-    expect(screen.getByText('Nenhuma página entre as posições 8 e 20 neste retrato')).toBeInTheDocument()
-    expect(screen.queryByText(/Sem impressões neste período/)).not.toBeInTheDocument()
+    expect(
+      getRegion('Palavras-chave').getByText('Nenhuma consulta entre as posições 8 e 20 neste retrato'),
+    ).toBeInTheDocument()
+    expect(
+      getRegion('Desempenho dos posts').getByText('Nenhuma página entre as posições 8 e 20 neste retrato'),
+    ).toBeInTheDocument()
+    expect(getRegion('Palavras-chave').queryByText(/Sem impressões neste período/)).not.toBeInTheDocument()
   })
 
   it('shows zeros and the new site guidance when the site has no impressions', async () => {
@@ -76,28 +75,31 @@ describe('SearchPerformancePage with a snapshot', () => {
       }),
     )
 
-    const totals = within(screen.getByLabelText('Totais do retrato'))
+    const totals = within(getRegion('Site no Google').getByLabelText('Totais do retrato'))
 
     expect(totals.getAllByText('0')).toHaveLength(2)
-    expect(screen.getByText(/Em site novo, o que importa primeiro são as páginas indexadas/)).toBeInTheDocument()
+    expect(getRegion('Site no Google').getByText(/Em site novo, o que importa primeiro são as páginas indexadas/)).toBeInTheDocument()
   })
 
   it('shows the hidden-queries note only next to the queries list', async () => {
     await renderSnapshot(buildSearchSnapshot())
 
-    const note = screen.getByText(QUERIES_NOTE)
+    const queries = getRegion('Palavras-chave')
+    const note = queries.getByText(QUERIES_NOTE)
 
     expect(screen.getAllByText(QUERIES_NOTE)).toHaveLength(1)
-    expect(note.parentElement).toContainElement(screen.getByRole('heading', { name: QUERIES_TITLE }))
-    expect(note.parentElement).not.toContainElement(screen.getByRole('heading', { name: PAGES_TITLE }))
+    expect(note.parentElement).toContainElement(queries.getByRole('heading', { name: QUERIES_TITLE }))
+    expect(queries.queryByRole('heading', { name: PAGES_TITLE })).not.toBeInTheDocument()
+
   })
 
   it('warns that the list was cut at 1.000 rows only on the queries list', async () => {
     await renderSnapshot(buildSearchSnapshot({ queryCount: 1000 }))
 
-    const limitNote = screen.getByText(/O Search Console cortou esta lista em 1\.000 linhas; pode haver consultas fora dela/)
+    const queries = getRegion('Palavras-chave')
+    const limitNote = queries.getByText(/O Search Console cortou esta lista em 1\.000 linhas; pode haver consultas fora dela/)
 
     expect(screen.getAllByText(/cortou esta lista/)).toHaveLength(1)
-    expect(limitNote.parentElement).toContainElement(screen.getByRole('heading', { name: QUERIES_TITLE }))
+    expect(limitNote.parentElement).toContainElement(queries.getByRole('heading', { name: QUERIES_TITLE }))
   })
 })

@@ -11,9 +11,8 @@ import {
   type SeoRoundSummary,
 } from '@/api/models/seo'
 import { API_ROUTES } from '@/api/routes'
-import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SeoPage } from '@/pages/seo/page'
+import type { MockRoutes } from '@/__tests__/utils/mock-api'
+import { renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
 const COMPETITOR_NAME = 'Cally'
@@ -81,16 +80,13 @@ const competitorDetail: SeoCompetitor = {
 const COMPETITOR_ROUTE = `GET ${API_ROUTES.seo.competitor(PROJECT_ID, 'latest', COMPETITOR_NAME)}`
 
 function renderSeoPage(extraRoutes: MockRoutes) {
-  const api = mockApi({
-    [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
-    [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
-    ...extraRoutes,
+  return renderSeoTab({
+    routes: {
+      [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
+      ...extraRoutes,
+    },
   })
-  renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-    routePath: '/projects/:projectId/channels/seo',
-  })
-  return api
 }
 
 async function findComparisonsSection() {

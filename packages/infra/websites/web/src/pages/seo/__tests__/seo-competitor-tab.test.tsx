@@ -11,9 +11,8 @@ import {
   type SeoRoundSummary,
 } from '@/api/models/seo'
 import { API_ROUTES } from '@/api/routes'
-import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SeoPage } from '@/pages/seo/page'
+import type { MockRoutes } from '@/__tests__/utils/mock-api'
+import { renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
 const COMPETITOR_NAME = 'Cally'
@@ -126,16 +125,13 @@ const detail: SeoCompetitor = {
 const COMPETITOR_ROUTE = `GET ${API_ROUTES.seo.competitor(PROJECT_ID, 'latest', COMPETITOR_NAME)}`
 
 function renderSeoPage(extraRoutes: MockRoutes) {
-  const api = mockApi({
-    [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
-    [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
-    ...extraRoutes,
+  return renderSeoTab({
+    routes: {
+      [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
+      ...extraRoutes,
+    },
   })
-  renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-    routePath: '/projects/:projectId/channels/seo',
-  })
-  return api
 }
 
 async function openTab(name: string) {
@@ -571,10 +567,11 @@ describe('competitor tab states', () => {
     const user = await openTab(COMPETITOR_NAME)
     expect(await screen.findByText('Não foi possível carregar os dados de Cally. Tente de novo.')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    const research = within(screen.getByRole('region', { name: 'Pesquisa inicial e avançada' }))
+    await user.click(research.getByRole('button', { name: 'Tentar de novo' }))
 
     expect(await screen.findByText('Categorias com ritmo', { selector: 'h3' })).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(research.queryByRole('alert')).not.toBeInTheDocument()
     expect(api.requestsTo('GET', API_ROUTES.seo.competitor(PROJECT_ID, 'latest', COMPETITOR_NAME))).toHaveLength(2)
   })
 

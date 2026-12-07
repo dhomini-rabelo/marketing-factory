@@ -1,8 +1,7 @@
 import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SearchPerformancePage } from '@/pages/search-performance/page'
+import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 import {
   LIST_ROUTE,
   PROJECT_ID,
@@ -12,38 +11,31 @@ import {
   detailRoute,
 } from '@/pages/search-performance/__tests__/search-snapshot-fixtures'
 
-function renderPage() {
-  return renderWithProviders(<SearchPerformancePage />, {
-    initialEntry: `/projects/${PROJECT_ID}/search-performance`,
-    routePath: '/projects/:projectId/search-performance',
-  })
-}
-
-describe('SearchPerformancePage states', () => {
+describe('Site no Google block states', () => {
   it('shows a loading indicator instead of the totals while the data is arriving', async () => {
-    mockApi(buildSnapshotRoutes([buildSnapshotSummary()], { latest: buildSearchSnapshot() }))
+    renderSeoTab({ routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: buildSearchSnapshot() }) })
 
-    renderPage()
+    const block = getRegion('Site no Google')
 
-    expect(screen.getByRole('status')).toBeInTheDocument()
-    expect(screen.queryByText('Cliques')).not.toBeInTheDocument()
-    expect(await screen.findByLabelText('Totais do retrato')).toBeInTheDocument()
+    expect(block.getByRole('status')).toBeInTheDocument()
+    expect(block.queryByText('Cliques')).not.toBeInTheDocument()
+    expect(await block.findByLabelText('Totais do retrato')).toBeInTheDocument()
   })
 
   it('shows the error and loads the totals on the same route after "Tentar de novo"', async () => {
-    mockApi({ [LIST_ROUTE]: { status: 500, body: { message: 'falhou' } } })
-    const { user } = renderPage()
+    const { user } = renderSeoTab({ routes: { [LIST_ROUTE]: { status: 500, body: { message: 'falhou' } } } })
+    const block = getRegion('Site no Google')
 
-    expect(await screen.findByText('Não foi possível carregar o retrato')).toBeInTheDocument()
+    expect(await block.findByText('Não foi possível carregar o retrato')).toBeInTheDocument()
 
     const { requestsTo } = mockApi({
       [LIST_ROUTE]: { body: { snapshots: [buildSnapshotSummary()] } },
       [detailRoute('latest')]: { body: buildSearchSnapshot() },
     })
-    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await user.click(block.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByLabelText('Totais do retrato')).toBeInTheDocument()
-    expect(screen.getByText('1.240')).toBeInTheDocument()
+    expect(await block.findByLabelText('Totais do retrato')).toBeInTheDocument()
+    expect(block.getByText('1.240')).toBeInTheDocument()
     expect(requestsTo('GET', `/projects/${PROJECT_ID}/search-snapshots`)).toHaveLength(1)
     expect(screen.queryByText('Não foi possível carregar o retrato')).not.toBeInTheDocument()
   })
