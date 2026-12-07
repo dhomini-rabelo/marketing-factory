@@ -6,7 +6,7 @@ import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { ChannelPage } from '@/pages/channel/page'
-import { buildCompetitorData } from '@/pages/channel/linkedin/utils/__tests__/linkedin-factory'
+import { buildCompetitorData, buildPost } from '@/pages/channel/linkedin/utils/__tests__/linkedin-factory'
 
 const PROJECT_ID = 'p1'
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
@@ -106,6 +106,23 @@ describe('linkedin channel page', () => {
 
     expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toHaveAttribute('aria-pressed', 'true')
     expect(await screen.findByRole('heading', { level: 3, name: 'Posts lidos' })).toBeInTheDocument()
+  })
+
+  it('ends the full text with the ellipsis and keeps the warning and the link when the post was cut by the app limit', async () => {
+    const truncatedPost = buildPost({ text: `Título do post cortado. ${'a'.repeat(1476)}`, textTruncated: true })
+    const { user } = renderPage({
+      [channelRoute('linkedin')]: { body: analysis },
+      [linkedinListRoute]: { body: { competitors: [summary] } },
+      [linkedinDetailRoute]: { body: buildCompetitorData({ posts: [truncatedPost] }) },
+    })
+
+    await user.click(await screen.findByRole('button', { name: COMPETITOR_NAME }))
+    await user.click(await screen.findByRole('button', { name: 'Título do post cortado.' }))
+
+    const fullText = screen.getByText(/^Título do post cortado\. a+…$/)
+    expect(fullText.textContent).toHaveLength(1501)
+    expect(screen.getByText(/Texto cortado no limite do app/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'abrir o post no LinkedIn' })).toHaveAttribute('href', truncatedPost.url)
   })
 
   it('shows that the posts were not saved, without error, when the list of competitors is empty', async () => {

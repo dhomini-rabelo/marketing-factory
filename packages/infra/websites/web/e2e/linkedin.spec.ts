@@ -225,6 +225,7 @@ test.describe('linkedin channel page', () => {
     await expect(truncatedRow.getByRole('link', { name: 'abrir' })).toHaveAttribute('href', postUrl('204'))
     await truncatedRow.getByRole('button').first().click()
     const fullText = section(page, 'Posts lidos').locator('tr:has(p)')
+    await expect(fullText.locator('p').first()).toHaveText(/^.{1500}…$/s)
     await expect(fullText).toContainText('Texto cortado no limite do app')
     await expect(fullText.getByRole('link', { name: 'abrir o post no LinkedIn' })).toHaveAttribute(
       'href',

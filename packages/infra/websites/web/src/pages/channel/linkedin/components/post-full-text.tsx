@@ -1,4 +1,5 @@
 import type { LinkedinPost } from '@/api/models/linkedin-competitor'
+import { formatPostText } from '@/pages/channel/linkedin/utils/post-text'
 
 type PostFullTextProps = {
   post: LinkedinPost
@@ -7,7 +8,7 @@ type PostFullTextProps = {
 export function PostFullText({ post }: PostFullTextProps) {
   return (
     <div className="grid gap-1.5 border-l-[3px] border-support pl-3.5 text-[13px]">
-      <p className="whitespace-pre-line break-words leading-relaxed">{post.text}</p>
+      <p className="whitespace-pre-line break-words leading-relaxed">{formatPostText(post)}</p>
       {post.textTruncated && (
         <p className="text-[12px] text-attention">
           Texto cortado no limite do app; o texto inteiro está no arquivo da coleta. Abra o post para ler tudo.
