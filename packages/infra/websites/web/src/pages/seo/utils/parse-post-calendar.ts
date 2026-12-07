@@ -83,6 +83,8 @@ function readPosts(lines: string[]): PlannedPost[] | null {
   return posts
 }
 
+const NOTHING_MISSING_MARKER = 'nada'
+
 function readSection(lines: string[], heading: string): string[] {
   const start = lines.findIndex((line) => line.trim() === heading)
 
@@ -115,7 +117,7 @@ export function parsePostCalendar(body: string): PostCalendarParseResult {
       generatedAt,
       posts,
       sources: readSection(lines, '## Fontes'),
-      missing: readSection(lines, '## O que faltou'),
+      missing: readSection(lines, '## O que faltou').filter((item) => item.toLowerCase() !== NOTHING_MISSING_MARKER),
     },
   }
 }

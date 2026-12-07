@@ -37,6 +37,7 @@ export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
         {days.map((day) => (
           <div
             key={day.date}
+            data-date={day.date}
             className={cn('grid min-h-[76px] content-start gap-1 p-1.5', day.isCurrentMonth ? 'bg-card' : 'bg-bg/70')}
           >
             <span className={cn('text-[12px] font-semibold tabular-nums', day.isCurrentMonth ? 'text-ink-2' : 'text-ink-3/50')}>
@@ -55,6 +56,7 @@ export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
                     )}
                   >
                     <span className="line-clamp-2">{post.title}</span>
+                    <span className="sr-only">{SEO_CHANNEL_STYLES[post.channel].label}</span>
                     {post.newsUrl && <NewsBadge url={post.newsUrl} />}
                   </div>
                 ))}

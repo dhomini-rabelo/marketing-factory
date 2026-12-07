@@ -55,6 +55,16 @@ function buildCalendarRoutes(body: string): MockRoutes {
   }
 }
 
+function calendarRegion() {
+  return screen.getByRole('region', { name: CALENDAR_REGION })
+}
+
+function readDayCell(date: string) {
+  const cell = calendarRegion().querySelector<HTMLElement>(`[data-date="${date}"]`)
+  if (!cell) throw new Error(`Sem célula do dia ${date}`)
+  return within(cell)
+}
+
 afterEach(() => {
   vi.unstubAllGlobals()
 })
@@ -138,10 +148,16 @@ describe('SeoPage post calendar blocks', () => {
     expect(plan.getByText('Gerado em 01/12/2026')).toBeInTheDocument()
     expect(plan.getByText('Retrato do Search Console de 2026-11-28')).toBeInTheDocument()
     expect(plan.getByText('Sem notícias verificadas dos últimos 14 dias')).toBeInTheDocument()
-    const row = within(within(table).getByRole('row', { name: /Como medir SEO em 2026/ }))
-    for (const text of ['medir seo', 'informacional', 'conteúdo novo', 'Consulta perto do top 10']) {
-      expect(row.getByText(text)).toBeInTheDocument()
+    const blogRow = within(within(table).getByRole('row', { name: /Como medir SEO em 2026/ }))
+    for (const text of ['03/12', 'Blog', 'medir seo', 'informacional', 'conteúdo novo', 'Consulta perto do top 10']) {
+      expect(blogRow.getByText(text)).toBeInTheDocument()
     }
+    const siteRow = within(within(table).getByRole('row', { name: /Página de preços atualizada/ }))
+    for (const text of ['10/12', 'Site', 'preço do plano', 'transacional', 'atualização', 'Página perdeu posição']) {
+      expect(siteRow.getByText(text)).toBeInTheDocument()
+    }
+    expect(blogRow.queryByText('Site')).not.toBeInTheDocument()
+    expect(siteRow.queryByText('Blog')).not.toBeInTheDocument()
 
     expect(plan.getByRole('heading', { name: 'Gerar o calendário de novo' })).toBeInTheDocument()
     await waitFor(() => expect(plan.getByRole('button', { name: COPY_LABEL })).toBeInTheDocument())
@@ -155,11 +171,49 @@ describe('SeoPage post calendar blocks', () => {
 
     const calendar = getRegion(CALENDAR_REGION)
     expect(await calendar.findByRole('heading', { name: 'Dezembro de 2026 · 2 posts' })).toBeInTheDocument()
-    expect(calendar.getByText('Como medir SEO em 2026')).toBeInTheDocument()
-    expect(calendar.getByText('Página de preços atualizada')).toBeInTheDocument()
+    const blogDay = readDayCell('2026-12-03')
+    const siteDay = readDayCell('2026-12-10')
+    expect(blogDay.getByText('Como medir SEO em 2026')).toBeInTheDocument()
+    expect(blogDay.getByText('Blog')).toBeInTheDocument()
+    expect(blogDay.queryByText('Página de preços atualizada')).not.toBeInTheDocument()
+    expect(siteDay.getByText('Página de preços atualizada')).toBeInTheDocument()
+    expect(siteDay.getByText('Site')).toBeInTheDocument()
+    expect(siteDay.queryByText('Como medir SEO em 2026')).not.toBeInTheDocument()
+    expect(within(calendarRegion()).getAllByText('Como medir SEO em 2026')).toHaveLength(1)
     const badgesInGrid = calendar.getAllByRole('link', { name: 'notícia' })
     expect(badgesInGrid).toHaveLength(1)
     expect(badgesInGrid[0]).toHaveAttribute('href', NEWS_URL)
+  })
+
+  it('shows a post of another month only in the plan, not in the month grid', async () => {
+    const nextMonthPost =
+      '| 2027-01-05 | blog | Planejamento de janeiro | seo em janeiro | informacional | conteúdo novo | Início do ano | — |'
+    renderSeoTab({ routes: buildCalendarRoutes(CALENDAR_BODY.replace(POST_WITHOUT_NEWS, `${POST_WITHOUT_NEWS}\n${nextMonthPost}`)) })
+
+    const table = await getRegion(PLAN_REGION).findByRole('table', { name: 'Pauta do mês' })
+    const calendar = getRegion(CALENDAR_REGION)
+
+    expect(within(table).getByRole('row', { name: /Planejamento de janeiro/ })).toHaveTextContent('05/01')
+    expect(await calendar.findByRole('heading', { name: 'Dezembro de 2026 · 3 posts' })).toBeInTheDocument()
+    expect(calendar.queryByText('Planejamento de janeiro')).not.toBeInTheDocument()
+    expect(calendar.getByText('Como medir SEO em 2026')).toBeInTheDocument()
+  })
+
+  it('writes "1 post" in the month label when the calendar has a single post', async () => {
+    renderSeoTab({ routes: buildCalendarRoutes(CALENDAR_BODY.replace(`${POST_WITHOUT_NEWS}\n`, '')) })
+
+    expect(await getRegion(CALENDAR_REGION).findByRole('heading', { name: 'Dezembro de 2026 · 1 post' })).toBeInTheDocument()
+  })
+
+  it('shows no gap alert when the document says "- nada" in the section of what was missing', async () => {
+    renderSeoTab({ routes: buildCalendarRoutes(CALENDAR_BODY.replace('- Sem notícias verificadas dos últimos 14 dias', '- nada')) })
+
+    const plan = getRegion(PLAN_REGION)
+    await plan.findByRole('table', { name: 'Pauta do mês' })
+
+    expect(plan.queryByText('O que faltou')).not.toBeInTheDocument()
+    expect(plan.queryByText('nada')).not.toBeInTheDocument()
+    expect(plan.getByText('Retrato do Search Console de 2026-11-28')).toBeInTheDocument()
   })
 
   it('warns in both blocks when the document is out of format and shows its text in the plan block', async () => {

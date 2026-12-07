@@ -56,7 +56,13 @@ describe('parsePostCalendar', () => {
     if (result.kind !== 'parsed') return
 
     expect(result.calendar.sources).toEqual(['Documento de público-alvo', 'Rodada de SEO de 2026-12-01'])
-    expect(result.calendar.missing).toEqual(['nada'])
+    expect(result.calendar.missing).toEqual([])
+  })
+
+  it('keeps the real missing items and drops only the "nada" line', () => {
+    const result = parsePostCalendar(buildBody({ sections: '## O que faltou\n- falta pesquisa\n- Nada' }))
+
+    expect(result.kind === 'parsed' && result.calendar.missing).toEqual(['falta pesquisa'])
   })
 
   it('does not depend on the order of the sections and returns empty lists for absent ones', () => {
