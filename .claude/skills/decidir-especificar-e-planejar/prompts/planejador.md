@@ -81,6 +81,12 @@ para seguir os contratos e a numeração, e escreva só os `plano-checkpoint-{n}
    passo é pré-requisito. O passo cita o id da spec e o contrato de `## Contratos` em vez de
    repetir o texto deles, e não cola código além da assinatura: é assim que o plano cabe no teto.
 
+   Um passo que depende de detalhe de lib, SDK ou API (assinatura, opção, limite) se apoia no
+   código ou na seção `## Fontes externas` do reconhecimento. Quando nenhum dos dois responde,
+   consulte na web a documentação oficial da versão instalada e cite o link no passo. Assinatura
+   lembrada de memória é palpite; sem fonte, a pergunta vai em `## Riscos` do plano, e o passo
+   não a dá como certa.
+
 3. **Agrupe os passos em checkpoints.** Cada checkpoint é uma fronteira onde o **comando de
    verificação** do projeto passa e o lote é julgável sozinho, porque é nele que a implementação
    para e o revisor julga. Quando o cartão do projeto diz `comando de verificação: nenhum`, a

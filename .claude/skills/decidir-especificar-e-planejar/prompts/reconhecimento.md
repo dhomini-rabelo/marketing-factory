@@ -108,6 +108,22 @@ desta onda.
    - Que já existe e pode ser reusado em vez de reescrito.
    - Onde estão os testes, se existirem.
 
+   **Quando o repositório não responde, pesquise na web**, só em dois casos:
+   - **Comportamento de lib, SDK, API ou plataforma** de que a task depende e que nem o código nem
+     a documentação do projeto mostram: um parâmetro, um limite, o que mudou entre versões. Leia
+     antes a versão instalada no `package.json` ou no lockfile e consulte a documentação oficial
+     dessa versão (referência da API, changelog, guia de migração).
+   - **Issue com erro que o código não explica**: mensagem de erro, crash, comportamento estranho
+     de uma lib. Busque a mensagem literal nas issues do repositório da lib e no changelog da
+     versão instalada antes de apontar a causa.
+
+   Fora desses casos não pesquise: o que o código responde se lê no código. Fonte oficial vale
+   mais que blog e fórum, e resposta de fórum só conta quando a documentação ou o código a
+   confirmam. Use as ferramentas de busca e leitura de página que tiver (WebSearch, WebFetch).
+   Cada fonte que mudou o mapa, uma lane ou a causa vai em `## Fontes externas`. Sem ferramenta
+   de busca ou sem fonte que responda, não preencha com palpite: a pergunta vira linha de
+   `## Dúvidas` quando muda o plano e de `## Premissas`, marcada `não confirmado`, quando não muda.
+
 6. **Decida o que fazer com as fixtures.** O campo `mecanismo de fixtures` do cartão do projeto diz
    qual é o mecanismo de fabricação de estado de teste deste repo e onde está o contrato dele — o
    comando, o arquivo que o descreve, os cenários que ele oferece. **Se o campo diz `nenhum`, o
@@ -217,6 +233,10 @@ desproporcional. Um por linha, com o motivo. "nenhum" se não houve}
 
 ## Memórias que se aplicam
 - {caminho} — {a decisão em uma linha}
+
+## Fontes externas
+- {link} — {lib e versão} — {o que confirmou e que RT, lane ou causa depende disso}
+{"nenhuma" se não houve pesquisa na web}
 
 ## Fixtures
 veredito: {sincronizar | estender | sem mudança | sem mecanismo}
