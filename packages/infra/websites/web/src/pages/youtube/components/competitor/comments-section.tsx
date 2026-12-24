@@ -35,7 +35,7 @@ export function CommentsSection({ competitor, research }: CommentsSectionProps) 
             seeAllLabel="ver todos"
             dialogTitle={`Comentários sobre ${competitor.name}`}
             renderList={(items) => (
-              <CommentList comments={items} competitorNames={[competitor.name]} isGroupedByBrandAndKind />
+              <CommentList comments={items} isGroupedByBrandAndKind />
             )}
           />
         </>

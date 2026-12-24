@@ -50,7 +50,6 @@ export function BrandStatementsTable({ research }: BrandStatementsTableProps) {
                 <StatementList
                   statements={group.statements}
                   videos={research.videos}
-                  competitorNames={research.competitors.map((competitor) => competitor.name)}
                 />
               </ListDialogButton>
             </td>

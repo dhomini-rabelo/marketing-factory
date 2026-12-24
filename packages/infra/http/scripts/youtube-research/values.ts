@@ -21,17 +21,24 @@ export const BRANDS = {
 
 export type BrandKey = keyof typeof BRANDS
 
-const OTHER_BRANDS = new Set([
-  'amie', 'apple voice memos', 'bee', 'bluedot', 'bubbles', 'caravela', 'chatgpt', 'claude', 'colibri', 'comu',
-  'comulytic', 'craftnote', 'descript', 'fellow', 'ferramenta de captura do windows', 'fieldy', 'flowtica',
-  'gemini', 'gensales', 'gong', 'google nativo', 'grabar', 'granola', 'happyscribe', 'hedy', 'inner ai', 'jamie',
-  'krisp', 'laxis', 'leexi', 'lilys ai', 'littlebird', 'maxiq', 'meetergo', 'meetily', 'mem', 'microsoft copilot',
-  'microsoft teams', 'microsoft word', 'minutes ai', 'mobvoi ticnote', 'notebooklm', 'notejoy', 'notion', 'notta',
-  'obs', 'onivly', 'perplexity', 'pipedrive', 'plaud', 'pocket', 'powerpoint', 'quill', 'read ai', 'rev',
-  'runable', 'samsung notes', 'samurai scribe', 'scribbl', 'scrnli', 'secondbrain voicepad', 'sembly',
-  'soundcore', 'speakwise', 'supernormal', 'taskade', 'ticnote', 'transkriptor', 'turboscribe', 'typeless',
-  'voibe', 'vomo', 'whisper', 'zoom',
-])
+const OTHER_BRANDS: Record<string, string> = {
+  amie: 'Amie', 'apple voice memos': 'Apple Voice Memos', bee: 'Bee', bluedot: 'Bluedot', bubbles: 'Bubbles',
+  caravela: 'Caravela', chatgpt: 'ChatGPT', claude: 'Claude', colibri: 'Colibri', comu: 'Comu',
+  comulytic: 'Comulytic', craftnote: 'CraftNote', descript: 'Descript', fellow: 'Fellow',
+  'ferramenta de captura do windows': 'Ferramenta de Captura do Windows', fieldy: 'Fieldy', flowtica: 'Flowtica',
+  gemini: 'Gemini', gensales: 'GenSales', gong: 'Gong', 'google nativo': 'Google nativo', grabar: 'Grabar',
+  granola: 'Granola', happyscribe: 'HappyScribe', hedy: 'Hedy', 'inner ai': 'Inner AI', jamie: 'Jamie',
+  krisp: 'Krisp', laxis: 'Laxis', leexi: 'Leexi', 'lilys ai': 'Lilys AI', littlebird: 'Littlebird', maxiq: 'MaxIQ',
+  meetergo: 'meetergo', meetily: 'Meetily', mem: 'Mem', 'microsoft copilot': 'Microsoft Copilot',
+  'microsoft teams': 'Microsoft Teams', 'microsoft word': 'Microsoft Word', 'minutes ai': 'Minutes AI',
+  'mobvoi ticnote': 'Mobvoi TicNote', notebooklm: 'NotebookLM', notejoy: 'Notejoy', notion: 'Notion', notta: 'Notta',
+  obs: 'OBS', onivly: 'Onivly', perplexity: 'Perplexity', pipedrive: 'Pipedrive', plaud: 'Plaud', pocket: 'Pocket',
+  powerpoint: 'PowerPoint', quill: 'Quill', 'read ai': 'Read AI', rev: 'Rev', runable: 'Runable',
+  'samsung notes': 'Samsung Notes', 'samurai scribe': 'Samurai Scribe', scribbl: 'Scribbl', scrnli: 'Scrnli',
+  'secondbrain voicepad': 'SecondBrain VoicePad', sembly: 'Sembly', soundcore: 'soundcore', speakwise: 'Speakwise',
+  supernormal: 'Supernormal', taskade: 'Taskade', ticnote: 'TicNote', transkriptor: 'Transkriptor',
+  turboscribe: 'TurboScribe', typeless: 'Typeless', voibe: 'Voibe', vomo: 'VOMO', whisper: 'Whisper', zoom: 'Zoom',
+}
 
 export const VIDEO_TYPES: Record<string, YoutubeVideoType> = {
   tutorial: 'tutorial',
@@ -157,11 +164,11 @@ export function toBrandName(value: string | null) {
     return BRANDS[name as BrandKey]
   }
 
-  if (!OTHER_BRANDS.has(name)) {
+  if (!Object.hasOwn(OTHER_BRANDS, name)) {
     throw new Error(`Marca desconhecida: ${name}`)
   }
 
-  return name
+  return OTHER_BRANDS[name]
 }
 
 export function toDay(value: string | null) {

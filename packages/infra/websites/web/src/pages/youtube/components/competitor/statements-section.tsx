@@ -29,7 +29,7 @@ export function StatementsSection({ competitor, research }: StatementsSectionPro
           seeAllLabel="ver todas"
           dialogTitle={`Falas sobre ${competitor.name}`}
           renderList={(items) => (
-            <StatementList statements={items} videos={research.videos} competitorNames={[competitor.name]} isGroupedByBrandAndKind />
+            <StatementList statements={items} videos={research.videos} isGroupedByBrandAndKind />
           )}
         />
       )}

@@ -69,7 +69,6 @@ export function CreatorsBlock({ research }: YoutubeBlockProps) {
       <Sponsorship
         notes={notes.sponsorship}
         videos={videos}
-        competitorNames={research.competitors.map(({ name }) => name)}
       />
     </OverviewSection>
   )

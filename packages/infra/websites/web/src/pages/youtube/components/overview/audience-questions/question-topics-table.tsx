@@ -8,13 +8,12 @@ import { countBy } from '@/pages/youtube/utils/count-by'
 
 type QuestionTopicsTableProps = {
   questions: YoutubeComment[]
-  competitorNames: string[]
 }
 
 const VISIBLE_TOPICS = 8
 const CATCH_ALL_TOPIC = 'outros'
 
-export function QuestionTopicsTable({ questions, competitorNames }: QuestionTopicsTableProps) {
+export function QuestionTopicsTable({ questions }: QuestionTopicsTableProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const topics = countBy(questions, (question) => question.topic).sort(
     (first, second) => Number(first.key === CATCH_ALL_TOPIC) - Number(second.key === CATCH_ALL_TOPIC),
@@ -51,7 +50,7 @@ export function QuestionTopicsTable({ questions, competitorNames }: QuestionTopi
                 </td>
                 <td className="px-4 py-1.5">
                   <ListDialogButton label="ver perguntas" title={`Perguntas sobre ${topic.key}`}>
-                    <CommentList comments={ofTopic} competitorNames={competitorNames} />
+                    <CommentList comments={ofTopic} />
                   </ListDialogButton>
                 </td>
               </tr>

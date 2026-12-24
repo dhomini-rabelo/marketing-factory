@@ -15,7 +15,6 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
   const { statements, videos, notes } = research
   const topics = countBy(statements, (statement) => statement.topic)
   const maxTopic = topics[0]?.count ?? 0
-  const competitorNames = research.competitors.map((competitor) => competitor.name)
 
   return (
     <OverviewSection position={8} title="O que dizem das marcas" note="afirmações tiradas dos vídeos de terceiros">
@@ -27,7 +26,7 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
             <BrandStatementsTable research={research} />
             <div className="border-t border-line px-4 py-2">
               <ListDialogButton label={`ver todas as ${formatNumber(statements.length)} falas`} title="Todas as falas">
-                <StatementList statements={statements} videos={videos} competitorNames={competitorNames} />
+                <StatementList statements={statements} videos={videos} />
               </ListDialogButton>
             </div>
           </BlockPart>
@@ -41,7 +40,6 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
                     <StatementList
                       statements={statements.filter((statement) => statement.topic === topic.key)}
                       videos={videos}
-                      competitorNames={competitorNames}
                     />
                   </ListDialogButton>
                 </li>

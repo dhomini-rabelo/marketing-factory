@@ -5,20 +5,18 @@ import { BlockPart } from '@/pages/youtube/components/overview/detail-lists/bloc
 import { ExternalLink } from '@/pages/youtube/components/external-link'
 import { ResearchNotes } from '@/pages/youtube/components/research-notes'
 import { groupSponsoredVideos } from '@/pages/youtube/utils/creator-summary'
-import { formatBrand } from '@/pages/youtube/utils/format-brand'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 
 type SponsorshipProps = {
   notes: ResearchNote[]
   videos: YoutubeThirdPartyVideo[]
-  competitorNames: string[]
 }
 
 function describesReportTable({ body }: ResearchNote): boolean {
   return body.some(({ text }) => text.includes('A tabela mostra'))
 }
 
-export function Sponsorship({ notes, videos, competitorNames }: SponsorshipProps) {
+export function Sponsorship({ notes, videos }: SponsorshipProps) {
   const brands = groupSponsoredVideos(videos)
   const sponsoredVideos = brands.reduce((total, brand) => total + brand.videos.length, 0)
 
@@ -43,7 +41,7 @@ export function Sponsorship({ notes, videos, competitorNames }: SponsorshipProps
             <tbody>
               {brands.map(({ brand, videos: sponsored }) => (
                 <tr key={brand} className="border-t border-line align-top [overflow-wrap:anywhere]">
-                  <td className="py-1.5 pr-3 font-bold">{formatBrand(brand, competitorNames)}</td>
+                  <td className="py-1.5 pr-3 font-bold">{brand}</td>
                   <td className="py-1.5 pr-3 tabular-nums">{formatNumber(sponsored.length)}</td>
                   <td className="py-1.5">
                     <ul className="grid gap-0.5">
