@@ -5,7 +5,7 @@ import { SnapshotLoading } from '@/pages/search-performance/components/snapshot/
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NoSnapshotNotice } from '@/pages/seo/components/seo-tab/no-snapshot-notice'
 import { SeoBlock } from '@/pages/seo/components/seo-tab/seo-block'
-import { SITE_ON_GOOGLE_ANCHOR } from '@/pages/seo/utils/seo-tab-sections'
+import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 type KeywordsBlockProps = {
   projectId: string
@@ -21,7 +21,7 @@ function KeywordsBody({ projectId }: KeywordsBlockProps) {
     return (
       <NoSnapshotNotice
         text="Ainda não há retrato do site."
-        href={`#${SITE_ON_GOOGLE_ANCHOR}`}
+        to={buildSeoPageTabPath(projectId, 'site-no-google')}
         linkLabel="Gravar o primeiro retrato em Site no Google"
       />
     )
@@ -40,7 +40,6 @@ export function KeywordsBlock({ projectId }: KeywordsBlockProps) {
   return (
     <SeoBlock
       id="palavras-chave"
-      step="2"
       title="Palavras-chave"
       description="As consultas em que o nosso site aparece no Google, do mesmo retrato do Search Console, e onde vale insistir."
     >

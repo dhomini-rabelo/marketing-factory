@@ -9,7 +9,6 @@ import { SnapshotReminder } from '@/pages/search-performance/components/snapshot
 import { SnapshotTotals } from '@/pages/search-performance/components/snapshot/snapshot-totals'
 import { SnapshotWarnings } from '@/pages/search-performance/components/snapshot/snapshot-warnings'
 import { SeoBlock } from '@/pages/seo/components/seo-tab/seo-block'
-import { SITE_ON_GOOGLE_ANCHOR } from '@/pages/seo/utils/seo-tab-sections'
 
 type SiteOnGoogleBlockProps = {
   projectId: string
@@ -46,8 +45,7 @@ function SiteOnGoogleBody({ projectId }: SiteOnGoogleBlockProps) {
 export function SiteOnGoogleBlock({ projectId }: SiteOnGoogleBlockProps) {
   return (
     <SeoBlock
-      id={SITE_ON_GOOGLE_ANCHOR}
-      step="1"
+      id="site-no-google"
       title="Site no Google"
       description="Retrato do Search Console: como o site aparece na busca e quais consultas e páginas estão quase no top 10."
     >

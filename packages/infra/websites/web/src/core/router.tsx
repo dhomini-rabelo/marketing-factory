@@ -24,7 +24,7 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: '/projects/new', element: <NewProjectPage /> },
       { path: '/projects/:projectId', element: <ProjectHomePage /> },
-      { path: '/projects/:projectId/channels/seo', element: <SeoPage /> },
+      { path: '/projects/:projectId/channels/seo/:tab?', element: <SeoPage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },
       { path: '/projects/:projectId/competitors', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/search-performance', element: <SearchPerformancePage /> },

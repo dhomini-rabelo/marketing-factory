@@ -9,7 +9,7 @@ import { NoSnapshotNotice } from '@/pages/seo/components/seo-tab/no-snapshot-not
 import { RecentCompetitorPostsSection } from '@/pages/seo/components/seo-tab/recent-competitor-posts-section'
 import { RefreshPagesAnalysis } from '@/pages/seo/components/seo-tab/refresh-pages-analysis'
 import { SeoBlock } from '@/pages/seo/components/seo-tab/seo-block'
-import { SITE_ON_GOOGLE_ANCHOR } from '@/pages/seo/utils/seo-tab-sections'
+import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 type PostPerformanceBlockProps = {
   projectId: string
@@ -25,7 +25,7 @@ function SitePagesPart({ projectId }: PostPerformanceBlockProps) {
     return (
       <NoSnapshotNotice
         text="Ainda não há retrato do site."
-        href={`#${SITE_ON_GOOGLE_ANCHOR}`}
+        to={buildSeoPageTabPath(projectId, 'site-no-google')}
         linkLabel="Gravar o primeiro retrato em Site no Google"
       />
     )
@@ -47,7 +47,6 @@ export function PostPerformanceBlock({ projectId }: PostPerformanceBlockProps) {
   return (
     <SeoBlock
       id="desempenho-dos-posts"
-      step="6"
       title="Desempenho dos posts"
       description="Posts publicados recentemente, com os dados por página que o retrato já traz."
     >

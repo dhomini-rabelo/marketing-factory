@@ -7,7 +7,7 @@ import { SeoError } from '@/pages/seo/components/seo-error'
 import { SeoLoading } from '@/pages/seo/components/seo-loading'
 import { LATEST_ROUND } from '@/pages/seo/hooks/use-seo-round-id'
 import { selectRecentPosts, RECENT_POSTS_WINDOW_DAYS } from '@/pages/seo/utils/recent-competitor-posts'
-import { COMPETITORS_RESEARCH_ANCHOR } from '@/pages/seo/utils/seo-tab-sections'
+import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 type RecentCompetitorPostsSectionProps = {
   projectId: string
@@ -45,8 +45,8 @@ export function RecentCompetitorPostsSection({ projectId }: RecentCompetitorPost
     return (
       <NoSnapshotNotice
         text="Ainda não há rodada de SEO."
-        href={`#${COMPETITORS_RESEARCH_ANCHOR}`}
-        linkLabel="Coletar a rodada em Pesquisa inicial e avançada"
+        to={buildSeoPageTabPath(projectId, 'pesquisa-avancada')}
+        linkLabel="Coletar a rodada em Pesquisa avançada"
       />
     )
   }

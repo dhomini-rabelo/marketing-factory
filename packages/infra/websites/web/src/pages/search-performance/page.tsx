@@ -1,5 +1,5 @@
 import { Navigate, useLocation, useParams } from 'react-router'
-import { SITE_ON_GOOGLE_ANCHOR } from '@/pages/seo/utils/seo-tab-sections'
+import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 export function SearchPerformancePage() {
   const { projectId = '' } = useParams()
@@ -9,9 +9,8 @@ export function SearchPerformancePage() {
     <Navigate
       replace
       to={{
-        pathname: `/projects/${projectId}/channels/seo`,
+        pathname: buildSeoPageTabPath(projectId, 'site-no-google'),
         search: location.search,
-        hash: `#${SITE_ON_GOOGLE_ANCHOR}`,
       }}
     />
   )
