@@ -7,6 +7,7 @@ import {
   readReportTexts,
   readVideoSummaries,
 } from './curated-data'
+import { readChapters } from './read-chapters'
 import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
 import { readComments, readStatements } from './read-discussion'
@@ -58,8 +59,9 @@ export function buildResearchDocument(databasePath: string): YoutubeResearchDocu
     comments: readComments(source, accents, readCommentsWithoutQuote()),
     gaps: texts.gaps,
   }
+  const chapters = readChapters()
 
   source.close()
 
-  return research
+  return chapters ? { ...research, chapters } : research
 }

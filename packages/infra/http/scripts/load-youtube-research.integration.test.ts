@@ -10,6 +10,7 @@ import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-researc
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
+import { readChapters } from './youtube-research/read-chapters'
 
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
@@ -79,6 +80,24 @@ describe('load-youtube-research script', () => {
     expect(research.conclusions).toHaveLength(6)
     expect(research.gaps).toHaveLength(10)
     expect(research.gaps[2].evidence[1].text).toBe('duas ')
+  })
+
+  it('sends the chapters only when the eight curated files exist', async () => {
+    await load()
+
+    expect((await readResearch()).chapters).toEqual(readChapters())
+  })
+
+  it('profiles the six competitors and names no other brand in the profiles', async () => {
+    await load()
+    const research = await readResearch()
+    const names = research.competitors.map((competitor) => competitor.name)
+    const chapter = research.chapters?.competitors
+    const profiled = chapter?.profiles.map((profile) => profile.brand) ?? names
+    const inBrazil = chapter?.brazil.map((entry) => entry.brand) ?? []
+
+    expect([...profiled].sort()).toEqual([...names].sort())
+    expect(inBrazil.filter((brand) => !names.includes(brand))).toEqual([])
   })
 
   it('restores accents in the analysis and keeps literal quotes untouched', async () => {
