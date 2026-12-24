@@ -2,6 +2,10 @@ import { useParams } from 'react-router'
 import { useXIndicatorsData } from '@/layout/hooks/api/use-x-indicators-data'
 import { useXRoundData } from '@/layout/hooks/api/use-x-round-data'
 import { useXRoundsData } from '@/layout/hooks/api/use-x-rounds-data'
+import { XEmpty } from '@/pages/x/components/states/x-empty'
+import { XError } from '@/pages/x/components/states/x-error'
+import { XLoading } from '@/pages/x/components/states/x-loading'
+import { XUnknownRound } from '@/pages/x/components/states/x-unknown-round'
 import { XRoundView } from '@/pages/x/components/x-round-view'
 import { XRoundContext } from '@/pages/x/contexts/x-round-context'
 import { useXRoundId } from '@/pages/x/hooks/use-x-round-id'
@@ -17,8 +21,29 @@ export function XContent() {
   const indicatorsRequest = useXIndicatorsData(roundInput)
   const round = roundRequest.state.data
 
-  if (!summary || !round || indicatorsRequest.state.isLoading) {
-    return null
+  function handleRetry() {
+    roundsRequest.actions.refetch()
+
+    if (summary) {
+      roundRequest.actions.refetch()
+      indicatorsRequest.actions.refetch()
+    }
+  }
+
+  if (roundsRequest.state.isLoading) {
+    return <XLoading />
+  }
+
+  if (roundsRequest.state.isError || roundRequest.state.isError) {
+    return <XError onRetry={handleRetry} />
+  }
+
+  if (!summary) {
+    return roundsRequest.state.data?.length ? <XUnknownRound /> : <XEmpty />
+  }
+
+  if (!round || indicatorsRequest.state.isLoading) {
+    return <XLoading />
   }
 
   const value = {

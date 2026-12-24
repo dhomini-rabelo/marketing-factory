@@ -1,4 +1,5 @@
 import type { XRoundSummary } from '@/api/models/x'
+import { XCollectActions } from '@/pages/x/components/header/x-collect-actions'
 import { XRoundPeriods } from '@/pages/x/components/header/x-round-periods'
 import { XRoundPicker } from '@/pages/x/components/header/x-round-picker'
 import { XRoundSeals } from '@/pages/x/components/header/x-round-seals'
@@ -19,6 +20,7 @@ export function XHeader({ rounds }: XHeaderProps) {
         <p className="py-1.5 text-[13px] text-ink-2">
           {summary.savedCompetitorsCount} de {summary.expectedCompetitorsCount} concorrentes
         </p>
+        <XCollectActions rounds={rounds} />
       </div>
       <XRoundPeriods rounds={rounds} />
     </header>

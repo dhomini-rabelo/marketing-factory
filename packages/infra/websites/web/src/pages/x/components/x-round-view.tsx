@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import type { XRoundSummary } from '@/api/models/x'
+import { XBanners } from '@/pages/x/components/banners/x-banners'
 import { XHeader } from '@/pages/x/components/header/x-header'
 import { XTabPanel } from '@/pages/x/components/x-tab-panel'
 import { XTabs } from '@/pages/x/components/x-tabs'
@@ -27,6 +28,7 @@ export function XRoundView({ rounds }: XRoundViewProps) {
   return (
     <>
       <XHeader rounds={rounds} />
+      <XBanners rounds={rounds} />
       <XTabs />
       {!isTabMissing && <XTabPanel rounds={rounds} />}
     </>
