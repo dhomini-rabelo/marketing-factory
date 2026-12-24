@@ -289,6 +289,24 @@ describe('SaveXCompetitorUseCase', () => {
     expect(issues).toEqual(['status:INVALID_OPTION'])
   })
 
+  it('saves signal ids without surrounding spaces', async () => {
+    const response = await save(
+      makeXCompetitorDocument({
+        status: XCollectionStatus.PARTIAL,
+        mentions: [makeXMention()],
+        signals: [
+          makeXSignal({
+            id: ' s1 ',
+            origin: XSignalOrigin.MENTION,
+            sourceUrl: 'https://x.com/i/status/200',
+          }),
+        ],
+      }),
+    )
+
+    expect(response.competitor.props.data.signals[0].id).toBe('s1')
+  })
+
   it('requires every stage and three conclusions to be complete', async () => {
     const base = makeXCompetitorDocument()
 

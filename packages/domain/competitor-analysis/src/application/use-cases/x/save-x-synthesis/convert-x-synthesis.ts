@@ -70,7 +70,12 @@ function convertEvidence(evidence: XEvidenceInput, context: ConversionContext): 
   }
 
   if (kind === XEvidenceKind.SIGNAL) {
-    return { kind, source, competitor: convertCompetitorName(source, competitor, context), id }
+    return {
+      kind,
+      source,
+      competitor: convertCompetitorName(source, competitor, context),
+      id: id?.trim(),
+    }
   }
 
   return { kind, url: url === undefined ? url : convertUrl(url, context) }

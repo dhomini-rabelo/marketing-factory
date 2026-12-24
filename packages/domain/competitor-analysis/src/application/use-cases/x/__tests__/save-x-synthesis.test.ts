@@ -159,7 +159,7 @@ function makeFullSynthesis(): XSynthesisInput {
           kind: XEvidenceKind.SIGNAL,
           source: XSignalDocumentSource.COMPETITOR,
           competitor: ' acme ',
-          id: 's1',
+          id: ' s1 ',
         },
         { kind: XEvidenceKind.SIGNAL, source: XSignalDocumentSource.CREATORS, id: 'c1' },
         { kind: XEvidenceKind.INDICATOR, key: 'competitor/Acme/followers' },

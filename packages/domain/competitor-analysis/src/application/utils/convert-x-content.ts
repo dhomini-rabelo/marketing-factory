@@ -29,6 +29,7 @@ export function convertXSignals(
 ): XInput<XSignal>[] {
   return signals.map((signal) => ({
     ...signal,
+    id: signal.id.trim(),
     quote: redactXText(signal.quote, keptHandles),
     quotePt: redactXOptionalText(signal.quotePt, keptHandles),
     sourceUrl: THIRD_PARTY_SIGNAL_ORIGINS.includes(signal.origin)
