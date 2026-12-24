@@ -4,11 +4,13 @@ export * from '@domain/competitor-analysis/enterprise/entities/competitor'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-competitor-data'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round-document'
+export * from '@domain/competitor-analysis/enterprise/entities/youtube-research'
 
 // @domain/competitor-analysis/application/repositories
 export * from '@domain/competitor-analysis/application/repositories/channel-analysis'
 export * from '@domain/competitor-analysis/application/repositories/competitor'
 export * from '@domain/competitor-analysis/application/repositories/seo-round'
+export * from '@domain/competitor-analysis/application/repositories/youtube-research'
 
 // @domain/competitor-analysis/application/types
 export * from '@domain/competitor-analysis/application/types/repositories'
@@ -42,3 +44,7 @@ export * from '@domain/competitor-analysis/application/use-cases/seo/list-seo-ro
 export * from '@domain/competitor-analysis/application/use-cases/seo/resolve-seo-round'
 export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-document'
+
+// @domain/competitor-analysis/application/use-cases/youtube-research
+export * from '@domain/competitor-analysis/application/use-cases/youtube-research/get-youtube-research'
+export * from '@domain/competitor-analysis/application/use-cases/youtube-research/save-youtube-research'

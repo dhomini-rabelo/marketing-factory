@@ -141,5 +141,11 @@ export function createSchema(database: Database): void {
       project_id TEXT PRIMARY KEY REFERENCES projects(id),
       approval TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS youtube_researches (
+      project_id TEXT PRIMARY KEY REFERENCES projects(id),
+      id TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      data TEXT NOT NULL
+    );
   `)
 }

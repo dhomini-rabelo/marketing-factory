@@ -24,6 +24,7 @@ export function describeNotFound(code: string, variables?: string[]): string {
     SEO_ROUND_NOT_FOUND: 'SEO round not found',
     SEO_COMPETITOR_NOT_FOUND: 'Competitor has no data in this SEO round',
     SEARCH_SNAPSHOT_NOT_FOUND: 'Search snapshot not found',
+    YOUTUBE_RESEARCH_NOT_FOUND: 'YouTube research not collected yet',
   }
 
   return messages[code] ?? 'Resource not found'

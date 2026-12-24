@@ -15,6 +15,8 @@ import {
   describeNotFound,
 } from '@infra/http/services/error-messages'
 
+const BYTES_PER_MEGABYTE = 1024 * 1024
+
 export type ErrorBody = {
   error: {
     code: string
@@ -76,7 +78,7 @@ export function errorHandler(
     return sendError(response, HttpStatus.PAYLOAD_TOO_LARGE, {
       error: {
         code: 'PAYLOAD_TOO_LARGE',
-        message: 'Request body is larger than 1 MB, split the content into smaller parts',
+        message: `Request body is larger than ${readBodyLimitInMegabytes(error)} MB, split the content into smaller parts`,
       },
     })
   }
@@ -126,6 +128,12 @@ function formatIssuePath(path: PropertyKey[]): string {
 
     return position === 0 ? String(segment) : `${formatted}.${String(segment)}`
   }, '')
+}
+
+function readBodyLimitInMegabytes(error: unknown): number {
+  const { limit } = error as { limit: number }
+
+  return limit / BYTES_PER_MEGABYTE
 }
 
 function readBodyParserErrorType(error: unknown): string | undefined {

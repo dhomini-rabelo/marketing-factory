@@ -26,10 +26,13 @@ import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
 import { listSeoRounds } from '@infra/http/routes/seo/list-seo-rounds'
 import { saveSeoCompetitor } from '@infra/http/routes/seo/save-seo-competitor'
 import { saveSeoDocument } from '@infra/http/routes/seo/save-seo-document'
+import { getYoutubeResearch } from '@infra/http/routes/youtube-research/get-youtube-research'
+import { saveYoutubeResearch } from '@infra/http/routes/youtube-research/save-youtube-research'
 
 export const app = express()
 
 app.use(cors({ origin: [readEnv().webOrigin] }))
+app.put('/projects/:id/youtube-research', express.json({ limit: '5mb' }), saveYoutubeResearch)
 app.use(express.json({ limit: '1mb' }))
 
 app.post('/projects', createProject)
@@ -59,5 +62,6 @@ app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
 app.post('/projects/:id/search-snapshots', saveSearchSnapshot)
 app.get('/projects/:id/search-snapshots', listSearchSnapshots)
 app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
+app.get('/projects/:id/youtube-research', getYoutubeResearch)
 
 app.use(errorHandler)
