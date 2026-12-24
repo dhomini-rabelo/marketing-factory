@@ -96,6 +96,16 @@ describe('resolveXProof', () => {
     })
   })
 
+  it('gives no tab to an indicator that no block shows', () => {
+    const key = 'all/signals/kind/complaint/count'
+    const proof = resolveXProof(
+      { kind: XEvidenceKind.INDICATOR, key },
+      { round, indicators: { ...indicators, indicators: [buildIndicator({ key, value: 2 })] } },
+    )
+
+    expect(proof).toMatchObject({ kind: XProofKind.INDICATOR, valueText: '2', tab: null })
+  })
+
   it('shows the name, value and sample of an indicator and the block that has it', () => {
     const key = 'competitor/Fathom/followers'
 

@@ -9,7 +9,6 @@ import {
   X_SIGNAL_KIND_LABELS,
   X_STANCE_LABELS,
 } from './x-labels'
-import { buildXCompetitorTab, X_CREATORS_TAB, X_OVERVIEW_TAB, type XTab } from './x-tab'
 
 const METRIC_NAMES: Record<string, string> = {
   followers: 'Seguidores',
@@ -59,16 +58,6 @@ export function nameXIndicator(key: string): string {
   return name && owner ? `${name} · ${owner}` : key
 }
 
-export function getXIndicatorTab(key: string): XTab {
-  const [scope, name] = key.split('/').map(decodeXKeyPart)
-
-  if (scope === 'competitor') {
-    return buildXCompetitorTab(name)
-  }
-
-  return scope === 'creators' ? X_CREATORS_TAB : X_OVERVIEW_TAB
-}
-
 function nameXMeasure(parts: string[]): string | null {
   const [family, first, second, third] = parts
 
@@ -114,7 +103,7 @@ function findXLabel(labels: Record<string, string>, value: string): string {
   return labels[value] ?? value
 }
 
-function decodeXKeyPart(part: string): string {
+export function decodeXKeyPart(part: string): string {
   try {
     return decodeURIComponent(part)
   } catch {

@@ -6,7 +6,8 @@ import {
 } from '@/api/models/x-round-document'
 import { formatXIndicator, X_LOAD_FAILED } from './format-x-number'
 import { buildXIndicatorFocusKey, buildXPostFocusKey, getXPostNumber } from './x-focus-key'
-import { getXIndicatorTab, nameXIndicator } from './x-indicator-name'
+import { nameXIndicator } from './x-indicator-name'
+import { findXIndicatorTab } from './x-indicator-tab'
 import {
   buildXCompetitorTab,
   isSameXTab,
@@ -47,7 +48,7 @@ export type XProof =
       name: string
       valueText: string
       sample: number | null
-      tab: XTab
+      tab: XTab | null
       focusKey: string
     }
   | { kind: XProofKind.PROFILE; name: string; url: string }
@@ -124,7 +125,7 @@ function resolveIndicator(key: string, indicators: XIndicators | undefined): XPr
     name: nameXIndicator(key),
     valueText: indicator ? formatXIndicator(indicator) : X_LOAD_FAILED,
     sample: indicator?.sample ?? null,
-    tab: getXIndicatorTab(key),
+    tab: indicators ? findXIndicatorTab(key, indicators.indicators) : null,
     focusKey: buildXIndicatorFocusKey(key),
   }
 }

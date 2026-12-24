@@ -32,11 +32,18 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
   }
 
   if (proof.kind === XProofKind.INDICATOR) {
-    return (
-      <XProofButton onClick={() => goTo(proof.tab, proof.focusKey)}>
+    const { tab, focusKey } = proof
+    const content = (
+      <>
         {proof.name}: <b>{proof.valueText}</b>
         {proof.sample !== null && <span className="text-ink-2"> · amostra {proof.sample}</span>}
-      </XProofButton>
+      </>
+    )
+
+    return tab ? (
+      <XProofButton onClick={() => goTo(tab, focusKey)}>{content}</XProofButton>
+    ) : (
+      <span>{content}</span>
     )
   }
 
