@@ -76,7 +76,9 @@ describe('XCreatorsQuestions', () => {
     const rows = [...container.querySelectorAll('summary')]
 
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toHaveTextContent('precisa de bot?Sinais: 7')
+    expect(rows[0]).toHaveTextContent('Assunto: precisa de bot?Sinais: 7Frase: ')
+    expect(screen.getByText('Assunto')).toBeInTheDocument()
+    expect(screen.getByText('Frase')).toBeInTheDocument()
     expect(rows[0]).toHaveTextContent('vídeo de @ana')
     expect(rows[1]).toHaveTextContent('Tem limite?')
     expect(within(rows[0]).getByText('Does the client see anything joining?')).toHaveAttribute(

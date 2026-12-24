@@ -40,7 +40,7 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
         <table aria-label={TITLE} className="w-full border-collapse text-left text-[13px]">
           <thead>
             <tr className="text-[11.5px] text-ink-3">
-              <th scope="col" className="px-3.5 py-2 font-semibold">
+              <th scope="col" className="sticky left-0 bg-card px-3.5 py-2 font-semibold">
                 Tipo de criador
               </th>
               {tools.map((tool) => (
@@ -53,7 +53,7 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
           <tbody>
             {types.map((type) => (
               <tr key={type} className="border-t border-line">
-                <th scope="row" className="px-3.5 py-1.5 font-bold">
+                <th scope="row" className="sticky left-0 z-10 min-w-32 bg-card px-3.5 py-1.5 font-bold">
                   {X_CREATOR_TYPE_LABELS[type]}
                 </th>
                 {tools.map((tool) => (

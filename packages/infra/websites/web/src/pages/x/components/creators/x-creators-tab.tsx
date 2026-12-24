@@ -7,7 +7,7 @@ import { XCreatorsQuestions } from '@/pages/x/components/creators/x-creators-que
 import { XCreatorsSearches } from '@/pages/x/components/creators/x-creators-searches'
 import { XCreatorsToContact }from '@/pages/x/components/creators/x-creators-to-contact'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
-import type { XCreatorsFilter } from '@/pages/x/utils/x-creators'
+import { summarizeXCreatorsVolume, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
 import { describeXEmptyCreators } from '@/pages/x/utils/x-round-state'
 
 export function XCreatorsTab() {
@@ -22,6 +22,11 @@ export function XCreatorsTab() {
         <p className="text-[13px] text-ink-2">
           Vídeos publicados no X, 12 meses, português e inglês
         </p>
+        {round.creators && round.creators.creators.length > 0 && (
+          <p className="text-[13px] text-ink-2">
+            {summarizeXCreatorsVolume(round.creators.creators)}
+          </p>
+        )}
         {emptyText && <p className="mt-2 text-ink-2">{emptyText}</p>}
       </div>
       {round.creators && (

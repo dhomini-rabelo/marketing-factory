@@ -62,6 +62,15 @@ export function summarizeXDisclosure(videos: XCreatorVideo[]): XDisclosure {
   return hasNoNotice ? XDisclosure.NOT_DECLARED : XDisclosure.UNCLEAR
 }
 
+export function summarizeXCreatorsVolume(creators: XCreator[]): string {
+  const videos = creators.flatMap((creator) => creator.videos)
+  const declared = videos.filter((video) => video.disclosure === XDisclosure.DECLARED).length
+  const people = creators.length === 1 ? '1 criador' : `${creators.length} criadores`
+  const watched = videos.length === 1 ? '1 vídeo' : `${videos.length} vídeos`
+
+  return `${people}, ${watched}, ${declared} com publicidade declarada`
+}
+
 export function previewXText(text: string): string {
   return text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text
 }

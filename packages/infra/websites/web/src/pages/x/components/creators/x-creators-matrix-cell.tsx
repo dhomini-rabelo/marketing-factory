@@ -3,6 +3,13 @@ import { X_CREATORS_LIST_FOCUS_KEY, type XCreatorsFilter } from '@/pages/x/utils
 import { X_CREATOR_TYPE_LABELS } from '@/pages/x/utils/x-labels'
 import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
 
+const X_MATRIX_LEVEL_CLASS_NAMES: Record<number, string> = {
+  1: 'bg-brand-soft text-brand-deep',
+  2: 'bg-[#c3c4f7] text-ink',
+  3: 'bg-brand text-on-brand',
+}
+const STRONGEST_LEVEL = 3
+
 type XCreatorsMatrixCellProps = {
   filter: XCreatorsFilter
   count: number
@@ -24,6 +31,8 @@ export function XCreatorsMatrixCell({
 
   const label = `${X_CREATOR_TYPE_LABELS[filter.type]}, ${filter.tool}: ${count}`
 
+  const level = Math.min(count, STRONGEST_LEVEL)
+
   function showCreators() {
     onSelect(filter)
     goTo(X_CREATORS_TAB, X_CREATORS_LIST_FOCUS_KEY)
@@ -34,8 +43,9 @@ export function XCreatorsMatrixCell({
       type="button"
       aria-label={label}
       aria-pressed={isSelected}
+      data-level={level}
       onClick={showCreators}
-      className="min-w-8 cursor-pointer rounded-1 px-2 py-0.5 font-bold text-brand hover:underline focus-visible:outline-2 focus-visible:outline-brand aria-pressed:bg-brand aria-pressed:text-card"
+      className={`w-full min-w-12 cursor-pointer rounded-1 py-1.5 font-bold hover:underline focus-visible:outline-2 focus-visible:outline-brand aria-pressed:outline-3 aria-pressed:outline-offset-1 aria-pressed:outline-ink ${X_MATRIX_LEVEL_CLASS_NAMES[level]}`}
     >
       {count}
     </button>

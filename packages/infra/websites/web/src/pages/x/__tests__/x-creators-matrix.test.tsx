@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { XSearchStatus } from '@/api/models/x-competitor'
-import { XCreatorType } from '@/api/models/x-round-document'
+import { XCreatorType, XDisclosure } from '@/api/models/x-round-document'
 import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
 import { XCreatorsTab } from '@/pages/x/components/creators/x-creators-tab'
 import {
@@ -45,6 +45,21 @@ describe('ferramentas de um criador', () => {
 })
 
 describe('quem fala de quê', () => {
+  it('sums up creators, videos and declared ads at the top of the tab', () => {
+    const creators = buildCreatorsDocument({
+      creators: [
+        buildCreator({
+          videos: [buildVideo({ disclosure: XDisclosure.DECLARED }), buildVideo()],
+        }),
+      ],
+    })
+    renderXSection(<XCreatorsTab />, { round: { creators } })
+
+    expect(
+      screen.getByText('1 criador, 2 vídeos, 1 com publicidade declarada'),
+    ).toBeInTheDocument()
+  })
+
   it('counts a creator in every tool and filters the list from a cell', async () => {
     const onSelect = vi.fn()
     const creators = buildCreatorsDocument({
@@ -75,6 +90,23 @@ describe('quem fala de quê', () => {
 
     expect(onSelect).toHaveBeenCalledWith({ type: XCreatorType.EDUCATOR, tool: 'tl;dv' })
     expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, X_CREATORS_LIST_FOCUS_KEY)
+  })
+
+  it('gives a cell the intensity of its count, with the strongest from three on', () => {
+    const creators = buildCreatorsDocument({
+      creators: ['ana', 'bia', 'caio', 'duda'].map((handle, position) =>
+        buildCreator({
+          handle,
+          videos: [buildVideo({ tools: position === 0 ? ['tl;dv', 'Fathom'] : ['tl;dv'] })],
+        }),
+      ),
+    })
+    renderXSection(<XCreatorsMatrix creators={creators} selected={null} onSelect={vi.fn()} />, {
+      round: { creators, expectedCompetitors: EXPECTED_COMPETITORS },
+    })
+
+    expect(screen.getByRole('button', { name: /tl;dv: 4$/ })).toHaveAttribute('data-level', '3')
+    expect(screen.getByRole('button', { name: /Fathom: 1$/ })).toHaveAttribute('data-level', '1')
   })
 
   it('shows a dot without button where no creator talks about the tool', () => {
