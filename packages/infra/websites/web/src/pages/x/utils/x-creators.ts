@@ -1,4 +1,9 @@
-import type { XCreator, XCreatorType } from '@/api/models/x-round-document'
+import {
+  type XCreator,
+  type XCreatorType,
+  type XCreatorVideo,
+  XDisclosure,
+} from '@/api/models/x-round-document'
 
 export const X_CREATORS_LIST_FOCUS_KEY = 'creators:list'
 export const X_OTHER_TOOLS = 'Outras'
@@ -7,6 +12,50 @@ export const X_NO_SYNTHESIS = 'As conclusões entram quando a coleta terminar'
 export type XCreatorsFilter = {
   type: XCreatorType
   tool: string
+}
+
+export type XBestVideo = {
+  video: XCreatorVideo
+  isByBookmarks: boolean
+}
+
+const PREVIEW_LENGTH = 60
+
+export function sortXCreatorsByFollowers(creators: XCreator[]): XCreator[] {
+  return [...creators].sort((first, second) => (second.followers ?? -1) - (first.followers ?? -1))
+}
+
+export function findXBestVideo(videos: XCreatorVideo[]): XBestVideo | undefined {
+  const isByBookmarks = videos.some((video) => video.metrics.bookmarks !== null)
+  const measure = isByBookmarks
+    ? (video: XCreatorVideo) => video.metrics.bookmarks
+    : getXVideoInteractions
+  const [video] = [...videos].sort(
+    (first, second) => (measure(second) ?? -1) - (measure(first) ?? -1),
+  )
+
+  return video && { video, isByBookmarks }
+}
+
+export function getXVideoInteractions(video: XCreatorVideo): number | null {
+  const { likes, replies, reposts } = video.metrics
+
+  return likes === null || replies === null || reposts === null ? null : likes + replies + reposts
+}
+
+export function summarizeXDisclosure(videos: XCreatorVideo[]): XDisclosure {
+  if (videos.some((video) => video.disclosure === XDisclosure.DECLARED)) {
+    return XDisclosure.DECLARED
+  }
+
+  const hasNoNotice =
+    videos.length > 0 && videos.every((video) => video.disclosure === XDisclosure.NOT_DECLARED)
+
+  return hasNoNotice ? XDisclosure.NOT_DECLARED : XDisclosure.UNCLEAR
+}
+
+export function previewXText(text: string): string {
+  return text.length > PREVIEW_LENGTH ? `${text.slice(0, PREVIEW_LENGTH)}…` : text
 }
 
 export function buildXCreatorFocusKey(handle: string): string {

@@ -9,6 +9,7 @@ import {
   type XCreator,
   XCreatorType,
   type XCreatorsDocument,
+  XDisclosure,
   type XCreatorVideo,
   type XSynthesisDocument,
   XVideoApproach,
@@ -26,6 +27,11 @@ export function buildVideo(overrides: Partial<XCreatorVideo> = {}): XCreatorVide
     text: 'Como gravo minhas reuniões',
     tools: ['tl;dv'],
     approach: XVideoApproach.TUTORIAL,
+    metrics: { views: null, likes: null, replies: null, reposts: null, bookmarks: null },
+    disclosure: XDisclosure.UNCLEAR,
+    durationSeconds: null,
+    opened: false,
+    video: null,
     ...overrides,
   } as XCreatorVideo
 }
@@ -35,6 +41,12 @@ export function buildCreator(overrides: Partial<XCreator> = {}): XCreator {
     handle: 'ana',
     profileUrl: 'https://x.com/ana',
     name: null,
+    bio: null,
+    followers: null,
+    followersApproximate: false,
+    angle: null,
+    fitForUs: null,
+    typeReason: 'Publica aulas',
     language: XContentLanguage.PT,
     type: XCreatorType.EDUCATOR,
     videos: [buildVideo()],
@@ -66,10 +78,11 @@ export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSy
 type RenderSectionOptions = {
   round?: Partial<XRound>
   indicators?: XIndicators
+  focusKey?: string
 }
 
 export function renderXSection(section: ReactElement, options: RenderSectionOptions = {}) {
-  const { round, indicators = buildIndicators() } = options
+  const { round, indicators = buildIndicators(), focusKey = null } = options
   const goTo = vi.fn()
   const view = render(
     <XRoundContext.Provider
@@ -84,7 +97,7 @@ export function renderXSection(section: ReactElement, options: RenderSectionOpti
       <XNavigationContext.Provider
         value={{
           tab: X_CREATORS_TAB,
-          focusKey: null,
+          focusKey,
           focusRequest: 0,
           openTab: vi.fn(),
           goTo,

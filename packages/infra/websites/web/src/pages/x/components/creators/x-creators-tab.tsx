@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { XCreatorsLearned } from '@/pages/x/components/creators/x-creators-learned'
+import { XCreatorsList } from '@/pages/x/components/creators/x-creators-list'
 import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
 import { XCreatorsModels } from '@/pages/x/components/creators/x-creators-models'
 import { XCreatorsToContact }from '@/pages/x/components/creators/x-creators-to-contact'
@@ -27,6 +28,11 @@ export function XCreatorsTab() {
           <XCreatorsLearned creators={round.creators} />
           <XCreatorsMatrix creators={round.creators} selected={filter} onSelect={setFilter} />
           <XCreatorsModels creators={round.creators} />
+          <XCreatorsList
+            creators={round.creators}
+            filter={filter}
+            onClearFilter={() => setFilter(null)}
+          />
         </>
       )}
     </section>
