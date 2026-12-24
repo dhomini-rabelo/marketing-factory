@@ -368,6 +368,38 @@ describe('SaveXCompetitorUseCase', () => {
     },
   )
 
+  it('refuses an oldest read post dated before the recent window', async () => {
+    const { recent } = makeXCompetitorDocument()
+
+    const issues = await listIssues({
+      status: XCollectionStatus.PARTIAL,
+      recent: { ...recent, oldestPostRead: '2026-09-27' },
+    })
+
+    expect(issues).toEqual(['recent.oldestPostRead:INVALID_DATE'])
+  })
+
+  it('accepts an oldest read post from the first day of the recent window', async () => {
+    const base = makeXCompetitorDocument()
+
+    const response = await save({
+      ...base,
+      status: XCollectionStatus.PARTIAL,
+      recent: { ...base.recent, oldestPostRead: base.recent.start },
+    })
+
+    expect(response.wasCreated).toBe(true)
+  })
+
+  it('refuses a repost whose original is older than the recent window', async () => {
+    const issues = await listIssues({
+      status: XCollectionStatus.PARTIAL,
+      posts: [makeXPost({ isRepost: true, publishedAt: '2026-09-27' })],
+    })
+
+    expect(issues).toEqual(['posts[0].publishedAt:INVALID_DATE'])
+  })
+
   it('returns every wrong value of the document at once with its path', async () => {
     const base = makeXCompetitorDocument()
 

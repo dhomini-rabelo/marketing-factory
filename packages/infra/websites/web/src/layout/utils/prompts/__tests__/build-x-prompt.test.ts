@@ -403,4 +403,17 @@ describe('X prompts', () => {
   ])('states the closed list "%s"', (list) => {
     expect(START_FULL).toContain(list)
   })
+
+  it.each([
+    'menos repost cujo original é anterior a recent.start: conte esse em limits.postsSeen e diga quantos em limits.notes',
+    'oldestPostRead = data do post próprio mais antigo lido dentro desses 90 dias, sem fixado nem repost, nunca antes de start (não houve: null)',
+    'reachedLimit = parou em 30 gravados ou 40 vistos',
+    'wasInterrupted = parou antes dos 90 dias e do limite',
+    'reachedLimit = parou nos 15 vistos',
+    'os 3 posts de recent com mais interações, sem repost e com data até o end do trimestre 4',
+    'rolar o perfil (só serve para o trimestre que os 15 vistos alcançam)',
+    'ou rolar o perfil não alcançou este (nunca confirmed_empty)',
+  ])('states the reading rule "%s"', (rule) => {
+    expect(START_FULL).toContain(rule)
+  })
 })

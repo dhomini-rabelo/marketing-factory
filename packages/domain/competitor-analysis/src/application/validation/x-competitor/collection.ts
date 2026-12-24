@@ -144,6 +144,11 @@ export function checkXReadings(data: Document): (FieldIssue | null)[] {
     checkXOptionalDate({ field: 'recent.end', value: recent.end }),
     checkXDateOrder({ field: 'recent.end', start: recent.start, end: recent.end }),
     checkXOptionalDate({ field: 'recent.oldestPostRead', value: recent.oldestPostRead }),
+    checkXDateOrder({
+      field: 'recent.oldestPostRead',
+      start: recent.start,
+      end: recent.oldestPostRead,
+    }),
     checkOption({
       field: 'searchCheck.status',
       value: searchCheck.status,
