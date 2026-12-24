@@ -1,7 +1,13 @@
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { cn } from '@/layout/utils/styles'
 import { XReason } from '@/pages/x/components/common/x-reason'
+import { X_PEOPLE_COLUMNS_CLASS_NAME } from '@/pages/x/components/competitor/people/x-people-class-names'
 import { XPeopleSearch } from '@/pages/x/components/competitor/people/x-people-search'
 import { XPersonRow } from '@/pages/x/components/competitor/people/x-person-row'
+import {
+  X_TABLE_CLASS_NAME,
+  X_TABLE_HEADER_CLASS_NAME,
+} from '@/pages/x/components/competitor/x-table-class-names'
 import { rankXRepresentatives, X_PEOPLE_LIMIT } from '@/pages/x/utils/x-people'
 
 type XPeopleSectionProps = {
@@ -27,11 +33,19 @@ export function XPeopleSection({ competitor }: XPeopleSectionProps) {
         <XPeopleSearch search={representativeSearch} />
       )}
       {representatives.length > 0 && (
-        <ul aria-label="Pessoas" className="grid items-start gap-3 md:grid-cols-2">
-          {rankXRepresentatives(representatives).map((person) => (
-            <XPersonRow key={person.handle} person={person} />
-          ))}
-        </ul>
+        <div className={X_TABLE_CLASS_NAME}>
+          <div aria-hidden className={cn(X_TABLE_HEADER_CLASS_NAME, X_PEOPLE_COLUMNS_CLASS_NAME)}>
+            <span>Pessoa</span>
+            <span>Assunto</span>
+            <span>Melhor post</span>
+            <span>Interações</span>
+          </div>
+          <ul aria-label="Pessoas">
+            {rankXRepresentatives(representatives).map((person) => (
+              <XPersonRow key={person.handle} person={person} />
+            ))}
+          </ul>
+        </div>
       )}
     </section>
   )

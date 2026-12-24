@@ -80,6 +80,29 @@ describe('quem fala pela empresa no X', () => {
     expect(element.textContent).not.toContain('pode haver mais')
   })
 
+  it('põe as pessoas em tabela, com as interações do melhor post', async () => {
+    const withoutLikes = buildPersonPost(21)
+    const { element } = await open({
+      representatives: [
+        buildPerson(1, { posts: [] }),
+        buildPerson(2, {
+          posts: [{ ...withoutLikes, metrics: { ...withoutLikes.metrics, likes: null } }],
+        }),
+        buildPerson(3),
+      ],
+    })
+    const [first, second, last] = listRows(element)
+
+    for (const column of ['Pessoa', 'Assunto', 'Melhor post', 'Interações']) {
+      expect(within(element).getByText(column)).toBeInTheDocument()
+    }
+
+    expect(first.textContent).toContain('Assunto: reuniões')
+    expect(first.textContent).toContain('Interações: 32')
+    expect(second.textContent).toContain('Interações: não mostrado')
+    expect(last.textContent).toContain('Interações: não mostrado')
+  })
+
   it('avisa que o teto de 10 foi atingido', async () => {
     const { element } = await open({
       representatives: Array.from({ length: 10 }, (_, index) => buildPerson(index + 1)),
