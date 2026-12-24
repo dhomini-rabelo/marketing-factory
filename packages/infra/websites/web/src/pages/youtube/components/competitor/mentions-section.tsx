@@ -47,7 +47,7 @@ export function MentionsSection({ competitor, research }: MentionsSectionProps) 
           <MentionTable mentions={mentions.slice(0, MAX_VISIBLE_VIDEOS)} creators={research.creators} />
           {mentions.length > MAX_VISIBLE_VIDEOS && (
             <div className="border-t border-line px-4 py-2">
-              <ListDialogButton label={`Ver todos (${formatNumber(mentions.length)})`} title={`${title}: ${competitor.name}`}>
+              <ListDialogButton label={`ver todos (${formatNumber(mentions.length)})`} title={`${title}: ${competitor.name}`}>
                 <MentionTable mentions={mentions} creators={research.creators} />
               </ListDialogButton>
             </div>

@@ -32,9 +32,11 @@ export function CommentsSection({ competitor, research }: CommentsSectionProps) 
           <KindCards
             items={comments}
             labels={COMMENT_KIND_LABELS}
-            seeAllLabel="Ver todos"
+            seeAllLabel="ver todos"
             dialogTitle={`Comentários sobre ${competitor.name}`}
-            renderList={(items) => <CommentList comments={items} />}
+            renderList={(items) => (
+              <CommentList comments={items} competitorNames={[competitor.name]} isGroupedByBrandAndKind />
+            )}
           />
         </>
       )}

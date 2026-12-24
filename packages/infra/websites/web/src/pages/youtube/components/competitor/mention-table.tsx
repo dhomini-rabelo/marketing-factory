@@ -8,10 +8,10 @@ import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 import { LANGUAGE_LABELS, VIDEO_TYPE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 export const TONE_LABELS: Record<YoutubeTone, string> = {
-  positive: 'Positivo',
+  positive: 'A favor',
   neutral: 'Neutro',
-  mixed: 'Misto',
-  negative: 'Negativo',
+  mixed: 'Dividido',
+  negative: 'Contra',
 }
 
 const TONE_CLASSES: Record<YoutubeTone, string> = {
@@ -69,7 +69,7 @@ export function MentionTable({ mentions, creators }: MentionTableProps) {
             </td>
             <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
             <td className={cn(CELL_CLASS, 'font-bold', TONE_CLASSES[tone])}>{TONE_LABELS[tone]}</td>
-            <td className={CELL_CLASS}>{verdict ?? <span className="text-ink-3">sem veredito</span>}</td>
+            <td className={cn(CELL_CLASS, 'first-letter:uppercase')}>{verdict ?? <span className="text-ink-3">sem veredito</span>}</td>
             <td className={CELL_CLASS}>{COMMERCIAL_LABELS[video.commercialSignal]}</td>
           </tr>
         ))}

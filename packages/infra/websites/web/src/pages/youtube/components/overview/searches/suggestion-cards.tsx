@@ -1,5 +1,6 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatCount } from '@/pages/seo/utils/format-count'
+import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 type SuggestionCardsProps = {
   suggestions: YoutubeResearch['suggestions']
@@ -14,6 +15,7 @@ export function SuggestionCards({ suggestions, limit }: SuggestionCardsProps) {
         return (
           <article key={index} className="min-w-0 rounded-2 border border-line p-3">
             <h5 className="text-[13px] font-bold">{suggestion.term}</h5>
+            {suggestion.language !== 'other' && <p className="text-[11.5px] text-ink-3">{LANGUAGE_LABELS[suggestion.language]}</p>}
             {suggestion.items.length === 0 ? (
               <p className="mt-1 text-[12.5px] text-ink-3">O YouTube não sugeriu nada.</p>
             ) : (

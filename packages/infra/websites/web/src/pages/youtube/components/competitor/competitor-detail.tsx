@@ -12,14 +12,16 @@ export type CompetitorDetailProps = {
 }
 
 export function CompetitorDetail({ competitor, research }: CompetitorDetailProps) {
-  const outlierNotes = research.notes.outliers.filter((note) => note.title === competitor.name.split('.')[0])
+  const shortName = competitor.name.split('.')[0]
+  const outlierNotes = research.notes.outliers.filter((note) => note.title === shortName)
+  const everydayNotes = research.notes.everyday.filter((note) => note.body[0]?.text.startsWith(`${shortName}: `))
 
   return (
     <div data-secao="aba-concorrente" data-competitor={competitor.name}>
       <CompetitorHeader competitor={competitor} collectedAt={research.collectedAt} />
       <ChannelNumbers competitor={competitor} />
       <OfficialVideosSection group="outliers" competitor={competitor} notes={outlierNotes} />
-      <OfficialVideosSection group="everyday" competitor={competitor} />
+      <OfficialVideosSection group="everyday" competitor={competitor} notes={everydayNotes} />
       <MentionsSection competitor={competitor} research={research} />
       <StatementsSection competitor={competitor} research={research} />
       <CommentsSection competitor={competitor} research={research} />

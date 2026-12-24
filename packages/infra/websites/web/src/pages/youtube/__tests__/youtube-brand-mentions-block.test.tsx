@@ -26,7 +26,7 @@ describe('what YouTube videos say about the brands', () => {
   it('opens every statement with a link to its video', async () => {
     const { block, user } = await renderBlock()
 
-    await user.click(block.getByRole('button', { name: 'Ver todas as 1 falas' }))
+    await user.click(block.getByRole('button', { name: 'ver todas as 1 falas' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Todas as falas' }))
     expect(dialog.getByText('O plano grátis resolve para quem começa.')).toBeInTheDocument()

@@ -18,13 +18,13 @@ function readStats(competitor: YoutubeCompetitor): ChannelStat[] {
   const notListed = 'Canal sem lista de vídeos coletada.'
   return [
     { label: 'Inscritos', value: competitor.subscribers, missingReason: 'A coleta não conferiu os inscritos.' },
-    { label: 'Vídeos que o canal informa', value: competitor.videosReported, missingReason: 'O canal não informa o total.' },
+    { label: 'Vídeos no canal', value: competitor.videosReported, missingReason: 'O canal não informa o total.' },
     { label: 'Vídeos lidos', value: competitor.videosListed, missingReason: notListed },
-    { label: 'Visualizações do vídeo do meio (mediana)', value: competitor.medianViews, missingReason: notListed },
-    { label: 'Maior vídeo, em visualizações', value: competitor.maxViews, missingReason: notListed },
-    { label: 'Lidos publicados nos últimos 30 dias', value: competitor.videosLast30Days, missingReason: notListed },
-    { label: 'Lidos publicados nos últimos 90 dias', value: competitor.videosLast90Days, missingReason: notListed },
-    { label: 'Lidos publicados nos últimos 365 dias', value: competitor.videosLast365Days, missingReason: notListed },
+    { label: 'Mediana de views', value: competitor.medianViews, missingReason: notListed },
+    { label: 'Maior vídeo (views)', value: competitor.maxViews, missingReason: notListed },
+    { label: 'Últimos 30 dias', value: competitor.videosLast30Days, missingReason: notListed },
+    { label: 'Últimos 90 dias', value: competitor.videosLast90Days, missingReason: notListed },
+    { label: 'Últimos 365 dias', value: competitor.videosLast365Days, missingReason: notListed },
     { label: 'Duração mediana', value: competitor.medianDurationSeconds, missingReason: notListed, format: formatDuration },
   ]
 }
@@ -35,7 +35,7 @@ export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }
   const isSmallShare = videosReported !== null && videosListed < videosReported * REPRESENTATIVE_SHARE
 
   return (
-    <OverviewSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu">
+    <OverviewSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu · os prazos contam os vídeos lidos publicados neles">
       <dl className="grid grid-cols-5 gap-x-4 gap-y-3 border-t border-line px-4 py-3">
         {readStats(competitor).map((stat) => (
           <div key={stat.label} data-numero={stat.label} className="grid content-between gap-1">

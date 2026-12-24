@@ -45,7 +45,7 @@ export function OfficialVideosSection({ group, competitor, notes = [] }: Officia
             <OfficialVideoTable videos={videos.slice(0, MAX_VISIBLE_VIDEOS)} />
             {videos.length > MAX_VISIBLE_VIDEOS && (
               <div className="border-t border-line px-4 py-2">
-                <ListDialogButton label={`Ver todos (${formatNumber(videos.length)})`} title={`${texts.title}: ${competitor.name}`}>
+                <ListDialogButton label={`ver todos (${formatNumber(videos.length)})`} title={`${texts.title}: ${competitor.name}`}>
                   <OfficialVideoTable videos={videos} />
                 </ListDialogButton>
               </div>

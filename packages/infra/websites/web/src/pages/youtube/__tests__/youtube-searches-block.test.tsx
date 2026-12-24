@@ -33,7 +33,7 @@ describe('YouTube searches and suggestions', () => {
       searches: [{ ...search!, results: [{ ...search!.results[0]!, views: null }] }],
     })
 
-    await user.click(block.getByRole('button', { name: 'Ver todas as 1 buscas' }))
+    await user.click(block.getByRole('button', { name: 'ver todas as 1 buscas' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Buscas e o que apareceu' }))
     expect(dialog.getByText('como gravar reunião')).toBeInTheDocument()
@@ -46,7 +46,7 @@ describe('YouTube searches and suggestions', () => {
     const { block, user } = await renderBlock({ suggestions: [{ term: 'ata', language: 'pt', items }] })
 
     expect(block.queryByText('cinco')).not.toBeInTheDocument()
-    await user.click(block.getByRole('button', { name: 'Ver todas as 5 sugestões' }))
+    await user.click(block.getByRole('button', { name: 'ver todas as 5 sugestões' }))
 
     expect(within(screen.getByRole('dialog')).getByText('cinco')).toBeInTheDocument()
   })

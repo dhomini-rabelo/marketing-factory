@@ -50,7 +50,7 @@ export function OfficialVideoTable({ videos }: { videos: YoutubeOfficialVideo[] 
               {video.publishedAt === null ? (
                 <NotMeasured reason="A coleta não trouxe a data." />
               ) : (
-                formatCalendarDate(video.publishedAt)
+                formatCalendarDate(video.publishedAt.slice(0, 7))
               )}
             </td>
           </tr>

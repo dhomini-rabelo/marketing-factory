@@ -30,12 +30,24 @@ describe('what the YouTube audience asks', () => {
     const [comment] = YOUTUBE_RESEARCH.comments
     const { block, user } = await renderBlock({ comments: [{ ...comment!, quote: null, likes: null }] })
 
-    await user.click(block.getByRole('button', { name: 'Ver todos os 1 comentários' }))
+    await user.click(block.getByRole('button', { name: 'ver todos os 1 comentários' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Todos os comentários' }))
     expect(dialog.getByText('pergunta se funciona no celular')).toBeInTheDocument()
     expect(dialog.getByText(/curtidas não medidas/)).toBeInTheDocument()
     expect(dialog.getByRole('link', { name: 'Como gravar o Google Meet' })).toBeInTheDocument()
+  })
+
+  it('shows eight subjects with the catch-all last, and the rest on demand', async () => {
+    const [comment] = YOUTUBE_RESEARCH.comments
+    const topics = ['outros', 'outros', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito']
+    const { block, user } = await renderBlock({ comments: topics.map((topic) => ({ ...comment!, topic })) })
+
+    const table = within(block.getByRole('table', { name: 'Perguntas por assunto' }))
+    expect(table.queryByRole('rowheader', { name: 'outros' })).not.toBeInTheDocument()
+    await user.click(block.getByRole('button', { name: 'ver todos os 9 assuntos' }))
+
+    expect(table.getAllByRole('rowheader').at(-1)).toHaveTextContent('outros')
   })
 
   it('says when there is no question', async () => {

@@ -47,7 +47,11 @@ export function BrandStatementsTable({ research }: BrandStatementsTableProps) {
             <td className="px-2 py-1.5 text-right font-bold tabular-nums">{formatNumber(group.statements.length)}</td>
             <td className="px-4 py-1.5">
               <ListDialogButton label="ler" title={`Falas: ${group.brand}`}>
-                <StatementList statements={group.statements} videos={research.videos} />
+                <StatementList
+                  statements={group.statements}
+                  videos={research.videos}
+                  competitorNames={research.competitors.map((competitor) => competitor.name)}
+                />
               </ListDialogButton>
             </td>
           </tr>

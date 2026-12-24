@@ -63,12 +63,12 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
     expect(mentions.getByText('link de afiliado')).toBeInTheDocument()
   })
 
-  it('separa as falas por tipo e abre a lista inteira em "Ver todas"', async () => {
+  it('separa as falas por tipo e abre a lista inteira em "ver todas"', async () => {
     await openCompetitor('Fathom', { statements: [1, 2, 3].map(buildStatement) })
 
     const statements = await findSection('Falas sobre a marca')
     expect(statements.queryByText('Fala 3')).not.toBeInTheDocument()
-    await userEvent.click(statements.getByRole('button', { name: 'Ver todas (3)' }))
+    await userEvent.click(statements.getByRole('button', { name: 'ver todas (3)' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Falas sobre Fathom: Elogio' }))
     expect(dialog.getByText('Fala 3')).toBeInTheDocument()
@@ -80,7 +80,7 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
 
     const everyday = await findSection('Demais vídeos do canal')
     expect(everyday.queryByRole('link', { name: 'Vídeo 6' })).not.toBeInTheDocument()
-    await userEvent.click(everyday.getByRole('button', { name: 'Ver todos (6)' }))
+    await userEvent.click(everyday.getByRole('button', { name: 'ver todos (6)' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Demais vídeos do canal: Fathom' }))
     expect(dialog.getByRole('link', { name: 'Vídeo 6' })).toBeInTheDocument()
@@ -98,6 +98,26 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
     expect(mentions.getByText('Nenhum vídeo da amostra cita esta marca.')).toBeInTheDocument()
     const comments = await findSection('Comentários sobre a marca')
     expect(comments.getByText(/Nenhum comentário coletado sobre esta marca/)).toBeInTheDocument()
+  })
+
+  it('mostra só as notas do dia a dia da própria marca', async () => {
+    const note = (text: string) => ({ title: null, body: [{ text, url: null }] })
+    await openCompetitor('Fathom', {
+      notes: { ...YOUTUBE_RESEARCH.notes, everyday: [note('Fathom: perguntas da conta, 428.'), note('Otter: legendas no Zoom.')] },
+    })
+
+    const everyday = await findSection('Demais vídeos do canal')
+    expect(everyday.getByText('Fathom: perguntas da conta, 428.')).toBeInTheDocument()
+    expect(everyday.queryByText('Otter: legendas no Zoom.')).not.toBeInTheDocument()
+  })
+
+  it('mostra mês e ano na data aproximada e não repete marca e tipo em cada fala', async () => {
+    await openCompetitor('Fathom', { statements: [{ ...buildStatement(1), topic: 'plano grátis' }] })
+
+    const everyday = await findSection('Demais vídeos do canal')
+    expect(everyday.getByRole('cell', { name: '09/2026' })).toBeInTheDocument()
+    const statements = await findSection('Falas sobre a marca')
+    expect(statements.getByText(/^plano grátis · /)).toBeInTheDocument()
   })
 
   it('volta para a visão geral', async () => {

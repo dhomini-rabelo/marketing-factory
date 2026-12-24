@@ -15,6 +15,7 @@ const OTHER_KINDS: YoutubeCommentKind[] = ['usage', 'praise', 'request', 'object
 export function AudienceQuestionsBlock({ research }: YoutubeBlockProps) {
   const { comments, notes, sample } = research
   const questions = comments.filter((comment) => comment.kind === 'question')
+  const competitorNames = research.competitors.map((competitor) => competitor.name)
 
   return (
     <OverviewSection
@@ -26,13 +27,13 @@ export function AudienceQuestionsBlock({ research }: YoutubeBlockProps) {
         {questions.length === 0 ? (
           <p className="px-4 pb-3 text-[13px] text-ink-3">Nenhuma pergunta nos comentários.</p>
         ) : (
-          <QuestionTopicsTable questions={questions} />
+          <QuestionTopicsTable questions={questions} competitorNames={competitorNames} />
         )}
       </BlockPart>
       {questions.length > 0 && (
         <BlockPart title="Perguntas mais curtidas">
           <div className="px-4 pb-3">
-            <CommentList comments={questions.slice(0, VISIBLE_QUESTIONS)} />
+            <CommentList comments={questions.slice(0, VISIBLE_QUESTIONS)} competitorNames={competitorNames} />
           </div>
         </BlockPart>
       )}
@@ -45,13 +46,13 @@ export function AudienceQuestionsBlock({ research }: YoutubeBlockProps) {
               return (
                 ofKind.length > 0 && (
                   <ListDialogButton key={kind} label={`${label} (${formatNumber(ofKind.length)})`} title={label}>
-                    <CommentList comments={ofKind} />
+                    <CommentList comments={ofKind} competitorNames={competitorNames} />
                   </ListDialogButton>
                 )
               )
             })}
-            <ListDialogButton label={`Ver todos os ${formatNumber(comments.length)} comentários`} title="Todos os comentários">
-              <CommentList comments={comments} />
+            <ListDialogButton label={`ver todos os ${formatNumber(comments.length)} comentários`} title="Todos os comentários">
+              <CommentList comments={comments} competitorNames={competitorNames} />
             </ListDialogButton>
           </div>
         </BlockPart>

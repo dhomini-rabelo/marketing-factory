@@ -26,9 +26,11 @@ export function StatementsSection({ competitor, research }: StatementsSectionPro
         <KindCards
           items={statements}
           labels={STATEMENT_KIND_LABELS}
-          seeAllLabel="Ver todas"
+          seeAllLabel="ver todas"
           dialogTitle={`Falas sobre ${competitor.name}`}
-          renderList={(items) => <StatementList statements={items} videos={research.videos} />}
+          renderList={(items) => (
+            <StatementList statements={items} videos={research.videos} competitorNames={[competitor.name]} isGroupedByBrandAndKind />
+          )}
         />
       )}
     </OverviewSection>

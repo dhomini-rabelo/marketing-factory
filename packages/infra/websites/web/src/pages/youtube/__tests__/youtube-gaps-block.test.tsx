@@ -38,7 +38,7 @@ describe('YouTube gaps and plan', () => {
 
     expect(block.getByText('gravar pelo celular')).toBeInTheDocument()
     expect(block.queryByText('aposta')).not.toBeInTheDocument()
-    expect(block.getByRole('link', { name: 'tutorial de 2021' })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc')
+    expect(block.getByRole('link', { name: /tutorial de 2021/i })).toHaveAttribute('href', 'https://www.youtube.com/watch?v=abc')
   })
 
   it('says when there is no gap', async () => {

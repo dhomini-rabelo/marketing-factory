@@ -15,6 +15,7 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
   const { statements, videos, notes } = research
   const topics = countBy(statements, (statement) => statement.topic)
   const maxTopic = topics[0]?.count ?? 0
+  const competitorNames = research.competitors.map((competitor) => competitor.name)
 
   return (
     <OverviewSection position={8} title="O que dizem das marcas" note="afirmações tiradas dos vídeos de terceiros">
@@ -25,8 +26,8 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
           <BlockPart title="Falas por marca e assunto" note="é o que disse quem fez o vídeo; não testamos, e preços e limites mudam">
             <BrandStatementsTable research={research} />
             <div className="border-t border-line px-4 py-2">
-              <ListDialogButton label={`Ver todas as ${formatNumber(statements.length)} falas`} title="Todas as falas">
-                <StatementList statements={statements} videos={videos} />
+              <ListDialogButton label={`ver todas as ${formatNumber(statements.length)} falas`} title="Todas as falas">
+                <StatementList statements={statements} videos={videos} competitorNames={competitorNames} />
               </ListDialogButton>
             </div>
           </BlockPart>
@@ -34,10 +35,14 @@ export function BrandMentionsBlock({ research }: YoutubeBlockProps) {
             <ul className="grid grid-cols-2 gap-x-8 gap-y-1.5 px-4 pb-4 text-[12.5px]">
               {topics.slice(0, VISIBLE_TOPICS).map((topic) => (
                 <li key={topic.key} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2">
-                  <span>{topic.key}</span>
+                  <span className="first-letter:uppercase">{topic.key}</span>
                   <ValueBar value={topic.count} max={maxTopic} label={formatNumber(topic.count)} />
                   <ListDialogButton label="ler" title={`Falas sobre ${topic.key}`}>
-                    <StatementList statements={statements.filter((statement) => statement.topic === topic.key)} videos={videos} />
+                    <StatementList
+                      statements={statements.filter((statement) => statement.topic === topic.key)}
+                      videos={videos}
+                      competitorNames={competitorNames}
+                    />
                   </ListDialogButton>
                 </li>
               ))}
