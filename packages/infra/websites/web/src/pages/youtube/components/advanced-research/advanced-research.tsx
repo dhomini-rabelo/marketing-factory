@@ -6,6 +6,7 @@ import { AdvancedResearchContent } from '@/pages/youtube/components/advanced-res
 import { AdvancedResearchEmpty } from '@/pages/youtube/components/advanced-research/advanced-research-empty'
 import { AdvancedResearchError } from '@/pages/youtube/components/advanced-research/advanced-research-error'
 import { AdvancedResearchLoading } from '@/pages/youtube/components/advanced-research/advanced-research-loading'
+import { ResearchChapters } from '@/pages/youtube/components/study/research-chapters'
 
 const RESEARCH_NOT_FOUND_CODE = 'YOUTUBE_RESEARCH_NOT_FOUND'
 
@@ -14,6 +15,10 @@ type AdvancedResearchProps = {
 }
 
 export function AdvancedResearch({ projectId }: AdvancedResearchProps) {
+  const { state } = useYoutubeResearchData(projectId)
+
+  if (state.data?.chapters) return <ResearchChapters research={{ ...state.data, chapters: state.data.chapters }} />
+
   return (
     <SeoBlock
       id="pesquisa-avancada"

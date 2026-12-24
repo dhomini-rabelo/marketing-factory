@@ -1,3 +1,5 @@
+import type { YoutubeResearchChapters } from '@/api/models/youtube-research-chapters'
+
 export type YoutubeLanguage = 'pt' | 'en' | 'other'
 export type YoutubeVideoType =
   | 'tutorial' | 'review' | 'comparison' | 'list' | 'demo'
@@ -190,4 +192,5 @@ export type YoutubeResearch = {
   statements: YoutubeStatement[]
   comments: YoutubeComment[]
   gaps: YoutubeGap[]
+  chapters?: YoutubeResearchChapters
 }
