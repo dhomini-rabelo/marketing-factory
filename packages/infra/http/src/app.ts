@@ -22,6 +22,15 @@ import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
 import { listSeoRounds } from '@infra/http/routes/seo/list-seo-rounds'
 import { saveSeoCompetitor } from '@infra/http/routes/seo/save-seo-competitor'
 import { saveSeoDocument } from '@infra/http/routes/seo/save-seo-document'
+import { createXRound } from '@infra/http/routes/x/create-x-round'
+import { getXCompetitor } from '@infra/http/routes/x/get-x-competitor'
+import { getXIndicators } from '@infra/http/routes/x/get-x-indicators'
+import { getXRound } from '@infra/http/routes/x/get-x-round'
+import { listXRounds } from '@infra/http/routes/x/list-x-rounds'
+import { saveXCategory } from '@infra/http/routes/x/save-x-category'
+import { saveXCompetitor } from '@infra/http/routes/x/save-x-competitor'
+import { saveXCreators } from '@infra/http/routes/x/save-x-creators'
+import { saveXSynthesis } from '@infra/http/routes/x/save-x-synthesis'
 
 export const app = express()
 
@@ -50,5 +59,15 @@ app.get('/projects/:id/seo/rounds/:roundId', getSeoRound)
 app.put('/projects/:id/seo/rounds/:roundId/competitors/:name', saveSeoCompetitor)
 app.get('/projects/:id/seo/rounds/:roundId/competitors/:name', getSeoCompetitor)
 app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
+
+app.post('/projects/:id/channels/x/rounds', createXRound)
+app.get('/projects/:id/channels/x/rounds', listXRounds)
+app.get('/projects/:id/channels/x/rounds/:roundId', getXRound)
+app.put('/projects/:id/channels/x/rounds/:roundId/competitors/:name', saveXCompetitor)
+app.get('/projects/:id/channels/x/rounds/:roundId/competitors/:name', getXCompetitor)
+app.put('/projects/:id/channels/x/rounds/:roundId/creators', saveXCreators)
+app.put('/projects/:id/channels/x/rounds/:roundId/category', saveXCategory)
+app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', saveXSynthesis)
+app.get('/projects/:id/channels/x/rounds/:roundId/indicators', getXIndicators)
 
 app.use(errorHandler)

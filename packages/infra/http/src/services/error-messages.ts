@@ -22,6 +22,8 @@ export function describeNotFound(code: string, variables?: string[]): string {
     COMPETITOR_NOT_FOUND: 'Competitor not found in the project list',
     SEO_ROUND_NOT_FOUND: 'SEO round not found',
     SEO_COMPETITOR_NOT_FOUND: 'Competitor has no data in this SEO round',
+    X_ROUND_NOT_FOUND: 'X round not found',
+    X_COMPETITOR_NOT_FOUND: 'Competitor has no data in this X round',
   }
 
   return messages[code] ?? 'Resource not found'
@@ -68,6 +70,26 @@ function buildFieldMessage(issue: FieldIssue): string {
 
   if (issue.code === CompetitorAnalysisErrorCode.DUPLICATED_NAME) {
     return `${issue.field} is duplicated in the list`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_NUMBER) {
+    return `${issue.field} must be a whole number inside the allowed range`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_DATE) {
+    return `${issue.field} must be an existing date, in the expected format and inside the allowed period`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_POST_URL) {
+    return `${issue.field} must be an x.com or twitter.com post link with /status/{number}`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.UNKNOWN_REFERENCE) {
+    return `${issue.field} points to something that does not exist`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.DUPLICATED_POST) {
+    return `${issue.field} repeats a post already in the list`
   }
 
   if (issue.code === FieldErrorCode.INVALID_TITLE) {
