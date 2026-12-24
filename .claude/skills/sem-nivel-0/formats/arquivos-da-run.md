@@ -22,6 +22,10 @@ Janela {N}k, {N} turns, {N} min, status={handoff|preso}.
 
 que é tudo o que o filho de continuação (`{slug}-r{n}-{papel}-c{k}`) lê para retomar.
 
+A subpasta `output/` guarda a saída inteira dos comandos dos filhos, um arquivo por comando
+(`r{n}-{papel}-{rótulo}.txt`; o executor usa `r{n}-exec-{id}-{k}.txt`). A regra está no
+`teto-filho.md`, "Saída de comando em arquivo". Entrega e handoff citam o caminho, nunca a saída.
+
 Um sexto arquivo fica fora da pasta da run, porque vale para todas as runs da sessão: a
 memória da sessão, em `.claude/tmp/orquestracoes/memorias/{YYYY-MM-DD}-{slug}.md`. O formato
 dela está no fim deste arquivo.
@@ -87,22 +91,23 @@ cabeçalho e ninguém relê o log: o que a rodada seguinte precisa veio na notif
 
 Pasta: .claude/tmp/orquestracoes/{YYYY-MM-DD}-{slug}/
 
-## O1 (sonnet) — início {HH:MM}
+## O1 (opus) — início {HH:MM}
 
 | Rodada | Filhos | Modelo | Veredito |
 |---|---|---|---|
 | r1 | mapear-pacotes | sonnet | 9 pacotes, 2 com plugin custom |
-| r2 | migrar-a, migrar-b | sonnet | 2 ok, build passou |
-| r3 | migrar-c | sonnet | FAIL: alias de path |
-| r4 | contar-imports | haiku → sonnet | haiku reprovado em r4-contar-imports: contagem não bate; refeito em sonnet |
+| r2 | planejar-migracao | opus | plano.md: ordem dos 9 pacotes, 2 com shim |
+| r3 | migrar-a, migrar-b | sonnet | 2 ok, build passou |
+| r4 | migrar-c | sonnet | FAIL: alias de path |
+| r5 | contar-imports | haiku → sonnet | haiku reprovado em r5-contar-imports: contagem não bate; refeito em sonnet |
 
 Janela no fechamento: 128k. Handoff: handoff-1.md
 
-## O2 (sonnet) — início {HH:MM}
+## O2 (opus) — início {HH:MM}
 
 | Rodada | Filhos | Modelo | Veredito |
 |---|---|---|---|
-| r4 | migrar-c | sonnet | ok, alias resolvido no tsup.config |
+| r6 | migrar-c | sonnet | ok, alias resolvido no tsup.config |
 
 ## Premissas assumidas
 - {ambiguidade travada depois do gate, e a decisão}
@@ -169,7 +174,7 @@ Memória da sessão: .claude/tmp/orquestracoes/memorias/{data-e-slug-da-primeira
 abrir plano, spec nem o SKILL.md do método**: tudo que ele buscaria lá entra aqui, com o id e o
 caminho.}
 
-- **{papel}** · `{slug}-r{n}-{papel}` · modelo `{sonnet|haiku|opus}` · tipo `{filho-trabalho|general-purpose|executor-mecanico}`
+- **{papel}** · `{slug}-r{n}-{papel}` · modelo `{sonnet|haiku|opus}` · tipo `{filho-trabalho|filho-trabalho-tasks-longas|general-purpose|executor-mecanico}`
   - prompt do papel: {caminho do arquivo em `prompts/`, ou da etapa em `etapas/`}
   - lê: {caminhos, com a seção quando ela for só um trecho: `plano.md ## Plano de teste`}
   - escreve: {`r{n}-{papel}.md`}
@@ -196,7 +201,7 @@ sucessor já lê.
 criada. O sucessor precisa saber o que ele herda ligado.}
 
 ## Janela
-Fechei em {N}k de 140k, {N} turns de 50, {N} min de 45.
+Fechei em {N}k de 140k, {N} turns de 50, {N} min de 55.
 ```
 
 Nenhuma seção fica vazia por preguiça: `nenhuma` é resposta legítima e informativa, silêncio não.
@@ -246,7 +251,7 @@ evitar.
 
 O primeiro O1 da sessão cria, com a data e o slug da run dele: nas runs seguintes o nome do
 arquivo continua sendo esse, e não o da run da vez. Todo orquestrador da sessão lê e acrescenta,
-em qualquer run. Nenhuma linha some. É o único arquivo que atravessa runs: o nível 0 passa o
+em qualquer run. Nenhuma linha do histórico some. É o único arquivo que atravessa runs: o nível 0 passa o
 caminho a um O1 novo (que só nasce quando o orquestrador da vez não responde mais), e o resto da
 cadeia o encontra pelo briefing e pelo handoff.
 
@@ -254,8 +259,16 @@ cadeia o encontra pelo briefing e pelo handoff.
 # Memória da sessão
 
 Criada por orq-{slug}-o1 em {YYYY-MM-DD HH:MM}.
-O que o usuário disse e o que a cadeia estabeleceu nesta sessão. Só se acrescenta: o que mudou
-ganha linha nova que aponta a antiga. Nada aqui é regra criada pela cadeia.
+O que o usuário disse e o que a cadeia estabeleceu nesta sessão. O `## Vigente` mostra o que vale
+agora e é reescrito; o histórico abaixo dele só se acrescenta: o que mudou ganha linha nova que
+aponta a antiga. Nada aqui é regra criada pela cadeia.
+
+## Vigente
+
+- autorização · F3 (conferir U3): {a ação liberada, com o escopo exato do F3}
+- incidente · F5: {o que aconteceu, como está no F5}
+- preferência · U4: "{frase verbatim}"
+- regra do usuário · U1: "{trecho verbatim que vale para a sessão}"
 
 ## O usuário disse
 
@@ -278,6 +291,20 @@ A `origem` é o prefixo que o nível 0 pôs na mensagem. Ela fica na linha da fa
 é a evidência de que a fala veio do usuário. Autorização (`F3` acima) é fato: o que o usuário
 liberou, com o escopo da fala dele e o `U{n}` que a prova. Ela não vira regra nem vale além desse
 escopo.
+
+O `## Vigente` é o que todo filho lê inteiro; do histórico, ele lê só os ids que a linha
+`Memória:` da tarefa lista (`ids=U13,F8`), ou tudo quando ela não lista. Por isso:
+
+- **Entra no Vigente** o que um filho erraria sem saber, em qualquer frente: autorização em vigor,
+  incidente (o que já deu errado e o fato que o registra, como um processo derrubado), preferência
+  e regra ditas pelo usuário. Na dúvida, entra.
+- **Cada linha aponta o id** e traz a fala verbatim ou o fato como está no histórico. Paráfrase
+  não, pelo mesmo motivo do primeiro critério abaixo.
+- **Sai do Vigente** o que deixou de valer: autorização cujo escopo acabou, fato substituído, fala
+  que outra contradisse. A linha some só dali; no histórico ela continua.
+- O orquestrador atualiza o Vigente no mesmo `Edit` que registra a fala ou o fato. Vazio, a seção
+  diz `nada ainda`. Memória sem a seção ganha a seção no primeiro `Edit` do orquestrador que a
+  abrir.
 
 Três critérios para uma linha:
 

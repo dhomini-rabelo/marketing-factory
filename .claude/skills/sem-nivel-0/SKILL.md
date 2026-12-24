@@ -1,6 +1,6 @@
 ---
 name: sem-nivel-0
-description: 'Executa uma task longa mantendo o nível 0 limpo. Você não investiga, não lê arquivo de projeto, não interpreta o pedido, não escreve em disco e não acumula estado: você dispara o orquestrador O1 com a descrição verbatim e daí em diante só encaminha, usando três tools e nenhuma outra (Agent, AskUserQuestion, SendMessage). A pasta da run em .claude/tmp/orquestracoes/ é dos orquestradores: O1 a cria e quem estiver rodando a mantém. O gate de ambiguidade é do O1, que reconhece o código e volta com um bloco de perguntas já no schema da AskUserQuestion, para você perguntar e devolver as respostas. Todo subagente da cadeia, orquestrador ou filho de trabalho, obedece aos mesmos três tetos, sem exceção — 140k de janela, 50 rodadas de uso de tools e 45 minutos, medidos por ele mesmo. Quando um orquestrador chega num deles, ele escreve o estado num handoff em disco e devolve o spawn do sucessor; você copia três campos e dispara O2, O3, sem nunca abrir o arquivo. Orquestrador novo só nasce de handoff: toda mensagem do usuário, no meio da run ou depois de um bloco fim, vai por SendMessage ao orquestrador da vez, que segue com o contexto que já tem. O que o usuário disse e o que a cadeia estabeleceu vive numa memória da sessão em disco: o estado que você carrega é o agentId do orquestrador da vez e o caminho dessa memória. Use quando a task não cabe em uma janela só: migração ampla, auditoria, refatoração de muitas rodadas, execução longa de ponta a ponta.'
+description: 'Executa uma task longa mantendo o nível 0 limpo. Você não investiga, não lê arquivo de projeto, não interpreta o pedido, não escreve em disco e não acumula estado: você dispara o orquestrador O1 com a descrição verbatim e daí em diante só encaminha, usando três tools e nenhuma outra (Agent, AskUserQuestion, SendMessage). A pasta da run em .claude/tmp/orquestracoes/ é dos orquestradores: O1 a cria e quem estiver rodando a mantém. O gate de ambiguidade é do O1, que reconhece o código e volta com um bloco de perguntas já no schema da AskUserQuestion, para você perguntar e devolver as respostas. Todo subagente da cadeia, orquestrador ou filho de trabalho, obedece aos mesmos três tetos, sem exceção — 140k de janela, 50 rodadas de uso de tools e 45 minutos (55 no orquestrador), medidos por ele mesmo. Quando um orquestrador chega num deles, ele escreve o estado num handoff em disco e devolve o spawn do sucessor; você copia três campos e dispara O2, O3, sem nunca abrir o arquivo. Orquestrador novo só nasce de handoff: toda mensagem do usuário, no meio da run ou depois de um bloco fim, vai por SendMessage ao orquestrador da vez, que segue com o contexto que já tem. O que o usuário disse e o que a cadeia estabeleceu vive numa memória da sessão em disco: o estado que você carrega é o agentId do orquestrador da vez e o caminho dessa memória. Use quando a task não cabe em uma janela só: migração ampla, auditoria, refatoração de muitas rodadas, execução longa de ponta a ponta.'
 disable-model-invocation: true
 ---
 
@@ -42,7 +42,7 @@ a que o "sim" responde e qual arquivo acabou de entregar.
 Você dispara orquestrador novo em quatro casos, e só neles:
 
 1. **`bloco: handoff`.** O orquestrador da vez chegou num teto (140k de janela, 50 turns ou
-   45 min) e devolveu o sucessor. É o caminho normal de troca.
+   55 min) e devolveu o sucessor. É o caminho normal de troca.
 2. **Primeira mensagem da sessão.** Ainda não existe orquestrador: dispare O1 (Etapa 1).
 3. **O orquestrador da vez não responde mais.** A `SendMessage` voltou erro de agente
    inexistente (sessão reaberta, por exemplo), ou o usuário pediu explicitamente para começar do
@@ -72,7 +72,9 @@ excluía. O usuário repetiu a frase quatro vezes.
 
 O conserto é um arquivo que vale para a sessão inteira, e não para um orquestrador: a **memória
 da sessão**. Ela guarda fatos, datados e só acrescentados: o que o usuário disse, literal, e o que a
-cadeia estabeleceu (commit, branch, resultado). Ela não guarda regra: nenhum orquestrador
+cadeia estabeleceu (commit, branch, resultado). No topo, a seção `## Vigente` aponta, pelos ids,
+o que vale agora (autorizações, incidentes, preferências e regras ditas pelo usuário): todo filho
+a lê inteira, e do histórico só o que toca a frente dele. Ela não guarda regra: nenhum orquestrador
 transforma um pedido em proibição. O primeiro O1 da sessão a cria. Todo orquestrador a lê antes
 de trabalhar, acrescenta o que chegar, repassa o caminho dela a cada filho e presta contas dela
 no relatório final.
@@ -89,7 +91,8 @@ referencia. **Aqui, não.** Os caminhos citados abaixo são endereços que você
 filhos, e o conteúdo deles é
 exatamente o que não pode entrar na sua janela:
 
-- `prompts/orquestrador.md` é leitura do orquestrador.
+- `prompts/orquestrador.md` é leitura do orquestrador, e `prompts/orquestrador-etapa0.md` e
+  `prompts/orquestrador-retorno.md` também, cada um só na fase dele.
 - `formats/arquivos-da-run.md` e `scripts/medir-janela.sh` são leitura dele também.
 - `prompts/teto-filho.md` e `prompts/executor.md` são leitura dos filhos que o orquestrador
   dispara.
@@ -100,7 +103,7 @@ Este arquivo é o único que você lê nesta skill.
 
 Use **`orquestrador-cadeia`** quando esse nome aparece na lista de agentes disponíveis do seu
 contexto, e `general-purpose` quando não aparece. O agente (`.claude/agents/orquestrador-cadeia.md`)
-fixa `model: sonnet` (o `model` do disparo prevalece) e o TTL de cache de 1h (`experimental.cacheTtl`). Um orquestrador passa de 20 a
+fixa `model: opus` (o `model` do disparo prevalece) e o TTL de cache de 1h (`experimental.cacheTtl`). Um orquestrador passa de 20 a
 45 min parado esperando filho, e com o TTL padrão de 5 min cada despertar regravava o contexto
 inteiro. A lista de agentes é lida na abertura da sessão: agente criado depois só aparece numa
 sessão nova.
@@ -166,7 +169,7 @@ pergunta ao usuário sai de lá.
 
 ```text
 subagent_type: 'orquestrador-cadeia'   # ou 'general-purpose' se ele não estiver listado
-model: 'sonnet'   # 'opus' só se a fala do usuário nomeou o orquestrador (etapa 1, item 2)
+model: 'opus'   # outro modelo só se a fala do usuário o nomeou para o orquestrador (etapa 1, item 2)
 description: 'orq-{slug}-o1'
 run_in_background: false
 prompt:
@@ -195,14 +198,16 @@ Quatro coisas neste disparo não são negociáveis:
    o filho recebe texto e lê o arquivo por conta própria, que é o que você quer. Se expandisse
    seria pior: o arquivo inteiro entraria na **sua** janela ao montar a chamada.
 
-2. **`model` explícito, padrão `sonnet`.** Disparo sem `model` herda o modelo do pai. O1 nasce
-   em `sonnet` e todo sucessor também. Pedido genérico do usuário ("use subagente opus", "opus só
-   para os mais importantes") vale só para os filhos que escrevem ou julgam, e o orquestrador
-   segue em `sonnet`. Só a fala que nomeia o orquestrador ("orquestrador em opus") o põe em
-   `opus`: O1 nasce em `opus` e o campo `model:` do bloco de handoff carrega `opus` para os
-   sucessores. Você respeita o `model` do bloco só nesse caso; sem essa fala, dispare em
-   `sonnet` mesmo que o bloco diga outro valor. Quem decide `haiku` para um filho mecânico é o orquestrador, nunca o nível 0, e é ele
-   quem refaz em `sonnet` a entrega `haiku` reprovada (`prompts/orquestrador.md`, "Modelos").
+2. **`model` explícito, padrão `opus`.** Disparo sem `model` herda o modelo do pai. O1 nasce
+   em `opus` e todo sucessor também: o orquestrador é quem planeja (gate, briefing, escolha das
+   rodadas), julga as entregas e escreve a resposta final, e não executa nada com as próprias
+   mãos. Pedido genérico do usuário sobre modelo ("use sonnet", "mais barato") vale para os
+   filhos, e o orquestrador segue em `opus`. Só a fala que nomeia o orquestrador ("orquestrador
+   em sonnet") muda o modelo dele: O1 nasce nesse modelo e o campo `model:` do bloco de handoff o
+   carrega para os sucessores. Você respeita o `model` do bloco só nesse caso; sem essa fala,
+   dispare em `opus` mesmo que o bloco diga outro valor. O modelo de cada filho (`opus` para
+   analisar e planejar, `sonnet` para executar, `haiku` no mecânico) é decisão do orquestrador,
+   nunca do nível 0 (`prompts/orquestrador.md`, "Modelos").
 
 3. **`description` único e estável.** Ele é o endereço pelo qual o filho mede a própria janela.
    `orq-{slug}-o{n}` para orquestrador.
@@ -222,18 +227,18 @@ parte do retorno que você usa. Guarde o `agentId` de quem está rodando e o val
 bloco: handoff
 handoff: .claude/tmp/orquestracoes/2026-08-21-migrar-tsup/handoff-1.md
 proximo: O2
-model: sonnet
+model: opus
 description: orq-migrar-tsup-o2
 memoria: .claude/tmp/orquestracoes/memorias/2026-08-21-migrar-tsup.md
 motivo: janela 128k, projeção passa de 140k, faltam 3 pacotes
 ```
 
-Copie `description` e `handoff` para um disparo novo (o `model` é `sonnet`, ou `opus` se a fala do usuário nomeou o orquestrador). A memória
+Copie `description` e `handoff` para um disparo novo (o `model` é `opus`, ou outro só se a fala do usuário o nomeou para o orquestrador). A memória
 não entra neste disparo: o handoff já aponta para ela.
 
 ```text
 subagent_type: 'orquestrador-cadeia'   # ou 'general-purpose' se ele não estiver listado
-model: 'sonnet'   # 'opus' só sob a regra do item 2 da etapa 1
+model: 'opus'   # outro modelo só sob a regra do item 2 da etapa 1
 description: '{description do bloco}'
 run_in_background: false
 prompt:
@@ -298,7 +303,7 @@ externa, é pedido de autorização, e o tratamento é o mesmo. Perguntar e devo
 ### Retorno sem bloco
 
 `SendMessage` para o `agentId`: *"feche com o bloco `handoff`, `fim` ou `perguntas` do
-`prompts/orquestrador.md`"*. Não deduza o campo que faltou, e não abra arquivo para descobrir.
+`prompts/orquestrador-retorno.md`"*. Não deduza o campo que faltou, e não abra arquivo para descobrir.
 
 Bloco sem o campo `memoria:` recebe o mesmo tratamento: `SendMessage` pedindo o campo, e só então
 você encaminha. Não reaproveite um caminho antigo nem siga sem ele: o próximo O1 sairia sem o que
@@ -336,7 +341,7 @@ correto, **enquanto o filho roda**, é encerrar o turn.
   Um fork herda o contexto inteiro do pai e roda no modelo do pai: é a forma mais cara possível
   de não fazer nada.
 
-**Todo subagente tem teto: 140k de janela, 50 turns e 45 min**, em todos os níveis, sem exceção. Você
+**Todo subagente tem teto: 140k de janela, 50 turns e 45 min (55 no orquestrador)**, em todos os níveis, sem exceção. Você
 não mede nem fiscaliza isso: o orquestrador mede a si mesmo e põe o teto no prompt de cada filho
 que dispara. A sua parte é só uma: todo disparo seu é de orquestrador, e o prompt dele aponta
 para `prompts/orquestrador.md`, que é onde os tetos vivem.
@@ -401,15 +406,15 @@ cabe quando o último bloco da sua janela já foi encaminhado.
 Usuário: /sem-nivel-0 migrar os 9 pacotes de rollup para tsup e provar cada build
 
 Nível 0:
-  E1  dispara orq-migrar-tsup-o1 (orquestrador-cadeia, sonnet) com o slug, "Memória da
+  E1  dispara orq-migrar-tsup-o1 (orquestrador-cadeia, opus) com o slug, "Memória da
       sessão: nenhuma" e a task verbatim
       → O1 cria .claude/tmp/orquestracoes/2026-08-21-migrar-tsup/ e a memória da sessão
-      → manda 2 filhos read-only mapearem os 9 pacotes
+      → manda 2 filhos sonnet read-only mapearem os 9 pacotes
       → retorna bloco: perguntas, 1 pergunta (o pacote com plugin custom)
   E2  AskUserQuestion com a pergunta que O1 escreveu; resposta verbatim por SendMessage
-      → O1 escreve briefing.md, migra 6 pacotes em 3 rodadas de filhos
+      → O1 escreve briefing.md com o plano, filhos sonnet migram 6 pacotes em 3 rodadas
       → retorna bloco: handoff, motivo "janela 128k, projeção passa de 140k, faltam 3 pacotes"
-  E2  dispara orq-migrar-tsup-o2 (orquestrador-cadeia, sonnet) só com o caminho do handoff-1.md
+  E2  dispara orq-migrar-tsup-o2 (orquestrador-cadeia, opus) só com o caminho do handoff-1.md
       → O2 fecha os 3 pacotes restantes, roda a rodada de prova
       → retorna bloco: fim
   E2  repassa o relatório verbatim e o caminho que veio em relatorio:. Sem commit.

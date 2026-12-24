@@ -10,4 +10,5 @@ tarefa. Leia o arquivo apontado e siga. Você não dispara agente nem sub-delega
 termina em você.
 
 O TTL de cache é o padrão (5 min), de propósito: o filho de trabalho roda sem pausa, e o write de
-1h custa mais que o de 5 min.
+1h custa mais que o de 5 min. O TTL é de 5 min também para frente com comando longo: medido em
+12/2026, o de 1h custou mais do que poupou.
