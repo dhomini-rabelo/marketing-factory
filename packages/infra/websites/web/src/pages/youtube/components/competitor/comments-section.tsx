@@ -1,6 +1,6 @@
 import type { YoutubeCompetitor, YoutubeResearch } from '@/api/models/youtube-research'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
+import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { KindCards } from '@/pages/youtube/components/competitor/kind-cards'
 import { CommentList } from '@/pages/youtube/components/overview/audience-questions/comment-list'
 import { COMMENT_KIND_LABELS } from '@/pages/youtube/utils/youtube-labels'
@@ -19,7 +19,7 @@ export function CommentsSection({ competitor, research }: CommentsSectionProps) 
       : `${formatCount(comments.length, 'comentário', 'comentários')} em ${formatCount(videoCount, 'vídeo', 'vídeos')}, sem o nome de quem escreveu`
 
   return (
-    <OverviewSection position={6} title="Comentários sobre a marca" note={note}>
+    <DetailSection position={6} title="Comentários sobre a marca" note={note}>
       {comments.length === 0 ? (
         <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">
           Nenhum comentário coletado sobre esta marca. Isso não quer dizer que o público não fale dela.
@@ -40,6 +40,6 @@ export function CommentsSection({ competitor, research }: CommentsSectionProps) 
           />
         </>
       )}
-    </OverviewSection>
+    </DetailSection>
   )
 }

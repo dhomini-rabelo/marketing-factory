@@ -1,7 +1,7 @@
 import type { YoutubeCompetitor, YoutubeResearch, YoutubeTone } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
+import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { MentionTable, TONE_LABELS } from '@/pages/youtube/components/competitor/mention-table'
 import { readMentionVideos } from '@/pages/youtube/components/competitor/mention-videos'
 import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
@@ -20,7 +20,7 @@ export function MentionsSection({ competitor, research }: MentionsSectionProps) 
   const title = 'Vídeos de outros canais que citam a marca'
 
   return (
-    <OverviewSection
+    <DetailSection
       position={4}
       title={title}
       note={`${formatNumber(videos)} vídeos · ${formatNumber(portuguese)} em português · ${formatNumber(withCriticism)} com alguma crítica`}
@@ -54,6 +54,6 @@ export function MentionsSection({ competitor, research }: MentionsSectionProps) 
           )}
         </>
       )}
-    </OverviewSection>
+    </DetailSection>
   )
 }

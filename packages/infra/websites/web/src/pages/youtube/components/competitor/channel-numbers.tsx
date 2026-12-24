@@ -1,7 +1,7 @@
 import type { YoutubeCompetitor } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
-import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
+import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { formatCoverage } from '@/pages/youtube/utils/competitor-videos'
 import { formatDuration } from '@/pages/youtube/utils/format-youtube-values'
 
@@ -35,7 +35,7 @@ export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }
   const isSmallShare = videosReported !== null && videosListed < videosReported * REPRESENTATIVE_SHARE
 
   return (
-    <OverviewSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu · os prazos contam os vídeos lidos publicados neles">
+    <DetailSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu · os prazos contam os vídeos lidos publicados neles">
       <dl className="grid grid-cols-5 gap-x-4 gap-y-3 border-t border-line px-4 py-3">
         {readStats(competitor).map((stat) => (
           <div key={stat.label} data-numero={stat.label} className="grid content-between gap-1">
@@ -57,6 +57,6 @@ export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }
         )}
         <p>A coleta leu só a aba de vídeos, sem Shorts nem transmissões ao vivo. As datas são aproximadas.</p>
       </div>
-    </OverviewSection>
+    </DetailSection>
   )
 }

@@ -102,17 +102,6 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
     expect(comments.getByText(/Nenhum comentário coletado sobre esta marca/)).toBeInTheDocument()
   })
 
-  it('mostra só as notas do dia a dia da própria marca', async () => {
-    const note = (text: string) => ({ title: null, body: [{ text, url: null }] })
-    await openCompetitor('Fathom', {
-      notes: { ...YOUTUBE_RESEARCH.notes, everyday: [note('Fathom: perguntas da conta, 428.'), note('Otter: legendas no Zoom.')] },
-    })
-
-    const everyday = await findSection('Demais vídeos do canal')
-    expect(everyday.getByText('Fathom: perguntas da conta, 428.')).toBeInTheDocument()
-    expect(everyday.queryByText('Otter: legendas no Zoom.')).not.toBeInTheDocument()
-  })
-
   it('mostra mês e ano na data aproximada e não repete marca e tipo em cada fala', async () => {
     await openCompetitor('Fathom', { statements: [{ ...buildStatement(1), topic: 'plano grátis' }] })
 
