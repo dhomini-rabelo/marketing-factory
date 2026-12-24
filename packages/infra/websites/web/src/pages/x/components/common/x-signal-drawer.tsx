@@ -1,6 +1,7 @@
 import { XDrawer } from '@/pages/x/components/common/x-drawer'
 import { XSignalCard } from '@/pages/x/components/common/x-signal-card'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { normalizeXTopic } from '@/pages/x/utils/x-topics'
 
 type XSignalDrawerProps = {
   topic: string
@@ -15,13 +16,18 @@ export function XSignalDrawer({ topic, competitorName, onClose }: XSignalDrawerP
     { owner: 'Criadores', signals: round.creators?.signals ?? [] },
     { owner: 'Categoria', signals: round.category?.signals ?? [] },
   ].filter((group) => !competitorName || group.owner === competitorName)
+  const wantedTopic = normalizeXTopic(topic)
   const items = groups.flatMap(({ owner, signals }) =>
-    signals.filter((signal) => signal.topic === topic).map((signal) => ({ owner, signal })),
+    signals
+      .filter((signal) => normalizeXTopic(signal.topic) === wantedTopic)
+      .map((signal) => ({ owner, signal })),
   )
   const savedCount = groups.reduce((total, group) => total + group.signals.length, 0)
 
+  const label = topic.trim()
+
   return (
-    <XDrawer title={competitorName ? `${topic} · ${competitorName}` : topic} onClose={onClose}>
+    <XDrawer title={competitorName ? `${label} · ${competitorName}` : label} onClose={onClose}>
       {items.length === 0 && (
         <p className="text-ink-2">{savedCount} sinais gravados, nenhum sobre este assunto</p>
       )}

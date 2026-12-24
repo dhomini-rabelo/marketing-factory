@@ -1,6 +1,7 @@
 import { XOpening, XSignalKind, type XPost, type XSignal } from '@/api/models/x-competitor'
 import { XIndicatorNote, type XIndicator, type XPostIndicator } from '@/api/models/x-indicators'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { normalizeXTopic } from '@/pages/x/utils/x-topics'
 
 type XBestOpening = {
   opening: XOpening
@@ -38,7 +39,7 @@ export function findMainComplaintTopic(signals: XSignal[]): string | null {
   const topics = new Map<string, { topic: string; count: number }>()
 
   for (const signal of signals.filter((item) => COMPLAINT_KINDS.includes(item.kind))) {
-    const normalized = signal.topic.trim().toLowerCase()
+    const normalized = normalizeXTopic(signal.topic)
     const entry = topics.get(normalized) ?? { topic: signal.topic.trim(), count: 0 }
     topics.set(normalized, { ...entry, count: entry.count + 1 })
   }

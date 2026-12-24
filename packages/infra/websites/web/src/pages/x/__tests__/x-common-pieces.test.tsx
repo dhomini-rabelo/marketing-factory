@@ -222,6 +222,20 @@ describe('XDrawer', () => {
       '1 sinais gravados, nenhum sobre este assunto',
     )
   })
+
+  it('lists the signals of a topic recorded with other case or outer spaces', () => {
+    const signals = [
+      { ...signal, topic: ' Preço ' },
+      { ...signal, id: 's2', topic: 'preço' },
+    ]
+    renderInRound(<XSignalDrawer topic=" Preço " competitorName="Fathom" onClose={vi.fn()} />, {
+      round: buildRound({ competitors: [buildCompetitor({ name: 'Fathom', signals })] }),
+    })
+
+    const panel = screen.getByRole('dialog', { name: 'Preço · Fathom' })
+
+    expect(within(panel).getAllByRole('listitem')).toHaveLength(2)
+  })
 })
 
 describe('XIndicatorValue', () => {
