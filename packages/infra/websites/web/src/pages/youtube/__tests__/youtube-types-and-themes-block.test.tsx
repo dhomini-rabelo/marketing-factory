@@ -36,6 +36,24 @@ describe('YouTube types and themes', () => {
     expect(block.getByText('13 vídeos sobre gravação.')).toBeInTheDocument()
   })
 
+  it('puts the tutorials by year right after the note that introduces them', async () => {
+    const video = YOUTUBE_RESEARCH.videos[0]!
+    const note = (text: string) => ({ title: null, body: [{ text, url: null }] })
+    const { block } = await renderBlock({
+      videos: [
+        { ...video, id: 'a', views: 600, publishedAt: '2022-01-01' },
+        { ...video, id: 'b', views: 677, publishedAt: '2021-01-01' },
+        { ...video, id: 'c', views: 9999, publishedAt: '2023-01-01' },
+      ],
+      notes: { ...YOUTUBE_RESEARCH.notes, videoTypes: [note('Puxada pelos antigos:'), note('2023 ficou fora.')] },
+    })
+
+    const table = block.getByRole('table', { name: 'Tutoriais por ano de publicação' })
+    expect(within(table).getByRole('row', { name: /Antes de 2023/ })).toHaveTextContent('638,52 vídeos')
+    expect(within(table).queryByRole('row', { name: /9\.999/ })).not.toBeInTheDocument()
+    expect(table.compareDocumentPosition(block.getByText('2023 ficou fora.'))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
   it('says when there is no video type', async () => {
     const { block } = await renderBlock({ videoTypes: [] })
 
