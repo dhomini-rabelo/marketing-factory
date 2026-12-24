@@ -1,7 +1,13 @@
 import type { XCompetitor } from '@/api/models/x'
 import type { XPost } from '@/api/models/x-competitor'
+import { cn } from '@/layout/utils/styles'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XAllPostDetails } from '@/pages/x/components/competitor/all-posts/x-all-post-details'
+import { X_ALL_POSTS_COLUMNS_CLASS_NAME } from '@/pages/x/components/competitor/all-posts/x-all-posts-class-names'
+import {
+  X_TABLE_CELL_LABEL_CLASS_NAME,
+  X_TABLE_ROW_CLASS_NAME,
+} from '@/pages/x/components/competitor/x-table-class-names'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { listXPostTags } from '@/pages/x/utils/x-all-posts'
@@ -20,29 +26,43 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
   const tags = listXPostTags(post, indicator?.ageDays)
 
   return (
-    <li className="border-t border-line first:border-t-0 [overflow-wrap:anywhere]">
+    <li className={X_TABLE_ROW_CLASS_NAME}>
       <XDetails
         focusKey={post.opened ? undefined : buildXPostFocusKey(post.url)}
         summary={
-          <>
+          <span
+            className={cn(
+              'inline-grid w-[calc(100%-1.5rem)] align-top',
+              X_ALL_POSTS_COLUMNS_CLASS_NAME,
+            )}
+          >
             <strong>{describeXMultiple(post, indicators)}</strong>
-            <span className="ml-2 text-[13px] text-ink-2">
-              {[
-                formatXDate(post.publishedAt),
-                X_FORMAT_LABELS[post.format],
-                post.theme ?? 'sem tema',
-                `Abertura: ${X_OPENING_LABELS[post.opening]}`,
-              ].join(' · ')}
-            </span>
-            {tags.map((tag) => (
-              <span key={tag} className="ml-1.5 rounded-full bg-code-bg px-2 text-xs">
-                {tag}
+            <span className="block">
+              <span className="block text-xs text-ink-2">
+                {formatXDate(post.publishedAt)}
+                {tags.map((tag) => (
+                  <span key={tag} className="ml-1.5 inline-block rounded-full bg-code-bg px-2">
+                    {tag}
+                  </span>
+                ))}
               </span>
-            ))}
-            <span lang={post.language ?? undefined} className="line-clamp-2">
-              {post.text}
+              <span lang={post.language ?? undefined} className="line-clamp-2">
+                {post.text}
+              </span>
             </span>
-          </>
+            <span className="block">
+              <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Formato: </span>
+              {X_FORMAT_LABELS[post.format]}
+            </span>
+            <span className="block">
+              <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Tema: </span>
+              {post.theme ?? 'sem tema'}
+            </span>
+            <span className="block">
+              <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Abertura: </span>
+              {X_OPENING_LABELS[post.opening]}
+            </span>
+          </span>
         }
       >
         <XAllPostDetails competitor={competitor} post={post} />

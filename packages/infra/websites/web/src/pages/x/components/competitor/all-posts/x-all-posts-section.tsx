@@ -1,8 +1,14 @@
 import { useState } from 'react'
 import { type XCompetitor, XStage } from '@/api/models/x'
+import { cn } from '@/layout/utils/styles'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XAllPostRow } from '@/pages/x/components/competitor/all-posts/x-all-post-row'
+import { X_ALL_POSTS_COLUMNS_CLASS_NAME } from '@/pages/x/components/competitor/all-posts/x-all-posts-class-names'
 import { XAllPostsFilters } from '@/pages/x/components/competitor/all-posts/x-all-posts-filters'
+import {
+  X_TABLE_CLASS_NAME,
+  X_TABLE_HEADER_CLASS_NAME,
+} from '@/pages/x/components/competitor/x-table-class-names'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
@@ -74,11 +80,27 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
         </p>
       )}
       {posts.length > 0 && (
-        <ul aria-label="Posts" className="rounded-2 bg-card shadow-1">
-          {shown.map((post) => (
-            <XAllPostRow key={post.url} competitor={competitor} post={post} />
-          ))}
-        </ul>
+        <div className={X_TABLE_CLASS_NAME}>
+          <div
+            aria-hidden
+            className={cn(
+              X_TABLE_HEADER_CLASS_NAME,
+              X_ALL_POSTS_COLUMNS_CLASS_NAME,
+              'pl-[2.375rem]',
+            )}
+          >
+            <span>×</span>
+            <span>Texto</span>
+            <span>Formato</span>
+            <span>Tema</span>
+            <span>Abertura</span>
+          </div>
+          <ul aria-label="Posts">
+            {shown.map((post) => (
+              <XAllPostRow key={post.url} competitor={competitor} post={post} />
+            ))}
+          </ul>
+        </div>
       )}
       {posts.length > shown.length && (
         <button

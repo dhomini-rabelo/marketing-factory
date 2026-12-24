@@ -56,6 +56,19 @@ describe('todos os posts do concorrente no X', () => {
     expect(listRows(element)).toHaveLength(12)
   })
 
+  it('põe cada post numa linha com formato, tema e abertura em células próprias', async () => {
+    const posts = buildPosts(1, () => ({ theme: null, format: XPostFormat.VIDEO }))
+    const { element } = await open(posts)
+    const [row] = listRows(element)
+
+    for (const column of ['×', 'Texto', 'Formato', 'Tema', 'Abertura']) {
+      expect(within(element).getByText(column, { selector: '[aria-hidden] > span' })).toBeTruthy()
+    }
+    expect(within(row).getByText('Formato:').parentElement?.textContent).toContain('Vídeo')
+    expect(within(row).getByText('Tema:').parentElement?.textContent).toBe('Tema: sem tema')
+    expect(within(row).getByText('Abertura:').parentElement?.textContent).toMatch(/^Abertura: .+/)
+  })
+
   it('filtra, ordena e limpa os filtros', async () => {
     const posts = buildPosts(3, (number) => ({
       format: number === 2 ? XPostFormat.VIDEO : XPostFormat.TEXT,
