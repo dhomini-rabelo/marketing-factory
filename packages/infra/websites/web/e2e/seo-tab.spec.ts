@@ -506,7 +506,7 @@ test.describe('aba SEO e navegação do projeto', () => {
         await expect(card).toContainText(image.placement)
         await expect(card).toContainText(image.altText)
         await expect(card.locator('pre')).toHaveText(image.prompt)
-        await expect(card.getByRole('button', { name: 'Copiar prompt' })).toBeVisible()
+        await expect(card.getByRole('button', { name: 'Copiar prompt', exact: true })).toBeVisible()
       }
       await expect(dialog.getByRole('heading', { name: 'Imagens do post', level: 2 })).toHaveCount(0)
     })
@@ -516,12 +516,12 @@ test.describe('aba SEO e navegação do projeto', () => {
       const panel = dialog.getByRole('region', { name: 'Imagens do post' })
       const [cover, body] = POST_IMAGES.map((image) => panel.getByRole('article', { name: image.name }))
 
-      await body.getByRole('button', { name: 'Copiar prompt' }).click()
+      await body.getByRole('button', { name: 'Copiar prompt', exact: true }).click()
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(POST_IMAGES[1].prompt)
       await expect(body.getByText('Copiado')).toBeVisible()
       await expect(cover.getByText('Copiado')).toHaveCount(0)
 
-      await cover.getByRole('button', { name: 'Copiar prompt' }).click()
+      await cover.getByRole('button', { name: 'Copiar prompt', exact: true }).click()
       expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(POST_IMAGES[0].prompt)
       await expect(cover.getByText('Copiado')).toBeVisible()
 
@@ -535,7 +535,113 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
       await expect(dialog.getByRole('region', { name: 'Imagens do post' })).toHaveCount(0)
       await expect(dialog.getByText('Imagens do post')).toHaveCount(0)
-      await expect(dialog.getByRole('button', { name: 'Copiar prompt' })).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: 'Copiar prompt', exact: true })).toHaveCount(0)
+    })
+  })
+
+  test('imagens do post por tipo: gerada com Copiar prompt gerador, captura com Copiar prompt Claude Code, e post sem Tipo segue como gerada', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request)
+    const today = formatIsoDate(new Date())
+    const typed: CalendarBodyPost = {
+      date: today,
+      title: 'Como acompanhar o relatório de reuniões do Cally',
+      mainQuery: 'relatório de reuniões',
+      intent: 'informacional',
+      type: 'guia',
+      reason: 'Consulta perto do top 10',
+      newsUrl: null,
+      isGenerated: true,
+    }
+    const untyped: CalendarBodyPost = {
+      ...typed,
+      title: 'Checklist para organizar reuniões semanais',
+      mainQuery: 'organizar reuniões semanais',
+      type: 'checklist',
+    }
+    await saveDocumentViaApi(request, project.id, {
+      title: POST_CALENDAR_DOCUMENT_TITLE,
+      description: 'Documento do calendário gravado pelo e2e',
+      body: buildPostCalendarBody({ generatedAt: today, posts: [typed, untyped] }),
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: typed.date,
+      title: typed.title,
+      generated: true,
+      content: POST_TEXT_WITH_TYPED_IMAGES,
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: untyped.date,
+      title: untyped.title,
+      generated: true,
+      content: POST_TEXT_WITH_IMAGES,
+    })
+
+    const generatedList = page.getByRole('article', { name: 'Posts gerados' })
+    const dialogOf = (post: CalendarBodyPost) => page.getByRole('dialog', { name: `Post: ${post.title}` })
+    const readClipboard = () => page.evaluate(() => navigator.clipboard.readText())
+
+    await page.goto(`/projects/${project.id}/channels/seo`)
+    await returnToWindow(page)
+
+    await test.step('cartão gerada: Copiar prompt (cru) e Copiar prompt gerador (com o texto alternativo)', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(typed.title) }).click()
+      const dialog = dialogOf(typed)
+      const panel = dialog.getByRole('region', { name: 'Imagens do post' })
+      await expect(panel.getByRole('article')).toHaveCount(2)
+      await expect(generatedList.getByRole('button', { name: new RegExp(typed.title) })).toContainText('2 imagens')
+
+      const generated = panel.getByRole('article', { name: TYPED_GENERATED_IMAGE.name })
+      await expect(generated.getByText('Captura de tela')).toHaveCount(0)
+      await expect(generated.getByRole('button', { name: 'Copiar prompt Claude Code' })).toHaveCount(0)
+
+      await generated.getByRole('button', { name: 'Copiar prompt', exact: true }).click()
+      expect(await readClipboard()).toBe(TYPED_GENERATED_IMAGE.prompt)
+      await expect(generated.getByText('Copiado').first()).toBeVisible()
+
+      await generated.getByRole('button', { name: 'Copiar prompt gerador' }).click()
+      const generatorText = await readClipboard()
+      expect(generatorText).toContain(TYPED_GENERATED_IMAGE.prompt)
+      expect(generatorText).toContain(TYPED_GENERATED_IMAGE.altText)
+      expect(generatorText).toContain('16:9')
+      expect(generatorText).toContain('.png')
+      await expect(generated.getByText('Copiado').first()).toBeVisible()
+    })
+
+    await test.step('cartão captura: etiqueta Captura de tela e só Copiar prompt Claude Code (com Tela e prints-do-post/)', async () => {
+      const dialog = dialogOf(typed)
+      const panel = dialog.getByRole('region', { name: 'Imagens do post' })
+      const screenshot = panel.getByRole('article', { name: TYPED_SCREENSHOT_IMAGE.name })
+
+      await expect(screenshot.getByText('Captura de tela')).toBeVisible()
+      await expect(screenshot).toContainText(TYPED_SCREENSHOT_IMAGE.screen)
+      await expect(screenshot).toContainText(TYPED_SCREENSHOT_IMAGE.highlight)
+      await expect(screenshot.locator('pre')).toHaveCount(0)
+      await expect(screenshot.getByRole('button', { name: 'Copiar prompt', exact: true })).toHaveCount(0)
+      await expect(screenshot.getByRole('button', { name: 'Copiar prompt gerador' })).toHaveCount(0)
+
+      await screenshot.getByRole('button', { name: 'Copiar prompt Claude Code' }).click()
+      const claudeCodeText = await readClipboard()
+      expect(claudeCodeText).toContain(TYPED_SCREENSHOT_IMAGE.screen)
+      expect(claudeCodeText).toContain(TYPED_SCREENSHOT_IMAGE.highlight)
+      expect(claudeCodeText).toContain('prints-do-post/relatorio-de-reunioes.png')
+      expect(claudeCodeText).toContain(TYPED_SCREENSHOT_IMAGE.altText)
+      await expect(screenshot.getByText('Copiado')).toBeVisible()
+
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    })
+
+    await test.step('post sem Tipo: cartões seguem como gerada, sem etiqueta nem Copiar prompt Claude Code', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(untyped.title) }).click()
+      const panel = dialogOf(untyped).getByRole('region', { name: 'Imagens do post' })
+      await expect(panel.getByRole('article')).toHaveCount(POST_IMAGES.length)
+      await expect(panel.getByText('Captura de tela')).toHaveCount(0)
+      await expect(panel.getByRole('button', { name: 'Copiar prompt Claude Code' })).toHaveCount(0)
+      await expect(panel.getByRole('button', { name: 'Copiar prompt', exact: true })).toHaveCount(POST_IMAGES.length)
+      await expect(panel.getByRole('button', { name: 'Copiar prompt gerador' })).toHaveCount(POST_IMAGES.length)
     })
   })
 })
@@ -586,6 +692,39 @@ const POST_TEXT_WITH_IMAGES = [
     `- Prompt: ${image.prompt}`,
     '',
   ]),
+].join('\n')
+const TYPED_GENERATED_IMAGE = {
+  name: 'Imagem 1: capa',
+  placement: 'capa do post',
+  altText: 'Equipe revisando o resumo de uma reunião na tela do notebook',
+  prompt:
+    'Flat illustration of a team reviewing a meeting summary on a laptop, soft teal palette, no text, 16:9',
+}
+const TYPED_SCREENSHOT_IMAGE = {
+  name: 'Imagem 2: relatório de reuniões',
+  placement: 'depois do título Comece pelo cliente recorrente',
+  altText: 'Tela do relatório de reuniões com a lista de reuniões da semana',
+  screen: 'Aba Relatórios do Cally, rota /relatorios, com a lista de reuniões da semana',
+  highlight: 'Lista com 3 reuniões de teste visíveis; sem e-mail ou nome de cliente real',
+}
+const POST_TEXT_WITH_TYPED_IMAGES = [
+  POST_TEXT,
+  '',
+  '## Imagens do post',
+  '',
+  `### ${TYPED_GENERATED_IMAGE.name}`,
+  '- Tipo: gerada',
+  `- Onde entra: ${TYPED_GENERATED_IMAGE.placement}`,
+  `- Texto alternativo: ${TYPED_GENERATED_IMAGE.altText}`,
+  `- Prompt: ${TYPED_GENERATED_IMAGE.prompt}`,
+  '',
+  `### ${TYPED_SCREENSHOT_IMAGE.name}`,
+  '- Tipo: captura',
+  `- Onde entra: ${TYPED_SCREENSHOT_IMAGE.placement}`,
+  `- Texto alternativo: ${TYPED_SCREENSHOT_IMAGE.altText}`,
+  `- Tela: ${TYPED_SCREENSHOT_IMAGE.screen}`,
+  `- Mostrar: ${TYPED_SCREENSHOT_IMAGE.highlight}`,
+  '',
 ].join('\n')
 const TEXT_NOT_SENT_MESSAGE = 'Este post está marcado como gerado, mas o texto não foi enviado ao app.'
 const NOT_GENERATED_MESSAGE = 'Este post ainda não foi gerado.'
