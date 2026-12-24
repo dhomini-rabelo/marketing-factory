@@ -1,11 +1,27 @@
+import { CrossReadingTable } from '@/pages/youtube/components/chapters/opportunities/cross-reading-table'
+import { SpaceList } from '@/pages/youtube/components/chapters/opportunities/space-list'
 import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
+import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
+import type { ChapterPartLink, StudyResearch } from '@/pages/youtube/utils/chapters'
+
+const OPPORTUNITIES_PARTS: ChapterPartLink[] = [
+  { id: 'oportunidades-leitura', label: 'Leitura cruzada' },
+  { id: 'oportunidades-espacos', label: 'Espaços do mercado' },
+]
 
 export function OpportunitiesChapter({ research }: { research: StudyResearch }) {
+  const { opportunities } = research.chapters
+
   return (
     <ChapterSection chapterId="opportunities">
-      <ChapterOpening opening={research.chapters.opportunities.opening} />
+      <ChapterOpening opening={opportunities.opening} parts={OPPORTUNITIES_PARTS} />
+      <ChapterPart id="oportunidades-leitura" title="Leitura cruzada">
+        <CrossReadingTable crossReading={opportunities.crossReading} />
+      </ChapterPart>
+      <ChapterPart id="oportunidades-espacos" title="Espaços do mercado">
+        <SpaceList spaces={opportunities.spaces} />
+      </ChapterPart>
     </ChapterSection>
   )
 }
