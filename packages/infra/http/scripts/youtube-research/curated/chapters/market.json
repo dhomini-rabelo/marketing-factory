@@ -2,7 +2,7 @@
   "opening": {
     "question": "Que mercado é este e com o que uma ferramenta de anotar reuniões disputa espaço?",
     "answers": {
-      "brazil": "A reunião de trabalho acontece mais no Teams do que no Zoom e no Google Meet, e uma das marcas estudadas já declara o Brasil como seu maior mercado. Não achamos o tamanho do mercado em reais nem quem aprova a compra.",
+      "brazil": "Nas empresas brasileiras, o Teams é mais usado que o Zoom e o Google Meet, e uma das marcas estudadas já declarou, em 2025, que o Brasil é seu maior mercado. Não achamos o tamanho do mercado em reais nem quem aprova a compra.",
       "abroad": "As consultorias concordam que o mercado cresce, mas discordam muito sobre o tamanho. Uma ferramenta separada disputa com o recurso que já vem na videochamada, que tem limite ou pede plano pago."
     },
     "certainty": "medium",
@@ -64,7 +64,7 @@
     {
       "id": "brasil-maior-mercado-tldv",
       "tag": "demanda",
-      "title": "Já existe demanda paga ou ativa no Brasil: a tl;dv declara o país como seu principal mercado, com mais de 5 mil clientes",
+      "title": "Já existe demanda no Brasil: em 2025, a tl;dv declarou o país como seu principal mercado, com mais de 5 mil clientes",
       "reach": "1 marca de 6",
       "market": "brazil",
       "certainty": "medium",
@@ -145,8 +145,8 @@
         },
         {
           "kind": "video",
-          "text": "Eu não perco nenhum detalhe.",
-          "isLiteral": true,
+          "text": "O vídeo mostra um atendimento real em português, gravado e transcrito no Meet, com o resumo enviado por e-mail.",
+          "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Como gravar e transcrever reuniões no Google Meet com Gemini (Douglas Faz com IA)",
@@ -169,7 +169,7 @@
       "reach": "2 vídeos em português",
       "market": "brazil",
       "certainty": "low",
-      "counterpoint": "Os vídeos falam com professores, servidores e consultores. Não medem quantas pessoas fazem isso nem provam que elas conhecem as ferramentas pagas.",
+      "counterpoint": "Os vídeos falam com professores, servidores e consultores. Não medem quantas pessoas fazem isso nem provam que elas conhecem as ferramentas pagas. Um deles divulga cupom de um plano pago do Google.",
       "evidences": [
         {
           "kind": "video",
@@ -198,10 +198,8 @@
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "isInterested": true,
+          "warnings": []
         }
       ]
     },
@@ -303,7 +301,7 @@
     {
       "id": "nativo-com-limite",
       "tag": "recurso nativo",
-      "title": "O recurso que já vem na videochamada tem limite ou pede plano pago: quem usa a conta básica ainda precisa procurar outra saída",
+      "title": "O recurso que já vem na videochamada tem limite ou pede plano pago: quem usa a conta básica nem sempre pode contar com ele",
       "reach": "3 plataformas",
       "market": "unstated",
       "certainty": "medium",
@@ -402,11 +400,11 @@
     {
       "id": "dinheiro-para-vendas-e-marketing",
       "tag": "investimento",
-      "title": "A Otter captou US$ 320 milhões para ampliar vendas e marketing: a briga pela atenção do cliente tende a ficar mais cara",
+      "title": "A Otter captou US$ 320 milhões e diz que vai triplicar a verba de vendas e marketing: uma das marcas ganhou muito mais dinheiro para disputar o cliente",
       "reach": "1 marca de 6",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "É uma marca só, e o número de usuários é declarado por ela. O dinheiro não dá participação na empresa a quem financiou. O efeito no custo de divulgação é leitura desta pesquisa, não dado da fonte.",
+      "counterpoint": "É uma marca só, e o número de usuários é declarado por ela. O dinheiro não dá participação na empresa a quem financiou. O efeito no custo de divulgação das outras marcas não foi medido.",
       "evidences": [
         {
           "kind": "page",
@@ -428,7 +426,7 @@
     {
       "id": "fila-de-entrada-do-meet",
       "tag": "acesso à reunião",
-      "title": "O Google Meet passou a separar os pedidos de entrada em duas filas e a sugerir a recusa em uma delas: a plataforma controla quem consegue entrar na sala",
+      "title": "O Google Meet passou a separar os pedidos de entrada em duas filas e a sugerir a recusa em uma delas: a plataforma passa a influenciar quem entra na sala",
       "reach": "todas as contas do Meet",
       "market": "unstated",
       "certainty": "high",
@@ -515,7 +513,7 @@
       "growth": "34,7% ao ano",
       "evidence": {
         "kind": "page",
-        "text": "US$ 3,67 bilhões em 2024 e US$ 72,17 bilhões em 2034. A projeção é mais de três vezes a da Grand View para um ano antes, com ponto de partida parecido.",
+        "text": "US$ 3,67 bilhões em 2024 e US$ 72,17 bilhões em 2034. É mais de três vezes a projeção da Grand View para 2033, com ponto de partida parecido.",
         "isLiteral": false,
         "language": "pt",
         "translation": null,
@@ -713,9 +711,7 @@
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         }
       ]
     },
@@ -779,10 +775,8 @@
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "isInterested": true,
+          "warnings": []
         }
       ]
     },
