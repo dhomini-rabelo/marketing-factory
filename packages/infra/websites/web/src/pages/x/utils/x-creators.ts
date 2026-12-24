@@ -33,7 +33,9 @@ export function matchesXCreatorFilter(
   filter: XCreatorsFilter,
   competitorNames: string[],
 ): boolean {
-  return creator.type === filter.type && listXCreatorTools(creator, competitorNames).includes(filter.tool)
+  const tools = listXCreatorTools(creator, competitorNames)
+
+  return creator.type === filter.type && tools.includes(filter.tool)
 }
 
 function toHandleReference(handle: string): string {
