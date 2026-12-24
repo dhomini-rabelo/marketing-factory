@@ -33,32 +33,32 @@ export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
         </thead>
         <tbody>
           {calendar.posts.map((post) => (
-              <tr key={`${post.date}-${post.title}`} className="border-t border-line">
-                <td className="px-3 py-2 tabular-nums text-ink-2">{formatCalendarDate(post.date).slice(0, 5)}</td>
-                <td className="px-3 py-2">
-                  <PostStatusBadge isGenerated={post.isGenerated} />
-                </td>
-                <td className="px-3 py-2 font-medium">
-                  <span className="flex min-w-0 items-center gap-1.5">
-                    <span className="truncate" title={post.title}>
-                      {post.title}
-                    </span>
-                    {post.newsUrl && <NewsBadge url={post.newsUrl} />}
+            <tr key={`${post.date}-${post.title}`} className="border-t border-line">
+              <td className="px-3 py-2 tabular-nums text-ink-2">{formatCalendarDate(post.date).slice(0, 5)}</td>
+              <td className="px-3 py-2">
+                <PostStatusBadge isGenerated={post.isGenerated} />
+              </td>
+              <td className="px-3 py-2 font-medium">
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <span className="truncate" title={post.title}>
+                    {post.title}
                   </span>
-                </td>
-                <td className="truncate px-3 py-2 text-ink-2" title={post.mainQuery}>
-                  {post.mainQuery}
-                </td>
-                <td className="truncate px-3 py-2 text-ink-2" title={post.intent}>
-                  {post.intent}
-                </td>
-                <td className="truncate px-3 py-2 text-ink-2" title={post.type}>
-                  {post.type}
-                </td>
-                <td className="truncate px-3 py-2 text-[12.5px] text-ink-3" title={post.reason}>
-                  {post.reason}
-                </td>
-              </tr>
+                  {post.newsUrl && <NewsBadge url={post.newsUrl} />}
+                </span>
+              </td>
+              <td className="truncate px-3 py-2 text-ink-2" title={post.mainQuery}>
+                {post.mainQuery}
+              </td>
+              <td className="truncate px-3 py-2 text-ink-2" title={post.intent}>
+                {post.intent}
+              </td>
+              <td className="truncate px-3 py-2 text-ink-2" title={post.type}>
+                {post.type}
+              </td>
+              <td className="truncate px-3 py-2 text-[12.5px] text-ink-3" title={post.reason}>
+                {post.reason}
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>
