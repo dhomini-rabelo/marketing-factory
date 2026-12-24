@@ -1,7 +1,8 @@
-import type { XSignal } from '@/api/models/x-competitor'
+import { type XSignal, XSearchStatus } from '@/api/models/x-competitor'
 import type { XIndicator } from '@/api/models/x-indicators'
 import {
   type XCreator,
+  type XCreatorSearch,
   type XCreatorType,
   type XCreatorVideo,
   XDisclosure,
@@ -150,4 +151,23 @@ export function summarizeXReplies(creators: XCreator[], signalCount: number): st
   const videos = read.length === 1 ? '1 vídeo' : `${read.length} vídeos`
 
   return `${replies} em ${videos}, ${signalCount} com sinal`
+}
+
+export function summarizeXSearches(searches: XCreatorSearch[]): string {
+  const done = searches.filter((search) => search.status === XSearchStatus.DONE)
+  const resultsRead = done.reduce((total, search) => total + search.resultsRead, 0)
+  const valid = done.reduce((total, search) => total + search.valid, 0)
+  const made = done.length === 1 ? '1 busca feita' : `${done.length} buscas feitas`
+
+  return `${made}, ${resultsRead} resultados lidos, ${valid} válidos`
+}
+
+export function groupXCreatorSearches(searches: XCreatorSearch[]): [string, XCreatorSearch[]][] {
+  const terms = new Map<string, XCreatorSearch[]>()
+
+  for (const search of searches) {
+    terms.set(search.query, [...(terms.get(search.query) ?? []), search])
+  }
+
+  return [...terms.entries()]
 }
