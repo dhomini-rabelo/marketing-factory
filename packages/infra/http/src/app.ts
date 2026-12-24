@@ -3,6 +3,7 @@ import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
+import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
 import { saveChannelAnalysis } from '@infra/http/routes/channel/save-channel-analysis'
 import { listCompetitors } from '@infra/http/routes/competitor/list-competitors'
@@ -42,6 +43,7 @@ app.put('/projects/:id/documents', saveDocument)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)
+app.get('/projects/:id/seo-score', getSeoScore)
 app.put('/projects/:id/competitors', saveCompetitors)
 app.get('/projects/:id/competitors', listCompetitors)
 app.patch('/projects/:id/competitors/:competitorId', markCompetitor)
