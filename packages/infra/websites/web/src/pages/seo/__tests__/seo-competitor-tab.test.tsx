@@ -126,6 +126,7 @@ const COMPETITOR_ROUTE = `GET ${API_ROUTES.seo.competitor(PROJECT_ID, 'latest', 
 
 function renderSeoPage(extraRoutes: MockRoutes) {
   return renderSeoTab({
+    tab: 'pesquisa-avancada',
     routes: {
       [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
       [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
@@ -567,7 +568,7 @@ describe('competitor tab states', () => {
     const user = await openTab(COMPETITOR_NAME)
     expect(await screen.findByText('Não foi possível carregar os dados de Cally. Tente de novo.')).toBeInTheDocument()
 
-    const research = within(screen.getByRole('region', { name: 'Pesquisa inicial e avançada' }))
+    const research = within(screen.getByRole('region', { name: 'Pesquisa avançada' }))
     await user.click(research.getByRole('button', { name: 'Tentar de novo' }))
 
     expect(await screen.findByText('Categorias com ritmo', { selector: 'h3' })).toBeInTheDocument()

@@ -5,7 +5,7 @@ import { LIST_ROUTE } from '@/pages/search-performance/__tests__/search-snapshot
 
 describe('Site no Google block without a snapshot', () => {
   it('shows the steps and the copy prompt button, with no totals and no loading indicator', async () => {
-    renderSeoTab({ routes: { [LIST_ROUTE]: { body: { snapshots: [] } } } })
+    renderSeoTab({ tab: 'site-no-google', routes: { [LIST_ROUTE]: { body: { snapshots: [] } } } })
 
     await screen.findByText('Recarregue esta tela.')
     const block = getRegion('Site no Google')

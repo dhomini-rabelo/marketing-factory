@@ -59,6 +59,7 @@ function buildRound(competitors: SeoRoundCompetitor[], overrides: Partial<SeoRou
 
 function renderOverview(competitors: SeoRoundCompetitor[], overrides: Partial<SeoRound> = {}) {
   return renderSeoTab({
+    tab: 'pesquisa-avancada',
     routes: {
       [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
       [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: buildRound(competitors, overrides) },
@@ -308,6 +309,7 @@ describe('SeoOverview falha ao carregar a rodada', () => {
     const user = userEvent.setup()
     let attempts = 0
     const api = renderSeoTab({
+      tab: 'pesquisa-avancada',
       routes: {
         [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
         [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: () => {
@@ -316,7 +318,7 @@ describe('SeoOverview falha ao carregar a rodada', () => {
         },
       },
     })
-    const research = getRegion('Pesquisa inicial e avançada')
+    const research = getRegion('Pesquisa avançada')
 
     expect(await research.findByText('Não foi possível carregar a rodada.')).toBeInTheDocument()
     await user.click(research.getByRole('button', { name: 'Tentar de novo' }))

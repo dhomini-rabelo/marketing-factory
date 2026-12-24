@@ -13,7 +13,7 @@ import {
 
 describe('Site no Google block states', () => {
   it('shows a loading indicator instead of the totals while the data is arriving', async () => {
-    renderSeoTab({ routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: buildSearchSnapshot() }) })
+    renderSeoTab({ tab: 'site-no-google', routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: buildSearchSnapshot() }) })
 
     const block = getRegion('Site no Google')
 
@@ -23,7 +23,7 @@ describe('Site no Google block states', () => {
   })
 
   it('shows the error and loads the totals on the same route after "Tentar de novo"', async () => {
-    const { user } = renderSeoTab({ routes: { [LIST_ROUTE]: { status: 500, body: { message: 'falhou' } } } })
+    const { user } = renderSeoTab({ tab: 'site-no-google', routes: { [LIST_ROUTE]: { status: 500, body: { message: 'falhou' } } } })
     const block = getRegion('Site no Google')
 
     expect(await block.findByText('Não foi possível carregar o retrato')).toBeInTheDocument()

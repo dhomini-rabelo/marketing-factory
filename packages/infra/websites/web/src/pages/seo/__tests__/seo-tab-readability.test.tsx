@@ -1,6 +1,7 @@
-import { screen, within } from '@testing-library/react'
+import { within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { buildRoundRoutes, buildSampleItem } from '@/pages/seo/__tests__/utils/seo-round-fixtures'
+import type { SeoPageTabSlug } from '@/pages/seo/utils/seo-page-tabs'
 import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 import {
   buildSearchSnapshot,
@@ -11,16 +12,8 @@ import {
 const SNAPSHOT_TABLE_COLUMNS = ['Consulta', 'Cliques', 'Impressões', 'CTR', 'Posição']
 const PAGES_TABLE_COLUMNS = ['Página', 'Cliques', 'Impressões', 'CTR', 'Posição']
 const RECENT_POSTS_COLUMNS = ['Concorrente', 'Post', 'Tipo de página', 'Publicado']
-const BLOCK_TITLES = [
-  'Site no Google',
-  'Palavras-chave',
-  'Pesquisa inicial e avançada',
-  'Planejamento de posts',
-  'Calendário (blog e site)',
-  'Desempenho dos posts',
-]
 
-async function renderFullTab() {
+async function renderTab(tab: SeoPageTabSlug, region: string) {
   const snapshot = buildSearchSnapshot({
     nearTopTen: {
       queries: [
@@ -31,6 +24,7 @@ async function renderFullTab() {
     },
   })
   renderSeoTab({
+    tab,
     routes: {
       ...buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }),
       ...buildRoundRoutes([
@@ -38,8 +32,7 @@ async function renderFullTab() {
       ]),
     },
   })
-  await getRegion('Site no Google').findByLabelText('Totais do retrato')
-  await getRegion('Desempenho dos posts').findByRole('table', { name: 'Posts publicados recentemente' })
+  return getRegion(region)
 }
 
 function readColumnHeaders(table: HTMLElement) {
@@ -49,48 +42,53 @@ function readColumnHeaders(table: HTMLElement) {
 }
 
 describe('SEO tab readability', () => {
-  it('gives every table of the three snapshot blocks one column header per column', async () => {
-    await renderFullTab()
+  it('gives the keywords table one column header per column', async () => {
+    const keywords = await renderTab('palavras-chave', 'Palavras-chave')
 
-    const keywordsTable = getRegion('Palavras-chave').getByRole('table')
-    const postsRegion = getRegion('Desempenho dos posts')
-    const pagesTable = postsRegion.getByRole('table', { name: /Páginas quase no top 10/ })
-    const recentPostsTable = postsRegion.getByRole('table', { name: 'Posts publicados recentemente' })
+    expect(readColumnHeaders(await keywords.findByRole('table'))).toEqual(SNAPSHOT_TABLE_COLUMNS)
+  })
 
-    expect(getRegion('Site no Google').queryAllByRole('table')).toHaveLength(0)
-    expect(readColumnHeaders(keywordsTable)).toEqual(SNAPSHOT_TABLE_COLUMNS)
+  it('gives the pages table and the recent posts table one column header per column', async () => {
+    const posts = await renderTab('desempenho', 'Desempenho dos posts')
+
+    const pagesTable = await posts.findByRole('table', { name: /Páginas quase no top 10/ })
+    const recentPostsTable = await posts.findByRole('table', { name: 'Posts publicados recentemente' })
+
     expect(readColumnHeaders(pagesTable)).toEqual(PAGES_TABLE_COLUMNS)
     expect(readColumnHeaders(recentPostsTable)).toEqual(RECENT_POSTS_COLUMNS)
   })
 
-  it('writes thousands with a dot, CTR as a percentage and position with one decimal', async () => {
-    await renderFullTab()
+  it('shows the totals of the snapshot as a list in Site no Google, which has no table', async () => {
+    const site = await renderTab('site-no-google', 'Site no Google')
 
-    const totals = within(getRegion('Site no Google').getByLabelText('Totais do retrato'))
-    const keywordsRow = getRegion('Palavras-chave').getByRole('row', { name: /mesa de trabalho/ })
+    expect((await site.findByLabelText('Totais do retrato')).tagName).toBe('DL')
+    expect(site.queryAllByRole('table')).toHaveLength(0)
+  })
+
+  it('writes thousands with a dot, CTR as a percentage and position with one decimal in the totals', async () => {
+    const site = await renderTab('site-no-google', 'Site no Google')
+
+    const totals = within(await site.findByLabelText('Totais do retrato'))
 
     expect(totals.getByText('1.240')).toBeInTheDocument()
     expect(totals.getByText('58.300')).toBeInTheDocument()
     expect(totals.getByText('2,1%')).toBeInTheDocument()
     expect(totals.getByText('18,4')).toBeInTheDocument()
-    expect(within(keywordsRow).getByText('1,3%')).toBeInTheDocument()
-    expect(within(keywordsRow).getByText('9,2')).toBeInTheDocument()
   })
 
-  it('shows the totals of the snapshot before the first table of the document', async () => {
-    await renderFullTab()
+  it('writes the CTR and the position of a keyword the same way', async () => {
+    const keywords = await renderTab('palavras-chave', 'Palavras-chave')
 
-    const totals = screen.getByLabelText('Totais do retrato')
-    const firstTable = screen.getAllByRole('table')[0]
+    const keywordsRow = within(await keywords.findByRole('row', { name: /mesa de trabalho/ }))
 
-    expect(totals.tagName).toBe('DL')
-    expect(totals.compareDocumentPosition(firstTable) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(keywordsRow.getByText('1,3%')).toBeInTheDocument()
+    expect(keywordsRow.getByText('9,2')).toBeInTheDocument()
   })
 
   it('draws one bar per row of the near top ten lists, proportional to the impressions written on it', async () => {
-    await renderFullTab()
+    const keywords = await renderTab('palavras-chave', 'Palavras-chave')
 
-    const rows = getRegion('Palavras-chave').getAllByRole('row').slice(1)
+    const rows = (await keywords.findAllByRole('row')).slice(1)
     const impressionsCells = rows.map((row) => within(row).getAllByRole('cell')[2])
     const bars = impressionsCells.map((cell) => cell.querySelectorAll<HTMLElement>('.bg-brand\\/70'))
 
@@ -98,13 +96,5 @@ describe('SEO tab readability', () => {
     expect(impressionsCells.map((cell) => cell.textContent)).toEqual(['900', '450'])
     expect(bars.map((cellBars) => cellBars.length)).toEqual([1, 1])
     expect(bars.map((cellBars) => cellBars[0].style.width)).toEqual(['100%', '50%'])
-  })
-
-  it('keeps the six blocks in the order of the tab', async () => {
-    await renderFullTab()
-
-    const titles = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
-
-    expect(titles).toEqual(BLOCK_TITLES)
   })
 })

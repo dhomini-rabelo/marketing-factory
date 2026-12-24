@@ -104,8 +104,8 @@ afterEach(() => {
 })
 
 describe('SeoPage hot news part', () => {
-  it('shows the empty state with the three steps and keeps the empty plan in block 4 when nothing is saved', async () => {
-    renderSeoTab()
+  it('shows the empty state with the three steps and keeps the empty plan below it when nothing is saved', async () => {
+    renderSeoTab({ tab: 'planejamento' })
 
     await screen.findByRole('article', { name: NEWS_ARTICLE })
     const news = getNewsArticle()
@@ -123,6 +123,7 @@ describe('SeoPage hot news part', () => {
     })
     const body = buildNewsBody('2026-12-06', [OLDER_ROW])
     renderSeoTab({
+      tab: 'planejamento',
       routes: {
         ...buildDocumentRoutes({ newsBody: body }),
         [newsDetailRoute]: async () => {
@@ -142,6 +143,7 @@ describe('SeoPage hot news part', () => {
     let status = 500
     const body = buildNewsBody('2026-12-06', [OLDER_ROW])
     const { user } = renderSeoTab({
+      tab: 'planejamento',
       routes: {
         ...buildDocumentRoutes({ newsBody: body }),
         [newsDetailRoute]: () =>
@@ -160,7 +162,7 @@ describe('SeoPage hot news part', () => {
   })
 
   it('opens the hot news prompt with the project documents address when the button is clicked', async () => {
-    const { user } = renderSeoTab()
+    const { user } = renderSeoTab({ tab: 'planejamento' })
 
     await screen.findByRole('article', { name: NEWS_ARTICLE })
     const button = getNewsArticle().getByRole('button', { name: 'Pesquisar notícias quentes' })
@@ -176,7 +178,7 @@ describe('SeoPage hot news part', () => {
   })
 
   it('lists the news from the newest to the oldest with link, source, date, reason, hook and the unverified badge', async () => {
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-06', [OLDER_ROW, NEWER_ROW]) }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-06', [OLDER_ROW, NEWER_ROW]) }) })
 
     const list = await getNewsArticle().findByRole('list', { name: 'Notícias da pesquisa' })
     const items = within(list).getAllByRole('listitem')
@@ -200,21 +202,21 @@ describe('SeoPage hot news part', () => {
   })
 
   it('shows the empty-window message when the research has a table with no news', async () => {
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-06', []) }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-06', []) }) })
 
     expect(await getNewsArticle().findByText('Nenhuma notícia do nicho nos 7 dias até 06/12/2026')).toBeInTheDocument()
     expect(getNewsArticle().queryByRole('list', { name: 'Notícias da pesquisa' })).not.toBeInTheDocument()
   })
 
   it('does not remind the research at 7 days old', async () => {
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-11-29', [OLDER_ROW]) }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-11-29', [OLDER_ROW]) }) })
 
     await getNewsArticle().findByRole('list', { name: 'Notícias da pesquisa' })
     expect(getNewsArticle().queryByText(/pesquise de novo/)).not.toBeInTheDocument()
   })
 
   it('reminds the research at 8 days old', async () => {
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-11-28', [OLDER_ROW]) }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-11-28', [OLDER_ROW]) }) })
 
     const reminder = await getNewsArticle().findByRole('status', { name: 'Lembrete de nova pesquisa de notícias' })
     expect(reminder).toHaveTextContent('Notícias de 28/11/2026: pesquise de novo')
@@ -222,6 +224,7 @@ describe('SeoPage hot news part', () => {
 
   it('warns that the news are newer than the calendar with the calendar prompt inside the warning', async () => {
     renderSeoTab({
+      tab: 'planejamento',
       routes: buildDocumentRoutes({
         newsBody: buildNewsBody('2026-12-05', [OLDER_ROW]),
         calendarBody: buildCalendarBody('2026-12-01'),
@@ -236,6 +239,7 @@ describe('SeoPage hot news part', () => {
 
   it('does not warn when the news are not newer than the calendar', async () => {
     renderSeoTab({
+      tab: 'planejamento',
       routes: buildDocumentRoutes({
         newsBody: buildNewsBody('2026-11-30', [OLDER_ROW]),
         calendarBody: buildCalendarBody('2026-12-01'),
@@ -248,7 +252,7 @@ describe('SeoPage hot news part', () => {
   })
 
   it('does not warn when there is no calendar', async () => {
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-05', [OLDER_ROW]) }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-05', [OLDER_ROW]) }) })
 
     await getNewsArticle().findByRole('list', { name: 'Notícias da pesquisa' })
     expect(await getRegion(PLAN_REGION).findByText('Nenhum calendário de posts gravado ainda')).toBeInTheDocument()
@@ -257,7 +261,7 @@ describe('SeoPage hot news part', () => {
 
   it('shows the saved text with a warning when the document is out of format', async () => {
     const brokenBody = 'Notícias em texto livre, sem tabela'
-    renderSeoTab({ routes: buildDocumentRoutes({ newsBody: brokenBody }) })
+    renderSeoTab({ tab: 'planejamento', routes: buildDocumentRoutes({ newsBody: brokenBody }) })
 
     expect(await getNewsArticle().findByText('Notícias fora do formato: pesquise de novo pelo prompt')).toBeInTheDocument()
     expect(getNewsArticle().getByText(brokenBody)).toBeInTheDocument()
@@ -266,6 +270,7 @@ describe('SeoPage hot news part', () => {
 
   it('only reads the documents list and the news document, and writes nothing', async () => {
     const { fetchMock, requestsTo } = renderSeoTab({
+      tab: 'planejamento',
       routes: buildDocumentRoutes({ newsBody: buildNewsBody('2026-12-06', [OLDER_ROW]) }),
     })
 

@@ -81,6 +81,7 @@ const COMPETITOR_ROUTE = `GET ${API_ROUTES.seo.competitor(PROJECT_ID, 'latest', 
 
 function renderSeoPage(extraRoutes: MockRoutes) {
   return renderSeoTab({
+    tab: 'pesquisa-avancada',
     routes: {
       [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
       [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },

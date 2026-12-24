@@ -4,10 +4,12 @@ import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { screen, within } from '@testing-library/react'
 import { SeoPage } from '@/pages/seo/page'
+import { buildSeoPageTabPath, type SeoPageTabSlug } from '@/pages/seo/utils/seo-page-tabs'
 
 const PROJECT_ID = 'p1'
 
 type RenderSeoTabInput = {
+  tab?: SeoPageTabSlug
   routes?: MockRoutes
   search?: string
 }
@@ -31,11 +33,11 @@ export function getRegion(name: string) {
   return within(screen.getByRole('region', { name }))
 }
 
-export function renderSeoTab({ routes = {}, search = '' }: RenderSeoTabInput = {}) {
+export function renderSeoTab({ tab = 'calendario', routes = {}, search = '' }: RenderSeoTabInput = {}) {
   const api = mockApi({ ...buildDefaultRoutes(), ...routes })
   const view = renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo${search}`,
-    routePath: '/projects/:projectId/channels/seo',
+    initialEntry: `${buildSeoPageTabPath(PROJECT_ID, tab)}${search}`,
+    routePath: '/projects/:projectId/channels/seo/:tab?',
   })
   return { ...api, ...view }
 }

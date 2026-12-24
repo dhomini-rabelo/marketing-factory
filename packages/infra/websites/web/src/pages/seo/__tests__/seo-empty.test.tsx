@@ -15,6 +15,7 @@ function buildList(approval: CompetitorApproval): CompetitorsList {
 
 function renderPage(approval: CompetitorApproval) {
   return renderSeoTab({
+    tab: 'pesquisa-avancada',
     routes: {
       [roundsRoute]: { body: { rounds: [] } },
       [competitorsRoute]: { body: buildList(approval) },
@@ -45,7 +46,7 @@ describe('SeoPage without a round', () => {
     const link = await screen.findByRole('link', { name: 'Ir para Concorrentes' })
 
     expect(link).toHaveAttribute('href', `/projects/${PROJECT_ID}/competitors`)
-    const research = within(screen.getByRole('region', { name: 'Pesquisa inicial e avançada' }))
+    const research = within(screen.getByRole('region', { name: 'Pesquisa avançada' }))
 
     expect(research.getByRole('button', { name: 'Aprove a lista para liberar' })).toBeDisabled()
     expect(research.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()

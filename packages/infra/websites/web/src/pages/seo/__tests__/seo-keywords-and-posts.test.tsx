@@ -47,7 +47,7 @@ afterEach(() => {
 
 describe('Keywords block', () => {
   it('lists the queries from position 8 to 20 in the order of the snapshot with the page band of each one', async () => {
-    renderSeoTab({ routes: buildSnapshotWith({ nearTopTen: { queries, pages: [] } }) })
+    renderSeoTab({ tab: 'palavras-chave', routes: buildSnapshotWith({ nearTopTen: { queries, pages: [] } }) })
 
     const keywords = getRegion('Palavras-chave')
     const rows = (await keywords.findAllByRole('row')).slice(1)
@@ -61,7 +61,7 @@ describe('Keywords block', () => {
   })
 
   it('explains that the sum of the queries is below the total and shows how many queries the snapshot has', async () => {
-    renderSeoTab({ routes: buildSnapshotWith({ nearTopTen: { queries, pages: [] }, queryCount: 54 }) })
+    renderSeoTab({ tab: 'palavras-chave', routes: buildSnapshotWith({ nearTopTen: { queries, pages: [] }, queryCount: 54 }) })
 
     const keywords = getRegion('Palavras-chave')
 
@@ -70,7 +70,7 @@ describe('Keywords block', () => {
   })
 
   it('says there is no query between positions 8 and 20 and still shows the total', async () => {
-    renderSeoTab({ routes: buildSnapshotWith({ nearTopTen: { queries: [], pages: [] }, queryCount: 54 }) })
+    renderSeoTab({ tab: 'palavras-chave', routes: buildSnapshotWith({ nearTopTen: { queries: [], pages: [] }, queryCount: 54 }) })
 
     const keywords = getRegion('Palavras-chave')
 
@@ -81,7 +81,7 @@ describe('Keywords block', () => {
 
 describe('Post performance block', () => {
   it('shows the pages of the snapshot with the period and the collection date', async () => {
-    renderSeoTab({ routes: buildSnapshotWith() })
+    renderSeoTab({ tab: 'desempenho', routes: buildSnapshotWith() })
 
     const posts = getRegion('Desempenho dos posts')
 
@@ -91,6 +91,7 @@ describe('Post performance block', () => {
 
   it('lists the competitor posts of the 90 days before the round, newest first, and counts the undated ones', async () => {
     renderSeoTab({
+      tab: 'desempenho',
       routes: {
         ...buildSnapshotWith(),
         ...buildRoundRoutes([
@@ -122,6 +123,7 @@ describe('Post performance block', () => {
 
   it('writes the undated count in the singular when only one post has no date', async () => {
     renderSeoTab({
+      tab: 'desempenho',
       routes: {
         ...buildSnapshotWith(),
         ...buildRoundRoutes([
@@ -138,7 +140,7 @@ describe('Post performance block', () => {
   })
 
   it('keeps the pages of the snapshot in view while the competitors have no round', async () => {
-    renderSeoTab({ routes: buildSnapshotWith() })
+    renderSeoTab({ tab: 'desempenho', routes: buildSnapshotWith() })
 
     const posts = getRegion('Desempenho dos posts')
 
@@ -148,7 +150,7 @@ describe('Post performance block', () => {
 
   it('opens the card to record a new snapshot when "Atualizar análise de páginas" is clicked', async () => {
     const user = userEvent.setup()
-    renderSeoTab({ routes: buildSnapshotWith() })
+    renderSeoTab({ tab: 'desempenho', routes: buildSnapshotWith() })
 
     const posts = getRegion('Desempenho dos posts')
     const button = await posts.findByRole('button', { name: 'Atualizar análise de páginas' })
@@ -160,6 +162,7 @@ describe('Post performance block', () => {
 
   it('reads only the snapshot, round, channel, competitor and document routes', async () => {
     const { fetchMock } = renderSeoTab({
+      tab: 'desempenho',
       routes: {
         ...buildSnapshotWith(),
         ...buildRoundRoutes([buildSampleItem({ url: 'https://cally.com/a', title: 'Post recente', publishedAt: '2026-11-20' })]),

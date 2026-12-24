@@ -13,8 +13,12 @@ const PAGES_TITLE = 'Páginas quase no top 10 (posição 8 a 20)'
 const QUERIES_NOTE = 'A soma das consultas fica abaixo do total porque o Google esconde as consultas raras.'
 
 async function renderSnapshot(snapshot: SearchSnapshot) {
-  renderSeoTab({ routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }) })
+  renderSeoTab({ tab: 'site-no-google', routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }) })
   await getRegion('Site no Google').findByLabelText('Totais do retrato')
+}
+
+function renderKeywords(snapshot: SearchSnapshot) {
+  renderSeoTab({ tab: 'palavras-chave', routes: buildSnapshotRoutes([buildSnapshotSummary()], { latest: snapshot }) })
 }
 
 describe('Site no Google block with a snapshot', () => {
@@ -53,16 +57,26 @@ describe('Site no Google block with a snapshot', () => {
     ).toBeInTheDocument()
   })
 
-  it('says there is no query nor page between positions 8 and 20 when the lists are empty and the site has impressions', async () => {
-    await renderSnapshot(buildSearchSnapshot({ nearTopTen: { queries: [], pages: [] } }))
+  it('says there is no query between positions 8 and 20 when the list is empty and the site has impressions', async () => {
+    renderKeywords(buildSearchSnapshot({ nearTopTen: { queries: [], pages: [] } }))
+
+    const keywords = getRegion('Palavras-chave')
+
+    expect(await keywords.findByText('Nenhuma consulta entre as posições 8 e 20 neste retrato')).toBeInTheDocument()
+    expect(keywords.queryByText(/Sem impressões neste período/)).not.toBeInTheDocument()
+  })
+
+  it('says there is no page between positions 8 and 20 when the list is empty and the site has impressions', async () => {
+    renderSeoTab({
+      tab: 'desempenho',
+      routes: buildSnapshotRoutes([buildSnapshotSummary()], {
+        latest: buildSearchSnapshot({ nearTopTen: { queries: [], pages: [] } }),
+      }),
+    })
 
     expect(
-      getRegion('Palavras-chave').getByText('Nenhuma consulta entre as posições 8 e 20 neste retrato'),
+      await getRegion('Desempenho dos posts').findByText('Nenhuma página entre as posições 8 e 20 neste retrato'),
     ).toBeInTheDocument()
-    expect(
-      getRegion('Desempenho dos posts').getByText('Nenhuma página entre as posições 8 e 20 neste retrato'),
-    ).toBeInTheDocument()
-    expect(getRegion('Palavras-chave').queryByText(/Sem impressões neste período/)).not.toBeInTheDocument()
   })
 
   it('shows zeros and the new site guidance when the site has no impressions', async () => {
@@ -82,10 +96,10 @@ describe('Site no Google block with a snapshot', () => {
   })
 
   it('shows the hidden-queries note only next to the queries list', async () => {
-    await renderSnapshot(buildSearchSnapshot())
+    renderKeywords(buildSearchSnapshot())
 
     const queries = getRegion('Palavras-chave')
-    const note = queries.getByText(QUERIES_NOTE)
+    const note = await queries.findByText(QUERIES_NOTE)
 
     expect(screen.getAllByText(QUERIES_NOTE)).toHaveLength(1)
     expect(note.parentElement).toContainElement(queries.getByRole('heading', { name: QUERIES_TITLE }))
@@ -94,10 +108,10 @@ describe('Site no Google block with a snapshot', () => {
   })
 
   it('warns that the list was cut at 1.000 rows only on the queries list', async () => {
-    await renderSnapshot(buildSearchSnapshot({ queryCount: 1000 }))
+    renderKeywords(buildSearchSnapshot({ queryCount: 1000 }))
 
     const queries = getRegion('Palavras-chave')
-    const limitNote = queries.getByText(/O Search Console cortou esta lista em 1\.000 linhas; pode haver consultas fora dela/)
+    const limitNote = await queries.findByText(/O Search Console cortou esta lista em 1\.000 linhas; pode haver consultas fora dela/)
 
     expect(screen.getAllByText(/cortou esta lista/)).toHaveLength(1)
     expect(limitNote.parentElement).toContainElement(queries.getByRole('heading', { name: QUERIES_TITLE }))

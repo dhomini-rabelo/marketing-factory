@@ -42,6 +42,7 @@ function buildRound(overrides: Partial<SeoRound> = {}): SeoRound {
 
 function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary]) {
   return renderSeoTab({
+    tab: 'pesquisa-avancada',
     routes: {
       [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds } },
       [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
@@ -105,7 +106,7 @@ describe('SeoRoundHeader', () => {
     renderPage(buildRound())
 
     await screen.findByText('53 páginas lidas')
-    const tabs = within(screen.getByRole('region', { name: 'Pesquisa inicial e avançada' })).getAllByRole('button', { pressed: undefined })
+    const tabs = within(screen.getByRole('region', { name: 'Pesquisa avançada' })).getAllByRole('button', { pressed: undefined })
     const names = tabs.map((tab) => tab.textContent).filter((text) => ['Visão geral', 'Principal', 'Secundário'].includes(text ?? ''))
 
     expect(names).toEqual(['Visão geral', 'Principal', 'Secundário'])

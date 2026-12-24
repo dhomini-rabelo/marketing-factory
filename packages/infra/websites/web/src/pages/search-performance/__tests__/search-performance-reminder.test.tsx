@@ -20,6 +20,7 @@ afterEach(() => {
 describe('Site no Google block reminder', () => {
   it('reminds to record a new snapshot when the latest one is 31 days old', async () => {
     renderSeoTab({
+      tab: 'site-no-google',
       routes: buildSnapshotRoutes([buildSnapshotSummary({ collectedAt: '2026-11-05' })], {
         latest: buildSearchSnapshot({ collectedAt: '2026-11-05' }),
       }),
@@ -33,6 +34,7 @@ describe('Site no Google block reminder', () => {
 
   it('shows no reminder when the latest snapshot is 30 days old', async () => {
     renderSeoTab({
+      tab: 'site-no-google',
       routes: buildSnapshotRoutes([buildSnapshotSummary({ collectedAt: '2026-11-06' })], {
         latest: buildSearchSnapshot({ collectedAt: '2026-11-06' }),
       }),
@@ -46,6 +48,7 @@ describe('Site no Google block reminder', () => {
 
   it('counts the reminder from the latest snapshot while an older one is open', async () => {
     renderSeoTab({
+      tab: 'site-no-google',
       routes: buildSnapshotRoutes(
         [
           buildSnapshotSummary({ id: 's2', collectedAt: '2026-11-05', isLatest: true }),
