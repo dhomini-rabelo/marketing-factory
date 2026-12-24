@@ -1,10 +1,14 @@
+import { useState } from 'react'
 import { XCreatorsLearned } from '@/pages/x/components/creators/x-creators-learned'
+import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
 import { XCreatorsToContact }from '@/pages/x/components/creators/x-creators-to-contact'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import type { XCreatorsFilter } from '@/pages/x/utils/x-creators'
 import { describeXEmptyCreators } from '@/pages/x/utils/x-round-state'
 
 export function XCreatorsTab() {
   const { round } = useXRound()
+  const [filter, setFilter] = useState<XCreatorsFilter | null>(null)
   const emptyText = describeXEmptyCreators(round.creators)
 
   return (
@@ -20,6 +24,7 @@ export function XCreatorsTab() {
         <>
           <XCreatorsToContact />
           <XCreatorsLearned creators={round.creators} />
+          <XCreatorsMatrix creators={round.creators} selected={filter} onSelect={setFilter} />
         </>
       )}
     </section>
