@@ -1,0 +1,1019 @@
+{
+  "opening": {
+    "question": "Que mercado é este e com o que uma ferramenta de anotar reuniões disputa espaço?",
+    "answers": {
+      "brazil": "A reunião de trabalho acontece mais no Teams do que no Zoom e no Google Meet, e uma das marcas estudadas já declara o Brasil como seu maior mercado. Não achamos o tamanho do mercado em reais nem quem aprova a compra.",
+      "abroad": "As consultorias concordam que o mercado cresce, mas discordam muito sobre o tamanho. Uma ferramenta separada disputa com o recurso que já vem na videochamada, que tem limite ou pede plano pago."
+    },
+    "certainty": "medium",
+    "certaintyReason": "As condições dos planos vêm em boa parte de páginas oficiais. A fatia de cada plataforma vem de uma só pesquisa brasileira, e o tamanho do mercado vem de quem vende relatório.",
+    "unknowns": [
+      {
+        "item": "Tamanho do mercado no Brasil, em reais ou em número de usuários",
+        "searchedIn": "buscas na web em português e inglês e relatórios de quatro consultorias"
+      },
+      {
+        "item": "Quem aprova e quem paga a ferramenta dentro da empresa",
+        "searchedIn": "buscas na web e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Se o Google Meet oferece gravação ou anotação em conta pessoal gratuita",
+        "searchedIn": "comparação de planos do Google Workspace, que não tratou de conta pessoal na parte lida"
+      },
+      {
+        "item": "Qual plataforma os autônomos e as contas pessoais usam no Brasil",
+        "searchedIn": "matéria da Forbes sobre a pesquisa da FGV, que fala só de empresas"
+      },
+      {
+        "item": "Orientação da autoridade brasileira de proteção de dados específica sobre gravar reunião",
+        "searchedIn": "duas buscas na web; só apareceu blog comercial"
+      },
+      {
+        "item": "Se os robôs dos seis concorrentes caem na fila de recusa do Google Meet",
+        "searchedIn": "anúncio do Google, que não fala em robôs"
+      }
+    ]
+  },
+  "usage": [
+    {
+      "id": "plataformas-nas-empresas",
+      "tag": "plataforma",
+      "title": "Nas empresas brasileiras, o Teams lidera e o Google Meet é o terceiro: uma ferramenta presa a uma só plataforma deixa parte do mercado de fora",
+      "reach": "1 pesquisa com empresas",
+      "market": "brazil",
+      "certainty": "medium",
+      "counterpoint": "A matéria não informa a amostra. A pesquisa ouviu empresas, então não mede autônomos nem contas pessoais.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Teams 48%, Zoom 28% e Google Meet 22% nas empresas brasileiras.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Forbes Brasil, sobre pesquisa da FGV",
+          "url": "https://forbes.com.br/forbes-tech/2025/06/copilot-da-microsoft-desbanca-chatgpt-no-brasil-em-calls-teams-lidera/",
+          "method": null,
+          "publishedAt": "2025-06-26",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "brasil-maior-mercado-tldv",
+      "tag": "demanda",
+      "title": "Já existe demanda paga ou ativa no Brasil: a tl;dv declara o país como seu principal mercado, com mais de 5 mil clientes",
+      "reach": "1 marca de 6",
+      "market": "brazil",
+      "certainty": "medium",
+      "counterpoint": "Quem conta é a própria empresa, em março de 2025, e a frase vale para uma marca só. A matéria não separa quem paga de quem usa o grátis.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "o mercado brasileiro já é o principal para a empresa, seguido por Japão e Estados Unidos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Startups",
+          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
+          "method": null,
+          "publishedAt": "2025-03-17",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "A empresa declara mais de 5 mil clientes no Brasil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Startups",
+          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
+          "method": null,
+          "publishedAt": "2025-03-17",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "meet-nativo-em-portugues",
+      "tag": "recurso nativo",
+      "title": "O Google passou a anotar reuniões em português, mas para quem assina: o concorrente que já está dentro da chamada também fala a língua do cliente brasileiro",
+      "reach": "1 notícia e 2 vídeos",
+      "market": "brazil",
+      "certainty": "medium",
+      "counterpoint": "A notícia é de 2025 e as condições podem ter mudado. Um dos vídeos é de parceira do Google, que vende o plano.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "O Anota pra Mim já está disponível em português para assinantes do Google AI Pro",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Canaltech",
+          "url": "https://canaltech.com.br/apps/google-meet-recebe-anotacoes-de-reunioes-com-ia-em-portugues/",
+          "method": null,
+          "publishedAt": "2025-06-10",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Vídeo em português mostra o resumo, a gravação e as próximas etapas que o Gemini gerou de uma videochamada com cliente.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como ter Anotações Automáticas de Reunião no Google Meet (Netrw Tecnologia)",
+          "url": "https://www.youtube.com/watch?v=proDoaKMgpA",
+          "method": null,
+          "publishedAt": "2025-09-12",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Eu não perco nenhum detalhe.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar e transcrever reuniões no Google Meet com Gemini (Douglas Faz com IA)",
+          "url": "https://www.youtube.com/watch?v=l9uFUICGEzk",
+          "method": null,
+          "publishedAt": "2026-10-21",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravacao-que-deixou-de-ser-gratis",
+      "tag": "custo zero",
+      "title": "Há uma saída gratuita e manual ensinada em português: gravar a tela, sem contratar ferramenta de reunião",
+      "reach": "2 vídeos em português",
+      "market": "brazil",
+      "certainty": "low",
+      "counterpoint": "Os vídeos falam com professores, servidores e consultores. Não medem quantas pessoas fazem isso nem provam que elas conhecem as ferramentas pagas.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Um instituto federal ensina a gravar o Meet com um programa livre de captura de tela, porque o Google deixou de oferecer a gravação gratuita à instituição.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial: gravar reunião do meet usando o OBS (Instituto Federal do Pará - IFPA)",
+          "url": "https://www.youtube.com/watch?v=aBcQ6KRQj3M",
+          "method": null,
+          "publishedAt": "2022-02-01",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "O vídeo ensina professores e consultores a gravar aulas e reuniões com o gravador de tela do Windows, sem instalar nada.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada) (Miriam Navarro)",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": null,
+          "publishedAt": "2026-01-26",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "quem-avalia-e-empresa-pequena",
+      "tag": "porte",
+      "title": "Quem escreve avaliação dessas ferramentas trabalha, na maioria, em empresa de até 50 pessoas",
+      "reach": "2 marcas de 6",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O número foi visto só no resumo da busca. Quem avalia não é o mesmo que quem compra: empresa grande pode comprar e não avaliar.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Avaliadores de empresas com até 50 pessoas: 80,2% na Fireflies e 73,8% na Otter.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2, comparação entre Fireflies e Otter",
+          "url": "https://www.g2.com/compare/fireflies-ai-vs-otter-ai",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "vendas-e-tecnologia-na-frente",
+      "tag": "setor",
+      "title": "Vendas aparece como o maior uso e tecnologia e telecomunicações como o maior setor",
+      "reach": "1 consultoria",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A consultoria vende o relatório, e o método não foi verificado. Não há recorte do Brasil.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "The IT & Telecommunication segment held the largest market share in 2025",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O segmento de TI e telecomunicações teve a maior fatia do mercado em 2025",
+          "sourceName": "Grand View Research",
+          "url": "https://www.grandviewresearch.com/industry-analysis/ai-meeting-assistant-market-report",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "O relatório aponta vendas como o maior uso.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Grand View Research",
+          "url": "https://www.grandviewresearch.com/industry-analysis/ai-meeting-assistant-market-report",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "hibrido-usa-mais",
+      "tag": "regime de trabalho",
+      "title": "Quem trabalha em regime híbrido ou remoto usa mais do que quem trabalha presencial, mas o presencial também usa",
+      "reach": "1 levantamento",
+      "market": "unstated",
+      "certainty": "low",
+      "counterpoint": "A matéria não diz o país. A Software Finder vive de indicar programas a empresas.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Uso frequente: 26% no regime híbrido, 21% no remoto e 13% no presencial.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fortune, sobre levantamento da Software Finder",
+          "url": "https://fortune.com/2025/10/28/gen-zers-are-using-ai-to-skip-meetings-get-promoted-faster-and-win-bigger-salary-hikes-but-they-dont-feel-great-about-it/",
+          "method": null,
+          "publishedAt": "2025-10-28",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "nativo-com-limite",
+      "tag": "recurso nativo",
+      "title": "O recurso que já vem na videochamada tem limite ou pede plano pago: quem usa a conta básica ainda precisa procurar outra saída",
+      "reach": "3 plataformas",
+      "market": "unstated",
+      "certainty": "medium",
+      "counterpoint": "Quem já tem o plano certo recebe o recurso sem contratar outra marca. As condições mudam com frequência, e a conta pessoal do Google Meet não foi esclarecida.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "within three meetings every month",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "dentro de três reuniões por mês",
+          "sourceName": "TechCrunch, sobre o assistente de IA do Zoom no plano grátis",
+          "url": "https://techcrunch.com/2025/12/15/zoom-brings-its-ai-assistant-to-the-web-with-access-to-free-users/",
+          "method": null,
+          "publishedAt": "2025-12-15",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "You must assign a Teams Premium license or Microsoft Copilot license to your users.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "É preciso atribuir aos usuários uma licença do Teams Premium ou do Microsoft Copilot.",
+          "sourceName": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/microsoftteams/intelligent-recap-calls-meetings",
+          "method": null,
+          "publishedAt": "2026-12-02",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "Gravar e transcrever aparecem nos planos Business Standard e Business Plus; o Business Starter não inclui.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Ajuda do Google Workspace, comparação de planos",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "assistentes-gerais-entraram",
+      "tag": "novos rivais",
+      "title": "Os assistentes gerais de IA entraram na mesma tarefa: a disputa já não é só entre marcas de anotação",
+      "reach": "2 assistentes",
+      "market": "unstated",
+      "certainty": "medium",
+      "counterpoint": "O recurso do ChatGPT lido na ajuda só existe no aplicativo de macOS e grava até 2 horas. O do Claude foi visto em um vídeo de terceiro, não em página oficial. Nada aqui mede uso.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Record works best in English.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O Record funciona melhor em inglês.",
+          "sourceName": "Ajuda da OpenAI",
+          "url": "https://help.openai.com/en/articles/11487532-chatgpt-record",
+          "method": null,
+          "publishedAt": "2026-12",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "A descrição apresenta o Claude Meetings como um assistente que entra na chamada como participante, faz anotações e organiza tarefas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Claude Meetings: Como Usar a IA do Claude Como Assistente de Reunião | Carlos Pires Consultor (Carlos Pires Consultor)",
+          "url": "https://www.youtube.com/watch?v=yow0Jf_U_34",
+          "method": null,
+          "publishedAt": "2026-11-16",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dinheiro-para-vendas-e-marketing",
+      "tag": "investimento",
+      "title": "A Otter captou US$ 320 milhões para ampliar vendas e marketing: a briga pela atenção do cliente tende a ficar mais cara",
+      "reach": "1 marca de 6",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "É uma marca só, e o número de usuários é declarado por ela. O dinheiro não dá participação na empresa a quem financiou. O efeito no custo de divulgação é leitura desta pesquisa, não dado da fonte.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "A Otter anunciou US$ 320 milhões, declara 40 milhões de usuários e diz que vai triplicar a verba de vendas e marketing.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/10/20/otter-ai-raises-320m-in-funding-for-its-ai-meeting-assistant/",
+          "method": null,
+          "publishedAt": "2026-10-20",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "fila-de-entrada-do-meet",
+      "tag": "acesso à reunião",
+      "title": "O Google Meet passou a separar os pedidos de entrada em duas filas e a sugerir a recusa em uma delas: a plataforma controla quem consegue entrar na sala",
+      "reach": "todas as contas do Meet",
+      "market": "unstated",
+      "certainty": "high",
+      "counterpoint": "O anúncio não fala em robôs nem em anotadores. Ele não prova que as ferramentas que entram na chamada foram afetadas, e o anfitrião pode decidir diferente.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Meeting hosts will now get those requests presented in two separate queues.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Os anfitriões agora verão esses pedidos em duas filas separadas.",
+          "sourceName": "Google Workspace Updates",
+          "url": "https://workspaceupdates.googleblog.com/2026/02/safeguarded-guest-admit-flow-in-google-meet.html",
+          "method": null,
+          "publishedAt": "2026-03-24",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "The default action for entries in this queue is to deny entry.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "A ação padrão para os pedidos desta fila é negar a entrada.",
+          "sourceName": "Google Workspace Updates",
+          "url": "https://workspaceupdates.googleblog.com/2026/02/safeguarded-guest-admit-flow-in-google-meet.html",
+          "method": null,
+          "publishedAt": "2026-03-24",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "Available to all Google Workspace customers, Workspace Individual subscribers, and users with personal Google accounts",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Disponível para todos os clientes do Google Workspace, assinantes do Workspace Individual e usuários com conta pessoal do Google",
+          "sourceName": "Google Workspace Updates",
+          "url": "https://workspaceupdates.googleblog.com/2026/02/safeguarded-guest-admit-flow-in-google-meet.html",
+          "method": null,
+          "publishedAt": "2026-03-24",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    }
+  ],
+  "sizes": [
+    {
+      "id": "grand-view",
+      "scope": "assistente de reunião",
+      "baseYear": "2025",
+      "value": "US$ 3,5 bilhões",
+      "projection": "US$ 21,5 bilhões em 2033",
+      "growth": "25,8% ao ano",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 3,5 bilhões em 2025 e US$ 21,5 bilhões em 2033. A casa vende o relatório.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Grand View Research",
+        "url": "https://www.grandviewresearch.com/industry-analysis/ai-meeting-assistant-market-report",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "market-us-assistente",
+      "scope": "assistente de reunião",
+      "baseYear": "2024",
+      "value": "US$ 3,67 bilhões",
+      "projection": "US$ 72,17 bilhões em 2034",
+      "growth": "34,7% ao ano",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 3,67 bilhões em 2024 e US$ 72,17 bilhões em 2034. A projeção é mais de três vezes a da Grand View para um ano antes, com ponto de partida parecido.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Market.us",
+        "url": "https://market.us/report/ai-meeting-assistant-market/",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "market-us-anotacao",
+      "scope": "anotação com IA",
+      "baseYear": "2024",
+      "value": "US$ 0,54 bilhão",
+      "projection": "US$ 2,5 bilhões em 2033",
+      "growth": "18,9% ao ano",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 0,54 bilhão em 2024 e US$ 2,5 bilhões em 2033. É a mesma casa do item anterior, com um recorte mais estreito.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Market.us",
+        "url": "https://market.us/report/ai-note-taking-market/",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "global-info",
+      "scope": "anotador com IA",
+      "baseYear": "2024",
+      "value": "US$ 3,05 bilhões",
+      "projection": "US$ 5,06 bilhões em 2031",
+      "growth": "7,4% ao ano",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 3,05 bilhões em 2024 e US$ 5,06 bilhões em 2031. É o crescimento mais lento das quatro estimativas.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Global Info Research",
+        "url": "https://www.marketresearch.com/GlobalInfoResearch-v4117/Global-AI-Notetaker-Company-Regions-42393246",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "meet-gravar",
+      "name": "Google Meet: gravar e transcrever",
+      "feature": "Grava a chamada e gera a transcrição dentro da própria plataforma.",
+      "plan": "Business Standard e Business Plus",
+      "portuguese": "A página lida não informa os idiomas da transcrição.",
+      "limit": "O Business Starter não inclui. A conta pessoal gratuita não foi esclarecida.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Gravar e transcrever aparecem nos planos Business Standard e Business Plus; o Business Starter não inclui.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Ajuda do Google Workspace, comparação de planos",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "meet-anota-pra-mim",
+      "name": "Google Meet: Anota pra Mim",
+      "feature": "Escreve as anotações da reunião com IA.",
+      "plan": "Google AI Pro, Google AI Ultra e pacotes do Google Workspace com IA",
+      "portuguese": "Sim, desde junho de 2025.",
+      "limit": "Pede assinatura. Na tabela oficial, a linha de anotações automáticas apareceu marcada só no Business Plus, o que não combina bem com a notícia; a leitura da tabela é incerta.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "O Anota pra Mim já está disponível em português para assinantes do Google AI Pro",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Canaltech",
+          "url": "https://canaltech.com.br/apps/google-meet-recebe-anotacoes-de-reunioes-com-ia-em-portugues/",
+          "method": null,
+          "publishedAt": "2025-06-10",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "A linha de anotações automáticas apareceu marcada só no Business Plus. Leitura incerta da tabela.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Ajuda do Google Workspace, comparação de planos",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "zoom-assistente",
+      "name": "Zoom: assistente de IA",
+      "feature": "Usa a IA do Zoom nas reuniões.",
+      "plan": "Grátis com limite; adicional pago de US$ 10",
+      "portuguese": "Não informado na matéria lida.",
+      "limit": "No plano grátis, vale para três reuniões por mês.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "within three meetings every month",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "dentro de três reuniões por mês",
+          "sourceName": "TechCrunch, sobre o assistente de IA do Zoom no plano grátis",
+          "url": "https://techcrunch.com/2025/12/15/zoom-brings-its-ai-assistant-to-the-web-with-access-to-free-users/",
+          "method": null,
+          "publishedAt": "2025-12-15",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "teams-recap",
+      "name": "Microsoft Teams: resumo inteligente",
+      "feature": "Gera o resumo da reunião depois da chamada.",
+      "plan": "Teams Premium ou Microsoft Copilot",
+      "portuguese": "Não registrado na leitura da página.",
+      "limit": "Sem uma dessas licenças, o recurso não fica disponível.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "You must assign a Teams Premium license or Microsoft Copilot license to your users.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "É preciso atribuir aos usuários uma licença do Teams Premium ou do Microsoft Copilot.",
+          "sourceName": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/microsoftteams/intelligent-recap-calls-meetings",
+          "method": null,
+          "publishedAt": "2026-12-02",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "copilot-studio",
+      "name": "Copilot Studio: agente de ata",
+      "feature": "Transforma uma transcrição pronta em ata padronizada.",
+      "plan": "O vídeo fala em agente gratuito, com conta do Microsoft 365",
+      "portuguese": "O vídeo é em português; o suporte do produto ao idioma não foi conferido.",
+      "limit": "A pessoa monta o agente e já precisa ter a transcrição.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "A descrição ensina a criar um agente gratuito que transforma transcrições de reuniões em atas, usando a conta do Microsoft 365.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Automatize Suas Atas de Reunião com IA (Copilot Studio GRATUITO) (Lean Solutions)",
+          "url": "https://www.youtube.com/watch?v=dy0vcpsFbXg",
+          "method": null,
+          "publishedAt": "2026-04-28",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chatgpt-record",
+      "name": "ChatGPT Record",
+      "feature": "Grava a conversa e gera anotações dentro do ChatGPT.",
+      "plan": "Não registrado na leitura da página",
+      "portuguese": "A própria ajuda diz que funciona melhor em inglês.",
+      "limit": "Só no aplicativo de macOS, por até 2 horas.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Record works best in English.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O Record funciona melhor em inglês.",
+          "sourceName": "Ajuda da OpenAI",
+          "url": "https://help.openai.com/en/articles/11487532-chatgpt-record",
+          "method": null,
+          "publishedAt": "2026-12",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "captura-de-tela",
+      "name": "Gravador de tela (OBS ou o do Windows)",
+      "feature": "Grava a tela e o som da reunião, sem depender do plano da plataforma.",
+      "plan": "Gratuito, segundo os vídeos",
+      "portuguese": "Os tutoriais são em português. Gravar a tela não gera texto.",
+      "limit": "Entrega só o vídeo: sem transcrição, resumo ou tarefas. O OBS pede instalação e configuração.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "O apresentador descreve o OBS como software gratuito e livre e o usa para gravar reuniões do Meet.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial: gravar reunião do meet usando o OBS (Instituto Federal do Pará - IFPA)",
+          "url": "https://www.youtube.com/watch?v=aBcQ6KRQj3M",
+          "method": null,
+          "publishedAt": "2022-02-01",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "A descrição ensina a gravar com o gravador de tela gratuito já integrado ao Windows, mesmo sem ser o organizador.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada) (Miriam Navarro)",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": null,
+          "publishedAt": "2026-01-26",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravador-de-bolso",
+      "name": "Gravador de bolso com IA (Plaud)",
+      "feature": "Aparelho que grava conversas e gera resumos e tarefas.",
+      "plan": "Compra do aparelho; o preço não foi registrado",
+      "portuguese": "Há reportagem e resenha em português; a qualidade no idioma não foi medida.",
+      "limit": "É um aparelho a mais. A reportagem o apresenta como saída para encontro presencial e ligação, onde o aplicativo de videochamada não alcança.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Mas, e quando o encontro é presencial ou uma ligação?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas (InvestNews BR)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": "2025-11-27",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Resenha em português do aparelho como ferramenta para resumir reuniões.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Review sincero sobre o PLAUD: AI para resumo de reuniões (Leandro Barreto)",
+          "url": "https://www.youtube.com/watch?v=ymVKcabxKEk",
+          "method": null,
+          "publishedAt": "2025-05-14",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "id": "lgpd-dado-pessoal",
+      "subject": "recording",
+      "point": "Voz e dados de quem participa da reunião são dados pessoais.",
+      "origin": "law",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "O artigo 5º define dado pessoal como informação sobre pessoa identificada ou identificável; a voz de um participante entra nessa definição.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Lei Geral de Proteção de Dados, art. 5º",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+        "method": null,
+        "publishedAt": "2018",
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": []
+      }
+    },
+    {
+      "id": "lgpd-bases",
+      "subject": "recording",
+      "point": "O consentimento não é o único caminho: contrato e legítimo interesse também estão previstos.",
+      "origin": "law",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "O artigo 7º lista as situações em que o tratamento é permitido, entre elas consentimento, contrato e legítimo interesse.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Lei Geral de Proteção de Dados, art. 7º",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+        "method": null,
+        "publishedAt": "2018",
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": []
+      }
+    },
+    {
+      "id": "lgpd-informacao",
+      "subject": "recording",
+      "point": "Quem participa tem direito a informação clara sobre o uso dos seus dados.",
+      "origin": "law",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "O artigo 6º, inciso VI, trata da transparência: informações claras aos titulares.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Lei Geral de Proteção de Dados, art. 6º, VI",
+        "url": "https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709.htm",
+        "method": null,
+        "publishedAt": "2018",
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": []
+      }
+    },
+    {
+      "id": "stf-gravacao",
+      "subject": "recording",
+      "point": "Gravação feita por um dos participantes, sem avisar os outros, vale como prova. Isso não dispensa as regras de dados pessoais.",
+      "origin": "court",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "Tema 237 do STF: a gravação feita por um dos interlocutores sem conhecimento do outro é aceita como prova.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Damásio, resumo do Tema 237 do STF (fonte secundária)",
+        "url": "https://juris.damasio.com.br/temas/stf/237",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    },
+    {
+      "id": "processo-otter",
+      "subject": "recording",
+      "point": "Nos Estados Unidos, as principais alegações de privacidade contra a Otter seguiram adiante. É etapa do processo, não condenação.",
+      "origin": "court",
+      "market": "abroad",
+      "evidence": {
+        "kind": "page",
+        "text": "Em 13 de agosto de 2026, a Justiça dos Estados Unidos deixou seguir as principais alegações de privacidade contra a Otter.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "UC Today",
+        "url": "https://uctoday.com/productivity-automation/otter-ai-fails-to-dismiss-core-privacy-claims-in-u-s-court/",
+        "method": null,
+        "publishedAt": "2026-08",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "search_only",
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "cdc-publicidade",
+      "subject": "creator_advertising",
+      "point": "O consumidor precisa reconhecer a publicidade na hora, sem esforço. Vale para vídeo pago de criador.",
+      "origin": "law",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "fácil e imediatamente",
+        "isLiteral": true,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Código de Defesa do Consumidor, art. 36",
+        "url": "https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": []
+      }
+    },
+    {
+      "id": "conar-guia",
+      "subject": "creator_advertising",
+      "point": "O guia do CONAR para influenciadores está em vigor desde 1º de junho de 2026.",
+      "origin": "official_guide",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "Guia de publicidade por influenciadores digitais, em vigor desde 1º de junho de 2026. O texto completo não foi aberto.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "CONAR",
+        "url": "https://www.conar.org.br/noticias/guia-de-marketing-e-publicidade-por-influenciadores-digitais",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    },
+    {
+      "id": "conar-afiliado",
+      "subject": "creator_advertising",
+      "point": "Segundo a imprensa, link de afiliado também conta como publicidade para o CONAR.",
+      "origin": "third_party",
+      "market": "brazil",
+      "evidence": {
+        "kind": "page",
+        "text": "A matéria diz que ganhar comissão com link de afiliado já é publicidade para o CONAR.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "UAI",
+        "url": "https://www.uai.com.br/networking-e-negocios/2026/09/23/ganha-comissao-com-link-de-afiliado-para-o-conar-isso-ja-e-publicidade/",
+        "method": null,
+        "publishedAt": "2026-09-23",
+        "readAt": "2026-12-24",
+        "market": "brazil",
+        "isInterested": false,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    }
+  ]
+}
