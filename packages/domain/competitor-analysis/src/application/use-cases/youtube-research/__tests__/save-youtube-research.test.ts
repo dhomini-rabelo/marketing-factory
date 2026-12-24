@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { createID } from '@domain/base'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
 import { makeYoutubeResearchDocument } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research'
+import { makeYoutubeResearchChapters } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research-chapters'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
 import { InMemoryYoutubeResearchRepository } from '@domain/competitor-analysis/application/__tests__/repositories/youtube-research'
 import { SaveYoutubeResearchUseCase } from '@domain/competitor-analysis/application/use-cases/youtube-research/save-youtube-research'
@@ -32,6 +33,14 @@ describe('SaveYoutubeResearchUseCase', () => {
     expect(result.wasCreated).toBe(true)
     expect(result.research.props.document).toEqual(document)
     expect(youtubeResearchRepository.items).toHaveLength(1)
+  })
+
+  it('stores the chapters with the document', async () => {
+    const document = makeYoutubeResearchDocument({ chapters: makeYoutubeResearchChapters() })
+
+    const result = await sut.execute({ projectId: project.id.toValue(), document })
+
+    expect(result.research.props.document.chapters).toEqual(document.chapters)
   })
 
   it('replaces the stored research and keeps its id', async () => {

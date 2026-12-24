@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { makeYoutubeResearchDocument } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research'
+import { makeYoutubeResearchChapters } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research-chapters'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-research-presenter'
@@ -101,6 +102,15 @@ describe('youtube research routes', () => {
     expect(found.body).toEqual(document)
   })
 
+  it('saves and returns the chapters', async () => {
+    const document = buildDocument({ chapters: makeYoutubeResearchChapters() })
+
+    const saved = await save(document)
+
+    expect(saved.status).toBe(201)
+    expect((await read()).body).toEqual(document)
+  })
+
   it('answers 200 on the next load, replaces the document and keeps the id', async () => {
     await save(buildDocument())
     const firstId = readStoredId()
@@ -149,6 +159,7 @@ describe('youtube research routes', () => {
     ['a link that is not http', { competitors: [{ ...competitor, channelUrl: 'ftp://example.test' }] }],
     ['no competitor', { competitors: [] }],
     ['an unknown top level field', { author: 'someone' }],
+    ['an incomplete set of chapters', { chapters: { market: makeYoutubeResearchChapters().market } }],
   ])('refuses %s with 400', async (_description, change) => {
     const refused = await save<ErrorBody>({ ...buildDocument(), ...change })
 

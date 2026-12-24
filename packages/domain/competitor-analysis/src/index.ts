@@ -5,6 +5,7 @@ export * from '@domain/competitor-analysis/enterprise/entities/seo-competitor-da
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round-document'
 export * from '@domain/competitor-analysis/enterprise/entities/youtube-research'
+export * from '@domain/competitor-analysis/enterprise/entities/youtube-research-chapters'
 
 // @domain/competitor-analysis/application/repositories
 export * from '@domain/competitor-analysis/application/repositories/channel-analysis'

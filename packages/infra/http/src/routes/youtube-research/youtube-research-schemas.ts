@@ -1,22 +1,12 @@
 import { z } from 'zod'
+import { youtubeResearchChaptersSchema } from './youtube-research-chapters-schemas'
+import { count, day, language, listOf, longText, shortText, webUrl } from './youtube-research-fields'
 
 const MAXIMUM_COMPETITORS = 20
 const MAXIMUM_COMPETITOR_VIDEOS = 1000
-const MAXIMUM_ITEMS = 2000
-
-const shortText = z.string().min(1).max(300)
-const longText = z.string().min(1).max(5000)
 const segmentText = z.string().max(5000).refine((text) => text.trim() !== '')
-const webUrl = z.url({ protocol: /^https?$/ })
-const day = z.iso.date()
-const count = z.int().min(0)
 const measure = z.number().min(0)
 
-function listOf<Item extends z.ZodType>(item: Item, maximum = MAXIMUM_ITEMS) {
-  return z.array(item).max(maximum)
-}
-
-const language = z.enum(['pt', 'en', 'other'])
 const videoType = z.enum([
   'tutorial', 'review', 'comparison', 'list', 'demo', 'news', 'institutional', 'use_case', 'other',
 ])
@@ -225,4 +215,5 @@ export const youtubeResearchBodySchema = z.strictObject({
   statements: listOf(statement),
   comments: listOf(comment),
   gaps: listOf(gap),
+  chapters: youtubeResearchChaptersSchema.optional(),
 })
