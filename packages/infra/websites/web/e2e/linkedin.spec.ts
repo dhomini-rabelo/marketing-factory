@@ -1,6 +1,8 @@
+import { mkdirSync } from 'node:fs'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import {
   readLinkedinCompetitorFixtures,
+  saveLinkedinCompetitorViaApi,
   saveLinkedinFixturesViaApi,
   type LinkedinCompetitorFixture,
   type LinkedinScenario,
@@ -585,5 +587,152 @@ test.describe('linkedin channel page newsletter', () => {
       await expect(cells.nth(1)).toHaveText(expected.status)
       await expect(cells.nth(2)).toHaveText(expected.frequency)
     }
+  })
+})
+
+test.describe('linkedin channel page research status panel', () => {
+  const panel = (page: Page) => page.locator('[data-secao="Status da pesquisa"]')
+  const collectStep = (page: Page) => panel(page).locator('[data-passo="coleta"]')
+  const analysisStep = (page: Page) => panel(page).locator('[data-passo="analise"]')
+  const promptBox = (page: Page) => panel(page).getByLabel('Prompt para o Claude Code')
+
+  async function captureProof(page: Page, name: string): Promise<void> {
+    const directory = process.env.PROOF_SCREENSHOT_DIR
+    if (!directory) return
+    mkdirSync(directory, { recursive: true })
+    await panel(page).screenshot({ path: `${directory}/r26-${name}.png` })
+  }
+
+  async function collectOnly(request: APIRequestContext, projectId: string, count: number, status: 'complete' | 'partial') {
+    for (const [index, competitor] of FIXTURES.competitors.slice(0, count).entries()) {
+      await saveLinkedinCompetitorViaApi(request, projectId, competitor.name, {
+        ...FIXTURES.competitorFiles[index],
+        status,
+      })
+    }
+  }
+
+  test('S40 sem coleta mostra "Não feita", quantos aprovados faltam e o passo 2 bloqueado sem prompt', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    await openLinkedinPage(page, projectId)
+
+    const total = FIXTURES.competitors.length
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
+    await expect(collectStep(page)).toContainText('Não feita')
+    await expect(collectStep(page)).toContainText(`0 de ${total} concorrentes aprovados coletados`)
+    await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[0].name)
+    await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[total - 1].name)
+    await expect(collectStep(page)).toContainText('docs/pesquisa-linkedin/prompt-grok.md')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
+    await expect(analysisStep(page)).toContainText('depende do passo 1')
+    await expect(promptBox(page)).toHaveCount(0)
+    await expect(panel(page).getByRole('button', { name: 'Copiar prompt' })).toHaveCount(0)
+    await captureProof(page, 'nao-feita')
+  })
+
+  test('S41 com coleta que vem com um concorrente partial mostra "Parcial", o nome dele e o prompt com o aviso', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    const partialName = findCompetitor((file) => file.status === 'partial').name
+    const total = FIXTURES.competitors.length
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'partial')
+    await expect(collectStep(page)).toContainText(`${total} de ${total} concorrentes aprovados coletados`)
+    await expect(collectStep(page).locator('[data-lista="partial"]')).toContainText(partialName)
+    await expect(collectStep(page).locator('[data-lista="faltam"]')).toHaveCount(0)
+    await expect(collectStep(page)).toContainText('Coleta mais recente: ')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'liberado')
+    await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toContainText(`só os ${total} concorrentes coletados`)
+    await expect(promptBox(page)).toContainText(`Concorrentes com coleta parcial (status partial), amostra incompleta (1): ${partialName}.`)
+    await captureProof(page, 'parcial-partial')
+  })
+
+  test('S42 com concorrente aprovado sem dado mostra "Parcial", os nomes que faltam e o prompt só com os coletados', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    await collectOnly(request, projectId, 2, 'complete')
+    await openLinkedinPage(page, projectId)
+
+    const total = FIXTURES.competitors.length
+    const collected = FIXTURES.competitors.slice(0, 2).map((competitor) => competitor.name)
+    const missing = FIXTURES.competitors.slice(2).map((competitor) => competitor.name)
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'partial')
+    await expect(collectStep(page)).toContainText(`2 de ${total} concorrentes aprovados coletados`)
+    await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(missing.join(', '))
+    await expect(promptBox(page)).toContainText(`Concorrentes coletados (2): ${collected.join(', ')}.`)
+    await expect(promptBox(page)).toContainText(`fora desta análise (${missing.length}): ${missing.join(', ')}.`)
+    await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toContainText('só os 2 concorrentes coletados')
+    await captureProof(page, 'parcial-faltam')
+  })
+
+  test('S43 com todos os aprovados coletados e completos mostra "Completa", sem aviso, com o prompt liberado', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    await collectOnly(request, projectId, FIXTURES.competitors.length, 'complete')
+    await openLinkedinPage(page, projectId)
+
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'complete')
+    await expect(collectStep(page)).toContainText('Completa')
+    await expect(collectStep(page).locator('[data-lista]')).toHaveCount(0)
+    await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toHaveCount(0)
+    await expect(analysisStep(page)).toContainText('Cole este prompt no Claude Code')
+    await expect(promptBox(page)).toContainText('docs/pesquisa-linkedin/analise-claude.md')
+    await expect(promptBox(page)).toContainText('Mostre a pesquisa completa na resposta')
+    await captureProof(page, 'completa')
+  })
+
+  test('S44 o botão Copiar põe o texto do prompt na área de transferência e confirma com "Copiado"', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    const shownPrompt = (await promptBox(page).textContent()) ?? ''
+    await panel(page).getByRole('button', { name: 'Copiar prompt' }).click()
+
+    await expect(panel(page).getByRole('button', { name: 'Copiado' })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shownPrompt)
+    expect(shownPrompt).toContain(`(id ${projectId})`)
+    expect(shownPrompt).toContain('docs/pesquisa-linkedin/coletas/')
+    await captureProof(page, 'copiado')
+  })
+
+  test('S45 o painel fica no topo, antes do cabeçalho do canal, e diz que o app não sabe se a análise foi feita', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    const panelBox = await panel(page).boundingBox()
+    const headingBox = await page.getByRole('heading', { name: /LinkedIn/, level: 1 }).boundingBox()
+    expect(panelBox?.y).toBeLessThan(headingBox?.y ?? 0)
+    await expect(analysisStep(page)).toContainText('O app não sabe se a análise foi feita')
+    await expect(analysisStep(page)).toContainText('coletas/{data}/analise.md')
+    await expect(panel(page)).not.toContainText('Análise feita')
+  })
+
+  test('S46 sem sintese nem coleta o painel aparece na página "não foi coletada" com o passo 2 bloqueado', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'none')
+    await page.goto(`/projects/${projectId}/channels/linkedin`)
+
+    await expect(page.getByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')).toBeVisible()
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
+    await expect(collectStep(page)).toContainText('0 de 0 concorrentes aprovados coletados')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
   })
 })

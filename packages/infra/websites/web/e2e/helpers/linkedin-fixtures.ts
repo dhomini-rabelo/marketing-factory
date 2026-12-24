@@ -49,7 +49,7 @@ export function readLinkedinCompetitorFixtures(): LinkedinFixtures {
   }
 }
 
-async function saveLinkedinCompetitorViaApi(
+export async function saveLinkedinCompetitorViaApi(
   request: APIRequestContext,
   projectId: string,
   name: string,

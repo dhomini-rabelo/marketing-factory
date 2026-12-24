@@ -14,6 +14,7 @@ import { AspectBlocksWithPosts } from '@/pages/channel/linkedin/components/aspec
 import { CompetitorsSection } from '@/pages/channel/linkedin/components/competitors-section'
 import { LinkedinNotCollected } from '@/pages/channel/linkedin/components/linkedin-not-collected'
 import { LinkedinPostsNotSaved } from '@/pages/channel/linkedin/components/linkedin-posts-not-saved'
+import { ResearchStatusPanel } from '@/pages/channel/linkedin/components/research-status-panel'
 import { OriginSeal } from '@/pages/channel/linkedin/components/origin-label'
 import { buildCompetitorEntries } from '@/pages/channel/linkedin/utils/competitor-entries'
 import {
@@ -48,6 +49,7 @@ export function LinkedinChannelPage() {
 
   return (
     <div className="grid content-start gap-5 px-9 pb-10 pt-7">
+      <ResearchStatusPanel projectId={projectId} />
       <ChannelHeader
         projectId={projectId}
         channelName={CHANNEL_NAME}
