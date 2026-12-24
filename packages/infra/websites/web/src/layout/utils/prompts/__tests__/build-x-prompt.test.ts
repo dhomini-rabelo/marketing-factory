@@ -277,6 +277,10 @@ describe('X prompts', () => {
     },
   )
 
+  it('tells that a searched quarter needs the query and the method', () => {
+    expect(START_PILOT).toContain('query e method são obrigatórios em done e confirmed_empty')
+  })
+
   it('leaves no mark to be replaced', () => {
     EVERY_PROMPT.forEach((prompt) => {
       expect(prompt).not.toMatch(/\{(PROJETO|RODADAS|RODADA|ABANDONADA)\}/)

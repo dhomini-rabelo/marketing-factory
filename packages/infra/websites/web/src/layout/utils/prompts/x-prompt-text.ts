@@ -127,6 +127,7 @@ period: {start, end}
 stages: {recent, best, inside, conversations, mentions, people}, cada uma done|interrupted|not_started
 recent: {start?, end?, oldestPostRead?, reachedLimit, wasInterrupted, isContinuous}; end = hoje, start = 90 dias antes; null só em not_started
 coverage: sempre 4, do trimestre 1 ao 4: {quarter, start, end, query?, method?: top_tab|latest_min_likes|advanced_form|profile_scroll, resultsRead, valid, status: done|confirmed_empty|unavailable|interrupted|not_started, reachedLimit}
+  query e method são obrigatórios em done e confirmed_empty; sem os dois, a gravação é recusada
   confirmed_empty = vazio nas duas abas, com posts em outro trimestre; unavailable = nenhum trimestre trouxe posts, com motivo em limits.missing, field "coverage"
 searchCheck: {status: passed|failed|not_possible, expected, found}; passed = achou 2 de 3, ou todos se havia menos de 3
 themes (até 8): {name*, description*}
