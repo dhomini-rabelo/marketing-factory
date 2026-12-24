@@ -28,7 +28,9 @@ describe('buildAnalysisPrompt', () => {
 
     expect(prompt).toContain('docs/pesquisa-linkedin/analise-claude.md')
     expect(prompt).toContain('pasta de coleta mais recente em docs/pesquisa-linkedin/coletas/')
-    expect(prompt).toContain('docs/pesquisa-linkedin/coletas/2026-12-24/analise.md')
+    expect(prompt).toContain('sufixo -2, -3')
+    expect(prompt).toContain('analise.md dentro dessa mesma pasta')
+    expect(prompt).not.toContain('coletas/2026-12-24/analise.md')
     expect(prompt).toContain('Mostre a pesquisa completa na resposta')
   })
 

@@ -13,7 +13,6 @@ function listLine(title: string, names: string[]): string[] {
 
 export function buildAnalysisPrompt({ projectName, projectId, status }: BuildAnalysisPromptInput): string {
   const collectionDate = status.latestCollectionDate ?? ''
-  const reportPath = `${COLLECTIONS_PATH}/${collectionDate}/analise.md`
 
   return [
     `Analise a pesquisa do LinkedIn do projeto "${projectName}" (id ${projectId}).`,
@@ -25,8 +24,8 @@ export function buildAnalysisPrompt({ projectName, projectId, status }: BuildAna
     '',
     'Como fazer:',
     `1. Leia e siga o método de ${ANALYSIS_METHOD_PATH}.`,
-    `2. Leia a pasta de coleta mais recente em ${COLLECTIONS_PATH}/ (a esperada é ${collectionDate}).`,
-    `3. Escreva o relatório em ${reportPath}.`,
+    `2. Leia a pasta de coleta mais recente em ${COLLECTIONS_PATH}/. O app só sabe a data (${collectionDate}): a pasta é essa data, ou essa data com sufixo -2, -3 se a coleta se repetiu no dia; leia a de maior sufixo e confira o que existe.`,
+    '3. Escreva o relatório como analise.md dentro dessa mesma pasta.',
     '4. Mostre a pesquisa completa na resposta, não só um resumo.',
   ].join('\n')
 }

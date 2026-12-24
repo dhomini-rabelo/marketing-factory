@@ -1,24 +1,25 @@
-import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
-import { useLinkedinCompetitorsFullData } from '@/layout/hooks/api/use-linkedin-competitors-full-data'
+import type { Competitor } from '@/api/models/competitor'
+import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
 import { useProjectData } from '@/layout/hooks/api/use-project-data'
 import { ResearchAnalysisStep } from '@/pages/channel/linkedin/components/research-analysis-step'
 import { ResearchCollectStep } from '@/pages/channel/linkedin/components/research-collect-step'
 import { buildAnalysisPrompt } from '@/pages/channel/linkedin/utils/build-analysis-prompt'
 import { buildResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
+import { STATUS_UNAVAILABLE_TEXT } from '@/pages/channel/linkedin/utils/research-texts'
 
 type ResearchStatusPanelProps = {
   projectId: string
+  approved: Competitor[]
+  fetched: LinkedinCompetitorHttp[]
+  hasError: boolean
 }
 
-export function ResearchStatusPanel({ projectId }: ResearchStatusPanelProps) {
+export function ResearchStatusPanel({ projectId, approved, fetched, hasError }: ResearchStatusPanelProps) {
   const projectRequest = useProjectData(projectId)
-  const competitorsRequest = useCompetitorsData(projectId)
-  const fullRequest = useLinkedinCompetitorsFullData({ projectId, enabled: true })
 
-  if (projectRequest.state.isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) return null
+  if (projectRequest.state.isLoading) return null
 
-  const approved = competitorsRequest.state.data?.competitors ?? []
-  const status = buildResearchStatus(approved, fullRequest.state.competitors)
+  const status = buildResearchStatus(approved, fetched)
   const projectName = projectRequest.state.data?.name ?? projectId
   const promptText = buildAnalysisPrompt({ projectName, projectId, status })
 
@@ -29,8 +30,16 @@ export function ResearchStatusPanel({ projectId }: ResearchStatusPanelProps) {
       className="grid gap-3 rounded-3 bg-card p-5 shadow-2"
     >
       <h2 className="font-brand text-[22px] font-extrabold tracking-[-0.02em]">Status da pesquisa e próximo passo</h2>
-      <ResearchCollectStep status={status} />
-      <ResearchAnalysisStep status={status} promptText={promptText} />
+      {hasError ? (
+        <p data-aviso="status-indisponivel" className="text-[13.5px] text-attention">
+          {STATUS_UNAVAILABLE_TEXT}
+        </p>
+      ) : (
+        <>
+          <ResearchCollectStep status={status} />
+          <ResearchAnalysisStep status={status} promptText={promptText} />
+        </>
+      )}
     </section>
   )
 }

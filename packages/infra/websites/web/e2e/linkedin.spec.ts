@@ -735,4 +735,14 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(collectStep(page)).toContainText('0 de 0 concorrentes aprovados coletados')
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
   })
+
+  test('S47 se a lista de coletas falha ao carregar o painel avisa e não afirma "Não feita"', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await page.route(/\/channels\/linkedin\/competitors$/, (route) => route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
+    await openLinkedinPage(page, projectId)
+
+    await expect(panel(page).locator('[data-aviso="status-indisponivel"]')).toContainText('Não foi possível ler o status')
+    await expect(panel(page)).not.toContainText('Não feita')
+    await expect(promptBox(page)).toHaveCount(0)
+  })
 })

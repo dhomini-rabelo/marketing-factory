@@ -34,22 +34,31 @@ export function LinkedinChannelPage() {
 
   if (isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) return <ChannelLoading />
 
+  const approved = competitorsRequest.state.data?.competitors ?? []
+  const statusPanel = (
+    <ResearchStatusPanel
+      projectId={projectId}
+      approved={approved}
+      fetched={fullRequest.state.competitors}
+      hasError={competitorsRequest.state.isError || fullRequest.state.hasError}
+    />
+  )
+
   if (isError) {
     const code = error instanceof ApiError ? error.code : null
     if (code === CHANNEL_NOT_FOUND_CODE) return <ChannelNotFound />
-    if (code === ANALYSIS_NOT_FOUND_CODE) return <LinkedinNotCollected channelName={CHANNEL_NAME} projectId={projectId} />
+    if (code === ANALYSIS_NOT_FOUND_CODE) return <LinkedinNotCollected channelName={CHANNEL_NAME} projectId={projectId} statusPanel={statusPanel} />
     return <ChannelError onRetry={() => channelRequest.actions.refetch()} />
   }
 
   if (!analysis) return <ChannelLoading />
 
-  const approved = competitorsRequest.state.data?.competitors ?? []
   const findingsByAspect = groupFindingsByAspect(analysis.findings, approved)
   const entries = buildCompetitorEntries(approved, fullRequest.state.competitors)
 
   return (
     <div className="grid content-start gap-5 px-9 pb-10 pt-7">
-      <ResearchStatusPanel projectId={projectId} />
+      {statusPanel}
       <ChannelHeader
         projectId={projectId}
         channelName={CHANNEL_NAME}
