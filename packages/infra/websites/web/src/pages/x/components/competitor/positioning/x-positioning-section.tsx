@@ -31,7 +31,10 @@ export function XPositioningSection({ competitor }: XPositioningSectionProps) {
               }
             >
               {claim ? (
-                <XProofList evidence={toXEvidence(claim.evidenceUrls)} />
+                <XProofList
+                  evidence={toXEvidence(claim.evidenceUrls)}
+                  competitor={competitor.name}
+                />
               ) : (
                 <XReason field="positioning" limits={competitor.limits} />
               )}

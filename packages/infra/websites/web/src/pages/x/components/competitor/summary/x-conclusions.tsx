@@ -27,7 +27,10 @@ export function XConclusions({ competitor }: XConclusionsProps) {
               <p>Para o Cally: {item.useForUs}</p>
             </div>
             <XDetails summary="Ver os posts e as frases">
-              <XProofList evidence={toXEvidence(item.evidenceUrls)} />
+              <XProofList
+                evidence={toXEvidence(item.evidenceUrls)}
+                competitor={competitor.name}
+              />
             </XDetails>
           </li>
         ))}

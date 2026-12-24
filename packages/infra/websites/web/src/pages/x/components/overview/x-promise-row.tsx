@@ -59,7 +59,9 @@ export function XPromiseRow({ name }: XPromiseRowProps) {
             <p className="text-xs font-semibold text-ink-2">{label}</p>
             {!claim && <p className="text-ink-2">{NO_PROOF}</p>}
             {claim?.evidenceUrls.length === 0 && <XReason field="evidenceUrls" />}
-            {claim && <XProofList evidence={toXEvidence(claim.evidenceUrls)} />}
+            {claim && (
+              <XProofList evidence={toXEvidence(claim.evidenceUrls)} competitor={name} />
+            )}
           </div>
         )
       })}

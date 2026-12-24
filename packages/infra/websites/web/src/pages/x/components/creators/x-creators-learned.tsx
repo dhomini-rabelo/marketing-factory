@@ -1,4 +1,4 @@
-import type { XCreatorsDocument } from '@/api/models/x-round-document'
+import { type XCreatorsDocument, XEvidenceKind } from '@/api/models/x-round-document'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XProofList } from '@/pages/x/components/common/x-proof-list'
 import { XReason } from '@/pages/x/components/common/x-reason'
@@ -33,7 +33,7 @@ export function XCreatorsLearned({ creators }: XCreatorsLearnedProps) {
             </div>
             <XDetails summary="Vídeos que provam">
               {item.evidenceUrls.length > 0 ? (
-                <XProofList evidence={toXEvidence(item.evidenceUrls)} />
+                <XProofList evidence={toXEvidence(item.evidenceUrls, XEvidenceKind.VIDEO)} />
               ) : (
                 <XReason field="summary.evidenceUrls" limits={limits} />
               )}

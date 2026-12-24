@@ -7,7 +7,13 @@ import {
 import { formatXIndicator, X_LOAD_FAILED } from './format-x-number'
 import { buildXIndicatorFocusKey, buildXPostFocusKey, getXPostNumber } from './x-focus-key'
 import { getXIndicatorTab, nameXIndicator } from './x-indicator-name'
-import { buildXCompetitorTab, X_CREATORS_TAB, X_OVERVIEW_TAB, type XTab } from './x-tab'
+import {
+  buildXCompetitorTab,
+  isSameXTab,
+  X_CREATORS_TAB,
+  X_OVERVIEW_TAB,
+  type XTab,
+} from './x-tab'
 
 export enum XProofKind {
   ITEM = 'item',
@@ -50,11 +56,17 @@ export type XProof =
 type XProofSource = {
   round: XRound
   indicators: XIndicators | undefined
+  competitor?: string
 }
+
+type XUrlEvidenceKind = XEvidenceKind.POST | XEvidenceKind.VIDEO | XEvidenceKind.MENTION
+
+type XUrlEvidence = Extract<XEvidence, { kind: XUrlEvidenceKind }>
 
 type XSignalEvidence = Extract<XEvidence, { kind: XEvidenceKind.SIGNAL }>
 
 type XItemGroup = {
+  kind: XUrlEvidenceKind
   owner: string
   tab: XTab
   items: { url: string; text: string; publishedAt: string }[]
@@ -63,8 +75,11 @@ type XItemGroup = {
 const CATEGORY_OWNER = 'Categoria'
 const PROFILE_HOST_PATTERN = /^https?:\/\/(?:(?:www|mobile)\.)?(?:twitter\.com|x\.com)/
 
-export function toXEvidence(urls: string[]): XEvidence[] {
-  return urls.map((url) => ({ kind: XEvidenceKind.POST, url }))
+export function toXEvidence(
+  urls: string[],
+  kind: XUrlEvidenceKind = XEvidenceKind.POST,
+): XEvidence[] {
+  return urls.map((url) => ({ kind, url }))
 }
 
 export function resolveXProof(evidence: XEvidence, source: XProofSource): XProof {
@@ -76,7 +91,7 @@ export function resolveXProof(evidence: XEvidence, source: XProofSource): XProof
     return resolveIndicator(evidence.key, source.indicators)
   }
 
-  return resolveUrl(evidence.url, source.round)
+  return resolveUrl(evidence, source)
 }
 
 function resolveSignal(evidence: XSignalEvidence, round: XRound): XProof {
@@ -114,10 +129,17 @@ function resolveIndicator(key: string, indicators: XIndicators | undefined): XPr
   }
 }
 
-function resolveUrl(url: string, round: XRound): XProof {
+function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource): XProof {
+  const { url, kind } = evidence
   const reference = toReference(url)
+  const preferredTab = competitor === undefined ? null : buildXCompetitorTab(competitor)
+  const rankGroup = (group: XItemGroup) => {
+    const isPreferred = preferredTab !== null && isSameXTab(group.tab, preferredTab)
+    return Number(isPreferred) * 2 + Number(group.kind === kind)
+  }
+  const groups = listItemGroups(round).sort((first, second) => rankGroup(second) - rankGroup(first))
 
-  for (const group of listItemGroups(round)) {
+  for (const group of groups) {
     const item = group.items.find((candidate) => toReference(candidate.url) === reference)
 
     if (item) {
@@ -143,26 +165,33 @@ function resolveUrl(url: string, round: XRound): XProof {
 }
 
 function listItemGroups(round: XRound): XItemGroup[] {
-  const competitorGroups = round.competitors.map((competitor) => ({
-    owner: competitor.name,
-    tab: buildXCompetitorTab(competitor.name),
-    items: [
+  const competitorGroups = round.competitors.flatMap((competitor) => {
+    const owner = competitor.name
+    const tab = buildXCompetitorTab(owner)
+    const posts = [
       ...competitor.posts,
-      ...competitor.mentions,
       ...competitor.representatives.flatMap((representative) => representative.posts),
-    ],
-  }))
+    ]
+
+    return [
+      { kind: XEvidenceKind.POST as const, owner, tab, items: posts },
+      { kind: XEvidenceKind.MENTION as const, owner, tab, items: competitor.mentions },
+    ]
+  })
   const creatorGroups = (round.creators?.creators ?? []).map((creator) => ({
+    kind: XEvidenceKind.VIDEO as const,
     owner: creator.name ?? `@${creator.handle}`,
     tab: X_CREATORS_TAB,
     items: creator.videos,
   }))
+  const categoryGroup = {
+    kind: XEvidenceKind.MENTION as const,
+    owner: CATEGORY_OWNER,
+    tab: X_OVERVIEW_TAB,
+    items: round.category?.requests ?? [],
+  }
 
-  return [
-    ...competitorGroups,
-    ...creatorGroups,
-    { owner: CATEGORY_OWNER, tab: X_OVERVIEW_TAB, items: round.category?.requests ?? [] },
-  ]
+  return [...competitorGroups, ...creatorGroups, categoryGroup]
 }
 
 function listProfiles(round: XRound): { name: string; url: string | null }[] {

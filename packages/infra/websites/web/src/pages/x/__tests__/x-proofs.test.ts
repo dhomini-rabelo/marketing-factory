@@ -143,3 +143,51 @@ describe('resolveXProof', () => {
     expect(resolveXProof(evidence, source)).toEqual({ kind: XProofKind.MISSING })
   })
 })
+
+describe('resolveXProof with a post stored in two documents', () => {
+  const sharedRound = buildRound({
+    competitors: [
+      buildCompetitor({
+        name: 'Fathom',
+        mentions: [post(7, 'Compares both'), post(8, 'Company of tl;dv'), post(9, 'By a creator')],
+      } as never),
+      buildCompetitor({
+        name: 'tl;dv',
+        posts: [post(8, 'Company of tl;dv')],
+        mentions: [post(7, 'Compares both')],
+        representatives: [{ name: 'Ana', url: null, posts: [post(9, 'By a creator')] }],
+      } as never),
+    ],
+    creators: {
+      creators: [
+        { handle: 'bia', name: null, profileUrl: null, videos: [post(9, 'By a creator')] },
+      ],
+      signals: [],
+    } as never,
+  })
+  const sharedSource = { round: sharedRound, indicators: undefined }
+  const resolve = (
+    kind: XEvidenceKind.POST | XEvidenceKind.VIDEO | XEvidenceKind.MENTION,
+    number: number,
+    competitor?: string,
+  ) =>
+    resolveXProof(
+      { kind, url: post(number, '').url },
+      { ...sharedSource, competitor },
+    ) as { owner: string }
+
+  it('opens the document of the competitor whose tab cites it', () => {
+    expect(resolve(XEvidenceKind.POST, 7, 'tl;dv').owner).toBe('tl;dv')
+    expect(resolve(XEvidenceKind.POST, 7, 'Fathom').owner).toBe('Fathom')
+  })
+
+  it('opens the document that matches the kind of the evidence', () => {
+    expect(resolve(XEvidenceKind.POST, 8).owner).toBe('tl;dv')
+    expect(resolve(XEvidenceKind.MENTION, 8).owner).toBe('Fathom')
+    expect(resolve(XEvidenceKind.VIDEO, 9).owner).toBe('@bia')
+  })
+
+  it('prefers the tab of the competitor over the kind', () => {
+    expect(resolve(XEvidenceKind.POST, 8, 'Fathom').owner).toBe('Fathom')
+  })
+})

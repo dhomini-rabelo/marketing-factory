@@ -1,5 +1,5 @@
 import type { XLimits } from '@/api/models/x-competitor'
-import type { XVideoApproach } from '@/api/models/x-round-document'
+import { XEvidenceKind, type XVideoApproach } from '@/api/models/x-round-document'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XProofList } from '@/pages/x/components/common/x-proof-list'
@@ -54,7 +54,7 @@ export function XCreatorsModelRow({
       ) : (
         <XReason field="approachNotes" limits={limits} />
       )}
-      <XProofList evidence={toXEvidence(videoUrls)} />
+      <XProofList evidence={toXEvidence(videoUrls, XEvidenceKind.VIDEO)} />
     </XDetails>
   )
 }

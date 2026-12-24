@@ -7,9 +7,10 @@ import { resolveXProof } from '@/pages/x/utils/x-proofs'
 
 type XProofListProps = {
   evidence: XEvidence[]
+  competitor?: string
 }
 
-export function XProofList({ evidence }: XProofListProps) {
+export function XProofList({ evidence, competitor }: XProofListProps) {
   const { round, indicators } = useXRound()
   const [openTopic, setOpenTopic] = useState<string | null>(null)
 
@@ -19,7 +20,7 @@ export function XProofList({ evidence }: XProofListProps) {
         {evidence.map((item, index) => (
           <li key={index}>
             <XProofRow
-              proof={resolveXProof(item, { round, indicators })}
+              proof={resolveXProof(item, { round, indicators, competitor })}
               onOpenSignal={setOpenTopic}
             />
           </li>

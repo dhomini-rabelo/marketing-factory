@@ -22,7 +22,7 @@ export function XPerformancePosts({ opening }: XPerformancePostsProps) {
   return accounts.map(({ name, urls }) => (
     <div key={name} role="group" aria-label={name} className="grid gap-1">
       <p className="text-xs font-semibold text-ink-2">{name}</p>
-      <XProofList evidence={toXEvidence(urls)} />
+      <XProofList evidence={toXEvidence(urls)} competitor={name} />
     </div>
   ))
 }
