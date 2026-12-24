@@ -2,8 +2,8 @@
   "opening": {
     "question": "Que peso o YouTube tem na escolha de uma ferramenta de trabalho, e quem aparece quando a pessoa procura?",
     "answers": {
-      "brazil": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, em geral, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
-      "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 14 dos 16 vídeos vistos têm algum interesse comercial."
+      "brazil": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
+      "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 14 dos 16 vídeos lidos têm algum interesse comercial."
     },
     "certainty": "medium",
     "certaintyReason": "O alcance e a ocupação da busca têm boa base. O peso na escolha de software é incerto: os números vêm quase todos de quem vende vídeo, anúncio ou serviço ligado ao assunto, e os casos de empresas não foram auditados.",
@@ -45,7 +45,7 @@
       "title": "No Brasil, o YouTube alcança a grande maioria de quem usa internet, e quem já é usuário volta quase todo dia",
       "reach": "154 milhões de pessoas",
       "market": "brazil",
-      "certainty": "high",
+      "certainty": "medium",
       "counterpoint": "O primeiro número é alcance de anúncio, não uso. O segundo só ouviu quem já usa o YouTube, então não vale para todos os brasileiros. Nenhum dos dois fala de programa de trabalho.",
       "evidences": [
         {
@@ -89,7 +89,7 @@
       "reach": "1.000 pessoas em 2026 e 1.099 em 2025",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "As respostas não dizem qual tutorial a pessoa procura nem se envolve programa de trabalho. As edições de 2025 e 2026 são pesquisas separadas.",
+      "counterpoint": "As respostas não dizem qual tutorial a pessoa procura nem se envolve programa de trabalho. As edições de 2025 e 2026 são pesquisas separadas. O número de 2025 foi lido pela ordem de um gráfico.",
       "evidences": [
         {
           "kind": "page",
@@ -101,21 +101,6 @@
           "url": "https://blog.opinionbox.com/youtube-no-brasil/",
           "method": null,
           "publishedAt": "2026",
-          "readAt": "2026-12-24",
-          "market": "brazil",
-          "isInterested": false,
-          "warnings": []
-        },
-        {
-          "kind": "page",
-          "text": "Tutoriais são procurados por 49% do público.",
-          "isLiteral": true,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Central do Varejo, sobre a pesquisa da Opinion Box",
-          "url": "https://centraldovarejo.com.br/84-dos-brasileiros-buscam-videos-de-produtos-no-youtube-antes-de-comprar/",
-          "method": null,
-          "publishedAt": "2026-09-19",
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
@@ -223,7 +208,7 @@
       "tag": "compra de tecnologia",
       "title": "Entre quem compra para empresas, o YouTube já pesa na decisão e aparece à frente do LinkedIn, a rede que costuma ser associada ao trabalho",
       "reach": "2 pesquisas",
-      "market": "abroad",
+      "market": "unstated",
       "certainty": "medium",
       "counterpoint": "Da Gartner, lemos só o resumo na busca. A Forrester põe Facebook e Instagram na frente do YouTube e não diz os países nem o que foi comprado. Nenhuma fala de quem assina uma ferramenta sozinho.",
       "evidences": [
@@ -607,8 +592,8 @@
     {
       "id": "tarefa-ensina-o-que-ja-se-tem",
       "tag": "busca pela tarefa",
-      "title": "Quem busca em português como gravar ou resumir uma reunião encontra aula de criador, quase sempre sobre um recurso que já tem, e não as marcas estudadas",
-      "reach": "55 posições em 11 buscas; 27 vídeos diferentes",
+      "title": "Quem busca em português como gravar ou resumir uma reunião encontra aula de criador, muitas vezes sobre um recurso do Google ou da Microsoft, e nenhum canal oficial das marcas estudadas",
+      "reach": "55 posições em 11 buscas; 27 dos 41 vídeos diferentes foram lidos",
       "market": "brazil",
       "certainty": "medium",
       "counterpoint": "As marcas não estão ausentes: aparecem como ferramenta mostrada por outra pessoa. A busca foi vista em um dia e sem login, e o YouTube muda o resultado para cada pessoa.",
@@ -632,7 +617,7 @@
         },
         {
           "kind": "sample_count",
-          "text": "Dos 27 vídeos diferentes, 22 são tutoriais. O recurso próprio do Google é a ferramenta principal em 9, o Copilot em 3 e uma das seis marcas em 5: Tactiq em 2, tl;dv em 2 e Fireflies em 1.",
+          "text": "Dos 27 vídeos lidos, 22 são tutoriais. O recurso próprio do Google é a ferramenta principal em 9, o Copilot em 3 e uma das seis marcas em 5: Tactiq em 2, tl;dv em 2 e Fireflies em 1.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -677,17 +662,15 @@
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         }
       ]
     },
     {
       "id": "ingles-compara-e-vende",
       "tag": "busca pela tarefa",
-      "title": "Em inglês, a mesma categoria já virou vitrine de compra: há listas de melhores ferramentas, e quase todo vídeo ganha algo com a indicação",
-      "reach": "16 vídeos em inglês e 27 em português",
+      "title": "Em inglês, a mesma categoria já virou vitrine de compra: há listas de melhores ferramentas, e quase todo vídeo lido tem algum interesse comercial",
+      "reach": "16 vídeos lidos nas buscas em inglês e 27 nas buscas em português",
       "market": "abroad",
       "certainty": "medium",
       "counterpoint": "As buscas não são idênticas: em inglês, uma delas já pedia a melhor ferramenta. São 16 vídeos, dois deles em português. A falta de aviso em português não prova que não houve pagamento.",
@@ -748,7 +731,7 @@
           "method": null,
           "publishedAt": "2026-09-26",
           "readAt": "2026-12-24",
-          "market": "unstated",
+          "market": "abroad",
           "isInterested": true,
           "warnings": []
         }
@@ -757,15 +740,15 @@
     {
       "id": "marca-no-brasil-so-meetgeek",
       "tag": "busca pela marca",
-      "title": "Mesmo quando a pessoa digita o nome da marca em português, quem responde é um criador; a MeetGeek é a única das seis que aparece com canal próprio",
-      "reach": "50 posições",
+      "title": "Quando a pessoa digita o nome da marca em português, quem ensina é quase sempre um criador: das seis, só a MeetGeek tem vídeo próprio entre os primeiros resultados",
+      "reach": "60 posições em 12 buscas, 50 delas de vídeo",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "O título traduzido não prova que o vídeo seja falado em português. Estar na busca pelo próprio nome também não traz quem ainda não conhece a marca.",
+      "counterpoint": "As marcas não estão ausentes: o canal de cinco delas aparece como resultado, mas sem um vídeo que responda à busca, exceto na MeetGeek. O título traduzido não prova que o vídeo seja falado em português.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Há 8 posições de canal oficial em 50. As 8 são da MeetGeek, nas buscas pelo nome dela.",
+          "text": "Há 8 vídeos de canal oficial em 50 posições de vídeo, todos da MeetGeek, nas buscas pelo nome dela. Nas outras 10 posições, que são canais e listas, também aparecem Fireflies (3), MeetGeek (2), Otter, Fathom e Tactiq (1 cada). A tl;dv não aparece.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -820,14 +803,14 @@
       "id": "titulo-em-portugues-video-em-ingles",
       "tag": "idioma",
       "title": "Quem procura uma marca em português pode clicar em um título em português e cair em um vídeo de outro idioma",
-      "reach": "12 de 30 vídeos",
+      "reach": "12 de 30 vídeos lidos",
       "market": "brazil",
       "certainty": "medium",
       "counterpoint": "Não se sabe se esses vídeos têm dublagem automática, o que mudaria a experiência. Nas buscas pela tarefa, os 27 vídeos são em português.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "12 dos 30 vídeos não são em português: 11 estão em inglês e 1 está marcado como espanhol. São 5 nas buscas do Fathom, 3 do Fireflies, 2 do Otter, 1 da tl;dv e 1 do Tactiq.",
+          "text": "12 dos 30 vídeos lidos não são em português: 11 estão em inglês e 1 está marcado como espanhol. São 5 nas buscas do Fathom, 3 do Fireflies, 2 do Otter, 1 da tl;dv e 1 do Tactiq.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -844,7 +827,7 @@
         },
         {
           "kind": "video",
-          "text": "Na busca em português, o título aparece como \"Como usar o aplicativo gratuito Fathom AI Note Taker\". O título original e o idioma registrado são em inglês.",
+          "text": "Na busca em português, o título aparece como \"Como usar o aplicativo gratuito Fathom AI Note Taker\". O título original e o idioma registrado são em inglês, e o vídeo é patrocinado pela Fathom.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -853,13 +836,13 @@
           "method": null,
           "publishedAt": "2024-08-22",
           "readAt": "2026-12-24",
-          "market": "unstated",
-          "isInterested": false,
+          "market": "abroad",
+          "isInterested": true,
           "warnings": []
         },
         {
           "kind": "video",
-          "text": "Tutorial do Otter em inglês, entre os cinco primeiros de \"otter ai como usar\".",
+          "text": "Tutorial do Otter em inglês, com título traduzido, entre os cinco primeiros de \"otter ai como usar\". O canal divulga links que pagam comissão.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -868,8 +851,8 @@
           "method": null,
           "publishedAt": "2024-11-27",
           "readAt": "2026-12-24",
-          "market": "unstated",
-          "isInterested": false,
+          "market": "abroad",
+          "isInterested": true,
           "warnings": []
         }
       ]
@@ -877,15 +860,15 @@
     {
       "id": "marca-no-exterior",
       "tag": "busca pela marca",
-      "title": "No exterior, ter canal próprio não garante a busca pelo próprio nome: a MeetGeek ocupa espaço, inclusive na busca por uma rival, enquanto Fathom e tl;dv não aparecem",
-      "reach": "109 posições",
+      "title": "No exterior, ter canal próprio não garante a busca pelo próprio nome: a MeetGeek ocupa espaço até na busca por uma rival, a Fathom não aparece e a tl;dv só aparece uma vez, sem vídeo",
+      "reach": "120 posições em 24 buscas, 109 delas de vídeo",
       "market": "abroad",
       "certainty": "medium",
       "counterpoint": "Buscas em inglês não representam um país. A marca ainda pode estar presente por criadores pagos, que esta contagem não separa.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Há 20 posições de canal oficial em 109: MeetGeek 11, Tactiq 6, Fireflies 2 e Otter 1. Fathom e tl;dv não têm nenhuma.",
+          "text": "Há 20 vídeos de canal oficial em 109 posições de vídeo: MeetGeek 11, Tactiq 6, Fireflies 2 e Otter 1. Nas outras 11 posições, que são canais e listas, aparecem Tactiq, Fireflies e MeetGeek (3 cada) e tl;dv (1). A Fathom não aparece em nenhuma.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -938,10 +921,10 @@
       "id": "video-antigo-no-topo",
       "tag": "idade",
       "title": "Para gravar no Google Meet, um vídeo de 2021 ainda lidera a busca em português: a explicação que a pessoa recebe pode ser anterior às mudanças do produto",
-      "reach": "6 de 27 vídeos",
+      "reach": "6 de 27 vídeos lidos",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "A maioria do topo é de 2024 em diante. Não verificamos se o passo a passo antigo ainda funciona.",
+      "counterpoint": "A maioria dos vídeos lidos é de 2024 em diante. Não verificamos se o passo a passo antigo ainda funciona.",
       "evidences": [
         {
           "kind": "video",
@@ -956,13 +939,11 @@
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": true,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         },
         {
           "kind": "sample_count",
-          "text": "6 dos 27 vídeos são anteriores a 2024.",
+          "text": "6 dos 27 vídeos lidos são anteriores a 2024.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -990,9 +971,7 @@
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         }
       ]
     },
@@ -1007,7 +986,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Das 25 posições, 6 são de marcas menores da categoria e nenhuma é das seis marcas estudadas. O vídeo mais visto tem 1.180 visualizações.",
+          "text": "Das 25 posições, 7 são de marcas menores da categoria (Grabar 3, Speakwise 2, Caravela Chat 1 e Glogue 1) e nenhuma é das seis marcas estudadas. O vídeo mais visto, que não é de nenhuma delas, tem 1.180 visualizações.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1067,21 +1046,19 @@
           "method": null,
           "publishedAt": "2026-12-12",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "unstated",
           "isInterested": true,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         }
       ]
     },
     {
       "id": "busca-mistura-aparelho",
       "tag": "intenção",
-      "title": "A palavra \"gravador\" leva a aparelhos de bolso, não a programas: no Brasil, a categoria ainda divide o nome com um produto físico",
+      "title": "Quem busca o \"melhor gravador de reunião\" encontra aparelhos, não programas: a categoria ainda divide o nome com um produto físico",
       "reach": "2 buscas",
       "market": "brazil",
-      "certainty": "medium",
+      "certainty": "low",
       "counterpoint": "São poucas buscas. O Plaud também resume reunião com IA, então parte dessas pessoas pode querer a mesma coisa.",
       "evidences": [
         {
@@ -1114,9 +1091,7 @@
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ]
+          "warnings": []
         },
         {
           "kind": "video",
@@ -1163,7 +1138,7 @@
         },
         {
           "kind": "video",
-          "text": "Quem ensina a anotação automática do Google Meet é uma parceira que vende consultoria.",
+          "text": "Um dos vídeos que ensinam a anotação automática do Google Meet é de uma parceira que vende consultoria.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
