@@ -1,6 +1,6 @@
 import { CompetitorEmpty } from '@/pages/seo/components/competitor/competitor-empty'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
-import { formatNumber } from '@/pages/seo/utils/format-number'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { SeoFolder } from '@/pages/seo/utils/seo-items'
 
 type SeriesFoldersProps = {

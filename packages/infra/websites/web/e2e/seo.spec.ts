@@ -6,6 +6,7 @@ import {
   saveCompetitorsViaApi,
   saveSeoRoundViaApi,
 } from '@e2e/helpers/project-api'
+import { openSeoTab } from '@e2e/helpers/seo-tabs'
 import { returnToWindow } from '@e2e/helpers/window'
 
 const COMPETITOR_TAB_NAME = 'Fireflies.ai'
@@ -23,15 +24,17 @@ test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba
   await approveCompetitorsViaApi(request, project.id)
 
   await page.goto(`/projects/${project.id}/channels/seo`)
-  await expect(page.getByRole('heading', { name: 'SEO e blog', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  await openSeoTab(page, 'Pesquisa avançada')
   await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
-  await page.getByRole('button', { name: 'Copiar prompt' }).click()
+  await page.getByRole('region', { name: 'Pesquisa avançada', exact: true }).getByRole('button', { name: 'Copiar prompt' }).click()
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
   expect(prompt).toContain(`/projects/${project.id}/seo/rounds`)
 
   await saveSeoRoundViaApi(project.id)
   await page.reload()
   await returnToWindow(page)
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/seo/pesquisa-avancada`)
 
   const tabs = page.getByRole('navigation', { name: 'Visão geral ou um concorrente' })
   await expect(tabs.getByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true')

@@ -3,10 +3,12 @@ import { ChannelAnalysisRepository } from '@domain/competitor-analysis/applicati
 import {
   Channel,
   ChannelAnalysis,
+  SeoScore,
 } from '@domain/competitor-analysis/enterprise/entities/channel-analysis'
 
 export class InMemoryChannelAnalysisRepository extends ChannelAnalysisRepository {
   public items: ChannelAnalysis[] = []
+  public seoScores: Array<SeoScore & { projectId: ID }> = []
 
   async replaceForChannel(
     analysis: ChannelAnalysis,
@@ -35,6 +37,12 @@ export class InMemoryChannelAnalysisRepository extends ChannelAnalysisRepository
 
   async listCollected(projectId: ID): Promise<ChannelAnalysis[]> {
     return this.items.filter((item) => item.props.projectId.isEqual(projectId))
+  }
+
+  async findSeoScore(projectId: ID): Promise<SeoScore | null> {
+    const stored = this.seoScores.find((item) => item.projectId.isEqual(projectId))
+
+    return stored ? { score: stored.score, collectedAt: stored.collectedAt } : null
   }
 
   private isSameChannel(first: ChannelAnalysis, second: ChannelAnalysis): boolean {

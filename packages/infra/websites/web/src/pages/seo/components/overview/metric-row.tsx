@@ -7,9 +7,10 @@ type MetricRowProps = {
   competitor: SeoRoundCompetitor
   columns: OverviewColumn[]
   bestValues: Record<string, number | null>
+  maximums: Record<string, number>
 }
 
-export function MetricRow({ competitor, columns, bestValues }: MetricRowProps) {
+export function MetricRow({ competitor, columns, bestValues, maximums }: MetricRowProps) {
   return (
     <tr data-competitor={competitor.name}>
       <td className="border-t border-line py-1 pl-4 pr-2 text-left">
@@ -19,7 +20,7 @@ export function MetricRow({ competitor, columns, bestValues }: MetricRowProps) {
       {columns.map((column) => {
         const value = readProfileNumber(competitor.profile, column.metricKey)
         const isBest = value !== null && value === bestValues[column.id]
-        return <MetricCell key={column.id} column={column} competitor={competitor} isBest={isBest} />
+        return <MetricCell key={column.id} column={column} competitor={competitor} isBest={isBest} columnMax={maximums[column.id] ?? 0} />
       })}
     </tr>
   )

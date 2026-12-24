@@ -8,6 +8,7 @@ import {
   type ChannelFindingInput,
   type CompetitorInput,
 } from '@e2e/helpers/project-api'
+import { SEO_MENU_LINK_NAME, openSeoTab } from '@e2e/helpers/seo-tabs'
 import { chooseProjectInSelect, returnToWindow } from '@e2e/helpers/window'
 
 const CHANNEL_LINK_SELECTOR = 'a[href*="/channels/"]:not([href$="/channels/seo"])'
@@ -60,7 +61,7 @@ test('mostra os oito canais sem coleta na ordem e com as chaves da API', async (
 
   await page.goto(`/projects/${project.id}`)
   const sidebar = page.getByRole('complementary')
-  await expect(sidebar.getByRole('heading', { name: 'Pesquisa inicial' })).toBeVisible()
+  await expect(sidebar.getByRole('region', { name: 'Redes sociais' })).toBeVisible()
   await expect(sidebar.locator(CHANNEL_LINK_SELECTOR)).toHaveCount(8)
 
   expect(apiChannels).toHaveLength(8)
@@ -69,9 +70,10 @@ test('mostra os oito canais sem coleta na ordem e com as chaves da API', async (
   await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(8)
   await expect(sidebar.getByText('parcial sem login', { exact: true })).toHaveCount(4)
 
-  await sidebar.getByRole('link', { name: /SEO e blog/ }).click()
+  await sidebar.getByRole('link', { name: SEO_MENU_LINK_NAME }).click()
   await expect(page).toHaveURL(channelHref(project.id, 'seo'))
-  await expect(page.getByRole('heading', { name: 'SEO e blog', level: 1 })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  await openSeoTab(page, 'Pesquisa avançada')
   await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
 })
 

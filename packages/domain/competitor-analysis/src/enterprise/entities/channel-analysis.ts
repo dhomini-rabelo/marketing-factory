@@ -22,6 +22,11 @@ export const CHANNEL_ORDER: Channel[] = [
   Channel.ADS,
 ]
 
+export type SeoScore = {
+  score: number
+  collectedAt: Date
+}
+
 export const PARTIAL_CHANNELS: Channel[] = [
   Channel.X_NETWORK,
   Channel.TIKTOK,

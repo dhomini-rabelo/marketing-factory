@@ -3,6 +3,7 @@ import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { MetricHeaderCell } from '@/pages/seo/components/overview/metric-header-cell'
 import { MetricRow } from '@/pages/seo/components/overview/metric-row'
 import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import { findColumnMaximums } from '@/pages/seo/utils/column-maximums'
 import { findBestValues, sortByColumn, type SortDirection } from '@/pages/seo/utils/overview-metrics'
 
 type MetricTableProps = {
@@ -20,6 +21,7 @@ export function MetricTable({ competitors, columns }: MetricTableProps) {
   const isSortable = competitors.length > 1
   const sortedColumn = columns.find((column) => column.id === sortState.columnId)
   const rows = sortedColumn ? sortByColumn({ competitors, column: sortedColumn, direction: sortState.direction }) : competitors
+  const maximums = findColumnMaximums(competitors, columns)
   const bestValues = isSortable ? findBestValues(competitors, columns) : {}
 
   function handleSort(columnId: string) {
@@ -51,7 +53,7 @@ export function MetricTable({ competitors, columns }: MetricTableProps) {
       </thead>
       <tbody>
         {rows.map((competitor) => (
-          <MetricRow key={competitor.name} competitor={competitor} columns={columns} bestValues={bestValues} />
+          <MetricRow key={competitor.name} competitor={competitor} columns={columns} bestValues={bestValues} maximums={maximums} />
         ))}
       </tbody>
     </table>

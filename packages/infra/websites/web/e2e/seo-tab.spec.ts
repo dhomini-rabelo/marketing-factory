@@ -1,0 +1,305 @@
+import { expect, test, type Locator } from '@playwright/test'
+import { NEAR_TOP_TEN_QUERY_COUNT } from '../../../http/scripts/seed-demo-search-snapshot'
+import { SEO_DEMO_COMPETITORS } from '../../../http/scripts/seed-demo-seo'
+import {
+  approveCompetitorsViaApi,
+  createProjectViaApi,
+  saveCompetitorsViaApi,
+  saveDocumentViaApi,
+  saveSearchSnapshotsViaApi,
+  saveSeoRoundViaApi,
+} from '@e2e/helpers/project-api'
+import {
+  buildHotNewsBody,
+  buildPostCalendarBody,
+  formatIsoDate,
+  shiftIsoDate,
+  type CalendarBodyPost,
+} from '@e2e/helpers/seo-documents'
+import { SEO_MENU_LINK_NAME, SEO_TAB_LABELS, openSeoTab, seoTabBar } from '@e2e/helpers/seo-tabs'
+import { returnToWindow } from '@e2e/helpers/window'
+import {
+  HOT_NEWS_DOCUMENT_TITLE,
+  POST_CALENDAR_DOCUMENT_TITLE,
+} from '../src/layout/utils/prompts/document-titles'
+import { HOT_NEWS_WINDOW_DAYS } from '../src/layout/utils/prompts/hot-news-limits'
+import { formatCalendarDate } from '../src/pages/search-performance/utils/format-snapshot-values'
+import { SEO_CHANNEL_STYLES } from '../src/pages/seo/utils/seo-channel-styles'
+
+const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
+const HEADER_ROW_COUNT = 1
+const TAB_HEADINGS = [
+  'Calendário (blog e site)',
+  'Desempenho dos posts',
+  'Planejamento de posts',
+  'Site no Google',
+  'Palavras-chave',
+  'Pesquisa inicial',
+  'Pesquisa avançada',
+]
+const OLDER_NEWS_AGE_DAYS = 2
+
+function firstClassOf(className: string): RegExp {
+  return new RegExp(className.split(' ')[0])
+}
+
+test.describe('aba SEO e navegação do projeto', () => {
+  test('percorre o menu, as abas do início, as sete abas de SEO, notícias, calendário e a remissão do retrato', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request)
+    await saveCompetitorsViaApi(
+      request,
+      project.id,
+      SEO_DEMO_COMPETITORS.map(({ name, role }) => ({ name, role })),
+    )
+    await approveCompetitorsViaApi(request, project.id)
+    await saveSearchSnapshotsViaApi(project.id)
+    await saveSeoRoundViaApi(project.id)
+
+    const menu = page.getByRole('navigation', { name: 'Projeto' })
+    const projectTabs = page.getByRole('navigation', { name: 'Abas do projeto' })
+    const projectUrl = `/projects/${project.id}`
+    const main = page.getByRole('main')
+    const planning = page.getByRole('region', { name: 'Planejamento de posts', exact: true })
+    const calendarGrid = page.getByRole('region', { name: 'Calendário (blog e site)', exact: true })
+
+    await page.goto(projectUrl)
+
+    await test.step('menu: Início, SEO e depois os canais, sem título de grupo', async () => {
+      await expect(menu.getByRole('link', { name: /Anúncios/ })).toBeVisible()
+      const names = await menu.getByRole('link').allTextContents()
+      const indexOf = (pattern: RegExp) => names.findIndex((name) => pattern.test(name))
+
+      expect(indexOf(/^Início$/)).toBe(0)
+      expect(indexOf(SEO_MENU_LINK_NAME)).toBe(1)
+      expect(indexOf(/Site e preço/)).toBeGreaterThan(1)
+      expect(indexOf(/Anúncios/)).toBeGreaterThan(1)
+      await expect(menu.getByRole('heading')).toHaveCount(0)
+    })
+
+    await test.step('início: abas Dados do projeto e Concorrentes', async () => {
+      await menu.getByRole('link', { name: 'Início', exact: true }).click()
+      await expect(page).toHaveURL(projectUrl)
+      const dataTab = projectTabs.getByRole('link', { name: 'Dados do projeto' })
+      const competitorsTab = projectTabs.getByRole('link', { name: /Concorrentes/ })
+      await expect(dataTab).toHaveAttribute('aria-current', 'page')
+      await expect(competitorsTab).not.toHaveAttribute('aria-current', 'page')
+
+      await competitorsTab.click()
+      await expect(page).toHaveURL(`${projectUrl}/competitors`)
+      await expect(competitorsTab).toHaveAttribute('aria-current', 'page')
+
+      await page.goto(`${projectUrl}/competitors`)
+      await expect(competitorsTab).toHaveAttribute('aria-current', 'page')
+    })
+
+    await test.step('canal: Anúncios abre o canal pelo menu', async () => {
+      await menu.getByRole('link', { name: /Anúncios/ }).click()
+      await expect(page).toHaveURL(`${projectUrl}/channels/ads`)
+      await expect(page.getByRole('heading', { name: 'Anúncios', level: 1 })).toBeVisible()
+    })
+
+    await test.step('SEO: sete abas na ordem, Calendário aberto e vazio, e cada aba com o seu bloco', async () => {
+      await menu.getByRole('link', { name: SEO_MENU_LINK_NAME }).click()
+      await expect(page).toHaveURL(`${projectUrl}/channels/seo`)
+      await expect(seoTabBar(page).getByRole('link')).toHaveText(SEO_TAB_LABELS)
+      await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[0])
+
+      await expect(calendarGrid.getByText('Ainda não há calendário.')).toBeVisible()
+      await expect(planning).toHaveCount(0)
+      await calendarGrid.getByRole('link', { name: 'Gerar o calendário em Planejamento' }).click()
+      await expect(page).toHaveURL(`${projectUrl}/channels/seo/planejamento`)
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[2])
+      await expect(planning.getByText('Nenhum calendário de posts gravado ainda')).toBeVisible()
+      await expect(planning.locator('ol > li').first()).toBeVisible()
+      await expect(planning.getByRole('button', { name: 'Copiar prompt do calendário' })).toBeVisible()
+      await expect(calendarGrid).toHaveCount(0)
+
+      await openSeoTab(page, 'Site no Google')
+      await expect(page).toHaveURL(`${projectUrl}/channels/seo/site-no-google`)
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[3])
+      await expect(page.getByRole('region', { name: 'Site no Google', exact: true })).toContainText('1.240')
+
+      await openSeoTab(page, 'Palavras-chave')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[4])
+      await expect(
+        page
+          .getByRole('region', { name: 'Palavras-chave', exact: true })
+          .getByRole('table', { name: QUERIES_TABLE_NAME })
+          .getByRole('row'),
+      ).toHaveCount(NEAR_TOP_TEN_QUERY_COUNT + HEADER_ROW_COUNT)
+
+      await openSeoTab(page, 'Pesquisa inicial')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[5])
+      await expect(page.getByRole('region', { name: 'Pesquisa inicial', exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Visão geral' })).toHaveCount(0)
+
+      await openSeoTab(page, 'Pesquisa avançada')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[6])
+      await expect(
+        page
+          .getByRole('region', { name: 'Pesquisa avançada', exact: true })
+          .getByRole('button', { name: 'Visão geral' }),
+      ).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    await test.step('atualizar análise: abre o cartão de novo retrato', async () => {
+      await openSeoTab(page, 'Desempenho dos posts')
+      const performance = page.getByRole('region', { name: 'Desempenho dos posts', exact: true })
+      const refresh = performance.getByRole('button', { name: 'Atualizar análise de páginas' })
+      await refresh.click()
+      await expect(refresh).toHaveAttribute('aria-expanded', 'true')
+      await expect(performance.getByText('Gravar um novo retrato')).toBeVisible()
+    })
+
+    const today = formatIsoDate(new Date())
+    const newestNews = {
+      publishedAt: today,
+      title: 'Oficinas passam a vender por assinatura',
+      source: 'Portal da Oficina',
+      url: 'https://noticias.example/assinatura-oficinas',
+      summary: 'Resumo da notícia mais nova',
+      whyItMatters: 'Muda o preço que o cliente espera',
+      hook: 'Como cobrar assinatura na oficina',
+      isVerified: true,
+    }
+    const olderNews = {
+      publishedAt: shiftIsoDate(today, -OLDER_NEWS_AGE_DAYS),
+      title: 'Fabricante anuncia nova linha de ferramentas',
+      source: 'Revista do Reparo',
+      url: 'https://noticias.example/nova-linha-ferramentas',
+      summary: 'Resumo da notícia mais antiga',
+      whyItMatters: 'Abre espaço para comparativos',
+      hook: 'Comparativo da nova linha',
+      isVerified: false,
+    }
+    const calendarPosts: CalendarBodyPost[] = [
+      {
+        date: today,
+        channel: 'blog',
+        title: 'Como cobrar assinatura em oficina pequena',
+        mainQuery: 'cobrar assinatura oficina',
+        intent: 'informacional',
+        type: 'guia',
+        reason: 'Consulta perto do top 10',
+        newsUrl: newestNews.url,
+      },
+      {
+        date: today,
+        channel: 'site',
+        title: 'Página de preços da oficina',
+        mainQuery: 'preço serviço oficina',
+        intent: 'comercial',
+        type: 'página de serviço',
+        reason: 'Página sem tráfego',
+        newsUrl: null,
+      },
+    ]
+    const [blogPost, sitePost] = calendarPosts
+
+    await test.step('notícias: prompt, gravação pela API e lista na ordem', async () => {
+      await openSeoTab(page, 'Planejamento')
+      const newsArticle = planning.getByRole('article', { name: HOT_NEWS_DOCUMENT_TITLE })
+      await newsArticle.getByRole('button', { name: 'Pesquisar notícias quentes' }).click()
+      await newsArticle.getByRole('button', { name: 'Copiar prompt', exact: true }).click()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/projects/${project.id}`)
+
+      await saveDocumentViaApi(request, project.id, {
+        title: HOT_NEWS_DOCUMENT_TITLE,
+        description: 'Notícias do nicho gravadas pelo e2e',
+        body: buildHotNewsBody({ researchedAt: today, items: [olderNews, newestNews] }),
+      })
+      await page.reload()
+      await returnToWindow(page)
+
+      await expect(newsArticle).toContainText(formatCalendarDate(today))
+      await expect(newsArticle).toContainText(formatCalendarDate(shiftIsoDate(today, -HOT_NEWS_WINDOW_DAYS)))
+      const items = newsArticle.getByRole('listitem')
+      await expect(items).toHaveCount(2)
+      const newestLink = items.nth(0).getByRole('link', { name: newestNews.title })
+      const olderLink = items.nth(1).getByRole('link', { name: olderNews.title })
+      await expect(newestLink).toHaveAttribute('href', newestNews.url)
+      await expect(olderLink).toHaveAttribute('href', olderNews.url)
+      await expect(newsArticle.getByText('não verificada', { exact: true })).toHaveCount(1)
+      await expect(items.nth(1).getByText('não verificada', { exact: true })).toBeVisible()
+    })
+
+    await test.step('calendário: prompt e gravação pela API', async () => {
+      await planning.getByRole('button', { name: 'Copiar prompt do calendário' }).click()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(`/projects/${project.id}/documents`)
+
+      await saveDocumentViaApi(request, project.id, {
+        title: POST_CALENDAR_DOCUMENT_TITLE,
+        description: 'Documento do calendário gravado pelo e2e',
+        body: buildPostCalendarBody({ generatedAt: today, posts: calendarPosts }),
+      })
+    })
+
+    await test.step('pauta e grade: títulos, canais e selo de notícia só no post do blog', async () => {
+      await page.reload()
+      await returnToWindow(page)
+
+      await expect(planning).toContainText(`Gerado em ${formatCalendarDate(today)}`)
+      await expect(planning).toContainText('Retrato do Search Console')
+      const plan = planning.getByRole('table', { name: 'Pauta do mês' })
+      const blogRow = plan.getByRole('row').filter({ hasText: blogPost.title })
+      const siteRow = plan.getByRole('row').filter({ hasText: sitePost.title })
+      await expect(blogRow).toContainText(SEO_CHANNEL_STYLES.blog.label)
+      await expect(siteRow).toContainText(SEO_CHANNEL_STYLES.site.label)
+      await expect(blogRow.getByRole('link', { name: 'notícia' })).toHaveAttribute('href', newestNews.url)
+      await expect(siteRow.getByRole('link', { name: 'notícia' })).toHaveCount(0)
+
+      await openSeoTab(page, 'Calendário')
+      const blogCell = calendarGrid.locator(`[title^="${blogPost.title}"]`)
+      const siteCell = calendarGrid.locator(`[title^="${sitePost.title}"]`)
+      await expect(blogCell).toContainText(blogPost.title)
+      await expect(siteCell).toContainText(sitePost.title)
+      await expect(blogCell).toHaveClass(firstClassOf(SEO_CHANNEL_STYLES.blog.className))
+      await expect(siteCell).toHaveClass(firstClassOf(SEO_CHANNEL_STYLES.site.className))
+      await expect(blogCell.getByRole('link', { name: 'notícia' })).toHaveAttribute('href', newestNews.url)
+      await expect(siteCell.getByRole('link', { name: 'notícia' })).toHaveCount(0)
+    })
+
+    await test.step('substituição: regravar o título troca o calendário inteiro', async () => {
+      const replacingPost: CalendarBodyPost = { ...sitePost, title: 'Página nova de garantia da oficina' }
+      await saveDocumentViaApi(request, project.id, {
+        title: POST_CALENDAR_DOCUMENT_TITLE,
+        description: 'Documento do calendário regravado pelo e2e',
+        body: buildPostCalendarBody({ generatedAt: today, posts: [replacingPost] }),
+      })
+      await page.reload()
+      await returnToWindow(page)
+
+      await openSeoTab(page, 'Calendário')
+      await expect(calendarGrid.locator(`[title^="${replacingPost.title}"]`)).toBeVisible()
+      await expect(page.getByText(blogPost.title)).toHaveCount(0)
+      await expect(page.getByText(sitePost.title)).toHaveCount(0)
+
+      await openSeoTab(page, 'Planejamento')
+      await expect(planning.getByText(replacingPost.title)).toBeVisible()
+      await expect(page.getByText(blogPost.title)).toHaveCount(0)
+      await expect(page.getByText(sitePost.title)).toHaveCount(0)
+    })
+
+    await test.step('retrato: a rota antiga leva à aba Site no Google', async () => {
+      await page.goto(`${projectUrl}/search-performance`)
+      await expect(page).toHaveURL(/\/channels\/seo\/site-no-google$/)
+      await expect(page.getByRole('region', { name: 'Site no Google', exact: true })).toBeVisible()
+    })
+
+    await test.step('documentos: os dois documentos aparecem em Dados do projeto', async () => {
+      await menu.getByRole('link', { name: 'Início', exact: true }).click()
+      await expect(projectTabs.getByRole('link', { name: 'Dados do projeto' })).toHaveAttribute('aria-current', 'page')
+      await expectDocumentListed(page.getByRole('button', { name: new RegExp(HOT_NEWS_DOCUMENT_TITLE) }))
+      await expectDocumentListed(page.getByRole('button', { name: new RegExp(POST_CALENDAR_DOCUMENT_TITLE) }))
+    })
+  })
+})
+
+async function expectDocumentListed(documentButton: Locator) {
+  await expect(documentButton).toHaveCount(1)
+  await expect(documentButton).toBeVisible()
+}

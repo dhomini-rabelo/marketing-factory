@@ -13,6 +13,7 @@
     "@domain/base": "workspace:*",
     "@domain/competitor-analysis": "workspace:*",
     "@domain/projects": "workspace:*",
+    "@domain/search-performance": "workspace:*",
     "@modules/utils": "workspace:*",
     "better-sqlite3": "13.2.0"
   },

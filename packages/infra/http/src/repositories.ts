@@ -4,6 +4,7 @@ import {
   SqliteCompetitorRepository,
   SqliteDocumentRepository,
   SqliteProjectRepository,
+  SqliteSearchSnapshotRepository,
   SqliteSeoRoundRepository,
 } from '@infra/db'
 import { readEnv } from '@infra/http/config/env'
@@ -14,3 +15,4 @@ export const documentRepository = new SqliteDocumentRepository(database)
 export const channelAnalysisRepository = new SqliteChannelAnalysisRepository(database)
 export const competitorRepository = new SqliteCompetitorRepository(database)
 export const seoRoundRepository = new SqliteSeoRoundRepository(database)
+export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)

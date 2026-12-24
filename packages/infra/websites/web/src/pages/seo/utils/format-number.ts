@@ -1,12 +1,4 @@
-const SEO_LOCALE = 'pt-BR'
-
-export function formatNumber(value: number): string {
-  return value.toLocaleString(SEO_LOCALE)
-}
-
-export function formatDecimal(value: number): string {
-  return value.toLocaleString(SEO_LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-}
+import { formatDecimal } from '@/pages/search-performance/utils/format-snapshot-values'
 
 export function formatDayMonth(isoDate: string): string {
   return isoDate.split('-').reverse().slice(0, 2).join('/')

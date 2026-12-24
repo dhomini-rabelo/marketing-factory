@@ -1,10 +1,8 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorApproval, type CompetitorsList } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
-import { mockApi } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SeoPage } from '@/pages/seo/page'
+import { renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
 
@@ -16,13 +14,12 @@ function buildList(approval: CompetitorApproval): CompetitorsList {
 }
 
 function renderPage(approval: CompetitorApproval) {
-  mockApi({
-    [roundsRoute]: { body: { rounds: [] } },
-    [competitorsRoute]: { body: buildList(approval) },
-  })
-  return renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-    routePath: '/projects/:projectId/channels/seo',
+  return renderSeoTab({
+    tab: 'pesquisa-avancada',
+    routes: {
+      [roundsRoute]: { body: { rounds: [] } },
+      [competitorsRoute]: { body: buildList(approval) },
+    },
   })
 }
 
@@ -49,7 +46,9 @@ describe('SeoPage without a round', () => {
     const link = await screen.findByRole('link', { name: 'Ir para Concorrentes' })
 
     expect(link).toHaveAttribute('href', `/projects/${PROJECT_ID}/competitors`)
-    expect(screen.getByRole('button', { name: 'Aprove a lista para liberar' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    const research = within(screen.getByRole('region', { name: 'Pesquisa avançada' }))
+
+    expect(research.getByRole('button', { name: 'Aprove a lista para liberar' })).toBeDisabled()
+    expect(research.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
   })
 })
