@@ -1,0 +1,54 @@
+import { XExternalLink } from '@/pages/x/components/common/x-external-link'
+import { XProofButton } from '@/pages/x/components/common/x-proof-button'
+import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { formatXDate } from '@/pages/x/utils/format-x-date'
+import { type XProof, XProofKind } from '@/pages/x/utils/x-proofs'
+
+type XProofRowProps = {
+  proof: XProof
+  onOpenSignal: (topic: string) => void
+}
+
+const PREVIEW_LENGTH = 90
+
+export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
+  const { goTo } = useXNavigation()
+
+  if (proof.kind === XProofKind.MISSING) {
+    return <span className="text-ink-3">prova não está mais gravada</span>
+  }
+
+  if (proof.kind === XProofKind.PROFILE) {
+    return <XExternalLink href={proof.url}>Perfil de {proof.name}</XExternalLink>
+  }
+
+  if (proof.kind === XProofKind.SIGNAL) {
+    return (
+      <XProofButton onClick={() => onOpenSignal(proof.topic)}>
+        <span lang={proof.language ?? undefined}>{proof.quote}</span>
+        {proof.quotePt && <span className="block text-ink-2">{proof.quotePt}</span>}
+      </XProofButton>
+    )
+  }
+
+  if (proof.kind === XProofKind.INDICATOR) {
+    return (
+      <XProofButton onClick={() => goTo(proof.tab, proof.focusKey)}>
+        {proof.name}: <b>{proof.valueText}</b>
+        {proof.sample !== null && <span className="text-ink-2"> · amostra {proof.sample}</span>}
+      </XProofButton>
+    )
+  }
+
+  const isLong = proof.text.length > PREVIEW_LENGTH
+
+  return (
+    <XProofButton onClick={() => goTo(proof.tab, proof.focusKey)}>
+      {isLong ? `${proof.text.slice(0, PREVIEW_LENGTH)}…` : proof.text}
+      <span className="text-ink-2">
+        {' '}
+        · {formatXDate(proof.date)} · {proof.owner}
+      </span>
+    </XProofButton>
+  )
+}
