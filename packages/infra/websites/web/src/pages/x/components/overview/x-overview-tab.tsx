@@ -1,7 +1,9 @@
+import { XLearned } from '@/pages/x/components/overview/x-learned'
+
 export function XOverviewTab() {
   return (
-    <section aria-label="Visão geral">
-      <h2 className="text-lg font-bold">Visão geral</h2>
+    <section aria-label="Visão geral" className="grid min-w-0 gap-7">
+      <XLearned />
     </section>
   )
 }
