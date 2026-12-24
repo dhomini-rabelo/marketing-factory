@@ -1,9 +1,9 @@
 import type { XAgendaItem } from '@/api/models/x-round-document'
-import { XDetails } from '@/pages/x/components/common/x-details'
-import { XProofList } from '@/pages/x/components/common/x-proof-list'
+import { cn } from '@/layout/utils/styles'
 import { XReason } from '@/pages/x/components/common/x-reason'
+import { X_AGENDA_COLUMNS_CLASS_NAME } from '@/pages/x/components/overview/x-agenda-class-names'
+import { XAgendaRow } from '@/pages/x/components/overview/x-agenda-row'
 import { XSpacesPart } from '@/pages/x/components/overview/x-spaces-part'
-import { X_FORMAT_LABELS, X_OPENING_LABELS } from '@/pages/x/utils/x-labels'
 
 type XAgendaProps = {
   agenda: XAgendaItem[]
@@ -15,27 +15,24 @@ export function XAgenda({ agenda = [] }: XAgendaProps) {
       {agenda.length === 0 && <XReason field="agenda" />}
       {agenda.length > 0 && (
         <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">
-          {agenda.map((item, index) => (
-            <XDetails
-              key={index}
-              summary={
-                <span className="[overflow-wrap:anywhere]">
-                  <span className="font-semibold">
-                    {index + 1}. {item.title}
-                  </span>
-                  <span className="block text-ink-2">
-                    {X_FORMAT_LABELS[item.format]} ·{' '}
-                    {item.durationSeconds === null ? 'sem duração' : `${item.durationSeconds} s`} ·
-                    abertura: {X_OPENING_LABELS[item.opening]}
-                  </span>
-                  <span className="block">Deu certo se: {item.successSignal}</span>
-                </span>
-              }
-            >
-              {item.evidence.length === 0 && <XReason field="evidence" />}
-              <XProofList evidence={item.evidence} />
-            </XDetails>
-          ))}
+          <div
+            aria-hidden
+            className={cn(
+              'hidden border-b border-line py-2 pr-3.5 pl-[2.375rem] text-xs font-semibold text-ink-3 sm:grid',
+              X_AGENDA_COLUMNS_CLASS_NAME,
+            )}
+          >
+            <span>#</span>
+            <span>Pauta</span>
+            <span>Formato</span>
+            <span>Abertura</span>
+            <span>Prova</span>
+          </div>
+          <div>
+            {agenda.map((item, index) => (
+              <XAgendaRow key={index} item={item} position={index + 1} />
+            ))}
+          </div>
         </div>
       )}
     </XSpacesPart>

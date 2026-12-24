@@ -1,6 +1,8 @@
+import { cn } from '@/layout/utils/styles'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XSignalCard } from '@/pages/x/components/common/x-signal-card'
+import { X_REQUEST_COLUMNS_CLASS_NAME } from '@/pages/x/components/overview/x-request-class-names'
 import type { XRequestTopic } from '@/pages/x/utils/x-requests'
 
 type XRequestRowProps = {
@@ -13,14 +15,24 @@ export function XRequestRow({ topic }: XRequestRowProps) {
   return (
     <XDetails
       summary={
-        <span className="[overflow-wrap:anywhere]">
-          <span className="font-semibold">{topic.label}</span>
-          <span className="text-ink-2">
-            {' · '}
-            <XIndicatorValue indicatorKey={topic.countKey} />
-            {topic.signals.length === 1 ? ' sinal' : ' sinais'}
+        <span
+          className={cn(
+            'inline-grid w-[calc(100%-1.5rem)] align-top [overflow-wrap:anywhere]',
+            X_REQUEST_COLUMNS_CLASS_NAME,
+          )}
+        >
+          <span>
+            <span className="text-xs text-ink-3 sm:sr-only">Assunto: </span>
+            <span className="font-semibold">{topic.label}</span>
           </span>
-          <span className="block">“{newest.quotePt ?? newest.quote}”</span>
+          <span>
+            <span className="text-xs text-ink-3 sm:sr-only">Sinais: </span>
+            <XIndicatorValue indicatorKey={topic.countKey} />
+          </span>
+          <span>
+            <span className="text-xs text-ink-3 sm:sr-only">Frase: </span>
+            <span>“{newest.quotePt ?? newest.quote}”</span>
+          </span>
         </span>
       }
     >

@@ -14,24 +14,29 @@ export function XGaps({ gaps = [] }: XGapsProps) {
     <XSpacesPart title="Espaços">
       {gaps.length === 0 && <XReason field="gaps" />}
       {gaps.length > 0 && (
-        <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">
+        <div className="grid min-w-0 gap-2.5 text-[13px] sm:grid-cols-2">
           {gaps.map((gap, index) => (
-            <XDetails
+            <article
               key={index}
-              summary={
-                <span className="[overflow-wrap:anywhere]">
-                  <span className="font-semibold">{gap.title}</span>
-                  <span className="text-ink-2">
-                    {' '}
-                    · prova {X_GAP_STRENGTH_LABELS[gap.strength]}
-                  </span>
-                  <span className="block">{gap.why}</span>
-                </span>
-              }
+              aria-label={gap.title}
+              className="min-w-0 rounded-3 bg-card shadow-1"
             >
-              {gap.evidence.length === 0 && <XReason field="evidence" />}
-              <XProofList evidence={gap.evidence} />
-            </XDetails>
+              <XDetails
+                summary={
+                  <span className="[overflow-wrap:anywhere]">
+                    <span className="font-semibold">{gap.title}</span>
+                    <span className="text-ink-2">
+                      {' '}
+                      · prova {X_GAP_STRENGTH_LABELS[gap.strength]}
+                    </span>
+                    <span className="block">{gap.why}</span>
+                  </span>
+                }
+              >
+                {gap.evidence.length === 0 && <XReason field="evidence" />}
+                <XProofList evidence={gap.evidence} />
+              </XDetails>
+            </article>
           ))}
         </div>
       )}

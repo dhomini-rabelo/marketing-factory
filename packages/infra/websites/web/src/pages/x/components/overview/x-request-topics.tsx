@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import type { XSignal } from '@/api/models/x-competitor'
+import { cn } from '@/layout/utils/styles'
+import { X_REQUEST_COLUMNS_CLASS_NAME } from '@/pages/x/components/overview/x-request-class-names'
 import { XRequestRow } from '@/pages/x/components/overview/x-request-row'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -24,9 +26,22 @@ export function XRequestTopics({ signals }: XRequestTopicsProps) {
 
   return (
     <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">
+      <div
+        aria-hidden
+        className={cn(
+          'hidden border-b border-line py-2 pr-3.5 pl-[2.375rem] text-xs font-semibold text-ink-3 sm:grid',
+          X_REQUEST_COLUMNS_CLASS_NAME,
+        )}
+      >
+        <span>Assunto</span>
+        <span>Sinais</span>
+        <span>Frase</span>
+      </div>
+      <div>
       {shown.map((topic) => (
         <XRequestRow key={topic.countKey} topic={topic} />
       ))}
+      </div>
       {!showsAll && hidden.length > 0 && (
         <button
           type="button"

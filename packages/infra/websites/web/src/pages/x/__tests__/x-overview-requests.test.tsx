@@ -75,7 +75,8 @@ describe('X overview requests without a brand', () => {
     )
     const section = await renderSection(buildCategory({ signals }))
 
-    expect(section.getByText('“notes frase 3”')).toBeInTheDocument()
+    const row = section.getByText('“notes frase 3”').closest('summary')
+    expect(row).toHaveTextContent('Assunto: notesSinais: 3Frase: “notes frase 3”')
     expect(await section.findByText('3', { selector: '[data-indicator]' })).toBeInTheDocument()
     expect(section.queryByText('search', { selector: 'span' })).not.toBeInTheDocument()
 
