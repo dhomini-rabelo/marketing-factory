@@ -30,6 +30,16 @@ export function createSchema(database: Database): void {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (project_id, date, title)
     );
+    CREATE TABLE IF NOT EXISTS post_images (
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      slot INTEGER NOT NULL,
+      mime TEXT NOT NULL,
+      data BLOB NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (project_id, date, title, slot)
+    );
     CREATE TABLE IF NOT EXISTS channel_analyses (
       id TEXT NOT NULL,
       project_id TEXT NOT NULL REFERENCES projects(id),

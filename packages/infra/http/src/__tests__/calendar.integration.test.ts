@@ -136,7 +136,7 @@ describe('calendar post status route', () => {
     expect(marked.body).toEqual({ date: '2026-12-10', title: 'Como fazer ata', generated: true })
     expect(listed.status).toBe(200)
     expect(listed.body.posts).toEqual([
-      { date: '2026-12-10', title: 'Como fazer ata', content, updatedAt: expect.any(String) },
+      { date: '2026-12-10', title: 'Como fazer ata', content, updatedAt: expect.any(String), images: [] },
     ])
   })
 

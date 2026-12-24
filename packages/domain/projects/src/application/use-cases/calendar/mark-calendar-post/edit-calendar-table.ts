@@ -88,3 +88,21 @@ export function setCalendarPostStatus(body: string, change: PostStatusChange): s
 
   return matched ? rewritten.join('\n') : null
 }
+
+export function hasCalendarPost(body: string, post: { date: string; title: string }): boolean {
+  const lines = body.split(/\r?\n/)
+  const headerIndex = findHeaderIndex(lines)
+
+  if (headerIndex === NOT_FOUND_INDEX) return false
+
+  const lowerHeader = splitRow(lines[headerIndex]).map((cell) => cell.toLowerCase())
+  const dateIndex = lowerHeader.indexOf(DATE_COLUMN)
+  const titleIndex = lowerHeader.indexOf(TITLE_COLUMN)
+  const tableEnd = readTableEnd(lines, headerIndex)
+
+  return lines.slice(headerIndex + 1, tableEnd).some((line) => {
+    const cells = splitRow(line)
+
+    return cells[dateIndex] === post.date && cells[titleIndex] === post.title
+  })
+}

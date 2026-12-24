@@ -2,8 +2,11 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { getCalendarPostImage } from '@infra/http/routes/calendar/get-post-image'
 import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-posts'
 import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
+import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
+import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
@@ -43,6 +46,8 @@ app.get('/projects/:id/documents/:slug', getDocument)
 app.put('/projects/:id/documents', saveDocument)
 app.patch('/projects/:id/calendar/post-status', markCalendarPost)
 app.get('/projects/:id/calendar/posts', listCalendarPosts)
+app.post('/projects/:id/calendar/post-images', readPostImageBody, saveCalendarPostImage)
+app.get('/projects/:id/calendar/post-images', getCalendarPostImage)
 
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)

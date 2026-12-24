@@ -11,3 +11,9 @@ export const markCalendarPostBodySchema = z.object({
   generated: z.boolean(),
   content: z.string().min(1).max(CALENDAR_POST_CONTENT_MAX_LENGTH).optional(),
 })
+
+export const postImageQuerySchema = z.object({
+  date: z.string().regex(ISO_DATE_PATTERN),
+  title: z.string().min(1),
+  slot: z.coerce.number().int(),
+})
