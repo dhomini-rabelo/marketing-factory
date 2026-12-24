@@ -1,6 +1,7 @@
 import type { XPostIndicator } from '@/api/models/x-indicators'
 import { type XPost, XPostSource } from '@/api/models/x-competitor'
 import { X_SETTLING_DAYS } from './x-posts'
+import { normalizeXTopic } from './x-topics'
 
 export const X_VISIBLE_ROWS = 10
 
@@ -43,8 +44,14 @@ export const X_EMPTY_POST_SELECTION: XPostSelection = {
 }
 
 export function listXThemeOptions(posts: XPost[]): [string, string][] {
-  const names = [...new Set(posts.flatMap((post) => post.theme ?? []))]
-  const options = names
+  const names = new Map<string, string>()
+
+  for (const theme of posts.flatMap((post) => post.theme ?? [])) {
+    const key = normalizeXTopic(theme)
+    names.set(key, names.get(key) ?? theme)
+  }
+
+  const options = [...names.values()]
     .sort((first, second) => first.localeCompare(second, 'pt-BR'))
     .map((name): [string, string] => [name, name])
 
@@ -68,7 +75,7 @@ export function filterXPosts(posts: XPost[], selection: XPostSelection): XPost[]
     (post) =>
       (!opening || post.opening === opening) &&
       (!format || post.format === format) &&
-      (!theme || (post.theme ?? NO_THEME) === theme) &&
+      (!theme || normalizeXTopic(post.theme ?? NO_THEME) === normalizeXTopic(theme)) &&
       matchesOrigin(post, origin),
   )
 }

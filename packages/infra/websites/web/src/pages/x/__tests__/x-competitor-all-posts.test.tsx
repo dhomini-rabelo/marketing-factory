@@ -98,6 +98,19 @@ describe('todos os posts do concorrente no X', () => {
     expect(listRows(element)[2].textContent).toContain('melhores de 12 meses')
   })
 
+  it('junta no filtro o mesmo tema escrito com outra caixa', async () => {
+    const themes = ['Reuniões', 'reuniões ', 'Preço']
+    const posts = buildPosts(3, (number) => ({ theme: themes[number - 1] }))
+    const { element, user } = await open(posts)
+    const filter = within(element).getByLabelText('Tema')
+
+    expect(within(filter).queryByRole('option', { name: 'reuniões' })).toBeNull()
+
+    await user.selectOptions(filter, 'Reuniões')
+
+    expect(listRows(element)).toHaveLength(2)
+  })
+
   it('deixa o que não tem número no fim em qualquer ordem', () => {
     const posts = buildPosts(3)
     const amounts = [
