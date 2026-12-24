@@ -15,11 +15,11 @@ export function TopVideosBlock({ research }: YoutubeBlockProps) {
       title="Vídeos dos concorrentes que renderam"
       note="só a aba de vídeos de cada canal, sem Shorts nem transmissões · datas aproximadas"
     >
-      <BlockPart title="Fora da curva" note="ao menos 10 vezes a mediana do canal e 10 vezes os inscritos · possível divulgação paga, sem prova">
+      <BlockPart title="Acima do normal" note="ao menos 10 vezes a mediana do canal e 10 vezes os inscritos · possível divulgação paga, sem prova">
         <VideoGroupCards group="outliers" competitors={competitors} />
         <ResearchNotes notes={removeCompetitorNotes(notes.outliers, names)} className="px-4 pb-3" />
       </BlockPart>
-      <BlockPart title="O que rende no dia a dia" note="os mais vistos, sem os fora da curva">
+      <BlockPart title="O que rende no dia a dia" note="os mais vistos, sem os acima do normal">
         <VideoGroupCards group="everyday" competitors={competitors} />
         <ResearchNotes notes={removeCompetitorNotes(notes.everyday, names)} className="px-4 pb-4" />
       </BlockPart>

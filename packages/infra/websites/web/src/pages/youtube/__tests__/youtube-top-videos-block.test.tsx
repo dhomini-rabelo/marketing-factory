@@ -37,7 +37,7 @@ async function findCards(name: string) {
 }
 
 describe('pesquisa avançada do YouTube: vídeos dos concorrentes', () => {
-  it('separa os vídeos fora da curva dos demais, sempre com link e quanto foi lido do canal', async () => {
+  it('separa os vídeos acima do normal dos demais, sempre com link e quanto foi lido do canal', async () => {
     renderYoutubePage(ADVANCED_PATH, withOutliers(1))
 
     const [outliers, everyday] = await findCards('Fathom')
@@ -58,7 +58,7 @@ describe('pesquisa avançada do YouTube: vídeos dos concorrentes', () => {
     expect(outliers.queryByRole('link', { name: 'Anúncio 4' })).not.toBeInTheDocument()
     await userEvent.click(outliers.getByRole('button', { name: 'ver todos (7)' }))
 
-    const dialog = within(screen.getByRole('dialog', { name: 'Vídeos fora da curva de Fathom' }))
+    const dialog = within(screen.getByRole('dialog', { name: 'Vídeos acima do normal de Fathom' }))
     expect(dialog.getAllByRole('link')).toHaveLength(7)
   })
 
@@ -79,7 +79,7 @@ describe('pesquisa avançada do YouTube: vídeos dos concorrentes', () => {
 
     const [outliers, everyday] = await findCards('Otter.ai')
 
-    expect(outliers.getByText('Nenhum vídeo fora da curva entre os lidos.')).toBeInTheDocument()
+    expect(outliers.getByText('Nenhum vídeo acima do normal entre os lidos.')).toBeInTheDocument()
     expect(everyday.getByText('Nenhum outro vídeo coletado neste canal.')).toBeInTheDocument()
   })
 

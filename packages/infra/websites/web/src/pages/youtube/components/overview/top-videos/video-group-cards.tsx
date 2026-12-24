@@ -14,10 +14,10 @@ type VideoGroupCardsProps = {
 
 const GROUP_TEXTS: Record<VideoGroup, { headline: string; singularHeadline?: string; dialogTitle: string; empty: string }> = {
   outliers: {
-    headline: 'vídeos fora da curva',
-    singularHeadline: 'vídeo fora da curva',
-    dialogTitle: 'Vídeos fora da curva de',
-    empty: 'Nenhum vídeo fora da curva entre os lidos.',
+    headline: 'vídeos acima do normal',
+    singularHeadline: 'vídeo acima do normal',
+    dialogTitle: 'Vídeos acima do normal de',
+    empty: 'Nenhum vídeo acima do normal entre os lidos.',
   },
   everyday: {
     headline: 'mediana de visualizações',
