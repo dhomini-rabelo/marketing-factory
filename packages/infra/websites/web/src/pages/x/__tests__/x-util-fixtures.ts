@@ -1,3 +1,4 @@
+import type { XSynthesisDocument } from '@/api/models/x-round-document'
 import {
   type XRound,
   type XRoundSummary,
@@ -87,6 +88,21 @@ export function buildRound(overrides: Partial<XRound> = {}): XRound {
     creators: null,
     category: null,
     synthesis: null,
+    ...overrides,
+  }
+}
+
+export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSynthesisDocument {
+  return {
+    writtenAt: '2026-12-20T12:00:00.000Z',
+    conclusions: [],
+    promiseGap: null,
+    gaps: [],
+    agenda: [],
+    scripts: [],
+    avoid: [],
+    creatorsToContact: [],
+    conversations: [],
     ...overrides,
   }
 }

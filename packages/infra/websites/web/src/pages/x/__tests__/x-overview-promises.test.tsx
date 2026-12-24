@@ -3,9 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { XProfileStatus, type XPositioning } from '@/api/models/x-competitor'
 import type { XCompetitor, XRound } from '@/api/models/x'
-import type { XSynthesisDocument } from '@/api/models/x-round-document'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildCompetitor, buildRound } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildCompetitor, buildRound, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 
 const positioning = {
   promise: { text: 'Resumo pronto', evidenceUrls: ['https://x.com/tldv/status/1'] },
@@ -21,8 +20,8 @@ async function renderPromises(overrides: Partial<XRound> = {}) {
 
 describe('X overview: what each one promises', () => {
   it('opens with the gap of the synthesis and shows one line for each competitor', async () => {
-    const synthesis = { conclusions: [], promiseGap: 'Todos vendem o resumo.' }
-    const section = await renderPromises({ synthesis: synthesis as unknown as XSynthesisDocument })
+    const synthesis = buildSynthesis({ promiseGap: 'Todos vendem o resumo.' })
+    const section = await renderPromises({ synthesis })
 
     expect(within(section).getByText('Todos vendem o resumo.')).toBeVisible()
     expect(within(section).getByText('Leitura do bot')).toBeVisible()

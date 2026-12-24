@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { XEvidenceKind, type XConclusion, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { XEvidenceKind, type XConclusion } from '@/api/models/x-round-document'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 
 function buildConclusion(title: string): XConclusion {
   return {
@@ -16,7 +16,7 @@ function buildConclusion(title: string): XConclusion {
 }
 
 function renderSynthesis(conclusions: XConclusion[] | null) {
-  const synthesis = conclusions && ({ conclusions, promiseGap: null } as XSynthesisDocument)
+  const synthesis = conclusions && buildSynthesis({ conclusions })
   renderXRounds([buildRound({ synthesis })])
   return screen.findByRole('region', { name: 'O que aprendemos' })
 }
