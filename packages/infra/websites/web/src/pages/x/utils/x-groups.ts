@@ -38,6 +38,7 @@ export const X_GROUP_COLUMNS = [
 ]
 
 const TOP_SHARE_GROUPS = 2
+const MINIMUM_YIELD_SCALE = 2
 const SHORT_VIDEO_SECONDS = 30
 const MEDIUM_VIDEO_SECONDS = 60
 const SOURCE_ORDER: Record<XPostSource, number> = {
@@ -52,7 +53,13 @@ export type XGroupRow = {
   label: string
   keyPrefix: string
   isOftenAndWeak: boolean
+  yieldValue: number | null
+  isHighlightable: boolean
   posts: XPost[]
+}
+
+export function getXYieldScale(rows: XGroupRow[]): number {
+  return Math.max(MINIMUM_YIELD_SCALE, ...rows.map((row) => row.yieldValue ?? 0))
 }
 
 export function findXFocusedCut(
@@ -104,6 +111,8 @@ export function listXGroupRows(
       typeof yielded?.value === 'number' &&
       yielded.value < 1 &&
       yielded.note !== XIndicatorNote.FEW_POSTS,
+    yieldValue: typeof yielded?.value === 'number' ? yielded.value : null,
+    isHighlightable: yielded?.note !== XIndicatorNote.FEW_POSTS,
     posts: listXGroupPosts(competitor.posts, cut, value),
   }))
 }

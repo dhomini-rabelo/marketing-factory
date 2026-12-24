@@ -72,6 +72,26 @@ describe('aba do concorrente: o que rende por grupo', () => {
     expect(posts[1]).toHaveTextContent('Achado na busca')
   })
 
+  it('desenha a barra com a marca de 1× só na coluna de rendimento', async () => {
+    const competitor = buildFoundCompetitor({ posts: [buildPost(1)] })
+    const { section } = await openXCompetitor(competitor, {
+      indicators: [
+        ...buildGroup('opening/question', 60, 4),
+        ...buildGroup('opening/demo', 40, 0.5),
+      ],
+      posts: [buildPostIndicator(1)],
+    })
+    const table = within(section(SECTION).getByRole('table'))
+
+    for (const header of table.getAllByRole('rowheader')) {
+      const [yieldCell, ...otherCells] = Array.from(header.closest('tr')!.querySelectorAll('td'))
+      const mark = yieldCell.querySelector<HTMLElement>('[aria-hidden] > span:last-child')
+
+      expect(mark?.style.left).toBe('25%')
+      expect(otherCells.filter((cell) => cell.querySelector('[aria-hidden]'))).toEqual([])
+    }
+  })
+
   it('avisa uma vez por linha quando o grupo tem poucos posts', async () => {
     const competitor = buildFoundCompetitor({ posts: [buildPost(1)] })
     const indicators = buildGroup('opening/question', 10, 0.5).map((indicator) => ({

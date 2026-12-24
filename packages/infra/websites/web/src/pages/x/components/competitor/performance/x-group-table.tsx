@@ -4,7 +4,13 @@ import { XReason } from '@/pages/x/components/common/x-reason'
 import { XGroupRow } from '@/pages/x/components/competitor/performance/x-group-row'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
-import { listXGroupRows, X_GROUP_COLUMNS, X_GROUP_CUTS, XGroupCut } from '@/pages/x/utils/x-groups'
+import {
+  getXYieldScale,
+  listXGroupRows,
+  X_GROUP_COLUMNS,
+  X_GROUP_CUTS,
+  XGroupCut,
+} from '@/pages/x/utils/x-groups'
 
 type XGroupTableProps = {
   competitor: XCompetitor
@@ -26,6 +32,8 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
     return <XReason field="groups" stage={stage} limits={competitor.limits} />
   }
 
+  const scale = getXYieldScale(rows)
+
   return (
     <div className="overflow-x-auto rounded-2 bg-card shadow-1">
       <table className="w-full text-[13px]">
@@ -43,7 +51,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <XGroupRow key={row.keyPrefix} row={row} />
+            <XGroupRow key={row.keyPrefix} row={row} scale={scale} />
           ))}
         </tbody>
       </table>
