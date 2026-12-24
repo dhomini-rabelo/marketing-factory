@@ -68,7 +68,7 @@ export function MentionTable({ mentions, creators }: MentionTableProps) {
               </small>
             </td>
             <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
-            <td className={cn(CELL_CLASS, 'font-bold', TONE_CLASSES[tone])}>{TONE_LABELS[tone]}</td>
+            <td className={cn(CELL_CLASS, 'whitespace-nowrap font-bold', TONE_CLASSES[tone])}>{TONE_LABELS[tone]}</td>
             <td className={cn(CELL_CLASS, 'first-letter:uppercase')}>{verdict ?? <span className="text-ink-3">sem veredito</span>}</td>
             <td className={CELL_CLASS}>{COMMERCIAL_LABELS[video.commercialSignal]}</td>
           </tr>

@@ -10,7 +10,7 @@ export function OfficialVideoTable({ videos }: { videos: YoutubeOfficialVideo[] 
     <table className="w-full border-collapse text-[13px]">
       <thead>
         <tr>
-          <th scope="col" className={HEAD_CELL_CLASS}>Vídeo</th>
+          <th scope="col" className={`${HEAD_CELL_CLASS} w-[42%]`}>Vídeo</th>
           <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Visualizações</th>
           <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Vezes a mediana</th>
           <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Curtidas por mil</th>

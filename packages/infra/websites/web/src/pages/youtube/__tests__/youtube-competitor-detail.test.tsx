@@ -41,6 +41,8 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
 
     const numbers = await findSection('Números do canal')
     expect(numbers.getByText('141')).toBeInTheDocument()
+    expect(numbers.getByText('Mediana de visualizações')).toBeInTheDocument()
+    expect(numbers.getByText('Visualizações do maior vídeo')).toBeInTheDocument()
     expect(numbers.getByText('Leitura parcial: 22 de 215 vídeos do canal lidos.')).toBeInTheDocument()
 
     const everyday = await findSection('Demais vídeos do canal')
@@ -93,7 +95,7 @@ describe('pesquisa avançada do YouTube: detalhe do concorrente', () => {
     expect(numbers.getAllByText('não medido')).toHaveLength(5)
 
     const outliers = await findSection('Vídeos que renderam acima do normal')
-    expect(outliers.getByText('Nenhum vídeo fora da curva entre os lidos.')).toBeInTheDocument()
+    expect(outliers.getByText('Nenhum vídeo acima do normal entre os lidos.')).toBeInTheDocument()
     const mentions = await findSection('Vídeos de outros canais que citam a marca')
     expect(mentions.getByText('Nenhum vídeo da amostra cita esta marca.')).toBeInTheDocument()
     const comments = await findSection('Comentários sobre a marca')

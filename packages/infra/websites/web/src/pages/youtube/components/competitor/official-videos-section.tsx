@@ -1,4 +1,5 @@
 import type { ResearchNote, YoutubeCompetitor } from '@/api/models/youtube-research'
+import { cn } from '@/layout/utils/styles'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { OfficialVideoTable } from '@/pages/youtube/components/competitor/official-video-table'
@@ -11,7 +12,7 @@ const GROUP_TEXTS: Record<VideoGroup, { position: number; title: string; note: s
     position: 2,
     title: 'Vídeos que renderam acima do normal',
     note: 'pelo menos 10 vezes a mediana do canal e 10 vezes os inscritos',
-    empty: 'Nenhum vídeo fora da curva entre os lidos.',
+    empty: 'Nenhum vídeo acima do normal entre os lidos.',
     caveat: 'Um vídeo muito acima do normal pode ter tido divulgação paga. A coleta não prova isso.',
   },
   everyday: {
@@ -41,7 +42,7 @@ export function OfficialVideosSection({ group, competitor, notes = [] }: Officia
         ) : (
           <>
             {texts.caveat && <p className="px-4 py-2 text-[12.5px] text-ink-2">{texts.caveat}</p>}
-            <ResearchNotes notes={notes} className="px-4 pb-2" />
+            <ResearchNotes notes={notes} className={cn('px-4 pb-2', texts.caveat === null && 'pt-2')} />
             <OfficialVideoTable videos={videos.slice(0, MAX_VISIBLE_VIDEOS)} />
             {videos.length > MAX_VISIBLE_VIDEOS && (
               <div className="border-t border-line px-4 py-2">
