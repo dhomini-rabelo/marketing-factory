@@ -36,7 +36,7 @@ export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }
 
   return (
     <DetailSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu · os prazos contam os vídeos lidos publicados neles">
-      <dl className="grid grid-cols-5 gap-x-4 gap-y-3 border-t border-line px-4 py-3">
+      <dl className="grid grid-cols-3 gap-x-4 gap-y-3 border-t border-line px-4 py-3 xl:grid-cols-5">
         {readStats(competitor).map((stat) => (
           <div key={stat.label} data-numero={stat.label} className="grid content-between gap-1">
             <dt className="text-[11.5px] font-bold text-ink-3">{stat.label}</dt>

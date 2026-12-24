@@ -17,7 +17,7 @@ export function ExpandableRow({ cells, children }: ExpandableRowProps) {
             {cell}
           </td>
         ))}
-        <td className="py-1.5 text-right">
+        <td className="py-1.5">
           <button type="button" aria-expanded={isOpen} className="font-semibold text-brand" onClick={() => setIsOpen((current) => !current)}>
             {isOpen ? 'fechar' : 'abrir'}
           </button>
@@ -25,8 +25,8 @@ export function ExpandableRow({ cells, children }: ExpandableRowProps) {
       </tr>
       {isOpen && (
         <tr>
-          <td colSpan={cells.length + 1} className="break-words pb-3 pl-4">
-            {children}
+          <td colSpan={cells.length + 1} className="pb-3">
+            <div className="sticky left-0 w-[100cqw] break-words pl-4">{children}</div>
           </td>
         </tr>
       )}

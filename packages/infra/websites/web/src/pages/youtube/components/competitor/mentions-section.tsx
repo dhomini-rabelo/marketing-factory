@@ -33,7 +33,7 @@ export function MentionsSection({ competitor, research }: MentionsSectionProps) 
         <p className="border-t border-line px-4 py-3 text-[13px] text-ink-3">Nenhum vídeo da amostra cita esta marca.</p>
       ) : (
         <>
-          <ul aria-label="Tom dos vídeos" className="grid grid-cols-4 gap-4 border-t border-line px-4 py-2.5">
+          <ul aria-label="Tom dos vídeos" className="grid grid-cols-2 gap-4 border-t border-line px-4 py-2.5 lg:grid-cols-4">
             {TONES.map((tone) => (
               <li key={tone} className="grid gap-1 text-[12.5px]">
                 <span>

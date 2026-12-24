@@ -24,7 +24,7 @@ export function KindCards<Kind extends string, Item extends { kind: Kind }>({
   const Heading = useContext(EmbeddedDetailContext) ? 'h6' : 'h4'
 
   return (
-    <div className="grid grid-cols-3 gap-3.5 border-t border-line px-4 py-3">
+    <div className="grid grid-cols-1 gap-3.5 border-t border-line px-4 py-3 lg:grid-cols-2 xl:grid-cols-3">
       {countBy(items, (item) => item.kind).map(({ key, count }) => {
         const ofKind = items.filter((item) => item.kind === key)
         return (

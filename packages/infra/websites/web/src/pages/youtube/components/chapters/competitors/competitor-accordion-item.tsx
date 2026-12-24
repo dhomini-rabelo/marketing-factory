@@ -20,10 +20,8 @@ export function CompetitorAccordionItem({ competitor, research, isOpen, onToggle
         </button>
       </h4>
       {isOpen && (
-        <div role="region" aria-label={`Detalhe de ${competitor.name}`} tabIndex={0} className="overflow-x-auto border-t border-line bg-bg p-2">
-          <div className="min-w-[760px]">
-            <CompetitorDetail competitor={competitor} research={research} isEmbedded />
-          </div>
+        <div role="region" aria-label={`Detalhe de ${competitor.name}`} tabIndex={0} className="overflow-x-auto border-t border-line bg-bg p-2 max-lg:[&_td]:px-1.5 max-lg:[&_th]:px-1.5">
+          <CompetitorDetail competitor={competitor} research={research} isEmbedded />
         </div>
       )}
     </div>

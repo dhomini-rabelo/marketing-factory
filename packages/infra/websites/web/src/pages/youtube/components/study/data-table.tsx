@@ -8,7 +8,7 @@ type DataTableProps = {
 
 export function DataTable({ label, columns, children }: DataTableProps) {
   return (
-    <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto">
+    <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto [container-type:inline-size]">
       <table className="w-full min-w-[760px] text-left text-[12.5px]">
         <thead>
           <tr>

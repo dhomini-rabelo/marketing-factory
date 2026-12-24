@@ -24,7 +24,7 @@ export function VideoTypesTable({ label, rows }: VideoTypesTableProps) {
           <td className="py-1.5 pr-2 tabular-nums">{formatNumber(row.videos)}</td>
           <td className="py-1.5 pr-2 tabular-nums">{formatNumber(row.medianViews)}</td>
           <td className="py-1.5 pr-2 tabular-nums">{formatNumber(row.recentVideos)}</td>
-          <td className="w-[24%] py-1.5 pr-2">
+          <td className="w-[24%] py-1.5 pr-5">
             {row.recentMedianViews === null ? (
               <NotMeasured reason="Nenhum vídeo de 2025 ou 2026 para medir" />
             ) : (
