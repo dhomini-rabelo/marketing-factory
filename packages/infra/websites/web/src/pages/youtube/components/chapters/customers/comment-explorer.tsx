@@ -1,12 +1,12 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { CommentDialogButtons } from '@/pages/youtube/components/chapters/customers/comment-dialog-buttons'
 import { CommentList } from '@/pages/youtube/components/comment-list'
 import { QuestionTopicsTable } from '@/pages/youtube/components/chapters/customers/question-topics-table'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const VISIBLE_QUESTIONS = 5
 
-export function CommentExplorer({ research }: { research: StudyResearch }) {
+export function CommentExplorer({ research }: { research: YoutubeResearch }) {
   const { comments, sample } = research
   const questions = comments.filter((comment) => comment.kind === 'question')
 

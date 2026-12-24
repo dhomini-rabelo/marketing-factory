@@ -1,4 +1,4 @@
-import type { YoutubeCreator, YoutubeCreatorType } from '@/api/models/youtube-research'
+import type { YoutubeCreatorType } from '@/api/models/youtube-research'
 
 export const CREATOR_TYPE_LABELS: Record<YoutubeCreatorType, string> = {
   general_tutorials: 'Tutoriais gerais',
@@ -11,11 +11,4 @@ export const CREATOR_TYPE_LABELS: Record<YoutubeCreatorType, string> = {
   business_sales: 'Negócios e vendas',
   project_management: 'Gestão de projetos',
   other: 'Outros',
-}
-
-export const FIT_LABELS: Record<NonNullable<YoutubeCreator['fit']>, string> = {
-  3: 'encaixe muito bom',
-  2: 'bom encaixe',
-  1: 'encaixe fraco',
-  0: 'sem encaixe',
 }

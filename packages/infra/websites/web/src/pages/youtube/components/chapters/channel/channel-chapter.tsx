@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { ChannelCasesTable } from '@/pages/youtube/components/chapters/channel/channel-cases-table'
 import { ChannelMeasuresTable } from '@/pages/youtube/components/chapters/channel/channel-measures-table'
 import { SearchExplorer } from '@/pages/youtube/components/chapters/channel/search-explorer'
@@ -5,7 +6,6 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const CHANNEL_PARTS = [
   { id: 'canal-peso', label: 'Peso na escolha' },
@@ -14,7 +14,7 @@ const CHANNEL_PARTS = [
   { id: 'canal-casos', label: 'Casos de software' },
 ]
 
-export function ChannelChapter({ research }: { research: StudyResearch }) {
+export function ChannelChapter({ research }: { research: YoutubeResearch }) {
   const { channel } = research.chapters
 
   return (

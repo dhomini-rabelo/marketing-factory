@@ -1,26 +1,4 @@
-import type { YoutubeCompetitor, YoutubeResearch, YoutubeResearchNotes } from '@/api/models/youtube-research'
-
-const EMPTY_NOTES: YoutubeResearchNotes = {
-  officialChannels: [],
-  outliers: [],
-  everyday: [],
-  creators: [],
-  sponsorship: [],
-  outreach: [],
-  videoTypes: [],
-  smallChannels: [],
-  themes: [],
-  suggestions: [],
-  searches: [],
-  mentions: [],
-  allBrands: [],
-  questions: [],
-  plan: [],
-  production: [],
-  creatorSteps: [],
-  limits: [],
-  method: [],
-}
+import type { YoutubeCompetitor, YoutubeResearch } from '@/api/models/youtube-research'
 
 export const FATHOM: YoutubeCompetitor = {
   name: 'Fathom',
@@ -35,7 +13,6 @@ export const FATHOM: YoutubeCompetitor = {
   maxViews: 1500000,
   medianDurationSeconds: 126.5,
   mentions: { videos: 61, portuguese: 6, positive: 29, negative: 0, mixed: 3, neutral: 29, withCriticism: 8 },
-  notes: [],
   videos: [
     {
       id: 'official-1',
@@ -62,7 +39,7 @@ export const OTTER: YoutubeCompetitor = {
   videos: [],
 }
 
-export const YOUTUBE_RESEARCH: YoutubeResearch = {
+export const YOUTUBE_RESEARCH: Omit<YoutubeResearch, 'chapters'> = {
   collectedAt: '2026-12-24',
   sample: {
     searches: 71,
@@ -73,22 +50,6 @@ export const YOUTUBE_RESEARCH: YoutubeResearch = {
     officialVideos: 707,
     commentsAnalyzed: 642,
     commentedVideos: 37,
-    creatorsEvaluated: 85,
-  },
-  lead: [{ title: 'O melhor espaço está em português', body: [{ text: 'Só 2 têm título em português.', url: null }] }],
-  conclusions: [{ title: 'Os canais são pequenos', body: [{ text: 'A audiência vem de poucos vídeos.', url: null }] }],
-  recommendation: { title: 'Minha sugestão', body: [{ text: 'Comece com três vídeos em português.', url: null }] },
-  notes: {
-    ...EMPTY_NOTES,
-    officialChannels: [
-      {
-        title: 'Lista incompleta',
-        body: [
-          { text: 'A lista cobre só a aba de vídeos, como ', url: null },
-          { text: 'este canal', url: 'https://www.youtube.com/channel/fathom' },
-        ],
-      },
-    ],
   },
   competitors: [FATHOM, OTTER],
   videos: [
@@ -124,21 +85,8 @@ export const YOUTUBE_RESEARCH: YoutubeResearch = {
       lastVideoAt: '2026-03-10',
       type: null,
       niche: null,
-      fit: null,
-      reason: null,
       evidenceUrl: null,
       commercialNotes: null,
-    },
-  ],
-  outreach: [
-    {
-      order: 1,
-      stage: 'brazil',
-      channelId: 'channel-1',
-      proofVideoId: 'third-1',
-      proofLabel: 'Tutorial de gravação',
-      reason: [{ text: 'Ensina o público certo.', url: null }],
-      caution: [{ text: 'Tem link de afiliado.', url: null }],
     },
   ],
   videoTypes: [
@@ -194,16 +142,6 @@ export const YOUTUBE_RESEARCH: YoutubeResearch = {
       summary: 'pergunta se funciona no celular',
       quote: 'funciona no celular?',
       likes: 2,
-    },
-  ],
-  gaps: [
-    {
-      order: 1,
-      title: 'Gravar pelo celular',
-      audience: 'Quem atende fora do computador',
-      searchTerm: null,
-      isBet: true,
-      evidence: [{ text: 'Há perguntas sem resposta.', url: null }],
     },
   ],
 }

@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { OfficialTopVideos } from '@/pages/youtube/components/chapters/content/official-top-videos'
 import { ThemesTable } from '@/pages/youtube/components/chapters/content/themes-table'
 import { VideoExplorer } from '@/pages/youtube/components/chapters/content/video-explorer'
@@ -6,7 +7,7 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { ChapterPartLink, StudyResearch } from '@/pages/youtube/utils/chapters'
+import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
 
 const CONTENT_PARTS: ChapterPartLink[] = [
   { id: 'conteudo-construcao', label: 'Como são feitos os que rendem' },
@@ -15,7 +16,7 @@ const CONTENT_PARTS: ChapterPartLink[] = [
   { id: 'conteudo-videos', label: 'Vídeos lidos' },
 ]
 
-export function ContentChapter({ research }: { research: StudyResearch }) {
+export function ContentChapter({ research }: { research: YoutubeResearch }) {
   const { content } = research.chapters
 
   return (

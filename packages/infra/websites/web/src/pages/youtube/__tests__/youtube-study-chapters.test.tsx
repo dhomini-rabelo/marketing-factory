@@ -171,10 +171,4 @@ describe('YouTube study base', () => {
     expect(container).toHaveTextContent('publicado em 03/2025')
   })
 
-  it('keeps the previous screen for a research without chapters', async () => {
-    renderYoutubePage(ADVANCED_PATH)
-
-    expect(await screen.findByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
-  })
 })

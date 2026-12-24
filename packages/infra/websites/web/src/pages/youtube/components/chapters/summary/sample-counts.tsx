@@ -10,7 +10,6 @@ const SAMPLE_LABELS: Record<keyof YoutubeResearch['sample'], string> = {
   officialVideos: 'vídeos dos canais oficiais',
   commentsAnalyzed: 'comentários analisados',
   commentedVideos: 'vídeos com comentários lidos',
-  creatorsEvaluated: 'criadores avaliados a fundo',
 }
 
 export function SampleCounts({ sample }: { sample: YoutubeResearch['sample'] }) {

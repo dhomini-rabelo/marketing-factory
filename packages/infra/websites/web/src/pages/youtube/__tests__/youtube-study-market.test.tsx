@@ -1,11 +1,11 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { MarketChapter } from '@/pages/youtube/components/chapters/market/market-chapter'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
-const EMPTY_RESEARCH: StudyResearch = {
+const EMPTY_RESEARCH: YoutubeResearch = {
   ...STUDY_RESEARCH,
   chapters: {
     ...YOUTUBE_CHAPTERS,

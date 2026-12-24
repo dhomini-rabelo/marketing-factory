@@ -1,10 +1,11 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { CommentExplorer } from '@/pages/youtube/components/chapters/customers/comment-explorer'
 import { VocabularyPair } from '@/pages/youtube/components/chapters/customers/vocabulary-pair'
 import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { ChapterPartLink, StudyResearch } from '@/pages/youtube/utils/chapters'
+import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
 
 const CUSTOMERS_PARTS: ChapterPartLink[] = [
   { id: 'clientes-situacoes', label: 'Quem é' },
@@ -16,7 +17,7 @@ const CUSTOMERS_PARTS: ChapterPartLink[] = [
   { id: 'clientes-perguntas', label: 'Perguntas sem resposta' },
 ]
 
-export function CustomersChapter({ research }: { research: StudyResearch }) {
+export function CustomersChapter({ research }: { research: YoutubeResearch }) {
   const { customers } = research.chapters
 
   return (

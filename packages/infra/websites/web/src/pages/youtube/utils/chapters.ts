@@ -1,7 +1,4 @@
-import type { YoutubeResearch } from '@/api/models/youtube-research'
-import type { ChapterId, YoutubeResearchChapters } from '@/api/models/youtube-research-chapters'
-
-export type StudyResearch = YoutubeResearch & { chapters: YoutubeResearchChapters }
+import type { ChapterId } from '@/api/models/youtube-research-chapters'
 
 export type ChapterPartLink = { id: string; label: string }
 

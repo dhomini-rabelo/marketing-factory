@@ -1,9 +1,9 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { ChannelChapter } from '@/pages/youtube/components/chapters/channel/channel-chapter'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 import { OCCUPANT_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 const [SEARCH] = STUDY_RESEARCH.searches
@@ -13,7 +13,7 @@ function buildSearch(term: string, language: 'pt' | 'en', occupant: 'creator' | 
   return { ...SEARCH!, term, language, results: [{ ...RESULT!, title: `Primeiro de ${term}`, occupant }] }
 }
 
-const MANY_SEARCHES: StudyResearch = {
+const MANY_SEARCHES: YoutubeResearch = {
   ...STUDY_RESEARCH,
   searches: [
     buildSearch('meeting recorder', 'en', 'official'),
@@ -26,7 +26,7 @@ const MANY_SEARCHES: StudyResearch = {
   })),
 }
 
-const EMPTY_RESEARCH: StudyResearch = {
+const EMPTY_RESEARCH: YoutubeResearch = {
   ...STUDY_RESEARCH,
   searches: [],
   suggestions: [],

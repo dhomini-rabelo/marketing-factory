@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import type {
   ChapterId,
   ChapterOpening,
@@ -8,7 +9,6 @@ import type {
   YoutubeResearchChapters,
 } from '@/api/models/youtube-research-chapters'
 import { YOUTUBE_RESEARCH } from '@/pages/youtube/__tests__/utils/youtube-research-fixture'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 export const PAGE_EVIDENCE: StudyEvidence = {
   kind: 'page',
@@ -311,4 +311,4 @@ export const YOUTUBE_CHAPTERS: YoutubeResearchChapters = {
   },
 }
 
-export const STUDY_RESEARCH: StudyResearch = { ...YOUTUBE_RESEARCH, chapters: YOUTUBE_CHAPTERS }
+export const STUDY_RESEARCH: YoutubeResearch = { ...YOUTUBE_RESEARCH, chapters: YOUTUBE_CHAPTERS }

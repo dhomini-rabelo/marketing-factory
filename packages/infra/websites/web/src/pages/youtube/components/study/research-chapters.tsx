@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatCalendarDate, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { ChannelChapter } from '@/pages/youtube/components/chapters/channel/channel-chapter'
 import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
@@ -8,9 +9,8 @@ import { MarketChapter } from '@/pages/youtube/components/chapters/market/market
 import { OpportunitiesChapter } from '@/pages/youtube/components/chapters/opportunities/opportunities-chapter'
 import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summary-chapter'
 import { ChapterNav } from '@/pages/youtube/components/study/chapter-nav'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
-export function ResearchChapters({ research }: { research: StudyResearch }) {
+export function ResearchChapters({ research }: { research: YoutubeResearch }) {
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 break-words [contain:inline-size]">
       <ChapterNav>

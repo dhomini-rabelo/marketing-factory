@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { MarketAlternativesTable } from '@/pages/youtube/components/chapters/market/market-alternatives-table'
 import { MarketRules } from '@/pages/youtube/components/chapters/market/market-rules'
 import { MarketSizesTable } from '@/pages/youtube/components/chapters/market/market-sizes-table'
@@ -5,7 +6,6 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const MARKET_PARTS = [
   { id: 'mercado-uso', label: 'Quem usa' },
@@ -14,7 +14,7 @@ const MARKET_PARTS = [
   { id: 'mercado-regras', label: 'Regras' },
 ]
 
-export function MarketChapter({ research }: { research: StudyResearch }) {
+export function MarketChapter({ research }: { research: YoutubeResearch }) {
   const { market } = research.chapters
 
   return (

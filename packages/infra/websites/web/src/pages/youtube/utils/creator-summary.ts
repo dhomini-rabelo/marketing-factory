@@ -1,5 +1,5 @@
 import type { YoutubeCreator, YoutubeLanguage, YoutubeThirdPartyVideo } from '@/api/models/youtube-research'
-import { CREATOR_TYPE_LABELS, FIT_LABELS } from '@/pages/youtube/utils/creator-labels'
+import { CREATOR_TYPE_LABELS } from '@/pages/youtube/utils/creator-labels'
 
 export type CreatorCount = {
   label: string
@@ -57,12 +57,6 @@ export function countByType(creators: YoutubeCreator[]): CreatorCount[] {
 
 export function countByCountry(creators: YoutubeCreator[]): CreatorCount[] {
   return countByKey(creators, ({ country }) => country)
-}
-
-export function countByFit(creators: YoutubeCreator[]): CreatorCount[] {
-  return ([3, 2, 1, 0] as const)
-    .map((level) => countCreators(FIT_LABELS[level], creators.filter(({ fit }) => fit === level)))
-    .filter(({ channels }) => channels > 0)
 }
 
 function groupByBrand(

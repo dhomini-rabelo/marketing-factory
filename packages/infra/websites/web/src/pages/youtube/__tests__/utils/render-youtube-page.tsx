@@ -4,7 +4,7 @@ import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { YoutubePage } from '@/pages/youtube/page'
-import { YOUTUBE_RESEARCH } from '@/pages/youtube/__tests__/utils/youtube-research-fixture'
+import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 
 export const YOUTUBE_PATH = '/projects/p1/channels/youtube'
 export const ADVANCED_PATH = `${YOUTUBE_PATH}/pesquisa-avancada`
@@ -23,7 +23,7 @@ export function buildYoutubeRoutes(overrides: MockRoutes = {}): MockRoutes {
   return {
     [`GET ${API_ROUTES.channels.detail('p1', 'youtube')}`]: { body: YOUTUBE_ANALYSIS },
     [`GET ${API_ROUTES.competitors.list('p1')}`]: { body: { approval: 'approved', competitors: [] } },
-    [`GET ${API_ROUTES.youtube.research('p1')}`]: { body: YOUTUBE_RESEARCH },
+    [`GET ${API_ROUTES.youtube.research('p1')}`]: { body: STUDY_RESEARCH },
     ...overrides,
   }
 }

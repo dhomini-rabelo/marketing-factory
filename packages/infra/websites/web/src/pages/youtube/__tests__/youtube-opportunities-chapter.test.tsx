@@ -1,15 +1,15 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { OpportunitiesChapter } from '@/pages/youtube/components/chapters/opportunities/opportunities-chapter'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const { opportunities } = YOUTUBE_CHAPTERS
 const [crossRow] = opportunities.crossReading
 const [space] = opportunities.spaces
 
-function buildResearch(changes: Partial<typeof opportunities>): StudyResearch {
+function buildResearch(changes: Partial<typeof opportunities>): YoutubeResearch {
   return { ...STUDY_RESEARCH, chapters: { ...YOUTUBE_CHAPTERS, opportunities: { ...opportunities, ...changes } } }
 }
 

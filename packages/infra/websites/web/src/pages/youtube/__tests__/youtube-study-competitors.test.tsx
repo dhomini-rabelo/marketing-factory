@@ -1,9 +1,9 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const PART_TITLES = [
   'Posição de cada um',
@@ -16,7 +16,7 @@ const PART_TITLES = [
   'Marcas fora dos seis',
 ]
 
-function renderChapter(research: StudyResearch = STUDY_RESEARCH) {
+function renderChapter(research: YoutubeResearch = STUDY_RESEARCH) {
   render(<CompetitorsChapter research={research} />)
   return userEvent.setup()
 }

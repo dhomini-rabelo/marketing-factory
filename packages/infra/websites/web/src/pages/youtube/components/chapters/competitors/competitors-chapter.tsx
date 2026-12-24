@@ -1,3 +1,4 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { BrandStatementsExplorer } from '@/pages/youtube/components/chapters/competitors/brand-statements-explorer'
 import { BrazilTable } from '@/pages/youtube/components/chapters/competitors/brazil-table'
 import { ChannelNumbersTable } from '@/pages/youtube/components/chapters/competitors/channel-numbers-table'
@@ -11,9 +12,8 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
-export function CompetitorsChapter({ research }: { research: StudyResearch }) {
+export function CompetitorsChapter({ research }: { research: YoutubeResearch }) {
   const chapter = research.chapters.competitors
   const criticisms = chapter.criticisms.map((criticism) => ({ ...criticism, tag: criticism.brands.join(', ') }))
 

@@ -19,7 +19,7 @@ describe('YouTube page tabs', () => {
     await user.click(screen.getByRole('link', { name: 'Pesquisa avançada' }))
 
     expect(screen.getByTestId('current-path')).toHaveTextContent(ADVANCED_PATH)
-    expect(await screen.findByRole('button', { name: 'Visão geral' })).toBeInTheDocument()
+    expect(await screen.findByRole('navigation', { name: 'Capítulos da pesquisa' })).toBeInTheDocument()
   })
 
   it('redirects an unknown tab to the initial research', async () => {

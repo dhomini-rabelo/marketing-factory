@@ -15,9 +15,6 @@ export type YoutubeCommentKind =
   | 'question' | 'usage' | 'praise' | 'criticism' | 'request' | 'objection'
 export type YoutubeSearchOccupant = 'creator' | 'unclassified' | 'official' | 'category'
 
-export type TextSegment = { text: string; url: string | null }
-export type ResearchNote = { title: string | null; body: TextSegment[] }
-
 export type YoutubeOfficialVideo = {
   id: string
   title: string
@@ -50,7 +47,6 @@ export type YoutubeCompetitor = {
     neutral: number
     withCriticism: number
   }
-  notes: ResearchNote[]
   videos: YoutubeOfficialVideo[]
 }
 
@@ -86,20 +82,8 @@ export type YoutubeCreator = {
   lastVideoAt: string | null
   type: YoutubeCreatorType | null
   niche: string | null
-  fit: 0 | 1 | 2 | 3 | null
-  reason: string | null
   evidenceUrl: string | null
   commercialNotes: string | null
-}
-
-export type YoutubeOutreach = {
-  order: number
-  stage: 'brazil' | 'english'
-  channelId: string
-  proofVideoId: string
-  proofLabel: string
-  reason: TextSegment[] | null
-  caution: TextSegment[]
 }
 
 export type YoutubeVideoTypeStats = {
@@ -150,22 +134,6 @@ export type YoutubeComment = {
   likes: number | null
 }
 
-export type YoutubeGap = {
-  order: number
-  title: string
-  audience: string
-  searchTerm: string | null
-  isBet: boolean
-  evidence: TextSegment[]
-}
-
-export type YoutubeResearchNotes = Record<
-  | 'officialChannels' | 'outliers' | 'everyday' | 'creators' | 'sponsorship' | 'outreach'
-  | 'videoTypes' | 'smallChannels' | 'themes' | 'suggestions' | 'searches' | 'mentions'
-  | 'allBrands' | 'questions' | 'plan' | 'production' | 'creatorSteps' | 'limits' | 'method',
-  ResearchNote[]
->
-
 export type YoutubeResearch = {
   collectedAt: string
   sample: {
@@ -177,21 +145,14 @@ export type YoutubeResearch = {
     officialVideos: number
     commentsAnalyzed: number
     commentedVideos: number
-    creatorsEvaluated: number
   }
-  lead: ResearchNote[]
-  conclusions: ResearchNote[]
-  recommendation: ResearchNote
-  notes: YoutubeResearchNotes
   competitors: YoutubeCompetitor[]
   videos: YoutubeThirdPartyVideo[]
   creators: YoutubeCreator[]
-  outreach: YoutubeOutreach[]
   videoTypes: YoutubeVideoTypeStats[]
   searches: YoutubeSearch[]
   suggestions: { term: string; language: YoutubeLanguage; items: string[] }[]
   statements: YoutubeStatement[]
   comments: YoutubeComment[]
-  gaps: YoutubeGap[]
-  chapters?: YoutubeResearchChapters
+  chapters: YoutubeResearchChapters
 }

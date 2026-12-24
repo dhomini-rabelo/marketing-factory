@@ -1,16 +1,16 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { ConclusionList } from '@/pages/youtube/components/chapters/summary/conclusion-list'
 import { ReadingCoverage } from '@/pages/youtube/components/chapters/summary/reading-coverage'
 import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import type { StudyResearch } from '@/pages/youtube/utils/chapters'
 
 const SUMMARY_PARTS = [
   { id: 'conclusoes', label: 'Conclusões' },
   { id: 'coleta', label: 'O que foi lido' },
 ]
 
-export function SummaryChapter({ research }: { research: StudyResearch }) {
+export function SummaryChapter({ research }: { research: YoutubeResearch }) {
   const { summary } = research.chapters
 
   return (
