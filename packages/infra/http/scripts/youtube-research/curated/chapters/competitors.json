@@ -2,7 +2,7 @@
   "opening": {
     "question": "O que as seis marcas prometem, onde decepcionam e como tratam o Brasil?",
     "answers": {
-      "brazil": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara clientes no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
+      "brazil": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara quantos clientes tem no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
       "abroad": "Nota automática e começo grátis viraram o básico, então as marcas disputam o que vem depois da reunião: tarefas, e-mail, vendas e ligação com o ChatGPT e o Claude. As críticas atingem essa promessa, porque nomes, prazos e responsáveis errados passam para o resumo."
     },
     "certainty": "medium",
@@ -73,7 +73,7 @@
         ]
       },
       "audience": {
-        "text": "Em 2024 o canal falava com vendedores, em vídeos de humor sobre a rotina de vendas. No fim de 2026 fala com quem usa Google Meet, Zoom ou Teams e ainda procura uma ferramenta.",
+        "text": "Em 2024 os vídeos lidos falavam com vendedores, quase sempre com humor sobre a rotina de vendas. No fim de 2026 falam com quem usa Google Meet, Zoom ou Teams e ainda procura uma ferramenta.",
         "evidences": [
           {
             "kind": "video",
@@ -200,7 +200,7 @@
         ]
       },
       "changes": {
-        "text": "O canal passou por três fases: apresentação do produto em 2021, humor de vendas em 2024 e, no fim de 2026, comparações e tutoriais de busca. A marca saiu do entretenimento e foi para a hora da escolha.",
+        "text": "Nos vídeos lidos há três fases: apresentação do produto em 2021 e 2022, humor de escritório e de vendas até 2024 e, no fim de 2026, comparações e tutoriais. A marca saiu do entretenimento e foi para a hora da escolha. É uma leitura parcial: vimos 23 dos 985 vídeos que o canal informa ter.",
         "evidences": [
           {
             "kind": "video",
@@ -252,7 +252,7 @@
         ]
       },
       "difference": {
-        "text": "É a que trata o Brasil como mercado principal e a única das seis em que achamos declaração de clientes no país. No canal, compara várias marcas de uma vez e inclui o recurso nativo do Google.",
+        "text": "Em 2025 declarou o Brasil como seu principal mercado, e é a única das seis em que achamos um número de clientes no país. No canal, compara várias marcas de uma vez e inclui o recurso nativo do Google.",
         "evidences": [
           {
             "kind": "page",
@@ -538,7 +538,7 @@
         ]
       },
       "changes": {
-        "text": "Em 2018 o canal dava conselho para startups. Em 2026 virou apoio ao produto, com lançamentos, seminários, plantões de dúvida e guias de busca. IA, agentes e conexões passaram a ocupar cerca de um terço dos títulos.",
+        "text": "Em 2018 o canal dava conselho para startups. Em 2026 virou apoio ao produto, com lançamentos, seminários, plantões de dúvida e tutoriais. IA, agentes e conexões aparecem em pouco mais de um quarto dos títulos do ano.",
         "evidences": [
           {
             "kind": "video",
@@ -574,7 +574,7 @@
           },
           {
             "kind": "sample_count",
-            "text": "36 de 112 títulos de 2026 citam IA, agente ou conexão com outras IAs; 17 citam vendas.",
+            "text": "30 de 112 títulos de 2026 citam IA, agente ou conexão com outras IAs, sem contar o nome da marca; 17 citam vendas ou sistemas de venda.",
             "isLiteral": false,
             "language": "pt",
             "translation": null,
@@ -625,7 +625,7 @@
         ]
       },
       "pricing": {
-        "text": "O Pro custa 10 dólares por usuário no plano anual ou 18 no mensal. O grátis tem teto de armazenamento para a equipe toda e créditos de IA que não voltam. Páginas da própria marca divergem sobre o tamanho do grátis.",
+        "text": "O Pro custa 10 dólares por usuário no plano anual ou 18 no mensal. O grátis tem teto de armazenamento para a equipe toda e créditos de IA que não voltam. Outras páginas da marca, vistas só em busca, falam em um grátis de tamanho diferente.",
         "evidences": [
           {
             "kind": "page",
@@ -800,7 +800,7 @@
         ]
       },
       "proof": {
-        "text": "Já deu voz a quem usa o produto, mas esses vídeos são de outros anos e foram pouco vistos. No fim de 2026, a prova pública vem do tamanho declarado e do dinheiro captado.",
+        "text": "Já deu voz a quem usa o produto, mas esses vídeos são de outros anos e tiveram pouco público perto dos lançamentos: 360 e 8,1 mil visualizações na lista do canal. No fim de 2026, a prova pública vem do tamanho declarado e do dinheiro captado.",
         "evidences": [
           {
             "kind": "video",
@@ -983,6 +983,21 @@
             "url": "https://www.youtube.com/watch?v=8LqmK0397ik",
             "method": null,
             "publishedAt": "2026-12-07",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "more than 40 million users",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "mais de 40 milhões de usuários",
+            "sourceName": "Otter, página inicial",
+            "url": "https://otter.ai/",
+            "method": null,
+            "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "abroad",
             "isInterested": true,
@@ -1171,7 +1186,7 @@
         ]
       },
       "callToAction": {
-        "text": "É a que menos pede algo a quem assiste. Os lançamentos de abril de 2026, os mais vistos do canal, não têm convite nem link na descrição.",
+        "text": "É a que menos pede algo a quem assiste entre as três marcas em que contamos os convites; as outras são tl;dv e MeetGeek. Os lançamentos de abril de 2026, os mais vistos entre os vídeos lidos, não têm convite nem link na descrição.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -1206,7 +1221,7 @@
         ]
       },
       "changes": {
-        "text": "Todos os 22 vídeos do canal na leitura são de 2026: quatro lançamentos em abril e, depois, tutoriais e seminários. Em setembro, a Superhuman, antiga Grammarly, anunciou a compra da Fathom; vimos isso só em resultado de busca, com certeza baixa.",
+        "text": "O canal informa ter 215 vídeos, mas a lista lida trouxe 22, todos de 2026: quatro lançamentos em abril e, depois, tutoriais e seminários. Não sabemos o que veio antes. Em setembro, a Superhuman, antiga Grammarly, anunciou a compra da Fathom; vimos isso só em resultado de busca, com certeza baixa.",
         "evidences": [
           {
             "kind": "video",
@@ -1475,7 +1490,7 @@
         ]
       },
       "callToAction": {
-        "text": "É a mais constante no convite: todas as descrições lidas pedem teste, uso ou download, e a fala do vídeo de apresentação também.",
+        "text": "É a mais constante no convite entre as três marcas contadas (as outras são tl;dv e Fathom): todas as descrições lidas pedem teste, uso ou download, e a fala do vídeo de apresentação também.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -1510,7 +1525,7 @@
         ]
       },
       "changes": {
-        "text": "Em 2022 o canal ensinava integrações. Em 2025 passou a se comparar pelo nome com outras marcas. Em 2026 voltou ao passo a passo, agora com aplicativo sem robô e chat de IA.",
+        "text": "Em 2022 os vídeos ensinavam o básico do produto e suas integrações. Em 2025 vieram as comparações com outras marcas pelo nome. Em 2026 predomina o passo a passo, agora com aplicativo sem robô e chat de IA.",
         "evidences": [
           {
             "kind": "video",
@@ -1564,7 +1579,7 @@
         ]
       },
       "difference": {
-        "text": "É a que mais faz comparações diretas, uma marca por vídeo: Otter, Fireflies, tl;dv, Granola e Fellow. Quem procura uma rival pode achar a MeetGeek no lugar.",
+        "text": "É a que mais faz comparações diretas, uma marca por vídeo: Otter, Fireflies, tl;dv, Granola e Fellow. Isso já a põe no caminho de quem pesquisa uma rival: o vídeo contra a tl;dv apareceu em quarto lugar na busca por “tl;dv review”. Para as outras rivais, não vimos o mesmo.",
         "evidences": [
           {
             "kind": "video",
@@ -1633,6 +1648,21 @@
             "warnings": [
               "approximate_date"
             ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "O vídeo \"MeetGeek vs tl;dv\" apareceu em 3 buscas pela tl;dv em inglês, nas posições 4, 7 e 12.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Leitura dos resultados das buscas do YouTube por nome de marca, em inglês e português",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": []
           }
         ]
       },
@@ -1822,7 +1852,7 @@
         ]
       },
       "changes": {
-        "text": "De 2020 a 2022 ensinava a transcrever e gravar o Meet. No fim de 2026 os vídeos tratam de Claude, Gemini e ChatGPT, com pouca relação direta com reuniões.",
+        "text": "De 2020 a 2022 ensinava a transcrever e gravar o Meet. No fim de 2026 a maior parte dos títulos cita Claude, Gemini, ChatGPT ou conexões entre IAs, muitos sem relação direta com reuniões. Dúvidas sobre Zoom e Teams continuam no canal.",
         "evidences": [
           {
             "kind": "video",
@@ -1870,6 +1900,23 @@
             "market": "abroad",
             "isInterested": true,
             "warnings": []
+          },
+          {
+            "kind": "sample_count",
+            "text": "15 de 24 títulos do último trimestre de 2026 citam outra IA ou conexão entre IAs; 10 deles não falam de reunião.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Leitura dos títulos de outubro a dezembro de 2026 na lista de vídeos do canal da Tactiq; as datas são aproximadas",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "approximate_date"
+            ]
           }
         ]
       },
@@ -2053,7 +2100,7 @@
     },
     {
       "id": "entrada-gratis",
-      "promise": "Dá para começar sem pagar. O que muda é o teto: em algumas ele volta todo mês e em outras acaba de vez.",
+      "promise": "Dá para começar sem pagar. O que muda é o teto: em algumas ele volta todo mês, em outras acaba de vez, e na Fathom o limite está na IA, não na gravação.",
       "reach": "all",
       "brands": [
         "tl;dv",
@@ -2158,7 +2205,7 @@
     },
     {
       "id": "muitos-idiomas",
-      "promise": "Transcreve muitos idiomas, português entre eles. A Otter fica fora desta lista porque as fontes dela se contradizem.",
+      "promise": "Transcreve vários idiomas. A Fathom cita sete; as outras anunciam de 60 a mais de 100. O português aparece pelo nome em Fireflies, Fathom, MeetGeek e Tactiq. A Otter fica fora desta lista porque as fontes dela se contradizem.",
       "reach": "several",
       "brands": [
         "tl;dv",
@@ -2242,6 +2289,53 @@
           "market": "abroad",
           "isInterested": true,
           "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "Interface e transcrição incluem português; atendimento só em inglês.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies, idiomas",
+          "url": "https://guide.fireflies.ai/articles/2973706448-learn-about-fireflies-supported-languages",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "picks up the spoken language more reliably, especially Portuguese, Spanish, and Italian.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "reconhece com mais segurança o idioma falado, em especial português, espanhol e italiano.",
+          "sourceName": "MeetGeek, novidades de setembro de 2026",
+          "url": "https://support.meetgeek.ai/en/articles/17152661-product-updates-september-2026",
+          "method": null,
+          "publishedAt": "2026-09-29",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "Portuguese (Brazil)",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "português (Brasil)",
+          "sourceName": "Tactiq, idiomas",
+          "url": "https://help.tactiq.io/en/articles/8627989-what-languages-does-tactiq-support",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
         }
       ]
     },
@@ -2320,11 +2414,12 @@
     },
     {
       "id": "sem-robo",
-      "promise": "Grava sem pôr um robô na chamada. Nas páginas e nos vídeos lidos, só Fathom e MeetGeek fazem disso uma mensagem de destaque; outras podem oferecer o recurso sem anunciá-lo tanto.",
+      "promise": "Grava sem pôr um robô na chamada. Fathom, MeetGeek e Fireflies fazem disso assunto de vídeo; nas outras três, os títulos lidos não anunciam o recurso, o que não quer dizer que ele falte.",
       "reach": "several",
       "brands": [
         "Fathom",
-        "MeetGeek"
+        "MeetGeek",
+        "Fireflies.ai"
       ],
       "evidences": [
         {
@@ -2356,6 +2451,40 @@
           "market": "abroad",
           "isInterested": true,
           "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Grave reuniões sem robô: aplicativo de computador e extensão do Chrome da Fireflies",
+          "sourceName": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+          "url": "https://www.youtube.com/watch?v=7HkGX04TfiI",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "How to Record Google Meet Without a Bot: Fireflies Chrome Extension",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Como gravar o Google Meet sem robô: extensão do Chrome da Fireflies",
+          "sourceName": "How to Record Google Meet Without a Bot: Fireflies Chrome Extension",
+          "url": "https://www.youtube.com/watch?v=YL6O67FSuYs",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
         }
       ]
     },
@@ -2366,7 +2495,8 @@
       "brands": [
         "Fathom",
         "Fireflies.ai",
-        "MeetGeek"
+        "MeetGeek",
+        "Tactiq"
       ],
       "evidences": [
         {
@@ -2415,6 +2545,23 @@
           "market": "abroad",
           "isInterested": true,
           "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "How to Connect Meeting Notes to Claude MCP",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Como conectar as notas de reunião ao Claude",
+          "sourceName": "How to Connect Meeting Notes to Claude MCP",
+          "url": "https://www.youtube.com/watch?v=z9-ojAVQr2g",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
         }
       ]
     },
@@ -3118,7 +3265,7 @@
     {
       "id": "erro-em-nomes-e-sotaques",
       "tag": "precisão",
-      "title": "Nomes, números e sotaques fortes são onde a transcrição mais falha, e o erro segue para as tarefas",
+      "title": "A transcrição tropeça em nomes, números e sotaques fortes, e o erro pode seguir para as tarefas",
       "reach": "14 vídeos em inglês de 14 canais",
       "market": "abroad",
       "certainty": "medium",
@@ -3484,7 +3631,7 @@
     {
       "id": "motivo-da-troca",
       "tag": "troca",
-      "title": "Quem troca de ferramenta reclama mais do resultado da IA do que do robô na reunião",
+      "title": "Quem troca de ferramenta reclama primeiro da qualidade do que a IA entrega",
       "reach": "839 histórias de troca",
       "market": "abroad",
       "certainty": "medium",
@@ -3511,7 +3658,7 @@
     {
       "id": "robo-sem-convite",
       "tag": "robô",
-      "title": "O robô incomoda mais quem não o chamou: ele entra sem convite e manda convites a outras pessoas",
+      "title": "O robô incomoda quem não o chamou: ele entra sem convite e manda convites a outras pessoas",
       "reach": null,
       "market": "abroad",
       "certainty": "medium",
@@ -3709,7 +3856,7 @@
       "title": "A desconfiança com os dados já virou processo contra a Otter nos Estados Unidos",
       "reach": null,
       "market": "abroad",
-      "certainty": "medium",
+      "certainty": "low",
       "counterpoint": "A decisão deixou o processo seguir, rejeitou parte das alegações e não condena a empresa. Foi vista só em resultado de busca. Na mesma busca, não apareceu processo contra a Fireflies.",
       "evidences": [
         {
@@ -3820,7 +3967,7 @@
     {
       "id": "dados-em-portugues",
       "tag": "privacidade",
-      "title": "Em português, a desconfiança é sobre o que a empresa faz com tantas reuniões guardadas",
+      "title": "Em português, um comentário desconfia do que a empresa faz com tantas reuniões guardadas",
       "reach": "1 comentário, com 3 curtidas",
       "market": "brazil",
       "certainty": "low",
@@ -4404,11 +4551,11 @@
     {
       "id": "canal-oficial-sem-portugues",
       "tag": "idioma",
-      "title": "Os canais oficiais quase não falam com o Brasil",
+      "title": "Os canais oficiais quase não publicam em português",
       "reach": "2 vídeos com título em português entre os seis canais lidos; um terceiro é duvidoso",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "O idioma foi visto só pelo título. Não conferimos a fala de nenhum desses vídeos, e parte dos canais foi lida por amostra: na tl;dv, 23 de 985 vídeos.",
+      "counterpoint": "O idioma foi visto só pelo título. Não conferimos a fala de nenhum desses vídeos, e parte dos canais foi lida por amostra: na tl;dv, 23 de 985 vídeos; na Fathom, 22 de 215.",
       "evidences": [
         {
           "kind": "video",
@@ -4520,11 +4667,11 @@
     {
       "id": "comissao-por-video",
       "tag": "afiliados",
-      "title": "O dinheiro público para quem faz vídeo vem de comissão por venda, não de cachê publicado",
+      "title": "Para quem publica no YouTube, o pagamento divulgado é comissão por venda, não cachê",
       "reach": "Fireflies e MeetGeek: 30% por 12 meses; tl;dv: 25%",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "Programa publicado não mostra quantos aderiram. A tl;dv não informa o prazo, e a Fathom não informa a taxa.",
+      "counterpoint": "Programa publicado não mostra quantos aderiram, e contratos diretos não aparecem nessas páginas. A tl;dv não informa o prazo, e a Fathom não informa a taxa.",
       "evidences": [
         {
           "kind": "page",
@@ -4591,7 +4738,7 @@
     {
       "id": "sem-resultado-publico",
       "tag": "resultado",
-      "title": "Nenhuma das seis conta publicamente que resultado tem com o YouTube",
+      "title": "Não achamos nenhuma das seis contando que resultado tem com o YouTube",
       "reach": "6 marcas procuradas",
       "market": "abroad",
       "certainty": "low",
@@ -4617,8 +4764,8 @@
     {
       "id": "alcance-sem-reacao",
       "tag": "lançamentos",
-      "title": "Os lançamentos têm milhões de visualizações e quase nenhuma curtida",
-      "reach": "Fathom: 1.565.151 visualizações e 24 curtidas; Otter: 2.213.563 e 35",
+      "title": "Os lançamentos mais vistos têm muita visualização e quase nenhuma curtida",
+      "reach": "Fathom: 1.565.151 visualizações e 24 curtidas; Otter: 2.213.563 e 35; MeetGeek: 492.587 e 4",
       "market": "abroad",
       "certainty": "medium",
       "counterpoint": "O padrão combina com anúncio, mas nenhuma marca disse ter pago a exibição desses vídeos.",
