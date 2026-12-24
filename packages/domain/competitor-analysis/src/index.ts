@@ -4,11 +4,15 @@ export * from '@domain/competitor-analysis/enterprise/entities/competitor'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-competitor-data'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round-document'
+export * from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
+export * from '@domain/competitor-analysis/enterprise/entities/x-round'
+export * from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
 // @domain/competitor-analysis/application/repositories
 export * from '@domain/competitor-analysis/application/repositories/channel-analysis'
 export * from '@domain/competitor-analysis/application/repositories/competitor'
 export * from '@domain/competitor-analysis/application/repositories/seo-round'
+export * from '@domain/competitor-analysis/application/repositories/x-round'
 
 // @domain/competitor-analysis/application/types
 export * from '@domain/competitor-analysis/application/types/repositories'
@@ -22,6 +26,7 @@ export * from '@domain/competitor-analysis/application/errors/seo-document-alrea
 // @domain/competitor-analysis/application/validation
 export * from '@domain/competitor-analysis/application/validation/channel-analysis'
 export * from '@domain/competitor-analysis/application/validation/competitors'
+export * from '@domain/competitor-analysis/application/validation/x-round'
 
 // @domain/competitor-analysis/application/use-cases
 export * from '@domain/competitor-analysis/application/use-cases/channel/get-channel-analysis'
@@ -41,3 +46,14 @@ export * from '@domain/competitor-analysis/application/use-cases/seo/list-seo-ro
 export * from '@domain/competitor-analysis/application/use-cases/seo/resolve-seo-round'
 export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-document'
+export * from '@domain/competitor-analysis/application/use-cases/x/create-x-round'
+export * from '@domain/competitor-analysis/application/use-cases/x/get-x-round'
+export * from '@domain/competitor-analysis/application/use-cases/x/list-x-rounds'
+export * from '@domain/competitor-analysis/application/use-cases/x/resolve-x-round'
+
+// @domain/competitor-analysis/application/utils
+export * from '@domain/competitor-analysis/application/utils/build-x-period'
+export * from '@domain/competitor-analysis/application/utils/build-x-round-summary'
+export * from '@domain/competitor-analysis/application/utils/check-x-round'
+export * from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
+export * from '@domain/competitor-analysis/application/utils/order-x-competitors'
