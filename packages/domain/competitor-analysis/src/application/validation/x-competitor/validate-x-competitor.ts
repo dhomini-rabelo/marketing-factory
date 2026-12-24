@@ -1,0 +1,67 @@
+import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-url'
+import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
+import {
+  checkXCoverage,
+  checkXProfile,
+  checkXReadings,
+  checkXStages,
+} from '@domain/competitor-analysis/application/validation/x-competitor/collection'
+import {
+  checkXMentions,
+  checkXNarrative,
+} from '@domain/competitor-analysis/application/validation/x-competitor/findings'
+import {
+  checkXPosts,
+  checkXThemes,
+} from '@domain/competitor-analysis/application/validation/x-competitor/posts'
+import { checkXRepresentatives } from '@domain/competitor-analysis/application/validation/x-competitor/representatives'
+import { checkXLimits } from '@domain/competitor-analysis/application/validation/x-limits'
+import { checkXSignals } from '@domain/competitor-analysis/application/validation/x-signals'
+import { checkXDateTime } from '@domain/competitor-analysis/application/validation/x-round'
+import {
+  XCompetitorDocument,
+  XSignal,
+  XSignalOrigin,
+} from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
+
+const MAX_SIGNALS = 132
+
+export function validateXCompetitor(input: {
+  data: XInput<XCompetitorDocument>
+  topicsInUse: string[]
+}): void {
+  const { data, topicsInUse } = input
+
+  validateFieldIssues([
+    checkXDateTime({ field: 'collectedAt', value: data.collectedAt }),
+    ...checkXStages(data),
+    ...checkXProfile(data.profile),
+    ...checkXReadings(data),
+    ...checkXCoverage(data),
+    ...checkXThemes(data.themes),
+    ...checkXPosts(data),
+    ...checkXSignals({
+      signals: data.signals,
+      allowedOrigins: [XSignalOrigin.REPLY, XSignalOrigin.MENTION],
+      topicsInUse,
+      maxItems: MAX_SIGNALS,
+      isKnownSource: makeSourceMatcher(data),
+    }),
+    ...checkXMentions(data),
+    ...checkXNarrative(data),
+    ...checkXRepresentatives(data),
+    ...checkXLimits(data.limits),
+  ])
+}
+
+function makeSourceMatcher(data: XInput<XCompetitorDocument>) {
+  const postNumbers = new Set(data.posts.map((post) => getXPostNumber(post.url)))
+  const mentionNumbers = new Set(data.mentions.map((mention) => getXPostNumber(mention.url)))
+
+  return (signal: XInput<XSignal>): boolean => {
+    const numbers = signal.origin === XSignalOrigin.REPLY ? postNumbers : mentionNumbers
+
+    return numbers.has(getXPostNumber(signal.sourceUrl))
+  }
+}

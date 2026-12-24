@@ -16,6 +16,7 @@ export * from '@domain/competitor-analysis/application/repositories/x-round'
 
 // @domain/competitor-analysis/application/types
 export * from '@domain/competitor-analysis/application/types/repositories'
+export * from '@domain/competitor-analysis/application/types/x-input'
 
 // @domain/competitor-analysis/application/errors
 export * from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
@@ -27,6 +28,14 @@ export * from '@domain/competitor-analysis/application/errors/seo-document-alrea
 export * from '@domain/competitor-analysis/application/validation/channel-analysis'
 export * from '@domain/competitor-analysis/application/validation/competitors'
 export * from '@domain/competitor-analysis/application/validation/x-round'
+export * from '@domain/competitor-analysis/application/validation/x-competitor/validate-x-competitor'
+export * from '@domain/competitor-analysis/application/validation/x-fields'
+export * from '@domain/competitor-analysis/application/validation/x-limits'
+export * from '@domain/competitor-analysis/application/validation/x-metrics'
+export * from '@domain/competitor-analysis/application/validation/x-search'
+export * from '@domain/competitor-analysis/application/validation/x-signals'
+export * from '@domain/competitor-analysis/application/validation/x-summary'
+export * from '@domain/competitor-analysis/application/validation/x-video'
 
 // @domain/competitor-analysis/application/use-cases
 export * from '@domain/competitor-analysis/application/use-cases/channel/get-channel-analysis'
@@ -52,6 +61,9 @@ export * from '@domain/competitor-analysis/application/use-cases/x/get-x-indicat
 export * from '@domain/competitor-analysis/application/use-cases/x/get-x-indicators/get-x-indicators'
 export * from '@domain/competitor-analysis/application/use-cases/x/list-x-rounds'
 export * from '@domain/competitor-analysis/application/use-cases/x/resolve-x-round'
+export * from '@domain/competitor-analysis/application/use-cases/x/find-x-expected-competitor'
+export * from '@domain/competitor-analysis/application/use-cases/x/get-x-competitor'
+export * from '@domain/competitor-analysis/application/use-cases/x/save-x-competitor/save-x-competitor'
 
 // @domain/competitor-analysis/application/utils
 export * from '@domain/competitor-analysis/application/utils/build-x-period'
@@ -61,3 +73,6 @@ export * from '@domain/competitor-analysis/application/utils/build-x-indicators/
 export * from '@domain/competitor-analysis/application/utils/check-x-round'
 export * from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 export * from '@domain/competitor-analysis/application/utils/order-x-competitors'
+export * from '@domain/competitor-analysis/application/utils/convert-x-content'
+export * from '@domain/competitor-analysis/application/utils/x-handles'
+export * from '@domain/competitor-analysis/application/utils/x-url'
