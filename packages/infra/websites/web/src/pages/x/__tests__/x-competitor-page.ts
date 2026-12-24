@@ -11,7 +11,8 @@ export async function openXCompetitor(
   const view = renderXRounds([buildRound({ competitors: [competitor] })], {
     indicators: buildIndicators(indicators),
   })
-  await view.user.click(await screen.findByRole('button', { name: new RegExp(`^${NAME}`) }))
+  const tabs = await screen.findByRole('navigation', { name: /concorrentes/ })
+  await view.user.click(within(tabs).getByRole('button', { name: new RegExp(`^${NAME}`) }))
   const tab = within(screen.getByRole('region', { name: NAME }))
   const section = (name: string) => within(tab.getByRole('region', { name }))
 

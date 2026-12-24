@@ -1,0 +1,34 @@
+import { XDetails } from '@/pages/x/components/common/x-details'
+import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { XCompactPostList } from '@/pages/x/components/competitor/performance/x-compact-post-list'
+import { X_GROUP_COLUMNS, type XGroupRow as XGroupRowData } from '@/pages/x/utils/x-groups'
+
+type XGroupRowProps = {
+  row: XGroupRowData
+}
+
+export function XGroupRow({ row }: XGroupRowProps) {
+  return (
+    <tr className="border-t border-line align-top">
+      <th scope="row" className="min-w-52 text-left font-normal">
+        <XDetails summary={<span className="font-bold">{row.label}</span>}>
+          {row.posts.length > 0 ? (
+            <XCompactPostList posts={row.posts} />
+          ) : (
+            <p className="text-ink-2">Nenhum post deste concorrente neste grupo</p>
+          )}
+        </XDetails>
+        {row.isOftenAndWeak && (
+          <p className="px-3.5 pb-2 text-xs font-semibold text-brand-deep">
+            publica muito, rende pouco
+          </p>
+        )}
+      </th>
+      {X_GROUP_COLUMNS.map(({ measure }) => (
+        <td key={measure} className="px-2.5 py-2.5">
+          <XIndicatorValue indicatorKey={`${row.keyPrefix}/${measure}`} />
+        </td>
+      ))}
+    </tr>
+  )
+}

@@ -2,11 +2,15 @@ import type { XCompetitor } from '@/api/models/x'
 import { XStageStatus } from '@/api/models/x'
 import {
   XCollectionStatus,
+  type XCoverage,
+  XCoverageStatus,
   XCtaType,
   XHandleSource,
   XOpening,
   type XPost,
   XPostFormat,
+  type XQuarterNumber,
+  XSearchMethod,
   XPostSource,
   XProfileStatus,
   XVerification,
@@ -69,6 +73,29 @@ export function buildPostIndicator(
     interactionsPerThousandViews: 13,
     amongStrongest: true,
     ...overrides,
+  }
+}
+
+const QUARTER_DATES: Record<XQuarterNumber, { start: string; end: string }> = {
+  1: { start: '2025-12-02', end: '2026-03-01' },
+  2: { start: '2026-03-02', end: '2026-06-01' },
+  3: { start: '2026-06-02', end: '2026-09-01' },
+  4: { start: '2026-09-02', end: '2026-12-01' },
+}
+
+export function buildCoverage(
+  quarter: XQuarterNumber,
+  status: XCoverageStatus = XCoverageStatus.DONE,
+): XCoverage {
+  return {
+    ...QUARTER_DATES[quarter],
+    quarter,
+    query: 'from:tldv',
+    method: XSearchMethod.TOP_TAB,
+    resultsRead: 10,
+    valid: 3,
+    status,
+    reachedLimit: false,
   }
 }
 
