@@ -99,26 +99,55 @@ describe('buildPostPrompt', () => {
       expect(imagesStep).toContain('ao fim do MESMO arquivo `posts/{slug}.md`')
     })
 
-    it('gives the exact section format with the cover and the body image fields', () => {
+    it('gives the exact section format with the cover, a generated body image and a screenshot, each with its Tipo', () => {
       expect(imagesStep).toContain(
         [
           '## Imagens do post',
           '',
           '### Imagem 1: capa',
+          '- Tipo: gerada',
           '- Onde entra: capa do post',
           '- Texto alternativo: <frase em português, descreve a imagem, sem "imagem de">',
           '- Prompt: <prompt em inglês para o Grok, uma linha, sem texto escrito dentro da imagem, com formato 16:9 e estilo consistente>',
           '',
           '### Imagem 2: <nome curto>',
+          '- Tipo: gerada',
           '- Onde entra: <depois de qual título ou parágrafo>',
           '- Texto alternativo: ...',
           '- Prompt: ...',
+          '',
+          '### Imagem 3: <nome curto>',
+          '- Tipo: captura',
+          '- Onde entra: <depois de qual título ou parágrafo>',
+          '- Texto alternativo: <frase em português, descreve o que o print mostra>',
+          '- Tela: <qual tela ou fluxo do produto abrir, em português, com o caminho ou a rota se você souber>',
+          '- Mostrar: <o que precisa estar visível no print (dados, estado, aba) e o que NÃO pode aparecer (dado real de cliente, e-mail, chave)>',
         ].join('\n'),
       )
     })
 
+    it('shows one worked example of each type', () => {
+      expect(imagesStep).toContain('Exemplo de imagem gerada:')
+      expect(imagesStep).toContain('- Prompt: Flat vector illustration of a kanban board')
+      expect(imagesStep).toContain('Exemplo de captura de tela:')
+      expect(imagesStep).toContain('- Tela: Resumo de uma reunião, aba Capítulos')
+    })
+
+    it('teaches when to pick each type: cover always generated, screenshot only for the own product, at most 2', () => {
+      expect(imagesStep).toContain('A capa é sempre `gerada`.')
+      expect(imagesStep).toContain('Use `captura` só quando o post fala do produto da própria empresa e existe uma tela real dele')
+      expect(imagesStep).toContain('No máximo 2 capturas por post.')
+      expect(imagesStep).toContain('Imagem `gerada` leva `Prompt`; imagem `captura` leva `Tela`')
+      expect(imagesStep).toContain('Sem `Tipo`, vale `gerada`')
+    })
+
+    it('ends with a check of the Tipo values and of the required fields of each type', () => {
+      expect(imagesStep).toContain('O `Tipo` é exatamente `gerada` ou `captura`; a `gerada` tem `Prompt`; a `captura` tem `Tela`')
+      expect(imagesStep).toContain('há no máximo 2 `captura`')
+    })
+
     it('limits the count, ties each image to a real passage and keeps one style', () => {
-      expect(imagesStep).toContain('De 2 a 4 imagens: a capa mais 1 a 3 no corpo')
+      expect(imagesStep).toContain('De 2 a 4 imagens no total: a capa mais 1 a 3 no corpo')
       expect(imagesStep).toContain('se liga a um trecho real do post')
       expect(imagesStep).toContain('o primeiro prompt define o estilo')
     })

@@ -121,29 +121,62 @@ Releia o arquivo como editor desconfiado, não como autor. Rode e corrija, na or
 Refaça até passar tudo. Só então siga.`
 
 export const POST_PROMPT_IMAGES = `## Imagens do post (depois da revisão)
-Com o texto revisado, acrescente ao fim do MESMO arquivo \`posts/{slug}.md\` uma seção com os prompts das imagens do post. Quem gera as imagens é o Grok, fora daqui: você só escreve os prompts. A seção vem depois da revisão, então ela não entra na contagem de palavras nem de H2 do post. Use este formato, com estes rótulos e esta ordem:
+Com o texto revisado, acrescente ao fim do MESMO arquivo \`posts/{slug}.md\` uma seção com as imagens do post. Você só escreve a descrição de cada uma, fora daqui outra ferramenta a produz: o Grok gera as imagens do tipo "gerada" a partir do seu prompt, e o Claude Code tira as do tipo "captura" rodando o projeto. A seção vem depois da revisão, então ela não entra na contagem de palavras nem de H2 do post. Cada imagem tem um \`Tipo\`, \`gerada\` ou \`captura\`. Use estes formatos, com estes rótulos e esta ordem:
 
 \`\`\`markdown
 ## Imagens do post
 
 ### Imagem 1: capa
+- Tipo: gerada
 - Onde entra: capa do post
 - Texto alternativo: <frase em português, descreve a imagem, sem "imagem de">
 - Prompt: <prompt em inglês para o Grok, uma linha, sem texto escrito dentro da imagem, com formato 16:9 e estilo consistente>
 
 ### Imagem 2: <nome curto>
+- Tipo: gerada
 - Onde entra: <depois de qual título ou parágrafo>
 - Texto alternativo: ...
 - Prompt: ...
+
+### Imagem 3: <nome curto>
+- Tipo: captura
+- Onde entra: <depois de qual título ou parágrafo>
+- Texto alternativo: <frase em português, descreve o que o print mostra>
+- Tela: <qual tela ou fluxo do produto abrir, em português, com o caminho ou a rota se você souber>
+- Mostrar: <o que precisa estar visível no print (dados, estado, aba) e o que NÃO pode aparecer (dado real de cliente, e-mail, chave)>
+\`\`\`
+
+Exemplo de imagem gerada:
+\`\`\`markdown
+### Imagem 2: quadro de tarefas
+- Tipo: gerada
+- Onde entra: depois do título "Como transformar a reunião em tarefas"
+- Texto alternativo: Quadro com cartões de tarefas organizados em três colunas
+- Prompt: Flat vector illustration of a kanban board with three columns and colorful task cards, soft teal and warm gray palette, clean light, wide shot, 16:9
+\`\`\`
+
+Exemplo de captura de tela:
+\`\`\`markdown
+### Imagem 3: resumo da reunião
+- Tipo: captura
+- Onde entra: depois do título "Como o resumo chega para o time"
+- Texto alternativo: Tela do Cally com o resumo de uma reunião dividido em capítulos
+- Tela: Resumo de uma reunião, aba Capítulos (/reunioes/{id}/resumo)
+- Mostrar: o resumo de uma reunião de teste com 3 capítulos visíveis; não pode aparecer nome, e-mail ou link de cliente real
 \`\`\`
 
 Regras:
-- De 2 a 4 imagens: a capa mais 1 a 3 no corpo. Cada imagem do corpo se liga a um trecho real do post (diga o título ou o parágrafo em "Onde entra").
-- Todas no mesmo estilo: o primeiro prompt define o estilo (tipo de ilustração ou foto, paleta, luz, enquadramento) e os outros o repetem com as mesmas palavras.
-- Cada prompt tem uma linha só, em inglês, descreve a cena do trecho e termina com o formato 16:9. Sem texto escrito dentro da imagem, sem logo de marca de terceiros e sem rosto de pessoa real conhecida.
+- De 2 a 4 imagens no total: a capa mais 1 a 3 no corpo. Cada imagem do corpo se liga a um trecho real do post (diga o título ou o parágrafo em "Onde entra").
+- A capa é sempre \`gerada\`.
+- Use \`captura\` só quando o post fala do produto da própria empresa e existe uma tela real dele para mostrar (veja nos documentos de features qual). No máximo 2 capturas por post. Post sobre tema geral, sobre concorrente ou sem tela real a mostrar leva só imagens \`gerada\`. Na captura, não invente tela nem rota que os documentos não citam: descreva a tela pelo que a feature faz.
+- Imagem \`gerada\` leva \`Prompt\`; imagem \`captura\` leva \`Tela\` (e \`Mostrar\`) e não leva \`Prompt\`. Sem \`Tipo\`, vale \`gerada\`, mas escreva sempre o campo.
+- Imagens \`gerada\` no mesmo estilo: o primeiro prompt define o estilo (tipo de ilustração ou foto, paleta, luz, enquadramento) e os outros o repetem com as mesmas palavras.
+- Cada \`Prompt\` tem uma linha só, em inglês, descreve a cena do trecho e termina com o formato 16:9. Sem texto escrito dentro da imagem, sem logo de marca de terceiros e sem rosto de pessoa real conhecida.
 - O texto alternativo é em português, descreve o que a imagem mostra e não começa com "imagem de" nem "foto de".
 - Não use o título "## Imagens do post" em outro lugar do arquivo.
-- O comando de envio do passo final continua o mesmo: o arquivo inteiro já leva a seção.`
+- O comando de envio do passo final continua o mesmo: o arquivo inteiro já leva a seção.
+
+Conferência final da seção: rode \`grep -c "^### Imagem" posts/{slug}.md\` (de 2 a 4) e confira cada imagem. O \`Tipo\` é exatamente \`gerada\` ou \`captura\`; a \`gerada\` tem \`Prompt\`; a \`captura\` tem \`Tela\`; a capa é \`gerada\`; há no máximo 2 \`captura\`. O que faltar, corrija antes de seguir.`
 
 export const POST_PROMPT_FINAL_REPORT = `## Relatório final
 Responda só com: o caminho do arquivo, título, slug, contagem de palavras, travessões, fontes usadas, links internos (slug de cada um) e o que faltou nos documentos. Não cole o post na conversa.`
