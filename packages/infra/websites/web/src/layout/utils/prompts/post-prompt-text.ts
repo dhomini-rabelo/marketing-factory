@@ -93,13 +93,13 @@ export const POST_PROMPT_SEO = `## SEO
 - Tipo "atualização": leia a página atual antes, mantenha o que continua certo e mude o que mudou, e diga no texto o que foi atualizado e quando. Tipo "consolidação": junte as páginas citadas no motivo e aponte qual URL fica.`
 
 export const POST_PROMPT_FILE = `## Arquivo
-Salve em \`posts/{slug}.md\` na raiz do repositório (se o projeto já tiver uma pasta de blog, use essa). Estrutura:
+Salve em \`posts/{slug}.md\` na raiz do repositório (se o projeto já tiver uma pasta de blog, use essa). No front matter, os valores de texto ficam entre aspas duplas; aspas duplas dentro do valor são escapadas com barra invertida. Estrutura:
 
 \`\`\`markdown
 ---
-title: (título da página)
+title: "(título da página)"
 slug: (pela regra do SEO)
-meta_description:
+meta_description: ""
 consulta_principal:
 data: (a data da linha do calendário)
 fontes: (lista de URL e data de acesso)

@@ -65,6 +65,12 @@ describe('buildPostPrompt', () => {
     expect(prompt).toContain(`com notícia "${EM_DASH}" na linha`)
   })
 
+  it('quotes the title and the meta description in the front matter template and explains the escape', () => {
+    expect(prompt).toContain('title: "')
+    expect(prompt).toContain('meta_description: "')
+    expect(prompt).toContain('valores de texto ficam entre aspas duplas; aspas duplas dentro do valor são escapadas com barra invertida')
+  })
+
   it('does not carry the test labels of the prompt research', () => {
     expect(prompt).not.toContain('[teste')
   })
