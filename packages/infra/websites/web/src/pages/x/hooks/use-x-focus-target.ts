@@ -13,8 +13,10 @@ export function useXFocusTarget<Target extends HTMLElement>(key: string) {
       return
     }
 
-    if (element instanceof HTMLDetailsElement) {
-      element.open = true
+    for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+      if (node instanceof HTMLDetailsElement) {
+        node.open = true
+      }
     }
 
     if (!element.hasAttribute('tabindex')) {

@@ -1,4 +1,4 @@
-import type { XMention } from '@/api/models/x-competitor'
+import type { XMention, XMetrics } from '@/api/models/x-competitor'
 
 type XRivalCount = {
   rival: string
@@ -7,8 +7,8 @@ type XRivalCount = {
 
 export const X_VISIBLE_MENTIONS = 3
 
-export function getXMentionInteractions(mention: XMention): number | null {
-  const { likes, replies, reposts } = mention.metrics
+export function getXInteractions(item: { metrics: XMetrics }): number | null {
+  const { likes, replies, reposts } = item.metrics
 
   return likes === null || replies === null || reposts === null ? null : likes + replies + reposts
 }
@@ -16,7 +16,7 @@ export function getXMentionInteractions(mention: XMention): number | null {
 export function rankXMentions(mentions: XMention[]): XMention[] {
   return [...mentions].sort(
     (first, second) =>
-      (getXMentionInteractions(second) ?? -1) - (getXMentionInteractions(first) ?? -1) ||
+      (getXInteractions(second) ?? -1) - (getXInteractions(first) ?? -1) ||
       second.publishedAt.localeCompare(first.publishedAt),
   )
 }
