@@ -83,13 +83,22 @@ describe('X overview: what performs above the normal', () => {
     expect(rowOf(section, 'Demonstração')).toHaveTextContent('1,5×')
   })
 
+  it('says that the posts column counts only recent posts that are old enough', async () => {
+    const section = await renderPerformance()
+
+    expect(within(section).getByText('Recentes, 7+ dias')).toBeInTheDocument()
+    expect(
+      within(rowOf(section, 'Demonstração')).getByText('Recentes, 7+ dias:').parentElement,
+    ).toHaveTextContent('Recentes, 7+ dias: 3')
+  })
+
   it('says where an opening repeats, ignoring accounts with few posts', async () => {
     const section = await renderPerformance()
     const repeats = within(rowOf(section, 'Demonstração')).getByText('Onde se repete:')
 
     expect(repeats.parentElement).toHaveTextContent('Onde se repete: tl;dv')
     expect(repeats.parentElement).not.toHaveTextContent('Fathom')
-    expect(within(section).getByText('5 posts de 2 contas')).toBeVisible()
+    expect(within(section).getByText('5 posts de 2 contas, recentes ou entre os mais fortes')).toBeVisible()
   })
 
   it('opens the recent and strongest posts of each account, best multiple first', async () => {
@@ -110,7 +119,9 @@ describe('X overview: what performs above the normal', () => {
     const section = await renderPerformance([tldv])
 
     expect(
-      within(section).getByText('4 posts · 1 conta: ainda não dá para falar do mercado'),
+      within(section).getByText(
+        '4 posts, recentes ou entre os mais fortes · 1 conta: ainda não dá para falar do mercado',
+      ),
     ).toBeVisible()
     expect(within(section).queryByText('Onde se repete:')).not.toBeInTheDocument()
     expect(within(section).queryByText('Onde se repete')).not.toBeInTheDocument()

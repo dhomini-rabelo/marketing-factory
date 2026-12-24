@@ -9,10 +9,14 @@ import { XPerformancePosts } from '@/pages/x/components/overview/x-performance-p
 import { XPerformanceRepeats } from '@/pages/x/components/overview/x-performance-repeats'
 import { XYieldBar } from '@/pages/x/components/overview/x-yield-bar'
 import { X_OPENING_LABELS } from '@/pages/x/utils/x-labels'
-import { buildXOpeningKey, type XOpeningRow } from '@/pages/x/utils/x-performance'
+import {
+  buildXOpeningKey,
+  X_OPENING_POSTS_LABEL,
+  type XOpeningRow,
+} from '@/pages/x/utils/x-performance'
 
 const METRICS = [
-  { metric: 'posts', label: 'Posts' },
+  { metric: 'posts', label: X_OPENING_POSTS_LABEL },
   { metric: 'share', label: 'Fatia' },
   { metric: 'bestPresence', label: 'Entre os mais fortes' },
   { metric: 'bookmarks', label: 'Salvos' },

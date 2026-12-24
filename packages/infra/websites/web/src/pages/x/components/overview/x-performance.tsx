@@ -12,6 +12,7 @@ import {
   describeXEnteringPosts,
   listXEnteringPosts,
   listXOpeningRows,
+  X_OPENING_POSTS_LABEL,
 } from '@/pages/x/utils/x-performance'
 
 const MINIMUM_YIELD_SCALE = 2
@@ -49,7 +50,7 @@ export function XPerformance() {
           >
             <span>Abertura</span>
             <span>Rendimento (marca em 1×)</span>
-            <span>Posts</span>
+            <span>{X_OPENING_POSTS_LABEL}</span>
             <span>Fatia</span>
             <span>Entre os mais fortes</span>
             <span>Salvos</span>

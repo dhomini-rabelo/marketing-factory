@@ -2,6 +2,7 @@ import { XOpening, XPostSource, type XPost } from '@/api/models/x-competitor'
 import type { XCompetitor } from '@/api/models/x'
 import { XIndicatorNote, type XIndicator, type XPostIndicator } from '@/api/models/x-indicators'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { X_SETTLING_DAYS } from '@/pages/x/utils/x-posts'
 
 export type XOpeningMetric = 'yield' | 'posts' | 'share' | 'bestPresence' | 'bookmarks'
 
@@ -22,6 +23,8 @@ type XOpeningPostsInput = {
 }
 
 const NORMAL_YIELD = 1
+
+export const X_OPENING_POSTS_LABEL = `Recentes, ${X_SETTLING_DAYS}+ dias`
 
 export function buildXOpeningKey(opening: XOpening, metric: XOpeningMetric): string {
   return `all/group/opening/${opening}/${metric}`
@@ -91,10 +94,12 @@ export function listXEnteringPosts({
 export function describeXEnteringPosts(entering: XOpeningPosts[]): string {
   const postCount = entering.reduce((total, group) => total + group.posts.length, 0)
   const postsText = postCount === 1 ? '1 post' : `${postCount} posts`
+  const criteria =
+    postCount === 1 ? 'recente ou entre os mais fortes' : 'recentes ou entre os mais fortes'
 
   if (entering.length === 1) {
-    return `${postsText} · 1 conta: ainda não dá para falar do mercado`
+    return `${postsText}, ${criteria} · 1 conta: ainda não dá para falar do mercado`
   }
 
-  return `${postsText} de ${entering.length} contas`
+  return `${postsText} de ${entering.length} contas, ${criteria}`
 }
