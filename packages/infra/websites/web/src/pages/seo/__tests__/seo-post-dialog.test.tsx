@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Document } from '@/api/models/document'
 import { API_ROUTES } from '@/api/routes'
 import type { MockRoutes } from '@/__tests__/utils/mock-api'
@@ -260,5 +260,125 @@ describe('SeoPage generated posts list', () => {
 
     expect(within(list).getByText('Nenhum post gerado ainda.')).toBeInTheDocument()
     expect(within(list).queryByRole('button')).not.toBeInTheDocument()
+  })
+})
+
+const COVER_PROMPT = 'Flat vector illustration of a calm office desk, soft teal palette, 16:9'
+const BODY_PROMPT = 'Flat vector illustration of a dashboard on a laptop, soft teal palette, 16:9'
+
+const IMAGES_SECTION = [
+  '## Imagens do post',
+  '',
+  '### Imagem 1: capa',
+  '- Onde entra: capa do post',
+  '- Texto alternativo: Mesa de trabalho organizada com um notebook aberto',
+  `- Prompt: ${COVER_PROMPT}`,
+  '',
+  '### Imagem 2: painel de métricas',
+  '- Onde entra: depois do título "Como ler o painel"',
+  '- Texto alternativo: Painel de métricas em um notebook',
+  `- Prompt: ${BODY_PROMPT}`,
+].join('\n')
+
+const TEXT_WITH_IMAGES = `${POST_TEXT}\n\n${IMAGES_SECTION}\n`
+
+function stubClipboard() {
+  const writeText = vi.fn().mockResolvedValue(undefined)
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+  return writeText
+}
+
+describe('SeoPage post dialog image prompts', () => {
+  it('shows the text before the section as Markdown and one card per image after it', async () => {
+    const { user } = renderSeoTab({
+      routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: TEXT_WITH_IMAGES }]),
+    })
+
+    await user.click(await openFromGrid(GENERATED_TITLE))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Parágrafo de abertura do post.')).toBeInTheDocument()
+    const panel = within(dialog).getByRole('region', { name: 'Imagens do post' })
+    expect(within(panel).getAllByRole('article')).toHaveLength(2)
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+    expect(cover).toHaveTextContent('Onde entra: capa do post')
+    expect(cover).toHaveTextContent('Texto alternativo: Mesa de trabalho organizada com um notebook aberto')
+    expect(within(cover).getByText(COVER_PROMPT)).toBeInTheDocument()
+    const bodyImage = within(panel).getByRole('article', { name: 'Imagem 2: painel de métricas' })
+    expect(bodyImage).toHaveTextContent('Onde entra: depois do título "Como ler o painel"')
+    expect(within(bodyImage).getByText(BODY_PROMPT)).toBeInTheDocument()
+    expect(within(dialog).queryByRole('heading', { level: 2, name: 'Imagens do post' })).not.toBeInTheDocument()
+  })
+
+  it('copies the prompt of the clicked card only and shows Copiado on that card', async () => {
+    const { user } = renderSeoTab({
+      routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: TEXT_WITH_IMAGES }]),
+    })
+    const writeText = stubClipboard()
+    await user.click(await openFromGrid(GENERATED_TITLE))
+
+    const panel = await screen.findByRole('region', { name: 'Imagens do post' })
+    const bodyImage = within(panel).getByRole('article', { name: 'Imagem 2: painel de métricas' })
+    await user.click(within(bodyImage).getByRole('button', { name: 'Copiar prompt' }))
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    expect(writeText).toHaveBeenCalledWith(BODY_PROMPT)
+    expect(await within(bodyImage).findByRole('button', { name: 'Copiado' })).toBeInTheDocument()
+    expect(within(panel).getAllByRole('button', { name: 'Copiar prompt' })).toHaveLength(1)
+  })
+
+  it('does not show the panel when the text has no image section', async () => {
+    const { user } = renderSeoTab({ routes: buildRoutes(SAVED_POSTS) })
+
+    await user.click(await openFromGrid(GENERATED_TITLE))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Parágrafo de abertura do post.')).toBeInTheDocument()
+    expect(within(dialog).queryByRole('region', { name: 'Imagens do post' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+  })
+
+  it('renders a section without Prompt as plain Markdown, without a panel and without breaking', async () => {
+    const malformed = `${POST_TEXT}\n\n## Imagens do post\n\n### Imagem 1: capa\n- Onde entra: capa do post\n`
+    const { user } = renderSeoTab({
+      routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: malformed }]),
+    })
+
+    await user.click(await openFromGrid(GENERATED_TITLE))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByText('Parágrafo de abertura do post.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { level: 2, name: 'Imagens do post' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('heading', { level: 3, name: 'Imagem 1: capa' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('region', { name: 'Imagens do post' })).not.toBeInTheDocument()
+    expect(within(dialog).queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+  })
+})
+
+describe('SeoPage generated posts list image count', () => {
+  it('shows the number of image prompts next to the text indicator only for posts that have them', async () => {
+    renderSeoTab({
+      routes: buildRoutes([
+        { date: '2026-12-03', title: GENERATED_TITLE, content: TEXT_WITH_IMAGES },
+        { date: '2026-12-01', title: OLDER_TITLE, content: '# Checklist' },
+      ]),
+    })
+
+    const list = await screen.findByRole('article', { name: 'Posts gerados' })
+
+    await waitFor(() => expect(within(list).getAllByText('com texto')).toHaveLength(2))
+    const withImages = within(list).getByRole('button', { name: new RegExp(GENERATED_TITLE) })
+    expect(withImages).toHaveTextContent('com texto2 imagens')
+    expect(within(list).getByRole('button', { name: new RegExp(OLDER_TITLE) })).not.toHaveTextContent('image')
+  })
+
+  it('does not count the images of a malformed section', async () => {
+    const malformed = `${POST_TEXT}\n\n## Imagens do post\n\n### Imagem 1: capa\n- Onde entra: capa do post\n`
+    renderSeoTab({ routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: malformed }]) })
+
+    const list = await screen.findByRole('article', { name: 'Posts gerados' })
+
+    await waitFor(() => expect(within(list).getByText('com texto')).toBeInTheDocument())
+    expect(within(list).queryByText(/imagen|imagem/)).not.toBeInTheDocument()
   })
 })

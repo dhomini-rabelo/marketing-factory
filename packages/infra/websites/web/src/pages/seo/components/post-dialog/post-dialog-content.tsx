@@ -1,12 +1,15 @@
 import { MarkdownContent } from '@/layout/components/common/markdown-content/markdown-content'
+import { PostImagesPanel } from '@/pages/seo/components/post-dialog/post-images-panel'
 import { splitPostFrontMatter } from '@/pages/seo/utils/split-post-front-matter'
+import { splitPostImages } from '@/pages/seo/utils/split-post-images'
 
 type PostDialogContentProps = {
   text: string
 }
 
 export function PostDialogContent({ text }: PostDialogContentProps) {
-  const { body, metaDescription } = splitPostFrontMatter(text)
+  const { body: bodyWithImages, metaDescription } = splitPostFrontMatter(text)
+  const { body, images } = splitPostImages(bodyWithImages)
 
   return (
     <div className="grid gap-4">
@@ -17,6 +20,7 @@ export function PostDialogContent({ text }: PostDialogContentProps) {
         </section>
       )}
       <MarkdownContent body={body} />
+      {images.length > 0 && <PostImagesPanel images={images} />}
     </div>
   )
 }
