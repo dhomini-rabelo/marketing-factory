@@ -203,7 +203,7 @@
       "reach": "8 comentários em 6 vídeos",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "É pergunta de quem viu um vídeo sobre chamada online, não medida de quantas reuniões são presenciais.",
+      "counterpoint": "É pergunta de quem viu um vídeo sobre chamada online, não medida de quantas reuniões são presenciais. No vídeo da primeira pergunta, o autor respondeu que todos podem ficar na mesma sala, desde que cada um tenha um usuário para entrar na chamada.",
       "evidences": [
         {
           "kind": "comment",
@@ -248,6 +248,23 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Reunião presencial ou mista. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Não tem problema todos estarem na mesma sala, o importante é cada um ter um usuário para logar no Teams ou no Meet",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "brazil",

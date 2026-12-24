@@ -2,8 +2,8 @@
   "opening": {
     "question": "Como funciona o mercado de ferramentas que anotam reuniões, e o que muda entre o Brasil e o exterior?",
     "answers": {
-      "brazil": "Nos comentários, a maior queixa é não conseguir gravar a reunião, e as seis marcas estudadas atendem o país pela metade. No YouTube, quem busca em português encontra muita aula de como fazer e pouca ajuda para escolher uma ferramenta.",
-      "abroad": "Anotar a reunião virou promessa comum, e a disputa passou para o que acontece depois dela e para a qualidade do resultado. No YouTube, a busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todo vídeo lido."
+      "brazil": "Nos comentários, a maior queixa é não conseguir gravar a reunião, e a maioria desses casos está em tutoriais de 2020 e 2021. No YouTube, quem busca em português encontra muito mais aula de como fazer do que comparação entre ferramentas. Entre as seis marcas estudadas, só uma mostrou preço em real, e nenhuma página lida oferece atendimento no idioma.",
+      "abroad": "As seis marcas prometem a nota pronta, e quatro delas já vendem o que vem depois da reunião. Quem troca de ferramenta, porém, reclama primeiro da qualidade do resultado. No YouTube, a busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todos os vídeos lidos entre os primeiros resultados."
     },
     "certainty": "medium",
     "certaintyReason": "As conclusões cruzam páginas públicas, vídeos, comentários e avaliações, e a maioria tem certeza média. A amostra do YouTube vem do que a busca mostrou, o idioma não prova o país, e parte dos números é de empresas interessadas no assunto.",
@@ -133,7 +133,7 @@
     },
     {
       "id": "tamanho-exterior",
-      "text": "As consultorias concordam que o mercado cresce, mas não sobre quanto ele vale nem sobre o ritmo. O tamanho serve como sinal de direção, não como medida, porque quem calcula também vende o relatório.",
+      "text": "As consultorias concordam que o mercado cresce, mas não sobre quanto ele vale nem sobre o ritmo. O tamanho serve como sinal de direção, não como medida: as contas divergem, e quem calcula também vende o relatório.",
       "markets": [
         "abroad"
       ],
@@ -485,11 +485,11 @@
     },
     {
       "id": "atendimento-pela-metade-brasil",
-      "text": "Já existe procura no Brasil, mas as marcas atendem o país pela metade. A tl;dv declarou em 2025 que ele era seu principal mercado, afirmação da própria empresa. Entre as seis, só a Tactiq mostrou preço em real, e nenhuma página lida oferece atendimento em português.",
+      "text": "Já existe procura no Brasil, mas o que as marcas mostram ao país é incompleto. A tl;dv declarou em 2025 que ele era seu principal mercado, afirmação da própria empresa. Nas páginas lidas, só a Tactiq mostrou preço em real, e nenhuma oferece atendimento em português. Ele pode existir sem ser anunciado, e a ajuda da Otter e a da Fireflies não foram lidas.",
       "markets": [
         "brazil"
       ],
-      "certainty": "medium",
+      "certainty": "low",
       "evidences": [
         {
           "kind": "page",
@@ -543,7 +543,7 @@
     },
     {
       "id": "busca-ensina-brasil",
-      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece nas posições vistas: elas chegam a esse público pela mão de terceiros.",
+      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece entre os cinco primeiros resultados, e mais abaixo eles são raros. Quando uma delas aparece no topo, é pela mão de terceiros.",
       "markets": [
         "brazil"
       ],
@@ -584,12 +584,30 @@
             "market_from_language"
           ],
           "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Depois dos cinco primeiros, canais oficiais aparecem 4 vezes: tl;dv na 7ª posição, Tactiq na 11ª e na 27ª e Fireflies na 25ª. Três dos títulos são tradução de vídeos com título em inglês.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todas as posições de 16 buscas em português pela tarefa, 5 delas limitadas ao último mês ou ao último ano",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
         }
       ]
     },
     {
       "id": "busca-vende-exterior",
-      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todo vídeo lido tem algum interesse comercial. As buscas não são idênticas às feitas em português, e uma delas já pedia a melhor ferramenta.",
+      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas às feitas em português, e uma delas já pedia a melhor ferramenta.",
       "markets": [
         "abroad"
       ],
@@ -739,7 +757,7 @@
     },
     {
       "id": "uso-ou-compra-rende-exterior",
-      "text": "Em inglês, os vídeos que rendem atendem a dois momentos: aprender a usar uma marca já escolhida ou decidir qual comprar. O assunto não explica o resultado sozinho, porque também há tutorial e comparação entre os que não renderam.",
+      "text": "Em inglês, os vídeos que renderam na amostra atendem a dois momentos: aprender a usar uma ferramenta ou decidir qual comprar. O assunto não explica o resultado sozinho, porque também há tutorial e comparação entre os que não renderam.",
       "markets": [
         "abroad"
       ],
@@ -813,7 +831,7 @@
     },
     {
       "id": "comissao-e-publi-exterior",
-      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público. O patrocínio é mais raro e vai para canais que já têm audiência; isso não prova que o vídeo pago renda mais.",
+      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência; isso não prova que o vídeo pago renda mais.",
       "markets": [
         "abroad"
       ],
@@ -859,7 +877,7 @@
     },
     {
       "id": "escolha-e-duvidas-brasil",
-      "text": "Em português, o mercado explica como fazer, mas ajuda pouco a escolher. Há pouca comparação entre ferramentas, e dúvidas sobre celular, convidado e outro programa de reunião quase sempre ficam sem resposta logo abaixo. A procura por comparação não foi medida.",
+      "text": "Em português, há muito mais aula do que comparação entre ferramentas, embora exista lista com bom público fora dos vídeos lidos. Nos comentários, a maioria das dúvidas sobre celular, convidado e outro programa de reunião fica sem resposta logo abaixo; ela pode estar em outro vídeo. A procura por comparação não foi medida.",
       "markets": [
         "brazil"
       ],
@@ -946,6 +964,24 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Fora dos vídeos lidos, uma lista com nove programas de transcrição tem 26.785 visualizações. Uma comparação em inglês entre Otter e Granola, com 7.834, aparece com o título em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português; a lista não foi assistida nem lida",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "brazil",

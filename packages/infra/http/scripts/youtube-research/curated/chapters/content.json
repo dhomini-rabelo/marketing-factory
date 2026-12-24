@@ -1393,7 +1393,7 @@
       "theme": "Sem robô na chamada, privacidade e reunião presencial",
       "direction": "unclear",
       "market": "brazil",
-      "reading": "São assuntos quase ausentes entre criadores em português, enquanto em inglês já aparecem na fala. A ausência não prova falta de interesse do público: mostra só que a busca não trouxe esses vídeos.",
+      "reading": "São assuntos quase ausentes nos vídeos lidos em português, enquanto em inglês já aparecem na fala. Eles não faltam no YouTube: as buscas trouxeram cinco títulos em português sobre reunião presencial e dois sobre gravar sem robô, com pouco público, e esses vídeos não entraram nas duas contagens. A ausência também não prova falta de interesse do público.",
       "certainty": "low",
       "evidences": [
         {
@@ -1422,6 +1422,40 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Busca de expressões como \"sem robô\", \"privacidade\" e \"LGPD\" na fala, em 28 vídeos de terceiros em português com a fala transcrita. Um vídeo pode entrar em mais de um assunto",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 títulos em português falam em reunião presencial: 3 da Speakwise, 1 da Grabar e 1 de outro canal. O mais visto tinha 131 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português; nenhuma busca foi feita só sobre reunião presencial",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Fora dos vídeos lidos, 2 títulos em português falam em gravar sem robô: um da marca Grabar, com 100 visualizações, e um de outro canal, com 47.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português, sem contar título traduzido; os vídeos não foram lidos",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "brazil",
