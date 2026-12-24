@@ -43,6 +43,7 @@ export function buildCompetitor(overrides: Partial<XCompetitor> = {}): XCompetit
     representatives: [],
     signals: [],
     profile: { url: null },
+    limits: { postsSeen: 0, notes: null, missing: [] },
     positioning: { promise: null, audience: null, proof: null, difference: null },
     ...overrides,
   } as XCompetitor

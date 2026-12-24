@@ -1,5 +1,6 @@
 import { XProfileStatus } from '@/api/models/x-competitor'
 import { XAudienceSection } from '@/pages/x/components/competitor/audience/x-audience-section'
+import { XMentionsSection } from '@/pages/x/components/competitor/mentions/x-mentions-section'
 import { XPerformanceSection } from '@/pages/x/components/competitor/performance/x-performance-section'
 import { XPostsSection } from '@/pages/x/components/competitor/posts/x-posts-section'
 import { XPositioningSection } from '@/pages/x/components/competitor/positioning/x-positioning-section'
@@ -21,7 +22,10 @@ export function XCompetitorTab({ name }: XCompetitorTabProps) {
       <h2 className="text-lg font-bold">{name}</h2>
       {!competitor && <p className="text-ink-2">Ainda não coletado</p>}
       {competitor && competitor.profile.status !== XProfileStatus.FOUND && (
-        <XNoAccount competitor={competitor} />
+        <>
+          <XNoAccount competitor={competitor} />
+          <XMentionsSection competitor={competitor} />
+        </>
       )}
       {competitor && competitor.profile.status === XProfileStatus.FOUND && (
         <>
@@ -32,6 +36,7 @@ export function XCompetitorTab({ name }: XCompetitorTabProps) {
           <XPerformanceSection competitor={competitor} />
           <XPostsSection competitor={competitor} />
           <XAudienceSection competitor={competitor} />
+          <XMentionsSection competitor={competitor} />
         </>
       )}
     </section>
