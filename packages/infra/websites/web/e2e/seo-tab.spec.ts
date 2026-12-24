@@ -260,6 +260,16 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(siteCell.getByRole('link', { name: 'notícia' })).toHaveCount(0)
     })
 
+    await test.step('post: o card Gerar um post do calendário copia o prompt com o projeto e a rota de status', async () => {
+      await openSeoTab(page, 'Planejamento')
+      await expect(planning.getByRole('heading', { name: 'Gerar um post do calendário', level: 3 })).toBeVisible()
+      await planning.getByRole('button', { name: 'Copiar prompt do post' }).click()
+      const postPrompt = await page.evaluate(() => navigator.clipboard.readText())
+      expect(postPrompt).toContain(project.id)
+      expect(postPrompt).toContain('/calendar/post-status')
+      expect(postPrompt).not.toContain('{{')
+    })
+
     await test.step('substituição: regravar o título troca o calendário inteiro', async () => {
       const replacingPost: CalendarBodyPost = { ...sitePost, title: 'Guia novo de garantia da oficina' }
       await saveDocumentViaApi(request, project.id, {
