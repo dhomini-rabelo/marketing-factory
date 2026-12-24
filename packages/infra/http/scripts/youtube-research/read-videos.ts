@@ -36,7 +36,11 @@ function readTones(source: ResearchSource) {
   return groupBy(rows, (row) => row.videoId)
 }
 
-export function readVideos(source: ResearchSource, accents: AccentRestorer): YoutubeThirdPartyVideo[] {
+export function readVideos(
+  source: ResearchSource,
+  accents: AccentRestorer,
+  curatedSummaries: Record<string, string>,
+): YoutubeThirdPartyVideo[] {
   const tones = readTones(source)
   const rows = source.rows<VideoRow>(`
     SELECT base.video_id AS id, base.titulo AS title, base.canal_id AS channelId, base.canal AS channelName,
@@ -57,7 +61,7 @@ export function readVideos(source: ResearchSource, accents: AccentRestorer): You
     commercialExcerpt: emptyToNull(video.commercialExcerpt),
     timesChannelMedian: emptyToNull(video.timesChannelMedian),
     basis: translate(BASES, video.basis, 'Base desconhecida'),
-    summary: accents.restoreOptional(video.summary),
+    summary: curatedSummaries[video.id] ?? accents.restoreOptional(video.summary),
     brands: (tones.get(video.id) ?? []).map((mention) => ({
       name: toBrandName(mention.brand) ?? mention.brand,
       tone: translate(TONES, mention.tone),

@@ -5,6 +5,7 @@ import {
   readCommentsWithoutQuote,
   readCreatorTexts,
   readReportTexts,
+  readVideoSummaries,
 } from './curated-data'
 import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
@@ -47,7 +48,7 @@ export function buildResearchDocument(databasePath: string): YoutubeResearchDocu
     recommendation: texts.recommendation,
     notes: texts.notes,
     competitors: readCompetitors(source, texts),
-    videos: readVideos(source, accents),
+    videos: readVideos(source, accents, readVideoSummaries()),
     creators,
     outreach: texts.outreach,
     videoTypes: readVideoTypes(source),

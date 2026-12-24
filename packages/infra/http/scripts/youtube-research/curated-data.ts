@@ -27,6 +27,10 @@ export function readCreatorTexts() {
   return readData<CreatorTexts>('creator-texts.json')
 }
 
+export function readVideoSummaries() {
+  return readData<Record<string, string>>('video-summaries.json')
+}
+
 export function readAccents() {
   return readData<Record<string, string>>('accents.json')
 }
