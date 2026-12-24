@@ -27,6 +27,21 @@ describe('YouTube searches and suggestions', () => {
     expect(block.getByText('gravar reunião no meet')).toBeInTheDocument()
   })
 
+  it('tells the position of the first video when a channel or playlist comes before it', async () => {
+    const [search] = YOUTUBE_RESEARCH.searches
+    const { block } = await renderBlock({
+      searches: [{ ...search!, results: [{ ...search!.results[0]!, position: 2 }] }],
+    })
+
+    expect(block.getByText('2º na busca: antes vem canal ou playlist, não vídeo')).toBeInTheDocument()
+  })
+
+  it('leaves the position out when the video is the first result', async () => {
+    const { block } = await renderBlock()
+
+    expect(block.queryByText(/na busca: antes vem/)).not.toBeInTheDocument()
+  })
+
   it('opens every search with its results, keeping unmeasured views apart from zero', async () => {
     const [search] = YOUTUBE_RESEARCH.searches
     const { block, user } = await renderBlock({

@@ -30,6 +30,11 @@ export function FirstResultsTable({ searches }: FirstResultsTableProps) {
               <td className="px-2 py-1.5">
                 <ExternalLink href={buildVideoUrl(first.videoId)}>{first.title}</ExternalLink>
                 <span className="ml-1.5 text-ink-3">{first.channelName}</span>
+                {first.position > 1 && (
+                  <span className="block text-[11.5px] text-ink-3">
+                    {first.position}º na busca: antes vem canal ou playlist, não vídeo
+                  </span>
+                )}
               </td>
               <td className="px-2 py-1.5 text-right tabular-nums">
                 {first.views === null ? <NotMeasured reason="Visualizações não coletadas" /> : formatNumber(first.views)}
