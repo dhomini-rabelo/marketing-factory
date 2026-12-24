@@ -299,6 +299,34 @@
       ]
     },
     {
+      "id": "transcrito-sem-saber",
+      "tag": "transparência",
+      "title": "Nos Estados Unidos, um terço de quem usa anotador com IA diz já ter descoberto que uma conversa de trabalho era transcrita sem que soubesse",
+      "reach": "1.010 empregados ouvidos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A Software Finder vive de indicar programas a empresas. A porcentagem é só de quem usa anotador, e não sabemos quantos dos 1.010 usam. O trecho lido não diz qual ferramenta transcreveu nem se a pessoa se incomodou. Pode ser o mesmo levantamento citado pela Fortune, então os dois não contam como provas separadas.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "About a third of AI note-taker users (34%) have discovered that a work conversation was being transcribed without their knowledge.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Cerca de um terço dos usuários de anotadores com IA (34%) descobriu que uma conversa de trabalho estava sendo transcrita sem que soubesse.",
+          "sourceName": "Software Finder, levantamento com 1.010 empregados nos Estados Unidos",
+          "url": "https://softwarefinder.com/resources/ai-meeting-notes-backfire-report",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "unverified_quote"
+          ]
+        }
+      ]
+    },
+    {
       "id": "nativo-com-limite",
       "tag": "recurso nativo",
       "title": "O recurso que já vem na videochamada tem limite ou pede plano pago: quem usa a conta básica nem sempre pode contar com ele",

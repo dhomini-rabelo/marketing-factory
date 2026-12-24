@@ -3,7 +3,7 @@
     "question": "Que peso o YouTube tem na escolha de uma ferramenta de trabalho, e quem aparece quando a pessoa procura?",
     "answers": {
       "brazil": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
-      "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 14 dos 16 vídeos lidos têm algum interesse comercial."
+      "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 15 dos 16 vídeos lidos têm algum interesse comercial."
     },
     "certainty": "medium",
     "certaintyReason": "O alcance e a ocupação da busca têm boa base. O peso na escolha de software é incerto: os números vêm quase todos de quem vende vídeo, anúncio ou serviço ligado ao assunto, e os casos de empresas não foram auditados.",
@@ -206,7 +206,7 @@
     {
       "id": "comprador-de-tecnologia",
       "tag": "compra de tecnologia",
-      "title": "Entre quem compra para empresas, o YouTube já pesa na decisão e aparece à frente do LinkedIn, a rede que costuma ser associada ao trabalho",
+      "title": "Entre quem compra para empresas, o YouTube já entra na decisão e aparece à frente do LinkedIn",
       "reach": "2 pesquisas",
       "market": "unstated",
       "certainty": "medium",
@@ -214,7 +214,7 @@
       "evidences": [
         {
           "kind": "page",
-          "text": "53% dos compradores de TI e alta tecnologia usam o YouTube em decisões de produto e fornecedor.",
+          "text": "53% dos compradores de TI e alta tecnologia usam o YouTube em decisões de produto e fornecedor, à frente do LinkedIn.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -368,7 +368,7 @@
     {
       "id": "depois-da-compra",
       "tag": "depois da compra",
-      "title": "O vídeo continua útil depois da assinatura: compradores de empresas recorrem ao Google e ao YouTube para entender o que acabaram de contratar",
+      "title": "O vídeo continua útil depois da assinatura: compradores de empresas recorrem ao Google e ao YouTube para entender o que contrataram, segundo o Google",
       "reach": "1 estudo do Google",
       "market": "abroad",
       "certainty": "low",
@@ -422,7 +422,7 @@
     {
       "id": "citacoes-ia",
       "topic": "respostas de IA",
-      "finding": "O YouTube tem peso nas respostas de IA do Google e quase nenhum no ChatGPT: a presença em uma não leva à outra.",
+      "finding": "O YouTube tem peso nas respostas de IA do Google e quase nenhum no ChatGPT: aparecer em uma não garante aparecer na outra.",
       "sample": "Perguntas em inglês nos Estados Unidos, de agosto a outubro de 2026",
       "measuredBy": "Profound, que vende serviço de visibilidade em IA",
       "doesNotProve": "Não mede o Brasil nem se a citação leva alguém a escolher uma ferramenta.",
@@ -550,7 +550,7 @@
       "doesNotProve": "Não mostra que o público cresceu ou caiu. A própria Cut.pro diz não ter achado levantamento igual no Brasil.",
       "evidence": {
         "kind": "page",
-        "text": "O custo por mil visualizações públicas mudou depois de 24/08/2026, enquanto a mudança mediana no valor pago ao criador foi zero.",
+        "text": "O custo por mil visualizações públicas passou de US$ 39,61 para US$ 23,74 depois de 24/08/2026, enquanto a mudança mediana no valor pago ao criador foi zero.",
         "isLiteral": false,
         "language": "pt",
         "translation": null,
@@ -677,7 +677,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Há sinal comercial em 14 dos 16 vídeos nas buscas em inglês e em 5 dos 27 nas buscas em português.",
+          "text": "Há sinal comercial em 15 dos 16 vídeos nas buscas em inglês e em 7 dos 27 nas buscas em português.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1115,7 +1115,7 @@
     {
       "id": "plataformas-quase-ausentes",
       "tag": "plataformas",
-      "title": "Google, Microsoft e Zoom quase não ensinam os próprios recursos nessas buscas; o espaço fica com criadores e parceiros",
+      "title": "Google, Microsoft e Zoom quase não aparecem ensinando os próprios recursos nessas buscas; quem explica costuma ser um criador ou um parceiro",
       "reach": "1 posição",
       "market": "unstated",
       "certainty": "medium",
