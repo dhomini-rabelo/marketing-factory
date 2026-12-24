@@ -16,9 +16,10 @@ type VideoGroupCardsProps = {
   competitors: YoutubeCompetitor[]
 }
 
-const GROUP_TEXTS: Record<VideoGroup, { headline: string; dialogTitle: string; empty: string }> = {
+const GROUP_TEXTS: Record<VideoGroup, { headline: string; singularHeadline?: string; dialogTitle: string; empty: string }> = {
   outliers: {
     headline: 'vídeos fora da curva',
+    singularHeadline: 'vídeo fora da curva',
     dialogTitle: 'Vídeos fora da curva de',
     empty: 'Nenhum vídeo fora da curva entre os lidos.',
   },
@@ -56,7 +57,8 @@ export function VideoGroupCards({ group, competitors }: VideoGroupCardsProps) {
                   )}
                 </b>
                 <span className="text-[12.5px] text-ink-3">
-                  <b className="text-ink">{competitor.name}</b> · {texts.headline}
+                  <b className="text-ink">{competitor.name}</b> ·{' '}
+                  {headline === 1 ? (texts.singularHeadline ?? texts.headline) : texts.headline}
                 </span>
               </div>
               <small className="text-[11.5px] text-ink-3">{formatCoverage(competitor)}</small>
