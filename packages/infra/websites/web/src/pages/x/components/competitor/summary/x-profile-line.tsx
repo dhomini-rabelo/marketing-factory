@@ -23,9 +23,13 @@ export function XProfileLine({ competitor }: XProfileLineProps) {
         {profile.handle && (
           <XExternalLink href={profile.url}>@{profile.handle}</XExternalLink>
         )}
-        <span>{profile.bio ?? `Bio ${X_NOT_SHOWN}`}</span>
+        <span>
+          {profile.bio ?? `Bio ${X_NOT_SHOWN}`}
+          <span className="text-ink-2">{'\u00a0·'}</span>
+        </span>
         <span className="text-ink-2">
-          · {X_VERIFICATION_LABELS[profile.verification]} ·{' '}
+          {X_VERIFICATION_LABELS[profile.verification]}
+          {'\u00a0· '}
           {status === XCollectionStatus.COMPLETE ? 'Coleta completa' : 'Coleta parcial'}
         </span>
       </p>

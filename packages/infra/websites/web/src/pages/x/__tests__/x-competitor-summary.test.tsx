@@ -26,6 +26,17 @@ describe('aba do concorrente: resumo', () => {
     expect(summary.getAllByText('não calculado')).toHaveLength(4)
   })
 
+  it('não começa trecho do perfil com o separador, que fica no fim do anterior', async () => {
+    const competitor = buildFoundCompetitor()
+    const { section } = await openXCompetitor(competitor)
+    const summary = section('Resumo')
+    const line = summary.getByRole('link', { name: '@tldv' }).closest('p')!
+    const parts = Array.from(line.children, (part) => part.textContent!.trim())
+
+    expect(parts.filter((part) => part.startsWith('·'))).toEqual([])
+    expect(parts.at(-2)).toMatch(/·$/)
+  })
+
   it('diz o motivo quando não há conclusões', async () => {
     const competitor = buildFoundCompetitor({
       limits: { postsSeen: 0, notes: null, missing: [{ field: 'summary', reason: 'Poucos posts' }] },
