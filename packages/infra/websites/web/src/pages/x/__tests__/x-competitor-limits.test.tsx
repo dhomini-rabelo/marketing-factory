@@ -40,6 +40,10 @@ function listItems(element: HTMLElement) {
   return Array.from(element.children).map((item) => item.textContent)
 }
 
+function listWeekSentences(element: HTMLElement) {
+  return Array.from(element.children).map((item) => item.querySelector('.sr-only')?.textContent)
+}
+
 function buildPostAt(number: number, day: string, source = XPostSource.RECENT, isRepost = false) {
   return buildPost(number, { publishedAt: `${day}T12:00:00.000Z`, source, isRepost })
 }
@@ -58,7 +62,7 @@ describe('ritmo e limites do concorrente no X', () => {
     })
 
     expect(element.querySelector('[data-indicator]')?.textContent).toContain('3')
-    expect(listItems(section.getByRole('list', { name: WEEKS }))).toEqual([
+    expect(listWeekSentences(section.getByRole('list', { name: WEEKS }))).toEqual([
       '25/11/2026 a 01/12/2026: 2',
       '20/11/2026 a 24/11/2026: 1 (semana incompleta)',
     ])
@@ -67,10 +71,26 @@ describe('ritmo e limites do concorrente no X', () => {
   it('conta até o começo do período quando a leitura chegou ao fim', async () => {
     const { section } = await open({ recent: { ...RECENT, start: '2026-11-18' } })
 
-    expect(listItems(section.getByRole('list', { name: WEEKS }))).toEqual([
+    expect(listWeekSentences(section.getByRole('list', { name: WEEKS }))).toEqual([
       '25/11/2026 a 01/12/2026: 0',
       '18/11/2026 a 24/11/2026: 0',
     ])
+  })
+
+  it('desenha uma coluna por semana, com a data de início e a marca da incompleta', async () => {
+    const { element, section } = await open({
+      recent: { ...RECENT, reachedLimit: true },
+      posts: [buildPostAt(1, '2026-12-01'), buildPostAt(2, '2026-11-25')],
+    })
+
+    const columns = section.getByRole('list', { name: WEEKS }).children
+    const [newest, oldest] = Array.from(columns) as HTMLElement[]
+
+    expect(within(newest).getByText('25/11')).toBeTruthy()
+    expect(within(newest).getByText('2', { exact: true })).toBeTruthy()
+    expect(within(oldest).getByText('20/11')).toBeTruthy()
+    expect(within(oldest).getByText('0*')).toBeTruthy()
+    expect(element.textContent).toContain('* semana incompleta')
   })
 
   it('não calcula o ritmo quando a lista do X pulou posts', async () => {

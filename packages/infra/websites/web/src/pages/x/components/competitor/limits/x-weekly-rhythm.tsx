@@ -1,7 +1,7 @@
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XReason } from '@/pages/x/components/common/x-reason'
-import { formatXDate } from '@/pages/x/utils/format-x-date'
+import { XWeekColumn } from '@/pages/x/components/competitor/limits/x-week-column'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { listXWeeks } from '@/pages/x/utils/x-limits'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
@@ -18,7 +18,7 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
   const highest = Math.max(1, ...weeks.map((week) => week.count))
 
   return (
-    <div className="grid gap-2">
+    <div className="grid min-w-0 gap-2">
       <h4 className="font-bold">Ritmo</h4>
       {(!isRead || hasXGap('recent', stage, limits)) && (
         <XReason field="recent" stage={stage} limits={limits} />
@@ -31,21 +31,19 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
         </p>
       )}
       {weeks.length > 0 && (
-        <ul aria-label="Posts em cada semana" className="grid gap-1 text-sm">
+        <ul
+          aria-label="Posts em cada semana"
+          className="flex flex-row-reverse justify-end gap-1 overflow-x-auto"
+        >
           {weeks.map((week) => (
-            <li key={week.end} className="grid gap-0.5">
-              <span>
-                {formatXDate(week.start)} a {formatXDate(week.end)}: {week.count}
-                {week.isIncomplete && <span className="text-ink-2"> (semana incompleta)</span>}
-              </span>
-              <span
-                aria-hidden
-                className="h-1.5 rounded-1 bg-brand"
-                style={{ width: `${(week.count / highest) * 100}%` }}
-              />
-            </li>
+            <XWeekColumn key={week.end} week={week} highest={highest} />
           ))}
         </ul>
+      )}
+      {weeks.some((week) => week.isIncomplete) && (
+        <p aria-hidden className="text-xs text-ink-3">
+          * semana incompleta
+        </p>
       )}
     </div>
   )
