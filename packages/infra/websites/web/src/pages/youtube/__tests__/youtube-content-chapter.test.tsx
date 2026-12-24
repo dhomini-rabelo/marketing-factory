@@ -1,0 +1,85 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { ContentChapter } from '@/pages/youtube/components/chapters/content/content-chapter'
+import type { StudyResearch } from '@/pages/youtube/utils/chapters'
+
+const EMPTY_RESEARCH: StudyResearch = {
+  ...STUDY_RESEARCH,
+  competitors: [],
+  videos: [],
+  videoTypes: [],
+  chapters: { ...YOUTUBE_CHAPTERS, content: { ...YOUTUBE_CHAPTERS.content, construction: [], themes: [], formats: [] } },
+}
+
+function findColumns(name: string) {
+  return screen.getAllByRole('group', { name })
+}
+
+describe('YouTube content chapter', () => {
+  it('shows the four parts in order', () => {
+    render(<ContentChapter research={STUDY_RESEARCH} />)
+
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Como são feitos os que rendem',
+      'Assuntos',
+      'Formatos',
+      'Vídeos lidos',
+    ])
+  })
+
+  it('keeps Brazil and abroad findings in their own columns', () => {
+    render(<ContentChapter research={STUDY_RESEARCH} />)
+
+    expect(within(findColumns('Brasil')[0]!).getByText(/Tela aparece nos primeiros segundos no Brasil/)).toBeInTheDocument()
+    expect(within(findColumns('Exterior')[0]!).getByText(/Tela aparece nos primeiros segundos no exterior/)).toBeInTheDocument()
+    expect(within(findColumns('Brasil')[1]!).getByText(/Tutorial curto rende mais no Brasil/)).toBeInTheDocument()
+  })
+
+  it('shows the theme from the document and opens its evidence', async () => {
+    render(<ContentChapter research={STUDY_RESEARCH} />)
+    const themes = screen.getByRole('region', { name: 'Assuntos' })
+
+    expect(within(themes).getByText('Gravar sem robô')).toBeInTheDocument()
+    await userEvent.click(within(themes).getByRole('button', { name: 'abrir' }))
+
+    expect(within(themes).getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(themes).getAllByRole('listitem')).toHaveLength(1)
+  })
+
+  it('shows the type and year tables and links the videos read', () => {
+    render(<ContentChapter research={STUDY_RESEARCH} />)
+
+    expect(screen.getByRole('region', { name: 'Tipos de vídeo em português' })).toHaveTextContent('Tutorial')
+    expect(screen.getByRole('region', { name: 'Tutoriais por ano de publicação' })).toHaveTextContent('2026')
+    const thirdParty = screen.getByRole('group', { name: 'Vídeos de terceiros' })
+    expect(within(thirdParty).getByRole('link', { name: 'Como gravar o Google Meet' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('third-1'),
+    )
+    expect(screen.getByRole('link', { name: 'Fathom and HubSpot webinar' })).toBeInTheDocument()
+  })
+
+  it('opens the complete list of third party videos', async () => {
+    const [video] = STUDY_RESEARCH.videos
+    const videos = Array.from({ length: 6 }, (_, position) => ({ ...video!, id: `v${position}`, title: `Vídeo ${position}` }))
+    render(<ContentChapter research={{ ...STUDY_RESEARCH, videos }} />)
+
+    expect(screen.queryByRole('link', { name: 'Vídeo 5' })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'ver todos (6)' }))
+
+    expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Vídeo 5' })).toBeInTheDocument()
+  })
+
+  it('writes a plain text for each empty list', () => {
+    render(<ContentChapter research={EMPTY_RESEARCH} />)
+
+    expect(screen.getByText(/Assuntos: não achado/)).toBeInTheDocument()
+    expect(screen.getByText('Nenhum tipo de vídeo na pesquisa.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhum tutorial com data na pesquisa.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhum canal de concorrente na pesquisa.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhum vídeo de terceiros na pesquisa.')).toBeInTheDocument()
+    expect(findColumns('Brasil')[0]).toHaveTextContent('não achado nas páginas abertas')
+  })
+})
