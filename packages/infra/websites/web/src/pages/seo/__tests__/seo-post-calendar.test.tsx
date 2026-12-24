@@ -13,6 +13,7 @@ const MISSING_TITLE = 'O que faltou'
 const CALENDAR_REGION = 'Calendário (blog)'
 const NEWS_URL = 'https://noticias.exemplo.com/mudanca-no-google'
 const COPY_LABEL = 'Copiar prompt do calendário'
+const POST_COPY_LABEL = 'Copiar prompt do post'
 
 const listRoute = `GET ${API_ROUTES.documents.list(PROJECT_ID)}`
 const detailRoute = `GET ${API_ROUTES.documents.detail(PROJECT_ID, SLUG)}`
@@ -98,6 +99,7 @@ describe('SeoPage planning tab', () => {
     await user.click(plan.getByRole('button', { name: COPY_LABEL }))
     expect(writeText).toHaveBeenCalledTimes(1)
     expect(writeText.mock.calls[0][0]).toContain(`/projects/${PROJECT_ID}/documents`)
+    expect(plan.queryByRole('button', { name: POST_COPY_LABEL })).not.toBeInTheDocument()
   })
 
   it('shows a loading message while the document does not answer', async () => {
@@ -175,6 +177,25 @@ describe('SeoPage planning tab', () => {
     expect(badgeInPlan).toHaveAttribute('href', NEWS_URL)
     expect(within(table).getAllByRole('link', { name: 'notícia' })).toHaveLength(1)
     expect(within(table).getByRole('row', { name: /Guia de preços de ferramentas/ })).not.toHaveTextContent('notícia')
+  })
+
+  it('shows the post prompt next to the calendar prompt and copies the text with the status route of the project', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    const { user } = renderSeoTab({ tab: 'planejamento', routes: buildCalendarRoutes(CALENDAR_BODY) })
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const plan = getRegion(PLAN_REGION)
+    expect(await plan.findByRole('heading', { name: 'Gerar um post do calendário' })).toBeInTheDocument()
+    expect(plan.getByRole('heading', { name: 'Gerar o calendário de novo' })).toBeInTheDocument()
+    expect(plan.getByText(new RegExp(`curl -sS -X PATCH .*/projects/${PROJECT_ID}/calendar/post-status`))).toBeInTheDocument()
+
+    await user.click(plan.getByRole('button', { name: POST_COPY_LABEL }))
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    const copied: string = writeText.mock.calls[0][0]
+    expect(copied).toContain(`/projects/${PROJECT_ID}/calendar/post-status`)
+    expect(copied).toContain('"generated":true')
+    expect(copied).not.toContain('{{')
   })
 
   it('gives "O que faltou" its own card with a heading, apart from the hot news and the plan cards', async () => {
