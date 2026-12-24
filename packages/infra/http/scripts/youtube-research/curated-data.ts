@@ -10,7 +10,7 @@ export type ReportTexts = Pick<
 type CommentKey = { videoId: string; n: number }
 
 function readData<Content>(file: string): Content {
-  return JSON.parse(readFileSync(new URL(`./data/${file}`, import.meta.url), 'utf8')) as Content
+  return JSON.parse(readFileSync(new URL(`./curated/${file}`, import.meta.url), 'utf8')) as Content
 }
 
 export function commentKey(videoId: string, position: number) {
@@ -23,6 +23,10 @@ export function readReportTexts() {
 
 export function readAccents() {
   return readData<Record<string, string>>('accents.json')
+}
+
+export function readAccentPhrases() {
+  return readData<Record<string, string>>('accent-phrases.json')
 }
 
 export function readCommentsWithoutQuote() {

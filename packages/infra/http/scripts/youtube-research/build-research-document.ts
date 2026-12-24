@@ -1,5 +1,5 @@
 import type { YoutubeResearchDocument } from '@domain/competitor-analysis'
-import { readAccents, readCommentsWithoutQuote, readReportTexts } from './curated-data'
+import { readAccentPhrases, readAccents, readCommentsWithoutQuote, readReportTexts } from './curated-data'
 import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
 import { readComments, readStatements } from './read-discussion'
@@ -24,7 +24,7 @@ function readSample(source: ResearchSource) {
 
 export function buildResearchDocument(databasePath: string): YoutubeResearchDocument {
   const source = new ResearchSource(databasePath)
-  const accents = createAccentRestorer(readAccents())
+  const accents = createAccentRestorer(readAccents(), readAccentPhrases())
   const texts = readReportTexts()
   const creators = readCreators(source, accents)
   const suggestions = readSuggestions(source)

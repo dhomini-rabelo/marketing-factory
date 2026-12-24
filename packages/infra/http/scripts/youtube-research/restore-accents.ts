@@ -10,15 +10,30 @@ function withCaseOf(word: string, accented: string) {
   return accented
 }
 
-export function createAccentRestorer(accents: Record<string, string>) {
-  const byWord = new Map(Object.entries(accents))
+function escapePattern(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
 
-  function restore(text: string) {
+export function createAccentRestorer(accents: Record<string, string>, phrases: Record<string, string>) {
+  const byWord = new Map(Object.entries(accents))
+  const byPhrase = Object.entries(phrases).map(([phrase, accented]) => ({
+    pattern: new RegExp(`(?<![A-Za-zÀ-ÿ])${escapePattern(phrase)}(?![A-Za-zÀ-ÿ])`, 'g'),
+    accented,
+  }))
+
+  function restoreWords(text: string) {
     return text.replace(/[A-Za-zÀ-ÿ]+/g, (word) => {
       const accented = byWord.get(word.toLowerCase())
 
       return accented ? withCaseOf(word, accented) : word
     })
+  }
+
+  function restore(text: string) {
+    return byPhrase.reduce(
+      (restored, phrase) => restored.replace(phrase.pattern, phrase.accented),
+      restoreWords(text),
+    )
   }
 
   function restoreOptional(text: string | null) {
