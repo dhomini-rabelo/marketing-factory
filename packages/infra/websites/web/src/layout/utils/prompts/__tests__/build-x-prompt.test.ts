@@ -416,4 +416,23 @@ describe('X prompts', () => {
   ])('states the reading rule "%s"', (rule) => {
     expect(START_FULL).toContain(rule)
   })
+
+  it.each([
+    'dos 30 dias até collectedAt',
+    'Ao retomar a categoria, mantenha collectedAt',
+    'Se houver corpo salvo desta rodada em ~/pesquisa-x/, ou se eu colar um na conversa, grave-o no app antes de abrir o X',
+    'App fora do ar ou resposta 5xx',
+    'sem acesso a arquivo, cole os dois na conversa',
+    'comece n com as curtidas do menos forte dos posts do searchCheck (sem esse número, 10)',
+    'vieram menos de 6 posts, corte n pela metade, dentro dos 15 vistos',
+    'preencha theme em cada post (null só se nenhum servir)',
+    'mentionedCompetitors: [nomes]',
+    'rivals: [nomes]',
+    'queries: [buscas feitas]',
+    'productAppears?: true|false, productAtSecond?: número, captions?: true|false, person?: true|false (alguém aparece)',
+    'hasAffiliateLink?: true|false',
+    'valid = os vistos que servem, gravados ou não: em coverage, da conta, sem repost e na data; nas outras buscas, os que passam no filtro',
+  ])('states what was left open "%s"', (rule) => {
+    expect(START_FULL).toContain(rule)
+  })
 })

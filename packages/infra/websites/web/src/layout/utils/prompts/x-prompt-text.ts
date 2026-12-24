@@ -70,6 +70,7 @@ Captcha, verificação, pedido de login, aviso de limite ou de atividade incomum
 
 export const X_PROMPT_CHECK_APP = `## Conferir o app
 - GET {RODADAS} precisa responder 200 com rounds. Senão, pare e me avise que o app não foi alcançado.
+- Se houver corpo salvo desta rodada em ~/pesquisa-x/, ou se eu colar um na conversa, grave-o no app antes de abrir o X, confira com GET e apague o arquivo.
 - GET {PROJETO} traz nome e descrição do projeto. GET {PROJETO}/competitors traz a lista; se approval não for "approved", pare e peça que eu aprove.
 - Cada rodada da lista traz period (start, end e quarters), signalTopics (assuntos em uso), expectedCompetitors e missing. Copie datas e nomes como vieram. No endereço, codifique o nome (tl;dv vira tl%3Bdv).
 
@@ -89,7 +90,7 @@ export const X_PROMPT_SAVING = `## Gravar
 - 400: corrija só os campos listados em fields e reenvie. Se o dado certo não existe, use null ou retire o item.
 - 404 ou 409: pare e me mostre.
 - 413: nada foi gravado. Corte, com textTruncated true, e reenvie a cada passo: (1) text dos posts não abertos em 500 caracteres; em criadores, text e textPt dos vídeos não abertos em 300; (2) text e textPt dos abertos em 1.200; em criadores, em 300. Ainda não coube: salve o corpo em ~/pesquisa-x/, pare e me avise. Nunca apague item nem métrica.
-- App fora do ar: salve o corpo em ~/pesquisa-x/, pare e me avise.
+- App fora do ar ou resposta 5xx: salve o endereço e o corpo em ~/pesquisa-x/ (sem acesso a arquivo, cole os dois na conversa), pare e me avise.
 - complete só quando tudo do documento terminou; antes disso, partial.`
 
 export const X_PROMPT_DATA_RULES = `## Regras dos dados
@@ -101,7 +102,8 @@ export const X_PROMPT_DATA_RULES = `## Regras dos dados
 - Post de quem não é da empresa, pessoa dela ou criador: url como https://x.com/i/status/{número}, e troque por @… qualquer @ de terceiro no texto. Não grave nome, @ nem seguidores dessas pessoas.
 - De pessoas, só o profissional: nada de e-mail, telefone, cidade ou família.
 - Corte textos no limite: 1.000 caracteres em post fechado, 2.500 em aberto, 600 em menção, pedido, vídeo de criador, post de pessoa, outOfFilter, imageText, bio, notas, typeReason, angle e fitForUs, 280 em quote, quotePt e draftReply, 400 em whyItWorked, positioning, summary, howItIsMade e textos da síntese, 300 em firstScene, firstLine, structure, promise dos posts, description, need, evidências e motivos de limits e outOfFilter, 200 em beats, cta, finalCta e offer, 160 em títulos da síntese, 120 em nomes, cargos, temas, assuntos e buscas. Post cortado leva textTruncated true.
-- Interações = curtidas + respostas + reposts. Com uma das três em null não há soma: o post vai para o fim da fila em toda escolha por interações. Empate: o mais novo.`
+- Interações = curtidas + respostas + reposts. Com uma das três em null não há soma: o post vai para o fim da fila em toda escolha por interações. Empate: o mais novo.
+- resultsRead = vistos na busca. valid = os vistos que servem, gravados ou não: em coverage, da conta, sem repost e na data; nas outras buscas, os que passam no filtro.`
 
 export const X_PROMPT_COMPETITOR_READING = `## Concorrente, etapa por etapa (até 375 posts)
 Perfil: ache a conta pelo link no site oficial; sem link, pela busca do X. Nome parecido sem prova não vale: use not_found. Com not_found ou unavailable, faça só mentions; as outras etapas ficam not_started, coverage leva os 4 trimestres em not_started e searchCheck é not_possible, 0 e 0.
@@ -109,7 +111,7 @@ Perfil: ache a conta pelo link no site oficial; sem link, pela busca do X. Nome 
 1. recent (40): role o perfil do mais novo ao mais antigo, até 90 dias, 30 posts gravados ou 40 vistos. Grave todo post e repost da conta, mesmo sem graça, menos repost cujo original é anterior a recent.start: conte esse em limits.postsSeen e diga quantos em limits.notes. Fora: anúncio e post sugerido. O fixado entra à parte, como pinned. Se a lista pular posts, isContinuous false.
 2. best (60): 15 vistos por trimestre, começando pelo 4. Busca, na aba de destaques:
    from:{conta} since:{start} until:{dia seguinte ao end}
-   No trimestre 4, veja se aparecem os 3 posts de recent com mais interações, sem repost e com data até o end do trimestre 4: é o searchCheck. Se falhar, ou se a aba não obedecer às datas, use nos outros três, nesta ordem, o que funcionar: a aba dos mais novos com min_faves:{n}, a busca avançada, rolar o perfil (só serve para o trimestre que os 15 vistos alcançam). Vazio: olhe a outra aba, dentro dos mesmos 15. Grave até 6 por trimestre, os de mais interações, sem repost. O que já está em recent não se repete e continua recent.
+   No trimestre 4, veja se aparecem os 3 posts de recent com mais interações, sem repost e com data até o end do trimestre 4: é o searchCheck. Se falhar, ou se a aba não obedecer às datas, use nos outros três, nesta ordem, o que funcionar: a aba dos mais novos com min_faves:{n}, a busca avançada, rolar o perfil (só serve para o trimestre que os 15 vistos alcançam). Em min_faves, comece n com as curtidas do menos forte dos posts do searchCheck (sem esse número, 10); vieram menos de 6 posts, corte n pela metade, dentro dos 15 vistos. Vazio: olhe a outra aba, dentro dos mesmos 15. Grave até 6 por trimestre, os de mais interações, sem repost. O que já está em recent não se repete e continua recent.
 3. inside (30) e conversations (80): entre os gravados com data a partir de period.start, sem repost, liste os 18 com mais interações. Nos 4 primeiros e nos 4 mais respondidos entre os outros 14, leia até 9 respostas (conversations). Nos 10 restantes, só as 2 respostas à vista (inside). Em todos, leia o texto inteiro, a imagem, os links e o vídeo. Vídeo acima de 3 min: os primeiros 60 s e os últimos 15.
 4. mentions (60): 3 buscas de 20 vistos, nos 12 meses, sempre com -from:{conta}: "@{conta}" (sem conta, o domínio do site); "{marca}", com termo do assunto se o nome for ambíguo (Fathom meeting); "{marca}" (vs OR alternative OR alternativa). Fora: propaganda, homônimo, texto copiado e gente da empresa.
 5. people (105): até 10 pessoas que falam pela empresa. Procure em quem ela reposta e cita nos posts lidos; nas contas afiliadas do perfil; e em até 4 buscas na aba Pessoas: @ da empresa, domínio, "{marca} founder", "{marca} marketing".
@@ -118,7 +120,7 @@ Perfil: ache a conta pelo link no site oficial; sem link, pela busca do X. Nome 
    - Por pessoa: 3 posts no perfil e a busca from:{pessoa} {marca} em cada semestre, na aba de destaques, 3 vistos cada. Grave até 3, os de mais interações sobre a empresa, o produto ou o mercado. Perfis sem vínculo: no máximo 5, com 3 vistos cada.
 
 Sinais: das respostas de conversations e das menções, no máximo um por resposta ou menção. As 2 respostas de inside não geram sinal. Resposta vazia, propaganda ou automática não gera. Reaproveite signalTopics: até 10 assuntos na rodada inteira.
-Antes de complete, escreva themes, positioning e summary, só com prova deste documento.`
+Antes de complete, escreva themes, preencha theme em cada post (null só se nenhum servir) e escreva positioning e summary, só com prova deste documento.`
 
 export const X_PROMPT_COMPETITOR_FORMAT = `## Formato: PUT {RODADA}/competitors/{nome}
 collectedAt, status: complete|partial
@@ -132,18 +134,18 @@ coverage: sempre 4, do trimestre 1 ao 4: {quarter, start, end, query?, method?: 
   confirmed_empty = vazio nas duas abas, com posts em outro trimestre; unavailable = nenhum trimestre trouxe posts, ou rolar o perfil não alcançou este (nunca confirmed_empty), com motivo em limits.missing, field "coverage"
 searchCheck: {status: passed|failed|not_possible, expected, found}; passed = achou 2 de 3, ou todos se havia menos de 3
 themes (até 8): {name*, description*}
-posts (até 55): {url, publishedAt, source: recent|search|pinned, text, textPt?, textTruncated, language?, format: text|image|gif|video|poll|article|other, isThread, threadLength?, videoDurationSeconds?, theme?*, opening*: situation|demo|announcement|number|opinion|question|other, ctaType*: trial|guide|demo_request|reply|none|other, cta?, links (até 3): [{url, destination?*: home|guide|trial|demo_request|pricing|other, placement: post|first_reply, offer?}], mentionedCompetitors: [], isPinned, isRepost, metrics: {views?, likes?, replies?, reposts?, bookmarks?}, metricsApproximate, opened, repliesRead, imageText?, structure?*, promise?*, whyItWorked?*, video?}
+posts (até 55): {url, publishedAt, source: recent|search|pinned, text, textPt?, textTruncated, language?, format: text|image|gif|video|poll|article|other, isThread, threadLength?, videoDurationSeconds?, theme?*, opening*: situation|demo|announcement|number|opinion|question|other, ctaType*: trial|guide|demo_request|reply|none|other, cta?, links (até 3): [{url, destination?*: home|guide|trial|demo_request|pricing|other, placement: post|first_reply, offer?}], mentionedCompetitors: [nomes], isPinned, isRepost, metrics: {views?, likes?, replies?, reposts?, bookmarks?}, metricsApproximate, opened, repliesRead, imageText?, structure?*, promise?*, whyItWorked?*, video?}
   sem data, o post não entra; first_reply só em post aberto; opened false: textPt, imageText, structure, promise, whyItWorked e video null, repliesRead 0
-video: {watched: full|partial|not_watched, firstScene?, firstLine?, beats (2 a 6): [{second, shows}], productAppears?, productAtSecond?, captions?, person?, finalCta?}
+video: {watched: full|partial|not_watched, firstScene?, firstLine?, beats (2 a 6): [{second, shows}], productAppears?: true|false, productAtSecond?: número, captions?: true|false, person?: true|false (alguém aparece), finalCta?}
   só em vídeo aberto; não viu: not_watched, o resto null ou [], e o motivo em limits.missing. Não deduza a fala pelo texto
 signals (até 132): {id: "s1", origin: reply|mention, kind*: question|complaint|objection|request|praise, topic*, quote, quotePt?, language?, date?, sourceUrl, brandReplied?}
   reply: sourceUrl é o post respondido; mention: a própria menção, com brandReplied null
-mentions (até 60): {url, publishedAt, text, textPt?, language?, stance*: praise|criticism|comparison|neutral, rivals: [], metrics, metricsApproximate}
+mentions (até 60): {url, publishedAt, text, textPt?, language?, stance*: praise|criticism|comparison|neutral, rivals: [nomes], metrics, metricsApproximate}
 mentionSearches: {query, status: done|interrupted, resultsRead, valid}
 positioning*: {promise?, audience?, proof?, difference?}, cada um {text, evidenceUrls (1 a 3)}
 summary* (3 a 5 em complete; 0 a 5 em partial ou sem conta): {claim, evidenceUrls (1 a 5), useForUs}
 representatives (até 10): {handle, name, url, role?, followers?, followersApproximate, mainTopic?*, evidenceType: bio|affiliate_badge|company_post, evidence, evidenceUrl? (obrigatório em company_post), foundVia: read_posts|affiliates|people_search, posts (até 3): [{url, publishedAt, text, textTruncated, format, metrics, metricsApproximate}]}
-representativeSearch: {queries: [], profilesOpened}
+representativeSearch: {queries: [buscas feitas], profilesOpened}
 limits: {postsSeen, notes?, missing: [{field, reason}]}`
 
 export const X_PROMPT_CREATORS = `## Criadores (até 564 posts)
@@ -157,7 +159,7 @@ Quem publica no próprio X vídeo sobre os concorrentes ou a categoria do projet
 Formato: PUT {RODADA}/creators
 collectedAt, status, limits
 searches (até 24): {query, half: 1|2, status: done|interrupted, resultsRead, valid}
-creators: {handle, profileUrl, name?, bio?, followers?, followersApproximate, language: pt|en, type*: ai_curator|educator|productivity|developer|founder|reviewer|sales_marketing|other, typeReason, angle?*, fitForUs?*, videos: [{url, publishedAt, text, textPt?, textTruncated, metrics, metricsApproximate, durationSeconds?, tools (1 a 10 nomes), approach*: tutorial|review|comparison|tool_list|news|demo|opinion|other, disclosure: declared|not_declared|unclear, disclosureEvidence?, hasAffiliateLink?, opened, repliesRead, video?}]}
+creators: {handle, profileUrl, name?, bio?, followers?, followersApproximate, language: pt|en, type*: ai_curator|educator|productivity|developer|founder|reviewer|sales_marketing|other, typeReason, angle?*, fitForUs?*, videos: [{url, publishedAt, text, textPt?, textTruncated, metrics, metricsApproximate, durationSeconds?, tools (1 a 10 nomes), approach*: tutorial|review|comparison|tool_list|news|demo|opinion|other, disclosure: declared|not_declared|unclear, disclosureEvidence?, hasAffiliateLink?: true|false, opened, repliesRead, video?}]}
 signals (até 72): como no concorrente, com origin creator_video, sourceUrl = o vídeo e brandReplied null
   vídeo com opened false: video null e repliesRead 0; textPt pode vir
 summary (até 5): como no concorrente, com prova em vídeos gravados
@@ -165,7 +167,7 @@ approachNotes* (até 8): {approach, howItIsMade}
 outOfFilter (até 5): {url, publishedAt, text, reason, metrics, metricsApproximate}`
 
 export const X_PROMPT_CATEGORY = `## Categoria (120 posts)
-6 buscas de 20 vistos, sem citar marca, com termos tirados da descrição do projeto: 4 de problem (2 em pt, 2 em en), nos 12 meses, e 2 de recent_request (1 em pt, 1 em en), dos últimos 30 dias, de gente pedindo indicação. Nunca responda.
+6 buscas de 20 vistos, sem citar marca, com termos tirados da descrição do projeto: 4 de problem (2 em pt, 2 em en), nos 12 meses, e 2 de recent_request (1 em pt, 1 em en), dos 30 dias até collectedAt, de gente pedindo indicação. Ao retomar a categoria, mantenha collectedAt. Nunca responda.
 
 Formato: PUT {RODADA}/category
 collectedAt, status, limits
