@@ -9,6 +9,7 @@ import {
 import { FieldErrorCode, FieldIssue, FieldsValidationError } from '@domain/projects'
 import { HttpStatus } from '@modules/utils'
 import {
+  describeBodyTooLarge,
   describeFieldIssue,
   describeFieldIssues,
   describeNoActiveCompetitors,
@@ -76,7 +77,7 @@ export function errorHandler(
     return sendError(response, HttpStatus.PAYLOAD_TOO_LARGE, {
       error: {
         code: 'PAYLOAD_TOO_LARGE',
-        message: 'Request body is larger than 1 MB, split the content into smaller parts',
+        message: describeBodyTooLarge(readBodyParserLimit(error)),
       },
     })
   }
@@ -132,4 +133,10 @@ function readBodyParserErrorType(error: unknown): string | undefined {
   const hasType = typeof error === 'object' && error !== null && 'type' in error
 
   return hasType ? String(error.type) : undefined
+}
+
+function readBodyParserLimit(error: unknown): number | undefined {
+  const hasLimit = typeof error === 'object' && error !== null && 'limit' in error
+
+  return hasLimit ? Number(error.limit) : undefined
 }

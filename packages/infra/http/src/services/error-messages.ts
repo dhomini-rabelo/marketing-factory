@@ -1,5 +1,6 @@
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
+import { X_DOCUMENT_BODY_LIMIT_BYTES } from '@infra/http/middlewares/parse-json-body'
 
 const BODY_FIELD = 'body'
 
@@ -27,6 +28,14 @@ export function describeNotFound(code: string, variables?: string[]): string {
   }
 
   return messages[code] ?? 'Resource not found'
+}
+
+export function describeBodyTooLarge(limitInBytes: number | undefined): string {
+  if (limitInBytes === X_DOCUMENT_BODY_LIMIT_BYTES) {
+    return 'Request body is larger than 5 MB: nothing was saved. Shorten the texts as instructed and resend the whole document; do not split it'
+  }
+
+  return 'Request body is larger than 1 MB, split the content into smaller parts'
 }
 
 export function describeNoActiveCompetitors(): string {

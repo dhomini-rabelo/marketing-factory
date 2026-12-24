@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { parseJsonBody, parseXDocumentBody } from '@infra/http/middlewares/parse-json-body'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
 import { saveChannelAnalysis } from '@infra/http/routes/channel/save-channel-analysis'
@@ -35,7 +36,17 @@ import { saveXSynthesis } from '@infra/http/routes/x/save-x-synthesis'
 export const app = express()
 
 app.use(cors({ origin: [readEnv().webOrigin] }))
-app.use(express.json({ limit: '1mb' }))
+
+app.put(
+  '/projects/:id/channels/x/rounds/:roundId/competitors/:name',
+  parseXDocumentBody,
+  saveXCompetitor,
+)
+app.put('/projects/:id/channels/x/rounds/:roundId/creators', parseXDocumentBody, saveXCreators)
+app.put('/projects/:id/channels/x/rounds/:roundId/category', parseXDocumentBody, saveXCategory)
+app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', parseXDocumentBody, saveXSynthesis)
+
+app.use(parseJsonBody)
 
 app.post('/projects', createProject)
 app.get('/projects', listProjects)
@@ -63,11 +74,7 @@ app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
 app.post('/projects/:id/channels/x/rounds', createXRound)
 app.get('/projects/:id/channels/x/rounds', listXRounds)
 app.get('/projects/:id/channels/x/rounds/:roundId', getXRound)
-app.put('/projects/:id/channels/x/rounds/:roundId/competitors/:name', saveXCompetitor)
 app.get('/projects/:id/channels/x/rounds/:roundId/competitors/:name', getXCompetitor)
-app.put('/projects/:id/channels/x/rounds/:roundId/creators', saveXCreators)
-app.put('/projects/:id/channels/x/rounds/:roundId/category', saveXCategory)
-app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', saveXSynthesis)
 app.get('/projects/:id/channels/x/rounds/:roundId/indicators', getXIndicators)
 
 app.use(errorHandler)
