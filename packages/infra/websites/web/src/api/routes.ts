@@ -18,6 +18,7 @@ export const API_ROUTES = {
     approval: (projectId: string) => `/projects/${projectId}/competitors-approval`,
   },
   seo: {
+    score: (projectId: string) => `/projects/${projectId}/seo-score`,
     rounds: (projectId: string) => `/projects/${projectId}/seo/rounds`,
     round: (projectId: string, roundId: string) => `/projects/${projectId}/seo/rounds/${roundId}`,
     competitor: (projectId: string, roundId: string, competitorName: string) =>

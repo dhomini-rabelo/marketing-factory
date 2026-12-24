@@ -106,6 +106,9 @@ const competitorsRoute = (projectId: string) =>
 const channelsRoute = (projectId: string) =>
   `GET ${API_ROUTES.channels.list(projectId)}`;
 
+const seoScoreRoute = (projectId: string) =>
+  `GET ${API_ROUTES.seo.score(projectId)}`;
+
 const serverError = {
   status: 500,
   body: { error: { code: "internal", message: "Falhou" } },
@@ -120,6 +123,7 @@ function buildRoutes(
   return {
     [competitorsRoute(projectId)]: { body: list },
     [channelsRoute(projectId)]: { body: { channels: summaries } },
+    [seoScoreRoute(projectId)]: { body: { seoScore: null } },
   };
 }
 
@@ -436,6 +440,29 @@ describe("Sidebar", () => {
           "Libera depois que você aprovar a lista de concorrentes.",
         ),
       ).not.toBeInTheDocument();
+    });
+
+    it("shows the seo score in the SEO link, which stays first, without adding a channel to the list", async () => {
+      renderSidebar({
+        ...buildRoutes(FIRST_PROJECT_ID, approvedList, channels),
+        [seoScoreRoute(FIRST_PROJECT_ID)]: {
+          body: { seoScore: { score: 9, collectedAt: "2026-11-19T12:03:35.000Z" } },
+        },
+      });
+
+      const group = await screen.findByRole("region", { name: "Redes sociais" });
+      await screen.findByRole("link", { name: /LinkedIn/ });
+      const links = within(group).getAllByRole("link");
+
+      expect(links.map((link) => link.getAttribute("href"))).toEqual([
+        `/projects/${FIRST_PROJECT_ID}/channels/seo`,
+        `/projects/${FIRST_PROJECT_ID}/channels/linkedin`,
+        `/projects/${FIRST_PROJECT_ID}/channels/instagram`,
+        `/projects/${FIRST_PROJECT_ID}/channels/x`,
+        `/projects/${FIRST_PROJECT_ID}/channels/tiktok`,
+        `/projects/${FIRST_PROJECT_ID}/channels/youtube`,
+      ]);
+      expect(await within(links[0]).findByText("9")).toBeInTheDocument();
     });
 
     it("lists the channels in the order the server sent, each with its score", async () => {

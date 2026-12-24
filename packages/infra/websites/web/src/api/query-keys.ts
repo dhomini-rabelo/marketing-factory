@@ -7,6 +7,7 @@ export const QUERY_KEYS = {
   channels: (projectId: string) => ['projects', projectId, 'channels'] as const,
   channel: (projectId: string, channel: string) =>
     ['projects', projectId, 'channels', channel] as const,
+  seoScore: (projectId: string) => ['projects', projectId, 'seo-score'] as const,
   competitors: (projectId: string) => ['projects', projectId, 'competitors'] as const,
   seoRounds: (projectId: string) => ['projects', projectId, 'seo', 'rounds'] as const,
   seoRound: (projectId: string, roundId: string) =>
