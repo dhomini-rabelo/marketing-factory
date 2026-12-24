@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import type { XCreatorToContact } from '@/api/models/x-round-document'
 import { XCreatorsToContact } from '@/pages/x/components/creators/x-creators-to-contact'
 import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
-import { buildSynthesis, renderXSection } from './x-creators-fixtures'
+import { renderXSection } from './x-creators-fixtures'
+import { buildSynthesis } from './x-util-fixtures'
 
 function buildContact(handle: string): XCreatorToContact {
   return { handle, reason: `Motivo de ${handle}`, approach: `Abordagem de ${handle}`, caution: null }

@@ -8,11 +8,11 @@ import {
   XSearchStatus,
 } from '@/api/models/x-competitor'
 import { XIndicatorUnit } from '@/api/models/x-indicators'
-import { XEvidenceKind, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
 import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const SECTION = 'O que dizem fora da conta'
@@ -110,14 +110,14 @@ describe('o que dizem fora da conta no X', () => {
   })
 
   it('leva da prova de uma conclusão à menção escondida', async () => {
-    const conclusion = {
+    const conclusion: XConclusion = {
       title: 'Citam rival',
       support: 'Comparam',
       forUs: 'Responder',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.MENTION, url: postUrl(1) }],
     }
-    const synthesis = { conclusions: [conclusion], promiseGap: null } as XSynthesisDocument
+    const synthesis = buildSynthesis({ conclusions: [conclusion] })
     const competitor = buildFoundCompetitor({ mentions: MENTIONS })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
     const card = within(await screen.findByRole('article', { name: 'Citam rival' }))

@@ -11,7 +11,6 @@ import {
   type XCreatorsDocument,
   XDisclosure,
   type XCreatorVideo,
-  type XSynthesisDocument,
   XVideoApproach,
 } from '@/api/models/x-round-document'
 import { XNavigationContext } from '@/pages/x/contexts/x-navigation-context'
@@ -69,10 +68,6 @@ export function buildCreatorsDocument(
     limits: { missing: [] },
     ...overrides,
   } as XCreatorsDocument
-}
-
-export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSynthesisDocument {
-  return { creatorsToContact: [], ...overrides } as XSynthesisDocument
 }
 
 type RenderSectionOptions = {

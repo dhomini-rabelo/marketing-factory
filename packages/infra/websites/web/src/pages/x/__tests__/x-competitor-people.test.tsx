@@ -8,11 +8,11 @@ import {
   type XRepresentativePost,
   XRepresentativeSource,
 } from '@/api/models/x-competitor'
-import { XEvidenceKind, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
 import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 
 const SECTION = 'Quem fala pela empresa'
 
@@ -113,14 +113,14 @@ describe('quem fala pela empresa no X', () => {
 
   it('abre a pessoa quando a prova leva a um post dela', async () => {
     const competitor = buildFoundCompetitor({ representatives: [buildPerson(1)] })
-    const conclusion = {
+    const conclusion: XConclusion = {
       title: 'Pessoas falam',
       support: 'Publicam',
       forUs: 'Acompanhar',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(11) }],
     }
-    const synthesis = { conclusions: [conclusion], promiseGap: null } as XSynthesisDocument
+    const synthesis = buildSynthesis({ conclusions: [conclusion] })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
 
     const card = within(await screen.findByRole('article', { name: 'Pessoas falam' }))

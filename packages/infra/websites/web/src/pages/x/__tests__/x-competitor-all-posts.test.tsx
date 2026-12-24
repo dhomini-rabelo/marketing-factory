@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
 import { type XPost, XPostFormat, XPostSource } from '@/api/models/x-competitor'
 import type { XPostIndicator } from '@/api/models/x-indicators'
-import { XEvidenceKind, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
 import {
   buildFoundCompetitor,
   buildPost,
@@ -12,7 +12,7 @@ import {
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 import { orderXPosts, XPostOrder } from '@/pages/x/utils/x-all-posts'
 
 const SECTION = 'Todos os posts'
@@ -122,14 +122,14 @@ describe('todos os posts do concorrente no X', () => {
   it('mostra o post escondido quando a prova leva a ele', async () => {
     const posts = buildPosts(12)
     const competitor = buildFoundCompetitor({ posts })
-    const conclusion = {
+    const conclusion: XConclusion = {
       title: 'Post fraco',
       support: 'Publicam',
       forUs: 'Evitar',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(1) }],
     }
-    const synthesis = { conclusions: [conclusion], promiseGap: null } as XSynthesisDocument
+    const synthesis = buildSynthesis({ conclusions: [conclusion] })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
       indicators: buildIndicators({ posts: buildAmounts(12) }),
     })

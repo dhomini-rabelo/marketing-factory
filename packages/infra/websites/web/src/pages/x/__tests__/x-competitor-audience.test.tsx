@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { XStage, XStageStatus } from '@/api/models/x'
 import { XSignalKind, XSignalOrigin, type XSignal } from '@/api/models/x-competitor'
 import { XIndicatorUnit, type XIndicator } from '@/api/models/x-indicators'
-import { XEvidenceKind, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
 import {
   buildFoundCompetitor,
   buildPost,
@@ -12,7 +12,7 @@ import {
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const SECTION = 'O que o público responde'
@@ -107,14 +107,14 @@ describe('o que o público responde no X', () => {
 
   it('leva da prova de uma conclusão à taxa de resposta do assunto', async () => {
     const key = buildXCompetitorKey(NAME, 'signals/replyRate/Pre%C3%A7o')
-    const conclusion = {
+    const conclusion: XConclusion = {
       title: 'Responde pouco',
       support: 'Metade sem resposta',
       forUs: 'Responder',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.INDICATOR, key }],
     }
-    const synthesis = { conclusions: [conclusion], promiseGap: null } as XSynthesisDocument
+    const synthesis = buildSynthesis({ conclusions: [conclusion] })
     const competitor = buildFoundCompetitor({ signals: SIGNALS })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
       indicators: buildIndicators({ indicators: INDICATORS }),
