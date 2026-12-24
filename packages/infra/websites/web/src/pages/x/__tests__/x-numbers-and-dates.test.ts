@@ -83,6 +83,10 @@ describe('X dates and collect time', () => {
     expect(formatXDate('2026-12-24T10:00:00.000Z')).toBe('24/12/2026')
   })
 
+  it('leaves the day out of a date that only has the month', () => {
+    expect(formatXDate('2020-05')).toBe('05/2020')
+  })
+
   it('takes up to 9 days with 6 competitors, rounding up', () => {
     expect(countXCollectDays(6)).toBe(9)
     expect(countXCollectDays(1)).toBe(3)

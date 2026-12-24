@@ -1,4 +1,4 @@
 export function formatXDate(isoDate: string): string {
   const [year, month, day] = isoDate.slice(0, 10).split('-')
-  return `${day}/${month}/${year}`
+  return [day, month, year].filter(Boolean).join('/')
 }
