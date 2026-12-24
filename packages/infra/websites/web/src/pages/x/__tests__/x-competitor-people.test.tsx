@@ -103,6 +103,32 @@ describe('quem fala pela empresa no X', () => {
     expect(last.textContent).toContain('Interações: não mostrado')
   })
 
+  it('abre e fecha a prova na própria linha da pessoa', async () => {
+    const { element, user } = await open({ representatives: [buildPerson(1)] })
+    const [row] = listRows(element)
+    const toggle = within(row).getByRole('button', { name: 'Pessoa 1' })
+    const proof = within(row).getByText('Founder @tldv')
+
+    expect(row.querySelector('summary')).toBeNull()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(proof).not.toBeVisible()
+
+    await user.click(within(row).getByText('reuniões'))
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(proof).toBeVisible()
+
+    toggle.focus()
+    await user.keyboard('{Enter}')
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(proof).not.toBeVisible()
+
+    await user.click(within(row).getByRole('link', { name: '@pessoa1' }))
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  })
+
   it('avisa que o teto de 10 foi atingido', async () => {
     const { element } = await open({
       representatives: Array.from({ length: 10 }, (_, index) => buildPerson(index + 1)),
@@ -153,7 +179,14 @@ describe('quem fala pela empresa no X', () => {
     const tab = screen.getByRole('region', { name: NAME })
     const post = within(tab).getByText('Post da pessoa 11', { selector: 'blockquote p' })
     const target = post.closest('li') as HTMLElement
-    expect(target.closest('details')?.open).toBe(true)
+    const toggle = within(tab).getByRole('button', { name: 'Pessoa 1' })
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    expect(target).toBeVisible()
     expect(document.activeElement).toBe(target)
+
+    await user.click(toggle)
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(target).not.toBeVisible()
   })
 })
