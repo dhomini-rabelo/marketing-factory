@@ -25,12 +25,7 @@ import {
   buildXSynthesis,
   toStoredXDocument,
 } from '@infra/http/__tests__/utils/x-document-payloads'
-import { buildXCompetitor, buildXPost } from '@infra/http/__tests__/utils/x-payloads'
-
-const OTHER_HANDLES: Record<string, string> = {
-  'Fireflies.ai': 'firefliesai',
-  'Otter.ai': 'otter_ai',
-}
+import { saveXCompetitors, saveXDocuments } from '@infra/http/__tests__/utils/x-save'
 
 describe('x complete round', () => {
   let app: TestApp
@@ -68,33 +63,12 @@ describe('x complete round', () => {
     return (await get<XIndicatorsHttp>(`${roundPath}/indicators`)).body
   }
 
-  async function saveCompetitors(roundPath = round.path) {
-    const { period } = await readRound(roundPath)
-    const saved = [
-      await put(buildXCompetitorPath(roundPath, 'tl;dv'), buildXFilledCompetitor(period)),
-    ]
-
-    for (const [name, handle] of Object.entries(OTHER_HANDLES)) {
-      const post = buildXPost({ handle, postId: '201', publishedOn: '2026-11-05', likes: 10 })
-
-      saved.push(
-        await put(
-          buildXCompetitorPath(roundPath, name),
-          buildXCompetitor({ period, handle, posts: [post] }),
-        ),
-      )
-    }
-
-    return saved
+  function saveCompetitors(roundPath = round.path) {
+    return saveXCompetitors(app.baseUrl, roundPath)
   }
 
-  async function saveEverything(roundPath = round.path) {
-    return [
-      ...(await saveCompetitors(roundPath)),
-      await put(`${roundPath}/creators`, buildXCreators()),
-      await put(`${roundPath}/category`, buildXCategory()),
-      await put(`${roundPath}/synthesis`, buildXSynthesis()),
-    ]
+  function saveEverything(roundPath = round.path) {
+    return saveXDocuments(app.baseUrl, roundPath)
   }
 
   it('keeps signals, mentions, representatives, links and video of a competitor', async () => {
