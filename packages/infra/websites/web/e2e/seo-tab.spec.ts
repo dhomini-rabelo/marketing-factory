@@ -2,10 +2,12 @@ import { expect, test, type Locator } from '@playwright/test'
 import { NEAR_TOP_TEN_QUERY_COUNT } from '../../../http/scripts/seed-demo-search-snapshot'
 import { SEO_DEMO_COMPETITORS } from '../../../http/scripts/seed-demo-seo'
 import {
+  API_URL,
   approveCompetitorsViaApi,
   createProjectViaApi,
   saveCompetitorsViaApi,
   saveDocumentViaApi,
+  savePostImageViaApi,
   savePostStatusViaApi,
   saveSearchSnapshotsViaApi,
   saveSeoRoundViaApi,
@@ -644,7 +646,113 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(panel.getByRole('button', { name: 'Copiar prompt gerador' })).toHaveCount(POST_IMAGES.length)
     })
   })
+
+  test('imagem do post: sobe um PNG pela API, o cartão mostra a imagem com o texto alternativo e os prompts trazem o curl de envio e a conferência', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request)
+    const today = formatIsoDate(new Date())
+    const post: CalendarBodyPost = {
+      date: today,
+      title: 'Como acompanhar o relatório de reuniões: guia & dicas do Cally',
+      mainQuery: 'relatório de reuniões',
+      intent: 'informacional',
+      type: 'guia',
+      reason: 'Consulta perto do top 10',
+      newsUrl: null,
+      isGenerated: true,
+    }
+    await saveDocumentViaApi(request, project.id, {
+      title: POST_CALENDAR_DOCUMENT_TITLE,
+      description: 'Documento do calendário gravado pelo e2e',
+      body: buildPostCalendarBody({ generatedAt: today, posts: [post] }),
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: post.date,
+      title: post.title,
+      generated: true,
+      content: POST_TEXT_WITH_TYPED_IMAGES,
+    })
+    const uploaded = await savePostImageViaApi(request, project.id, {
+      date: post.date,
+      title: post.title,
+      slot: GENERATED_SLOT,
+      mimeType: 'image/png',
+      bytes: TINY_PNG,
+    })
+    expect(uploaded).toEqual({ slot: GENERATED_SLOT, mime: 'image/png', size: TINY_PNG.length })
+
+    const readClipboard = () => page.evaluate(() => navigator.clipboard.readText())
+    const openPanel = async () => {
+      await page.getByRole('article', { name: 'Posts gerados' }).getByRole('button', { name: new RegExp(post.title.slice(0, 20)) }).click()
+      return page.getByRole('dialog', { name: `Post: ${post.title}` }).getByRole('region', { name: 'Imagens do post' })
+    }
+    const expectImageLoaded = async (card: Locator, altText: string) => {
+      const image = card.getByRole('img', { name: altText })
+      await expect(image).toHaveCount(1)
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBeGreaterThan(0)
+    }
+    const target = `post-images?date=${post.date}&title=${encodeURIComponent(post.title)}&slot=`
+
+    await page.goto(`/projects/${project.id}/channels/seo`)
+    await returnToWindow(page)
+    const panel = await openPanel()
+    const generated = panel.getByRole('article', { name: TYPED_GENERATED_IMAGE.name })
+    const screenshot = panel.getByRole('article', { name: TYPED_SCREENSHOT_IMAGE.name })
+
+    await test.step('cartão gerada mostra a imagem gravada, o cartão captura segue sem imagem', async () => {
+      await expect(panel.getByRole('article')).toHaveCount(2)
+      await expectImageLoaded(generated, TYPED_GENERATED_IMAGE.altText)
+      await expect(generated.locator('img')).toHaveAttribute('src', `${API_URL}/projects/${project.id}/calendar/${target}${GENERATED_SLOT}`)
+      await expect(screenshot.locator('img')).toHaveCount(0)
+    })
+
+    await test.step('Copiar prompt gerador traz o curl de envio e a conferência por GET do slot 1', async () => {
+      await generated.getByRole('button', { name: 'Copiar prompt gerador' }).click()
+      const generatorText = await readClipboard()
+      expect(generatorText).toContain(`${API_URL}/projects/${project.id}/calendar/post-images`)
+      expect(generatorText).toContain(`${target}${GENERATED_SLOT}`)
+      expect(generatorText).toContain('--data-binary')
+      expect(generatorText).toContain('-X POST')
+      expect(generatorText).toContain('Content-Type: image/png')
+      expect(generatorText).toContain("%{http_code} %{content_type}")
+    })
+
+    await test.step('Copiar prompt Claude Code traz o curl de envio e a conferência por GET do slot 2', async () => {
+      await screenshot.getByRole('button', { name: 'Copiar prompt Claude Code' }).click()
+      const claudeCodeText = await readClipboard()
+      expect(claudeCodeText).toContain(`${API_URL}/projects/${project.id}/calendar/post-images`)
+      expect(claudeCodeText).toContain(`${target}${SCREENSHOT_SLOT}`)
+      expect(claudeCodeText).toContain('--data-binary')
+      expect(claudeCodeText).toContain('prints-do-post/relatorio-de-reunioes.png')
+      expect(claudeCodeText).toContain('%{http_code} %{content_type}')
+    })
+
+    await test.step('depois de subir o slot 2, reabrir o post mostra a imagem nos dois cartões', async () => {
+      await savePostImageViaApi(request, project.id, {
+        date: post.date,
+        title: post.title,
+        slot: SCREENSHOT_SLOT,
+        mimeType: 'image/png',
+        bytes: TINY_PNG,
+      })
+      await page.keyboard.press('Escape')
+      await page.reload()
+      await returnToWindow(page)
+      const reopened = await openPanel()
+      await expectImageLoaded(reopened.getByRole('article', { name: TYPED_GENERATED_IMAGE.name }), TYPED_GENERATED_IMAGE.altText)
+      await expectImageLoaded(reopened.getByRole('article', { name: TYPED_SCREENSHOT_IMAGE.name }), TYPED_SCREENSHOT_IMAGE.altText)
+    })
+  })
 })
+
+const GENERATED_SLOT = 1
+const SCREENSHOT_SLOT = 2
+const TINY_PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+  'base64',
+)
 
 const POST_TEXT_META_DESCRIPTION = 'Aprenda a cobrar assinatura na oficina sem perder o cliente antigo.'
 const POST_TEXT = [

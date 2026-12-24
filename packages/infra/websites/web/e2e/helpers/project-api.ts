@@ -68,6 +68,28 @@ export async function savePostStatusViaApi(
   expect(response.status()).toBe(HTTP_OK)
 }
 
+type PostImageInput = {
+  date: string
+  title: string
+  slot: number
+  mimeType: string
+  bytes: Buffer
+}
+
+export async function savePostImageViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  input: PostImageInput,
+): Promise<{ slot: number; mime: string; size: number }> {
+  const query = new URLSearchParams({ date: input.date, title: input.title, slot: String(input.slot) })
+  const response = await request.post(`${API_URL}/projects/${projectId}/calendar/post-images?${query}`, {
+    headers: { 'Content-Type': input.mimeType },
+    data: input.bytes,
+  })
+  expect(response.status()).toBe(HTTP_CREATED)
+  return (await response.json()) as { slot: number; mime: string; size: number }
+}
+
 export type ChannelFindingInput = {
   competitor: string
   aspect: 'format' | 'topic' | 'frequency' | 'performance' | 'cta'
