@@ -23,6 +23,17 @@ export const X_MAX_LENGTH = {
 } as const
 
 const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/
+const LONE_SURROGATE_PATTERN = /\p{Surrogate}/u
+
+export function checkXLabel(input: { field: string; value: string }): FieldIssue | null {
+  const textIssue = checkTextField({ ...input, maxLength: X_MAX_LENGTH.NAME })
+
+  if (textIssue || !LONE_SURROGATE_PATTERN.test(input.value)) {
+    return textIssue
+  }
+
+  return { field: input.field, code: CompetitorAnalysisErrorCode.INVALID_TEXT }
+}
 
 export function checkXOptionalOption(input: {
   field: string

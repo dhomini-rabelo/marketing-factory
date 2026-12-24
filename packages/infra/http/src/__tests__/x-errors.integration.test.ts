@@ -245,4 +245,25 @@ describe('x errors', () => {
     expect(refused.body.error.fields?.every(({ message }) => message.length > 0)).toBe(true)
     expect((await readRound()).savedCompetitorsCount).toBe(0)
   })
+
+  it('refuses half an emoji in a topic or theme, so the indicators keep answering', async () => {
+    const half = 'Privacy \ud83d'
+    const document = await buildCompetitorDocument()
+    const path = buildXCompetitorPath(round.path, 'tl;dv')
+
+    const withTopic = await put(path, {
+      ...document,
+      signals: document.signals.map((signal) => ({ ...signal, topic: half })),
+    })
+    const withTheme = await put(path, {
+      ...document,
+      themes: [{ ...document.themes[0], name: half }],
+      posts: document.posts.map((post) => ({ ...post, theme: half })),
+    })
+    const indicators = await send('GET', `${round.path}/indicators`)
+
+    expect(listFields(withTopic.body)).toContainEqual(['signals[0].topic', 'INVALID_TEXT'])
+    expect(listFields(withTheme.body)).toContainEqual(['themes[0].name', 'INVALID_TEXT'])
+    expect(indicators.status).toBe(200)
+  })
 })

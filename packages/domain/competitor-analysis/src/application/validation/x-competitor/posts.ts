@@ -14,6 +14,7 @@ import {
   checkXDate,
   checkXDateWindow,
   checkXForbidden,
+  checkXLabel,
   checkXNumber,
   checkXOptionalLink,
   checkXOptionalOption,
@@ -59,11 +60,7 @@ export function checkXThemes(themes: Document['themes']): (FieldIssue | null)[] 
       code: CompetitorAnalysisErrorCode.DUPLICATED_NAME,
     }),
     ...themes.flatMap((theme, index) => [
-      checkTextField({
-        field: `themes[${index}].name`,
-        value: theme.name,
-        maxLength: X_MAX_LENGTH.NAME,
-      }),
+      checkXLabel({ field: `themes[${index}].name`, value: theme.name }),
       checkTextField({
         field: `themes[${index}].description`,
         value: theme.description,

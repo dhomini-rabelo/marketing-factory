@@ -11,6 +11,7 @@ import {
 import {
   X_MAX_LENGTH,
   checkXForbidden,
+  checkXLabel,
   checkXOptionalDate,
   checkXPostUrl,
   checkXReference,
@@ -69,7 +70,7 @@ function checkSignal(input: {
       value: signal.kind,
       options: Object.values(XSignalKind),
     }),
-    checkTextField({ field: `${field}.topic`, value: signal.topic, maxLength: X_MAX_LENGTH.NAME }),
+    checkXLabel({ field: `${field}.topic`, value: signal.topic }),
     checkTextField({ field: `${field}.quote`, value: signal.quote, maxLength: X_MAX_LENGTH.QUOTE }),
     checkOptionalText({
       field: `${field}.quotePt`,

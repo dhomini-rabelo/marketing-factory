@@ -97,6 +97,10 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} points to something that does not exist`
   }
 
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_TEXT) {
+    return `${issue.field} has half an emoji or a broken character, rewrite the text`
+  }
+
   if (issue.code === CompetitorAnalysisErrorCode.DUPLICATED_POST) {
     return `${issue.field} repeats a post already in the list`
   }
