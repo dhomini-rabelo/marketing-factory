@@ -19,9 +19,10 @@ const ANALYSIS_NOT_FOUND_CODE = 'ANALYSIS_NOT_FOUND'
 type ChannelAnalysisProps = {
   projectId: string
   channel: string
+  embedded?: boolean
 }
 
-export function ChannelAnalysis({ projectId, channel }: ChannelAnalysisProps) {
+export function ChannelAnalysis({ projectId, channel, embedded = false }: ChannelAnalysisProps) {
   const channelRequest = useChannelData({ projectId, channel, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const { data: analysis, isLoading, isError, error } = channelRequest.state
@@ -47,6 +48,7 @@ export function ChannelAnalysis({ projectId, channel }: ChannelAnalysisProps) {
         channelName={channelName}
         collectedAt={analysis.collectedAt}
         findingsByAspect={findingsByAspect}
+        embedded={embedded}
       />
       {analysis.partial && <PartialNotice />}
       <div className="grid grid-cols-2 gap-4">

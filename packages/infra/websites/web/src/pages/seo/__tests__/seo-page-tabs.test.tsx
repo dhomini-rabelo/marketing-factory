@@ -1,12 +1,23 @@
 import { screen, within } from '@testing-library/react'
 import { Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { Channel, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
+import { API_ROUTES } from '@/api/routes'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { buildDefaultRoutes, getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 import { SeoPage } from '@/pages/seo/page'
 import { SEO_PAGE_TABS, type SeoPageTabSlug } from '@/pages/seo/utils/seo-page-tabs'
 
+const SITE_PRICING_ANALYSIS: ChannelAnalysis = {
+  channel: Channel.SITE_PRICING,
+  partial: false,
+  score: 8,
+  rationale: 'Todos os concorrentes publicam preço.',
+  bestContent: { type: 'Página de preço', evidence: 'Plano grátis.', basis: FindingKind.FACT },
+  findings: [],
+  collectedAt: '2026-11-19T12:00:00.000Z',
+}
 const SEO_PATH = '/projects/p1/channels/seo'
 const TAB_LABELS = [
   'Calendário',
@@ -89,6 +100,19 @@ describe('SeoPage tabs', () => {
       expect(screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)).toEqual([TAB_REGIONS[slug]])
     },
   )
+
+  it('shows the Site e preço analysis in Pesquisa inicial without its own breadcrumb or title', async () => {
+    renderSeoTab({
+      tab: 'pesquisa-inicial',
+      routes: { [`GET ${API_ROUTES.channels.detail('p1', 'site-pricing')}`]: { body: SITE_PRICING_ANALYSIS } },
+    })
+
+    expect(await screen.findByLabelText('Nota 8 de 10')).toBeInTheDocument()
+    expect(screen.getByText('Coletado 19 nov')).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Caminho' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('heading', { level: 1 }).map((heading) => heading.textContent)).toEqual(['SEO'])
+    expect(screen.queryByRole('heading', { name: 'Site e preço' })).not.toBeInTheDocument()
+  })
 
   it.each(SEO_PAGE_TABS.map((tab) => [tab.label, tab.slug] as const))(
     'links %s to its own address',

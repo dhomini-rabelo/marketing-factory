@@ -13,7 +13,7 @@ export function InitialResearchBlock({ projectId }: InitialResearchBlockProps) {
       title="Pesquisa inicial"
       description="Pesquisa de canais: a nota e a análise do canal Site e preço, feitas no começo do projeto."
     >
-      <ChannelAnalysis projectId={projectId} channel={Channel.SITE_PRICING} />
+      <ChannelAnalysis projectId={projectId} channel={Channel.SITE_PRICING} embedded />
     </SeoBlock>
   )
 }
