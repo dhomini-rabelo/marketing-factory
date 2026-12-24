@@ -20,7 +20,7 @@ const GROUP_TEXTS: Record<VideoGroup, { headline: string; singularHeadline?: str
     empty: 'Nenhum vídeo fora da curva entre os lidos.',
   },
   everyday: {
-    headline: 'views no vídeo do meio (mediana)',
+    headline: 'mediana de visualizações',
     dialogTitle: 'Vídeos do dia a dia de',
     empty: 'Nenhum outro vídeo coletado neste canal.',
   },

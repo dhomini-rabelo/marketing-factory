@@ -35,16 +35,16 @@ export function CreatorList({ creators, className }: CreatorListProps) {
             )}
             {' · '}
             {creator.typicalViews === null ? (
-              <NotMeasured label="views típicas: não medido" reason="Canal sem lista de vídeos coletada." />
+              <NotMeasured label="visualizações típicas: não medido" reason="Canal sem lista de vídeos coletada." />
             ) : (
-              `${formatNumber(creator.typicalViews)} views típicas`
+              `${formatNumber(creator.typicalViews)} visualizações típicas`
             )}
             {` · ${LANGUAGE_LABELS[creator.language]} · `}
             {creator.country ?? <NotMeasured label="país não informado" reason="O canal não informa o país." />}
           </p>
           <p className="text-[11.5px] text-ink-3">
             {formatCount(creator.videosOnTopic, 'vídeo no tema', 'vídeos no tema')} com{' '}
-            {formatNumber(creator.viewsOnTopic)} views
+            {formatNumber(creator.viewsOnTopic)} visualizações
             {creator.lastVideoAt && ` · último coletado em ${formatCalendarDate(creator.lastVideoAt)}`}
             {creator.type && ` · ${CREATOR_TYPE_LABELS[creator.type]}`}
           </p>

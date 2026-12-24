@@ -34,7 +34,7 @@ export function OutreachTable({ entries, research }: OutreachTableProps) {
               <td className="py-2 pr-2 font-bold tabular-nums">{entry.order}</td>
               <td className="py-2 pr-3">
                 {creator ? <ExternalLink href={creator.url}>{creator.name}</ExternalLink> : 'canal não encontrado'}
-                <small className="block text-[11.5px] text-ink-3">
+                <small className="block text-[11.5px] text-ink-3 first-letter:uppercase">
                   {creator?.fit == null ? 'encaixe não avaliado' : FIT_LABELS[creator.fit]}
                 </small>
               </td>
@@ -54,7 +54,7 @@ export function OutreachTable({ entries, research }: OutreachTableProps) {
               </td>
               <td className="py-2 pr-3">
                 <ExternalLink href={buildVideoUrl(entry.proofVideoId)}>{entry.proofLabel}</ExternalLink>
-                {proof && <small className="block text-[11.5px] text-ink-3">{formatNumber(proof.views)} views</small>}
+                {proof && <small className="block text-[11.5px] text-ink-3">{formatNumber(proof.views)} visualizações</small>}
               </td>
               <td className="py-2 text-[12.5px] leading-normal">
                 {entry.reason && (

@@ -52,7 +52,7 @@ export function Sponsorship({ notes, videos, competitorNames }: SponsorshipProps
                           <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
                           <span className="text-[11.5px] text-ink-3">
                             {' '}
-                            · {video.channelName} · {formatNumber(video.views)} views
+                            · {video.channelName} · {formatNumber(video.views)} visualizações
                           </span>
                         </li>
                       ))}

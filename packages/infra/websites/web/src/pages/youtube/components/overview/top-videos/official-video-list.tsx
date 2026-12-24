@@ -11,7 +11,7 @@ export function OfficialVideoList({ videos }: { videos: YoutubeOfficialVideo[] }
         <li key={video.id} className="grid min-w-0 gap-px text-[13px] [overflow-wrap:anywhere]">
           <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
           <small className="text-[11.5px] text-ink-3">
-            <b className="font-bold text-ink">{formatNumber(video.views)} views</b>
+            <b className="font-bold text-ink">{formatNumber(video.views)} visualizações</b>
             {' · '}
             {video.timesChannelMedian === null ? (
               <NotMeasured
@@ -25,7 +25,7 @@ export function OfficialVideoList({ videos }: { videos: YoutubeOfficialVideo[] }
             {video.likesPerThousandViews === null ? (
               <NotMeasured label="curtidas: não medido" reason="Curtidas ocultas ou não coletadas." />
             ) : (
-              `${formatNumber(video.likesPerThousandViews)} curtidas por mil views`
+              `${formatNumber(video.likesPerThousandViews)} curtidas por mil visualizações`
             )}
             {' · '}
             {video.durationSeconds === null ? (

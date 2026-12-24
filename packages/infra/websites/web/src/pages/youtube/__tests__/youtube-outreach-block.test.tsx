@@ -22,7 +22,7 @@ describe('pesquisa avançada do YouTube: criadores para abordar', () => {
       'href',
       'https://www.youtube.com/watch?v=third-1',
     )
-    expect(section.getByText('12.000 views')).toBeInTheDocument()
+    expect(section.getByText('12.000 visualizações')).toBeInTheDocument()
     expect(section.getByText('Tem link de afiliado.')).toBeInTheDocument()
   })
 
