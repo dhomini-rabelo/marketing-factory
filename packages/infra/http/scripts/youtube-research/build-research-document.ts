@@ -4,7 +4,6 @@ import {
   readAccents,
   readCommentsWithoutQuote,
   readCreatorTexts,
-  readReportTexts,
   readVideoCorrections,
   readVideoSummaries,
 } from './curated-data'
@@ -34,8 +33,6 @@ function readSample(source: ResearchSource) {
 export function buildResearchDocument(databasePath: string): YoutubeResearchDocument {
   const source = new ResearchSource(databasePath)
   const accents = createAccentRestorer(readAccents(), readAccentPhrases())
-  const texts = readReportTexts()
-  const creators = readCreators(source, accents, readCreatorTexts())
   const suggestions = readSuggestions(source)
 
   const research: YoutubeResearchDocument = {
@@ -43,29 +40,22 @@ export function buildResearchDocument(databasePath: string): YoutubeResearchDocu
     sample: {
       ...readSample(source),
       suggestionQueries: suggestions.length,
-      creatorsEvaluated: creators.filter((creator) => creator.fit !== null).length,
     },
-    lead: texts.lead,
-    conclusions: texts.conclusions,
-    recommendation: texts.recommendation,
-    notes: texts.notes,
-    competitors: readCompetitors(source, texts),
+    competitors: readCompetitors(source),
     videos: readVideos(source, accents, {
       curatedSummaries: readVideoSummaries(),
       corrections: readVideoCorrections(),
     }),
-    creators,
-    outreach: texts.outreach,
+    creators: readCreators(source, accents, readCreatorTexts()),
     videoTypes: readVideoTypes(source),
     searches: readSearches(source),
     suggestions,
     statements: readStatements(source, accents),
     comments: readComments(source, accents, readCommentsWithoutQuote()),
-    gaps: texts.gaps,
+    chapters: readChapters(),
   }
-  const chapters = readChapters()
 
   source.close()
 
-  return chapters ? { ...research, chapters } : research
+  return research
 }

@@ -35,13 +35,14 @@ export function readChapter<Id extends ChapterId>(id: Id, path: string): Youtube
   return result.data as YoutubeResearchChapters[Id]
 }
 
-export function readChapters(directory = CURATED_CHAPTERS_DIRECTORY): YoutubeResearchChapters | undefined {
-  const written = CHAPTER_IDS.filter((id) => existsSync(join(directory, `${id}.json`)))
-  const chapters = written.map((id) => [id, readChapter(id, join(directory, `${id}.json`))])
+export function readChapters(directory = CURATED_CHAPTERS_DIRECTORY): YoutubeResearchChapters {
+  const missing = CHAPTER_IDS.filter((id) => !existsSync(join(directory, `${id}.json`)))
 
-  if (written.length < CHAPTER_IDS.length) {
-    return undefined
+  if (missing.length > 0) {
+    throw new Error(`Capítulo ausente: ${missing.map((id) => `${id}.json`).join(', ')}`)
   }
+
+  const chapters = CHAPTER_IDS.map((id) => [id, readChapter(id, join(directory, `${id}.json`))])
 
   return Object.fromEntries(chapters) as YoutubeResearchChapters
 }

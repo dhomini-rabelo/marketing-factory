@@ -29,7 +29,6 @@ const competitor: YoutubeResearchHttp['competitors'][number] = {
   maxViews: null,
   medianDurationSeconds: 126.5,
   mentions: { videos: 2, portuguese: 1, positive: 1, negative: 0, mixed: 1, neutral: 0, withCriticism: 1 },
-  notes: [],
   videos: [],
 }
 
@@ -129,15 +128,6 @@ describe('youtube research routes', () => {
     expect((await read()).body.videos).toEqual([video])
   })
 
-  it('saves and returns the chapters', async () => {
-    const document = buildDocument({ chapters: makeYoutubeResearchChapters() })
-
-    const saved = await save(document)
-
-    expect(saved.status).toBe(201)
-    expect((await read()).body).toEqual(document)
-  })
-
   it('answers 200 on the next load, replaces the document and keeps the id', async () => {
     await save(buildDocument())
     const firstId = readStoredId()
@@ -182,11 +172,12 @@ describe('youtube research routes', () => {
   it.each([
     ['an author field in a comment', { comments: [{ ...comment, author: 'someone' }] }],
     ['a quote with a profile handle', { comments: [{ ...comment, quote: 'thanks @someone' }] }],
-    ['a blank text segment', { recommendation: { title: null, body: [{ text: ' ', url: null }] } }],
     ['a link that is not http', { competitors: [{ ...competitor, channelUrl: 'ftp://example.test' }] }],
     ['no competitor', { competitors: [] }],
     ['an unknown top level field', { author: 'someone' }],
     ['an incomplete set of chapters', { chapters: { market: makeYoutubeResearchChapters().market } }],
+    ['no chapters', { chapters: undefined }],
+    ['a field of the previous report', { lead: [] }],
   ])('refuses %s with 400', async (_description, change) => {
     const refused = await save<ErrorBody>({ ...buildDocument(), ...change })
 

@@ -27,27 +27,20 @@ describe('readChapters', () => {
     expect(readChapters(directory)).toEqual(chapters)
   })
 
-  it('gives nothing while a file is missing', () => {
+  it('refuses to gather while a file is missing', () => {
     rmSync(join(directory, 'summary.json'))
 
-    expect(readChapters(directory)).toBeUndefined()
+    expect(() => readChapters(directory)).toThrow('Capítulo ausente: summary.json')
   })
 
-  it('gives nothing when the folder does not exist', () => {
-    expect(readChapters(join(directory, 'nowhere'))).toBeUndefined()
+  it('refuses a folder that does not exist', () => {
+    expect(() => readChapters(join(directory, 'nowhere'))).toThrow('Capítulo ausente: ')
   })
 
   it('names the file and the field of an invalid value', () => {
     write('market.json', { ...chapters.market, usage: [{ ...chapters.market.usage[0], certainty: 'sure' }] })
 
     expect(() => readChapters(directory)).toThrow('market.json, campo usage.0.certainty')
-  })
-
-  it('refuses a written file even while others are missing', () => {
-    rmSync(join(directory, 'summary.json'))
-    write('channel.json', { opening: chapters.channel.opening })
-
-    expect(() => readChapters(directory)).toThrow('channel.json, campo influence')
   })
 
   it('names the file that is not JSON', () => {

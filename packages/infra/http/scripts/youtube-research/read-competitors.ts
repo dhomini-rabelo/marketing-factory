@@ -1,11 +1,10 @@
 import type { YoutubeCompetitor, YoutubeOfficialVideo } from '@domain/competitor-analysis'
-import type { ReportTexts } from './curated-data'
 import type { ResearchSource } from './research-source'
 import { BRANDS, BrandKey, emptyToNull, groupBy, toDay } from './values'
 
 type OfficialVideoRow = Omit<YoutubeOfficialVideo, 'isOutlier'> & { brand: string; isOutlier: number | null }
 
-type ChannelRow = Omit<YoutubeCompetitor, 'name' | 'mentions' | 'notes' | 'videos'> & { brand: string }
+type ChannelRow = Omit<YoutubeCompetitor, 'name' | 'mentions' | 'videos'> & { brand: string }
 
 type MentionsRow = YoutubeCompetitor['mentions'] & { brand: string }
 
@@ -45,7 +44,7 @@ function readChannels(source: ResearchSource) {
   return new Map(rows.map(({ brand, ...channel }) => [brand, channel]))
 }
 
-export function readCompetitors(source: ResearchSource, texts: ReportTexts): YoutubeCompetitor[] {
+export function readCompetitors(source: ResearchSource): YoutubeCompetitor[] {
   const videos = readOfficialVideos(source)
   const mentions = readMentions(source)
   const channels = readChannels(source)
@@ -62,7 +61,6 @@ export function readCompetitors(source: ResearchSource, texts: ReportTexts): You
       name: BRANDS[brand],
       ...channel,
       mentions: brandMentions,
-      notes: texts.brandNotes[brand],
       videos: (videos.get(brand) ?? []).map(({ brand: _brand, ...video }) => ({
         ...video,
         durationSeconds: emptyToNull(video.durationSeconds),

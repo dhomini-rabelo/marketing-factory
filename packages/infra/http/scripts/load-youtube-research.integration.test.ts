@@ -10,6 +10,7 @@ import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-researc
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
+import { readCreatorTexts } from './youtube-research/curated-data'
 import { readChapters } from './youtube-research/read-chapters'
 
 const run = promisify(execFile)
@@ -65,24 +66,21 @@ describe('load-youtube-research script', () => {
     return response.body
   }
 
-  it('saves the collected research with the report texts', async () => {
+  it('saves the collected research', async () => {
     const { stdout } = await load()
     const research = await readResearch()
 
     expect(stdout).toContain('3 comentários (2 sem trecho)')
-    expect(research.sample).toMatchObject({ videosOnTopic: 1, commentsAnalyzed: 3, creatorsEvaluated: 1 })
+    expect(research.sample).toMatchObject({ videosOnTopic: 1, commentsAnalyzed: 3 })
     expect(research.competitors).toHaveLength(6)
     expect(research.competitors[0]).toMatchObject({ name: 'tl;dv', mentions: { videos: 1, withCriticism: 1 } })
     expect(research.videos[0]).toMatchObject({ type: 'review', commercialSignal: 'sponsored' })
-    expect(research.creators[0]).toMatchObject({ country: 'Brasil', subscribers: null, fit: 3 })
+    expect(research.creators[0]).toMatchObject({ country: 'Brasil', subscribers: null })
     expect(research.creators[0].commercialNotes).toBe('Afiliado da ferramenta')
     expect(research.suggestions[0].language).toBe('pt')
-    expect(research.conclusions).toHaveLength(6)
-    expect(research.gaps).toHaveLength(10)
-    expect(research.gaps[2].evidence[1].text).toBe('duas ')
   })
 
-  it('sends the chapters only when the eight curated files exist', async () => {
+  it('sends the eight curated chapters', async () => {
     await load()
 
     expect((await readResearch()).chapters).toEqual(readChapters())
@@ -92,9 +90,9 @@ describe('load-youtube-research script', () => {
     await load()
     const research = await readResearch()
     const names = research.competitors.map((competitor) => competitor.name)
-    const chapter = research.chapters?.competitors
-    const profiled = chapter?.profiles.map((profile) => profile.brand) ?? names
-    const inBrazil = chapter?.brazil.map((entry) => entry.brand) ?? []
+    const { profiles, brazil } = research.chapters.competitors
+    const profiled = profiles.map((profile) => profile.brand)
+    const inBrazil = brazil.map((entry) => entry.brand)
 
     expect([...profiled].sort()).toEqual([...names].sort())
     expect(inBrazil.filter((brand) => !names.includes(brand))).toEqual([])
@@ -121,8 +119,25 @@ describe('load-youtube-research script', () => {
     expect(research.creators[1]).toMatchObject({
       channelId: CURATED_CHANNEL_ID,
       niche: 'negócios',
-      reason: expect.stringContaining('Em inglês, 50 mil inscritos'),
+      commercialNotes: readCreatorTexts()[CURATED_CHANNEL_ID].commercialNotes,
     })
+  })
+
+  it('sends no field of the previous report', async () => {
+    await load()
+    const research = await readResearch()
+
+    for (const field of ['lead', 'conclusions', 'recommendation', 'notes', 'outreach', 'gaps']) {
+      expect(research).not.toHaveProperty(field)
+    }
+    expect(research.sample).not.toHaveProperty('creatorsEvaluated')
+    for (const competitor of research.competitors) {
+      expect(competitor).not.toHaveProperty('notes')
+    }
+    for (const creator of research.creators) {
+      expect(creator).not.toHaveProperty('fit')
+      expect(creator).not.toHaveProperty('reason')
+    }
   })
 
   it('drops the quote of comments that name someone and keeps their summary', async () => {

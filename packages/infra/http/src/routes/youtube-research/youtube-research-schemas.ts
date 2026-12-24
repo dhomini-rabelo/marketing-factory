@@ -4,7 +4,6 @@ import { count, day, language, listOf, longText, shortText, webUrl } from './you
 
 const MAXIMUM_COMPETITORS = 20
 const MAXIMUM_COMPETITOR_VIDEOS = 1000
-const segmentText = z.string().max(5000).refine((text) => text.trim() !== '')
 const measure = z.number().min(0)
 
 const videoType = z.enum([
@@ -19,10 +18,6 @@ const creatorType = z.enum([
 const statementKind = z.enum(['praise', 'criticism', 'price', 'privacy', 'pain', 'feature_request'])
 const commentKind = z.enum(['question', 'usage', 'praise', 'criticism', 'request', 'objection'])
 const searchOccupant = z.enum(['creator', 'unclassified', 'official', 'category'])
-
-const textSegments = listOf(z.strictObject({ text: segmentText, url: webUrl.nullable() }))
-const researchNote = z.strictObject({ title: shortText.nullable(), body: textSegments })
-const researchNotes = listOf(researchNote)
 
 const officialVideo = z.strictObject({
   id: longText,
@@ -56,7 +51,6 @@ const competitor = z.strictObject({
     neutral: count,
     withCriticism: count,
   }),
-  notes: researchNotes,
   videos: listOf(officialVideo, MAXIMUM_COMPETITOR_VIDEOS),
 })
 
@@ -92,20 +86,8 @@ const creator = z.strictObject({
   lastVideoAt: day.nullable(),
   type: creatorType.nullable(),
   niche: longText.nullable(),
-  fit: z.literal([0, 1, 2, 3]).nullable(),
-  reason: longText.nullable(),
   evidenceUrl: webUrl.nullable(),
   commercialNotes: longText.nullable(),
-})
-
-const outreach = z.strictObject({
-  order: count,
-  stage: z.enum(['brazil', 'english']),
-  channelId: longText,
-  proofVideoId: longText,
-  proofLabel: shortText,
-  reason: textSegments.nullable(),
-  caution: textSegments,
 })
 
 const videoTypeStats = z.strictObject({
@@ -158,15 +140,6 @@ const comment = z.strictObject({
   likes: count.nullable(),
 })
 
-const gap = z.strictObject({
-  order: count,
-  title: shortText,
-  audience: longText,
-  searchTerm: longText.nullable(),
-  isBet: z.boolean(),
-  evidence: textSegments,
-})
-
 export const youtubeResearchParamsSchema = z.object({ id: z.string() })
 
 export const youtubeResearchBodySchema = z.strictObject({
@@ -180,41 +153,14 @@ export const youtubeResearchBodySchema = z.strictObject({
     officialVideos: count,
     commentsAnalyzed: count,
     commentedVideos: count,
-    creatorsEvaluated: count,
-  }),
-  lead: researchNotes,
-  conclusions: researchNotes,
-  recommendation: researchNote,
-  notes: z.strictObject({
-    officialChannels: researchNotes,
-    outliers: researchNotes,
-    everyday: researchNotes,
-    creators: researchNotes,
-    sponsorship: researchNotes,
-    outreach: researchNotes,
-    videoTypes: researchNotes,
-    smallChannels: researchNotes,
-    themes: researchNotes,
-    suggestions: researchNotes,
-    searches: researchNotes,
-    mentions: researchNotes,
-    allBrands: researchNotes,
-    questions: researchNotes,
-    plan: researchNotes,
-    production: researchNotes,
-    creatorSteps: researchNotes,
-    limits: researchNotes,
-    method: researchNotes,
   }),
   competitors: listOf(competitor, MAXIMUM_COMPETITORS).min(1),
   videos: listOf(thirdPartyVideo),
   creators: listOf(creator),
-  outreach: listOf(outreach),
   videoTypes: listOf(videoTypeStats),
   searches: listOf(search),
   suggestions: listOf(z.strictObject({ term: shortText, language, items: listOf(longText) })),
   statements: listOf(statement),
   comments: listOf(comment),
-  gaps: listOf(gap),
-  chapters: youtubeResearchChaptersSchema.optional(),
+  chapters: youtubeResearchChaptersSchema,
 })

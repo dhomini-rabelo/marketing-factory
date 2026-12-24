@@ -90,14 +90,12 @@ describe('YouTube creators chapter', () => {
     expect(english.getByText(/o vídeo é sobre Meetily/)).toBeInTheDocument()
   })
 
-  it('opens the complete list of creators, without the product fit', async () => {
+  it('opens the complete list of creators', async () => {
     const creators = Array.from({ length: 6 }, (_, position) => ({
       ...creator!,
       channelId: `c${position}`,
       name: `Canal ${position}`,
       viewsOnTopic: 100 - position,
-      fit: 3 as const,
-      reason: 'combina com o produto',
     }))
     render(<CreatorsChapter research={{ ...STUDY_RESEARCH, creators }} />)
 
@@ -105,8 +103,6 @@ describe('YouTube creators chapter', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ver todos (6)' }))
 
     expect(within(screen.getByRole('dialog')).getByRole('link', { name: 'Canal 5' })).toBeInTheDocument()
-    expect(screen.queryByText(/encaixe/i)).not.toBeInTheDocument()
-    expect(screen.queryByText(/combina com o produto/i)).not.toBeInTheDocument()
   })
 
   it('writes a plain text for each empty list', () => {
