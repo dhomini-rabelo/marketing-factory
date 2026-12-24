@@ -21,7 +21,7 @@ export function XGroupRow({ row, scale }: XGroupRowProps) {
             <p className="text-ink-2">Nenhum post deste concorrente neste grupo</p>
           )}
         </XDetails>
-        <span className="block px-3.5">
+        <span className="-mt-1.5 block px-3.5 pb-2.5 empty:hidden">
           <XRowFewPostsNote
             indicatorKeys={X_GROUP_COLUMNS.map(({ measure }) => `${row.keyPrefix}/${measure}`)}
           />

@@ -23,6 +23,8 @@ export function listXOpenedPosts(
     .sort((first, second) => amountOf(second) - amountOf(first))
 }
 
+export const X_MULTIPLE_SUFFIX = ' sobre o normal de hoje'
+
 export function describeXMultiple(
   post: XPost,
   indicators: XIndicators | undefined,
@@ -34,7 +36,7 @@ export function describeXMultiple(
   const indicator = indicators.posts.find((item) => item.url === post.url)
 
   if (indicator && indicator.multiple !== null) {
-    return `${formatXValue(indicator.multiple, XIndicatorUnit.RATIO)} sobre o normal de hoje`
+    return `${formatXValue(indicator.multiple, XIndicatorUnit.RATIO)}${X_MULTIPLE_SUFFIX}`
   }
 
   if (post.isRepost) {

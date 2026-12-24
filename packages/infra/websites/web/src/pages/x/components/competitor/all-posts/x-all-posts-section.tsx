@@ -86,7 +86,7 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
             className={cn(
               X_TABLE_HEADER_CLASS_NAME,
               X_ALL_POSTS_COLUMNS_CLASS_NAME,
-              'pl-[2.375rem]',
+              'pr-6 pl-7',
             )}
           >
             <span>×</span>

@@ -56,6 +56,14 @@ describe('todos os posts do concorrente no X', () => {
     expect(listRows(element)).toHaveLength(12)
   })
 
+  it('mostra na coluna × só o múltiplo, com o resto da frase para a tela estreita e o leitor', async () => {
+    const { element } = await open(buildPosts(1))
+    const multiple = listRows(element)[0].querySelector('strong') as HTMLElement
+
+    expect(multiple).toHaveTextContent(/^1,0× sobre o normal de hoje$/)
+    expect(within(multiple).getByText('sobre o normal de hoje')).toHaveClass('sm:sr-only')
+  })
+
   it('põe cada post numa linha com formato, tema e abertura em células próprias', async () => {
     const posts = buildPosts(1, () => ({ theme: null, format: XPostFormat.VIDEO }))
     const { element } = await open(posts)

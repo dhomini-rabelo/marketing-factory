@@ -29,7 +29,7 @@ export function XRequestTopics({ signals }: XRequestTopicsProps) {
       <div
         aria-hidden
         className={cn(
-          'hidden border-b border-line py-2 pr-3.5 pl-[2.375rem] text-xs font-semibold text-ink-3 sm:grid',
+          'hidden border-b border-line py-2 pr-6 pl-7 text-xs font-semibold text-ink-3 sm:grid',
           X_REQUEST_COLUMNS_CLASS_NAME,
         )}
       >

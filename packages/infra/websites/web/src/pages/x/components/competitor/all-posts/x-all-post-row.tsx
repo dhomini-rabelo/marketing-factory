@@ -13,7 +13,7 @@ import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { listXPostTags } from '@/pages/x/utils/x-all-posts'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_FORMAT_LABELS, X_OPENING_LABELS } from '@/pages/x/utils/x-labels'
-import { describeXMultiple } from '@/pages/x/utils/x-posts'
+import { describeXMultiple, X_MULTIPLE_SUFFIX } from '@/pages/x/utils/x-posts'
 
 type XAllPostRowProps = {
   competitor: XCompetitor
@@ -24,6 +24,8 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
   const { indicators } = useXRound()
   const indicator = indicators?.posts.find((item) => item.url === post.url)
   const tags = listXPostTags(post, indicator?.ageDays)
+  const multiple = describeXMultiple(post, indicators)
+  const shortMultiple = multiple.replace(X_MULTIPLE_SUFFIX, '')
 
   return (
     <li className={X_TABLE_ROW_CLASS_NAME}>
@@ -36,7 +38,12 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
               X_ALL_POSTS_COLUMNS_CLASS_NAME,
             )}
           >
-            <strong>{describeXMultiple(post, indicators)}</strong>
+            <strong>
+              {shortMultiple}
+              {shortMultiple !== multiple && (
+                <span className="sm:sr-only">{X_MULTIPLE_SUFFIX}</span>
+              )}
+            </strong>
             <span className="block">
               <span className="block text-xs text-ink-2">
                 {formatXDate(post.publishedAt)}
