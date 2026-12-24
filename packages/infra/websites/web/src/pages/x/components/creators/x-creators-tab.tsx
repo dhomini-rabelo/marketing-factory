@@ -1,4 +1,5 @@
-import { XCreatorsToContact } from '@/pages/x/components/creators/x-creators-to-contact'
+import { XCreatorsLearned } from '@/pages/x/components/creators/x-creators-learned'
+import { XCreatorsToContact }from '@/pages/x/components/creators/x-creators-to-contact'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { describeXEmptyCreators } from '@/pages/x/utils/x-round-state'
 
@@ -18,6 +19,7 @@ export function XCreatorsTab() {
       {round.creators && (
         <>
           <XCreatorsToContact />
+          <XCreatorsLearned creators={round.creators} />
         </>
       )}
     </section>
