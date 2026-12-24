@@ -1,0 +1,32 @@
+import type { YoutubeResearch } from '@/api/models/youtube-research'
+import { formatCount } from '@/pages/seo/utils/format-count'
+
+type SuggestionCardsProps = {
+  suggestions: YoutubeResearch['suggestions']
+  limit?: number
+}
+
+export function SuggestionCards({ suggestions, limit }: SuggestionCardsProps) {
+  return (
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-3">
+      {suggestions.map((suggestion, index) => {
+        const hidden = limit === undefined ? 0 : Math.max(0, suggestion.items.length - limit)
+        return (
+          <article key={index} className="min-w-0 rounded-2 border border-line p-3">
+            <h5 className="text-[13px] font-bold">{suggestion.term}</h5>
+            {suggestion.items.length === 0 ? (
+              <p className="mt-1 text-[12.5px] text-ink-3">O YouTube não sugeriu nada.</p>
+            ) : (
+              <ul className="mt-1 grid gap-0.5 text-[12.5px] text-ink-2">
+                {suggestion.items.slice(0, limit).map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {hidden > 0 && <p className="mt-1 text-[11.5px] text-ink-3">mais {formatCount(hidden, 'sugestão', 'sugestões')}</p>}
+          </article>
+        )
+      })}
+    </div>
+  )
+}
