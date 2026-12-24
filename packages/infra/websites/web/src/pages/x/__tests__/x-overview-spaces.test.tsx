@@ -1,9 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import type { XIndicator } from '@/api/models/x-indicators'
+import { XIndicatorNote, type XIndicator } from '@/api/models/x-indicators'
 import type { XProfile } from '@/api/models/x-competitor'
-import { XGapStrength, type XSynthesisDocument } from '@/api/models/x-round-document'
+import { XEvidenceKind, XGapStrength, type XSynthesisDocument } from '@/api/models/x-round-document'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import {
   buildCompetitor,
@@ -11,6 +11,7 @@ import {
   buildRound,
   buildSynthesis,
 } from '@/pages/x/__tests__/x-util-fixtures'
+import { nameXIndicator } from '@/pages/x/utils/x-indicator-name'
 
 const TITLE = 'Espaços e pautas para o Cally'
 const CONVERSATION_URL = 'https://x.com/someone/status/1'
@@ -125,6 +126,36 @@ describe('X overview spaces and agenda', () => {
     expect(ruler.getByText('4')).toBeInTheDocument()
     expect(ruler.getByText('9')).toBeInTheDocument()
     expect(section.queryByText('Leitura do bot')).not.toBeInTheDocument()
+  })
+
+  it('says only once that a ruler line with no ends was not calculated', async () => {
+    const user = userEvent.setup()
+    const highKey = 'baseline/medianInteractions/high'
+    const note = XIndicatorNote.NOT_CALCULATED
+    const indicators = [
+      ...competitors.map(({ name }) => buildMedian(name)),
+      buildIndicator({ key: 'baseline/medianInteractions/low', value: null, note }),
+      buildIndicator({ key: highKey, value: null, note }),
+    ]
+    const gap = {
+      ...synthesis.gaps[0],
+      evidence: [{ kind: XEvidenceKind.INDICATOR, key: highKey }],
+    }
+    const { section } = await renderSection(
+      { competitors, synthesis: { ...synthesis, gaps: [gap] } },
+      indicators,
+    )
+
+    const ruler = within(section.getByRole('group', { name: 'Régua de partida' }))
+    const line = await ruler.findByText('Interações por post (mediana):')
+    expect(line.nextElementSibling).toHaveTextContent(/^não calculado$/)
+
+    await user.click(
+      section.getByRole('button', { name: new RegExp(nameXIndicator(highKey).replace(/[()]/g, '.')) }),
+    )
+
+    expect(document.querySelector(`[data-indicator="${highKey}"]`)).toHaveFocus()
+    expect(line.nextElementSibling).toHaveTextContent(/^não calculado$/)
   })
 
   it('marks the followers of an account that X shows rounded', async () => {

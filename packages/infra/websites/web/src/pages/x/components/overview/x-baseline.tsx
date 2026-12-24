@@ -1,4 +1,4 @@
-import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { XBaselineRange } from '@/pages/x/components/overview/x-baseline-range'
 import { XSpacesPart } from '@/pages/x/components/overview/x-spaces-part'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { formatXCount, X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
@@ -26,8 +26,7 @@ export function XBaseline() {
               <div key={name} className="flex flex-wrap gap-x-2">
                 <dt className="font-semibold">{label}:</dt>
                 <dd>
-                  de <XIndicatorValue indicatorKey={`baseline/${name}/low`} /> a{' '}
-                  <XIndicatorValue indicatorKey={`baseline/${name}/high`} />
+                  <XBaselineRange metric={name} />
                 </dd>
               </div>
             ))}
