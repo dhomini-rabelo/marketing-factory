@@ -9,10 +9,10 @@ export function SponsoredBrandRow({ brand, videos }: SponsoredBrand) {
   const { state, actions } = useCappedItems(videos)
 
   return (
-    <tr className="border-t border-line align-top [overflow-wrap:anywhere]">
+    <tr className="border-t border-line align-top">
       <td className="py-1.5 pr-3 font-bold">{brand}</td>
       <td className="py-1.5 pr-3 tabular-nums">{formatNumber(videos.length)}</td>
-      <td className="py-1.5">
+      <td className="py-1.5 [overflow-wrap:anywhere]">
         <ul className="grid gap-0.5">
           {state.visibleItems.map((video) => (
             <li key={video.id}>

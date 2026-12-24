@@ -14,7 +14,7 @@ export function QuestionTopicRow({ topic, questions, maxCount }: QuestionTopicRo
   return (
     <tr className="border-t border-line">
       <th scope="row" className="py-1.5 pr-2 font-bold first-letter:uppercase">{topic}</th>
-      <td className="w-[34%] py-1.5 pr-2">
+      <td className="w-[34%] py-1.5 pr-5">
         <ValueBar value={questions.length} max={maxCount} label={formatNumber(questions.length)} />
       </td>
       <td className="py-1.5 pr-2 tabular-nums">
