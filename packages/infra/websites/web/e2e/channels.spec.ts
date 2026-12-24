@@ -8,6 +8,7 @@ import {
   type ChannelFindingInput,
   type CompetitorInput,
 } from '@e2e/helpers/project-api'
+import { SEO_MENU_LINK_NAME, openSeoTab } from '@e2e/helpers/seo-tabs'
 import { chooseProjectInSelect, returnToWindow } from '@e2e/helpers/window'
 
 const CHANNEL_LINK_SELECTOR = 'a[href*="/channels/"]:not([href$="/channels/seo"])'
@@ -69,9 +70,10 @@ test('mostra os oito canais sem coleta na ordem e com as chaves da API', async (
   await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(8)
   await expect(sidebar.getByText('parcial sem login', { exact: true })).toHaveCount(4)
 
-  await sidebar.getByRole('link', { name: 'SEO', exact: true }).click()
+  await sidebar.getByRole('link', { name: SEO_MENU_LINK_NAME }).click()
   await expect(page).toHaveURL(channelHref(project.id, 'seo'))
   await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  await openSeoTab(page, 'Pesquisa avançada')
   await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
 })
 

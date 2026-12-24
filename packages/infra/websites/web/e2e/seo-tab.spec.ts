@@ -16,6 +16,7 @@ import {
   shiftIsoDate,
   type CalendarBodyPost,
 } from '@e2e/helpers/seo-documents'
+import { SEO_MENU_LINK_NAME, SEO_TAB_LABELS, openSeoTab, seoTabBar } from '@e2e/helpers/seo-tabs'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
   HOT_NEWS_DOCUMENT_TITLE,
@@ -27,13 +28,14 @@ import { SEO_CHANNEL_STYLES } from '../src/pages/seo/utils/seo-channel-styles'
 
 const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
 const HEADER_ROW_COUNT = 1
-const SECTION_HEADINGS = [
-  'Site no Google',
-  'Palavras-chave',
-  'Pesquisa inicial e avançada',
-  'Planejamento de posts',
+const TAB_HEADINGS = [
   'Calendário (blog e site)',
   'Desempenho dos posts',
+  'Planejamento de posts',
+  'Site no Google',
+  'Palavras-chave',
+  'Pesquisa inicial',
+  'Pesquisa avançada',
 ]
 const OLDER_NEWS_AGE_DAYS = 2
 
@@ -42,7 +44,7 @@ function firstClassOf(className: string): RegExp {
 }
 
 test.describe('aba SEO e navegação do projeto', () => {
-  test('percorre o menu, as abas do início, os seis blocos da aba SEO, notícias, calendário e a remissão do retrato', async ({
+  test('percorre o menu, as abas do início, as sete abas de SEO, notícias, calendário e a remissão do retrato', async ({
     page,
     request,
   }) => {
@@ -71,7 +73,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       const indexOf = (pattern: RegExp) => names.findIndex((name) => pattern.test(name))
 
       expect(indexOf(/^Início$/)).toBe(0)
-      expect(indexOf(/^SEO$/)).toBe(1)
+      expect(indexOf(SEO_MENU_LINK_NAME)).toBe(1)
       expect(indexOf(/Site e preço/)).toBeGreaterThan(1)
       expect(indexOf(/Anúncios/)).toBeGreaterThan(1)
       await expect(menu.getByRole('heading')).toHaveCount(0)
@@ -99,32 +101,53 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(page.getByRole('heading', { name: 'Anúncios', level: 1 })).toBeVisible()
     })
 
-    await test.step('SEO: seis blocos na ordem, com retrato, rodada e vazios do calendário', async () => {
-      await menu.getByRole('link', { name: 'SEO', exact: true }).click()
+    await test.step('SEO: sete abas na ordem, Calendário aberto e vazio, e cada aba com o seu bloco', async () => {
+      await menu.getByRole('link', { name: SEO_MENU_LINK_NAME }).click()
       await expect(page).toHaveURL(`${projectUrl}/channels/seo`)
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(SECTION_HEADINGS)
+      await expect(seoTabBar(page).getByRole('link')).toHaveText(SEO_TAB_LABELS)
+      await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[0])
 
+      await expect(calendarGrid.getByText('Ainda não há calendário.')).toBeVisible()
+      await expect(planning).toHaveCount(0)
+      await calendarGrid.getByRole('link', { name: 'Gerar o calendário em Planejamento' }).click()
+      await expect(page).toHaveURL(`${projectUrl}/channels/seo/planejamento`)
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[2])
+      await expect(planning.getByText('Nenhum calendário de posts gravado ainda')).toBeVisible()
+      await expect(planning.locator('ol > li').first()).toBeVisible()
+      await expect(planning.getByRole('button', { name: 'Copiar prompt do calendário' })).toBeVisible()
+      await expect(calendarGrid).toHaveCount(0)
+
+      await openSeoTab(page, 'Site no Google')
+      await expect(page).toHaveURL(`${projectUrl}/channels/seo/site-no-google`)
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[3])
       await expect(page.getByRole('region', { name: 'Site no Google', exact: true })).toContainText('1.240')
+
+      await openSeoTab(page, 'Palavras-chave')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[4])
       await expect(
         page
           .getByRole('region', { name: 'Palavras-chave', exact: true })
           .getByRole('table', { name: QUERIES_TABLE_NAME })
           .getByRole('row'),
       ).toHaveCount(NEAR_TOP_TEN_QUERY_COUNT + HEADER_ROW_COUNT)
+
+      await openSeoTab(page, 'Pesquisa inicial')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[5])
+      await expect(page.getByRole('region', { name: 'Pesquisa inicial', exact: true })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Visão geral' })).toHaveCount(0)
+
+      await openSeoTab(page, 'Pesquisa avançada')
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[6])
       await expect(
         page
-          .getByRole('region', { name: 'Pesquisa inicial e avançada', exact: true })
+          .getByRole('region', { name: 'Pesquisa avançada', exact: true })
           .getByRole('button', { name: 'Visão geral' }),
       ).toHaveAttribute('aria-pressed', 'true')
-
-      await expect(planning.getByText('Nenhum calendário de posts gravado ainda')).toBeVisible()
-      await expect(planning.locator('ol > li').first()).toBeVisible()
-      await expect(planning.getByRole('button', { name: 'Copiar prompt do calendário' })).toBeVisible()
-      await expect(calendarGrid.getByText('Ainda não há calendário.')).toBeVisible()
-      await expect(calendarGrid.getByRole('link', { name: 'Gerar o calendário em Planejamento de posts' })).toBeVisible()
     })
 
     await test.step('atualizar análise: abre o cartão de novo retrato', async () => {
+      await openSeoTab(page, 'Desempenho dos posts')
       const performance = page.getByRole('region', { name: 'Desempenho dos posts', exact: true })
       const refresh = performance.getByRole('button', { name: 'Atualizar análise de páginas' })
       await refresh.click()
@@ -178,6 +201,7 @@ test.describe('aba SEO e navegação do projeto', () => {
     const [blogPost, sitePost] = calendarPosts
 
     await test.step('notícias: prompt, gravação pela API e lista na ordem', async () => {
+      await openSeoTab(page, 'Planejamento')
       const newsArticle = planning.getByRole('article', { name: HOT_NEWS_DOCUMENT_TITLE })
       await newsArticle.getByRole('button', { name: 'Pesquisar notícias quentes' }).click()
       await newsArticle.getByRole('button', { name: 'Copiar prompt', exact: true }).click()
@@ -228,6 +252,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(blogRow.getByRole('link', { name: 'notícia' })).toHaveAttribute('href', newestNews.url)
       await expect(siteRow.getByRole('link', { name: 'notícia' })).toHaveCount(0)
 
+      await openSeoTab(page, 'Calendário')
       const blogCell = calendarGrid.locator(`[title^="${blogPost.title}"]`)
       const siteCell = calendarGrid.locator(`[title^="${sitePost.title}"]`)
       await expect(blogCell).toContainText(blogPost.title)
@@ -248,15 +273,20 @@ test.describe('aba SEO e navegação do projeto', () => {
       await page.reload()
       await returnToWindow(page)
 
-      await expect(planning.getByText(replacingPost.title)).toBeVisible()
+      await openSeoTab(page, 'Calendário')
       await expect(calendarGrid.locator(`[title^="${replacingPost.title}"]`)).toBeVisible()
+      await expect(page.getByText(blogPost.title)).toHaveCount(0)
+      await expect(page.getByText(sitePost.title)).toHaveCount(0)
+
+      await openSeoTab(page, 'Planejamento')
+      await expect(planning.getByText(replacingPost.title)).toBeVisible()
       await expect(page.getByText(blogPost.title)).toHaveCount(0)
       await expect(page.getByText(sitePost.title)).toHaveCount(0)
     })
 
-    await test.step('retrato: a rota antiga leva ao bloco Site no Google', async () => {
+    await test.step('retrato: a rota antiga leva à aba Site no Google', async () => {
       await page.goto(`${projectUrl}/search-performance`)
-      await expect(page).toHaveURL(/\/channels\/seo#site-no-google$/)
+      await expect(page).toHaveURL(/\/channels\/seo\/site-no-google$/)
       await expect(page.getByRole('region', { name: 'Site no Google', exact: true })).toBeVisible()
     })
 
