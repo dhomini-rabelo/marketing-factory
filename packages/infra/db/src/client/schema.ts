@@ -95,6 +95,32 @@ export function createSchema(database: Database): void {
       body TEXT NOT NULL,
       PRIMARY KEY (round_id, file_name)
     );
+    CREATE TABLE IF NOT EXISTS x_rounds (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      tool TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      note TEXT,
+      expected_competitors TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS x_round_competitors (
+      id TEXT NOT NULL,
+      round_id TEXT NOT NULL REFERENCES x_rounds(id),
+      normalized_name TEXT NOT NULL,
+      name TEXT NOT NULL,
+      data TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      PRIMARY KEY (round_id, normalized_name)
+    );
+    CREATE TABLE IF NOT EXISTS x_round_documents (
+      id TEXT NOT NULL,
+      round_id TEXT NOT NULL REFERENCES x_rounds(id),
+      kind TEXT NOT NULL,
+      data TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      PRIMARY KEY (round_id, kind)
+    );
     CREATE TABLE IF NOT EXISTS competitor_approvals (
       project_id TEXT PRIMARY KEY REFERENCES projects(id),
       approval TEXT NOT NULL
