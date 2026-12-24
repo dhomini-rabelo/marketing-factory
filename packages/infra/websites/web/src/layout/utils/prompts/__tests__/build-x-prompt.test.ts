@@ -281,6 +281,10 @@ describe('X prompts', () => {
     expect(START_PILOT).toContain('query e method são obrigatórios em done e confirmed_empty')
   })
 
+  it('does not use a semester, a word only the creators define, in the competitor reading', () => {
+    expect(START_PILOT).not.toContain('semestre')
+  })
+
   it('leaves no mark to be replaced', () => {
     EVERY_PROMPT.forEach((prompt) => {
       expect(prompt).not.toMatch(/\{(PROJETO|RODADAS|RODADA|ABANDONADA)\}/)
@@ -433,6 +437,27 @@ describe('X prompts', () => {
     'hasAffiliateLink?: true|false',
     'valid = os vistos que servem, gravados ou não: em coverage, da conta, sem repost e na data; nas outras buscas, os que passam no filtro',
   ])('states what was left open "%s"', (rule) => {
+    expect(START_FULL).toContain(rule)
+  })
+
+  it.each([
+    'gerais, que sirvam a qualquer concorrente; o primeiro concorrente cria até 6',
+    'post, menção, post de pessoa ou o perfil no X, nunca o site',
+    'nos trimestres 1 e 2 e nos trimestres 3 e 4',
+    'handle, url e handleSource só podem ser null em not_found',
+    'Em profile_scroll, query = endereço do perfil',
+    'full ou partial pedem ao menos 2 beats; productAtSecond só com productAppears true',
+    'vídeo hospedado fora do X',
+    'disclosureEvidence é obrigatório em declared',
+    'em cena sem fala, line = "(sem fala)"',
+    'cada prova só com as chaves da sua forma',
+  ])('states what the API would refuse "%s"', (rule) => {
+    expect(START_FULL).toContain(rule)
+  })
+
+  it.each([
+    'Se o searchCheck falhar e recent não tiver lido desde o start do trimestre 4, refaça também o 4 por essa ordem, com 15 vistos a mais, que contam no teto de 300 do dia: chegou a 300, pare',
+  ])('redoes the newest quarter "%s"', (rule) => {
     expect(START_FULL).toContain(rule)
   })
 })
