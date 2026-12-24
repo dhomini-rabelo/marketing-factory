@@ -127,6 +127,24 @@ describe('X overview spaces and agenda', () => {
     expect(section.queryByText('Leitura do bot')).not.toBeInTheDocument()
   })
 
+  it('marks the followers of an account that X shows rounded', async () => {
+    const rounded = [
+      { name: 'Fathom', followers: 12_300, countsApproximate: true },
+      { name: 'Fireflies', followers: 45_600, countsApproximate: false },
+    ].map(({ name, ...profile }) =>
+      buildCompetitor({ name, profile: { url: null, ...profile } as XProfile }),
+    )
+    renderXRounds([buildRound({ competitors: rounded })], {
+      indicators: buildIndicators({ indicators: rounded.map(({ name }) => buildMedian(name)) }),
+    })
+
+    const ruler = await screen.findByRole('group', { name: 'Régua de partida' })
+
+    expect(ruler).toHaveTextContent(
+      'Fathom (≈ 12,3 mil seguidores, 30 posts na conta) e Fireflies (45.600 seguidores, 30 posts na conta).',
+    )
+  })
+
   it('says the ruler needs two saved accounts', async () => {
     const { section } = await renderSection({ competitors: [competitors[0]] }, [
       buildMedian('tl;dv'),

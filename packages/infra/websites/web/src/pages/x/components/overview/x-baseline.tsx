@@ -37,7 +37,7 @@ export function XBaseline() {
             {accounts
               .map(
                 (account) =>
-                  `${account.name} (${formatXCount(account.followers)} seguidores, ${account.postsSample} posts na conta)`,
+                  `${account.name} (${formatXCount(account.followers, account.isApproximate)} seguidores, ${account.postsSample} posts na conta)`,
               )
               .join(' e ')}
             .

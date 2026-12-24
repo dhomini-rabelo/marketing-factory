@@ -5,6 +5,7 @@ import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 export type XReferenceAccount = {
   name: string
   followers: number
+  isApproximate: boolean
   postsSample: number
 }
 
@@ -30,7 +31,8 @@ export function listXReferenceAccounts(
         return []
       }
 
-      return [{ name, followers: profile.followers, postsSample: median.sample }]
+      const { followers, countsApproximate: isApproximate } = profile
+      return [{ name, followers, isApproximate, postsSample: median.sample }]
     })
     .sort((first, second) => first.followers - second.followers)
     .slice(0, X_REFERENCE_ACCOUNTS)
