@@ -1,0 +1,222 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { CompetitorHttp } from '@infra/http/presenters/competitor-presenter'
+import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
+import type {
+  XCompetitorHttp,
+  XIndicatorsHttp,
+  XRoundHttp,
+} from '@infra/http/presenters/x-round-presenter'
+import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
+import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import {
+  buildXCompetitor,
+  buildXPost,
+  buildXPostUrl,
+  buildXRound,
+  XPeriod,
+  XPost,
+} from '@infra/http/__tests__/utils/x-payloads'
+
+const NAMES = ['tl;dv', 'Fireflies.ai', 'Otter.ai']
+const HANDLE = 'tldview'
+const MEDIAN_KEY = 'competitor/tl%3Bdv/medianInteractions'
+const OLD_STRONG_POST_URL = buildXPostUrl(HANDLE, '500')
+
+const recentPosts = [
+  buildXPost({ handle: HANDLE, postId: '101', publishedOn: '2026-10-06', likes: 40 }),
+  buildXPost({ handle: HANDLE, postId: '102', publishedOn: '2026-11-10', likes: 60 }),
+  buildXPost({ handle: HANDLE, postId: '103', publishedOn: '2026-12-15', likes: 100 }),
+]
+
+const oldStrongPost = buildXPost({
+  handle: HANDLE,
+  postId: '500',
+  publishedOn: '2026-07-20',
+  likes: 1000,
+  source: 'search',
+})
+
+const validProject = {
+  name: 'Demo',
+  platform: 'web',
+  phase: 'no_customers',
+  description: 'Projeto de demonstração',
+}
+
+function buildApprovedCompetitor(name: string) {
+  return {
+    name,
+    role: 'main',
+    marketFocus: 'Reuniões',
+    services: 'Transcrição',
+    features: 'Resumo',
+    audience: 'Times',
+    rationale: 'Aparece nas buscas',
+    url: `https://${name.toLowerCase()}.example`,
+  }
+}
+
+describe('x routes pilot', () => {
+  let app: TestApp
+  let projectId: string
+  let roundsPath: string
+  let roundId: string
+  let period: XPeriod
+
+  beforeAll(async () => {
+    app = await createTestApp()
+  })
+
+  afterAll(async () => {
+    await app.dispose()
+  })
+
+  beforeEach(async () => {
+    app.database.exec(
+      'DELETE FROM x_round_documents; DELETE FROM x_round_competitors; DELETE FROM x_rounds; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+    )
+
+    const project = await sendJson<ProjectHttp>({
+      baseUrl: app.baseUrl,
+      method: 'POST',
+      path: '/projects',
+      body: validProject,
+    })
+    projectId = project.body.id
+    roundsPath = `/projects/${projectId}/channels/x/rounds`
+
+    await approveCompetitors()
+
+    const round = await sendJson<{ id: string }>({
+      baseUrl: app.baseUrl,
+      method: 'POST',
+      path: roundsPath,
+      body: buildXRound(),
+    })
+    expect(round.status).toBe(201)
+    roundId = round.body.id
+    period = (await readRound()).body.period
+  })
+
+  async function approveCompetitors() {
+    await sendJson<{ competitors: CompetitorHttp[] }>({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: `/projects/${projectId}/competitors`,
+      body: { competitors: NAMES.map((name) => buildApprovedCompetitor(name)) },
+    })
+    await sendJson({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: `/projects/${projectId}/competitors-approval`,
+      body: { approved: true },
+    })
+  }
+
+  function competitorPath() {
+    return `${roundsPath}/${roundId}/competitors/${encodeURIComponent('tl;dv')}`
+  }
+
+  function saveCompetitor(posts: XPost[]) {
+    return sendJson({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: competitorPath(),
+      body: buildXCompetitor({ period, handle: HANDLE, posts }),
+    })
+  }
+
+  function readRound() {
+    return sendJson<XRoundHttp>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `${roundsPath}/${roundId}`,
+    })
+  }
+
+  function readCompetitor() {
+    return sendJson<XCompetitorHttp>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: competitorPath(),
+    })
+  }
+
+  function readIndicators() {
+    return sendJson<XIndicatorsHttp>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `${roundsPath}/${roundId}/indicators`,
+    })
+  }
+
+  function findMedian(indicators: XIndicatorsHttp) {
+    return indicators.indicators.find((indicator) => indicator.key === MEDIAN_KEY)
+  }
+
+  it('saves one competitor in the prompt format and reads the partial round', async () => {
+    const saved = await saveCompetitor(recentPosts)
+
+    expect(saved).toMatchObject({ status: 201, body: {} })
+
+    const round = await readRound()
+
+    expect(round.status).toBe(200)
+    expect(round.body.savedCompetitorsCount).toBe(1)
+    expect(round.body.expectedCompetitors.map(({ name }) => name)).toEqual(NAMES)
+    expect(round.body.missing?.competitors.map(({ name, reason }) => ({ name, reason }))).toEqual([
+      { name: 'Fireflies.ai', reason: 'not_saved' },
+      { name: 'Otter.ai', reason: 'not_saved' },
+    ])
+    expect(round.body.missing?.creators).toBeTruthy()
+    expect(round.body.missing?.category).toBeTruthy()
+    expect(round.body.missing?.synthesis).toBeTruthy()
+
+    const indicators = await readIndicators()
+
+    expect(indicators.status).toBe(200)
+    expect(indicators.body.roundId).toBe(roundId)
+    expect(indicators.body.previousRoundId).toBeNull()
+    expect(findMedian(indicators.body)).toMatchObject({ value: 60, sample: 3, previous: null })
+  })
+
+  it('keeps a strong post from five months ago without moving the median', async () => {
+    await saveCompetitor(recentPosts)
+    const before = findMedian((await readIndicators()).body)
+
+    const resaved = await saveCompetitor([...recentPosts, oldStrongPost])
+
+    expect(resaved.status).toBe(200)
+
+    const competitor = await readCompetitor()
+
+    expect(competitor.body.posts.find(({ url }) => url === OLD_STRONG_POST_URL)).toMatchObject({
+      source: 'search',
+      metrics: { likes: 1000 },
+    })
+
+    const indicators = await readIndicators()
+    const rankedPost = indicators.body.posts.find(({ url }) => url === OLD_STRONG_POST_URL)
+
+    expect(rankedPost).toMatchObject({
+      competitor: 'tl;dv',
+      interactions: 1000,
+      quarter: 3,
+      quarterRank: 1,
+      amongStrongest: true,
+    })
+    expect(rankedPost?.multiple).toBeCloseTo(1000 / 60, 1)
+    expect(findMedian(indicators.body)).toEqual(before)
+  })
+
+  it('replaces the competitor when it is saved again', async () => {
+    await saveCompetitor([...recentPosts, oldStrongPost])
+
+    const resaved = await saveCompetitor(recentPosts.slice(0, 1))
+
+    expect(resaved).toMatchObject({ status: 200, body: {} })
+    expect((await readRound()).body.savedCompetitorsCount).toBe(1)
+    expect((await readCompetitor()).body.posts.map(({ url }) => url)).toEqual([recentPosts[0].url])
+    expect((await readIndicators()).body.posts.map(({ url }) => url)).toEqual([recentPosts[0].url])
+  })
+})
