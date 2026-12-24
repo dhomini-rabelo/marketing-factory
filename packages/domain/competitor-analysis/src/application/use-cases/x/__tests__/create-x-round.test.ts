@@ -8,6 +8,7 @@ import { InMemoryXRoundRepository } from '@domain/competitor-analysis/applicatio
 import { some } from '@domain/competitor-analysis/application/__tests__/utils/some'
 import { NoActiveCompetitorsError } from '@domain/competitor-analysis/application/errors/no-active-competitors-error'
 import { CreateXRoundUseCase } from '@domain/competitor-analysis/application/use-cases/x/create-x-round'
+import { ListXRoundsUseCase } from '@domain/competitor-analysis/application/use-cases/x/list-x-rounds'
 import {
   CompetitorApproval,
   CompetitorRole,
@@ -93,6 +94,22 @@ describe('CreateXRoundUseCase', () => {
       fields: [expect.objectContaining({ field, code })],
     })
     expect(xRoundRepository.rounds).toEqual([])
+  })
+
+  it('keeps the listing working after refusing a round of the year 0000', async () => {
+    competitorRepository.items.push(makeCompetitor({ projectId: project.id }))
+    approveList()
+    const listRounds = new ListXRoundsUseCase({
+      project: projectRepository,
+      xRound: xRoundRepository,
+    })
+
+    await expect(sut.execute(input({ startedAt: '0000-01-01T00:00:00Z' }))).rejects.toMatchObject({
+      fields: [expect.objectContaining({ field: 'startedAt', code: 'INVALID_DATE' })],
+    })
+    await expect(listRounds.execute({ projectId: project.id.toValue() })).resolves.toEqual({
+      rounds: [],
+    })
   })
 
   it('rejects a list that was not approved', async () => {

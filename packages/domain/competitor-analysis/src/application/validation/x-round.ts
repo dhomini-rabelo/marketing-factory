@@ -9,7 +9,7 @@ import { XTool } from '@domain/competitor-analysis/enterprise/entities/x-round'
 
 export const X_ROUND_NOTE_MAX_LENGTH = 600
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
+const DATE_PATTERN = /^[1-9]\d{3}-\d{2}-\d{2}$/
 const DATE_TIME_PATTERN =
   /^(\d{4}-\d{2}-\d{2})T([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):[0-5]\d)$/
 
