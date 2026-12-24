@@ -21,8 +21,9 @@ export function useNarrowMenu() {
     return () => document.removeEventListener('keydown', handleKeyDown)
   }, [menu.isOpen])
 
-  return {
-    state: { isOpen: menu.isOpen, buttonRef },
-    actions: { toggle: () => setMenu((current) => ({ ...current, isOpen: !current.isOpen })) },
+  function toggle() {
+    setMenu((current) => ({ ...current, isOpen: !current.isOpen }))
   }
+
+  return { isOpen: menu.isOpen, buttonRef, toggle }
 }
