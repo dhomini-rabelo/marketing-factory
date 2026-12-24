@@ -15,7 +15,11 @@ export function PostStatusBadge({ isGenerated, className }: PostStatusBadgeProps
 
   return (
     <span
-      className={cn('w-fit flex-none rounded-full px-2 py-[2px] text-[11.5px] font-bold', badge.className, className)}
+      className={cn(
+        'w-fit flex-none whitespace-nowrap rounded-full px-2 py-[2px] text-[11.5px] font-bold',
+        badge.className,
+        className,
+      )}
     >
       {badge.label}
     </span>
