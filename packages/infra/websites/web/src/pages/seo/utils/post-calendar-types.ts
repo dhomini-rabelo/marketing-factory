@@ -1,15 +1,13 @@
 export type PlannedPost = {
   date: string
-  channel: 'blog' | 'site'
   title: string
   mainQuery: string
   intent: string
   type: string
   reason: string
   newsUrl: string | null
+  isGenerated: boolean
 }
-
-export type PostChannel = PlannedPost['channel']
 
 export type PostCalendar = {
   generatedAt: string

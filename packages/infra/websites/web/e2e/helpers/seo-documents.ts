@@ -13,13 +13,13 @@ export type HotNewsBodyItem = {
 
 export type CalendarBodyPost = {
   date: string
-  channel: 'blog' | 'site'
   title: string
   mainQuery: string
   intent: string
   type: string
   reason: string
   newsUrl: string | null
+  isGenerated: boolean
 }
 
 const NO_NEWS_CELL = '—'
@@ -90,20 +90,20 @@ export function buildPostCalendarBody({
   const rows = posts.map((post) =>
     buildRow([
       post.date,
-      post.channel,
       post.title,
       post.mainQuery,
       post.intent,
       post.type,
       post.reason,
       post.newsUrl ?? NO_NEWS_CELL,
+      post.isGenerated ? 'gerado' : 'não gerado',
     ]),
   )
 
   return [
     `Gerado em: ${generatedAt}`,
     '',
-    buildRow(['data', 'canal', 'título', 'consulta principal', 'intenção', 'tipo', 'motivo', 'notícia']),
+    buildRow(['data', 'título', 'consulta principal', 'intenção', 'tipo', 'motivo', 'notícia', 'status']),
     buildRow(['---', '---', '---', '---', '---', '---', '---', '---']),
     ...rows,
     '',

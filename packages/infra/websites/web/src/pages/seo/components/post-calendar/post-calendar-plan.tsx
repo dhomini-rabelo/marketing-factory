@@ -1,8 +1,8 @@
 import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
+import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
 import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { PostCalendar } from '@/pages/seo/utils/post-calendar-types'
-import { SEO_CHANNEL_STYLES } from '@/pages/seo/utils/seo-channel-styles'
-import { cn } from '@/layout/utils/styles'
+import { formatGeneratedCount } from '@/pages/seo/utils/format-generated-count'
 
 type PostCalendarPlanProps = {
   calendar: PostCalendar
@@ -15,13 +15,15 @@ export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
     <article className="overflow-hidden rounded-3 bg-card shadow-1">
       <div className="px-4 pb-2 pt-3">
         <h3 className="text-[15px] font-bold">Pauta do mês</h3>
-        <p className="text-[12.5px] text-ink-3">Gerado em {formatCalendarDate(calendar.generatedAt)}</p>
+        <p className="text-[12.5px] text-ink-3">
+          Gerado em {formatCalendarDate(calendar.generatedAt)} · {formatGeneratedCount(calendar.posts)}
+        </p>
       </div>
       <table aria-label="Pauta do mês" className="w-full table-fixed border-collapse text-[13.5px]">
         <thead>
           <tr className="bg-bg">
             <th className={`${HEAD_CLASS} w-[64px]`}>Data</th>
-            <th className={`${HEAD_CLASS} w-[72px]`}>Onde</th>
+            <th className={`${HEAD_CLASS} w-[96px]`}>Status</th>
             <th className={HEAD_CLASS}>Post</th>
             <th className={`${HEAD_CLASS} w-[190px]`}>Consulta principal</th>
             <th className={`${HEAD_CLASS} w-[110px]`}>Intenção</th>
@@ -30,15 +32,11 @@ export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
           </tr>
         </thead>
         <tbody>
-          {calendar.posts.map((post) => {
-            const channelStyle = SEO_CHANNEL_STYLES[post.channel]
-            return (
+          {calendar.posts.map((post) => (
               <tr key={`${post.date}-${post.title}`} className="border-t border-line">
                 <td className="px-3 py-2 tabular-nums text-ink-2">{formatCalendarDate(post.date).slice(0, 5)}</td>
                 <td className="px-3 py-2">
-                  <span className={cn('rounded-full px-2 py-[2px] text-[11.5px] font-bold', channelStyle.className)}>
-                    {channelStyle.label}
-                  </span>
+                  <PostStatusBadge isGenerated={post.isGenerated} />
                 </td>
                 <td className="px-3 py-2 font-medium">
                   <span className="flex min-w-0 items-center gap-1.5">
@@ -61,8 +59,7 @@ export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
                   {post.reason}
                 </td>
               </tr>
-            )
-          })}
+          ))}
         </tbody>
       </table>
     </article>

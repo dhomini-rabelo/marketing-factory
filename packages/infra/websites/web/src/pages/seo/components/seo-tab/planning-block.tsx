@@ -12,7 +12,7 @@ export function PlanningBlock({ projectId }: PlanningBlockProps) {
     <SeoBlock
       id="planejamento-de-posts"
       title="Planejamento de posts"
-      description="Pauta de blog e site do mês, montada a partir das três fontes abaixo, com notícias quentes verificadas como gancho."
+      description="Pauta de posts de blog do mês, montada a partir das três fontes abaixo, com notícias quentes verificadas como gancho."
     >
       <HotNewsPart projectId={projectId} />
       <CalendarOutdatedNotice projectId={projectId} />

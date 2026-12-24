@@ -29,7 +29,7 @@ const TAB_LABELS = [
   'Pesquisa avançada',
 ]
 const TAB_REGIONS: Record<SeoPageTabSlug, string> = {
-  calendario: 'Calendário (blog e site)',
+  calendario: 'Calendário (blog)',
   desempenho: 'Desempenho dos posts',
   planejamento: 'Planejamento de posts',
   'site-no-google': 'Site no Google',

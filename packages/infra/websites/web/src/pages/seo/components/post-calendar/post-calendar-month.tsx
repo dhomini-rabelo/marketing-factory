@@ -1,8 +1,8 @@
 import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
+import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
 import { buildMonthGrid } from '@/pages/seo/utils/build-month-grid'
 import { formatMonthLabel, getCalendarMonth } from '@/pages/seo/utils/post-calendar-month'
 import type { PostCalendar } from '@/pages/seo/utils/post-calendar-types'
-import { SEO_CHANNEL_STYLES } from '@/pages/seo/utils/seo-channel-styles'
 import { cn } from '@/layout/utils/styles'
 
 type PostCalendarMonthProps = {
@@ -18,16 +18,7 @@ export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
 
   return (
     <article className="grid gap-3 rounded-3 bg-card p-4 shadow-1">
-      <div className="flex items-baseline justify-between">
-        <h3 className="text-[15px] font-bold">{monthLabel}</h3>
-        <ul className="flex gap-1.5">
-          {Object.values(SEO_CHANNEL_STYLES).map((style) => (
-            <li key={style.label} className={cn('rounded-full px-2 py-[2px] text-[11.5px] font-bold', style.className)}>
-              {style.label}
-            </li>
-          ))}
-        </ul>
-      </div>
+      <h3 className="text-[15px] font-bold">{monthLabel}</h3>
       <div className="grid grid-cols-7 gap-px overflow-hidden rounded-2 border border-line bg-line">
         {WEEKDAY_LABELS.map((label) => (
           <span key={label} className="bg-bg px-2 py-1 text-[12px] font-semibold text-ink-3">
@@ -50,13 +41,10 @@ export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
                   <div
                     key={`${post.date}-${post.title}`}
                     title={`${post.title} · ${post.mainQuery}`}
-                    className={cn(
-                      'grid gap-1 rounded-1 px-1.5 py-1 text-[11.5px] font-semibold leading-snug',
-                      SEO_CHANNEL_STYLES[post.channel].className,
-                    )}
+                    className="grid gap-1 rounded-1 bg-brand-soft px-1.5 py-1 text-[11.5px] font-semibold leading-snug text-brand-deep"
                   >
                     <span className="line-clamp-2">{post.title}</span>
-                    <span className="sr-only">{SEO_CHANNEL_STYLES[post.channel].label}</span>
+                    <PostStatusBadge isGenerated={post.isGenerated} className="px-1.5 py-px text-[10.5px]" />
                     {post.newsUrl && <NewsBadge url={post.newsUrl} />}
                   </div>
                 ))}

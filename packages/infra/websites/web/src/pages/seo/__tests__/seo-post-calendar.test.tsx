@@ -10,16 +10,16 @@ const PROJECT_ID = 'p1'
 const SLUG = 'calendario-de-posts'
 const PLAN_REGION = 'Planejamento de posts'
 const MISSING_TITLE = 'O que faltou'
-const CALENDAR_REGION = 'Calendário (blog e site)'
+const CALENDAR_REGION = 'Calendário (blog)'
 const NEWS_URL = 'https://noticias.exemplo.com/mudanca-no-google'
 const COPY_LABEL = 'Copiar prompt do calendário'
 
 const listRoute = `GET ${API_ROUTES.documents.list(PROJECT_ID)}`
 const detailRoute = `GET ${API_ROUTES.documents.detail(PROJECT_ID, SLUG)}`
 
-const HEADER = '| data | canal | título | consulta principal | intenção | tipo | motivo | notícia |'
-const POST_WITH_NEWS = `| 2026-12-03 | blog | Como medir SEO em 2026 | medir seo | informacional | conteúdo novo | Consulta perto do top 10 | ${NEWS_URL} |`
-const POST_WITHOUT_NEWS = '| 2026-12-10 | site | Página de preços atualizada | preço do plano | transacional | atualização | Página perdeu posição | — |'
+const HEADER = '| data | título | consulta principal | intenção | tipo | motivo | notícia | status |'
+const POST_WITH_NEWS = `| 2026-12-03 | Como medir SEO em 2026 | medir seo | informacional | conteúdo novo | Consulta perto do top 10 | ${NEWS_URL} | gerado |`
+const POST_WITHOUT_NEWS = '| 2026-12-10 | Guia de preços de ferramentas | preço do plano | transacional | atualização | Página perdeu posição | — | não gerado |'
 
 const CALENDAR_BODY = [
   'Gerado em: 2026-12-01',
@@ -69,6 +69,18 @@ function readDayCell(date: string) {
 afterEach(() => {
   vi.unstubAllGlobals()
 })
+
+const LEGACY_CALENDAR_BODY = [
+  'Gerado em: 2026-12-01',
+  '',
+  '| data | canal | título | consulta principal | intenção | tipo | motivo | notícia |',
+  '|---|---|---|---|---|---|---|---|',
+  '| 2026-12-03 | blog | Como medir SEO em 2026 | medir seo | informacional | conteúdo novo | Consulta perto do top 10 | — |',
+  '| 2026-12-10 | site | Página de preços atualizada | preço do plano | transacional | atualização | Página perdeu posição | — |',
+  '',
+  '## Fontes',
+  '- Retrato do Search Console de 2026-11-28',
+].join('\n')
 
 describe('SeoPage planning tab', () => {
   it('shows the prompt and the steps when nothing is saved', async () => {
@@ -138,19 +150,21 @@ describe('SeoPage planning tab', () => {
     const plan = getRegion(PLAN_REGION)
     const table = await plan.findByRole('table', { name: 'Pauta do mês' })
 
-    expect(plan.getByText('Gerado em 01/12/2026')).toBeInTheDocument()
+    expect(plan.getByText('Gerado em 01/12/2026 · 1 de 2 gerados')).toBeInTheDocument()
     expect(plan.getByText('Retrato do Search Console de 2026-11-28')).toBeInTheDocument()
     expect(plan.getByText('Sem notícias verificadas dos últimos 14 dias')).toBeInTheDocument()
-    const blogRow = within(within(table).getByRole('row', { name: /Como medir SEO em 2026/ }))
-    for (const text of ['03/12', 'Blog', 'medir seo', 'informacional', 'conteúdo novo', 'Consulta perto do top 10']) {
-      expect(blogRow.getByText(text)).toBeInTheDocument()
+    const generatedRow = within(within(table).getByRole('row', { name: /Como medir SEO em 2026/ }))
+    for (const text of ['03/12', 'gerado', 'medir seo', 'informacional', 'conteúdo novo', 'Consulta perto do top 10']) {
+      expect(generatedRow.getByText(text)).toBeInTheDocument()
     }
-    const siteRow = within(within(table).getByRole('row', { name: /Página de preços atualizada/ }))
-    for (const text of ['10/12', 'Site', 'preço do plano', 'transacional', 'atualização', 'Página perdeu posição']) {
-      expect(siteRow.getByText(text)).toBeInTheDocument()
+    const pendingRow = within(within(table).getByRole('row', { name: /Guia de preços de ferramentas/ }))
+    for (const text of ['10/12', 'não gerado', 'preço do plano', 'transacional', 'atualização', 'Página perdeu posição']) {
+      expect(pendingRow.getByText(text)).toBeInTheDocument()
     }
-    expect(blogRow.queryByText('Site')).not.toBeInTheDocument()
-    expect(siteRow.queryByText('Blog')).not.toBeInTheDocument()
+    expect(generatedRow.queryByText('não gerado')).not.toBeInTheDocument()
+    expect(pendingRow.queryByText('gerado')).not.toBeInTheDocument()
+    expect(within(table).queryByText('Onde')).not.toBeInTheDocument()
+    expect(plan.queryByText('Site')).not.toBeInTheDocument()
 
     expect(plan.getByRole('heading', { name: 'Gerar o calendário de novo' })).toBeInTheDocument()
     await waitFor(() => expect(plan.getByRole('button', { name: COPY_LABEL })).toBeInTheDocument())
@@ -160,7 +174,7 @@ describe('SeoPage planning tab', () => {
     const badgeInPlan = within(table).getByRole('link', { name: 'notícia' })
     expect(badgeInPlan).toHaveAttribute('href', NEWS_URL)
     expect(within(table).getAllByRole('link', { name: 'notícia' })).toHaveLength(1)
-    expect(within(table).getByRole('row', { name: /Página de preços atualizada/ })).not.toHaveTextContent('notícia')
+    expect(within(table).getByRole('row', { name: /Guia de preços de ferramentas/ })).not.toHaveTextContent('notícia')
   })
 
   it('gives "O que faltou" its own card with a heading, apart from the hot news and the plan cards', async () => {
@@ -181,9 +195,35 @@ describe('SeoPage planning tab', () => {
     )
   })
 
+  it('counts the generated posts in the plan header', async () => {
+    const allGenerated = CALENDAR_BODY.replace('| não gerado |', '| gerado |')
+    renderSeoTab({ tab: 'planejamento', routes: buildCalendarRoutes(allGenerated) })
+
+    expect(await getRegion(PLAN_REGION).findByText('Gerado em 01/12/2026 · 2 de 2 gerados')).toBeInTheDocument()
+  })
+
+  it('reads a calendar saved before the status column as all not generated', async () => {
+    renderSeoTab({ tab: 'planejamento', routes: buildCalendarRoutes(LEGACY_CALENDAR_BODY) })
+
+    const plan = getRegion(PLAN_REGION)
+    const table = await plan.findByRole('table', { name: 'Pauta do mês' })
+
+    expect(plan.getByText('Gerado em 01/12/2026 · 0 de 1 gerados')).toBeInTheDocument()
+    expect(within(table).getByRole('row', { name: /Como medir SEO em 2026/ })).toHaveTextContent('não gerado')
+  })
+
+  it('leaves the site rows of an old calendar out of the plan and keeps the blog ones', async () => {
+    renderSeoTab({ tab: 'planejamento', routes: buildCalendarRoutes(LEGACY_CALENDAR_BODY) })
+
+    const table = await getRegion(PLAN_REGION).findByRole('table', { name: 'Pauta do mês' })
+
+    expect(within(table).getAllByRole('row')).toHaveLength(2)
+    expect(within(table).queryByText('Página de preços atualizada')).not.toBeInTheDocument()
+  })
+
   it('shows a post of another month in the plan', async () => {
     const nextMonthPost =
-      '| 2027-01-05 | blog | Planejamento de janeiro | seo em janeiro | informacional | conteúdo novo | Início do ano | — |'
+      '| 2027-01-05 | Planejamento de janeiro | seo em janeiro | informacional | conteúdo novo | Início do ano | — | não gerado |'
     renderSeoTab({
       tab: 'planejamento',
       routes: buildCalendarRoutes(CALENDAR_BODY.replace(POST_WITHOUT_NEWS, `${POST_WITHOUT_NEWS}\n${nextMonthPost}`)),
@@ -253,28 +293,39 @@ describe('SeoPage calendar tab', () => {
     expect(await getRegion(CALENDAR_REGION).findByRole('heading', { name: 'Dezembro de 2026 · 2 posts' })).toBeInTheDocument()
   })
 
-  it('draws each post of the month in its day with the channel, and the news badge only where there is news', async () => {
+  it('draws each post of the month in its day with the generated seal, and the news badge only where there is news', async () => {
     renderSeoTab({ routes: buildCalendarRoutes(CALENDAR_BODY) })
 
     const calendar = getRegion(CALENDAR_REGION)
     expect(await calendar.findByRole('heading', { name: 'Dezembro de 2026 · 2 posts' })).toBeInTheDocument()
-    const blogDay = readDayCell('2026-12-03')
-    const siteDay = readDayCell('2026-12-10')
-    expect(blogDay.getByText('Como medir SEO em 2026')).toBeInTheDocument()
-    expect(blogDay.getByText('Blog')).toBeInTheDocument()
-    expect(blogDay.queryByText('Página de preços atualizada')).not.toBeInTheDocument()
-    expect(siteDay.getByText('Página de preços atualizada')).toBeInTheDocument()
-    expect(siteDay.getByText('Site')).toBeInTheDocument()
-    expect(siteDay.queryByText('Como medir SEO em 2026')).not.toBeInTheDocument()
+    const generatedDay = readDayCell('2026-12-03')
+    const pendingDay = readDayCell('2026-12-10')
+    expect(generatedDay.getByText('Como medir SEO em 2026')).toBeInTheDocument()
+    expect(generatedDay.getByText('gerado')).toBeInTheDocument()
+    expect(generatedDay.queryByText('não gerado')).not.toBeInTheDocument()
+    expect(generatedDay.queryByText('Guia de preços de ferramentas')).not.toBeInTheDocument()
+    expect(pendingDay.getByText('Guia de preços de ferramentas')).toBeInTheDocument()
+    expect(pendingDay.getByText('não gerado')).toBeInTheDocument()
+    expect(pendingDay.queryByText('Como medir SEO em 2026')).not.toBeInTheDocument()
     expect(calendar.getAllByText('Como medir SEO em 2026')).toHaveLength(1)
     const badgesInGrid = calendar.getAllByRole('link', { name: 'notícia' })
     expect(badgesInGrid).toHaveLength(1)
     expect(badgesInGrid[0]).toHaveAttribute('href', NEWS_URL)
   })
 
+  it('draws only the blog posts of an old calendar in the grid', async () => {
+    renderSeoTab({ routes: buildCalendarRoutes(LEGACY_CALENDAR_BODY) })
+
+    const calendar = getRegion(CALENDAR_REGION)
+
+    expect(await calendar.findByRole('heading', { name: 'Dezembro de 2026 · 1 post' })).toBeInTheDocument()
+    expect(readDayCell('2026-12-03').getByText('não gerado')).toBeInTheDocument()
+    expect(calendar.queryByText('Página de preços atualizada')).not.toBeInTheDocument()
+  })
+
   it('leaves a post of another month out of the month grid', async () => {
     const nextMonthPost =
-      '| 2027-01-05 | blog | Planejamento de janeiro | seo em janeiro | informacional | conteúdo novo | Início do ano | — |'
+      '| 2027-01-05 | Planejamento de janeiro | seo em janeiro | informacional | conteúdo novo | Início do ano | — | não gerado |'
     renderSeoTab({ routes: buildCalendarRoutes(CALENDAR_BODY.replace(POST_WITHOUT_NEWS, `${POST_WITHOUT_NEWS}\n${nextMonthPost}`)) })
 
     const calendar = getRegion(CALENDAR_REGION)

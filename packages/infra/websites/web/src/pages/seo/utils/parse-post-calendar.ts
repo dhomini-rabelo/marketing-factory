@@ -1,23 +1,17 @@
-import type {
-  PlannedPost,
-  PostCalendarParseResult,
-  PostChannel,
-} from '@/pages/seo/utils/post-calendar-types'
+import type { PlannedPost, PostCalendarParseResult } from '@/pages/seo/utils/post-calendar-types'
 
-const HEADER_CELLS = [
-  'data',
-  'canal',
-  'título',
-  'consulta principal',
-  'intenção',
-  'tipo',
-  'motivo',
-  'notícia',
-]
+const REQUIRED_COLUMNS = ['data', 'título', 'consulta principal', 'intenção', 'tipo', 'motivo', 'notícia']
+const CHANNEL_COLUMN = 'canal'
+const STATUS_COLUMN = 'status'
+const ALLOWED_COLUMNS = [...REQUIRED_COLUMNS, CHANNEL_COLUMN, STATUS_COLUMN]
 const GENERATED_AT_PATTERN = /^Gerado em:\s*(\d{4}-\d{2}-\d{2})\s*$/m
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-const CHANNELS: PostChannel[] = ['blog', 'site']
+const BLOG_CHANNEL = 'blog'
+const IGNORED_CHANNEL = 'site'
+const GENERATED_STATUS = 'gerado'
 const EMPTY_NEWS_CELLS = ['', '—', '-']
+
+type TableColumns = Record<string, number>
 
 function splitRow(line: string): string[] {
   const trimmed = line.trim()
@@ -26,44 +20,55 @@ function splitRow(line: string): string[] {
   return withoutEdges.split('|').map((cell) => cell.trim())
 }
 
-function isChannel(value: string): value is PostChannel {
-  return CHANNELS.some((channel) => channel === value)
-}
-
 function isSeparatorRow(cells: string[]): boolean {
   return cells.every((cell) => /^:?-+:?$/.test(cell))
 }
 
-function readPost(cells: string[]): PlannedPost | null {
-  if (cells.length !== HEADER_CELLS.length) return null
+function readColumns(line: string): TableColumns | null {
+  if (!line.trim().startsWith('|')) return null
 
-  const [date, channel, title, mainQuery, intent, type, reason, news] = cells
+  const names = splitRow(line).map((cell) => cell.toLowerCase())
+  const isKnown = names.every((name) => ALLOWED_COLUMNS.includes(name))
+  const hasRequired = REQUIRED_COLUMNS.every((name) => names.includes(name))
 
-  if (!DATE_PATTERN.test(date) || !isChannel(channel)) return null
+  if (!isKnown || !hasRequired || new Set(names).size !== names.length) return null
+
+  return Object.fromEntries(names.map((name, index) => [name, index]))
+}
+
+type RowRead = { kind: 'post'; post: PlannedPost } | { kind: 'ignored' } | { kind: 'invalid' }
+
+function readPost(cells: string[], columns: TableColumns): RowRead {
+  if (cells.length !== Object.keys(columns).length) return { kind: 'invalid' }
+
+  const cell = (name: string) => cells[columns[name]]
+  const channel = columns[CHANNEL_COLUMN] === undefined ? BLOG_CHANNEL : cell(CHANNEL_COLUMN)
+
+  if (!DATE_PATTERN.test(cell('data'))) return { kind: 'invalid' }
+  if (channel === IGNORED_CHANNEL) return { kind: 'ignored' }
+  if (channel !== BLOG_CHANNEL) return { kind: 'invalid' }
 
   return {
-    date,
-    channel,
-    title,
-    mainQuery,
-    intent,
-    type,
-    reason,
-    newsUrl: EMPTY_NEWS_CELLS.includes(news) ? null : news,
+    kind: 'post',
+    post: {
+      date: cell('data'),
+      title: cell('título'),
+      mainQuery: cell('consulta principal'),
+      intent: cell('intenção'),
+      type: cell('tipo'),
+      reason: cell('motivo'),
+      newsUrl: EMPTY_NEWS_CELLS.includes(cell('notícia')) ? null : cell('notícia'),
+      isGenerated: columns[STATUS_COLUMN] !== undefined && cell(STATUS_COLUMN).toLowerCase() === GENERATED_STATUS,
+    },
   }
 }
 
 function readPosts(lines: string[]): PlannedPost[] | null {
-  const headerIndex = lines.findIndex((line) => {
-    if (!line.trim().startsWith('|')) return false
-
-    const cells = splitRow(line).map((cell) => cell.toLowerCase())
-
-    return cells.length === HEADER_CELLS.length && cells.every((cell, index) => cell === HEADER_CELLS[index])
-  })
+  const headerIndex = lines.findIndex((line) => readColumns(line) !== null)
 
   if (headerIndex === -1) return null
 
+  const columns = readColumns(lines[headerIndex]) as TableColumns
   const posts: PlannedPost[] = []
 
   for (const line of lines.slice(headerIndex + 1)) {
@@ -73,11 +78,10 @@ function readPosts(lines: string[]): PlannedPost[] | null {
 
     if (isSeparatorRow(cells)) continue
 
-    const post = readPost(cells)
+    const row = readPost(cells, columns)
 
-    if (!post) return null
-
-    posts.push(post)
+    if (row.kind === 'invalid') return null
+    if (row.kind === 'post') posts.push(row.post)
   }
 
   return posts

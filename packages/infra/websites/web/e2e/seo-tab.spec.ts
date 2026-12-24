@@ -24,12 +24,11 @@ import {
 } from '../src/layout/utils/prompts/document-titles'
 import { HOT_NEWS_WINDOW_DAYS } from '../src/layout/utils/prompts/hot-news-limits'
 import { formatCalendarDate } from '../src/pages/search-performance/utils/format-snapshot-values'
-import { SEO_CHANNEL_STYLES } from '../src/pages/seo/utils/seo-channel-styles'
 
 const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
 const HEADER_ROW_COUNT = 1
 const TAB_HEADINGS = [
-  'Calendário (blog e site)',
+  'Calendário (blog)',
   'Desempenho dos posts',
   'Planejamento de posts',
   'Site no Google',
@@ -38,10 +37,6 @@ const TAB_HEADINGS = [
   'Pesquisa avançada',
 ]
 const OLDER_NEWS_AGE_DAYS = 2
-
-function firstClassOf(className: string): RegExp {
-  return new RegExp(className.split(' ')[0])
-}
 
 test.describe('aba SEO e navegação do projeto', () => {
   test('percorre o menu, as abas do início, as sete abas de SEO, notícias, calendário e a remissão do retrato', async ({
@@ -63,7 +58,7 @@ test.describe('aba SEO e navegação do projeto', () => {
     const projectUrl = `/projects/${project.id}`
     const main = page.getByRole('main')
     const planning = page.getByRole('region', { name: 'Planejamento de posts', exact: true })
-    const calendarGrid = page.getByRole('region', { name: 'Calendário (blog e site)', exact: true })
+    const calendarGrid = page.getByRole('region', { name: 'Calendário (blog)', exact: true })
 
     await page.goto(projectUrl)
 
@@ -179,23 +174,23 @@ test.describe('aba SEO e navegação do projeto', () => {
     const calendarPosts: CalendarBodyPost[] = [
       {
         date: today,
-        channel: 'blog',
         title: 'Como cobrar assinatura em oficina pequena',
         mainQuery: 'cobrar assinatura oficina',
         intent: 'informacional',
         type: 'guia',
         reason: 'Consulta perto do top 10',
         newsUrl: newestNews.url,
+        isGenerated: true,
       },
       {
         date: today,
-        channel: 'site',
-        title: 'Página de preços da oficina',
+        title: 'Guia de preços de serviço da oficina',
         mainQuery: 'preço serviço oficina',
         intent: 'comercial',
         type: 'página de serviço',
         reason: 'Página sem tráfego',
         newsUrl: null,
+        isGenerated: false,
       },
     ]
     const [blogPost, sitePost] = calendarPosts
@@ -238,7 +233,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       })
     })
 
-    await test.step('pauta e grade: títulos, canais e selo de notícia só no post do blog', async () => {
+    await test.step('pauta e grade: títulos, selo gerado/não gerado e selo de notícia só no primeiro post', async () => {
       await page.reload()
       await returnToWindow(page)
 
@@ -247,8 +242,10 @@ test.describe('aba SEO e navegação do projeto', () => {
       const plan = planning.getByRole('table', { name: 'Pauta do mês' })
       const blogRow = plan.getByRole('row').filter({ hasText: blogPost.title })
       const siteRow = plan.getByRole('row').filter({ hasText: sitePost.title })
-      await expect(blogRow).toContainText(SEO_CHANNEL_STYLES.blog.label)
-      await expect(siteRow).toContainText(SEO_CHANNEL_STYLES.site.label)
+      await expect(planning).toContainText('1 de 2 gerados')
+      await expect(blogRow.getByText('gerado', { exact: true })).toBeVisible()
+      await expect(siteRow.getByText('não gerado', { exact: true })).toBeVisible()
+      await expect(plan.getByText('Onde')).toHaveCount(0)
       await expect(blogRow.getByRole('link', { name: 'notícia' })).toHaveAttribute('href', newestNews.url)
       await expect(siteRow.getByRole('link', { name: 'notícia' })).toHaveCount(0)
 
@@ -257,14 +254,14 @@ test.describe('aba SEO e navegação do projeto', () => {
       const siteCell = calendarGrid.locator(`[title^="${sitePost.title}"]`)
       await expect(blogCell).toContainText(blogPost.title)
       await expect(siteCell).toContainText(sitePost.title)
-      await expect(blogCell).toHaveClass(firstClassOf(SEO_CHANNEL_STYLES.blog.className))
-      await expect(siteCell).toHaveClass(firstClassOf(SEO_CHANNEL_STYLES.site.className))
+      await expect(blogCell.getByText('gerado', { exact: true })).toBeVisible()
+      await expect(siteCell.getByText('não gerado', { exact: true })).toBeVisible()
       await expect(blogCell.getByRole('link', { name: 'notícia' })).toHaveAttribute('href', newestNews.url)
       await expect(siteCell.getByRole('link', { name: 'notícia' })).toHaveCount(0)
     })
 
     await test.step('substituição: regravar o título troca o calendário inteiro', async () => {
-      const replacingPost: CalendarBodyPost = { ...sitePost, title: 'Página nova de garantia da oficina' }
+      const replacingPost: CalendarBodyPost = { ...sitePost, title: 'Guia novo de garantia da oficina' }
       await saveDocumentViaApi(request, project.id, {
         title: POST_CALENDAR_DOCUMENT_TITLE,
         description: 'Documento do calendário regravado pelo e2e',

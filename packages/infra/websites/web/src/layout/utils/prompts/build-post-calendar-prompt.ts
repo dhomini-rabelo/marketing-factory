@@ -20,12 +20,13 @@ type PromptInput = {
 
 function buildReadingSection(projectUrl: string): string {
   const documentUrl = `${projectUrl}/documents/{slug}`
-  const [project, documents, audience, news, competitors, round] = POST_CALENDAR_PROMPT_READING_STEPS
+  const [project, documents, audience, news, previousCalendar, competitors, round] = POST_CALENDAR_PROMPT_READING_STEPS
   const steps = [
     `${project}: GET ${projectUrl}`,
     `${documents}: GET ${projectUrl}/documents`,
     `${audience}: GET ${documentUrl}, com o slug que veio na lista, pelo título exato`,
     `${news}: GET ${documentUrl}, com o slug que veio na lista, pelo título exato`,
+    `${previousCalendar}: GET ${documentUrl}, com o slug que veio na lista, pelo título exato; serve para manter o status "gerado" dos posts que continuam`,
     `${competitors}: GET ${projectUrl}/competitors`,
     `${round}: GET ${projectUrl}/seo/rounds para listar as rodadas e GET ${projectUrl}/seo/rounds/{roundId} com a mais recente`,
   ]
