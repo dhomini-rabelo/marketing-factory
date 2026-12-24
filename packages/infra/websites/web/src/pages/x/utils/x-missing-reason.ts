@@ -18,7 +18,7 @@ export function explainXMissing(input: XMissingReasonInput): string {
   const { field, stage, limits, search, isOldSample } = input
 
   if (isOldSample) {
-    return 'Não fazia parte desta leitura'
+    return 'não fazia parte desta leitura'
   }
 
   if (stage === XStageStatus.NOT_STARTED) {

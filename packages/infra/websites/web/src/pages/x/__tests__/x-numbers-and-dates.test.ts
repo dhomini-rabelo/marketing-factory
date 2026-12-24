@@ -1,0 +1,87 @@
+import { describe, expect, it } from 'vitest'
+
+import { XIndicatorNote, XIndicatorUnit } from '@/api/models/x-indicators'
+
+import {
+  formatXChange,
+  formatXCount,
+  formatXIndicator,
+  formatXValue,
+  X_LOAD_FAILED,
+  X_NOT_COMPARABLE_HINT,
+  X_YIELD_HINT,
+} from '../utils/format-x-number'
+import { formatXDate } from '../utils/format-x-date'
+import { countXCollectDays, describeXCollectTime, X_COLLECT_RISK } from '../utils/x-collect-time'
+import { buildIndicator, COMPETITOR_NAMES } from './x-util-fixtures'
+
+describe('X numbers', () => {
+  it('writes an unknown value as not shown, never as zero or a dash', () => {
+    expect(formatXCount(null)).toBe('não mostrado')
+    expect(formatXIndicator(buildIndicator({ value: null }))).toBe('não mostrado')
+    expect(
+      formatXIndicator(buildIndicator({ value: null, note: XIndicatorNote.NOT_SHOWN })),
+    ).toBe('não mostrado')
+    expect(formatXCount(0)).toBe('0')
+  })
+
+  it('marks approximate values', () => {
+    expect(formatXCount(16800, true)).toBe('≈ 16,8 mil')
+    expect(formatXIndicator(buildIndicator({ value: 16800 }), true)).toBe('≈ 16,8 mil')
+  })
+
+  it('writes what was not calculated', () => {
+    const indicator = buildIndicator({ value: null, note: XIndicatorNote.NOT_CALCULATED })
+
+    expect(formatXIndicator(indicator)).toBe('não calculado')
+  })
+
+  it.each([
+    [XIndicatorNote.FEW_POSTS, 2, 'poucos posts (2)'],
+    [XIndicatorNote.SMALL_BASE, 7, 'base pequena (7)'],
+  ])('keeps the number and adds the sample for %s', (note, sample, warning) => {
+    const text = formatXIndicator(buildIndicator({ value: 40, note, sample }))
+
+    expect(text).toContain('40')
+    expect(text).toContain(warning)
+  })
+
+  it('writes the yield as a multiple of the normal of the account', () => {
+    expect(formatXValue(1.7, XIndicatorUnit.RATIO)).toBe('1,7×')
+    expect(formatXValue(1, XIndicatorUnit.RATIO)).toBe('1,0×')
+    expect(X_YIELD_HINT).toBe('1× = o normal da conta')
+  })
+
+  it('writes the change only when both values are known', () => {
+    expect(formatXChange(buildIndicator({ value: 500, previous: 200 }))).toBe('(+300)')
+    expect(formatXChange(buildIndicator({ value: 6, previous: 10 }))).toBe('(−4)')
+    expect(formatXChange(buildIndicator({ value: 500, previous: null }))).toBeNull()
+    expect(formatXChange(buildIndicator({ value: null, previous: 200 }))).toBeNull()
+  })
+
+  it('has the texts for a failed load and a value that cannot be compared', () => {
+    expect(X_LOAD_FAILED).toBe('não foi possível carregar')
+    expect(X_NOT_COMPARABLE_HINT).toBe('não comparável com a rodada anterior')
+  })
+})
+
+describe('X dates and collect time', () => {
+  it('writes dates as DD/MM/AAAA', () => {
+    expect(formatXDate('2026-03-05')).toBe('05/03/2026')
+    expect(formatXDate('2026-12-24T10:00:00.000Z')).toBe('24/12/2026')
+  })
+
+  it('takes up to 9 days with 6 competitors, rounding up', () => {
+    expect(countXCollectDays(6)).toBe(9)
+    expect(countXCollectDays(1)).toBe(3)
+  })
+
+  it('starts by the first competitor and warns about the account risk', () => {
+    expect(describeXCollectTime(COMPETITOR_NAMES)).toBe(
+      'Primeiro o piloto: só tl;dv, 2 dias. Depois, até 9 dias, com até 300 posts por dia.',
+    )
+    expect(X_COLLECT_RISK).toBe(
+      'Ir devagar não garante que o X não bloqueie ou suspenda a conta.',
+    )
+  })
+})
