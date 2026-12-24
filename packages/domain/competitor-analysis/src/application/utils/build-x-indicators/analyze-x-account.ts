@@ -5,6 +5,7 @@ import {
   countXDays,
   measureXMedian,
 } from '@domain/competitor-analysis/application/utils/build-x-indicators/x-measure'
+import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-url'
 import {
   XCompetitorData,
   XCompetitorDocument,
@@ -15,7 +16,6 @@ import {
 const SETTLING_DAYS = 7
 const STRONGEST_LIMIT = 18
 const NEWEST_QUARTER = 4
-const STATUS_NUMBER_PATTERN = /\/status\/(\d+)/
 
 export type XAnalyzedPost = {
   post: XPost
@@ -118,7 +118,7 @@ function compareByStatusNumber(firstUrl: string, secondUrl: string): number {
 }
 
 function readStatusNumber(url: string): string {
-  return STATUS_NUMBER_PATTERN.exec(url)?.[1] ?? ''
+  return getXPostNumber(url) ?? ''
 }
 
 function buildPostIndicator(input: {
