@@ -725,7 +725,7 @@
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]

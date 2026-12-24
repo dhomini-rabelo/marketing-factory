@@ -3457,7 +3457,7 @@
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -4062,8 +4062,8 @@
       "title": "Clientes relatam cobrança que não pediram ou que não para",
       "reach": null,
       "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "As frases foram escolhidas entre notas baixas. A Fireflies tem nota 4,6 em 1.004 avaliações; a Tactiq tem 3,2, mas em só 15. O vídeo que cita cobranças da Fireflies foi pago por uma concorrente, a Fellow.",
+      "certainty": "low",
+      "counterpoint": "As frases foram escolhidas entre notas baixas. A Fireflies tem nota 4,6 em 1.004 avaliações; a Tactiq tem 3,2, mas em só 15. O vídeo que cita cobranças da Fireflies foi pago por uma concorrente, a Fellow. Ele mesmo trata as queixas como casos individuais.",
       "evidences": [
         {
           "kind": "page",
@@ -4123,7 +4123,7 @@
     {
       "id": "limite-e-preco",
       "tag": "preço",
-      "title": "O limite por reunião e os recursos presos ao plano pago incomodam quem testa",
+      "title": "O limite por reunião e os recursos presos ao plano pago aparecem como ressalva de quem testa",
       "reach": null,
       "market": "abroad",
       "certainty": "low",
@@ -4186,7 +4186,7 @@
     {
       "id": "preco-em-portugues",
       "tag": "preço",
-      "title": "Em português, o preço pesa e o fim do período grátis pega a pessoa de surpresa",
+      "title": "Em português, há queixa do preço e surpresa com o fim do acesso grátis",
       "reach": "2 comentários em 2 vídeos",
       "market": "brazil",
       "certainty": "low",
@@ -4294,14 +4294,14 @@
         },
         {
           "kind": "page",
-          "text": "Simplesmente depois de contratar o pro tudo parou de funcionar",
+          "text": "Simplesmente depois de contratar o pro tudo parou de funcionar e nao consigo mais gravar minhas reunioes!",
           "isLiteral": true,
           "language": "pt",
           "translation": null,
           "sourceName": "Loja do Chrome, avaliação da tl;dv",
           "url": "https://chromewebstore.google.com/detail/lknmjhcajhfbbglglccadlfdjbaiifig/reviews?hl=pt-BR",
           "method": null,
-          "publishedAt": "2026-01",
+          "publishedAt": "2026-01-28",
           "readAt": "2026-12-24",
           "market": "brazil",
           "isInterested": false,
@@ -4319,11 +4319,11 @@
     {
       "id": "robo-que-nao-entra",
       "tag": "falha",
-      "title": "Lá fora, a falha relatada é a do robô que não entra ou trava na porta da reunião",
-      "reach": "2 testes em vídeo e 2 comentários",
+      "title": "Lá fora, a falha relatada é a do robô que não entra sozinho ou trava antes de começar",
+      "reach": "2 testes em vídeo e 1 comentário",
       "market": "abroad",
       "certainty": "low",
-      "counterpoint": "O teste da MeetGeek foi em chamada criada na hora, sem agendamento. Um dos vídeos diz que outras ferramentas funcionaram com a mesma configuração.",
+      "counterpoint": "O teste da MeetGeek que falhou foi em chamada criada na hora; na reunião agendada, o robô entrou, com cerca de dois minutos de atraso. A Otter entrou depois que o link foi colado à mão. O comentário é de uma pessoa só.",
       "evidences": [
         {
           "kind": "video",
@@ -4363,21 +4363,6 @@
           "translation": "trava em \"procurando anfitriões\"",
           "sourceName": "Comentário em \"How to Use Free Fathom AI Note Taker\", vídeo de 2024",
           "url": "https://www.youtube.com/watch?v=5xyCr7kQxjI",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "unstated",
-          "isInterested": false,
-          "warnings": []
-        },
-        {
-          "kind": "comment",
-          "text": "even though i paid for the subscription",
-          "isLiteral": true,
-          "language": "en",
-          "translation": "mesmo eu tendo pago a assinatura",
-          "sourceName": "Comentário em \"How To Use Otter AI To Transcribe Audio - Features and Overview\", vídeo de 2023",
-          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
@@ -4837,7 +4822,7 @@
     {
       "id": "granola",
       "name": "Granola",
-      "role": "É a marca de fora mais citada e representa a opção sem robô: anota no computador, sem entrar na chamada. Aparece quase sempre em comparação e já é apresentada como troca da Fireflies também em português. As ressalvas são não guardar áudio nem vídeo e ter busca fraca.",
+      "role": "É a marca de fora mais citada e representa a opção sem robô: anota no computador, sem entrar na chamada. Aparece quase sempre em comparação e já é apresentada como troca da Fireflies também em português. A ressalva é não guardar áudio nem vídeo; um dos vídeos também reclama da busca.",
       "evidences": [
         {
           "kind": "sample_count",
@@ -4925,7 +4910,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "11 vídeos, 202.505 visualizações somadas, todos em inglês. Seis foram pagos por alguma empresa e os outros cinco têm link de indicação ou desconto.",
+          "text": "11 vídeos, 202.505 visualizações somadas, todos em inglês. Seis foram pagos por alguma empresa e os outros cinco têm link de indicação ou desconto. Todos os 9 favoráveis têm um desses interesses.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5007,7 +4992,7 @@
         },
         {
           "kind": "sample_count",
-          "text": "35 relatos de uso e 13 perguntas em comentários em português.",
+          "text": "35 relatos de uso e 13 perguntas em comentários em português. Os 35 relatos vêm de três vídeos que ensinam a gravar, e 18 deles estão sob uma aula de como gravar videoaula.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5080,7 +5065,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "5 vídeos sobre o Copilot, 119.033 visualizações somadas; 4 são em português.",
+          "text": "5 vídeos sobre o Copilot, 119.033 visualizações somadas; 4 são em português. Outro vídeo, em inglês, trata das notas do Teams e tem 206.530; o autor vende um curso.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5095,7 +5080,7 @@
         },
         {
           "kind": "sample_count",
-          "text": "15 relatos de uso e 12 perguntas sobre o Teams em comentários em inglês.",
+          "text": "15 relatos de uso e 12 perguntas sobre o Teams em comentários em inglês, todos sob um único vídeo.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5149,7 +5134,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "10 vídeos, 715.807 visualizações somadas; um único vídeo responde por 471.920. Seis têm link de indicação ou desconto.",
+          "text": "10 vídeos, 715.807 visualizações somadas; um único vídeo responde por 471.920. Seis têm link de indicação ou desconto. Os 5 favoráveis estão entre esses seis.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5315,7 +5300,7 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "7 vídeos, 193.698 visualizações somadas; 5 favoráveis e 1 contrário.",
+          "text": "7 vídeos, 193.698 visualizações somadas; 5 favoráveis, um deles pago, e 1 contrário.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5378,11 +5363,11 @@
     {
       "id": "notion",
       "name": "Notion",
-      "role": "Aparece mais como o lugar onde a ata fica guardada do que como anotador rival. Gera dúvida: há mais perguntas do que relatos de uso.",
+      "role": "É lugar de guardar a ata e também anotador: em maio de 2025 lançou notas de reunião dentro do próprio programa. O público ainda pergunta o básico, como se funciona no Teams, no Zoom ou no Meet, e há mais perguntas do que relatos de uso.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "18 perguntas e 10 relatos de uso em comentários em inglês.",
+          "text": "18 perguntas e 10 relatos de uso em comentários em inglês, todos sob o vídeo de lançamento da própria Notion.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5397,6 +5382,21 @@
         },
         {
           "kind": "video",
+          "text": "Introducing AI Meeting Notes",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Apresentamos as notas de reunião com IA",
+          "sourceName": "Introducing AI Meeting Notes (Notion)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025-05-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
           "text": "Como eu documento reuniões no automático com IA (Fathom + Claude + Notion)",
           "isLiteral": true,
           "language": "pt",
@@ -5407,7 +5407,7 @@
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -5417,11 +5417,11 @@
     {
       "id": "jamie-notta-read",
       "name": "Read AI, Jamie e Notta",
-      "role": "São nomes de lista: citados ao lado dos outros, raramente como a escolha final. O peso delas nesta amostra é pequeno.",
+      "role": "São nomes de lista: citados ao lado dos outros, raramente como a escolha final. O peso delas nesta amostra é pequeno. A Jamie pagou pelo vídeo mais visto em que aparece.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Read AI: 5 vídeos e 2.585 visualizações. Jamie: 4 e 78.158. Notta: 4 e 2.428.",
+          "text": "Read AI: 5 vídeos e 2.585 visualizações. Jamie: 4 e 78.158, das quais 58.672 em um vídeo pago pela própria Jamie. Notta: 4 e 2.428.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -5432,6 +5432,21 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "the partner of this video, Jamie",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o parceiro deste vídeo, a Jamie",
+          "sourceName": "5 Best AI Note Taker Apps for Meetings in 2026",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026-03-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
           "warnings": []
         },
         {

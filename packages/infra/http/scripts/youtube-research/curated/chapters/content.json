@@ -947,7 +947,7 @@
       "reach": "6 vídeos oficiais, um por marca",
       "market": "abroad",
       "certainty": "low",
-      "counterpoint": "Botões na tela e comentários fixados não foram vistos. Na descrição, 3 de 10 vídeos da Fathom pedem cadastro ou teste.",
+      "counterpoint": "Botões na tela e comentários fixados não foram vistos. Na descrição, 3 dos 10 vídeos da Fathom com descrição lida pedem cadastro ou teste. O canal dela informa ter 215.",
       "evidences": [
         {
           "kind": "video",
@@ -1006,10 +1006,10 @@
       "id": "marcas-vistas-sem-reacao",
       "tag": "alcance das marcas",
       "title": "Os vídeos de marca mais vistos quase não recebem curtidas, então muita visualização ali não mostra interesse do público",
-      "reach": "18 vídeos oficiais com 100 mil visualizações ou mais",
+      "reach": "18 vídeos oficiais com 100 mil visualizações ou mais, entre 60 lidos (10 por marca)",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "O padrão combina com anúncio pago, mas nada nos dados confirma que houve anúncio. A Tactiq foge dele: três dos quatro vídeos dela têm cerca de 3 curtidas por mil visualizações.",
+      "counterpoint": "O padrão combina com anúncio pago, mas nada nos dados confirma que houve anúncio. A Tactiq foge dele: três dos quatro vídeos dela têm cerca de 3 curtidas por mil visualizações. A leitura não cobre os canais inteiros. Nenhum dos 18 é da tl;dv, da qual vimos 23 dos 985 vídeos; na Fathom, vimos 22 dos 215.",
       "evidences": [
         {
           "kind": "sample_count",
