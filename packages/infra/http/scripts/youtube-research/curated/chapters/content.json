@@ -3,7 +3,7 @@
     "question": "Como são feitos os vídeos sobre anotação de reunião e o que separa os que rendem dos que ninguém vê?",
     "answers": {
       "brazil": "Em português, rende mais o tutorial que resolve uma tarefa, como gravar ou fazer a ata, com a tela aberta e alguma apresentação pessoal antes do produto. Comparação e resenha ainda são raras, e quase ninguém coloca \"sem robô na chamada\", privacidade ou reunião presencial no título.",
-      "abroad": "Em inglês, rende o tutorial que vai direto ao produto e a lista que mostra um teste de verdade. A comparação genérica se multiplicou em 2026, e boa parte dela quase não é vista."
+      "abroad": "Em inglês, rende o tutorial que vai direto ao produto e a lista que mostra um teste de verdade. A comparação entre marcas é comum em 2026, mas boa parte da baixa audiência dela é de vídeo que acabou de sair."
     },
     "certainty": "low",
     "certaintyReason": "A amostra é o que a busca do YouTube devolveu, com 54 vídeos de terceiros lidos em trechos e poucos lidos inteiros. Os mesmos jeitos de abrir e de encerrar aparecem em vídeos que renderam e em vídeos que não renderam.",
@@ -30,11 +30,11 @@
     {
       "id": "tarefa-em-portugues",
       "tag": "assunto",
-      "title": "Em português, quem rende responde a uma tarefa que a pessoa já tem, como gravar uma aula ou resumir uma reunião; o programa entra como o meio de resolver",
+      "title": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar uma aula ou uma reunião, e não da marca de um programa de anotação",
       "reach": "12 vídeos que renderam, lidos em trechos",
       "market": "brazil",
-      "certainty": "medium",
-      "counterpoint": "Tutorial também é o tipo mais comum entre os que não renderam (6 de 10), e 7 desses 10 são de 2026, com menos tempo no ar.",
+      "certainty": "low",
+      "counterpoint": "Os dois primeiros são de 2021 e 2022 e tiveram anos para juntar visualizações. Os outros 9 dos 12 citam no título a marca de um programa de anotação. Tutorial também é o tipo mais comum entre os que não renderam (6 de 10). Mas 5 desses 10 tinham menos de dois meses no ar.",
       "evidences": [
         {
           "kind": "sample_count",
@@ -45,6 +45,23 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "brazil",
@@ -357,11 +374,11 @@
     {
       "id": "abertura-em-portugues",
       "tag": "abertura",
-      "title": "Em português, a abertura que rende conversa antes de ensinar: mostra um resultado, conta uma dor ou cria curiosidade",
+      "title": "Em português, parte dos vídeos que renderam conversa antes de ensinar: mostra um resultado, conta uma dor ou cria curiosidade; outros já começam pelo programa",
       "reach": "12 vídeos que renderam, lidos em trechos",
       "market": "brazil",
       "certainty": "low",
-      "counterpoint": "Um vídeo com abertura de dor bem construída tinha 82 visualizações, mas estava no ar havia menos de um mês. Não dá para saber se vai render.",
+      "counterpoint": "As falas mostradas são exemplos. Pelo menos três dos 12 abrem direto no programa e também renderam. Dois vídeos com abertura de dor tinham 82 e 90 visualizações, mas estavam no ar havia menos de um mês.",
       "evidences": [
         {
           "kind": "video",
@@ -436,11 +453,11 @@
     {
       "id": "abertura-em-ingles",
       "tag": "abertura",
-      "title": "Em inglês, abrir com um fato concreto aparece nos que renderam; a pergunta pronta sobre estar cansado de anotar aparece nos que não renderam",
+      "title": "Em inglês, abrir com um fato concreto aparece em listas que renderam, enquanto a pergunta pronta sobre anotar aparece dos dois lados",
       "reach": "32 vídeos lidos em trechos",
       "market": "abroad",
       "certainty": "low",
-      "counterpoint": "São exemplos, não uma contagem de todas as aberturas. A entrada direta no produto aparece dos dois lados.",
+      "counterpoint": "São exemplos, não uma contagem de todas as aberturas. Um vídeo que não rendeu também abre com uma cena concreta. A entrada direta no produto aparece dos dois lados.",
       "evidences": [
         {
           "kind": "video",
@@ -509,17 +526,34 @@
           "warnings": [
             "market_from_language"
           ]
+        },
+        {
+          "kind": "video",
+          "text": "Have you ever finished an important meeting and immediately forgotten half of what was discussed",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Você já terminou uma reunião importante e logo esqueceu metade do que foi conversado?",
+          "sourceName": "Tactiq - Best AI Meeting Note Taker In 2026? (Honest Review)",
+          "url": "https://www.youtube.com/watch?v=5VX_FZOaqb0",
+          "method": null,
+          "publishedAt": "2026-05-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
     {
       "id": "momento-do-produto-portugues",
       "tag": "momento do produto",
-      "title": "Em português, o programa pode demorar a aparecer, porque o público chegou pela tarefa e não pela marca",
+      "title": "Em português, alguns vídeos que renderam demoram mais de um minuto e meio para dizer o nome do programa, mas metade o cita nos primeiros 40 segundos",
       "reach": "12 vídeos que renderam, lidos em trechos",
       "market": "brazil",
       "certainty": "low",
-      "counterpoint": "A demora também pode ser só o costume de se apresentar no começo. Sem dados de retenção, não se sabe se ela ajuda ou atrapalha.",
+      "counterpoint": "São só dois casos de demora. Sem dados de retenção, não se sabe se ela ajuda ou atrapalha.",
       "evidences": [
         {
           "kind": "video",
@@ -540,7 +574,7 @@
         },
         {
           "kind": "video",
-          "text": "Os três nomes comparados aparecem com um minuto e meio, e o veredito só vem depois dos 13 minutos.",
+          "text": "Os três nomes comparados aparecem com quase dois minutos, e o veredito só vem depois dos 13 minutos.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -622,7 +656,7 @@
     {
       "id": "teste-mostrado",
       "tag": "demonstração",
-      "title": "O teste que convence mostra também o que deu errado, e não só a lista de recursos",
+      "title": "Em uma lista que rendeu, o teste mostra também o que deu errado, e não só os recursos",
       "reach": "1 teste lido inteiro",
       "market": "abroad",
       "certainty": "low",
@@ -644,30 +678,13 @@
           "warnings": [
             "market_from_language"
           ]
-        },
-        {
-          "kind": "video",
-          "text": "I paid for these myself",
-          "isLiteral": true,
-          "language": "en",
-          "translation": "Eu mesmo paguei por eles",
-          "sourceName": "Best AI Note Takers — 2026",
-          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
-          "method": null,
-          "publishedAt": "2026-03-11",
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": [
-            "market_from_language"
-          ]
         }
       ]
     },
     {
       "id": "defeitos-e-custo",
       "tag": "defeitos e preço",
-      "title": "Nas listas que renderam, o autor critica até o que prefere e soma o gasto de dois anos, o que uma página de venda não faz",
+      "title": "Nas listas que renderam, o autor aponta defeito até no que prefere, e uma delas soma o gasto de dois anos, o que muda qual opção parece barata",
       "reach": "2 listas lidas inteiras",
       "market": "abroad",
       "certainty": "low",
@@ -867,7 +884,7 @@
       "title": "As marcas vendem alívio e quase não mostram prova: no lugar de cliente ou teste, aparecem recursos e números sem origem",
       "reach": "6 vídeos oficiais, um por marca",
       "market": "abroad",
-      "certainty": "medium",
+      "certainty": "low",
       "counterpoint": "É um vídeo por marca, de anos e formatos diferentes. Fireflies e Tactiq mostram o produto funcionando.",
       "evidences": [
         {
@@ -929,7 +946,7 @@
       "title": "As marcas encerram pedindo um teste ou uma instalação, mas nem todas: a Fathom fecha com slogan e a Fireflies só com um desejo",
       "reach": "6 vídeos oficiais, um por marca",
       "market": "abroad",
-      "certainty": "medium",
+      "certainty": "low",
       "counterpoint": "Botões na tela e comentários fixados não foram vistos. Na descrição, 3 de 10 vídeos da Fathom pedem cadastro ou teste.",
       "evidences": [
         {
@@ -989,11 +1006,28 @@
       "id": "marcas-vistas-sem-reacao",
       "tag": "alcance das marcas",
       "title": "Os vídeos de marca mais vistos quase não recebem curtidas, então muita visualização ali não mostra interesse do público",
-      "reach": "4 vídeos oficiais",
+      "reach": "18 vídeos oficiais com 100 mil visualizações ou mais",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "O padrão combina com anúncio pago, mas nada nos dados confirma que houve anúncio.",
+      "counterpoint": "O padrão combina com anúncio pago, mas nada nos dados confirma que houve anúncio. A Tactiq foge dele: três dos quatro vídeos dela têm cerca de 3 curtidas por mil visualizações.",
       "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "14 dos 18 vídeos de marca com 100 mil visualizações ou mais têm menos de 0,2 curtida por mil visualizações. Nos 8 vídeos de terceiros desse tamanho, a mediana é de 19,6 por mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Curtidas divididas por visualizações nos vídeos com 100 mil visualizações ou mais e curtidas visíveis",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
         {
           "kind": "video",
           "text": "1.565.151 visualizações e 24 curtidas.",
@@ -1132,7 +1166,7 @@
       "theme": "Fazer a ata e o resumo",
       "direction": "unclear",
       "market": "brazil",
-      "reading": "É o assunto mais presente nos títulos em português desta amostra. A ata é a tarefa que a pessoa reconhece, e o programa vem depois. Os vídeos de 2026 têm menos visualizações, mas também tiveram menos tempo no ar.",
+      "reading": "É o assunto mais presente nos títulos em português desta amostra. A tarefa vem na frente, às vezes sem citar nenhum programa de anotação. Os vídeos de 2026 têm menos visualizações, mas também tiveram menos tempo no ar.",
       "certainty": "low",
       "evidences": [
         {
@@ -1193,7 +1227,7 @@
       "theme": "Usar o que já vem no Teams ou no Meet",
       "direction": "unclear",
       "market": "brazil",
-      "reading": "Parte do público em português chega à ata pelo Copilot ou pelo Gemini, que muita empresa já tem, e não por um programa separado. O anotador disputa atenção com uma ferramenta que a pessoa já abre. Os dois vídeos mais vistos são de 2024.",
+      "reading": "Alguns vídeos em português chegam à ata pelo Copilot ou pelo Gemini, e não por um programa separado. Ali o anotador disputa a mesma tarefa com a ferramenta da própria chamada. Os dois vídeos mais vistos são de 2024, e são só seis títulos.",
       "certainty": "low",
       "evidences": [
         {
@@ -1254,7 +1288,7 @@
       "theme": "Juntar a transcrição com ChatGPT ou Claude",
       "direction": "unclear",
       "market": "brazil",
-      "reading": "O anotador aparece como fornecedor do texto, e o assistente de uso geral faz o resumo ou o relatório. Isso enfraquece a ideia de que o resumo pronto é o que diferencia o programa. São só cinco vídeos.",
+      "reading": "O anotador aparece como fornecedor do texto, e o assistente de uso geral faz o resumo ou o relatório. Nesses casos, o resumo pronto deixa de ser o que diferencia o programa. São só cinco vídeos.",
       "certainty": "low",
       "evidences": [
         {
@@ -1401,20 +1435,37 @@
     {
       "id": "comparacao-entre-marcas-ingles",
       "theme": "Uma marca contra a outra",
-      "direction": "saturated",
+      "direction": "unclear",
       "market": "abroad",
-      "reading": "O título \"uma contra a outra\" se multiplicou, e muitos vídeos quase não são vistos. Muitos canais repetem os mesmos nomes. Ainda há espaço para casos grandes, sobretudo quando entram aparelhos. Os vídeos de 2026 tiveram menos tempo no ar.",
-      "certainty": "medium",
+      "reading": "A comparação entre marcas é comum em inglês, mas a amostra não prova que o assunto esteja esgotado. Entre os vídeos com menos de dois meses, ela é tão pouco vista quanto o resto. Entre os que já tiveram tempo, passa em branco mais vezes do que os outros vídeos. São só 23 casos, e há comparações muito vistas.",
+      "certainty": "low",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Títulos com \"vs\": 1 de 2024, 12 de 2025 e 26 de 2026. Dos 26 de 2026, 14 têm menos de 100 visualizações.",
+          "text": "Títulos com \"vs\": 1 de 2024, 12 de 2025 e 26 de 2026. Dos 26 de 2026, 14 têm menos de 100 visualizações, e 11 desses 14 tinham menos de dois meses no ar.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Busca de \"vs\" ou \"versus\" no título, em 231 vídeos de terceiros em inglês publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Com dois meses ou mais no ar, 9 de 23 vídeos com \"vs\" têm menos de 100 visualizações, contra 20 de 136 dos outros. Com menos de dois meses, são 11 de 15 contra 24 de 34.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros em inglês publicados em 2025 e 2026, separados pela data de 24/10/2026, dois meses antes da coleta",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",
@@ -1462,9 +1513,9 @@
     {
       "id": "gratis-ingles",
       "theme": "A opção grátis",
-      "direction": "saturated",
+      "direction": "unclear",
       "market": "abroad",
-      "reading": "\"Grátis\" virou palavra comum nos títulos em inglês de 2026, e metade desses vídeos não passa de poucas dezenas de visualizações. A palavra sozinha não separa um vídeo do outro. A idade curta de vários deles também pesa.",
+      "reading": "\"Grátis\" aparece em 20 títulos em inglês de 2026, mas a baixa audiência de boa parte deles vem da idade curta. Entre os que tiveram dois meses ou mais, há tanto vídeo quase sem público quanto vídeo com mais de 10 mil visualizações. A palavra sozinha não separa um vídeo do outro.",
       "certainty": "low",
       "evidences": [
         {
@@ -1476,6 +1527,23 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Busca de \"free\" no título, em 231 vídeos de terceiros em inglês publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Dos 20 de 2026, 11 têm menos de 100 visualizações, e 7 desses 11 tinham menos de dois meses no ar. Dos 13 com dois meses ou mais, 4 têm menos de 100 e 3 passam de 10 mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros em inglês de 2026 com \"free\" no título, separados pela data de 24/10/2026, dois meses antes da coleta",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",
@@ -1525,7 +1593,7 @@
       "theme": "Anotar sem robô na chamada",
       "direction": "unclear",
       "market": "abroad",
-      "reading": "O assunto só chega aos títulos em 2026, mas já é argumento dentro dos vídeos e na comunicação das marcas. O incômodo citado é ter um participante a mais na reunião. Quatro títulos não bastam para falar em crescimento.",
+      "reading": "O assunto só chega aos títulos em 2026, mas já é argumento dentro dos vídeos. O incômodo citado é ter um participante a mais na reunião. Quatro títulos não bastam para falar em crescimento.",
       "certainty": "low",
       "evidences": [
         {
