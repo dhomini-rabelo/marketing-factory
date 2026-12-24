@@ -13,6 +13,7 @@ const ChannelPage = lazy(() =>
   import('@/pages/channel/page').then((module) => ({ default: module.ChannelPage })),
 )
 const SeoPage = lazy(() => import('@/pages/seo/page').then((module) => ({ default: module.SeoPage })))
+const YoutubePage = lazy(() => import('@/pages/youtube/page').then((module) => ({ default: module.YoutubePage })))
 const SearchPerformancePage = lazy(() =>
   import('@/pages/search-performance/page').then((module) => ({ default: module.SearchPerformancePage })),
 )
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
       { path: '/projects/new', element: <NewProjectPage /> },
       { path: '/projects/:projectId', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/channels/seo/:tab?', element: <SeoPage /> },
+      { path: '/projects/:projectId/channels/youtube/:tab?', element: <YoutubePage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },
       { path: '/projects/:projectId/competitors', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/search-performance', element: <SearchPerformancePage /> },
