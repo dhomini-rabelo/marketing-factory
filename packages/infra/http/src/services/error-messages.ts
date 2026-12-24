@@ -18,6 +18,7 @@ export function describeNotFound(code: string, variables?: string[]): string {
   const messages: Record<string, string> = {
     PROJECT_NOT_FOUND: 'Project not found',
     DOCUMENT_NOT_FOUND: 'Document not found',
+    CALENDAR_POST_NOT_FOUND: `No post with date ${variables?.[0]} and title "${variables?.[1]}" in the calendar, copy both exactly as in the calendar table`,
     CHANNEL_NOT_FOUND: `Channel not found, use one of: ${variables?.join(', ')}`,
     ANALYSIS_NOT_FOUND: 'Channel analysis not collected yet',
     COMPETITOR_NOT_FOUND: 'Competitor not found in the project list',

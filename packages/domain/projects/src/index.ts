@@ -19,6 +19,11 @@ export {
 } from '@domain/projects/application/validation/project'
 
 // @domain/projects/application/use-cases
+export {
+  CALENDAR_DOCUMENT_TITLE,
+  CALENDAR_POST_NOT_FOUND,
+  MarkCalendarPostUseCase,
+} from '@domain/projects/application/use-cases/calendar/mark-calendar-post/mark-calendar-post'
 export * from '@domain/projects/application/use-cases/document/get-document'
 export * from '@domain/projects/application/use-cases/document/list-documents'
 export * from '@domain/projects/application/use-cases/document/save-document/save-document'
