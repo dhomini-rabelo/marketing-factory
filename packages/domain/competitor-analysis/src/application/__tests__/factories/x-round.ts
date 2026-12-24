@@ -9,6 +9,7 @@ import {
   XHandleSource,
   XProfileStatus,
   XSearchCheckStatus,
+  XSearchMethod,
   XSignal,
   XSignalKind,
   XSignalOrigin,
@@ -104,8 +105,8 @@ export function makeXCompetitorDocument(
     },
     coverage: quarters.map((quarter) => ({
       ...quarter,
-      query: null,
-      method: null,
+      query: `from:acme since:${quarter.start}`,
+      method: XSearchMethod.TOP_TAB,
       resultsRead: 0,
       valid: 0,
       status: XCoverageStatus.CONFIRMED_EMPTY,

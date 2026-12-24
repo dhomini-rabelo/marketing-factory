@@ -303,6 +303,23 @@ describe('SaveXCompetitorUseCase', () => {
     )
   })
 
+  it.each([XCoverageStatus.DONE, XCoverageStatus.CONFIRMED_EMPTY])(
+    'refuses a %s quarter without the search that read it',
+    async (status) => {
+      const base = makeXCompetitorDocument()
+
+      const issues = await listIssues({
+        status: XCollectionStatus.PARTIAL,
+        coverage: [
+          { ...base.coverage[0], status, query: null, method: null },
+          ...base.coverage.slice(1),
+        ],
+      })
+
+      expect(issues).toEqual(['coverage[0].query:REQUIRED', 'coverage[0].method:REQUIRED'])
+    },
+  )
+
   it('returns every wrong value of the document at once with its path', async () => {
     const base = makeXCompetitorDocument()
 

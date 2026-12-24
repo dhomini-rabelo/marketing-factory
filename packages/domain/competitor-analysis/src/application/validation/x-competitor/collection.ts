@@ -34,6 +34,7 @@ import {
 const COVERAGE_QUARTERS = 4
 const MAX_SEARCH_CHECK_POSTS = 3
 const UNFINISHED_QUARTERS: string[] = [XCoverageStatus.INTERRUPTED, XCoverageStatus.NOT_STARTED]
+const SEARCHED_QUARTERS: string[] = [XCoverageStatus.DONE, XCoverageStatus.CONFIRMED_EMPTY]
 
 type Document = XInput<XCompetitorDocument>
 
@@ -177,6 +178,7 @@ function checkQuarter(
   previousEnd: string | null,
 ): (FieldIssue | null)[] {
   const field = `coverage[${index}]`
+  const isRequired = SEARCHED_QUARTERS.includes(quarter.status)
 
   return [
     checkXNumber({
@@ -189,11 +191,13 @@ function checkQuarter(
     checkXDate({ field: `${field}.end`, value: quarter.end }),
     checkXDateOrder({ field: `${field}.end`, start: quarter.start, end: quarter.end }),
     checkOverlap(`${field}.start`, quarter.start, previousEnd),
+    checkRequiredWhen({ field: `${field}.query`, value: quarter.query, isRequired }),
     checkOptionalText({
       field: `${field}.query`,
       value: quarter.query,
       maxLength: X_MAX_LENGTH.NAME,
     }),
+    checkRequiredWhen({ field: `${field}.method`, value: quarter.method, isRequired }),
     checkXOptionalOption({
       field: `${field}.method`,
       value: quarter.method,
