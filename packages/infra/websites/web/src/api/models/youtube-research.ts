@@ -13,7 +13,6 @@ export type YoutubeCommentKind =
   | 'question' | 'usage' | 'praise' | 'criticism' | 'request' | 'objection'
 export type YoutubeSearchOccupant = 'creator' | 'unclassified' | 'official' | 'category'
 
-// Trechos em sequência: juntar os `text` reconstrói a frase; `url` não nula vira link.
 export type TextSegment = { text: string; url: string | null }
 export type ResearchNote = { title: string | null; body: TextSegment[] }
 
@@ -22,26 +21,26 @@ export type YoutubeOfficialVideo = {
   title: string
   views: number
   durationSeconds: number | null
-  publishedAt: string | null          // YYYY-MM-DD, aproximada
+  publishedAt: string | null
   timesChannelMedian: number | null
-  isOutlier: boolean                  // >= 10x a mediana e >= 10x os inscritos
+  isOutlier: boolean
   likesPerThousandViews: number | null
 }
 
 export type YoutubeCompetitor = {
-  name: string                        // igual ao nome no app: 'tl;dv', 'Fireflies.ai', 'Otter.ai'...
+  name: string
   channelUrl: string
   subscribers: number | null
-  videosListed: number                // vídeos que a coleta leu
-  videosReported: number | null       // total que o canal informa
+  videosListed: number
+  videosReported: number | null
   videosLast30Days: number
   videosLast90Days: number
   videosLast365Days: number
-  medianViews: number | null          // aceita ,5
+  medianViews: number | null
   maxViews: number | null
   medianDurationSeconds: number | null
-  mentions: {                         // só vídeos de terceiros
-    videos: number                    // = positive + negative + mixed + neutral
+  mentions: {
+    videos: number
     portuguese: number
     positive: number
     negative: number
@@ -49,8 +48,8 @@ export type YoutubeCompetitor = {
     neutral: number
     withCriticism: number
   }
-  notes: ResearchNote[]               // o que os vídeos de terceiros dizem da marca
-  videos: YoutubeOfficialVideo[]      // ordem: mais vistos primeiro
+  notes: ResearchNote[]
+  videos: YoutubeOfficialVideo[]
 }
 
 export type YoutubeThirdPartyVideo = {
@@ -66,7 +65,7 @@ export type YoutubeThirdPartyVideo = {
   commercialSignal: YoutubeCommercialSignal
   commercialExcerpt: string | null
   timesChannelMedian: number | null
-  basis: 'transcript' | 'metadata'    // metadata: classificado sem ouvir o vídeo
+  basis: 'transcript' | 'metadata'
   summary: string | null
   brands: { name: string; tone: YoutubeTone; verdict: string | null }[]
 }
@@ -78,25 +77,25 @@ export type YoutubeCreator = {
   language: YoutubeLanguage
   country: string | null
   subscribers: number | null
-  typicalViews: number | null         // mediana dos vídeos recentes listados
+  typicalViews: number | null
   videosOnTopic: number
   viewsOnTopic: number
-  lastVideoAt: string | null          // último vídeo coletado, não o último do canal
+  lastVideoAt: string | null
   type: YoutubeCreatorType | null
   niche: string | null
-  fit: 0 | 1 | 2 | 3 | null           // null: canal não avaliado a fundo
+  fit: 0 | 1 | 2 | 3 | null
   reason: string | null
   evidenceUrl: string | null
   commercialNotes: string | null
 }
 
 export type YoutubeOutreach = {
-  order: number                       // 1 a 14
+  order: number
   stage: 'brazil' | 'english'
-  channelId: string                   // existe em creators
-  proofVideoId: string                // existe em videos
+  channelId: string
+  proofVideoId: string
   proofLabel: string
-  reason: TextSegment[] | null        // null nos 4 em inglês: o relatório só traz o cuidado
+  reason: TextSegment[] | null
   caution: TextSegment[]
 }
 
@@ -105,10 +104,10 @@ export type YoutubeVideoTypeStats = {
   language: 'pt' | 'en'
   videos: number
   medianViews: number
-  recentVideos: number                // publicados em 2025 e 2026
+  recentVideos: number
   recentMedianViews: number | null
   recentTimesChannelMedian: number | null
-  recentTimesSample: number           // quantos vídeos sustentam a coluna acima
+  recentTimesSample: number
 }
 
 export type YoutubeSearch = {
@@ -116,7 +115,7 @@ export type YoutubeSearch = {
   language: YoutubeLanguage
   filter: string | null
   results: {
-    position: number                  // 1 a 5; posições sem vídeo não aparecem
+    position: number
     videoId: string
     title: string
     channelName: string
@@ -127,25 +126,24 @@ export type YoutubeSearch = {
 }
 
 export type YoutubeStatement = {
-  videoId: string                     // existe em videos
+  videoId: string
   brand: string | null
   kind: YoutubeStatementKind
-  topic: string                       // rótulo pronto em pt-BR
+  topic: string
   language: YoutubeLanguage
-  text: string                        // paráfrase da análise
-  quote: string | null                // trecho literal, no idioma original
+  text: string
+  quote: string | null
 }
 
-// Sem autor, por contrato. Nenhum campo de nome, @, avatar ou link de perfil.
 export type YoutubeComment = {
-  videoId: string                     // 50 dos 501 são de vídeos fora de `videos`
-  videoTitle: string                  // use este título, não procure em `videos`
+  videoId: string
+  videoTitle: string
   brand: string | null
   kind: YoutubeCommentKind
   topic: string
   language: YoutubeLanguage
   summary: string
-  quote: string | null                // null quando o texto original tinha @
+  quote: string | null
   likes: number | null
 }
 
@@ -153,7 +151,7 @@ export type YoutubeGap = {
   order: number
   title: string
   audience: string
-  searchTerm: string | null           // null: nenhum termo confirmado
+  searchTerm: string | null
   isBet: boolean
   evidence: TextSegment[]
 }
@@ -166,7 +164,7 @@ export type YoutubeResearchNotes = Record<
 >
 
 export type YoutubeResearch = {
-  collectedAt: string                 // YYYY-MM-DD
+  collectedAt: string
   sample: {
     searches: number
     suggestionQueries: number
@@ -183,13 +181,13 @@ export type YoutubeResearch = {
   recommendation: ResearchNote
   notes: YoutubeResearchNotes
   competitors: YoutubeCompetitor[]
-  videos: YoutubeThirdPartyVideo[]    // mais vistos primeiro
-  creators: YoutubeCreator[]          // melhor encaixe primeiro; não avaliados no fim
+  videos: YoutubeThirdPartyVideo[]
+  creators: YoutubeCreator[]
   outreach: YoutubeOutreach[]
   videoTypes: YoutubeVideoTypeStats[]
   searches: YoutubeSearch[]
   suggestions: { term: string; language: YoutubeLanguage; items: string[] }[]
   statements: YoutubeStatement[]
-  comments: YoutubeComment[]          // mais curtidos primeiro
+  comments: YoutubeComment[]
   gaps: YoutubeGap[]
 }
