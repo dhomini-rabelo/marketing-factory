@@ -426,7 +426,7 @@
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -471,7 +471,7 @@
           "publishedAt": "2026-03-03",
           "readAt": "2026-12-24",
           "market": "abroad",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -584,7 +584,7 @@
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -730,14 +730,14 @@
       "id": "interesse-declarado",
       "tag": "interesse comercial",
       "title": "Ganhar comissão não impede o vídeo de render, e parte dos autores avisa disso na fala",
-      "reach": "11 dos 18 que renderam têm sinal de interesse comercial",
+      "reach": "12 dos 18 que renderam têm sinal de interesse comercial",
       "market": "abroad",
       "certainty": "medium",
       "counterpoint": "O sinal vem do texto público do vídeo. Pagamento não declarado não aparece aqui.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Há sinal de interesse comercial em 11 dos 18 vídeos que renderam e em 5 dos 14 que não renderam.",
+          "text": "Há sinal de interesse comercial em 12 dos 18 vídeos que renderam e em 5 dos 14 que não renderam.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1767,7 +1767,7 @@
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -1794,12 +1794,29 @@
     {
       "id": "tutorial-antigo-portugues",
       "tag": "tutorial",
-      "title": "Boa parte da audiência dos tutoriais em português vem de vídeos de 2020 a 2022, quase todos sobre gravar a reunião, e não dos anotadores com inteligência artificial",
+      "title": "A maior parte da audiência dos tutoriais em português está em vídeos de 2020 a 2022, quase todos sobre gravar a reunião no Google Meet, e não sobre anotadores com inteligência artificial",
       "reach": "49 tutoriais em português",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "Vídeo antigo teve mais tempo para juntar visualizações, e a busca tende a mostrar só os antigos que deram certo.",
+      "counterpoint": "Vídeo antigo teve mais tempo para juntar visualizações, e a busca tende a mostrar só os antigos que deram certo. São 8 vídeos, e 3 deles somam mais da metade de todas as visualizações.",
       "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Os 8 tutoriais de 2020 a 2022 somam 713.462 das 1.021.366 visualizações dos 49 tutoriais, ou 70%. Sete dos 8 ensinam a gravar no Google Meet; o outro ensina a usar a Tactiq.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Soma das visualizações dos 49 tutoriais de terceiros em português, separados pelo ano de publicação; assunto visto no título",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
         {
           "kind": "sample_count",
           "text": "19 dos 49 tutoriais têm 10 mil visualizações ou mais. Os 8 publicados de 2020 a 2022 estão todos nesse grupo; dos 41 publicados desde 2023, são 11.",
@@ -1873,11 +1890,11 @@
     {
       "id": "lista-e-comparacao-ingles",
       "tag": "lista e comparação",
-      "title": "Em inglês, a lista de melhores programas é bem mais vista do que a comparação entre marcas, embora as duas falem com quem está escolhendo",
+      "title": "Em inglês, a lista de melhores programas costuma ser mais vista do que a comparação entre marcas, mas os canais que fazem listas também são maiores",
       "reach": "14 listas e 24 comparações com dois meses ou mais no ar",
       "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "São poucos vídeos, e há comparações muito vistas. O canal também pesa: o do meio tem 39 mil inscritos entre as listas e quase 9 mil entre as comparações.",
+      "certainty": "low",
+      "counterpoint": "São poucos vídeos, e há comparações muito vistas. O canal do meio tem 39 mil inscritos entre as listas e quase 9 mil entre as comparações, então não dá para separar o efeito do formato do efeito do canal.",
       "evidences": [
         {
           "kind": "sample_count",
@@ -1952,15 +1969,15 @@
     {
       "id": "comparacao-recente-ingles",
       "tag": "comparação",
-      "title": "A comparação em inglês está sendo publicada em ritmo alto no fim de 2026, mas boa parte da baixa audiência é de vídeo que acabou de sair",
+      "title": "A comparação é o formato mais frequente entre os vídeos em inglês que acabaram de sair, e isso explica boa parte da baixa audiência dela",
       "reach": "42 comparações em inglês",
       "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "A busca pode dar preferência a vídeos novos, o que aumenta o peso dos últimos dois meses na amostra.",
+      "certainty": "low",
+      "counterpoint": "A busca pode dar preferência a vídeos novos, o que aumenta o peso dos últimos dois meses na amostra. A idade não explica tudo: 8 das 24 comparações com dois meses ou mais também têm menos de 100 visualizações.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "18 das 42 comparações saíram nos dois meses antes da coleta. Das 22 com menos de 100 visualizações, 14 são desse período.",
+          "text": "18 das 42 comparações saíram nos dois meses antes da coleta. Nesse período, a amostra tem 49 vídeos: 12 tutoriais, 12 resenhas, 5 listas e 2 demonstrações completam o total. Das 22 com menos de 100 visualizações, 14 são desse período.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -2035,7 +2052,7 @@
       "reach": "63 resenhas em inglês",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "Os dois casos maiores tiveram cerca de uma visualização ou menos por inscrito. O tamanho do canal explica parte do número.",
+      "counterpoint": "Os dois casos maiores tiveram menos de meia visualização por inscrito. O tamanho do canal explica parte do número.",
       "evidences": [
         {
           "kind": "sample_count",
@@ -2093,7 +2110,7 @@
     {
       "id": "tutorial-ingles",
       "tag": "tutorial",
-      "title": "Em inglês, o tutorial é o formato mais comum e o que menos passa em branco, mas poucos ficam muito grandes",
+      "title": "Em inglês, o tutorial é o formato mais comum e raramente passa em branco, mas poucos ficam muito grandes",
       "reach": "87 tutoriais em inglês com dois meses ou mais no ar",
       "market": "abroad",
       "certainty": "medium",
@@ -2159,11 +2176,11 @@
       "reach": "186 vídeos em inglês com dois meses ou mais no ar",
       "market": "abroad",
       "certainty": "low",
-      "counterpoint": "Duração e formato andam juntos: metade das listas passa de dez minutos, e metade dos tutoriais não chega a três. Não dá para dizer que alongar o vídeo aumenta a audiência.",
+      "counterpoint": "Duração e formato andam juntos: 10 das 14 listas passam de dez minutos, e 47 dos 87 tutoriais não chegam a três. Não dá para dizer que alongar o vídeo aumenta a audiência.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "O valor do meio é 368 visualizações nos 79 vídeos com menos de três minutos, 1.780 nos 37 de três a seis, 4.138 nos 54 de seis a doze e 8.059 nos 16 mais longos.",
+          "text": "O valor do meio é 368 visualizações nos 79 vídeos com menos de três minutos, 1.780 nos 37 de três a seis, 4.138 nos 54 de seis a doze e 8.059 nos 16 mais longos. Sem as listas, as duas últimas faixas caem para 2.417 e 7.834.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -2252,7 +2269,7 @@
           "publishedAt": "2026-02-03",
           "readAt": "2026-12-24",
           "market": "brazil",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
@@ -2318,21 +2335,38 @@
     {
       "id": "interesse-por-formato",
       "tag": "interesse comercial",
-      "title": "Em inglês, a lista é o formato mais ligado a comissão e patrocínio: o conteúdo de escolha mais visto costuma vir de quem ganha com ela",
+      "title": "Em inglês, a lista é o formato com mais sinal de comissão ou patrocínio, e os vídeos de escolha mais vistos têm todos algum interesse comercial",
       "reach": "223 vídeos em inglês de quatro formatos",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "O sinal vem do texto público. Ele mostra que há interesse, não que a opinião foi comprada, e um acordo não declarado não aparece.",
+      "counterpoint": "O sinal vem do texto público. Ele mostra que há interesse, não que a opinião foi comprada, e um acordo não declarado não aparece. A marca também tende a procurar canais maiores, o que pode explicar parte das visualizações.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Há sinal de interesse comercial em 15 das 19 listas, 32 das 63 resenhas, 19 das 42 comparações e 41 dos 99 tutoriais.",
+          "text": "Há sinal de interesse comercial em 16 das 19 listas, 32 das 63 resenhas, 19 das 42 comparações e 41 dos 99 tutoriais.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Leitura de título, descrição e fala em busca de link de comissão, cupom, patrocínio ou produto próprio",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Entre listas, comparações e resenhas, os 10 vídeos mais vistos têm sinal de interesse comercial. No conjunto dos três formatos, são 67 de 124.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Listas, comparações e resenhas de terceiros em inglês, ordenadas por visualizações. Leitura de título, descrição e fala em busca de link de comissão, cupom, patrocínio ou produto próprio",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",
@@ -2360,7 +2394,7 @@
         },
         {
           "kind": "video",
-          "text": "58.672 visualizações com uma lista de cinco programas sem sinal comercial encontrado.",
+          "text": "58.672 visualizações com uma lista de cinco programas que, na fala, chama a Jamie de parceira do vídeo.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -2370,7 +2404,7 @@
           "publishedAt": "2026-03-03",
           "readAt": "2026-12-24",
           "market": "abroad",
-          "isInterested": false,
+          "isInterested": true,
           "warnings": [
             "market_from_language"
           ]
