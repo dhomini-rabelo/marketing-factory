@@ -59,16 +59,35 @@ describe('YouTube creators chapter', () => {
     expect(within(payments).getAllByRole('listitem')).toHaveLength(1)
   })
 
-  it('links the sponsored videos of each brand', () => {
-    const videos = [{ ...video!, commercialSignal: 'sponsored' as const, mainBrand: 'Fathom' }]
+  it('links the sponsored videos of each payer', () => {
+    const videos = [{ ...video!, commercialSignal: 'sponsored' as const, language: 'pt' as const, mainBrand: 'Fathom' }]
     render(<CreatorsChapter research={{ ...STUDY_RESEARCH, videos }} />)
-    const sponsorship = screen.getByRole('region', { name: 'Publicidade por marca' })
+    const sponsorship = screen.getByRole('region', { name: 'Publicidade em português' })
 
     expect(within(sponsorship).getByText('Fathom')).toBeInTheDocument()
     expect(within(sponsorship).getByRole('link', { name: video!.title })).toHaveAttribute(
       'href',
       expect.stringContaining(video!.id),
     )
+  })
+
+  it('separates the languages and groups by who paid, not by the brand of the video', () => {
+    const paid = { ...video!, commercialSignal: 'sponsored' as const, mainBrand: 'Meetily' }
+    const videos = [
+      { ...paid, id: 'pt-1', title: 'Vídeo em português', language: 'pt' as const, mainBrand: 'tl;dv' },
+      { ...paid, id: 'en-1', title: 'Vídeo pago pela Zapier', language: 'en' as const, sponsor: 'Zapier' },
+    ]
+    render(<CreatorsChapter research={{ ...STUDY_RESEARCH, videos }} />)
+    const portuguese = within(screen.getByRole('region', { name: 'Publicidade em português' }))
+    const english = within(screen.getByRole('region', { name: 'Publicidade em inglês' }))
+
+    expect(screen.getByRole('heading', { name: 'Publicidade em português · 1 vídeo' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Publicidade em inglês · 1 vídeo' })).toBeInTheDocument()
+    expect(portuguese.getByRole('cell', { name: 'tl;dv' })).toBeInTheDocument()
+    expect(portuguese.queryByRole('link', { name: 'Vídeo pago pela Zapier' })).not.toBeInTheDocument()
+    expect(english.getByRole('cell', { name: 'Zapier' })).toBeInTheDocument()
+    expect(english.queryByRole('cell', { name: 'Meetily' })).not.toBeInTheDocument()
+    expect(english.getByText(/o vídeo é sobre Meetily/)).toBeInTheDocument()
   })
 
   it('opens the complete list of creators, without the product fit', async () => {

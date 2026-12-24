@@ -20,6 +20,7 @@ export function SponsoredBrandRow({ brand, videos }: SponsoredBrand) {
               <span className="text-[11.5px] text-ink-3">
                 {' '}
                 · {video.channelName} · {formatNumber(video.views)} visualizações
+                {video.sponsor && video.mainBrand ? ` · o vídeo é sobre ${video.mainBrand}` : null}
               </span>
             </li>
           ))}

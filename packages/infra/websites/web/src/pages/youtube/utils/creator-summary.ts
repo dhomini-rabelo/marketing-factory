@@ -1,4 +1,4 @@
-import type { YoutubeCreator, YoutubeThirdPartyVideo } from '@/api/models/youtube-research'
+import type { YoutubeCreator, YoutubeLanguage, YoutubeThirdPartyVideo } from '@/api/models/youtube-research'
 import { CREATOR_TYPE_LABELS, FIT_LABELS } from '@/pages/youtube/utils/creator-labels'
 
 export type CreatorCount = {
@@ -10,6 +10,11 @@ export type CreatorCount = {
 export type SponsoredBrand = {
   brand: string
   videos: YoutubeThirdPartyVideo[]
+}
+
+export type LanguagePayers = {
+  language: YoutubeLanguage
+  payers: SponsoredBrand[]
 }
 
 const SUBSCRIBER_BANDS = [
@@ -60,14 +65,33 @@ export function countByFit(creators: YoutubeCreator[]): CreatorCount[] {
     .filter(({ channels }) => channels > 0)
 }
 
-export function groupSponsoredVideos(videos: YoutubeThirdPartyVideo[]): SponsoredBrand[] {
+function groupByBrand(
+  videos: YoutubeThirdPartyVideo[],
+  readBrand: (video: YoutubeThirdPartyVideo) => string | null,
+): SponsoredBrand[] {
   const groups = new Map<string, YoutubeThirdPartyVideo[]>()
   for (const video of videos) {
     if (video.commercialSignal !== 'sponsored') continue
-    const brand = video.mainBrand ?? 'marca não identificada'
+    const brand = readBrand(video) ?? 'marca não identificada'
     groups.set(brand, [...(groups.get(brand) ?? []), video])
   }
   return Array.from(groups, ([brand, sponsored]) => ({ brand, videos: sponsored })).sort(
     (first, second) => second.videos.length - first.videos.length,
   )
+}
+
+export function groupSponsoredVideos(videos: YoutubeThirdPartyVideo[]): SponsoredBrand[] {
+  return groupByBrand(videos, ({ mainBrand }) => mainBrand)
+}
+
+export function groupPayersByLanguage(videos: YoutubeThirdPartyVideo[]): LanguagePayers[] {
+  return (['pt', 'en', 'other'] as const)
+    .map((language) => ({
+      language,
+      payers: groupByBrand(
+        videos.filter((video) => video.language === language),
+        ({ sponsor, mainBrand }) => sponsor ?? mainBrand,
+      ),
+    }))
+    .filter(({ payers }) => payers.length > 0)
 }
