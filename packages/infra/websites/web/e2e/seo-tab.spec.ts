@@ -270,6 +270,9 @@ test.describe('aba SEO e navegação do projeto', () => {
       expect(postPrompt).toContain('/calendar/post-status')
       expect(postPrompt).toContain('jq -n --rawfile content')
       expect(postPrompt).toContain('generated:true,content:$content')
+      expect(postPrompt).toContain('## Imagens do post')
+      expect(postPrompt).toContain('### Imagem 1: capa')
+      expect(postPrompt).toContain('- Texto alternativo:')
       expect(postPrompt).not.toContain('{{')
     })
 
@@ -433,6 +436,108 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(dialogOf(notGenerated).getByText(NOT_GENERATED_MESSAGE)).toBeVisible()
     })
   })
+
+  test('imagens do post: painel com um cartão por imagem e Copiar prompt, post sem a seção sem painel e o contador na lista', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request)
+    const today = formatIsoDate(new Date())
+    const withImages: CalendarBodyPost = {
+      date: today,
+      title: 'Como cobrar assinatura em oficina pequena',
+      mainQuery: 'cobrar assinatura oficina',
+      intent: 'informacional',
+      type: 'guia',
+      reason: 'Consulta perto do top 10',
+      newsUrl: null,
+      isGenerated: true,
+    }
+    const withoutImages: CalendarBodyPost = {
+      ...withImages,
+      title: 'Checklist de revisão para a oficina',
+      mainQuery: 'checklist revisão oficina',
+      type: 'checklist',
+    }
+    await saveDocumentViaApi(request, project.id, {
+      title: POST_CALENDAR_DOCUMENT_TITLE,
+      description: 'Documento do calendário gravado pelo e2e',
+      body: buildPostCalendarBody({ generatedAt: today, posts: [withImages, withoutImages] }),
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: withImages.date,
+      title: withImages.title,
+      generated: true,
+      content: POST_TEXT_WITH_IMAGES,
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: withoutImages.date,
+      title: withoutImages.title,
+      generated: true,
+      content: POST_TEXT,
+    })
+
+    const generatedList = page.getByRole('article', { name: 'Posts gerados' })
+    const dialogOf = (post: CalendarBodyPost) => page.getByRole('dialog', { name: `Post: ${post.title}` })
+
+    await page.goto(`/projects/${project.id}/channels/seo`)
+    await returnToWindow(page)
+
+    await test.step('lista Posts gerados: "3 imagens" só no post com a seção', async () => {
+      const withImagesButton = generatedList.getByRole('button', { name: new RegExp(withImages.title) })
+      const withoutImagesButton = generatedList.getByRole('button', { name: new RegExp(withoutImages.title) })
+      await expect(withImagesButton).toContainText('com texto')
+      await expect(withImagesButton).toContainText(`${POST_IMAGES.length} imagens`)
+      await expect(withoutImagesButton).toContainText('com texto')
+      await expect(withoutImagesButton).not.toContainText(/\d+ imagens?/)
+    })
+
+    await test.step('modal: o painel Imagens do post traz um cartão por imagem, e o texto antes dele segue como Markdown', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(withImages.title) }).click()
+      const dialog = dialogOf(withImages)
+      await expect(dialog.getByRole('heading', { name: 'Comece pelo cliente recorrente' })).toBeVisible()
+      await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
+
+      const panel = dialog.getByRole('region', { name: 'Imagens do post' })
+      await expect(panel).toBeVisible()
+      await expect(panel.getByRole('article')).toHaveCount(POST_IMAGES.length)
+      for (const image of POST_IMAGES) {
+        const card = panel.getByRole('article', { name: image.name })
+        await expect(card).toContainText(image.placement)
+        await expect(card).toContainText(image.altText)
+        await expect(card.locator('pre')).toHaveText(image.prompt)
+        await expect(card.getByRole('button', { name: 'Copiar prompt' })).toBeVisible()
+      }
+      await expect(dialog.getByRole('heading', { name: 'Imagens do post', level: 2 })).toHaveCount(0)
+    })
+
+    await test.step('Copiar prompt: copia só o prompt do cartão e mostra Copiado só nele', async () => {
+      const dialog = dialogOf(withImages)
+      const panel = dialog.getByRole('region', { name: 'Imagens do post' })
+      const [cover, body] = POST_IMAGES.map((image) => panel.getByRole('article', { name: image.name }))
+
+      await body.getByRole('button', { name: 'Copiar prompt' }).click()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(POST_IMAGES[1].prompt)
+      await expect(body.getByText('Copiado')).toBeVisible()
+      await expect(cover.getByText('Copiado')).toHaveCount(0)
+
+      await cover.getByRole('button', { name: 'Copiar prompt' }).click()
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(POST_IMAGES[0].prompt)
+      await expect(cover.getByText('Copiado')).toBeVisible()
+
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    })
+
+    await test.step('post sem a seção: o modal não mostra o painel Imagens do post', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(withoutImages.title) }).click()
+      const dialog = dialogOf(withoutImages)
+      await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
+      await expect(dialog.getByRole('region', { name: 'Imagens do post' })).toHaveCount(0)
+      await expect(dialog.getByText('Imagens do post')).toHaveCount(0)
+      await expect(dialog.getByRole('button', { name: 'Copiar prompt' })).toHaveCount(0)
+    })
+  })
 })
 
 const POST_TEXT_META_DESCRIPTION = 'Aprenda a cobrar assinatura na oficina sem perder o cliente antigo.'
@@ -445,6 +550,42 @@ const POST_TEXT = [
   '## Comece pelo cliente recorrente',
   '',
   'Texto do post gravado pelo e2e.',
+].join('\n')
+const POST_IMAGES = [
+  {
+    name: 'Imagem 1: capa',
+    placement: 'capa do post',
+    altText: 'Dono de oficina conferindo o plano de assinatura no balcão',
+    prompt:
+      'Flat illustration of a small auto repair shop owner reviewing a subscription plan at the counter, soft teal palette, no text, 16:9',
+  },
+  {
+    name: 'Imagem 2: cliente recorrente',
+    placement: 'depois do título Comece pelo cliente recorrente',
+    altText: 'Cliente recebendo as chaves do carro depois da revisão',
+    prompt:
+      'Flat illustration of a customer receiving car keys after a service, same soft teal palette and style as the cover, no text, 16:9',
+  },
+  {
+    name: 'Imagem 3: cobrança mensal',
+    placement: 'depois do último parágrafo',
+    altText: 'Calendário com a cobrança mensal marcada',
+    prompt:
+      'Flat illustration of a monthly calendar with a recurring payment marked, same soft teal palette and style as the cover, no text, 16:9',
+  },
+]
+const POST_TEXT_WITH_IMAGES = [
+  POST_TEXT,
+  '',
+  '## Imagens do post',
+  '',
+  ...POST_IMAGES.flatMap((image) => [
+    `### ${image.name}`,
+    `- Onde entra: ${image.placement}`,
+    `- Texto alternativo: ${image.altText}`,
+    `- Prompt: ${image.prompt}`,
+    '',
+  ]),
 ].join('\n')
 const TEXT_NOT_SENT_MESSAGE = 'Este post está marcado como gerado, mas o texto não foi enviado ao app.'
 const NOT_GENERATED_MESSAGE = 'Este post ainda não foi gerado.'

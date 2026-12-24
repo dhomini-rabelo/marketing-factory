@@ -10,6 +10,7 @@ import { openSeoTab } from '@e2e/helpers/seo-tabs'
 import { returnToWindow } from '@e2e/helpers/window'
 
 const COMPETITOR_TAB_NAME = 'Fireflies.ai'
+const NO_IMAGE_KINDS_TAB_NAME = 'tl;dv'
 
 test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba e uma janela de detalhe abrem', async ({
   page,
@@ -50,6 +51,20 @@ test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba
   await tabs.getByRole('button', { name: COMPETITOR_TAB_NAME }).click()
   await expect(tabs.getByRole('button', { name: COMPETITOR_TAB_NAME })).toHaveAttribute('aria-pressed', 'true')
   await expect(page.getByRole('button', { name: 'voltar à visão geral' })).toBeVisible()
+
+  const imagesSection = page.locator('section[data-secao="Imagens por post"]')
+  const imageKinds = imagesSection.locator('[data-bloco="tipo-de-imagem"]')
+  await expect(imagesSection.getByRole('heading', { name: 'Imagens por post', level: 3 })).toBeVisible()
+  await expect(imageKinds.getByRole('heading', { name: 'Tipo de imagem', level: 4 })).toBeVisible()
+  await expect(imageKinds.getByRole('listitem')).toHaveText(['captura da plataforma', 'ilustração'])
+  await expect(imageKinds).toContainText('Amostra de 6 imagens em 2 posts')
+  await expect(imageKinds.getByText('não coletado')).toHaveCount(0)
+
+  await tabs.getByRole('button', { name: NO_IMAGE_KINDS_TAB_NAME }).click()
+  await expect(tabs.getByRole('button', { name: NO_IMAGE_KINDS_TAB_NAME })).toHaveAttribute('aria-pressed', 'true')
+  await expect(imageKinds.getByText('não coletado')).toBeVisible()
+  await expect(imageKinds.getByRole('listitem')).toHaveCount(0)
+  await tabs.getByRole('button', { name: COMPETITOR_TAB_NAME }).click()
 
   await page.getByRole('button', { name: /^\d+ exemplos?$/ }).first().click()
   const examplesDialog = page.getByRole('dialog', { name: new RegExp(`^Exemplos de .* em ${COMPETITOR_TAB_NAME.replace('.', '\\.')}$`) })
