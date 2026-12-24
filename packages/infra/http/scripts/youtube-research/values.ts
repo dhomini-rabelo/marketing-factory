@@ -171,6 +171,18 @@ export function toBrandName(value: string | null) {
   return OTHER_BRANDS[name]
 }
 
+const LOWERCASE_BRANDS = [...Object.values(BRANDS), ...Object.values(OTHER_BRANDS)].filter(
+  (name) => name[0] === name[0].toLowerCase(),
+)
+
+export function capitalizeSentence(text: string | null) {
+  if (!text || LOWERCASE_BRANDS.some((name) => text.startsWith(name))) {
+    return text
+  }
+
+  return text[0].toUpperCase() + text.slice(1)
+}
+
 export function toDay(value: string | null) {
   return value ? value.slice(0, 10) : null
 }

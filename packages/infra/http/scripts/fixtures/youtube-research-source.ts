@@ -63,7 +63,7 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
   insert('class_afirmacoes', [videoId, 'tldv', 'critica'])
   insert('v_r_criadores', [
     'channel-1', 'Canal de exemplo', 'https://www.youtube.com/channel/channel-1', 'pt', 500, 0, 1, 900,
-    '2026-05-02', 'produtividade', 'reunioes', 3, 'audiencia propria', '', null,
+    '2026-05-02', 'produtividade', 'reunioes', 3, 'audiencia propria', '', 'afiliado da ferramenta',
   ])
   insert('v_r_criadores', [
     CURATED_CHANNEL_ID, 'Canal com texto curado', `https://www.youtube.com/channel/${CURATED_CHANNEL_ID}`, 'en',

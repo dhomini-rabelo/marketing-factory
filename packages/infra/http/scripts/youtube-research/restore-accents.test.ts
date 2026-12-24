@@ -11,11 +11,13 @@ describe('createAccentRestorer', () => {
     ['titulo levanta duvida, mas', 'título levanta dúvida, mas'],
     ['resenha generica do Tactiq (e golpe? pros e contras)', 'resenha genérica do Tactiq (é golpe? prós e contras)'],
     ['quem esta em cafes', 'quem está em cafés'],
+    ['Da para deixar, mas depois da reuniao da para perguntar', 'Dá para deixar, mas depois da reunião dá para perguntar'],
+    ['o que nao da para fazer', 'o que não dá para fazer'],
   ])('restores "%s"', (original, restored) => {
     expect(accents.restore(original)).toBe(restored)
   })
 
-  it.each(['pois duvida que seja caro', 'app que analise a aula', 'vai testar esta também', 'elogia e critica'])(
+  it.each(['pois duvida que seja caro', 'app que analise a aula', 'vai testar esta também', 'elogia e critica', 'da pra usar', 'sai da parede'])(
     'keeps "%s", where the word without accent is right',
     (text) => {
       expect(accents.restore(text)).toBe(text)

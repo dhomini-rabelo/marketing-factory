@@ -2,7 +2,15 @@ import type { YoutubeCreator } from '@domain/competitor-analysis'
 import type { CreatorTexts } from './curated-data'
 import type { ResearchSource } from './research-source'
 import type { AccentRestorer } from './restore-accents'
-import { COUNTRIES, CREATOR_TYPES, emptyToNull, toDay, toLanguage, translateOptional } from './values'
+import {
+  COUNTRIES,
+  CREATOR_TYPES,
+  capitalizeSentence,
+  emptyToNull,
+  toDay,
+  toLanguage,
+  translateOptional,
+} from './values'
 
 type CreatorRow = Pick<YoutubeCreator, 'channelId' | 'name' | 'url' | 'videosOnTopic' | 'viewsOnTopic' | 'fit'> & {
   language: string | null
@@ -49,7 +57,8 @@ export function readCreators(
     fit: emptyToNull(creator.fit),
     reason: curatedTexts[creator.channelId]?.reason ?? accents.restoreOptional(creator.reason),
     evidenceUrl: emptyToNull(creator.evidenceUrl),
-    commercialNotes:
+    commercialNotes: capitalizeSentence(
       curatedTexts[creator.channelId]?.commercialNotes ?? accents.restoreOptional(creator.commercialNotes),
+    ),
   }))
 }

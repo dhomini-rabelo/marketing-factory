@@ -74,6 +74,7 @@ describe('load-youtube-research script', () => {
     expect(research.competitors[0]).toMatchObject({ name: 'tl;dv', mentions: { videos: 1, withCriticism: 1 } })
     expect(research.videos[0]).toMatchObject({ type: 'review', commercialSignal: 'sponsored' })
     expect(research.creators[0]).toMatchObject({ country: 'Brasil', subscribers: null, fit: 3 })
+    expect(research.creators[0].commercialNotes).toBe('Afiliado da ferramenta')
     expect(research.suggestions[0].language).toBe('pt')
     expect(research.conclusions).toHaveLength(6)
     expect(research.gaps).toHaveLength(10)

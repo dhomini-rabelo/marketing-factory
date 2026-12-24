@@ -108,7 +108,7 @@
     }
   ],
   "recommendation": {
-    "title": "Minha sugestão",
+    "title": "Sugestão",
     "body": [
       {
         "text": "comece com três vídeos em português (o botão de gravar que não aparece, ata com IA e um teste comparativo com a mesma reunião) e procure primeiro dois criadores brasileiros. Trate os três como teste: há sinais de procura, mas só 6 dos 41 vídeos em português de 2025 e 2026 passaram de 10 mil visualizações.",
@@ -548,7 +548,7 @@
         "title": "Comece pelos brasileiros que já mostraram uma ferramenta parecida",
         "body": [
           {
-            "text": "A ordem abaixo é sugestão minha. Ela pesa o encaixe do assunto, o público, a audiência recente e os sinais de relação comercial. \"Views típicas\" é a mediana dos vídeos recentes listados no canal.",
+            "text": "A ordem abaixo é uma sugestão. Ela pesa o encaixe do assunto, o público, a audiência recente e os sinais de relação comercial. \"Views típicas\" é a mediana dos vídeos recentes listados no canal.",
             "url": null
           }
         ]
@@ -1104,7 +1104,7 @@
         "title": "Comece pelas dúvidas que aparecem nas sugestões do YouTube e nos comentários",
         "body": [
           {
-            "text": "Os títulos e a ordem são sugestões minhas; a evidência vem dos dados. Nenhum tem audiência garantida: use a mediana de 1.263 visualizações dos tutoriais recentes em português como referência, não os sucessos de 2020 e 2021.",
+            "text": "Os títulos e a ordem são sugestões; a evidência vem dos dados. Nenhum tem audiência garantida: use a mediana de 1.263 visualizações dos tutoriais recentes em português como referência, não os sucessos de 2020 e 2021.",
             "url": null
           }
         ]
@@ -1113,7 +1113,7 @@
         "title": null,
         "body": [
           {
-            "text": "Eu deixaria o inglês para depois. As listas de 2025 e 2026 têm boa mediana (9.041), mas, no total, 15 das 19 mostram publicidade ou link de comissão. Lá, aparecer na lista de um criador tende a ser um caminho melhor que publicar mais uma comparação.",
+            "text": "A sugestão é deixar o inglês para depois. As listas de 2025 e 2026 têm boa mediana (9.041), mas, no total, 15 das 19 mostram publicidade ou link de comissão. Lá, aparecer na lista de um criador tende a ser um caminho melhor que publicar mais uma comparação.",
             "url": null
           }
         ]
