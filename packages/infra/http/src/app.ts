@@ -2,6 +2,7 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-posts'
 import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
@@ -41,6 +42,7 @@ app.get('/projects/:id/documents', listDocuments)
 app.get('/projects/:id/documents/:slug', getDocument)
 app.put('/projects/:id/documents', saveDocument)
 app.patch('/projects/:id/calendar/post-status', markCalendarPost)
+app.get('/projects/:id/calendar/posts', listCalendarPosts)
 
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)

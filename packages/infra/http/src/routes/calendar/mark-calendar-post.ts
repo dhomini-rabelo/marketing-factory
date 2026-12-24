@@ -1,7 +1,7 @@
 import type { NextFunction, Request, Response } from 'express'
 import { MarkCalendarPostUseCase } from '@domain/projects'
 import { HttpStatus } from '@modules/utils'
-import { documentRepository, projectRepository } from '@infra/http/repositories'
+import { calendarPostRepository, documentRepository, projectRepository } from '@infra/http/repositories'
 import {
   calendarProjectParamsSchema,
   markCalendarPostBodySchema,
@@ -10,6 +10,7 @@ import {
 const markCalendarPostUseCase = new MarkCalendarPostUseCase({
   project: projectRepository,
   document: documentRepository,
+  calendarPost: calendarPostRepository,
 })
 
 export async function markCalendarPost(request: Request, response: Response, next: NextFunction) {

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { DangerErrors, DomainError } from '@domain/base'
 import { makeDocument } from '@domain/projects/application/__tests__/factories/document'
 import { makeProject } from '@domain/projects/application/__tests__/factories/project'
+import { InMemoryCalendarPostRepository } from '@domain/projects/application/__tests__/repositories/calendar-post'
 import { InMemoryDocumentRepository } from '@domain/projects/application/__tests__/repositories/document'
 import { InMemoryProjectRepository } from '@domain/projects/application/__tests__/repositories/project'
 import { some } from '@domain/projects/application/__tests__/utils/some'
@@ -26,13 +27,19 @@ const OLD_BODY = [
 describe('MarkCalendarPostUseCase', () => {
   let projectRepository: InMemoryProjectRepository
   let documentRepository: InMemoryDocumentRepository
+  let calendarPostRepository: InMemoryCalendarPostRepository
   let sut: MarkCalendarPostUseCase
   let projectId: string
 
   beforeEach(async () => {
     projectRepository = new InMemoryProjectRepository()
     documentRepository = new InMemoryDocumentRepository()
-    sut = new MarkCalendarPostUseCase({ project: projectRepository, document: documentRepository })
+    calendarPostRepository = new InMemoryCalendarPostRepository()
+    sut = new MarkCalendarPostUseCase({
+      project: projectRepository,
+      document: documentRepository,
+      calendarPost: calendarPostRepository,
+    })
     const project = makeProject()
     await projectRepository.create(project)
     projectId = project.id.toValue()
@@ -139,5 +146,57 @@ describe('MarkCalendarPostUseCase', () => {
     const failure = sut.execute({ projectId: some.string(), date: '2026-12-10', title: 'x', generated: true })
 
     await expect(failure).rejects.toMatchObject({ response: { code: 'PROJECT_NOT_FOUND' } })
+  })
+
+  describe('post content', () => {
+    const post = { date: '2026-12-10', title: 'Como fazer ata' }
+
+    it('saves the content with the status when content is sent', async () => {
+      await saveCalendar(OLD_BODY)
+
+      await sut.execute({ projectId, ...post, generated: true, content: '# Como fazer ata\n\nTexto' })
+
+      expect(calendarPostRepository.items).toHaveLength(1)
+      expect(calendarPostRepository.items[0]).toMatchObject({ ...post, content: '# Como fazer ata\n\nTexto' })
+      expect(calendarPostRepository.items[0].projectId.toValue()).toBe(projectId)
+      expect(readBody()).toContain('Como fazer ata | ata | aprender | conteúdo novo | tema | — | gerado |')
+    })
+
+    it('replaces the saved content when the same post is sent again', async () => {
+      await saveCalendar(OLD_BODY)
+
+      await sut.execute({ projectId, ...post, generated: true, content: 'first' })
+      await sut.execute({ projectId, ...post, generated: true, content: 'second' })
+
+      expect(calendarPostRepository.items.map((item) => item.content)).toEqual(['second'])
+    })
+
+    it('keeps the saved content when the status changes without content', async () => {
+      await saveCalendar(OLD_BODY)
+      await sut.execute({ projectId, ...post, generated: true, content: 'texto salvo' })
+
+      await sut.execute({ projectId, ...post, generated: true })
+
+      expect(calendarPostRepository.items.map((item) => item.content)).toEqual(['texto salvo'])
+    })
+
+    it('keeps the saved content when the post is marked as not generated', async () => {
+      await saveCalendar(OLD_BODY)
+      await sut.execute({ projectId, ...post, generated: true, content: 'texto salvo' })
+
+      await sut.execute({ projectId, ...post, generated: false })
+
+      expect(calendarPostRepository.items.map((item) => item.content)).toEqual(['texto salvo'])
+      expect(readBody()).toContain('Como fazer ata | ata | aprender | conteúdo novo | tema | — | não gerado |')
+    })
+
+    it('does not save anything when the post is not in the calendar', async () => {
+      await saveCalendar(OLD_BODY)
+
+      const failure = sut.execute({ projectId, date: '2026-12-11', title: 'Outro', generated: true, content: 'texto' })
+
+      await expect(failure).rejects.toMatchObject({ response: { code: CALENDAR_POST_NOT_FOUND } })
+      expect(calendarPostRepository.items).toEqual([])
+    })
   })
 })

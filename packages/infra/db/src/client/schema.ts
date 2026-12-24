@@ -22,6 +22,14 @@ export function createSchema(database: Database): void {
       updated_at TEXT NOT NULL,
       UNIQUE (project_id, slug)
     );
+    CREATE TABLE IF NOT EXISTS calendar_posts (
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (project_id, date, title)
+    );
     CREATE TABLE IF NOT EXISTS channel_analyses (
       id TEXT NOT NULL,
       project_id TEXT NOT NULL REFERENCES projects(id),
