@@ -285,6 +285,10 @@ describe('X prompts', () => {
     expect(START_PILOT).not.toContain('semestre')
   })
 
+  it('tells that the number of each stage is its ceiling of seen posts', () => {
+    expect(START_PILOT).toContain('O número em cada etapa é o teto de posts vistos nela')
+  })
+
   it('leaves no mark to be replaced', () => {
     EVERY_PROMPT.forEach((prompt) => {
       expect(prompt).not.toMatch(/\{(PROJETO|RODADAS|RODADA|ABANDONADA)\}/)
@@ -456,7 +460,7 @@ describe('X prompts', () => {
   })
 
   it.each([
-    'Se o searchCheck falhar e recent não tiver lido desde o start do trimestre 4, refaça também o 4 por essa ordem, com 15 vistos a mais, que contam no teto de 300 do dia: chegou a 300, pare',
+    'Se o searchCheck falhar e recent tiver parado no limite antes de completar os 90 dias, refaça também o 4 por essa ordem, com 15 vistos a mais, que contam no teto de 300 do dia: chegou a 300, pare',
   ])('redoes the newest quarter "%s"', (rule) => {
     expect(START_FULL).toContain(rule)
   })
