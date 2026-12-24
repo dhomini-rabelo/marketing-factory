@@ -1,4 +1,4 @@
-import { XStageStatus } from '@/api/models/x'
+import { type XRound, XStageStatus, XTool } from '@/api/models/x'
 import type { XLimits } from '@/api/models/x-competitor'
 
 type XSearchMade = {
@@ -12,6 +12,10 @@ export type XMissingReasonInput = {
   limits?: XLimits | null
   search?: XSearchMade | null
   isOldSample?: boolean
+}
+
+export function isXOldSample(round: Pick<XRound, 'tool'>): boolean {
+  return round.tool === XTool.CLAUDE_CODE
 }
 
 export function explainXMissing(input: XMissingReasonInput): string {

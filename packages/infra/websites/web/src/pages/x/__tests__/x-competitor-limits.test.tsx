@@ -1,6 +1,6 @@
 import { within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XCompetitor, XStage, XStageStatus, XTool } from '@/api/models/x'
 import {
   XCoverageStatus,
   XPostSource,
@@ -120,6 +120,18 @@ describe('ritmo e limites do concorrente no X', () => {
 
     expect(element.textContent).toContain('Ainda não coletado')
     expect(section.queryByRole('list', { name: WEEKS })).toBeNull()
+  })
+
+  it('na amostra antiga, a cobertura da busca não fazia parte da leitura', async () => {
+    const competitor = buildFoundCompetitor({
+      coverage: [buildCoverage(1, XCoverageStatus.NOT_STARTED)],
+    })
+    const view = await openXCompetitor(competitor, {}, { tool: XTool.CLAUDE_CODE })
+    const element = view.tab.getByRole('region', { name: SECTION })
+
+    expect(within(element).getByText('não fazia parte desta leitura')).toBeInTheDocument()
+    expect(within(element).queryByRole('list', { name: 'Cobertura da busca' })).toBeNull()
+    expect(element.textContent).not.toContain('Ainda não procurado')
   })
 
   it('mostra cada trimestre procurado com datas, termo, método e situação', async () => {

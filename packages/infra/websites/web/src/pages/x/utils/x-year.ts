@@ -1,5 +1,10 @@
 import type { XCompetitor, XIndicators } from '@/api/models/x'
-import { XCoverageStatus, XOpening, type XPost } from '@/api/models/x-competitor'
+import {
+  type XCoverage,
+  XCoverageStatus,
+  XOpening,
+  type XPost,
+} from '@/api/models/x-competitor'
 import { buildXCompetitorKey } from './x-competitor-keys'
 import { buildXIndicatorFocusKey } from './x-focus-key'
 import { X_OPENING_LABELS } from './x-labels'
@@ -26,6 +31,16 @@ export type XYearRepeat = {
   label: string
   quarters: number
   sample: number
+}
+
+export function isXYearNotSearched(coverage: XCoverage[]): boolean {
+  return coverage.every((item) => item.status === XCoverageStatus.NOT_STARTED)
+}
+
+export function hasXQuarterPosts(competitorName: string, indicators: XIndicators): boolean {
+  return indicators.posts.some(
+    (item) => item.competitor === competitorName && item.quarter !== null,
+  )
 }
 
 export function listXQuarterPosts(

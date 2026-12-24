@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XCompetitor, XStage, XStageStatus, XTool } from '@/api/models/x'
 import {
   XAffiliationEvidenceType,
   XPostFormat,
@@ -158,6 +158,17 @@ describe('quem fala pela empresa no X', () => {
     expect(element.textContent).toContain('A procura por pessoas não terminou')
     expect(listRows(element)).toHaveLength(1)
     expect(element.textContent).not.toContain('Nenhuma pessoa')
+  })
+
+  it('na amostra antiga diz que a procura não fazia parte da leitura', async () => {
+    const competitor = buildFoundCompetitor({
+      stages: buildStages(XStageStatus.DONE, { [XStage.PEOPLE]: XStageStatus.NOT_STARTED }),
+    })
+    const view = await openXCompetitor(competitor, {}, { tool: XTool.CLAUDE_CODE })
+    const element = view.tab.getByRole('region', { name: SECTION })
+
+    expect(within(element).getAllByText('não fazia parte desta leitura')).toHaveLength(1)
+    expect(element.textContent).not.toContain('não terminou')
   })
 
   it('abre a pessoa quando a prova leva a um post dela', async () => {

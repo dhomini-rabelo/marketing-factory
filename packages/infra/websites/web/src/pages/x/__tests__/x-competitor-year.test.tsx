@@ -1,5 +1,6 @@
 import { within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { XTool } from '@/api/models/x'
 import { XCoverageStatus, XOpening, XPostSource } from '@/api/models/x-competitor'
 import {
   buildCoverage,
@@ -84,6 +85,46 @@ describe('aba do concorrente: o ano em quatro partes', () => {
     expect(card(RANGES[1]).getByText('A busca do X devolveu erro')).toBeInTheDocument()
     expect(card(RANGES[2]).getByText('A busca parou antes do fim')).toBeInTheDocument()
     expect(card(RANGES[3]).getByText('Ainda não procurado')).toBeInTheDocument()
+  })
+
+  it('na amostra antiga sem post nos trimestres diz uma vez que não fazia parte', async () => {
+    const competitor = buildFoundCompetitor({
+      coverage: ([1, 2, 3, 4] as const).map((quarter) =>
+        buildCoverage(quarter, XCoverageStatus.NOT_STARTED),
+      ),
+    })
+    const { section } = await openXCompetitor(competitor, {}, { tool: XTool.CLAUDE_CODE })
+    const performance = section(SECTION)
+
+    const heading = await performance.findByRole('heading', { name: 'O ano em quatro partes' })
+    const year = within(heading.parentElement as HTMLElement)
+
+    expect(year.getByText('não fazia parte desta leitura')).toBeInTheDocument()
+    expect(performance.queryByRole('list', { name: 'Trimestres' })).not.toBeInTheDocument()
+    expect(performance.queryByText('Ainda não procurado')).not.toBeInTheDocument()
+    expect(performance.queryByText(/Nada se repete/)).not.toBeInTheDocument()
+  })
+
+  it('na amostra antiga com post num trimestre, os outros dizem que não fazia parte', async () => {
+    const competitor = buildFoundCompetitor({
+      coverage: [
+        buildCoverage(1, XCoverageStatus.NOT_STARTED),
+        buildCoverage(2, XCoverageStatus.NOT_STARTED),
+      ],
+      posts: [buildPost(1, { text: 'Post antigo' })],
+    })
+    const { section } = await openXCompetitor(
+      competitor,
+      { posts: [buildPostIndicator(1, { quarter: 1, quarterRank: 1, interactions: 9 })] },
+      { tool: XTool.CLAUDE_CODE },
+    )
+    const card = (range: string) =>
+      within(section(SECTION).getByRole('listitem', { name: range }))
+
+    expect(card(RANGES[0]).getByText(/Melhor post/)).toHaveTextContent('Interações: 9')
+    expect(card(RANGES[0]).queryByText('não fazia parte desta leitura')).not.toBeInTheDocument()
+    expect(card(RANGES[1]).getByText('não fazia parte desta leitura')).toBeInTheDocument()
+    expect(section(SECTION).queryByText('Ainda não procurado')).not.toBeInTheDocument()
   })
 
   it('mostra o que se repete em dois trimestres ou mais', async () => {

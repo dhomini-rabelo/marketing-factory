@@ -8,6 +8,8 @@ import {
   X_TABLE_CLASS_NAME,
   X_TABLE_HEADER_CLASS_NAME,
 } from '@/pages/x/components/competitor/x-table-class-names'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { isXOldSample } from '@/pages/x/utils/x-missing-reason'
 import { rankXRepresentatives, X_PEOPLE_LIMIT } from '@/pages/x/utils/x-people'
 
 type XPeopleSectionProps = {
@@ -15,17 +17,21 @@ type XPeopleSectionProps = {
 }
 
 export function XPeopleSection({ competitor }: XPeopleSectionProps) {
+  const { round } = useXRound()
   const { representatives, representativeSearch, limits } = competitor
   const isDone = competitor.stages[XStage.PEOPLE] === XStageStatus.DONE
   const isReasonRecorded = limits.missing.some((item) => item.field === 'representatives')
+  const isNotRead = isXOldSample(round) && !isDone && representatives.length === 0
 
   return (
     <section aria-label="Quem fala pela empresa" className="grid gap-3">
       <h3 className="text-base font-bold">
         Quem fala pela empresa ({representatives.length})
       </h3>
-      {!isDone && <p className="text-ink-2">A procura por pessoas não terminou</p>}
-      {isReasonRecorded && <XReason field="representatives" limits={limits} />}
+      {!isDone && !isNotRead && (
+        <p className="text-ink-2">A procura por pessoas não terminou</p>
+      )}
+      {(isReasonRecorded || isNotRead) && <XReason field="representatives" limits={limits} />}
       {representatives.length >= X_PEOPLE_LIMIT && (
         <p>Teto de {X_PEOPLE_LIMIT} atingido: pode haver mais</p>
       )}

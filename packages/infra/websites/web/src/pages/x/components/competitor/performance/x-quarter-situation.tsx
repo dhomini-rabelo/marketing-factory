@@ -1,5 +1,7 @@
 import { XCoverageStatus, type XCoverage, type XLimits } from '@/api/models/x-competitor'
 import { XReason } from '@/pages/x/components/common/x-reason'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { isXOldSample } from '@/pages/x/utils/x-missing-reason'
 import { X_COVERAGE_LABELS, type XQuarterPosts } from '@/pages/x/utils/x-year'
 
 type XQuarterSituationProps = {
@@ -9,12 +11,19 @@ type XQuarterSituationProps = {
 }
 
 export function XQuarterSituation({ coverage, limits, posts }: XQuarterSituationProps) {
+  const { round } = useXRound()
   const hasPosts = posts.top.length > 0
+  const isNotRead = isXOldSample(round) && coverage.status === XCoverageStatus.NOT_STARTED
   const isContradicted = hasPosts && coverage.status === XCoverageStatus.CONFIRMED_EMPTY
-  const label = isContradicted ? undefined : X_COVERAGE_LABELS[coverage.status]
+  const label =
+    isContradicted || isNotRead ? undefined : X_COVERAGE_LABELS[coverage.status]
 
   if (!hasPosts && posts.hasHiddenInteractions) {
     return <p className="text-ink-2">{label ?? 'O X não mostrou as interações dos posts'}</p>
+  }
+
+  if (isNotRead && !hasPosts) {
+    return <XReason field="coverage" />
   }
 
   if (!label) {

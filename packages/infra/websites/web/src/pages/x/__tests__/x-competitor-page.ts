@@ -1,5 +1,5 @@
 import { screen, within } from '@testing-library/react'
-import type { XCompetitor, XIndicators } from '@/api/models/x'
+import type { XCompetitor, XIndicators, XRound } from '@/api/models/x'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import { NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { buildRound } from '@/pages/x/__tests__/x-util-fixtures'
@@ -7,8 +7,9 @@ import { buildRound } from '@/pages/x/__tests__/x-util-fixtures'
 export async function openXCompetitor(
   competitor: XCompetitor,
   indicators: Partial<XIndicators> = {},
+  round: Partial<XRound> = {},
 ) {
-  const view = renderXRounds([buildRound({ competitors: [competitor] })], {
+  const view = renderXRounds([buildRound({ competitors: [competitor], ...round })], {
     indicators: buildIndicators(indicators),
   })
   const tabs = await screen.findByRole('navigation', { name: /concorrentes/ })

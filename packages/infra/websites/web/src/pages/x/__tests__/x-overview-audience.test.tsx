@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XCompetitor, XStage, XStageStatus, XTool } from '@/api/models/x'
 import { type XSignal, XSignalKind, XSignalOrigin } from '@/api/models/x-competitor'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import {
@@ -150,6 +150,16 @@ describe('X overview: what the audience says about each one', () => {
 
     expect(await within(section).findByText('Ainda não coletado')).toBeVisible()
     expect(within(section).queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('says the old sample did not cover the audience', async () => {
+    renderXRounds([buildRound({ tool: XTool.CLAUDE_CODE, signalTopics: TOPICS })], {
+      indicators: buildIndicators({ indicators: [] }),
+    })
+    const section = await screen.findByRole('region', { name: 'O que o público diz de cada um' })
+
+    expect(await within(section).findByText('não fazia parte desta leitura')).toBeVisible()
+    expect(within(section).queryByText('Ainda não coletado')).not.toBeInTheDocument()
   })
 
   it('paints each cell relative to the highest one', () => {

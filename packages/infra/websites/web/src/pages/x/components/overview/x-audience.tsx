@@ -1,3 +1,4 @@
+import { XStageStatus } from '@/api/models/x'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XAudienceMatrix } from '@/pages/x/components/overview/x-audience-matrix'
 import { XOverviewSection } from '@/pages/x/components/overview/x-overview-section'
@@ -29,7 +30,9 @@ export function XAudience() {
       }
     >
       {!indicators && <p className="text-ink-2">{X_LOAD_FAILED}</p>}
-      {indicators && !hasCollected && <p className="text-ink-2">Ainda não coletado</p>}
+      {indicators && !hasCollected && (
+        <XReason field="signals" stage={XStageStatus.NOT_STARTED} />
+      )}
       {indicators && hasCollected && !topRow && <XReason field="signals" />}
       {topRow && <XAudienceMatrix rows={rows} columns={columns} />}
     </XOverviewSection>
