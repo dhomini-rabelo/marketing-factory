@@ -93,6 +93,7 @@ describe('X overview spaces and agenda', () => {
     const cells = ['1', 'Gravar em português', 'Vídeo, 45 s', 'Pergunta', 'sem prova']
     cells.forEach((cell) => expect(agenda.getByText(cell)).toBeInTheDocument())
     expect(agenda.getByText('Deu certo se: salvos acima do normal')).toBeInTheDocument()
+    expect(agenda.getByText('#:')).toHaveClass('sr-only')
     const scenes = section.getByRole('list', { name: 'Cenas: Gravar em português', hidden: true })
     expect(scenes).toHaveTextContent('0–3 s · Imagem: tela do app · Fala: Já tentou?')
     expect(section.getByText('Confira antes de gravar')).toBeInTheDocument()
@@ -137,7 +138,7 @@ describe('X overview spaces and agenda', () => {
       buildIndicator({ key: 'baseline/medianInteractions/low', value: null, note }),
       buildIndicator({ key: highKey, value: null, note }),
     ]
-    const gap = {
+    const gap: XSynthesisDocument['gaps'][number] = {
       ...synthesis.gaps[0],
       evidence: [{ kind: XEvidenceKind.INDICATOR, key: highKey }],
     }

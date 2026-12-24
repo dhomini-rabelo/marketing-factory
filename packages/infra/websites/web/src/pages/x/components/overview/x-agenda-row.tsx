@@ -24,7 +24,7 @@ export function XAgendaRow({ item, position }: XAgendaRowProps) {
           )}
         >
           <span className="text-ink-2">
-            <span className="text-xs text-ink-3 sm:sr-only">#: </span>
+            <span className="sr-only">#: </span>
             <span>{position}</span>
           </span>
           <span>
