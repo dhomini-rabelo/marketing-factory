@@ -229,11 +229,12 @@ describe('SaveXCompetitorUseCase', () => {
     expect(saved.summary[0].evidenceUrls).toEqual([anonymousUrl])
   })
 
-  it('accepts a brand without account after reading only the mentions', async () => {
+  function makeDocumentWithoutAccount(
+    overrides: Partial<XCompetitorDocument> = {},
+  ): XCompetitorDocument {
     const base = makeXCompetitorDocument()
 
-    const response = await save({
-      ...base,
+    return makeXCompetitorDocument({
       profile: {
         ...base.profile,
         status: XProfileStatus.NOT_FOUND,
@@ -254,9 +255,38 @@ describe('SaveXCompetitorUseCase', () => {
         ...quarter,
         status: XCoverageStatus.NOT_STARTED,
       })),
+      ...overrides,
     })
+  }
+
+  it('accepts a brand without account after reading only the mentions', async () => {
+    const response = await save(
+      makeDocumentWithoutAccount({
+        mentions: [makeXMention()],
+        signals: [
+          makeXSignal({
+            id: 's1',
+            origin: XSignalOrigin.MENTION,
+            sourceUrl: 'https://x.com/i/status/200',
+          }),
+        ],
+      }),
+    )
 
     expect(response.wasCreated).toBe(true)
+    expect(response.competitor.props.data.mentions).toHaveLength(1)
+    expect(response.competitor.props.data.signals).toHaveLength(1)
+  })
+
+  it('refuses a complete collection with posts of an account that was not found', async () => {
+    const document = makeDocumentWithoutAccount({
+      posts: [makeXPost()],
+      mentions: [makeXMention()],
+    })
+
+    const issues = await listIssues(document)
+
+    expect(issues).toEqual(['status:INVALID_OPTION'])
   })
 
   it('requires every stage and three conclusions to be complete', async () => {

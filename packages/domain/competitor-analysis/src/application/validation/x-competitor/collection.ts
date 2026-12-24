@@ -100,6 +100,8 @@ export function checkXStages(data: Document): (FieldIssue | null)[] {
   const hasUnfinishedQuarter = data.coverage.some((quarter) =>
     UNFINISHED_QUARTERS.includes(quarter.status),
   )
+  const hasPostsWithoutAccount =
+    data.profile.status === XProfileStatus.NOT_FOUND && data.posts.length > 0
 
   return [
     checkOption({
@@ -109,7 +111,8 @@ export function checkXStages(data: Document): (FieldIssue | null)[] {
     }),
     checkXForbidden({
       field: 'status',
-      isForbidden: data.status === XCollectionStatus.COMPLETE && hasPendingStage,
+      isForbidden:
+        data.status === XCollectionStatus.COMPLETE && (hasPendingStage || hasPostsWithoutAccount),
       options: [XCollectionStatus.PARTIAL],
     }),
     ...Object.values(XStage).map((stage) =>
