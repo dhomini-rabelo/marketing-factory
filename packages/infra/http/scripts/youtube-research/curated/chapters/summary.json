@@ -1,0 +1,995 @@
+{
+  "opening": {
+    "question": "Como funciona o mercado de ferramentas que anotam reuniões, e o que muda entre o Brasil e o exterior?",
+    "answers": {
+      "brazil": "Nos comentários, a maior queixa é não conseguir gravar a reunião, e as seis marcas estudadas atendem o país pela metade. No YouTube, quem busca em português encontra muita aula de como fazer e pouca ajuda para escolher uma ferramenta.",
+      "abroad": "Anotar a reunião virou promessa comum, e a disputa passou para o que acontece depois dela e para a qualidade do resultado. No YouTube, a busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todo vídeo lido."
+    },
+    "certainty": "medium",
+    "certaintyReason": "As conclusões cruzam páginas públicas, vídeos, comentários e avaliações, e a maioria tem certeza média. A amostra do YouTube vem do que a busca mostrou, o idioma não prova o país, e parte dos números é de empresas interessadas no assunto.",
+    "unknowns": [
+      {
+        "item": "Tamanho do mercado no Brasil, em reais ou em número de usuários",
+        "searchedIn": "buscas na web em português e inglês e relatórios de quatro consultorias"
+      },
+      {
+        "item": "Quem aprova e quem paga a ferramenta dentro da empresa",
+        "searchedIn": "buscas na web e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Quanto o YouTube pesa na escolha de software de trabalho no Brasil",
+        "searchedIn": "buscas na web em português e inglês e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Qual das seis marcas transcreve melhor o português do Brasil",
+        "searchedIn": "páginas das marcas e vídeos lidos, onde não achamos teste das seis em português"
+      },
+      {
+        "item": "Com que frequência cada queixa acontece em cada marca",
+        "searchedIn": "avaliações públicas, comentários e vídeos, lidos por amostra"
+      }
+    ]
+  },
+  "conclusions": [
+    {
+      "id": "recurso-nativo-brasil",
+      "text": "Nas empresas brasileiras, uma ferramenta separada disputa com o que já vem na videochamada. O Teams é o mais usado, segundo uma única pesquisa, e o Google Meet anota em português para assinantes, conforme notícia de 2025.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Teams 48%, Zoom 28% e Google Meet 22% nas empresas brasileiras.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Forbes Brasil, sobre pesquisa da FGV",
+          "url": "https://forbes.com.br/forbes-tech/2025/06/copilot-da-microsoft-desbanca-chatgpt-no-brasil-em-calls-teams-lidera/",
+          "method": null,
+          "publishedAt": "2025-06-26",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "O Anota pra Mim já está disponível em português para assinantes do Google AI Pro",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Canaltech",
+          "url": "https://canaltech.com.br/apps/google-meet-recebe-anotacoes-de-reunioes-com-ia-em-portugues/",
+          "method": null,
+          "publishedAt": "2025-06-10",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "recurso-nativo-exterior",
+      "text": "O recurso que já vem na videochamada nem sempre basta: tem limite mensal no Zoom grátis e pede licença ou plano específico no Teams e no Google Meet. As páginas não separam as condições por país, e elas mudam com frequência.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "within three meetings every month",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "dentro de três reuniões por mês",
+          "sourceName": "TechCrunch, sobre o assistente de IA do Zoom no plano grátis",
+          "url": "https://techcrunch.com/2025/12/15/zoom-brings-its-ai-assistant-to-the-web-with-access-to-free-users/",
+          "method": null,
+          "publishedAt": "2025-12-15",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "You must assign a Teams Premium license or Microsoft Copilot license to your users.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "É preciso atribuir aos usuários uma licença do Teams Premium ou do Microsoft Copilot.",
+          "sourceName": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/microsoftteams/intelligent-recap-calls-meetings",
+          "method": null,
+          "publishedAt": "2026-12-02",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "Gravar e transcrever aparecem nos planos Business Standard e Business Plus; o Business Starter não inclui.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Ajuda do Google Workspace, comparação de planos",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "tamanho-exterior",
+      "text": "As consultorias concordam que o mercado cresce, mas não sobre quanto ele vale nem sobre o ritmo. O tamanho serve como sinal de direção, não como medida, porque quem calcula também vende o relatório.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "US$ 3,5 bilhões em 2025 e US$ 21,5 bilhões em 2033. A casa vende o relatório.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Grand View Research",
+          "url": "https://www.grandviewresearch.com/industry-analysis/ai-meeting-assistant-market-report",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "US$ 3,67 bilhões em 2024 e US$ 72,17 bilhões em 2034. É mais de três vezes a projeção da Grand View para 2033, com ponto de partida parecido.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Market.us",
+          "url": "https://market.us/report/ai-meeting-assistant-market/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "US$ 3,05 bilhões em 2024 e US$ 5,06 bilhões em 2031. É o crescimento mais lento das quatro estimativas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Global Info Research",
+          "url": "https://www.marketresearch.com/GlobalInfoResearch-v4117/Global-AI-Notetaker-Company-Regions-42393246",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "trava-antes-da-ia-brasil",
+      "text": "Nos comentários em português, a maior queixa vem antes da inteligência artificial: a pessoa não consegue gravar. Depois aparecem o preço e o receio de que os outros vejam. A maioria dos casos de gravação está em tutoriais de 2020 e 2021, então o peso de hoje é incerto.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Fiz todo o passo a passo como ensinou, porém não apareceu a função",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO\" (2020)",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "33 comentários em 4 vídeos; o vídeo com mais casos tem 14.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "15 comentários em 11 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "7 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Desejo de que os outros não vejam. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        }
+      ]
+    },
+    {
+      "id": "qualidade-na-troca-exterior",
+      "text": "No exterior, quem troca de ferramenta reclama primeiro da qualidade do resultado, e não do preço nem do robô na chamada. Testes de criadores mostram o tipo de erro: tarefa dada à pessoa errada e frase que ninguém disse. As histórias de troca vêm de um só site de avaliações.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Qualidade ruim do resultado da IA lidera com 30%; atrito no uso tem 17%; preço e limites, 16%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "page",
+          "text": "Em 839 histórias de troca, a qualidade ruim do resultado da IA lidera com 30%. O robô visível não é o motivo principal.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "video",
+          "text": "So why did tl;dv give the job to Michael?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Então por que o tl;dv deu a tarefa ao Michael?",
+          "sourceName": "Otter vs tl;dv: Who Got the Meeting Action Items Right? (ZeroManual)",
+          "url": "https://www.youtube.com/watch?v=ogZoKGebB5M",
+          "method": null,
+          "publishedAt": "2026-12-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "tl;dv still invented one sentence nobody said",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o tl;dv ainda inventou uma frase que ninguém disse",
+          "sourceName": "Otter vs Fireflies vs tl;dv: Which AI Note Taker Got 22 Names and Numbers Right? (Ronron AI Tools)",
+          "url": "https://www.youtube.com/watch?v=bRhElInkeJE",
+          "method": null,
+          "publishedAt": "2026-12-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "promessa-igual-exterior",
+      "text": "As seis marcas prometem a nota pronta sem esforço, então essa promessa já não separa uma da outra. Quatro delas levam a disputa para o que vem depois: tarefa, e-mail e registro de venda. São frases das próprias marcas, não prova de resultado.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "The AI note taker that captures every conversation and turns it into the work that should follow.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O anotador de IA que registra cada conversa e a transforma no trabalho que vem depois.",
+          "sourceName": "tl;dv, página inicial",
+          "url": "https://tldv.io/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "starting with meeting notes",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "começando pelas notas de reunião",
+          "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More",
+          "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+          "method": null,
+          "publishedAt": "2026-04-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "automate your entire meeting process from start to finish",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "automatizar todo o processo da sua reunião, do começo ao fim",
+          "sourceName": "OtterPilot™: Your AI Meeting Assistant",
+          "url": "https://www.youtube.com/watch?v=a6bLriHBL20",
+          "method": null,
+          "publishedAt": "2023-05-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "never having to take meeting notes ever again",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "nunca mais precisar tomar notas de reunião",
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "page",
+          "text": "Your #1 AI Meeting Assistant. From notes to what happens next.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Seu assistente de reuniões com IA número um. Das notas ao que acontece depois.",
+          "sourceName": "MeetGeek, página inicial",
+          "url": "https://meetgeek.ai/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "page",
+          "text": "Focus on the meeting, let AI handle the notes.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Concentre-se na reunião e deixe as notas com a IA.",
+          "sourceName": "Tactiq, página inicial",
+          "url": "https://tactiq.io/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "tracks next steps, drafts follow-up emails, automates repetitive workflows",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "acompanha próximos passos, escreve e-mails de retorno e automatiza fluxos repetitivos",
+          "sourceName": "Fireflies AI: Work Evolved",
+          "url": "https://www.youtube.com/watch?v=xysN6yiGk4Q",
+          "method": null,
+          "publishedAt": "2026-05-28",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "pushes call notes to Salesforce and HubSpot",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "envia as notas da ligação para o Salesforce e o HubSpot",
+          "sourceName": "OtterPilot for Sales",
+          "url": "https://www.youtube.com/watch?v=gHqs77p6wLk",
+          "method": null,
+          "publishedAt": "2023-09-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "atendimento-pela-metade-brasil",
+      "text": "Já existe procura no Brasil, mas as marcas atendem o país pela metade. A tl;dv declarou em 2025 que ele era seu principal mercado, afirmação da própria empresa. Entre as seis, só a Tactiq mostrou preço em real, e nenhuma página lida oferece atendimento em português.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "o mercado brasileiro já é o principal para a empresa, seguido por Japão e Estados Unidos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Startups",
+          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
+          "method": null,
+          "publishedAt": "2025-03-17",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "Plano anual, por mês: Pro R$ 26,17; Team R$ 66,42; Business R$ 122,58.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tactiq, planos",
+          "url": "https://tactiq.io/buy",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhuma oferta de atendimento em português nas páginas lidas de tl;dv, Fathom, MeetGeek e Tactiq.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura de páginas de idioma, ajuda e site de 4 das 6 marcas; a ajuda da Otter não abriu e a da Fireflies foi vista só em resultado de busca",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "busca-ensina-brasil",
+      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece nas posições vistas: elas chegam a esse público pela mão de terceiros.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Nas 55 posições vistas não há nenhum canal oficial das seis marcas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca; canal comparado com os canais oficiais das seis marcas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Dos 27 vídeos lidos, 22 são tutoriais. O recurso próprio do Google é a ferramenta principal em 9, o Copilot em 3 e uma das seis marcas em 5: Tactiq em 2, tl;dv em 2 e Fireflies em 1.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez; tipo e ferramenta principal definidos pela leitura da transcrição ou da descrição",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "busca-vende-exterior",
+      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todo vídeo lido tem algum interesse comercial. As buscas não são idênticas às feitas em português, e uma delas já pedia a melhor ferramenta.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há sinal comercial em 15 dos 16 vídeos nas buscas em inglês e em 7 dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos diferentes e coletados entre os cinco primeiros das buscas pela tarefa. Sinal comercial: patrocínio declarado, link de afiliado, cupom ou divulgação do próprio produto ou serviço",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Listas de ferramentas são 5 dos 16 vídeos nas buscas em inglês e nenhum dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Mesmos vídeos, separados por tipo na leitura",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "youtube-na-compra-exterior",
+      "text": "Há sinal de que o YouTube entra na decisão de quem compra para empresas, mas o peso dele é incerto. Quando o assunto é montar a lista de opções, outra fonte põe sites de avaliação e chats de IA na frente. Nas pesquisas sobre o YouTube, o país não aparece, e a outra fonte é ela mesma um site de avaliação.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "53% dos compradores de TI e alta tecnologia usam o YouTube em decisões de produto e fornecedor, à frente do LinkedIn.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Gartner, resumo de relatório pago",
+          "url": "https://www.gartner.com/en/documents/7424462",
+          "method": null,
+          "publishedAt": "2026-02-10",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [
+            "search_only"
+          ],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "page",
+          "text": "followed by Instagram and YouTube; LinkedIn is cited next",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "seguido por Instagram e YouTube; o LinkedIn vem depois",
+          "sourceName": "Forrester, sobre as redes usadas por mais de 17 mil compradores de empresas; o Facebook é a primeira",
+          "url": "https://www.forrester.com/blogs/social-media-takes-center-stage-in-b2b-buying-even-in-the-ai-era/",
+          "method": null,
+          "publishedAt": "2026-01-27",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "page",
+          "text": "Sites de avaliação formam a lista de opções para 38%, e chats de IA para 37%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2, relatório de 2026",
+          "url": "https://www.g2.com/research/2026-buyer-behavior-report",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only"
+          ],
+          "chapterId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "tarefa-rende-brasil",
+      "text": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar no Google Meet, e não da marca de um anotador. O sinal é fraco: são 12 vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "10 dos 12 vídeos em português que renderam são tutoriais; os outros são um relato de uso e uma comparação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        }
+      ]
+    },
+    {
+      "id": "uso-ou-compra-rende-exterior",
+      "text": "Em inglês, os vídeos que rendem atendem a dois momentos: aprender a usar uma marca já escolhida ou decidir qual comprar. O assunto não explica o resultado sozinho, porque também há tutorial e comparação entre os que não renderam.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Dos 18 que renderam, 12 são tutoriais, 4 são listas e 2 são resenhas. Dos 14 que não renderam, 6 são resenhas, 5 são tutoriais e 3 são comparações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; os que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        }
+      ]
+    },
+    {
+      "id": "criador-vende-o-proprio-brasil",
+      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. A ferramenta entra como parte do que ele já ensina. A maioria dos vídeos não mostra oferta nenhuma.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "video",
+          "text": "Acesse nossos cursos e treinamentos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "ENCONTREI UMA IA PARA FAZER ATA DE REUNIÃO com INTELIGÊNCIA ARTIFICIAL – Simples e Eficiente!",
+          "url": "https://www.youtube.com/watch?v=H02Q8hlvIgc",
+          "method": null,
+          "publishedAt": "2025-04-02",
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        }
+      ]
+    },
+    {
+      "id": "comissao-e-publi-exterior",
+      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público. O patrocínio é mais raro e vai para canais que já têm audiência; isso não prova que o vídeo pago renda mais.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês; a marca principal é a mais tratada no vídeo, não o destino do link",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        }
+      ]
+    },
+    {
+      "id": "escolha-e-duvidas-brasil",
+      "text": "Em português, o mercado explica como fazer, mas ajuda pouco a escolher. Há pouca comparação entre ferramentas, e dúvidas sobre celular, convidado e outro programa de reunião quase sempre ficam sem resposta logo abaixo. A procura por comparação não foi medida.",
+      "markets": [
+        "brazil"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "49 dos 67 vídeos são tutoriais. Resenha, comparação e lista somam 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 5; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 3; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 5 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "pagesOpened": 68,
+    "webSearches": 59,
+    "notCollected": [
+      {
+        "item": "Texto de parte das páginas",
+        "reason": "o total conta cada tentativa de abrir uma página sobre o mercado; ao menos dez falharam ou vieram sem texto legível"
+      },
+      {
+        "item": "Comentários e transcrições de todos os vídeos",
+        "reason": "a leitura parou no limite definido para esta pesquisa: comentários de 40 vídeos e 150 transcrições"
+      },
+      {
+        "item": "Tempo assistido e origem das visitas",
+        "reason": "os dados públicos dos vídeos não trazem essa informação"
+      },
+      {
+        "item": "Volume mensal de procura por assunto",
+        "reason": "as buscas e sugestões do YouTube não mostram volume"
+      },
+      {
+        "item": "Uso das ferramentas na prática",
+        "reason": "os produtos não foram testados; a qualidade vem de vídeos, comentários e avaliações"
+      },
+      {
+        "item": "Queixas de brasileiros no consumidor.gov.br e em fóruns",
+        "reason": "não foram consultados"
+      },
+      {
+        "item": "Nome de quem comentou",
+        "reason": "não foi guardado, para preservar a privacidade"
+      }
+    ]
+  }
+}
