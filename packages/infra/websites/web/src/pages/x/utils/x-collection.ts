@@ -15,7 +15,7 @@ export type XCollectionEntry = {
 
 export type XCollectionSummary = {
   postsSeen: number
-  competitorPosts: number
+  posts: number
   signals: number
   entries: XCollectionEntry[]
 }
@@ -26,10 +26,8 @@ export function summarizeXCollection(round: XRound): XCollectionSummary {
 
   return {
     postsSeen: sum(entries.map((entry) => entry.limits?.postsSeen ?? 0)),
-    competitorPosts: sum(competitors.map((competitor) => competitor.posts.length)),
-    signals: sum(
-      [...competitors, creators, category].map((source) => source?.signals.length ?? 0),
-    ),
+    posts: countXSavedPosts(round),
+    signals: sum([...competitors, creators, category].map((source) => source?.signals.length ?? 0)),
     entries,
   }
 }
@@ -59,6 +57,22 @@ function listXCollectionEntries(round: XRound): XCollectionEntry[] {
   }
 
   return entries
+}
+
+function countXSavedPosts(round: XRound): number {
+  const { competitors, creators, category } = round
+  const saved = [
+    ...competitors.flatMap(({ posts, mentions, representatives }) => [
+      ...posts,
+      ...mentions,
+      ...representatives.flatMap((person) => person.posts),
+    ]),
+    ...(creators?.creators.flatMap((creator) => creator.videos) ?? []),
+    ...(creators?.outOfFilter ?? []),
+    ...(category?.requests ?? []),
+  ]
+
+  return new Set(saved.map((post) => post.url)).size
 }
 
 function listOpenStages(stages: XStages): XOpenStage[] {

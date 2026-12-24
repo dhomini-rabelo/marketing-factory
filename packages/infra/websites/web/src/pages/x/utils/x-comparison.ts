@@ -15,6 +15,11 @@ type XBestYearPostInput = {
   posts: XPost[]
 }
 
+type XAccountPostsInput = {
+  competitorNames: string[]
+  indicators: XIndicator[]
+}
+
 const COMPLAINT_KINDS = [XSignalKind.COMPLAINT, XSignalKind.QUESTION]
 
 export function findBestOpening(
@@ -67,4 +72,13 @@ export function findBestYearPostUrl({
     )
 
   return ranked[0]?.url ?? null
+}
+
+export function listXAccountPosts({ competitorNames, indicators }: XAccountPostsInput) {
+  return competitorNames.flatMap((name) => {
+    const key = buildXCompetitorKey(name, 'medianInteractions')
+    const median = indicators.find((item) => item.key === key)
+
+    return median ? [{ name, posts: median.sample }] : []
+  })
 }

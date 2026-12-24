@@ -36,6 +36,55 @@ describe('X overview about this collection', () => {
     expect(section.getByText('documentos gravados').nextSibling).toHaveTextContent('1')
   })
 
+  it('counts each saved post of every document once', async () => {
+    const post = (id: number) => ({
+      url: `https://x.com/someone/status/${id}`,
+    })
+    const section = await renderSection({
+      competitors: [
+        buildCompetitor({
+          posts: [post(1), post(2)],
+          mentions: [post(3)],
+          representatives: [{ posts: [post(4), post(1)] }],
+        } as unknown as Parameters<typeof buildCompetitor>[0]),
+      ],
+      creators: {
+        collectedAt: '2026-12-10T12:00:00.000Z',
+        creators: [{ videos: [post(5)] }],
+        outOfFilter: [post(6)],
+        signals: [],
+        limits: { postsSeen: 0, notes: null, missing: [] },
+      },
+      category: {
+        collectedAt: '2026-12-10T12:00:00.000Z',
+        requests: [post(7)],
+        searches: [],
+        signals: [],
+        limits: { postsSeen: 0, notes: null, missing: [] },
+      },
+    } as unknown as Parameters<typeof buildRound>[0])
+
+    expect(section.getByText('posts gravados').nextSibling).toHaveTextContent('7')
+  })
+
+  it('names the missing field in words', async () => {
+    const section = await renderSection({
+      competitors: [
+        buildCompetitor({
+          limits: {
+            postsSeen: 0,
+            notes: null,
+            missing: [{ field: 'metrics.bookmarks', reason: 'o X não mostra' }],
+          },
+        }),
+      ],
+    })
+
+    expect(section.getByRole('list', { name: 'Lacunas: tl;dv', hidden: true })).toHaveTextContent(
+      'Salvos: o X não mostra',
+    )
+  })
+
   it('opens what a document says about its own reading', async () => {
     const user = userEvent.setup()
     const section = await renderSection({ competitors: [competitor] })
@@ -45,7 +94,7 @@ describe('X overview about this collection', () => {
     expect(section.getByText('· lido em 10/12/2026 · posts vistos: 1.200')).toBeInTheDocument()
     expect(section.getByText('A busca avançada parou de carregar.')).toBeInTheDocument()
     expect(section.getByRole('list', { name: 'Lacunas: tl;dv' })).toHaveTextContent(
-      'mentions: Sem tempo para as menções',
+      'Menções: Sem tempo para as menções',
     )
     expect(section.getByRole('list', { name: 'Etapas não terminadas: tl;dv' })).toHaveTextContent(
       'melhores posts: A leitura parou antes do fim',

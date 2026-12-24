@@ -24,18 +24,25 @@ describe('summarizeXCollection', () => {
   it('adds up what every saved document saw and recorded', () => {
     const competitor = buildCompetitor({
       ...buildDocument(100, 2),
-      posts: [{} as XPost, {} as XPost, {} as XPost],
+      posts: ['1', '2', '3'].map((url) => ({ url }) as XPost),
     })
     const round = buildRound({
       competitors: [competitor],
-      creators: buildDocument(40, 1) as unknown as XCreatorsDocument,
-      category: buildDocument(10, 4) as unknown as XCategoryDocument,
+      creators: {
+        ...buildDocument(40, 1),
+        creators: [],
+        outOfFilter: [],
+      } as unknown as XCreatorsDocument,
+      category: {
+        ...buildDocument(10, 4),
+        requests: [],
+      } as unknown as XCategoryDocument,
       synthesis: buildSynthesis(),
     })
 
     const summary = summarizeXCollection(round)
 
-    expect(summary).toMatchObject({ postsSeen: 150, competitorPosts: 3, signals: 7 })
+    expect(summary).toMatchObject({ postsSeen: 150, posts: 3, signals: 7 })
     expect(summary.entries.map((entry) => entry.label)).toEqual([
       'tl;dv',
       'Criadores',
@@ -60,7 +67,7 @@ describe('summarizeXCollection', () => {
   it('counts nothing when no document was saved', () => {
     expect(summarizeXCollection(buildRound())).toEqual({
       postsSeen: 0,
-      competitorPosts: 0,
+      posts: 0,
       signals: 0,
       entries: [],
     })

@@ -110,6 +110,16 @@ describe('X overview: comparison', () => {
     expect(await within(row).findByText('(≈ +300)')).toBeVisible()
   })
 
+  it('notes how many posts each saved account has', async () => {
+    renderXRounds([buildRound({ competitors: [buildAccount()] })], { indicators })
+
+    const section = await findComparison()
+
+    expect(
+      await within(section).findByText(/Posts próprios no período que entram na conta/),
+    ).toHaveTextContent('tl;dv 2. Total: 2.')
+  })
+
   it('says why a competitor has no numbers', async () => {
     const competitors = [
       buildAccount({

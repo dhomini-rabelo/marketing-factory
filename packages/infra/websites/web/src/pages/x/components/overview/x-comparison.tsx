@@ -1,3 +1,4 @@
+import { XComparisonPosts } from '@/pages/x/components/overview/x-comparison-posts'
 import { XComparisonRow } from '@/pages/x/components/overview/x-comparison-row'
 import { XOverviewSection } from '@/pages/x/components/overview/x-overview-section'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -46,6 +47,7 @@ export function XComparison() {
           </tbody>
         </table>
       </div>
+      <XComparisonPosts />
     </XOverviewSection>
   )
 }

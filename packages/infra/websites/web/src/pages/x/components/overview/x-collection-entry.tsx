@@ -3,6 +3,7 @@ import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { formatXCount } from '@/pages/x/utils/format-x-number'
 import type { XCollectionEntry } from '@/pages/x/utils/x-collection'
 import { X_STAGE_LABELS } from '@/pages/x/utils/x-labels'
+import { getXMissingFieldLabel } from '@/pages/x/utils/x-limits'
 import { explainXMissing } from '@/pages/x/utils/x-missing-reason'
 
 type XCollectionEntryDetailsProps = {
@@ -32,7 +33,7 @@ export function XCollectionEntryDetails({ entry }: XCollectionEntryDetailsProps)
         <ul aria-label={`Lacunas: ${label}`} className="grid gap-1.5 [overflow-wrap:anywhere]">
           {missing.map((item, index) => (
             <li key={index}>
-              {item.field}: {item.reason}
+              {getXMissingFieldLabel(item.field)}: {item.reason}
             </li>
           ))}
         </ul>

@@ -6,10 +6,10 @@ import { summarizeXCollection } from '@/pages/x/utils/x-collection'
 
 export function XCollectionAbout() {
   const { round } = useXRound()
-  const { postsSeen, competitorPosts, signals, entries } = summarizeXCollection(round)
+  const { postsSeen, posts, signals, entries } = summarizeXCollection(round)
   const totals = [
     { label: 'posts vistos', value: postsSeen },
-    { label: 'posts de concorrentes gravados', value: competitorPosts },
+    { label: 'posts gravados', value: posts },
     { label: 'sinais gravados', value: signals },
     { label: 'documentos gravados', value: entries.length },
   ]
