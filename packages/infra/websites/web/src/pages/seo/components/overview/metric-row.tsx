@@ -1,10 +1,9 @@
-import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { MetricCell } from '@/pages/seo/components/overview/metric-cell'
-import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import type { MetricCompetitor, OverviewColumn } from '@/pages/seo/utils/overview-columns'
 import { readProfileDomain, readProfileNumber } from '@/pages/seo/utils/seo-profile'
 
 type MetricRowProps = {
-  competitor: SeoRoundCompetitor
+  competitor: MetricCompetitor
   columns: OverviewColumn[]
   bestValues: Record<string, number | null>
   maximums: Record<string, number>

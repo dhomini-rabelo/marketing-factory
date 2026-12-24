@@ -1,9 +1,8 @@
-import type { SeoRoundCompetitor } from '@/api/models/seo'
-import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import type { MetricCompetitor, OverviewColumn } from '@/pages/seo/utils/overview-columns'
 import { readProfileNumber } from '@/pages/seo/utils/seo-profile'
 
 export function findColumnMaximums(
-  competitors: SeoRoundCompetitor[],
+  competitors: MetricCompetitor[],
   columns: OverviewColumn[],
 ): Record<string, number> {
   const maximums: Record<string, number> = {}
