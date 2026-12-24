@@ -33,6 +33,72 @@ describe('buildGeneratorImagePrompt', () => {
   })
 })
 
+const UPLOAD = {
+  apiUrl: 'http://127.0.0.1:7341',
+  projectId: 'p1',
+  date: '2026-12-03',
+  title: "Como medir o SEO do site d'O Dia",
+  slot: 2,
+}
+
+describe('buildGeneratorImagePrompt with an upload target', () => {
+  const text = buildGeneratorImagePrompt({ prompt: 'A desk, 16:9', altText: 'Mesa', upload: UPLOAD })
+
+  it('asks the agent to save the image and upload it with curl -F, filled with host, project, date, title and slot', () => {
+    expect(text).toContain('-X POST http://127.0.0.1:7341/projects/p1/calendar/post-images')
+    expect(text).toContain("-F 'file=@<arquivo>.png;type=image/png'")
+    expect(text).toContain("--form-string 'date=2026-12-03'")
+    expect(text).toContain("--form-string 'slot=2'")
+  })
+
+  it('escapes single quotes of the title for the shell and sends it as a plain form string', () => {
+    expect(text).toContain(`--form-string 'title=Como medir o SEO do site d'\\''O Dia'`)
+    expect(text).not.toContain("-F 'title")
+  })
+
+  it('checks the saved image by GET with the url-encoded identifiers and expects 200 and the Content-Type', () => {
+    expect(text).toContain("curl -sS -G -o /dev/null -w '%{http_code} %{content_type}\\n' http://127.0.0.1:7341/projects/p1/calendar/post-images")
+    expect(text).toContain("--data-urlencode 'slot=2'")
+    expect(text).toContain('Deve responder 200')
+    expect(text).toContain('201')
+  })
+
+  it('still asks for the alternative text and the file name, and for the status codes', () => {
+    expect(text).toContain('Texto alternativo em português')
+    expect(text).toContain('3. O código da resposta do envio e o da conferência.')
+  })
+
+  it('has no upload step without a target', () => {
+    const withoutUpload = buildGeneratorImagePrompt({ prompt: 'A desk, 16:9', altText: 'Mesa' })
+
+    expect(withoutUpload).not.toContain('curl')
+  })
+})
+
+describe('buildClaudeCodeImagePrompt with an upload target', () => {
+  const input = { name: 'Imagem 2: tela do relatório', screen: 'Relatórios', highlight: '', altText: 'Relatório', upload: UPLOAD }
+  const text = buildClaudeCodeImagePrompt(input)
+
+  it('uploads the saved print under prints-do-post as image/png', () => {
+    expect(text).toContain("-F 'file=@prints-do-post/tela-do-relatorio.png;type=image/png'")
+    expect(text).toContain('-X POST http://127.0.0.1:7341/projects/p1/calendar/post-images')
+    expect(text).toContain("--form-string 'slot=2'")
+  })
+
+  it('says the address is the marketing app one, checks by GET and keeps shutting down as the last step', () => {
+    expect(text).toContain('não o do projeto que você subiu')
+    expect(text).toContain('Deve responder "200 image/png"')
+    expect(text).toContain('9. Desligue tudo o que você subiu')
+  })
+
+  it('has no curl and keeps the shutdown as step 7 without a target', () => {
+    const withoutUpload = buildClaudeCodeImagePrompt({ ...input, upload: undefined })
+
+    expect(withoutUpload).not.toContain('curl')
+    expect(withoutUpload).toContain('7. Desligue tudo o que você subiu')
+  })
+})
+
 describe('buildClaudeCodeImagePrompt', () => {
   const input = {
     name: 'Imagem 3: tela do relatório',

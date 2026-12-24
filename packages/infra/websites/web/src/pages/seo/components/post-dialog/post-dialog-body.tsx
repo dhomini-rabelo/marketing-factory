@@ -31,5 +31,7 @@ export function PostDialogBody({ projectId, post }: PostDialogBodyProps) {
   const saved = state.contentsByPost.get(buildPostKey(post.date, post.title))
   if (!saved) return <p className="text-ink-2">Este post está marcado como gerado, mas o texto não foi enviado ao app.</p>
 
-  return <PostDialogContent text={saved.content} />
+  const owner = { projectId, date: post.date, title: post.title, savedImages: saved.images }
+
+  return <PostDialogContent text={saved.content} owner={owner} />
 }

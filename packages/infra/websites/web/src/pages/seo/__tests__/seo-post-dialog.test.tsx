@@ -1,7 +1,9 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import type { Document } from '@/api/models/document'
+import type { CalendarPostImage } from '@/api/models/calendar-post'
 import { API_ROUTES } from '@/api/routes'
+import { API_URL } from '@/core/config'
 import type { MockRoutes } from '@/__tests__/utils/mock-api'
 import { POST_CALENDAR_DOCUMENT_TITLE } from '@/layout/utils/prompts/document-titles'
 import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
@@ -52,13 +54,15 @@ function buildDocument(): Document {
   }
 }
 
-function buildRoutes(posts: { date: string; title: string; content: string }[] = []): MockRoutes {
+type SavedPostInput = { date: string; title: string; content: string; images?: CalendarPostImage[] }
+
+function buildRoutes(posts: SavedPostInput[] = []): MockRoutes {
   const { slug, title, description, updatedAt } = buildDocument()
   return {
     [`GET ${API_ROUTES.documents.list(PROJECT_ID)}`]: { body: { documents: [{ slug, title, description, updatedAt }] } },
     [`GET ${API_ROUTES.documents.detail(PROJECT_ID, SLUG)}`]: { body: buildDocument() },
     [postsRoute]: {
-      body: { posts: posts.map((post) => ({ ...post, updatedAt: '2026-12-03T10:00:00.000Z' })) },
+      body: { posts: posts.map((post) => ({ images: [], ...post, updatedAt: '2026-12-03T10:00:00.000Z' })) },
     },
   }
 }
@@ -498,5 +502,82 @@ describe('SeoPage generated posts list image count', () => {
 
     await waitFor(() => expect(within(list).getByText('com texto')).toBeInTheDocument())
     expect(within(list).queryByText(/imagen|imagem/)).not.toBeInTheDocument()
+  })
+})
+
+describe('SeoPage post dialog saved images', () => {
+  const SAVED_COVER: CalendarPostImage = { slot: 1, mime: 'image/png', size: 2048 }
+  const COVER_ALT = 'Mesa de trabalho organizada com um notebook aberto'
+  const MIXED_TEXT = `${POST_TEXT}\n\n${SCREENSHOT_SECTION}\n`
+
+  async function openPanel(images: CalendarPostImage[]) {
+    const rendered = renderSeoTab({
+      routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: MIXED_TEXT, images }]),
+    })
+    const writeText = stubClipboard()
+    await rendered.user.click(await openFromGrid(GENERATED_TITLE))
+    const panel = await screen.findByRole('region', { name: 'Imagens do post' })
+
+    return { user: rendered.user, writeText, panel }
+  }
+
+  it('shows the saved image in the card of its slot, from the API, with the alternative text', async () => {
+    const { panel } = await openPanel([SAVED_COVER])
+
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+    const picture = within(cover).getByRole('img', { name: COVER_ALT })
+    const url = new URL(picture.getAttribute('src') ?? '')
+    expect(`${url.origin}${url.pathname}`).toBe(`${API_URL}${API_ROUTES.calendarPosts.images(PROJECT_ID)}`)
+    expect(url.searchParams.get('date')).toBe('2026-12-03')
+    expect(url.searchParams.get('title')).toBe(GENERATED_TITLE)
+    expect(url.searchParams.get('slot')).toBe('1')
+  })
+
+  it('leaves the other cards without an image', async () => {
+    const { panel } = await openPanel([SAVED_COVER])
+
+    const screenshotCard = within(panel).getByRole('article', { name: 'Imagem 2: tela do relatório' })
+    expect(within(screenshotCard).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('shows no image when the post has none saved', async () => {
+    const { panel } = await openPanel([])
+
+    expect(within(panel).queryByRole('img')).not.toBeInTheDocument()
+  })
+
+  it('puts the upload and check commands, filled with host, project, date, title and slot, in the generator prompt', async () => {
+    const { user, writeText, panel } = await openPanel([])
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+
+    await user.click(within(cover).getByRole('button', { name: 'Copiar prompt gerador' }))
+
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain(`-X POST ${API_URL}/projects/${PROJECT_ID}/calendar/post-images`)
+    expect(copied).toContain(`--form-string 'title=${GENERATED_TITLE}'`)
+    expect(copied).toContain("--form-string 'date=2026-12-03'")
+    expect(copied).toContain("--form-string 'slot=1'")
+    expect(copied).toContain(`-G -o /dev/null -w '%{http_code} %{content_type}\\n' ${API_URL}/projects/${PROJECT_ID}/calendar/post-images`)
+  })
+
+  it('puts the upload of the saved print in the Claude Code prompt, with the slot of its card', async () => {
+    const { user, writeText, panel } = await openPanel([])
+    const card = within(panel).getByRole('article', { name: 'Imagem 2: tela do relatório' })
+
+    await user.click(within(card).getByRole('button', { name: 'Copiar prompt Claude Code' }))
+
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain("-F 'file=@prints-do-post/tela-do-relatorio.png;type=image/png'")
+    expect(copied).toContain("--form-string 'slot=2'")
+    expect(copied).toContain(`--form-string 'title=${GENERATED_TITLE}'`)
+  })
+
+  it('keeps the raw prompt button free of the upload commands', async () => {
+    const { user, writeText, panel } = await openPanel([])
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+
+    await user.click(within(cover).getByRole('button', { name: 'Copiar prompt' }))
+
+    expect(writeText).toHaveBeenCalledWith(COVER_PROMPT)
   })
 })

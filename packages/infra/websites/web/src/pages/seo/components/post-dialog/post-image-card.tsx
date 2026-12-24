@@ -1,28 +1,41 @@
 import { useRef } from 'react'
+import { API_URL } from '@/core/config'
 import { buildClaudeCodeImagePrompt, buildGeneratorImagePrompt } from '@/layout/utils/prompts/build-image-prompt'
+import type { ImageUploadTarget } from '@/layout/utils/prompts/build-image-upload-steps'
 import { PostImageCopyButtons, type PostImageCopyAction } from '@/pages/seo/components/post-dialog/post-image-copy-buttons'
+import { buildPostImageUrl } from '@/pages/seo/utils/build-post-image-url'
+import type { PostImagesOwner } from '@/pages/seo/utils/post-images-owner'
+import { readImageSlot } from '@/pages/seo/utils/read-image-slot'
 import type { PostImage } from '@/pages/seo/utils/split-post-images'
 
 type PostImageCardProps = {
   image: PostImage
+  owner: PostImagesOwner
 }
 
 const FIELD_CLASS_NAME = 'text-[13px] text-ink-2'
 
-function buildCopyActions(image: PostImage): PostImageCopyAction[] {
+function buildUploadTarget(owner: PostImagesOwner, slot: number | null): ImageUploadTarget | undefined {
+  if (slot === null) return undefined
+  return { apiUrl: API_URL, projectId: owner.projectId, date: owner.date, title: owner.title, slot }
+}
+
+function buildCopyActions(image: PostImage, upload: ImageUploadTarget | undefined): PostImageCopyAction[] {
   if (image.kind === 'screenshot') {
-    return [{ label: 'Copiar prompt Claude Code', text: buildClaudeCodeImagePrompt(image) }]
+    return [{ label: 'Copiar prompt Claude Code', text: buildClaudeCodeImagePrompt({ ...image, upload }) }]
   }
 
   return [
     { label: 'Copiar prompt', text: image.prompt },
-    { label: 'Copiar prompt gerador', text: buildGeneratorImagePrompt(image) },
+    { label: 'Copiar prompt gerador', text: buildGeneratorImagePrompt({ ...image, upload }) },
   ]
 }
 
-export function PostImageCard({ image }: PostImageCardProps) {
+export function PostImageCard({ image, owner }: PostImageCardProps) {
   const detailsRef = useRef<HTMLDivElement>(null)
   const isScreenshot = image.kind === 'screenshot'
+  const slot = readImageSlot(image.name)
+  const hasSavedImage = slot !== null && owner.savedImages.some((savedImage) => savedImage.slot === slot)
 
   return (
     <li>
@@ -45,6 +58,13 @@ export function PostImageCard({ image }: PostImageCardProps) {
             {image.altText}
           </p>
         )}
+        {hasSavedImage && (
+          <img
+            src={buildPostImageUrl({ projectId: owner.projectId, date: owner.date, title: owner.title, slot })}
+            alt={image.altText}
+            className="w-full rounded-1 border border-line"
+          />
+        )}
         <div ref={detailsRef} className="grid gap-2">
           {isScreenshot ? (
             <>
@@ -65,7 +85,7 @@ export function PostImageCard({ image }: PostImageCardProps) {
             </pre>
           )}
         </div>
-        <PostImageCopyButtons actions={buildCopyActions(image)} selectableRef={detailsRef} />
+        <PostImageCopyButtons actions={buildCopyActions(image, buildUploadTarget(owner, slot))} selectableRef={detailsRef} />
       </article>
     </li>
   )

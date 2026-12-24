@@ -9,6 +9,7 @@ export const API_ROUTES = {
   },
   calendarPosts: {
     list: (projectId: string) => `/projects/${projectId}/calendar/posts`,
+    images: (projectId: string) => `/projects/${projectId}/calendar/post-images`,
   },
   channels: {
     list: (projectId: string) => `/projects/${projectId}/channels`,

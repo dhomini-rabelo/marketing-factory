@@ -15,6 +15,7 @@ const SAVED_POST = {
   title: 'Como medir SEO em 2026',
   content: '# Texto',
   updatedAt: '2026-12-03T10:00:00.000Z',
+  images: [{ slot: 1, mime: 'image/png', size: 2048 }],
 }
 
 function wrapper({ children }: { children: ReactNode }) {
