@@ -22,7 +22,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'empty-database', testMatch: /project\.spec\.ts/ },
-    { name: 'with-projects', testMatch: /(channels|competitors|seo|search-snapshot|seo-tab)\.spec\.ts/, dependencies: ['empty-database'] },
+    { name: 'with-projects', testMatch: /(channels|competitors|seo|search-snapshot|seo-tab|youtube-research)\.spec\.ts/, dependencies: ['empty-database'] },
   ],
   webServer: [
     {
