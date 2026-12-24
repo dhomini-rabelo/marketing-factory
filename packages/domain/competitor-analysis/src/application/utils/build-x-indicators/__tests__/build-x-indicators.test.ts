@@ -5,6 +5,7 @@ import {
   makeXReadDocument,
 } from '@domain/competitor-analysis/application/__tests__/factories/x-post'
 import {
+  makeXCategoryDocument,
   makeXCompetitorData,
   makeXCreatorsDocument,
   makeXRoundDocument,
@@ -393,6 +394,43 @@ describe('buildXIndicators', () => {
       expect(find(compared, `${prefix}/year/theme/Pre%C3%A7o/quarters`)?.previous).toBe(1)
       expect(find(compared, `${prefix}/group/theme/Pre%C3%A7o/posts`)?.previous).toBe(1)
     })
+
+    it('does not compare the pooled numbers when the competitors changed', () => {
+      const other = competitor('Other', { posts: [posts.first, posts.second, posts.third] })
+
+      const compared = build([current], {
+        previous: { competitors: [other], documents: [] },
+      })
+
+      expect(find(compared, 'all/group/opening/question/share')?.previous).toBeNull()
+      expect(find(compared, 'baseline/medianInteractions/low')?.previous).toBeNull()
+    })
+
+    it('compares the category and creator numbers, but not their volumes', () => {
+      const signals = [makeXSignal({ topic: 'Privacy' })]
+      const video = {
+        publishedAt: '2026-11-01',
+        approach: XVideoApproach.TUTORIAL,
+        metrics: makeXMetrics({ views: 1000 }),
+      } as XCreatorVideo
+      const documents = [
+        makeXRoundDocument({
+          kind: XRoundDocumentKind.CATEGORY,
+          data: makeXCategoryDocument({ signals }),
+        }),
+        makeXRoundDocument({
+          kind: XRoundDocumentKind.CREATORS,
+          data: makeXCreatorsDocument({ signals, creators: [{ videos: [video] } as XCreator] }),
+        }),
+      ]
+
+      const compared = build([], { documents, previous: { competitors: [], documents } })
+
+      expect(find(compared, 'category/signals/topic/Privacy/share')?.previous).toBe(100)
+      expect(find(compared, 'category/signals/topic/Privacy/count')?.previous).toBeNull()
+      expect(find(compared, 'creators/signals/topic/Privacy/share')?.previous).toBe(100)
+      expect(find(compared, 'creators/approach/tutorial/views')?.previous).toBe(1000)
+    })
   })
 
   it('counts no signals, instead of zero, when neither signal stage was done', () => {
@@ -416,5 +454,36 @@ describe('buildXIndicators', () => {
 
     expect(find(counted, 'all/signals/topic/Privacy/count')?.value).toBe(1)
     expect(find(build([skipped]), 'all/signals/kind/question/count')?.value).toBeNull()
+  })
+
+  it('gives no multiple or yield against a median of zero', () => {
+    const flat = [1, 2, 3].map((number) => makeXPost(number, { metrics: metrics(0) }))
+
+    const measured = build([competitor('Acme', { posts: flat })])
+    const opening = `competitor/Acme/group/opening/${flat[0].opening}`
+
+    expect(find(measured, 'competitor/Acme/medianInteractions')?.value).toBe(0)
+    expect(find(measured, `${opening}/yield`)?.value).toBeNull()
+    expect(findPost(measured, flat[0])?.multiple).toBeNull()
+  })
+
+  it.each([1, 2])('gives no multiple or yield with a base of %i posts', (size) => {
+    const few = [posts.first, posts.second].slice(0, size)
+
+    const measured = build([competitor('Acme', { posts: few })])
+
+    expect(find(measured, 'competitor/Acme/group/opening/question/yield')?.value).toBeNull()
+    expect(findPost(measured, posts.first)?.multiple).toBeNull()
+  })
+
+  it('gives no rate per thousand views to a post nobody saw', () => {
+    const unseen = makeXPost(1, { metrics: metrics(40, 0) })
+
+    const measured = build([competitor('Acme', { posts: [unseen] })])
+
+    expect(findPost(measured, unseen)).toMatchObject({
+      interactions: 40,
+      interactionsPerThousandViews: null,
+    })
   })
 })
