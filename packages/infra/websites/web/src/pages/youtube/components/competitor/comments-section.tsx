@@ -2,7 +2,7 @@ import type { YoutubeCompetitor, YoutubeResearch } from '@/api/models/youtube-re
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { KindCards } from '@/pages/youtube/components/competitor/kind-cards'
-import { CommentList } from '@/pages/youtube/components/overview/audience-questions/comment-list'
+import { CommentList } from '@/pages/youtube/components/comment-list'
 import { COMMENT_KIND_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 type CommentsSectionProps = {

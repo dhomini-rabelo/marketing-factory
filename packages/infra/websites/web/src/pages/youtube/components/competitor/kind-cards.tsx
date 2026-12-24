@@ -1,7 +1,7 @@
 import { useContext, type ReactNode } from 'react'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { EmbeddedDetailContext } from '@/pages/youtube/components/competitor/embedded-detail-context'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { countBy } from '@/pages/youtube/utils/count-by'
 
 const EXAMPLES_PER_KIND = 2

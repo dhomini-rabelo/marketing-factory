@@ -2,8 +2,8 @@ import { useState } from 'react'
 import type { YoutubeComment } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
-import { CommentList } from '@/pages/youtube/components/overview/audience-questions/comment-list'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { CommentList } from '@/pages/youtube/components/comment-list'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { countBy } from '@/pages/youtube/utils/count-by'
 
 type QuestionTopicsTableProps = {

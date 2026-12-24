@@ -119,6 +119,12 @@ describe('YouTube channel chapter', () => {
     expect(dialog.getAllByRole('link')).toHaveLength(6)
   })
 
+  it('names a single search in the singular', () => {
+    render(<ChannelChapter research={{ ...STUDY_RESEARCH, searches: MANY_SEARCHES.searches.slice(0, 1) }} />)
+
+    expect(screen.getByRole('button', { name: 'ver a busca' })).toBeInTheDocument()
+  })
+
   it('opens the complete list of completed terms in a dialog', async () => {
     render(<ChannelChapter research={MANY_SEARCHES} />)
 

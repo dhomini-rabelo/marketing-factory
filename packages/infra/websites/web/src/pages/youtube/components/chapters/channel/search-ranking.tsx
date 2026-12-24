@@ -1,11 +1,15 @@
 import type { YoutubeSearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { FirstResultsTable } from '@/pages/youtube/components/chapters/channel/first-results-table'
-import { ListDialogButton } from '@/pages/youtube/components/chapters/channel/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { OccupantsTable } from '@/pages/youtube/components/chapters/channel/occupants-table'
 import { SearchResults } from '@/pages/youtube/components/chapters/channel/search-results'
 
 const VISIBLE_SEARCHES = 5
+
+function formatSeeAllLabel(searchCount: number): string {
+  return searchCount === 1 ? 'ver a busca' : `ver todas as ${formatNumber(searchCount)} buscas`
+}
 
 export function SearchRanking({ searches }: { searches: YoutubeSearch[] }) {
   const portugueseFirst = [...searches].sort((first, second) => Number(second.language === 'pt') - Number(first.language === 'pt'))
@@ -20,7 +24,7 @@ export function SearchRanking({ searches }: { searches: YoutubeSearch[] }) {
           <OccupantsTable searches={searches} />
           <h4 className="mt-2 text-[13px] font-bold">Primeiro vídeo de cada busca</h4>
           <FirstResultsTable searches={portugueseFirst.slice(0, VISIBLE_SEARCHES)} />
-          <ListDialogButton label={`ver todas as ${formatNumber(searches.length)} buscas`} title="Buscas e o que apareceu">
+          <ListDialogButton label={formatSeeAllLabel(searches.length)} title="Buscas e o que apareceu">
             <SearchResults searches={portugueseFirst} />
           </ListDialogButton>
         </>

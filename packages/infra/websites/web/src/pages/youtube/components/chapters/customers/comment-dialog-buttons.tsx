@@ -1,7 +1,7 @@
 import type { YoutubeComment, YoutubeCommentKind } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { CommentList } from '@/pages/youtube/components/chapters/customers/comment-list'
-import { ListDialogButton } from '@/pages/youtube/components/chapters/customers/list-dialog-button'
+import { CommentList } from '@/pages/youtube/components/comment-list'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { COMMENT_KIND_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 const OTHER_KINDS: YoutubeCommentKind[] = ['usage', 'praise', 'request', 'objection', 'criticism']

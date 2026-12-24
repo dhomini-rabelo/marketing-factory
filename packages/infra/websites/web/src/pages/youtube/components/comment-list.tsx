@@ -17,9 +17,9 @@ function formatLikes(likes: number | null): string {
 
 export function CommentList({ comments, isGroupedByBrandAndKind = false }: CommentListProps) {
   return (
-    <ul className="grid gap-2.5">
-      {comments.map((comment, index) => (
-        <li key={index} className="border-t border-line pt-2 text-[12.5px] leading-normal">
+    <ul className="grid gap-2.5 break-words">
+      {comments.map((comment, position) => (
+        <li key={position} className="border-t border-line pt-2 text-[12.5px] leading-normal">
           <p className="text-[11.5px] text-ink-3 first-letter:uppercase">
             {[
               isGroupedByBrandAndKind ? null : comment.brand,

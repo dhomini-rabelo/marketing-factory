@@ -2,7 +2,7 @@ import type { YoutubeCompetitor } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { OfficialVideoTable } from '@/pages/youtube/components/competitor/official-video-table'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { MAX_VISIBLE_VIDEOS, readVideoGroup, type VideoGroup } from '@/pages/youtube/utils/competitor-videos'
 
 const GROUP_TEXTS: Record<VideoGroup, { position: number; title: string; note: string; empty: string; caveat: string | null }> = {

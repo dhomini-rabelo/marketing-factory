@@ -1,7 +1,7 @@
 import type { YoutubeResearch, YoutubeStatement, YoutubeStatementKind } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { StatementList } from '@/pages/youtube/components/chapters/competitors/statement-list'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { STATEMENT_KIND_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 const KINDS: YoutubeStatementKind[] = ['praise', 'criticism', 'price', 'privacy', 'pain', 'feature_request']

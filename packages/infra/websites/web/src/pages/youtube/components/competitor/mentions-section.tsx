@@ -4,7 +4,7 @@ import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
 import { DetailSection } from '@/pages/youtube/components/competitor/detail-section'
 import { MentionTable, TONE_LABELS } from '@/pages/youtube/components/competitor/mention-table'
 import { readMentionVideos } from '@/pages/youtube/components/competitor/mention-videos'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { MAX_VISIBLE_VIDEOS } from '@/pages/youtube/utils/competitor-videos'
 
 const TONES: YoutubeTone[] = ['positive', 'neutral', 'mixed', 'negative']

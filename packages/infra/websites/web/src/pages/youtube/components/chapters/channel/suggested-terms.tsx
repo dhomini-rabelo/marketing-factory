@@ -1,6 +1,6 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { ListDialogButton } from '@/pages/youtube/components/chapters/channel/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { SuggestionCards } from '@/pages/youtube/components/chapters/channel/suggestion-cards'
 
 const VISIBLE_TERMS = 5

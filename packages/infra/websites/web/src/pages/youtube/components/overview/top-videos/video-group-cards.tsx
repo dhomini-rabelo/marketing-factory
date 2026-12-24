@@ -1,7 +1,7 @@
 import type { YoutubeCompetitor } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { OfficialVideoList } from '@/pages/youtube/components/overview/top-videos/official-video-list'
 import { formatCoverage, readVideoGroup, type VideoGroup } from '@/pages/youtube/utils/competitor-videos'
 

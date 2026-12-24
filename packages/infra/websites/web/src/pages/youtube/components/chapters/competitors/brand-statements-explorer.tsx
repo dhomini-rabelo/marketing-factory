@@ -2,7 +2,7 @@ import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { BrandStatementsTable } from '@/pages/youtube/components/chapters/competitors/brand-statements-table'
 import { StatementList } from '@/pages/youtube/components/chapters/competitors/statement-list'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 
 export function BrandStatementsExplorer({ research }: { research: YoutubeResearch }) {
   const { statements, videos } = research

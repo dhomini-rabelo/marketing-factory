@@ -1,8 +1,8 @@
 import type { YoutubeComment } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
-import { CommentList } from '@/pages/youtube/components/chapters/customers/comment-list'
-import { ListDialogButton } from '@/pages/youtube/components/chapters/customers/list-dialog-button'
+import { CommentList } from '@/pages/youtube/components/comment-list'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 
 type QuestionTopicRowProps = {
   topic: string

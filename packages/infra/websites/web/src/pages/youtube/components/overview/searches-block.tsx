@@ -1,7 +1,7 @@
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
 import { BlockPart } from '@/pages/youtube/components/overview/detail-lists/block-part'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { FirstResultsTable } from '@/pages/youtube/components/overview/searches/first-results-table'
 import { OccupantsTable } from '@/pages/youtube/components/overview/searches/occupants-table'
 import { SearchResults } from '@/pages/youtube/components/overview/searches/search-results'

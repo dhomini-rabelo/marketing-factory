@@ -4,7 +4,7 @@ import { CreatorCounts } from '@/pages/youtube/components/overview/creators/crea
 import { CreatorList } from '@/pages/youtube/components/overview/creators/creator-list'
 import { Sponsorship } from '@/pages/youtube/components/overview/creators/sponsorship'
 import { BlockPart } from '@/pages/youtube/components/overview/detail-lists/block-part'
-import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
+import { ListDialogButton } from '@/pages/youtube/components/list-dialog-button'
 import { ResearchNotes } from '@/pages/youtube/components/research-notes'
 import { countByCountry, countByFit, countBySubscribers, countByType } from '@/pages/youtube/utils/creator-summary'
 import type { YoutubeBlockProps } from '@/pages/youtube/utils/youtube-block'
