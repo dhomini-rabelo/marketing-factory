@@ -7,7 +7,7 @@ import {
   type LinkedinCompetitorFixture,
   type LinkedinScenario,
 } from '@e2e/helpers/linkedin-fixtures'
-import { createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
+import { API_URL, createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
 
 const POST_URL_PREFIX = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000'
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
@@ -595,12 +595,15 @@ test.describe('linkedin channel page research status panel', () => {
   const collectStep = (page: Page) => panel(page).locator('[data-passo="coleta"]')
   const analysisStep = (page: Page) => panel(page).locator('[data-passo="analise"]')
   const promptBox = (page: Page) => panel(page).getByLabel('Prompt para o Claude Code')
+  const grokPromptBox = (page: Page) => panel(page).getByLabel('Prompt para o Grok')
+  const copyAnalysisButton = (page: Page) => panel(page).getByRole('button', { name: 'Copiar prompt', exact: true })
+  const copyGrokButton = (page: Page) => panel(page).getByRole('button', { name: 'Copiar prompt do Grok' })
 
   async function captureProof(page: Page, name: string): Promise<void> {
     const directory = process.env.PROOF_SCREENSHOT_DIR
     if (!directory) return
     mkdirSync(directory, { recursive: true })
-    await panel(page).screenshot({ path: `${directory}/r26-${name}.png` })
+    await panel(page).screenshot({ path: `${directory}/${name}.png` })
   }
 
   async function collectOnly(request: APIRequestContext, projectId: string, count: number, status: 'complete' | 'partial') {
@@ -626,11 +629,12 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[0].name)
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[total - 1].name)
     await expect(collectStep(page)).toContainText('docs/pesquisa-linkedin/prompt-grok.md')
+    await expect(grokPromptBox(page)).toBeVisible()
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
     await expect(analysisStep(page)).toContainText('depende do passo 1')
     await expect(promptBox(page)).toHaveCount(0)
-    await expect(panel(page).getByRole('button', { name: 'Copiar prompt' })).toHaveCount(0)
-    await captureProof(page, 'nao-feita')
+    await expect(copyAnalysisButton(page)).toHaveCount(0)
+    await captureProof(page, 'r26-nao-feita')
   })
 
   test('S41 com coleta que vem com um concorrente partial mostra "Parcial", o nome dele e o prompt com o aviso', async ({
@@ -650,7 +654,7 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'liberado')
     await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toContainText(`só os ${total} concorrentes coletados`)
     await expect(promptBox(page)).toContainText(`Concorrentes com coleta parcial (status partial), amostra incompleta (1): ${partialName}.`)
-    await captureProof(page, 'parcial-partial')
+    await captureProof(page, 'r26-parcial-partial')
   })
 
   test('S42 com concorrente aprovado sem dado mostra "Parcial", os nomes que faltam e o prompt só com os coletados', async ({
@@ -670,7 +674,7 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(promptBox(page)).toContainText(`Concorrentes coletados (2): ${collected.join(', ')}.`)
     await expect(promptBox(page)).toContainText(`fora desta análise (${missing.length}): ${missing.join(', ')}.`)
     await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toContainText('só os 2 concorrentes coletados')
-    await captureProof(page, 'parcial-faltam')
+    await captureProof(page, 'r26-parcial-faltam')
   })
 
   test('S43 com todos os aprovados coletados e completos mostra "Completa", sem aviso, com o prompt liberado', async ({
@@ -688,7 +692,7 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(analysisStep(page)).toContainText('Cole este prompt no Claude Code')
     await expect(promptBox(page)).toContainText('docs/pesquisa-linkedin/analise-claude.md')
     await expect(promptBox(page)).toContainText('Mostre a pesquisa completa na resposta')
-    await captureProof(page, 'completa')
+    await captureProof(page, 'r26-completa')
   })
 
   test('S44 o botão Copiar põe o texto do prompt na área de transferência e confirma com "Copiado"', async ({
@@ -699,13 +703,13 @@ test.describe('linkedin channel page research status panel', () => {
     await openLinkedinPage(page, projectId)
 
     const shownPrompt = (await promptBox(page).textContent()) ?? ''
-    await panel(page).getByRole('button', { name: 'Copiar prompt' }).click()
+    await copyAnalysisButton(page).click()
 
     await expect(panel(page).getByRole('button', { name: 'Copiado' })).toBeVisible()
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(shownPrompt)
     expect(shownPrompt).toContain(`(id ${projectId})`)
     expect(shownPrompt).toContain('docs/pesquisa-linkedin/coletas/')
-    await captureProof(page, 'copiado')
+    await captureProof(page, 'r26-copiado')
   })
 
   test('S45 o painel fica no topo, antes do cabeçalho do canal, e diz que o app não sabe se a análise foi feita', async ({
@@ -744,5 +748,67 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(panel(page).locator('[data-aviso="status-indisponivel"]')).toContainText('Não foi possível ler o status')
     await expect(panel(page)).not.toContainText('Não feita')
     await expect(promptBox(page)).toHaveCount(0)
+  })
+
+  test('S48 sem coleta o passo 1 oferece o prompt do Grok com o id do projeto e a API já preenchidos e o botão Copiar', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    await openLinkedinPage(page, projectId)
+
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
+    await expect(collectStep(page)).toContainText('Cole este prompt no Grok')
+    await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${projectId}.`)
+    await expect(grokPromptBox(page)).toContainText(`${API_URL}/projects/${projectId}`)
+    await expect(copyGrokButton(page)).toBeVisible()
+    const shown = (await grokPromptBox(page).textContent()) ?? ''
+    expect(shown).not.toContain('troque pelo id')
+    expect(shown).not.toContain('/projects/PROJECT_ID')
+    await captureProof(page, 'r29-grok-nao-feita')
+  })
+
+  test('S49 o prompt do Grok continua oferecido com a coleta parcial e com a completa, sem esconder o status', async ({
+    page,
+    request,
+  }) => {
+    const partialProject = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, partialProject)
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'partial')
+    await expect(collectStep(page)).toContainText('Parcial')
+    await expect(collectStep(page).locator('[data-lista="partial"]')).toBeVisible()
+    await expect(copyGrokButton(page)).toBeVisible()
+    await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${partialProject}.`)
+    await captureProof(page, 'r29-grok-parcial')
+
+    const completeProject = await createLinkedinProject(request, 'synthesis-only')
+    await collectOnly(request, completeProject, FIXTURES.competitors.length, 'complete')
+    await openLinkedinPage(page, completeProject)
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'complete')
+    await expect(collectStep(page)).toContainText('Completa')
+    await expect(collectStep(page)).toContainText('para coletar de novo ou completar')
+    await expect(copyGrokButton(page)).toBeVisible()
+    await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${completeProject}.`)
+    await captureProof(page, 'r29-grok-completa')
+  })
+
+  test('S50 o botão Copiar do Grok põe o prompt preenchido na área de transferência e confirma com "Copiado"', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    await openLinkedinPage(page, projectId)
+
+    const shown = (await grokPromptBox(page).textContent()) ?? ''
+    await copyGrokButton(page).click()
+
+    await expect(collectStep(page).getByRole('button', { name: 'Copiado' })).toBeVisible()
+    const copied = await page.evaluate(() => navigator.clipboard.readText())
+    expect(copied).toBe(shown)
+    expect(copied).toContain(`PROJECT_ID: ${projectId}.`)
+    expect(copied).toContain(`\`${API_URL}/projects/${projectId}\``)
+    expect(copied).toContain(`A API do app fica em \`${API_URL}\``)
+    expect(copied).not.toContain('troque pelo id')
+    await captureProof(page, 'r29-grok-copiado')
   })
 })

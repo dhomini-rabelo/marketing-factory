@@ -1,3 +1,5 @@
+import { useRef } from 'react'
+import { CopyButton } from '@/layout/components/common/copy-button/copy-button'
 import { ResearchNameList } from '@/pages/channel/linkedin/components/research-name-list'
 import { formatCollectionDate, type ResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
 import {
@@ -9,9 +11,11 @@ import { cn } from '@/layout/utils/styles'
 
 type ResearchCollectStepProps = {
   status: ResearchStatus
+  grokPromptText: string
 }
 
-export function ResearchCollectStep({ status }: ResearchCollectStepProps) {
+export function ResearchCollectStep({ status, grokPromptText }: ResearchCollectStepProps) {
+  const promptRef = useRef<HTMLPreElement>(null)
   const isNextStep = status.state === 'not-done'
 
   return (
@@ -33,8 +37,19 @@ export function ResearchCollectStep({ status }: ResearchCollectStepProps) {
           Coleta mais recente: {formatCollectionDate(status.latestCollectionDate)}
         </p>
       )}
+      <p className="text-[15px] font-bold text-brand-deep">
+        {isNextStep ? 'Cole este prompt no Grok' : 'Prompt do Grok, para coletar de novo ou completar'}
+      </p>
+      <pre
+        ref={promptRef}
+        aria-label="Prompt para o Grok"
+        className="max-h-56 overflow-y-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs leading-[1.55] text-code-text"
+      >
+        {grokPromptText}
+      </pre>
+      <CopyButton textToCopy={grokPromptText} selectableRef={promptRef} label="Copiar prompt do Grok" variant="secondary" />
       <p className="text-xs text-ink-3">
-        O prompt do Grok está em <code className="font-mono">{GROK_PROMPT_PATH}</code>.
+        O texto vem de <code className="font-mono">{GROK_PROMPT_PATH}</code>, com o id do projeto e a API desta tela já preenchidos.
       </p>
     </div>
   )

@@ -1,9 +1,12 @@
 import type { Competitor } from '@/api/models/competitor'
 import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
+import { API_URL } from '@/core/config'
 import { useProjectData } from '@/layout/hooks/api/use-project-data'
 import { ResearchAnalysisStep } from '@/pages/channel/linkedin/components/research-analysis-step'
 import { ResearchCollectStep } from '@/pages/channel/linkedin/components/research-collect-step'
 import { buildAnalysisPrompt } from '@/pages/channel/linkedin/utils/build-analysis-prompt'
+import { buildGrokPrompt } from '@/pages/channel/linkedin/utils/build-grok-prompt'
+import { GROK_PROMPT_TEMPLATE } from '@/pages/channel/linkedin/utils/grok-prompt-template'
 import { buildResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
 import { STATUS_UNAVAILABLE_TEXT } from '@/pages/channel/linkedin/utils/research-texts'
 
@@ -22,6 +25,7 @@ export function ResearchStatusPanel({ projectId, approved, fetched, hasError }: 
   const status = buildResearchStatus(approved, fetched)
   const projectName = projectRequest.state.data?.name ?? projectId
   const promptText = buildAnalysisPrompt({ projectName, projectId, status })
+  const grokPromptText = buildGrokPrompt({ template: GROK_PROMPT_TEMPLATE, projectId, apiUrl: API_URL })
 
   return (
     <section
@@ -36,7 +40,7 @@ export function ResearchStatusPanel({ projectId, approved, fetched, hasError }: 
         </p>
       ) : (
         <>
-          <ResearchCollectStep status={status} />
+          <ResearchCollectStep status={status} grokPromptText={grokPromptText} />
           <ResearchAnalysisStep status={status} promptText={promptText} />
         </>
       )}
