@@ -24,6 +24,7 @@ import {
   XPostSource,
   XSignalKind,
   XSignalOrigin,
+  XStageStatus,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
   XCreator,
@@ -376,5 +377,44 @@ describe('buildXIndicators', () => {
 
       expect(compared.indicators.every((indicator) => indicator.previous === null)).toBe(true)
     })
+
+    it('keeps the theme comparison when only its letter case changed', () => {
+      const themed = (theme: string) =>
+        competitor('Acme', {
+          themes: [{ name: theme, description: 'Preços e planos' }],
+          posts: [makeXPost(1, { theme, metrics: metrics(10) })],
+        })
+
+      const compared = build([themed('Preço')], {
+        previous: { competitors: [themed('preço')], documents: [] },
+      })
+      const prefix = 'competitor/Acme'
+
+      expect(find(compared, `${prefix}/year/theme/Pre%C3%A7o/quarters`)?.previous).toBe(1)
+      expect(find(compared, `${prefix}/group/theme/Pre%C3%A7o/posts`)?.previous).toBe(1)
+    })
+  })
+
+  it('counts no signals, instead of zero, when neither signal stage was done', () => {
+    const skipped = competitor('Skipped', {
+      stages: {
+        ...makeXReadDocument().stages,
+        conversations: XStageStatus.NOT_STARTED,
+        mentions: XStageStatus.NOT_STARTED,
+      },
+    })
+    const read = competitor('Read', { signals: [makeXSignal({ topic: 'Privacy' })] })
+
+    const counted = build([skipped, read])
+
+    for (const key of ['topic/Privacy/count', 'kind/question/count']) {
+      expect(find(counted, `competitor/Skipped/signals/${key}`)).toMatchObject({
+        value: null,
+        note: 'not_calculated',
+      })
+    }
+
+    expect(find(counted, 'all/signals/topic/Privacy/count')?.value).toBe(1)
+    expect(find(build([skipped]), 'all/signals/kind/question/count')?.value).toBeNull()
   })
 })

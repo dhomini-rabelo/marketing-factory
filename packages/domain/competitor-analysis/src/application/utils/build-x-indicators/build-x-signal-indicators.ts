@@ -22,13 +22,14 @@ export function buildXSignalIndicators(input: {
   topics: XValueLabels
   kinds: XSignalKind[]
   withReplyRate?: boolean
+  wasRead?: boolean
 }): XIndicator[] {
-  const { prefix, signals } = input
+  const { prefix, signals, wasRead = true } = input
   const count = (key: string, matching: XSignal[]) =>
     makeXIndicator({
       key: `${prefix}/signals/${key}/count`,
       unit: XIndicatorUnit.COUNT,
-      measure: { value: matching.length, sample: signals.length },
+      measure: { value: wasRead ? matching.length : null, sample: signals.length },
     })
   const topics = [...input.topics].map(([normalized, label]) => ({
     path: `topic/${encodeURIComponent(label)}`,

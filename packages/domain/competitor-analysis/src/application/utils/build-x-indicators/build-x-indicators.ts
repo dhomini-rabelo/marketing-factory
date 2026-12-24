@@ -27,6 +27,8 @@ import {
   XCollectionStatus,
   XSignal,
   XSignalKind,
+  XStage,
+  XStageStatus,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import type { XExpectedCompetitor } from '@domain/competitor-analysis/enterprise/entities/x-round'
 import {
@@ -133,25 +135,23 @@ function buildSections(input: {
   const relatedAccounts = [...current.accounts, ...(previous?.accounts ?? [])]
   const competitorSections: XSection[] = target.accounts.map((account) => {
     const prefix = `competitor/${encodeURIComponent(account.name)}`
+    const sameAccounts = relatedAccounts.filter(
+      (item) => item.normalizedName === account.normalizedName,
+    )
 
     return {
       scope: 'competitor',
       normalizedName: account.normalizedName,
       indicators: [
-        ...buildXAccountIndicators(prefix, account),
-        ...buildXAccountGroupIndicators({
-          prefix,
-          account,
-          relatedAccounts: relatedAccounts.filter(
-            (item) => item.normalizedName === account.normalizedName,
-          ),
-        }),
+        ...buildXAccountIndicators(prefix, account, sameAccounts),
+        ...buildXAccountGroupIndicators({ prefix, account, relatedAccounts: sameAccounts }),
         ...buildXSignalIndicators({
           prefix,
           signals: account.data.signals,
           topics,
           kinds: Object.values(XSignalKind),
           withReplyRate: true,
+          wasRead: hasReadXSignals(account),
         }),
       ],
     }
@@ -186,9 +186,19 @@ function buildPooledIndicators(
       topics,
       kinds: Object.values(XSignalKind),
       withReplyRate: true,
+      wasRead: target.accounts.some(hasReadXSignals),
     }),
     ...buildXBaselineIndicators(target.accounts),
   ]
+}
+
+function hasReadXSignals({ data }: XAccount): boolean {
+  return (
+    data.signals.length > 0 ||
+    [XStage.CONVERSATIONS, XStage.MENTIONS].some(
+      (stage) => data.stages[stage] !== XStageStatus.NOT_STARTED,
+    )
+  )
 }
 
 function buildCategoryIndicators(

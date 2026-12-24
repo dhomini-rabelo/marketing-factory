@@ -24,7 +24,11 @@ import {
 const WEEK_DAYS = 7
 const TOP_QUARTER_RANK = 3
 
-export function buildXAccountIndicators(prefix: string, account: XAccount): XIndicator[] {
+export function buildXAccountIndicators(
+  prefix: string,
+  account: XAccount,
+  sameAccounts: XAccount[],
+): XIndicator[] {
   const followers = account.data.profile.followers
 
   return [
@@ -64,7 +68,7 @@ export function buildXAccountIndicators(prefix: string, account: XAccount): XInd
       isAboutPosts: true,
     }),
     ...buildStanceIndicators(prefix, account),
-    ...buildYearIndicators(prefix, account),
+    ...buildYearIndicators(prefix, account, sameAccounts),
   ]
 }
 
@@ -105,7 +109,11 @@ function buildStanceIndicators(prefix: string, account: XAccount): XIndicator[] 
   )
 }
 
-function buildYearIndicators(prefix: string, account: XAccount): XIndicator[] {
+function buildYearIndicators(
+  prefix: string,
+  account: XAccount,
+  sameAccounts: XAccount[],
+): XIndicator[] {
   const year = account.posts.filter(
     ({ post, indicator }) => !post.isRepost && indicator.quarter !== null,
   )
@@ -120,7 +128,9 @@ function buildYearIndicators(prefix: string, account: XAccount): XIndicator[] {
     opening: year.map((item) => ({ item, value: item.post.opening as string })),
     theme: year.flatMap((item) => (item.post.theme ? [{ item, value: item.post.theme }] : [])),
   }
-  const themeLabels = collectXValueLabels(account.data.themes.map((theme) => theme.name))
+  const themeLabels = collectXValueLabels(
+    sameAccounts.flatMap((item) => item.data.themes.map((theme) => theme.name)),
+  )
 
   return [
     makeXIndicator({
