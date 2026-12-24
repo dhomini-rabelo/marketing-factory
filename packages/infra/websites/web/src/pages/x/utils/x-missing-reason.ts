@@ -41,3 +41,9 @@ export function explainXMissing(input: XMissingReasonInput): string {
 
   return 'O bot não gravou o motivo'
 }
+
+export function hasXGap(field: string, stage: XStageStatus, limits: XLimits): boolean {
+  return (
+    stage === XStageStatus.INTERRUPTED || limits.missing.some((item) => item.field === field)
+  )
+}
