@@ -65,6 +65,19 @@ describe('aba do concorrente: posts por dentro', () => {
     expect(section.queryByRole('button', { name: /ver mais/ })).not.toBeInTheDocument()
   })
 
+  it('leva o foco ao primeiro post recém-aberto pelo teclado', async () => {
+    const { posts, indicators } = buildOpened(10)
+    const competitor = buildFoundCompetitor({ posts })
+    const view = await openXCompetitor(competitor, { posts: indicators })
+    const element = view.tab.getByRole('region', { name: SECTION })
+
+    view.section(SECTION).getByRole('button', { name: 'ver mais 2' }).focus()
+    await view.user.keyboard('{Enter}')
+
+    expect(listCards(element)).toHaveLength(10)
+    expect(listCards(element)[8]).toHaveFocus()
+  })
+
   it('mostra o vídeo por dentro, a posição, a idade e a hipótese', async () => {
     const competitor = buildFoundCompetitor({
       posts: [

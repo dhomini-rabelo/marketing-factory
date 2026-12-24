@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import { type XCompetitor, XStage } from '@/api/models/x'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XSeal } from '@/pages/x/components/common/x-seal'
@@ -21,6 +22,7 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
   const { indicators } = useXRound()
   const { focusKey } = useXNavigation()
   const [isExpanded, setIsExpanded] = useState(false)
+  const listRef = useRef<HTMLUListElement>(null)
   const posts = listXOpenedPosts(competitor, indicators)
   const stage = competitor.stages[XStage.INSIDE]
   const isReasonShown = posts.length === 0 || hasXGap('posts', stage, competitor.limits)
@@ -29,6 +31,12 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
 
   if (isFocusHidden && !isExpanded) {
     setIsExpanded(true)
+  }
+
+  function handleShowMore() {
+    flushSync(() => setIsExpanded(true))
+    const firstOpened = listRef.current?.children[X_VISIBLE_POSTS] as HTMLElement | undefined
+    firstOpened?.focus()
   }
 
   return (
@@ -40,7 +48,11 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
           <p>
             <XSeal kind="reading" />
           </p>
-          <ul aria-label="Posts abertos" className="grid items-start gap-3 md:grid-cols-2">
+          <ul
+            ref={listRef}
+            aria-label="Posts abertos"
+            className="grid items-start gap-3 md:grid-cols-2"
+          >
             {(isExpanded ? posts : posts.slice(0, X_VISIBLE_POSTS)).map((post) => (
               <XPostCard key={post.url} post={post} limits={competitor.limits} />
             ))}
@@ -50,7 +62,7 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
       {!isExpanded && hidden.length > 0 && (
         <button
           type="button"
-          onClick={() => setIsExpanded(true)}
+          onClick={handleShowMore}
           className="justify-self-start font-semibold text-brand underline"
         >
           ver mais {Math.min(hidden.length, X_POSTS_PER_EXPANSION)}

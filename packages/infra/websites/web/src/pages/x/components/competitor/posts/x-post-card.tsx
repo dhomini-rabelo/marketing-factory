@@ -15,7 +15,10 @@ type XPostCardProps = {
 
 export function XPostCard({ post, limits }: XPostCardProps) {
   return (
-    <li className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere]">
+    <li
+      tabIndex={-1}
+      className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-brand"
+    >
       <div className="grid gap-2 px-3.5 py-3">
         <XPostHeadline post={post} />
         <XQuote
