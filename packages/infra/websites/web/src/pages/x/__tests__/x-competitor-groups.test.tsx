@@ -6,6 +6,7 @@ import {
   XOpening,
   XPostSource,
 } from '@/api/models/x-competitor'
+import { XIndicatorNote } from '@/api/models/x-indicators'
 import {
   buildFoundCompetitor,
   buildPost,
@@ -69,6 +70,24 @@ describe('aba do concorrente: o que rende por grupo', () => {
     expect(posts).toHaveLength(2)
     expect(posts[0]).toHaveTextContent('Lido nos recentes')
     expect(posts[1]).toHaveTextContent('Achado na busca')
+  })
+
+  it('avisa uma vez por linha quando o grupo tem poucos posts', async () => {
+    const competitor = buildFoundCompetitor({ posts: [buildPost(1)] })
+    const indicators = buildGroup('opening/question', 10, 0.5).map((indicator) => ({
+      ...indicator,
+      sample: 2,
+      note: XIndicatorNote.FEW_POSTS,
+    }))
+    const { section } = await openXCompetitor(competitor, {
+      indicators,
+      posts: [buildPostIndicator(1)],
+    })
+    const table = within(section(SECTION).getByRole('table'))
+    const row = table.getByRole('rowheader').closest('tr') as HTMLElement
+
+    expect(row.textContent?.match(/poucos posts \(2\)/g)).toHaveLength(1)
+    expect(table.getByRole('rowheader')).toHaveTextContent('poucos posts (2)')
   })
 
   it('no destino do link mostra as ofertas citadas e a posição do link', async () => {

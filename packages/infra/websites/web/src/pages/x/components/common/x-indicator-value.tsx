@@ -1,9 +1,11 @@
-import { XIndicatorUnit } from '@/api/models/x-indicators'
+import { XIndicatorNote } from '@/api/models/x-indicators'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { useXFocusTarget } from '@/pages/x/hooks/use-x-focus-target'
 import {
   formatXChange,
   formatXIndicator,
+  formatXIndicatorNumber,
+  isXYield,
   X_LOAD_FAILED,
   X_NOT_CALCULATED,
   X_NOT_COMPARABLE_HINT,
@@ -16,6 +18,7 @@ type XIndicatorValueProps = {
   isApproximate?: boolean
   showChange?: boolean
   isChangeApproximate?: boolean
+  isFewPostsNoteAside?: boolean
 }
 
 export function XIndicatorValue({
@@ -23,6 +26,7 @@ export function XIndicatorValue({
   isApproximate,
   showChange,
   isChangeApproximate = isApproximate,
+  isFewPostsNoteAside,
 }: XIndicatorValueProps) {
   const { indicators } = useXRound()
   const { ref } = useXFocusTarget<HTMLSpanElement>(buildXIndicatorFocusKey(indicatorKey))
@@ -30,14 +34,16 @@ export function XIndicatorValue({
   const missingText = indicators ? X_NOT_CALCULATED : X_LOAD_FAILED
   const canCompare = Boolean(showChange && indicators?.previousRoundId)
   const change = indicator && canCompare ? formatXChange(indicator, isChangeApproximate) : null
+  const isNoteAside = isFewPostsNoteAside && indicator?.note === XIndicatorNote.FEW_POSTS
+  const format = isNoteAside ? formatXIndicatorNumber : formatXIndicator
   const hints = [
-    indicator?.unit === XIndicatorUnit.RATIO && X_YIELD_HINT,
+    indicator && isXYield(indicator) && X_YIELD_HINT,
     indicator && canCompare && indicator.previous === null && X_NOT_COMPARABLE_HINT,
   ].filter(Boolean)
 
   return (
     <span ref={ref} data-indicator={indicatorKey} title={hints.join('. ') || undefined}>
-      {indicator ? formatXIndicator(indicator, isApproximate) : missingText}
+      {indicator ? format(indicator, isApproximate) : missingText}
       {change && <span className="ml-1 text-ink-2">{change}</span>}
     </span>
   )

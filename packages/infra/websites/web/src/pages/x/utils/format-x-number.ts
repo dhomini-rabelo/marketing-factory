@@ -3,6 +3,7 @@ import { type XIndicator, XIndicatorNote, XIndicatorUnit } from '@/api/models/x-
 const X_LOCALE = 'pt-BR'
 const NON_BREAKING_SPACE = /\u00a0/g
 const MINUS_SIGN = '−'
+const PER_THOUSAND_KEY_SUFFIX = 'PerThousandViews'
 
 export const X_NOT_SHOWN = 'não mostrado'
 export const X_NOT_CALCULATED = 'não calculado'
@@ -26,9 +27,13 @@ export function formatXCount(value: number | null, isApproximate = false): strin
   return `≈ ${compact.replace(NON_BREAKING_SPACE, ' ')}`
 }
 
+export function isXYield({ key, unit }: XIndicator): boolean {
+  return unit === XIndicatorUnit.RATIO && !key.endsWith(PER_THOUSAND_KEY_SUFFIX)
+}
+
 export function formatXValue(value: number, unit: XIndicatorUnit): string {
   if (unit === XIndicatorUnit.RATIO) {
-    return `${formatXRatio(value)}×`
+    return `${formatXDecimal(value)}×`
   }
 
   if (unit === XIndicatorUnit.PERCENT) {
@@ -42,17 +47,36 @@ export function formatXValue(value: number, unit: XIndicatorUnit): string {
   return formatXAmount(value)
 }
 
-export function formatXIndicator(indicator: XIndicator, isApproximate = false): string {
-  const { value, unit, note, sample } = indicator
+export function formatXFewPosts(samples: number[]): string {
+  return `poucos posts (${samples.join(', ')})`
+}
+
+export function formatXIndicatorNumber(indicator: XIndicator, isApproximate = false): string {
+  const { value, unit, note } = indicator
 
   if (value === null) {
     return note === XIndicatorNote.NOT_CALCULATED ? X_NOT_CALCULATED : X_NOT_SHOWN
   }
 
-  const text = isApproximate ? formatXCount(value, true) : formatXValue(value, unit)
+  if (isApproximate) {
+    return formatXCount(value, true)
+  }
+
+  const isRate = unit === XIndicatorUnit.RATIO && !isXYield(indicator)
+
+  return isRate ? formatXDecimal(value) : formatXValue(value, unit)
+}
+
+export function formatXIndicator(indicator: XIndicator, isApproximate = false): string {
+  const { value, note, sample } = indicator
+  const text = formatXIndicatorNumber(indicator, isApproximate)
+
+  if (value === null) {
+    return text
+  }
 
   if (note === XIndicatorNote.FEW_POSTS) {
-    return `${text} · poucos posts (${sample})`
+    return `${text} · ${formatXFewPosts([sample])}`
   }
 
   if (note === XIndicatorNote.SMALL_BASE) {
@@ -79,7 +103,7 @@ function formatXAmount(value: number): string {
   return value.toLocaleString(X_LOCALE, { maximumFractionDigits: 1 })
 }
 
-function formatXRatio(value: number): string {
+function formatXDecimal(value: number): string {
   return value.toLocaleString(X_LOCALE, {
     minimumFractionDigits: 1,
     maximumFractionDigits: 1,

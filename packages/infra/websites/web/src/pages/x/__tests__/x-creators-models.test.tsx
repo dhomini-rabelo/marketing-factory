@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { type XIndicator, XIndicatorUnit } from '@/api/models/x-indicators'
+import { type XIndicator, XIndicatorNote, XIndicatorUnit } from '@/api/models/x-indicators'
 import { type XCreatorsDocument, XVideoApproach } from '@/api/models/x-round-document'
 import { XCreatorsModels } from '@/pages/x/components/creators/x-creators-models'
 import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
@@ -50,6 +50,40 @@ describe('modelos de vídeo', () => {
     expect(summaries[0]).toHaveTextContent('Salvos: não calculado')
     expect(summaries[1]).toHaveTextContent('Tutorial')
     expect(screen.getByText(/são medianas$/)).toBeInTheDocument()
+  })
+
+  it('shows bookmarks per thousand views as a rate, without the yield mark or hint', () => {
+    const rate = {
+      ...buildIndicator('bookmarksPerThousandViews', 16.4),
+      unit: XIndicatorUnit.RATIO,
+    }
+    const { container } = renderXSection(<XCreatorsModels creators={creators} />, {
+      round: { creators },
+      indicators: buildIndicators({ indicators: [rate] }),
+    })
+    const value = container.querySelector(`[data-indicator="${rate.key}"]`)
+
+    expect(value).toHaveTextContent(/^16,4$/)
+    expect(value).not.toHaveAttribute('title')
+  })
+
+  it('warns about few posts once per model, not in every column', () => {
+    const fewPosts = (metric: string, value: number) => ({
+      ...buildIndicator(metric, value),
+      sample: 2,
+      note: XIndicatorNote.FEW_POSTS,
+    })
+    const { container } = renderXSection(<XCreatorsModels creators={creators} />, {
+      round: { creators },
+      indicators: buildIndicators({
+        indicators: [fewPosts('views', 4100), fewPosts('replies', 12), fewPosts('bookmarks', 40)],
+      }),
+    })
+    const [review] = container.querySelectorAll('summary')
+
+    expect(review).toHaveTextContent('Avaliaçãopoucos posts (2)')
+    expect(review.textContent?.match(/poucos posts/g)).toHaveLength(1)
+    expect(review).toHaveTextContent('Visualizações: 4.100Respostas: 12')
   })
 
   it('opens the videos of a model and how it is made', async () => {

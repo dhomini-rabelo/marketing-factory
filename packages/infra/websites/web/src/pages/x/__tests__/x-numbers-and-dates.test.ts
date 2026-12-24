@@ -7,6 +7,7 @@ import {
   formatXCount,
   formatXIndicator,
   formatXValue,
+  isXYield,
   X_LOAD_FAILED,
   X_NOT_COMPARABLE_HINT,
   X_YIELD_HINT,
@@ -50,6 +51,17 @@ describe('X numbers', () => {
     expect(formatXValue(1.7, XIndicatorUnit.RATIO)).toBe('1,7×')
     expect(formatXValue(1, XIndicatorUnit.RATIO)).toBe('1,0×')
     expect(X_YIELD_HINT).toBe('1× = o normal da conta')
+  })
+
+  it('writes a rate per thousand views as a plain number, not as a multiple of the normal', () => {
+    const rate = buildIndicator({
+      key: 'creators/approach/review/bookmarksPerThousandViews',
+      value: 16.42,
+      unit: XIndicatorUnit.RATIO,
+    })
+
+    expect(formatXIndicator(rate)).toBe('16,4')
+    expect(isXYield(rate)).toBe(false)
   })
 
   it('writes the change only when both values are known', () => {

@@ -1,5 +1,6 @@
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { XRowFewPostsNote } from '@/pages/x/components/common/x-row-few-posts-note'
 import { XCompactPostList } from '@/pages/x/components/competitor/performance/x-compact-post-list'
 import { X_GROUP_COLUMNS, type XGroupRow as XGroupRowData } from '@/pages/x/utils/x-groups'
 
@@ -18,6 +19,11 @@ export function XGroupRow({ row }: XGroupRowProps) {
             <p className="text-ink-2">Nenhum post deste concorrente neste grupo</p>
           )}
         </XDetails>
+        <span className="block px-3.5">
+          <XRowFewPostsNote
+            indicatorKeys={X_GROUP_COLUMNS.map(({ measure }) => `${row.keyPrefix}/${measure}`)}
+          />
+        </span>
         {row.isOftenAndWeak && (
           <p className="px-3.5 pb-2 text-xs font-semibold text-brand-deep">
             publica muito, rende pouco
@@ -26,7 +32,10 @@ export function XGroupRow({ row }: XGroupRowProps) {
       </th>
       {X_GROUP_COLUMNS.map(({ measure }) => (
         <td key={measure} className="px-2.5 py-2.5">
-          <XIndicatorValue indicatorKey={`${row.keyPrefix}/${measure}`} />
+          <XIndicatorValue
+            indicatorKey={`${row.keyPrefix}/${measure}`}
+            isFewPostsNoteAside
+          />
         </td>
       ))}
     </tr>
