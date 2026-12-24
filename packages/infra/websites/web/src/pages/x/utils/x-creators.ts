@@ -1,13 +1,20 @@
+import type { XSignal } from '@/api/models/x-competitor'
+import type { XIndicator } from '@/api/models/x-indicators'
 import {
   type XCreator,
   type XCreatorType,
   type XCreatorVideo,
   XDisclosure,
 } from '@/api/models/x-round-document'
+import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
+import { normalizeXTopic } from '@/pages/x/utils/x-topics'
 
 export const X_CREATORS_LIST_FOCUS_KEY = 'creators:list'
 export const X_OTHER_TOOLS = 'Outras'
 export const X_NO_SYNTHESIS = 'As conclusões entram quando a coleta terminar'
+
+const TOPIC_PREFIX = 'creators/signals/topic/'
+const COUNT_SUFFIX = '/count'
 
 export type XCreatorsFilter = {
   type: XCreatorType
@@ -93,4 +100,54 @@ function toHandleReference(handle: string): string {
 
 function toNameReference(name: string): string {
   return name.trim().toLowerCase()
+}
+
+export function findXCreatorsTopicCountKey(label: string, indicators: XIndicator[]): string {
+  const expected = normalizeXTopic(label)
+  const match = indicators.find(
+    ({ key }) =>
+      key.startsWith(TOPIC_PREFIX) &&
+      key.endsWith(COUNT_SUFFIX) &&
+      normalizeXTopic(
+        decodeURIComponent(key.slice(TOPIC_PREFIX.length, -COUNT_SUFFIX.length)),
+      ) === expected,
+  )
+
+  return match?.key ?? `${TOPIC_PREFIX}${encodeURIComponent(label)}${COUNT_SUFFIX}`
+}
+
+export function findXVideoCreator(creators: XCreator[], url: string): XCreator | undefined {
+  const postKey = buildXPostFocusKey(url)
+
+  return creators.find((creator) =>
+    creator.videos.some((video) => buildXPostFocusKey(video.url) === postKey),
+  )
+}
+
+export function groupXSignalsByVideo(signals: XSignal[]): [string, XSignal[]][] {
+  const videos = new Map<string, [string, XSignal[]]>()
+
+  for (const signal of signals) {
+    const postKey = buildXPostFocusKey(signal.sourceUrl)
+    const [url, grouped] = videos.get(postKey) ?? [signal.sourceUrl, []]
+    videos.set(postKey, [url, [...grouped, signal]])
+  }
+
+  return [...videos.values()]
+}
+
+export function summarizeXReplies(creators: XCreator[], signalCount: number): string | undefined {
+  const read = creators
+    .flatMap((creator) => creator.videos)
+    .filter((video) => video.repliesRead > 0)
+  const total = read.reduce((sum, video) => sum + video.repliesRead, 0)
+
+  if (total === 0) {
+    return undefined
+  }
+
+  const replies = total === 1 ? '1 resposta lida' : `${total} respostas lidas`
+  const videos = read.length === 1 ? '1 vídeo' : `${read.length} vídeos`
+
+  return `${replies} em ${videos}, ${signalCount} com sinal`
 }
