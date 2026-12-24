@@ -1,0 +1,49 @@
+import { screen } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { XProfileStatus } from '@/api/models/x-competitor'
+import { buildFoundCompetitor, NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
+import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
+import { buildIndicator } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+
+describe('aba do concorrente: resumo', () => {
+  it('mostra perfil, período, conclusões e os cinco números', async () => {
+    const competitor = buildFoundCompetitor({
+      summary: [{ claim: 'Vídeo curto rende', useForUs: 'Gravar trechos', evidenceUrls: [] }],
+    })
+    const { section } = await openXCompetitor(competitor, {
+      indicators: [
+        buildIndicator({ key: buildXCompetitorKey(NAME, 'medianInteractions'), value: 38.5 }),
+      ],
+    })
+    const summary = section('Resumo')
+
+    expect(summary.getByRole('link', { name: '@tldv' })).toBeInTheDocument()
+    expect(summary.getByText(/selo dourado · Coleta completa/)).toBeInTheDocument()
+    expect(summary.getByText(/Recentes: 02\/09\/2026 a 01\/12\/2026/)).toBeInTheDocument()
+    expect(summary.getByText('Para o Cally: Gravar trechos')).toBeInTheDocument()
+    expect(await summary.findByText('38,5')).toBeInTheDocument()
+    expect(summary.getAllByText('não calculado')).toHaveLength(4)
+  })
+
+  it('diz o motivo quando não há conclusões', async () => {
+    const competitor = buildFoundCompetitor({
+      limits: { postsSeen: 0, notes: null, missing: [{ field: 'summary', reason: 'Poucos posts' }] },
+    })
+    const { section } = await openXCompetitor(competitor)
+
+    expect(section('Resumo').getByText('Poucos posts')).toBeInTheDocument()
+  })
+
+  it('sem conta mostra como se procurou e o resultado, sem as outras seções', async () => {
+    const found = buildFoundCompetitor()
+    const { tab } = await openXCompetitor({
+      ...found,
+      profile: { ...found.profile, status: XProfileStatus.NOT_FOUND },
+    })
+
+    expect(tab.getByText('Sem conta no X')).toBeInTheDocument()
+    expect(tab.getByText(/site oficial · rodapé do site/)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
+  })
+})

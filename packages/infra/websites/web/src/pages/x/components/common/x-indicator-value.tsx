@@ -15,15 +15,21 @@ type XIndicatorValueProps = {
   indicatorKey: string
   isApproximate?: boolean
   showChange?: boolean
+  isChangeApproximate?: boolean
 }
 
-export function XIndicatorValue({ indicatorKey, isApproximate, showChange }: XIndicatorValueProps) {
+export function XIndicatorValue({
+  indicatorKey,
+  isApproximate,
+  showChange,
+  isChangeApproximate = isApproximate,
+}: XIndicatorValueProps) {
   const { indicators } = useXRound()
   const { ref } = useXFocusTarget<HTMLSpanElement>(buildXIndicatorFocusKey(indicatorKey))
   const indicator = indicators?.indicators.find((item) => item.key === indicatorKey)
   const missingText = indicators ? X_NOT_CALCULATED : X_LOAD_FAILED
   const canCompare = Boolean(showChange && indicators?.previousRoundId)
-  const change = indicator && canCompare ? formatXChange(indicator, isApproximate) : null
+  const change = indicator && canCompare ? formatXChange(indicator, isChangeApproximate) : null
   const hints = [
     indicator?.unit === XIndicatorUnit.RATIO && X_YIELD_HINT,
     indicator && canCompare && indicator.previous === null && X_NOT_COMPARABLE_HINT,

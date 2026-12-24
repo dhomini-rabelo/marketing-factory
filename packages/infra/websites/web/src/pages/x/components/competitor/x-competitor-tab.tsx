@@ -1,3 +1,7 @@
+import { XProfileStatus } from '@/api/models/x-competitor'
+import { XKeyNumbers } from '@/pages/x/components/competitor/summary/x-key-numbers'
+import { XNoAccount } from '@/pages/x/components/competitor/summary/x-no-account'
+import { XSummarySection } from '@/pages/x/components/competitor/summary/x-summary-section'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 
 type XCompetitorTabProps = {
@@ -6,12 +10,22 @@ type XCompetitorTabProps = {
 
 export function XCompetitorTab({ name }: XCompetitorTabProps) {
   const { round } = useXRound()
-  const isSaved = round.competitors.some((competitor) => competitor.name === name)
+  const competitor = round.competitors.find((item) => item.name === name)
 
   return (
-    <section aria-label={name}>
+    <section aria-label={name} className="grid gap-7">
       <h2 className="text-lg font-bold">{name}</h2>
-      {!isSaved && <p className="mt-2 text-ink-2">Ainda não coletado</p>}
+      {!competitor && <p className="text-ink-2">Ainda não coletado</p>}
+      {competitor && competitor.profile.status !== XProfileStatus.FOUND && (
+        <XNoAccount competitor={competitor} />
+      )}
+      {competitor && competitor.profile.status === XProfileStatus.FOUND && (
+        <>
+          <XSummarySection competitor={competitor}>
+            <XKeyNumbers competitor={competitor} />
+          </XSummarySection>
+        </>
+      )}
     </section>
   )
 }
