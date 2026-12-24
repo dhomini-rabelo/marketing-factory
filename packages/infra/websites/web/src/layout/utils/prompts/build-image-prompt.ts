@@ -39,8 +39,8 @@ function buildGeneratorUploadLines(target: ImageUploadTarget): string[] {
   return [
     '',
     'Grave a imagem no post (você tem terminal): salve a imagem em um arquivo e suba para o app, que a mostra no cartão do post.',
-    `1. Salve a imagem em um arquivo (${UPLOAD_LIMIT_NOTE}; se passar de 5 MB, reduza). Troque <arquivo> pelo caminho do arquivo e ajuste a extensão e o type se não for png (image/jpeg ou image/webp).`,
-    '2. Suba o arquivo. O mesmo comando regrava a imagem se você repetir:',
+    `1. Salve a imagem em um arquivo (${UPLOAD_LIMIT_NOTE}; se passar de 5 MB, reduza). Troque <arquivo> pelo caminho do arquivo e, se não for png, ajuste a extensão e o Content-Type do cabeçalho (image/jpeg ou image/webp); o cabeçalho precisa bater com o arquivo.`,
+    '2. Suba o arquivo como corpo do pedido (--data-binary). O mesmo comando regrava a imagem se você repetir:',
     buildUploadCommand({ target, filePath: '<arquivo>.png', mimeType: 'image/png' }),
     '   A resposta deve terminar em 201 e trazer {"slot":...,"mime":...,"size":...}. Se vier outro código, leia o erro, corrija e suba de novo.',
     '3. Confira o que foi gravado:',
@@ -74,7 +74,7 @@ export function buildGeneratorImagePrompt(input: GeneratedImageInput): string {
 
 function buildScreenshotUploadSteps(target: ImageUploadTarget, filePath: string): string[] {
   return [
-    `7. Suba o print para o app de marketing, que grava a imagem no post e a mostra no cartão (${UPLOAD_LIMIT_NOTE}). O endereço abaixo é o do app de marketing, não o do projeto que você subiu. O mesmo comando regrava a imagem se você repetir:`,
+    `7. Suba o print para o app de marketing, que grava a imagem no post e a mostra no cartão (${UPLOAD_LIMIT_NOTE}), com o print como corpo do pedido (--data-binary). O endereço abaixo é o do app de marketing, não o do projeto que você subiu. O mesmo comando regrava a imagem se você repetir:`,
     buildUploadCommand({ target, filePath, mimeType: 'image/png' }),
     '   A resposta deve terminar em 201 e trazer {"slot":...,"mime":...,"size":...}. Se vier outro código, leia o erro, corrija e suba de novo.',
     '8. Confira o que foi gravado:',

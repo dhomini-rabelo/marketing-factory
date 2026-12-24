@@ -553,11 +553,10 @@ describe('SeoPage post dialog saved images', () => {
     await user.click(within(cover).getByRole('button', { name: 'Copiar prompt gerador' }))
 
     const copied = writeText.mock.calls[0][0] as string
-    expect(copied).toContain(`-X POST ${API_URL}/projects/${PROJECT_ID}/calendar/post-images`)
-    expect(copied).toContain(`--form-string 'title=${GENERATED_TITLE}'`)
-    expect(copied).toContain("--form-string 'date=2026-12-03'")
-    expect(copied).toContain("--form-string 'slot=1'")
-    expect(copied).toContain(`-G -o /dev/null -w '%{http_code} %{content_type}\\n' ${API_URL}/projects/${PROJECT_ID}/calendar/post-images`)
+    const endpoint = `${API_URL}/projects/${PROJECT_ID}/calendar/post-images?date=2026-12-03&title=Como%20medir%20SEO%20em%202026&slot=1`
+    expect(copied).toContain(`-X POST '${endpoint}'`)
+    expect(copied).toContain("-H 'Content-Type: image/png'")
+    expect(copied).toContain(`-w '%{http_code} %{content_type}\\n' '${endpoint}'`)
   })
 
   it('puts the upload of the saved print in the Claude Code prompt, with the slot of its card', async () => {
@@ -567,9 +566,8 @@ describe('SeoPage post dialog saved images', () => {
     await user.click(within(card).getByRole('button', { name: 'Copiar prompt Claude Code' }))
 
     const copied = writeText.mock.calls[0][0] as string
-    expect(copied).toContain("-F 'file=@prints-do-post/tela-do-relatorio.png;type=image/png'")
-    expect(copied).toContain("--form-string 'slot=2'")
-    expect(copied).toContain(`--form-string 'title=${GENERATED_TITLE}'`)
+    expect(copied).toContain("--data-binary '@prints-do-post/tela-do-relatorio.png'")
+    expect(copied).toContain('title=Como%20medir%20SEO%20em%202026&slot=2')
   })
 
   it('keeps the raw prompt button free of the upload commands', async () => {

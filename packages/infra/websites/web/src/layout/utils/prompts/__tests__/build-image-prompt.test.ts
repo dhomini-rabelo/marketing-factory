@@ -43,22 +43,22 @@ const UPLOAD = {
 
 describe('buildGeneratorImagePrompt with an upload target', () => {
   const text = buildGeneratorImagePrompt({ prompt: 'A desk, 16:9', altText: 'Mesa', upload: UPLOAD })
+  const endpoint = 'http://127.0.0.1:7341/projects/p1/calendar/post-images?date=2026-12-03&title=Como%20medir%20o%20SEO%20do%20site%20d%27O%20Dia&slot=2'
 
-  it('asks the agent to save the image and upload it with curl -F, filled with host, project, date, title and slot', () => {
-    expect(text).toContain('-X POST http://127.0.0.1:7341/projects/p1/calendar/post-images')
-    expect(text).toContain("-F 'file=@<arquivo>.png;type=image/png'")
-    expect(text).toContain("--form-string 'date=2026-12-03'")
-    expect(text).toContain("--form-string 'slot=2'")
+  it('asks the agent to save the image and upload it as the raw body, with host, project, date, title and slot in the URL', () => {
+    expect(text).toContain(`-X POST '${endpoint}'`)
+    expect(text).toContain("-H 'Content-Type: image/png'")
+    expect(text).toContain("--data-binary '@<arquivo>.png'")
+    expect(text).not.toContain('--form-string')
   })
 
-  it('escapes single quotes of the title for the shell and sends it as a plain form string', () => {
-    expect(text).toContain(`--form-string 'title=Como medir o SEO do site d'\\''O Dia'`)
-    expect(text).not.toContain("-F 'title")
+  it('url-encodes the title, with the apostrophe as %27 so the single-quoted URL stays valid in the shell', () => {
+    expect(text).toContain('title=Como%20medir%20o%20SEO%20do%20site%20d%27O%20Dia')
+    expect(text).not.toContain("d'O Dia")
   })
 
-  it('checks the saved image by GET with the url-encoded identifiers and expects 200 and the Content-Type', () => {
-    expect(text).toContain("curl -sS -G -o /dev/null -w '%{http_code} %{content_type}\\n' http://127.0.0.1:7341/projects/p1/calendar/post-images")
-    expect(text).toContain("--data-urlencode 'slot=2'")
+  it('checks the saved image by GET on the same URL and expects 200 and the Content-Type', () => {
+    expect(text).toContain(`curl -sS -o /dev/null -w '%{http_code} %{content_type}\\n' '${endpoint}'`)
     expect(text).toContain('Deve responder 200')
     expect(text).toContain('201')
   })
@@ -79,10 +79,11 @@ describe('buildClaudeCodeImagePrompt with an upload target', () => {
   const input = { name: 'Imagem 2: tela do relatório', screen: 'Relatórios', highlight: '', altText: 'Relatório', upload: UPLOAD }
   const text = buildClaudeCodeImagePrompt(input)
 
-  it('uploads the saved print under prints-do-post as image/png', () => {
-    expect(text).toContain("-F 'file=@prints-do-post/tela-do-relatorio.png;type=image/png'")
-    expect(text).toContain('-X POST http://127.0.0.1:7341/projects/p1/calendar/post-images')
-    expect(text).toContain("--form-string 'slot=2'")
+  it('uploads the saved print under prints-do-post as an image/png body', () => {
+    expect(text).toContain('-X POST \'http://127.0.0.1:7341/projects/p1/calendar/post-images?date=2026-12-03&title=')
+    expect(text).toContain("&slot=2'")
+    expect(text).toContain("-H 'Content-Type: image/png'")
+    expect(text).toContain("--data-binary '@prints-do-post/tela-do-relatorio.png'")
   })
 
   it('says the address is the marketing app one, checks by GET and keeps shutting down as the last step', () => {

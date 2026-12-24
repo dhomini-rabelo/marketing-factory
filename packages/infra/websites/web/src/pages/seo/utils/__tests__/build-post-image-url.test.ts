@@ -7,7 +7,7 @@ describe('buildPostImageUrl', () => {
     const url = buildPostImageUrl({ projectId: 'p1', date: '2026-12-03', title: 'SEO & métricas: o guia', slot: 3 })
 
     expect(url).toBe(
-      `${API_URL}/projects/p1/calendar/post-images?date=2026-12-03&title=SEO+%26+m%C3%A9tricas%3A+o+guia&slot=3`,
+      `${API_URL}/projects/p1/calendar/post-images?date=2026-12-03&title=SEO%20%26%20m%C3%A9tricas%3A%20o%20guia&slot=3`,
     )
   })
 })
