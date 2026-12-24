@@ -1,3 +1,11 @@
+import type { XCompetitorDocument } from './x-competitor'
+import type { XPostIndicator, XIndicator } from './x-indicators'
+import type {
+  XCategoryDocument,
+  XCreatorsDocument,
+  XSynthesisDocument,
+} from './x-round-document'
+
 export enum XTool {
   GROK_BOT = 'grok-bot',
   CLAUDE_CODE = 'claude-code',
@@ -73,4 +81,22 @@ export type XRoundSummary = {
   signalTopics: string[]
   missing: XRoundMissing
   staleSynthesis: boolean
+}
+
+export type XCompetitor = XCompetitorDocument & {
+  name: string
+}
+
+export type XRound = XRoundSummary & {
+  competitors: XCompetitor[]
+  creators: XCreatorsDocument | null
+  category: XCategoryDocument | null
+  synthesis: XSynthesisDocument | null
+}
+
+export type XIndicators = {
+  roundId: string
+  previousRoundId: string | null
+  indicators: XIndicator[]
+  posts: XPostIndicator[]
 }

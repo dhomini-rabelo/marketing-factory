@@ -3,6 +3,7 @@ import type { CompetitorApproval } from '@/api/models/competitor'
 import type { DocumentSummary } from '@/api/models/document'
 import type { Project } from '@/api/models/project'
 import type { SeoRoundSummary } from '@/api/models/seo'
+import type { XRoundSummary } from '@/api/models/x'
 
 export type ProjectsResponse = { projects: Project[] }
 
@@ -11,6 +12,8 @@ export type DocumentsResponse = { documents: DocumentSummary[] }
 export type ChannelsResponse = { channels: ChannelSummary[] }
 
 export type SeoRoundsResponse = { rounds: SeoRoundSummary[] }
+
+export type XRoundsResponse = { rounds: XRoundSummary[] }
 
 export type CompetitorsApprovalResponse = { approval: CompetitorApproval }
 

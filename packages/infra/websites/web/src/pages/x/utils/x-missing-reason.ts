@@ -1,0 +1,43 @@
+import { XStageStatus } from '@/api/models/x'
+import type { XLimits } from '@/api/models/x-competitor'
+
+type XSearchMade = {
+  terms: string[]
+  resultsRead: number
+}
+
+export type XMissingReasonInput = {
+  field: string
+  stage?: XStageStatus | null
+  limits?: XLimits | null
+  search?: XSearchMade | null
+  isOldSample?: boolean
+}
+
+export function explainXMissing(input: XMissingReasonInput): string {
+  const { field, stage, limits, search, isOldSample } = input
+
+  if (isOldSample) {
+    return 'Não fazia parte desta leitura'
+  }
+
+  if (stage === XStageStatus.NOT_STARTED) {
+    return 'Ainda não coletado'
+  }
+
+  if (stage === XStageStatus.INTERRUPTED) {
+    return 'A leitura parou antes do fim'
+  }
+
+  const missing = limits?.missing.find((item) => item.field === field)
+
+  if (missing) {
+    return missing.reason
+  }
+
+  if (search) {
+    return `Nada encontrado. Termos: ${search.terms.join(', ')}. Resultados lidos: ${search.resultsRead}`
+  }
+
+  return 'O bot não gravou o motivo'
+}

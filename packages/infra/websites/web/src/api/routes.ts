@@ -23,4 +23,13 @@ export const API_ROUTES = {
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
+  xResearch: {
+    rounds: (projectId: string) => `/projects/${projectId}/channels/x/rounds`,
+    round: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}`,
+    indicators: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}/indicators`,
+    competitor: (projectId: string, roundId: string, competitorName: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
+  },
 }
