@@ -384,7 +384,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
@@ -440,14 +442,16 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
     {
       "id": "ext-ia-para-negocios",
-      "tag": "IA e negócios",
-      "title": "Canais de IA falam com donos de negócio e reúnem publi, comissão e produto próprio",
+      "tag": "IA e publi",
+      "title": "Canais de IA em inglês ganham com publi, comissão e cupom ao mostrar ferramentas de reunião",
       "reach": "9 dos 55 canais avaliados, com 19 vídeos",
       "market": "abroad",
       "certainty": "medium",
@@ -496,7 +500,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
@@ -563,7 +569,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "sample_count",
@@ -578,7 +586,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
@@ -604,7 +614,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -619,7 +631,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": true,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -643,21 +657,21 @@
     {
       "id": "br-negocio-proprio",
       "tag": "negócio próprio",
-      "title": "No Brasil, o vídeo sobre software costuma vender o negócio de quem grava: curso, consultoria ou treinamento",
-      "reach": "13 de 67 vídeos em português, de 13 canais",
+      "title": "No Brasil, o ganho mais visível nos vídeos sobre software é o negócio de quem grava: curso, consultoria ou treinamento",
+      "reach": "18 de 67 vídeos em português, de 16 canais",
       "market": "brazil",
       "certainty": "medium",
-      "counterpoint": "A conta inclui só oferta clara na descrição. Não há dado de venda, e 2 dos 13 vídeos são de empresas parceiras do Google, para as quais o canal é apoio comercial.",
+      "counterpoint": "A conta inclui só oferta clara na descrição, e a maioria dos vídeos não mostra nenhuma. Não há dado de venda. Dois dos 18 vídeos são de empresas parceiras do Google, para as quais o canal é apoio comercial.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "13 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou. Comissão, cupom ou parceria declarada aparece em 11.",
+          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Nove dos 13 não tinham interesse comercial marcado na primeira leitura",
+          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "brazil",
@@ -718,7 +732,7 @@
     {
       "id": "br-comissao-e-cupom",
       "tag": "comissão e cupom",
-      "title": "A comissão existe em português, mas é minoria e vem somada a curso, mentoria ou consultoria",
+      "title": "A comissão existe em português, mas é minoria, e parte dela vem somada a curso, mentoria ou consultoria",
       "reach": "10 de 67 vídeos em português, de 8 canais",
       "market": "brazil",
       "certainty": "medium",
@@ -756,7 +770,7 @@
         },
         {
           "kind": "sample_count",
-          "text": "10 de 67 vídeos têm comissão ou cupom. Em inglês são 95 de 235.",
+          "text": "10 de 67 vídeos têm comissão ou cupom, e 4 desses 10 também oferecem curso, mentoria ou consultoria de quem publicou. Em inglês, comissão ou cupom aparece em 95 de 235.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -875,7 +889,7 @@
     {
       "id": "ext-comissao",
       "tag": "comissão",
-      "title": "Em inglês, a comissão é o modelo mais visível e sustenta desde canais grandes até tutoriais quase sem público",
+      "title": "Em inglês, a comissão é o modelo mais visível e aparece desde canais grandes até tutoriais quase sem público",
       "reach": "95 de 235 vídeos, de 67 canais",
       "market": "abroad",
       "certainty": "medium",
@@ -894,7 +908,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": true,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "sample_count",
@@ -909,7 +925,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
@@ -924,18 +942,20 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369.",
+          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala",
+          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -991,7 +1011,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -1006,7 +1028,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": true,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -1062,7 +1086,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": true,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         },
         {
           "kind": "video",
@@ -1077,7 +1103,9 @@
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": true,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     },
@@ -1085,25 +1113,27 @@
       "id": "ext-tom",
       "tag": "efeito no tom",
       "title": "Onde há dinheiro visível, a marca recebe mais elogios, mas a crítica não some",
-      "reach": "209 menções com interesse e 176 sem",
+      "reach": "214 menções com interesse e 171 sem",
       "market": "abroad",
       "certainty": "low",
       "counterpoint": "O tipo de vídeo pode explicar a diferença: tutorial com link tende a elogiar mais. Sem interesse visível também não significa independência.",
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "Com interesse comercial, 89 de 209 menções a marcas são positivas (43%) e 6 são negativas. Sem interesse visível, são 57 de 176 positivas (32%) e 2 negativas.",
+          "text": "Com interesse comercial, 93 de 214 menções a marcas são positivas (43%) e 6 são negativas. Sem interesse visível, são 53 de 171 positivas (31%) e 2 negativas.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Tom de cada menção a marca em vídeos de terceiros em inglês, segundo a primeira leitura do interesse comercial",
+          "method": "Tom de cada menção a marca em vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",
           "isInterested": false,
-          "warnings": []
+          "warnings": [
+            "market_from_language"
+          ]
         }
       ]
     }
@@ -1183,11 +1213,11 @@
       "payer": "MeetGeek",
       "network": "Rede não informada",
       "value": "30% por 12 meses",
-      "rule": "Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube.",
+      "rule": "Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube. A mesma página também fala em ganho vitalício, o que não combina com o prazo de 12 meses.",
       "market": "unstated",
       "evidence": {
         "kind": "page",
-        "text": "30% por 12 meses. Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube.",
+        "text": "30% por 12 meses. Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube. A mesma página também fala em ganho vitalício, o que não combina com o prazo de 12 meses.",
         "isLiteral": false,
         "language": "pt",
         "translation": null,
