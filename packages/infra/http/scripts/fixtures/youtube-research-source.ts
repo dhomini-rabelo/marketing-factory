@@ -45,7 +45,7 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
   const videoId = comments[0].videoId
 
   insert('buscas', [1])
-  insert('sugestoes', ['pt', 'gravar reuniao', 1, 'gravar reuniao no meet'])
+  insert('sugestoes', ['pt-BR', 'gravar reuniao', 1, 'gravar reuniao no meet'])
   insert('class_videos', [videoId, 'transcricao', 'Aula pratica de gravacao: elogia e critica'])
   insert('v_r_base', [
     videoId, 'Video sem acentuacao', 'channel-1', 'Canal de exemplo', 900, '2026-05-02T10:00:00', 'pt',

@@ -113,6 +113,8 @@ export const COUNTRIES: Record<string, string> = {
 export const LANGUAGES: Record<string, YoutubeLanguage> = {
   pt: 'pt',
   en: 'en',
+  'pt-BR': 'pt',
+  'en-US': 'en',
   es: 'other',
   fr: 'other',
   id: 'other',
