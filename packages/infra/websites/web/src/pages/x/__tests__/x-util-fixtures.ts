@@ -36,6 +36,7 @@ export function buildStages(
 export function buildCompetitor(overrides: Partial<XCompetitor> = {}): XCompetitor {
   return {
     name: COMPETITOR_NAMES[0],
+    collectedAt: '2026-12-01T12:00:00.000Z',
     stages: buildStages(XStageStatus.DONE),
     coverage: [],
     mentionSearches: [],

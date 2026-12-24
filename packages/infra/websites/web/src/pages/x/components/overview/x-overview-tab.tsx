@@ -1,5 +1,6 @@
 import { XAudience } from '@/pages/x/components/overview/x-audience'
 import { XAvoid } from '@/pages/x/components/overview/x-avoid'
+import { XCollectionAbout } from '@/pages/x/components/overview/x-collection-about'
 import { XComparison } from '@/pages/x/components/overview/x-comparison'
 import { XLearned } from '@/pages/x/components/overview/x-learned'
 import { XPerformance } from '@/pages/x/components/overview/x-performance'
@@ -18,6 +19,7 @@ export function XOverviewTab() {
       <XRequests />
       <XSpaces />
       <XAvoid />
+      <XCollectionAbout />
     </section>
   )
 }
