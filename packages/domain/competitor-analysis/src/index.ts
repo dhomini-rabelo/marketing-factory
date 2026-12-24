@@ -48,12 +48,16 @@ export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-co
 export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-document'
 export * from '@domain/competitor-analysis/application/use-cases/x/create-x-round'
 export * from '@domain/competitor-analysis/application/use-cases/x/get-x-round'
+export * from '@domain/competitor-analysis/application/use-cases/x/get-x-indicators/find-previous-x-round'
+export * from '@domain/competitor-analysis/application/use-cases/x/get-x-indicators/get-x-indicators'
 export * from '@domain/competitor-analysis/application/use-cases/x/list-x-rounds'
 export * from '@domain/competitor-analysis/application/use-cases/x/resolve-x-round'
 
 // @domain/competitor-analysis/application/utils
 export * from '@domain/competitor-analysis/application/utils/build-x-period'
 export * from '@domain/competitor-analysis/application/utils/build-x-round-summary'
+export * from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-indicators'
+export * from '@domain/competitor-analysis/application/utils/build-x-indicators/x-indicator'
 export * from '@domain/competitor-analysis/application/utils/check-x-round'
 export * from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 export * from '@domain/competitor-analysis/application/utils/order-x-competitors'
