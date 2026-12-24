@@ -326,6 +326,22 @@ test('o selo "parcial sem login" só some com uma coleta grok-bot', async ({ pag
   await expect(channel).not.toContainText('parcial sem login')
 })
 
+test('em 390 px nenhuma aba rola para o lado', async ({ page }) => {
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+  await page.setViewportSize({ width: 390, height: 844 })
+  await openXChannel(page, projectId)
+
+  for (const name of ['Visão geral', ...X_COMPANY_NAMES, 'Criadores']) {
+    await openTab(page, name)
+    await page.waitForLoadState('networkidle')
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    )
+
+    expect(overflow, name).toBeLessThanOrEqual(0)
+  }
+})
+
 test('"Começar nova coleta" copia o prompt de início e guarda a rodada abandonada', async ({ page, request }) => {
   const projectId = await createXProjectViaApi()
   await openXChannel(page, projectId)
