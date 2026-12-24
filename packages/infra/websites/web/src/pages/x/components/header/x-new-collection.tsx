@@ -2,29 +2,24 @@ import type { XRoundSummary } from '@/api/models/x'
 import { chooseXPrompt } from '@/layout/utils/prompts/build-x-prompt'
 import { buildXChoicePrompt } from '@/pages/x/components/header/build-x-choice-prompt'
 import { XCopyPrompt } from '@/pages/x/components/header/x-copy-prompt'
+import { XDisabledCopyButton } from '@/pages/x/components/header/x-disabled-copy-button'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 
 type XNewCollectionProps = {
   rounds: XRoundSummary[]
-  isLocked: boolean
+  isDisabled: boolean
 }
 
 const LABEL = 'Começar nova coleta'
 
-export function XNewCollection({ rounds, isLocked }: XNewCollectionProps) {
+export function XNewCollection({ rounds, isDisabled }: XNewCollectionProps) {
   const { projectId } = useXRound()
   const choice = chooseXPrompt(rounds, { startNew: true })
 
   return (
     <div className="max-w-56">
-      {isLocked ? (
-        <button
-          type="button"
-          disabled
-          className="w-56 cursor-not-allowed rounded-2 bg-[#d9d9d6] p-[11px] text-sm font-bold text-ink-3"
-        >
-          {LABEL}
-        </button>
+      {isDisabled ? (
+        <XDisabledCopyButton label={LABEL} />
       ) : (
         <XCopyPrompt
           promptText={buildXChoicePrompt(choice, projectId)}
