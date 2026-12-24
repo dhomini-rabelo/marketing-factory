@@ -91,6 +91,19 @@ describe('o que o público responde no X', () => {
     expect(element).toHaveTextContent('Total de sinais: 4')
   })
 
+  it('põe os assuntos em tabela, com o nome de cada coluna', async () => {
+    const { element } = await open()
+    const [price] = listTopics(element)
+
+    for (const column of ['Assunto', 'Sinais', 'Uma frase', 'Resposta da marca']) {
+      expect(within(element).getByText(column)).toBeInTheDocument()
+    }
+
+    expect(within(price).getByRole('heading', { level: 4 })).toHaveTextContent(/^preço$/)
+    expect(price).toHaveTextContent('Uma frase: Frase 3')
+    expect(price).toHaveTextContent('Resposta da marca: marca respondeu 1 de 2')
+  })
+
   it('abre todas as frases com a tradução e o post respondido', async () => {
     const view = await open()
     const [price, languages] = listTopics(view.element)
