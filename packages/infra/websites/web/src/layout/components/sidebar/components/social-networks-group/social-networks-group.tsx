@@ -1,3 +1,4 @@
+import { Channel } from '@/api/models/channel-analysis'
 import { CompetitorApproval } from '@/api/models/competitor'
 import { ChannelItem } from '@/layout/components/sidebar/components/social-networks-group/channel-item'
 import { SeoItem } from '@/layout/components/sidebar/components/social-networks-group/seo-item'
@@ -20,9 +21,10 @@ export function SocialNetworksGroup({ projectId }: SocialNetworksGroupProps) {
   function renderChannels() {
     if (isLoading) return <SocialNetworksGroupLoading />
     if (isError) return <SocialNetworksGroupError onRetry={() => channelsRequest.actions.refetch()} />
-    if (!data || data.length === 0) return <SocialNetworksGroupEmpty />
+    const listedChannels = data?.filter((summary) => summary.channel !== Channel.SITE_PRICING)
+    if (!listedChannels || listedChannels.length === 0) return <SocialNetworksGroupEmpty />
 
-    return data.map((summary) => (
+    return listedChannels.map((summary) => (
       <ChannelItem key={summary.channel} projectId={projectId} summary={summary} isDimmed={isDimmed} />
     ))
   }
