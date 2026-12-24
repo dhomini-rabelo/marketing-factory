@@ -355,6 +355,124 @@ describe('SeoPage post dialog image prompts', () => {
   })
 })
 
+const SCREENSHOT_SECTION = [
+  '## Imagens do post',
+  '',
+  '### Imagem 1: capa',
+  '- Tipo: gerada',
+  '- Onde entra: capa do post',
+  '- Texto alternativo: Mesa de trabalho organizada com um notebook aberto',
+  `- Prompt: ${COVER_PROMPT}`,
+  '',
+  '### Imagem 2: tela do relatório',
+  '- Tipo: captura',
+  '- Onde entra: depois do título "Como funciona"',
+  '- Texto alternativo: Relatório de reunião aberto no Cally',
+  '- Tela: Relatórios, aba Resumo (/relatorios)',
+  '- Mostrar: o resumo de uma reunião de teste, sem e-mail de cliente',
+].join('\n')
+
+describe('SeoPage post dialog image types', () => {
+  async function openMixedPanel() {
+    const rendered = renderSeoTab({
+      routes: buildRoutes([
+        { date: '2026-12-03', title: GENERATED_TITLE, content: `${POST_TEXT}\n\n${SCREENSHOT_SECTION}\n` },
+      ]),
+    })
+    const writeText = stubClipboard()
+    await rendered.user.click(await openFromGrid(GENERATED_TITLE))
+    const panel = await screen.findByRole('region', { name: 'Imagens do post' })
+
+    return { user: rendered.user, writeText, panel }
+  }
+
+  it('gives a generated card the raw prompt and the generator prompt buttons and no Claude Code button', async () => {
+    const { panel } = await openMixedPanel()
+
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+    expect(within(cover).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(within(cover).getByRole('button', { name: 'Copiar prompt gerador' })).toBeInTheDocument()
+    expect(within(cover).queryByRole('button', { name: 'Copiar prompt Claude Code' })).not.toBeInTheDocument()
+    expect(within(cover).queryByText('Captura de tela')).not.toBeInTheDocument()
+  })
+
+  it('copies the full generator instruction with the prompt and the alternative text, and shows Copiado on that button only', async () => {
+    const { user, writeText, panel } = await openMixedPanel()
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+
+    await user.click(within(cover).getByRole('button', { name: 'Copiar prompt gerador' }))
+
+    expect(writeText).toHaveBeenCalledTimes(1)
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain(COVER_PROMPT)
+    expect(copied).toContain('Mesa de trabalho organizada com um notebook aberto')
+    expect(copied).toContain('Formato 16:9')
+    expect(await within(cover).findByRole('button', { name: 'Copiado' })).toBeInTheDocument()
+    expect(within(cover).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+  })
+
+  it('still copies the raw prompt from the generated card', async () => {
+    const { user, writeText, panel } = await openMixedPanel()
+    const cover = within(panel).getByRole('article', { name: 'Imagem 1: capa' })
+
+    await user.click(within(cover).getByRole('button', { name: 'Copiar prompt' }))
+
+    expect(writeText).toHaveBeenCalledWith(COVER_PROMPT)
+  })
+
+  it('shows a screenshot card with its label, screen and what to show, and only the Claude Code button', async () => {
+    const { panel } = await openMixedPanel()
+
+    const card = within(panel).getByRole('article', { name: 'Imagem 2: tela do relatório' })
+    expect(within(card).getByText('Captura de tela')).toBeInTheDocument()
+    expect(card).toHaveTextContent('Tela: Relatórios, aba Resumo (/relatorios)')
+    expect(card).toHaveTextContent('Mostrar: o resumo de uma reunião de teste, sem e-mail de cliente')
+    expect(card).toHaveTextContent('Texto alternativo: Relatório de reunião aberto no Cally')
+    expect(within(card).getByRole('button', { name: 'Copiar prompt Claude Code' })).toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(within(card).queryByRole('button', { name: 'Copiar prompt gerador' })).not.toBeInTheDocument()
+  })
+
+  it('copies the Claude Code instruction built from the screenshot card', async () => {
+    const { user, writeText, panel } = await openMixedPanel()
+    const card = within(panel).getByRole('article', { name: 'Imagem 2: tela do relatório' })
+
+    await user.click(within(card).getByRole('button', { name: 'Copiar prompt Claude Code' }))
+
+    const copied = writeText.mock.calls[0][0] as string
+    expect(copied).toContain('Tela a capturar: Relatórios, aba Resumo (/relatorios)')
+    expect(copied).toContain('o resumo de uma reunião de teste, sem e-mail de cliente')
+    expect(copied).toContain('prints-do-post/tela-do-relatorio.png')
+    expect(copied).toContain('NUNCA rode contra produção')
+    expect(await within(card).findByRole('button', { name: 'Copiado' })).toBeInTheDocument()
+  })
+
+  it('falls back to Markdown when a screenshot card has no Tela', async () => {
+    const malformed = SCREENSHOT_SECTION.replace(/- Tela: .*\n/, '')
+    const { user } = renderSeoTab({
+      routes: buildRoutes([{ date: '2026-12-03', title: GENERATED_TITLE, content: `${POST_TEXT}\n\n${malformed}\n` }]),
+    })
+    await user.click(await openFromGrid(GENERATED_TITLE))
+
+    const dialog = await screen.findByRole('dialog')
+    expect(await within(dialog).findByRole('heading', { level: 2, name: 'Imagens do post' })).toBeInTheDocument()
+    expect(within(dialog).queryByRole('region', { name: 'Imagens do post' })).not.toBeInTheDocument()
+  })
+
+  it('counts screenshot cards in the list counter', async () => {
+    renderSeoTab({
+      routes: buildRoutes([
+        { date: '2026-12-03', title: GENERATED_TITLE, content: `${POST_TEXT}\n\n${SCREENSHOT_SECTION}\n` },
+      ]),
+    })
+
+    const list = await screen.findByRole('article', { name: 'Posts gerados' })
+
+    await waitFor(() => expect(within(list).getByText('com texto')).toBeInTheDocument())
+    expect(within(list).getByRole('button', { name: new RegExp(GENERATED_TITLE) })).toHaveTextContent('2 imagens')
+  })
+})
+
 describe('SeoPage generated posts list image count', () => {
   it('shows the number of image prompts next to the text indicator only for posts that have them', async () => {
     renderSeoTab({
