@@ -36,6 +36,15 @@ describe('X overview about this collection', () => {
     expect(section.getByText('documentos gravados').nextSibling).toHaveTextContent('1')
   })
 
+  it('keeps the reading of every document behind one disclosure', async () => {
+    const section = await renderSection({ competitors: [competitor] })
+    const disclosure = section.getByText('Leitura por concorrente e o que faltou').closest('details')
+
+    expect(disclosure).not.toHaveAttribute('open')
+    expect(disclosure).toContainElement(section.getByText('tl;dv'))
+    expect(disclosure).not.toContainElement(section.getByText('posts vistos'))
+  })
+
   it('counts each saved post of every document once', async () => {
     const post = (id: number) => ({
       url: `https://x.com/someone/status/${id}`,
