@@ -1,0 +1,94 @@
+import { useState } from 'react'
+import { type XCompetitor, XStage } from '@/api/models/x'
+import { XReason } from '@/pages/x/components/common/x-reason'
+import { XAllPostRow } from '@/pages/x/components/competitor/all-posts/x-all-post-row'
+import { XAllPostsFilters } from '@/pages/x/components/competitor/all-posts/x-all-posts-filters'
+import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import {
+  filterXPosts,
+  orderXPosts,
+  X_EMPTY_POST_SELECTION,
+  X_VISIBLE_ROWS,
+  XPostOrder,
+} from '@/pages/x/utils/x-all-posts'
+import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
+import { hasXGap } from '@/pages/x/utils/x-missing-reason'
+
+type XAllPostsSectionProps = {
+  competitor: XCompetitor
+}
+
+export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
+  const { indicators } = useXRound()
+  const { focusKey, focusRequest } = useXNavigation()
+  const [selection, setSelection] = useState(X_EMPTY_POST_SELECTION)
+  const [order, setOrder] = useState(XPostOrder.HIGHEST_MULTIPLE)
+  const [isExpanded, setIsExpanded] = useState(false)
+  const [handledRequest, setHandledRequest] = useState<number | null>(null)
+  const posts = orderXPosts(
+    filterXPosts(competitor.posts, selection),
+    order,
+    indicators?.posts ?? [],
+  )
+  const shown = isExpanded ? posts : posts.slice(0, X_VISIBLE_ROWS)
+  const stage = competitor.stages[XStage.INSIDE]
+  const isReasonShown =
+    competitor.posts.length === 0 || hasXGap('posts', stage, competitor.limits)
+
+  if (handledRequest !== focusRequest) {
+    setHandledRequest(focusRequest)
+    const isTarget = competitor.posts.some(
+      (post) => !post.opened && buildXPostFocusKey(post.url) === focusKey,
+    )
+
+    if (isTarget) {
+      setSelection(X_EMPTY_POST_SELECTION)
+      setIsExpanded(true)
+    }
+  }
+
+  return (
+    <section aria-label="Todos os posts" className="grid gap-3">
+      <h3 className="text-base font-bold">Todos os posts</h3>
+      {isReasonShown && <XReason field="posts" stage={stage} limits={competitor.limits} />}
+      {competitor.posts.length > 0 && (
+        <XAllPostsFilters
+          posts={competitor.posts}
+          selection={selection}
+          order={order}
+          onSelectionChange={setSelection}
+          onOrderChange={setOrder}
+        />
+      )}
+      {competitor.posts.length > 0 && posts.length === 0 && (
+        <p>
+          Nenhum post com esses filtros{' '}
+          <button
+            type="button"
+            onClick={() => setSelection(X_EMPTY_POST_SELECTION)}
+            className="font-semibold text-brand underline"
+          >
+            limpar filtros
+          </button>
+        </p>
+      )}
+      {posts.length > 0 && (
+        <ul aria-label="Posts" className="rounded-2 bg-card shadow-1">
+          {shown.map((post) => (
+            <XAllPostRow key={post.url} competitor={competitor} post={post} />
+          ))}
+        </ul>
+      )}
+      {posts.length > shown.length && (
+        <button
+          type="button"
+          onClick={() => setIsExpanded(true)}
+          className="justify-self-start font-semibold text-brand underline"
+        >
+          Ver todos os {posts.length}
+        </button>
+      )}
+    </section>
+  )
+}

@@ -1,4 +1,5 @@
 import { XProfileStatus } from '@/api/models/x-competitor'
+import { XAllPostsSection } from '@/pages/x/components/competitor/all-posts/x-all-posts-section'
 import { XAudienceSection } from '@/pages/x/components/competitor/audience/x-audience-section'
 import { XMentionsSection } from '@/pages/x/components/competitor/mentions/x-mentions-section'
 import { XPeopleSection } from '@/pages/x/components/competitor/people/x-people-section'
@@ -39,6 +40,7 @@ export function XCompetitorTab({ name }: XCompetitorTabProps) {
           <XAudienceSection competitor={competitor} />
           <XMentionsSection competitor={competitor} />
           <XPeopleSection competitor={competitor} />
+          <XAllPostsSection competitor={competitor} />
         </>
       )}
     </section>

@@ -1,0 +1,146 @@
+import { screen, within } from '@testing-library/react'
+import { describe, expect, it } from 'vitest'
+import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XPost, XPostFormat, XPostSource } from '@/api/models/x-competitor'
+import type { XPostIndicator } from '@/api/models/x-indicators'
+import { XEvidenceKind, type XSynthesisDocument } from '@/api/models/x-round-document'
+import {
+  buildFoundCompetitor,
+  buildPost,
+  buildPostIndicator,
+  postUrl,
+} from '@/pages/x/__tests__/x-competitor-fixtures'
+import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
+import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
+import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { orderXPosts, XPostOrder } from '@/pages/x/utils/x-all-posts'
+
+const SECTION = 'Todos os posts'
+
+function buildPosts(count: number, overrides: (number: number) => Partial<XPost> = () => ({})) {
+  return Array.from({ length: count }, (_, index) =>
+    buildPost(index + 1, { opened: false, ...overrides(index + 1) }),
+  )
+}
+
+function buildAmounts(count: number, overrides: Partial<XPostIndicator> = {}) {
+  return Array.from({ length: count }, (_, index) =>
+    buildPostIndicator(index + 1, { multiple: index + 1, ...overrides }),
+  )
+}
+
+async function open(
+  posts: XPost[],
+  amounts = buildAmounts(posts.length),
+  overrides: Partial<XCompetitor> = {},
+) {
+  const competitor = buildFoundCompetitor({ posts, ...overrides })
+  const view = await openXCompetitor(competitor, { posts: amounts })
+  return { ...view, element: view.tab.getByRole('region', { name: SECTION }) }
+}
+
+function listRows(element: HTMLElement) {
+  const list = within(element).getByRole('list', { name: 'Posts' })
+  return Array.from(list.children) as HTMLElement[]
+}
+
+describe('todos os posts do concorrente no X', () => {
+  it('mostra 10 linhas pelo maior múltiplo e abre o resto', async () => {
+    const { element, user } = await open(buildPosts(12))
+
+    expect(listRows(element)).toHaveLength(10)
+    expect(listRows(element)[0].textContent).toContain('Post numero 12')
+
+    await user.click(within(element).getByRole('button', { name: 'Ver todos os 12' }))
+
+    expect(listRows(element)).toHaveLength(12)
+  })
+
+  it('filtra, ordena e limpa os filtros', async () => {
+    const posts = buildPosts(3, (number) => ({
+      format: number === 2 ? XPostFormat.VIDEO : XPostFormat.TEXT,
+      source: number === 3 ? XPostSource.SEARCH : XPostSource.RECENT,
+    }))
+    const { element, user } = await open(posts)
+    const scope = within(element)
+
+    await user.selectOptions(scope.getByLabelText('Formato'), XPostFormat.VIDEO)
+    expect(listRows(element)).toHaveLength(1)
+
+    await user.selectOptions(scope.getByLabelText('Origem'), XPostSource.SEARCH)
+    expect(element.textContent).toContain('Nenhum post com esses filtros')
+
+    await user.click(scope.getByRole('button', { name: 'limpar filtros' }))
+    await user.selectOptions(scope.getByLabelText('Ordem'), XPostOrder.LOWEST_MULTIPLE)
+
+    expect(listRows(element)[0].textContent).toContain('Post numero 1')
+    expect(listRows(element)[2].textContent).toContain('melhores de 12 meses')
+  })
+
+  it('deixa o que não tem número no fim em qualquer ordem', () => {
+    const posts = buildPosts(3)
+    const amounts = [
+      buildPostIndicator(1, { multiple: null }),
+      buildPostIndicator(2, { multiple: 2 }),
+      buildPostIndicator(3, { multiple: 3 }),
+    ]
+    const order = (value: XPostOrder) =>
+      orderXPosts(posts, value, amounts).map((post) => post.url)
+
+    expect(order(XPostOrder.HIGHEST_MULTIPLE)).toEqual([3, 2, 1].map(postUrl))
+    expect(order(XPostOrder.LOWEST_MULTIPLE)).toEqual([2, 3, 1].map(postUrl))
+  })
+
+  it('explica por que o post não foi aberto e marca as etiquetas', async () => {
+    const posts = buildPosts(2, (number) => ({ isThread: number === 1 }))
+    const amounts = [
+      buildPostIndicator(1, { multiple: 2, amongStrongest: false, ageDays: 3 }),
+      buildPostIndicator(2, { multiple: 1, amongStrongest: true }),
+    ]
+    const { element } = await open(posts, amounts)
+    const [first, second] = listRows(element)
+
+    expect(first.textContent).toContain('thread')
+    expect(first.textContent).toContain('menos de 7 dias: fora da mediana')
+    expect(first.textContent).toContain('Não foi aberto: ficou fora dos 18 mais fortes')
+    expect(second.textContent).toContain('O bot não gravou o motivo')
+  })
+
+  it('leva o post aberto até os posts por dentro', async () => {
+    const { element, user, tab } = await open([buildPost(1)], buildAmounts(1), {
+      stages: buildStages(XStageStatus.DONE, { [XStage.INSIDE]: XStageStatus.DONE }),
+    })
+
+    await user.click(within(element).getByRole('button', { name: 'Ver o post por dentro' }))
+
+    const inside = tab.getByRole('region', { name: 'Posts por dentro' })
+    const details = inside.querySelector('details')
+    expect(details?.open).toBe(true)
+    expect(document.activeElement).toBe(details)
+  })
+
+  it('mostra o post escondido quando a prova leva a ele', async () => {
+    const posts = buildPosts(12)
+    const competitor = buildFoundCompetitor({ posts })
+    const conclusion = {
+      title: 'Post fraco',
+      support: 'Publicam',
+      forUs: 'Evitar',
+      limit: 'Amostra pequena',
+      evidence: [{ kind: XEvidenceKind.POST, url: postUrl(1) }],
+    }
+    const synthesis = { conclusions: [conclusion], promiseGap: null } as XSynthesisDocument
+    const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
+      indicators: buildIndicators({ posts: buildAmounts(12) }),
+    })
+    const card = within(await screen.findByRole('article', { name: 'Post fraco' }))
+
+    await user.click(card.getByText('Posts, sinais e limite'))
+    await user.click(card.getByRole('button', { name: /Post numero 1/ }))
+
+    const element = screen.getByRole('region', { name: SECTION })
+    const rows = listRows(element)
+    expect(rows).toHaveLength(12)
+    expect(document.activeElement).toBe(rows[11].querySelector('details'))
+  })
+})

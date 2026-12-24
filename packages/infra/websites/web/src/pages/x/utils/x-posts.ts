@@ -7,7 +7,7 @@ import { formatXValue, X_LOAD_FAILED, X_NOT_CALCULATED, X_NOT_SHOWN } from './fo
 export const X_VISIBLE_POSTS = 8
 export const X_POSTS_PER_EXPANSION = 10
 
-const SETTLING_DAYS = 7
+export const X_SETTLING_DAYS = 7
 const DAYS_PER_MONTH = 30
 const SECONDS_PER_MINUTE = 60
 
@@ -41,7 +41,7 @@ export function describeXMultiple(
     return 'repost, não se compara'
   }
 
-  if (indicator && indicator.ageDays < SETTLING_DAYS) {
+  if (indicator && indicator.ageDays < X_SETTLING_DAYS) {
     return 'cedo para comparar'
   }
 
