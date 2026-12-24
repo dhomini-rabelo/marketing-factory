@@ -3,6 +3,7 @@ import { XComparison } from '@/pages/x/components/overview/x-comparison'
 import { XLearned } from '@/pages/x/components/overview/x-learned'
 import { XPerformance } from '@/pages/x/components/overview/x-performance'
 import { XPromises } from '@/pages/x/components/overview/x-promises'
+import { XRequests } from '@/pages/x/components/overview/x-requests'
 
 export function XOverviewTab() {
   return (
@@ -12,6 +13,7 @@ export function XOverviewTab() {
       <XPromises />
       <XPerformance />
       <XAudience />
+      <XRequests />
     </section>
   )
 }
