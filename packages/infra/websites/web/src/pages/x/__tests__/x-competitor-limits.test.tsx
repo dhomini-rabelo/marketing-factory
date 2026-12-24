@@ -7,6 +7,7 @@ import {
   XSearchCheckStatus,
   XSearchMethod,
 } from '@/api/models/x-competitor'
+import { XIndicatorUnit } from '@/api/models/x-indicators'
 import {
   buildCoverage,
   buildFoundCompetitor,
@@ -66,6 +67,17 @@ describe('ritmo e limites do concorrente no X', () => {
       '25/11/2026 a 01/12/2026: 2',
       '20/11/2026 a 24/11/2026: 1 (semana incompleta)',
     ])
+  })
+
+  it('diz a unidade do ritmo uma vez só, no rótulo', async () => {
+    const key = buildXCompetitorKey(NAME, 'postsPerWeek')
+    const indicator = buildIndicator({ key, value: 1.5, unit: XIndicatorUnit.PER_WEEK })
+    const view = await openXCompetitor(buildFoundCompetitor(), { indicators: [indicator] })
+    const rhythm = view.tab.getByRole('region', { name: SECTION })
+    const summary = view.tab.getByRole('region', { name: 'Resumo' })
+
+    expect(within(rhythm).getByText('Posts por semana:').textContent).toBe('Posts por semana: 1,5')
+    expect(within(summary).getByText('Posts por semana').nextElementSibling?.textContent).toBe('1,5')
   })
 
   it('conta até o começo do período quando a leitura chegou ao fim', async () => {

@@ -40,10 +40,6 @@ export function formatXValue(value: number, unit: XIndicatorUnit): string {
     return `${formatXAmount(value)}%`
   }
 
-  if (unit === XIndicatorUnit.PER_WEEK) {
-    return `${formatXAmount(value)} por semana`
-  }
-
   return formatXAmount(value)
 }
 
