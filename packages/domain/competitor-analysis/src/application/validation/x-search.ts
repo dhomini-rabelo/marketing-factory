@@ -6,9 +6,11 @@ import {
 } from '@domain/competitor-analysis/application/validation/field-issues'
 import {
   X_MAX_LENGTH,
+  checkXForbidden,
   checkXNumber,
 } from '@domain/competitor-analysis/application/validation/x-fields'
 import {
+  XCollectionStatus,
   XMentionSearch,
   XSearchStatus,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
@@ -28,5 +30,29 @@ export function checkXSearch(input: {
     }),
     checkXNumber({ field: `${field}.resultsRead`, value: search.resultsRead }),
     checkXNumber({ field: `${field}.valid`, value: search.valid }),
+  ]
+}
+
+export function checkXCollectionStatus(input: {
+  status: string
+  searches: { status: string }[]
+  expectedSearches: number
+}): (FieldIssue | null)[] {
+  const { status, searches, expectedSearches } = input
+  const doneSearches = searches.filter((search) => search.status === XSearchStatus.DONE)
+  const hasPendingSearch =
+    doneSearches.length < searches.length || doneSearches.length < expectedSearches
+
+  return [
+    checkOption({
+      field: 'status',
+      value: status,
+      options: Object.values(XCollectionStatus),
+    }),
+    checkXForbidden({
+      field: 'status',
+      isForbidden: status === XCollectionStatus.COMPLETE && hasPendingSearch,
+      options: [XCollectionStatus.PARTIAL],
+    }),
   ]
 }

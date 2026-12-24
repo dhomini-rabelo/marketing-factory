@@ -76,3 +76,7 @@ export * from '@domain/competitor-analysis/application/utils/order-x-competitors
 export * from '@domain/competitor-analysis/application/utils/convert-x-content'
 export * from '@domain/competitor-analysis/application/utils/x-handles'
 export * from '@domain/competitor-analysis/application/utils/x-url'
+export * from '@domain/competitor-analysis/application/validation/x-creators/validate-x-creators'
+export * from '@domain/competitor-analysis/application/validation/x-category/validate-x-category'
+export * from '@domain/competitor-analysis/application/use-cases/x/save-x-creators/save-x-creators'
+export * from '@domain/competitor-analysis/application/use-cases/x/save-x-category/save-x-category'
