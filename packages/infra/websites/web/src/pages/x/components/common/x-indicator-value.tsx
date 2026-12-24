@@ -19,6 +19,7 @@ type XIndicatorValueProps = {
   showChange?: boolean
   isChangeApproximate?: boolean
   isFewPostsNoteAside?: boolean
+  isFocusTarget?: boolean
 }
 
 export function XIndicatorValue({
@@ -27,6 +28,7 @@ export function XIndicatorValue({
   showChange,
   isChangeApproximate = isApproximate,
   isFewPostsNoteAside,
+  isFocusTarget = true,
 }: XIndicatorValueProps) {
   const { indicators } = useXRound()
   const { ref } = useXFocusTarget<HTMLSpanElement>(buildXIndicatorFocusKey(indicatorKey))
@@ -42,7 +44,11 @@ export function XIndicatorValue({
   ].filter(Boolean)
 
   return (
-    <span ref={ref} data-indicator={indicatorKey} title={hints.join('. ') || undefined}>
+    <span
+      ref={isFocusTarget ? ref : undefined}
+      data-indicator={indicatorKey}
+      title={hints.join('. ') || undefined}
+    >
       {indicator ? format(indicator, isApproximate) : missingText}
       {change && <span className="ml-1 text-ink-2">{change}</span>}
     </span>

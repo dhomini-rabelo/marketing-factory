@@ -9,6 +9,7 @@ import {
 } from '@/api/models/x-round-document'
 import { XSignalKind, XSignalOrigin } from '@/api/models/x-competitor'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { buildFoundCompetitor, NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { buildIndicators, PROJECT_ID } from '@/pages/x/__tests__/x-render-page'
 import { buildCompetitor, buildIndicator, buildRound } from '@/pages/x/__tests__/x-util-fixtures'
 import { XDetails } from '@/pages/x/components/common/x-details'
@@ -19,9 +20,12 @@ import { XQuote } from '@/pages/x/components/common/x-quote'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XSeal } from '@/pages/x/components/common/x-seal'
 import { XSignalDrawer } from '@/pages/x/components/common/x-signal-drawer'
+import { XWeeklyRhythm } from '@/pages/x/components/competitor/limits/x-weekly-rhythm'
+import { XKeyNumbers } from '@/pages/x/components/competitor/summary/x-key-numbers'
 import { XNavigationProvider } from '@/pages/x/components/x-navigation-provider'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { XRoundContext } from '@/pages/x/contexts/x-round-context'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { nameXIndicator } from '@/pages/x/utils/x-indicator-name'
 
@@ -155,6 +159,25 @@ describe('XProofList', () => {
 
     expect(screen.getByLabelText('Aba atual')).toHaveTextContent('Fathom')
     expect(document.querySelector('[data-indicator]')).toHaveFocus()
+  })
+
+  it('focuses a number shown twice only on the key numbers', async () => {
+    const key = buildXCompetitorKey(NAME, 'postsPerWeek')
+    const competitor = buildFoundCompetitor()
+    const { user } = renderInRound(
+      <>
+        <XProofList evidence={[{ kind: XEvidenceKind.INDICATOR, key }]} />
+        <XKeyNumbers competitor={competitor} />
+        <XWeeklyRhythm competitor={competitor} />
+      </>,
+      { indicators: buildIndicators({ indicators: [buildIndicator({ key, value: 3 })] }) },
+    )
+    const [keyNumber, rhythmNumber] = document.querySelectorAll(`[data-indicator="${key}"]`)
+    expect(rhythmNumber).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: new RegExp(nameXIndicator(key)) }))
+
+    expect(keyNumber).toHaveFocus()
   })
 
   it('links a profile to X and does not click a proof that is gone', () => {

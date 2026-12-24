@@ -27,7 +27,10 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
       {recent.isContinuous && (
         <p>
           Posts por semana:{' '}
-          <XIndicatorValue indicatorKey={buildXCompetitorKey(name, 'postsPerWeek')} />
+          <XIndicatorValue
+            indicatorKey={buildXCompetitorKey(name, 'postsPerWeek')}
+            isFocusTarget={false}
+          />
         </p>
       )}
       {weeks.length > 0 && (
