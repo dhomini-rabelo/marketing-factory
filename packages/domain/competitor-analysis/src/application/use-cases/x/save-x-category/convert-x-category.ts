@@ -2,8 +2,8 @@ import type { XInput } from '@domain/competitor-analysis/application/types/x-inp
 import {
   convertXSignals,
   redactXOptionalText,
+  redactXText,
 } from '@domain/competitor-analysis/application/utils/convert-x-content'
-import { redactXHandles } from '@domain/competitor-analysis/application/utils/x-handles'
 import { toXThirdPartyUrl } from '@domain/competitor-analysis/application/utils/x-url'
 import type { XCategoryDocument } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
@@ -19,7 +19,7 @@ export function convertXCategory(input: {
     requests: data.requests.map((request) => ({
       ...request,
       url: toXThirdPartyUrl(request.url),
-      text: redactXHandles(request.text, keptHandles),
+      text: redactXText(request.text, keptHandles),
       textPt: redactXOptionalText(request.textPt, keptHandles),
     })),
   }

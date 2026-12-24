@@ -4,6 +4,7 @@ import {
   toXReferenceKey,
   toXThirdPartyUrl,
 } from '@domain/competitor-analysis/application/utils/x-url'
+import { X_MAX_LENGTH } from '@domain/competitor-analysis/application/validation/x-fields'
 import {
   XSignal,
   XSignalOrigin,
@@ -12,11 +13,14 @@ import {
 
 const THIRD_PARTY_SIGNAL_ORIGINS: string[] = [XSignalOrigin.MENTION, XSignalOrigin.CATEGORY]
 
-export function redactXOptionalText(
-  text: string | null,
-  keptHandles: Set<string>,
-): string | null {
-  return text === null ? null : redactXHandles(text, keptHandles)
+export function redactXText(text: string, keptHandles: Set<string>): string {
+  const isTooLong = text.trim().length > X_MAX_LENGTH.OPENED_POST_TEXT
+
+  return isTooLong ? text : redactXHandles(text, keptHandles)
+}
+
+export function redactXOptionalText(text: string | null, keptHandles: Set<string>): string | null {
+  return text === null ? null : redactXText(text, keptHandles)
 }
 
 export function convertXSignals(
@@ -25,7 +29,7 @@ export function convertXSignals(
 ): XInput<XSignal>[] {
   return signals.map((signal) => ({
     ...signal,
-    quote: redactXHandles(signal.quote, keptHandles),
+    quote: redactXText(signal.quote, keptHandles),
     quotePt: redactXOptionalText(signal.quotePt, keptHandles),
     sourceUrl: THIRD_PARTY_SIGNAL_ORIGINS.includes(signal.origin)
       ? toXThirdPartyUrl(signal.sourceUrl)
@@ -36,9 +40,7 @@ export function convertXSignals(
 export function convertXEvidenceUrls(urls: string[], thirdPartyUrls: string[]): string[] {
   const thirdPartyKeys = new Set(thirdPartyUrls.map(toXReferenceKey))
 
-  return urls.map((url) =>
-    thirdPartyKeys.has(toXReferenceKey(url)) ? toXThirdPartyUrl(url) : url,
-  )
+  return urls.map((url) => (thirdPartyKeys.has(toXReferenceKey(url)) ? toXThirdPartyUrl(url) : url))
 }
 
 export function convertXSummary(

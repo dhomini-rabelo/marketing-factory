@@ -34,7 +34,7 @@ export function toXReferenceKey(url: string): string {
 
   const host = getHost(parsedUrl)
   const canonicalHost = X_HOSTS.includes(host) ? X_HOSTS[0] : host
-  const path = parsedUrl.pathname.replace(/\/+$/, '')
+  const path = parsedUrl.pathname.replace(/(?<!\/)\/+$/, '')
 
   return `${canonicalHost}${path}`.toLowerCase()
 }

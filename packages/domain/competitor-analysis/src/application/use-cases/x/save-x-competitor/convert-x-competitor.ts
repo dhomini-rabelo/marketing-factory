@@ -4,11 +4,9 @@ import {
   convertXSignals,
   convertXSummary,
   redactXOptionalText,
+  redactXText,
 } from '@domain/competitor-analysis/application/utils/convert-x-content'
-import {
-  listXCompetitorHandles,
-  redactXHandles,
-} from '@domain/competitor-analysis/application/utils/x-handles'
+import { listXCompetitorHandles } from '@domain/competitor-analysis/application/utils/x-handles'
 import { toXThirdPartyUrl } from '@domain/competitor-analysis/application/utils/x-url'
 import type {
   XCompetitorDocument,
@@ -23,14 +21,17 @@ export function convertXCompetitor(input: {
   const keptHandles = listXCompetitorHandles([...savedDocuments, data])
   const mentionUrls = data.mentions.map((mention) => mention.url)
   const convertClaim = (claim: XInput<XPositioningClaim> | null) =>
-    claim && { ...claim, evidenceUrls: convertXEvidenceUrls(claim.evidenceUrls, mentionUrls) }
+    claim && {
+      ...claim,
+      evidenceUrls: convertXEvidenceUrls(claim.evidenceUrls, mentionUrls),
+    }
 
   return {
     ...data,
     mentions: data.mentions.map((mention) => ({
       ...mention,
       url: toXThirdPartyUrl(mention.url),
-      text: redactXHandles(mention.text, keptHandles),
+      text: redactXText(mention.text, keptHandles),
       textPt: redactXOptionalText(mention.textPt, keptHandles),
     })),
     signals: convertXSignals(data.signals, keptHandles),

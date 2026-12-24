@@ -1,6 +1,8 @@
 import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
-import { convertXSignals } from '@domain/competitor-analysis/application/utils/convert-x-content'
-import { redactXHandles } from '@domain/competitor-analysis/application/utils/x-handles'
+import {
+  convertXSignals,
+  redactXText,
+} from '@domain/competitor-analysis/application/utils/convert-x-content'
 import { toXThirdPartyUrl } from '@domain/competitor-analysis/application/utils/x-url'
 import type { XCreatorsDocument } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
@@ -16,7 +18,7 @@ export function convertXCreators(input: {
     outOfFilter: data.outOfFilter.map((post) => ({
       ...post,
       url: toXThirdPartyUrl(post.url),
-      text: redactXHandles(post.text, keptHandles),
+      text: redactXText(post.text, keptHandles),
     })),
   }
 }

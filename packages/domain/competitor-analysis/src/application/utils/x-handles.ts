@@ -1,5 +1,5 @@
 const EMAIL_OR_MENTION_PATTERN =
-  /([\p{L}\p{N}_][\p{L}\p{N}_.+-]*@[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+)|@([\p{L}\p{N}_]+)/gu
+  /(@(?<=[\p{L}\p{N}_][.+-]*@)(?<!@[\p{L}\p{N}_.+-]*@)[\p{L}\p{N}_-]+(?:\.[\p{L}\p{N}_-]+)+)|@([\p{L}\p{N}_]+)/gu
 const REDACTED_MENTION = '@…'
 
 type XHandleOwners = {
@@ -23,8 +23,8 @@ export function listXCompetitorHandles(documents: XHandleOwners[]): Set<string> 
 export function redactXHandles(text: string, keptHandles: Set<string>): string {
   return text.replace(
     EMAIL_OR_MENTION_PATTERN,
-    (match: string, email: string | undefined, handle: string | undefined) => {
-      if (email || keptHandles.has(normalizeXHandle(handle ?? ''))) {
+    (match: string, emailDomain: string | undefined, handle: string | undefined) => {
+      if (emailDomain || keptHandles.has(normalizeXHandle(handle ?? ''))) {
         return match
       }
 
