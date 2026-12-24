@@ -278,7 +278,7 @@
     {
       "id": "celular-brasil",
       "tag": "celular",
-      "title": "O celular é o aparelho de parte do público, mas os vídeos mostram o computador",
+      "title": "Parte do público usa o celular e não descobre no vídeo se a ferramenta funciona nele",
       "reach": "11 comentários em 6 vídeos",
       "market": "brazil",
       "certainty": "medium",
@@ -340,7 +340,7 @@
     {
       "id": "convidado-brasil",
       "tag": "convidado",
-      "title": "Muita gente quer registrar uma reunião que não organizou e depende da permissão de outra pessoa",
+      "title": "Há quem queira registrar uma reunião que não organizou e dependa da permissão de outra pessoa",
       "reach": "8 comentários em 6 vídeos",
       "market": "brazil",
       "certainty": "medium",
@@ -530,7 +530,7 @@
     {
       "id": "responsavel-pela-ata-exterior",
       "tag": "ata",
-      "title": "Assistentes e secretários são quem mais sente o trabalho de anotar, revisar e distribuir",
+      "title": "Quem tem a função de anotar, revisar e distribuir vê no anotador um alívio de trabalho",
       "reach": "7 comentários em 5 vídeos",
       "market": "abroad",
       "certainty": "medium",
@@ -785,7 +785,7 @@
     {
       "id": "gravacao-pronta-brasil",
       "tag": "arquivo pronto",
-      "title": "Muitos já têm o áudio ou o vídeo e querem só a parte seguinte",
+      "title": "Parte do público já tem o áudio ou o vídeo e quer só a etapa seguinte",
       "reach": "8 comentários em 4 vídeos",
       "market": "brazil",
       "certainty": "medium",
@@ -872,12 +872,12 @@
         },
         {
           "kind": "video",
-          "text": "só me dedico em conversar",
+          "text": "ela faz a distribuição de tarefas",
           "isLiteral": true,
           "language": "pt",
           "translation": null,
           "sourceName": "Como gravar e transcrever reuniões no Google Meet com Gemini",
-          "url": "https://www.youtube.com/watch?v=l9uFUICGEzk&t=0s",
+          "url": "https://www.youtube.com/watch?v=l9uFUICGEzk&t=229s",
           "method": null,
           "publishedAt": "2026-10-21",
           "readAt": "2026-12-24",
@@ -892,7 +892,7 @@
     {
       "id": "ligar-a-outros-sistemas-brasil",
       "tag": "integração",
-      "title": "Quem já atende em volume quer que a transcrição siga sozinha para outro sistema",
+      "title": "Quem atende clientes ou vende quer que a transcrição siga sozinha para outro sistema",
       "reach": "5 comentários em 4 vídeos",
       "market": "brazil",
       "certainty": "low",
@@ -1646,7 +1646,7 @@
     {
       "id": "falha-depois-de-pagar-brasil",
       "tag": "falha",
-      "title": "Perder a reunião por falha pesa mais do que faltar um recurso, porque a conversa não volta",
+      "title": "Quando a ferramenta para no meio ou deixa de funcionar, a conversa daquela reunião se perde",
       "reach": "6 comentários em 5 vídeos e 1 avaliação de loja",
       "market": "brazil",
       "certainty": "low",
@@ -2122,7 +2122,7 @@
     {
       "id": "cobranca-e-suporte",
       "tag": "cobrança",
-      "title": "Cobrança que continua e suporte ausente transformam uma falha em quebra de confiança",
+      "title": "Cobrança que continua e suporte ausente se repetem nas avaliações negativas",
       "reach": "3 marcas, em avaliações públicas",
       "market": "abroad",
       "certainty": "medium",
@@ -3143,7 +3143,7 @@
       "reach": "13 comentários em 8 vídeos, 6 com resposta",
       "market": "abroad",
       "certainty": "medium",
-      "counterpoint": "É a dúvida mais respondida entre as que se repetem em inglês, quase sempre com um sim sem teste.",
+      "counterpoint": "Quase metade tem resposta, mais do que nas outras dúvidas em inglês desta lista.",
       "evidences": [
         {
           "kind": "comment",
