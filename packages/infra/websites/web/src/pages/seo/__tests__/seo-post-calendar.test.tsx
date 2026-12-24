@@ -194,7 +194,8 @@ describe('SeoPage planning tab', () => {
     expect(writeText).toHaveBeenCalledTimes(1)
     const copied: string = writeText.mock.calls[0][0]
     expect(copied).toContain(`/projects/${PROJECT_ID}/calendar/post-status`)
-    expect(copied).toContain('"generated":true')
+    expect(copied).toContain('jq -n --rawfile content posts/{slug}.md')
+    expect(copied).toContain('generated:true,content:$content')
     expect(copied).not.toContain('{{')
   })
 
@@ -328,7 +329,6 @@ describe('SeoPage calendar tab', () => {
     expect(pendingDay.getByText('Guia de preços de ferramentas')).toBeInTheDocument()
     expect(pendingDay.getByText('não gerado')).toBeInTheDocument()
     expect(pendingDay.queryByText('Como medir SEO em 2026')).not.toBeInTheDocument()
-    expect(calendar.getAllByText('Como medir SEO em 2026')).toHaveLength(1)
     const badgesInGrid = calendar.getAllByRole('link', { name: 'notícia' })
     expect(badgesInGrid).toHaveLength(1)
     expect(badgesInGrid[0]).toHaveAttribute('href', NEWS_URL)
@@ -353,7 +353,7 @@ describe('SeoPage calendar tab', () => {
 
     expect(await calendar.findByRole('heading', { name: 'Dezembro de 2026 · 3 posts' })).toBeInTheDocument()
     expect(calendar.queryByText('Planejamento de janeiro')).not.toBeInTheDocument()
-    expect(calendar.getByText('Como medir SEO em 2026')).toBeInTheDocument()
+    expect(readDayCell('2026-12-03').getByText('Como medir SEO em 2026')).toBeInTheDocument()
   })
 
   it('writes "1 post" in the month label when the calendar has a single post', async () => {

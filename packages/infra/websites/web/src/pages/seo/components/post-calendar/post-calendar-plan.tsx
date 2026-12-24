@@ -1,16 +1,17 @@
 import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
 import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
 import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
-import type { PostCalendar } from '@/pages/seo/utils/post-calendar-types'
+import type { PlannedPost, PostCalendar } from '@/pages/seo/utils/post-calendar-types'
 import { formatGeneratedCount } from '@/pages/seo/utils/format-generated-count'
 
 type PostCalendarPlanProps = {
   calendar: PostCalendar
+  onOpenPost: (post: PlannedPost) => void
 }
 
 const HEAD_CLASS = 'px-3 py-2 text-left text-[12px] font-bold text-ink-3'
 
-export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
+export function PostCalendarPlan({ calendar, onOpenPost }: PostCalendarPlanProps) {
   return (
     <article className="overflow-hidden rounded-3 bg-card shadow-1">
       <div className="px-4 pb-2 pt-3">
@@ -33,16 +34,22 @@ export function PostCalendarPlan({ calendar }: PostCalendarPlanProps) {
         </thead>
         <tbody>
           {calendar.posts.map((post) => (
-            <tr key={`${post.date}-${post.title}`} className="border-t border-line">
+            <tr
+              key={`${post.date}-${post.title}`}
+              className="cursor-pointer border-t border-line hover:bg-bg"
+              onClick={(event) => {
+                if (!(event.target instanceof Element) || !event.target.closest('a')) onOpenPost(post)
+              }}
+            >
               <td className="px-3 py-2 tabular-nums text-ink-2">{formatCalendarDate(post.date).slice(0, 5)}</td>
               <td className="px-3 py-2">
                 <PostStatusBadge isGenerated={post.isGenerated} />
               </td>
               <td className="px-3 py-2 font-medium">
                 <span className="flex min-w-0 items-center gap-1.5">
-                  <span className="truncate" title={post.title}>
+                  <button type="button" className="truncate text-left" title={post.title}>
                     {post.title}
-                  </span>
+                  </button>
                   {post.newsUrl && <NewsBadge url={post.newsUrl} />}
                 </span>
               </td>

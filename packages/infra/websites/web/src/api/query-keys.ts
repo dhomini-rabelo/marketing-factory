@@ -4,6 +4,7 @@ export const QUERY_KEYS = {
   documents: (projectId: string) => ['projects', projectId, 'documents'] as const,
   document: (projectId: string, slug: string) =>
     ['projects', projectId, 'documents', slug] as const,
+  calendarPosts: (projectId: string) => ['projects', projectId, 'calendar', 'posts'] as const,
   channels: (projectId: string) => ['projects', projectId, 'channels'] as const,
   channel: (projectId: string, channel: string) =>
     ['projects', projectId, 'channels', channel] as const,

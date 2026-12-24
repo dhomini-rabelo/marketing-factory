@@ -2,16 +2,17 @@ import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
 import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
 import { buildMonthGrid } from '@/pages/seo/utils/build-month-grid'
 import { formatMonthLabel, getCalendarMonth } from '@/pages/seo/utils/post-calendar-month'
-import type { PostCalendar } from '@/pages/seo/utils/post-calendar-types'
+import type { PlannedPost, PostCalendar } from '@/pages/seo/utils/post-calendar-types'
 import { cn } from '@/layout/utils/styles'
 
 type PostCalendarMonthProps = {
   calendar: PostCalendar
+  onOpenPost: (post: PlannedPost) => void
 }
 
 const WEEKDAY_LABELS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
 
-export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
+export function PostCalendarMonth({ calendar, onOpenPost }: PostCalendarMonthProps) {
   const { year, monthIndex } = getCalendarMonth(calendar)
   const days = buildMonthGrid(year, monthIndex)
   const monthLabel = formatMonthLabel(year, monthIndex, calendar.posts.length)
@@ -40,11 +41,17 @@ export function PostCalendarMonth({ calendar }: PostCalendarMonthProps) {
                 .map((post) => (
                   <div
                     key={`${post.date}-${post.title}`}
-                    title={`${post.title} · ${post.mainQuery}`}
                     className="grid gap-1 rounded-1 bg-brand-soft px-1.5 py-1 text-[11.5px] font-semibold leading-snug text-brand-deep"
                   >
-                    <span className="line-clamp-2">{post.title}</span>
-                    <PostStatusBadge isGenerated={post.isGenerated} className="px-1.5 py-px text-[10.5px]" />
+                    <button
+                      type="button"
+                      title={`${post.title} · ${post.mainQuery}`}
+                      className="grid gap-1 text-left"
+                      onClick={() => onOpenPost(post)}
+                    >
+                      <span className="line-clamp-2">{post.title}</span>
+                      <PostStatusBadge isGenerated={post.isGenerated} className="px-1.5 py-px text-[10.5px]" />
+                    </button>
                     {post.newsUrl && <NewsBadge url={post.newsUrl} />}
                   </div>
                 ))}

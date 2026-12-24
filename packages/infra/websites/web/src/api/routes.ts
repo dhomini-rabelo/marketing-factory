@@ -7,6 +7,9 @@ export const API_ROUTES = {
     list: (projectId: string) => `/projects/${projectId}/documents`,
     detail: (projectId: string, slug: string) => `/projects/${projectId}/documents/${slug}`,
   },
+  calendarPosts: {
+    list: (projectId: string) => `/projects/${projectId}/calendar/posts`,
+  },
   channels: {
     list: (projectId: string) => `/projects/${projectId}/channels`,
     detail: (projectId: string, channel: string) => `/projects/${projectId}/channels/${channel}`,
