@@ -2,8 +2,8 @@
   "opening": {
     "question": "O que este mercado promete, ensina ou responde mal, e com que grau de certeza dá para afirmar isso?",
     "answers": {
-      "brazil": "Em português há muita aula de como fazer e pouca ajuda para escolher. Ficam mal respondidas as dúvidas de quem é convidado, usa o celular ou não quer que os outros vejam a gravação, e nenhuma página lida das marcas oferece atendimento no idioma.",
-      "abroad": "Em inglês já há muita lista e comparação na amostra, e o que falta é prova: os vídeos oficiais lidos pouco mostram se o resumo sai certo. A reunião presencial e o destino dos dados também deixam gente sem resposta."
+      "brazil": "Em português há muito mais aula de como fazer do que ajuda para escolher. Nos comentários lidos, a maioria das dúvidas de quem é convidado, usa o celular ou quer saber se os outros veem a gravação fica sem resposta visível. Nenhuma página lida das marcas oferece atendimento no idioma.",
+      "abroad": "Em inglês já há muita lista e comparação na amostra. Os vídeos oficiais lidos, porém, pouco mostram se o resumo sai certo. Reunião presencial e privacidade já têm vídeo, inclusive das marcas, mas parte de quem comenta continua com a dúvida."
     },
     "certainty": "low",
     "certaintyReason": "Cada espaço junta sinais pequenos: poucos comentários, resultados de busca vistos em um dia e páginas das próprias marcas. Eles mostram que a falta existe na amostra, não quantas pessoas a sentem nem se pagariam por uma solução.",
@@ -228,7 +228,7 @@
         ]
       },
       "promisedBy": {
-        "text": "Todas as marcas prometem a nota sem esforço; nas frases lidas, a palavra é nota, não ata formal.",
+        "text": "As marcas prometem a nota sem esforço; nas frases lidas, a palavra é nota, não ata formal.",
         "evidences": [
           {
             "kind": "page",
@@ -495,7 +495,7 @@
         ]
       },
       "content": {
-        "text": "O tema não aparece em nenhum título em português da amostra e quase não aparece na fala.",
+        "text": "O tema não aparece nos 59 títulos lidos e quase não aparece na fala. As buscas trouxeram outros dois títulos sobre gravar sem robô, com pouco público.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -530,10 +530,27 @@
             "warnings": [
               "market_from_language"
             ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "Fora dos vídeos lidos, 2 títulos em português falam em gravar sem robô: um da marca Grabar, com 100 visualizações, e um de outro canal, com 47.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Títulos e visualizações vistos nos resultados das buscas em português, sem contar título traduzido; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
-      "suggests": "A promessa existe lá fora, e o incômodo aparece aqui. Os dois quase não se encontram nos vídeos em português.",
+      "suggests": "A promessa das marcas aparece em inglês, e o incômodo também existe em português. Os dois pouco se encontram nos vídeos em português da amostra.",
       "doesNotProve": "Não prova que gravar sem robô resolva o incômodo: parte das pessoas quer esconder a gravação, o que esbarra no direito de quem é gravado."
     },
     {
@@ -1168,7 +1185,7 @@
         ]
       },
       "promisedBy": {
-        "text": "Segurança e privacidade não formam uma promessa própria entre as que comparamos nas seis marcas. Isso não quer dizer que elas não tratem do assunto: a tl;dv o destaca, e a Fireflies mostra selo de segurança.",
+        "text": "Segurança e privacidade não formam uma promessa própria entre as que comparamos, mas as marcas tratam do assunto: a tl;dv o destaca, a Fireflies mostra selo de segurança, e três canais oficiais têm vídeos sobre ele.",
         "evidences": [
           {
             "kind": "video",
@@ -1199,6 +1216,23 @@
             "market": "abroad",
             "isInterested": true,
             "warnings": []
+          },
+          {
+            "kind": "sample_count",
+            "text": "9 dos 707 títulos falam em privacidade ou segurança: 6 da Fireflies, 2 da MeetGeek e 1 da Otter. Sete deles têm menos de mil visualizações.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
@@ -1282,19 +1316,19 @@
           }
         ]
       },
-      "suggests": "A dúvida é forte para quem tem dever de sigilo e quase ausente no resto da amostra.",
-      "doesNotProve": "Não mostra quantas empresas barram essas ferramentas nem se as páginas de segurança das marcas já convencem."
+      "suggests": "A dúvida pesa para quem tem dever de sigilo e é rara no resto da amostra. As marcas já falam do assunto em vídeos próprios, a maioria pouco vista.",
+      "doesNotProve": "Não mostra quantas empresas barram essas ferramentas nem se os vídeos e as páginas de segurança das marcas já convencem."
     }
   ],
   "spaces": [
     {
       "id": "escolher-em-portugues",
-      "title": "Quem precisa escolher uma ferramenta encontra pouca comparação em português",
-      "pain": "A pessoa acha quem ensine a usar, mas quase ninguém que ponha as opções lado a lado.",
+      "title": "Em português, quem precisa escolher uma ferramenta encontra muito mais aula do que comparação",
+      "pain": "A pessoa acha quem ensine a usar e pouca gente que ponha as opções lado a lado.",
       "market": "brazil",
       "missing": "content",
       "proof": {
-        "text": "Quase todo vídeo em português da amostra é tutorial, e nenhum canal avaliado vive de resenhar programas.",
+        "text": "A maioria dos vídeos em português da amostra é tutorial, e nenhum canal avaliado vive de resenhar programas.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -1333,7 +1367,7 @@
         ]
       },
       "counterproof": {
-        "text": "Existe comparação em português, com público. E quase ninguém compara marcas nos comentários lidos, então a falta pode refletir pouca procura.",
+        "text": "Existe comparação em português, com público, e mais do que a amostra lida mostra. Vídeos estrangeiros também aparecem com título traduzido. E quase ninguém compara marcas nos comentários lidos, então a falta pode refletir pouca procura.",
         "evidences": [
           {
             "kind": "video",
@@ -1348,6 +1382,23 @@
             "readAt": "2026-12-24",
             "market": "brazil",
             "isInterested": true,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "Fora dos vídeos lidos, uma lista com nove programas de transcrição tem 26.785 visualizações. Uma comparação em inglês entre Otter e Granola, com 7.834, aparece com o título em português.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Títulos e visualizações vistos nos resultados das buscas em português; a lista não foi assistida nem lida",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
             "warnings": [
               "market_from_language"
             ]
@@ -1373,13 +1424,13 @@
       },
       "certainty": "medium",
       "certaintyReason": "A falta aparece em duas contagens, nos vídeos e nos canais. Ela depende do que as buscas trouxeram, e a procura por comparação não foi medida.",
-      "searchedIn": "67 vídeos em português, 30 canais avaliados e 235 comentários em português",
+      "searchedIn": "67 vídeos em português, 30 canais avaliados, 235 comentários e os títulos que apareceram nas buscas em português",
       "wouldConfirm": "Volume de busca por comparação em português e uma amostra maior de resenhas brasileiras"
     },
     {
       "id": "duvidas-de-uso-sem-resposta",
-      "title": "Celular, convidado e outro programa de reunião: as perguntas básicas quase sempre ficam sem resposta",
-      "pain": "A pessoa vê o vídeo, mas não descobre se a ferramenta serve para a situação dela.",
+      "title": "Celular, convidado e outro programa de reunião: nos comentários em português, a maioria das dúvidas fica sem resposta visível",
+      "pain": "A pessoa vê o vídeo e continua sem saber se a ferramenta serve para a situação dela.",
       "market": "brazil",
       "missing": "answer",
       "proof": {
@@ -1490,7 +1541,7 @@
         ]
       },
       "counterproof": {
-        "text": "Há respostas, e no caso do convidado elas são um não. O autor também pode ter respondido depois ou por outro canal.",
+        "text": "A resposta pode estar em outro vídeo: há tutorial muito visto sobre gravar pelo celular e sobre fazer a ata no Teams, com os recursos do Google e da Microsoft. No caso do convidado, as respostas dadas são um não. O autor também pode ter respondido depois.",
         "evidences": [
           {
             "kind": "comment",
@@ -1508,22 +1559,56 @@
             "warnings": [
               "market_from_language"
             ]
+          },
+          {
+            "kind": "video",
+            "text": "161.955 visualizações com um tutorial de 2020 sobre gravar reunião no Meet pelo celular.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Como Gravar reunião no Meet N no celular",
+            "url": "https://www.youtube.com/watch?v=TffqitJb5Bs",
+            "method": null,
+            "publishedAt": "2020-07-25",
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "video",
+            "text": "37.499 visualizações com um vídeo sobre fazer a ata no Microsoft Teams.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Como criar um relatório ou ATA de reunião no Microsoft Teams utilizando a IA do Microsoft Copilot",
+            "url": "https://www.youtube.com/watch?v=GkMYw0YJSdo",
+            "method": null,
+            "publishedAt": "2024-04-02",
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
       "certainty": "medium",
-      "certaintyReason": "A pergunta se repete em vídeos diferentes. Cada grupo é pequeno, e a contagem só vê a resposta que estava visível na coleta.",
+      "certaintyReason": "A pergunta se repete em vídeos diferentes, e só 6 das 27 marcações têm resposta logo abaixo. A certeza vale para esses comentários, não para todo o YouTube: cada grupo é pequeno e já existem vídeos sobre parte do assunto.",
       "searchedIn": "235 comentários em 16 vídeos em português",
       "wouldConfirm": "Ajuda oficial das marcas em português e uma nova leitura das respostas nos mesmos vídeos"
     },
     {
       "id": "avisar-ou-esconder",
-      "title": "Os outros ficam sabendo que estou gravando? Em português, quase ninguém explica",
+      "title": "Os outros ficam sabendo que estou gravando? Em português, a explicação aparece de passagem e quase nunca no título",
       "pain": "A pessoa teme o constrangimento e não sabe o que aparece para os demais.",
       "market": "brazil",
       "missing": "answer",
       "proof": {
-        "text": "A dúvida se repete em vários vídeos, e o tema não aparece nos títulos em português.",
+        "text": "A dúvida se repete em vários vídeos, e o tema não aparece nos 59 títulos lidos.",
         "evidences": [
           {
             "kind": "comment",
@@ -1596,8 +1681,59 @@
         ]
       },
       "counterproof": {
-        "text": "Um dos vídeos mais vistos mostra o aviso de consentimento do Google, e três marcas já anunciam gravação sem robô, em inglês.",
+        "text": "Há resposta: um autor diz que a IA sempre aparece na sala, uma lista em português explica a diferença entre gravar com e sem robô, e um dos vídeos mais vistos mostra o aviso do Google. As buscas também trazem títulos sobre gravar sem robô, com pouco público. Três marcas já anunciam isso em inglês.",
         "evidences": [
+          {
+            "kind": "comment",
+            "text": "sempre vai aparecer o \"usuário\" da IA na sala",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+            "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "video",
+            "text": "Ele deixa claro para todo mundo que a conversa está sendo gravada",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Ata de reunião grátis com IA: 6 apps comparados (qual instalar primeiro)",
+            "url": "https://www.youtube.com/watch?v=ol9BD6DdPI0",
+            "method": null,
+            "publishedAt": "2026-12-22",
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "Fora dos vídeos lidos, 2 títulos em português falam em gravar sem robô: um da marca Grabar, com 100 visualizações, e um de outro canal, com 47.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Títulos e visualizações vistos nos resultados das buscas em português, sem contar título traduzido; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
           {
             "kind": "video",
             "text": "vai dar essa notificação para lembrar você de pedir o consentimento de todo mundo",
@@ -1665,18 +1801,18 @@
         ]
       },
       "certainty": "low",
-      "certaintyReason": "A dúvida aparece em poucos comentários. A falta de conteúdo foi vista por palavras no título e na fala, e a busca pode não ter trazido esses vídeos.",
-      "searchedIn": "235 comentários, 59 títulos e 28 falas de vídeos em português",
+      "certaintyReason": "A dúvida aparece em poucos comentários, e parte dos vídeos já a responde na fala. A falta foi vista por palavras no título e na fala, e nenhuma busca foi feita só sobre esse assunto.",
+      "searchedIn": "235 comentários, 59 títulos e 28 falas de vídeos em português, mais os títulos que apareceram nas buscas",
       "wouldConfirm": "Buscas em português sobre aviso, consentimento e gravação sem robô, com leitura dos vídeos"
     },
     {
       "id": "presencial-brasil",
-      "title": "Reunião na mesma sala é dúvida em português e não aparece nos títulos",
+      "title": "Reunião na mesma sala é dúvida em português, e os poucos títulos achados sobre isso quase não têm público",
       "pain": "Parte das reuniões não acontece em chamada, e a pessoa não sabe se a ferramenta serve.",
       "market": "brazil",
       "missing": "content",
       "proof": {
-        "text": "Há quem pergunte por reunião em uma sala só, e nenhum título em português da amostra trata disso.",
+        "text": "Há quem pergunte por reunião em uma sala só, e nenhum dos 59 títulos lidos trata disso.",
         "evidences": [
           {
             "kind": "comment",
@@ -1749,7 +1885,7 @@
         ]
       },
       "counterproof": {
-        "text": "O gravador Plaud já leva o assunto para fora da chamada, em dois vídeos bem vistos. Uma marca menor também publicou sobre reunião presencial, com pouco público.",
+        "text": "O assunto não está vazio. As buscas trazem cinco títulos em português sobre reunião presencial, quase todos de marcas menores. Um autor respondeu à dúvida no comentário, e o gravador Plaud leva o assunto para fora da chamada em dois vídeos bem vistos.",
         "evidences": [
           {
             "kind": "video",
@@ -1799,22 +1935,56 @@
             "market": "unstated",
             "isInterested": true,
             "warnings": []
+          },
+          {
+            "kind": "sample_count",
+            "text": "5 títulos em português falam em reunião presencial: 3 da Speakwise, 1 da Grabar e 1 de outro canal. O mais visto tinha 131 visualizações.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Títulos e visualizações vistos nos resultados das buscas em português; nenhuma busca foi feita só sobre reunião presencial",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "Não tem problema todos estarem na mesma sala, o importante é cada um ter um usuário para logar no Teams ou no Meet",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+            "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
       "certainty": "low",
-      "certaintyReason": "São poucos comentários, e a ausência foi vista só nos títulos. Os vídeos sobre aparelhos podem responder à mesma dúvida com outras palavras.",
-      "searchedIn": "235 comentários e 59 títulos em português",
+      "certaintyReason": "São poucos comentários, e já existem vídeos sobre o tema. O que se vê é pouco público neles, não ausência. Os vídeos sobre aparelhos podem responder à mesma dúvida com outras palavras.",
+      "searchedIn": "235 comentários, 59 títulos lidos e os títulos que apareceram nas buscas em português",
       "wouldConfirm": "Buscas em português por gravação de reunião presencial, em programas e em aparelhos"
     },
     {
       "id": "marcas-fora-da-tarefa",
-      "title": "Quem procura a tarefa em português não encontra as marcas falando por si",
+      "title": "Quem procura a tarefa em português não vê as marcas falando por si entre os primeiros resultados",
       "pain": "A explicação chega por um criador, que muitas vezes ensina o recurso do Google ou da Microsoft.",
       "market": "brazil",
       "missing": "content",
       "proof": {
-        "text": "Nenhum canal oficial das seis apareceu nas buscas pela tarefa, e os canais delas quase não têm título em português.",
+        "text": "Nenhum canal oficial das seis apareceu entre os cinco primeiros nas buscas pela tarefa, e os canais delas quase não têm título em português.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -1889,7 +2059,7 @@
         ]
       },
       "counterproof": {
-        "text": "As marcas chegam pela mão de criadores, a MeetGeek aparece na busca pelo próprio nome, e marcas menores já publicam sobre ata em português.",
+        "text": "As marcas chegam pela mão de criadores e, mais abaixo na lista, por vídeos próprios, quase todos com título traduzido do inglês. A MeetGeek aparece na busca pelo próprio nome, e marcas menores já publicam sobre ata em português.",
         "evidences": [
           {
             "kind": "video",
@@ -1901,6 +2071,23 @@
             "url": "https://www.youtube.com/watch?v=Uo-vPzN_6yk",
             "method": null,
             "publishedAt": "2025-09-11",
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "Depois dos cinco primeiros, canais oficiais aparecem 4 vezes: tl;dv na 7ª posição, Tactiq na 11ª e na 27ª e Fireflies na 25ª. Três dos títulos são tradução de vídeos com título em inglês.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Todas as posições de 16 buscas em português pela tarefa, 5 delas limitadas ao último mês ou ao último ano",
+            "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "brazil",
             "isInterested": false,
@@ -1951,8 +2138,8 @@
     },
     {
       "id": "portugues-sem-prova",
-      "title": "As marcas anunciam português, mas não achamos quem mostre se ele sai certo",
-      "pain": "A pessoa só descobre a qualidade no próprio teste.",
+      "title": "As marcas anunciam português, mas quase não achamos teste que mostre se ele sai certo",
+      "pain": "A pessoa pode só descobrir a qualidade no próprio teste.",
       "market": "brazil",
       "missing": "answer",
       "proof": {
@@ -2042,8 +2229,25 @@
         ]
       },
       "counterproof": {
-        "text": "Há elogio direto ao português da Fathom e da Transkriptor, e a MeetGeek diz ter melhorado o reconhecimento do idioma.",
+        "text": "Um criador testou três ferramentas em português e viu a tl;dv perto de 100%, em uma nota que ele mesmo chama de subjetiva. Há elogio direto ao português da Fathom e da Transkriptor, e a MeetGeek diz ter melhorado o reconhecimento do idioma.",
         "evidences": [
+          {
+            "kind": "video",
+            "text": "teve uma precisão muito próxima de 100% da fidelidade",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq (Frons Educação)",
+            "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+            "method": null,
+            "publishedAt": "2025-08-07",
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": true,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
           {
             "kind": "comment",
             "text": "Eu uso o Fathom para reuniões em português, inglês e espanhol e funciona muito bem",
@@ -2178,7 +2382,7 @@
         ]
       },
       "counterproof": {
-        "text": "tl;dv e Tactiq têm site em português, então parte da experiência já está no idioma. Atendimento em português pode existir sem ser anunciado.",
+        "text": "tl;dv, Tactiq e MeetGeek têm site em português, então parte da experiência já está no idioma. Atendimento em português pode existir sem ser anunciado.",
         "evidences": [
           {
             "kind": "page",
@@ -2209,17 +2413,32 @@
             "market": "brazil",
             "isInterested": true,
             "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Página para o Brasil com trechos em português de Portugal e em inglês.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "MeetGeek, site em português",
+            "url": "https://meetgeek.ai/pt-br",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "isInterested": true,
+            "warnings": []
           }
         ]
       },
       "certainty": "low",
-      "certaintyReason": "A leitura cobriu páginas de quatro marcas; na Otter a ajuda não abriu, e na Fireflies vimos só o resumo da busca. As queixas são de duas pessoas, no mesmo vídeo.",
+      "certaintyReason": "A leitura cobriu páginas de quatro marcas; na Otter a ajuda não abriu, e na Fireflies vimos só o resumo da busca. As queixas são de duas pessoas, no mesmo vídeo. Elas falam de demora, não do idioma.",
       "searchedIn": "Páginas de idioma, ajuda e site das marcas; comentários em português",
       "wouldConfirm": "Um contato com o atendimento de cada marca em português"
     },
     {
       "id": "prova-do-resumo",
-      "title": "No exterior, a promessa cresceu mais do que a prova de que o resumo sai certo",
+      "title": "No exterior, os vídeos oficiais lidos prometem muito e pouco mostram se o resumo sai certo",
       "pain": "O resumo parece pronto, mas pode trazer responsável errado ou frase que ninguém disse.",
       "market": "abroad",
       "missing": "answer",
@@ -2308,7 +2527,7 @@
         ]
       },
       "counterproof": {
-        "text": "Criadores já testam em reunião real e mostram falhas. Também há usuário satisfeito, que só ajusta partes do resumo.",
+        "text": "Criadores já testam em reunião real e mostram falhas. A Otter publica histórias de clientes, que não foram lidas e podem trazer essa prova. Também há usuário satisfeito, que só ajusta partes do resumo.",
         "evidences": [
           {
             "kind": "video",
@@ -2344,17 +2563,34 @@
               "market_from_language",
               "approximate_date"
             ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "10 dos 707 títulos trazem \"Customer Stories\" (histórias de clientes), todos da Otter.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca da expressão nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
       "certainty": "low",
-      "certaintyReason": "Foi lido um vídeo oficial por marca, e os testes de terceiros são poucos. As marcas podem publicar provas em páginas que não abrimos.",
+      "certaintyReason": "Foi lido um vídeo oficial por marca, e os testes de terceiros são poucos. As marcas podem publicar provas em outros vídeos e páginas que não abrimos.",
       "searchedIn": "Seis vídeos oficiais, avaliações, comentários e testes em inglês",
-      "wouldConfirm": "Páginas de casos e de precisão das seis marcas, lidas por inteiro"
+      "wouldConfirm": "Histórias de clientes e páginas de precisão das seis marcas, lidas por inteiro"
     },
     {
       "id": "presencial-exterior",
-      "title": "Também em inglês, quem se reúne na mesma sala pergunta mais do que recebe resposta",
+      "title": "Em inglês já há vídeo sobre reunião presencial, mas a maioria dos comentários sobre o tema fica sem resposta visível",
       "pain": "A pessoa não sabe se a ferramenta serve fora da chamada, e um só microfone pode confundir quem falou.",
       "market": "abroad",
       "missing": "answer",
@@ -2435,7 +2671,7 @@
         ]
       },
       "counterproof": {
-        "text": "Os aparelhos já disputam essa situação: um teste dá a vitória ao Plaud nas reuniões presenciais, em canal que tem código de desconto da marca.",
+        "text": "A resposta já existe em outros lugares: a Fathom ensina a gravar reunião presencial pelo celular, a MeetGeek lançou um gravador para isso, e parte dos vídeos de terceiros cita o uso. Um teste ainda dá a vitória ao Plaud, em canal que tem código de desconto da marca.",
         "evidences": [
           {
             "kind": "video",
@@ -2451,22 +2687,73 @@
             "market": "abroad",
             "isInterested": true,
             "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "How to Record In-Person Meetings with the Fathom Mobile App",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Como gravar reuniões presenciais com o aplicativo de celular da Fathom",
+            "sourceName": "How to Record In-Person Meetings with the Fathom Mobile App",
+            "url": "https://www.youtube.com/watch?v=JF5pCytsqlI",
+            "method": null,
+            "publishedAt": "2026-09-24",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": [
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "video",
+            "text": "Introducing MeetGeek Wave: AI Voice Recorder for Calls & In-Person Meetings",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Apresentamos o MeetGeek Wave: gravador de voz com IA para chamadas e reuniões presenciais",
+            "sourceName": "Introducing MeetGeek Wave: AI Voice Recorder for Calls & In-Person Meetings",
+            "url": "https://www.youtube.com/watch?v=8zxpqyLIlOQ",
+            "method": null,
+            "publishedAt": "2026-09-24",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": [
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "16 dos 105 vídeos citam reunião ou conversa presencial.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca de \"in person\", \"same room\" e \"face to face\" na fala, em 105 vídeos de terceiros em inglês com a fala transcrita",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
       "certainty": "low",
-      "certaintyReason": "A pergunta é frequente entre as dúvidas lidas, mas o problema de quem falou vem de só dois relatos. Os aparelhos já ocupam parte desse espaço.",
-      "searchedIn": "408 comentários em inglês, avaliações e testes de criadores",
+      "certaintyReason": "A pergunta é frequente entre as dúvidas lidas, mas o problema de quem falou vem de só dois relatos. Marcas e aparelhos já ocupam boa parte desse espaço.",
+      "searchedIn": "408 comentários e 105 falas de vídeos em inglês, títulos dos canais oficiais e testes de criadores",
       "wouldConfirm": "Teste de programas e aparelhos na mesma reunião presencial"
     },
     {
       "id": "sigilo-sem-resposta",
-      "title": "Onde a conversa fica guardada? Para quem tem dever de sigilo, a dúvida continua aberta",
-      "pain": "Sem saber onde a conversa fica guardada, a pessoa descarta a ferramenta.",
+      "title": "As marcas já falam de privacidade, mas há quem ainda não saiba onde a conversa fica guardada",
+      "pain": "Sem saber onde a conversa fica guardada, há quem descarte a ferramenta.",
       "market": "abroad",
       "missing": "answer",
       "proof": {
-        "text": "Há quem recuse por dever legal e quem não confie na ferramenta para uso da empresa, e a privacidade raramente é o motivo do título.",
+        "text": "Um comentário recusa por dever legal, e outro não confia na ferramenta para uso da empresa. Nos vídeos de terceiros, a privacidade raramente é o motivo do título.",
         "evidences": [
           {
             "kind": "comment",
@@ -2537,12 +2824,46 @@
             "warnings": [
               "market_from_language"
             ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "2 dos 231 títulos falam em privacidade, segurança ou regras de dados.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca de \"privacy\", \"secure\", \"GDPR\" e \"HIPAA\" no título, em 231 vídeos de terceiros em inglês publicados de 2023 a 2026",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
           }
         ]
       },
       "counterproof": {
-        "text": "Parte dos vídeos trata de privacidade, e um tutorial que promete o anotador mais seguro foi bem visto. Entre as marcas de fora, a Fellow aparece como a escolha segura para empresas, imagem em boa parte paga por ela.",
+        "text": "A resposta pode já existir: Fireflies, MeetGeek e Otter têm vídeos sobre privacidade ou segurança. Parte dos vídeos de terceiros trata do tema, e um tutorial que promete o anotador mais seguro foi bem visto. A Fellow aparece como a escolha segura para empresas, imagem em boa parte paga por ela.",
         "evidences": [
+          {
+            "kind": "sample_count",
+            "text": "9 dos 707 títulos falam em privacidade ou segurança: 6 da Fireflies, 2 da MeetGeek e 1 da Otter. Sete deles têm menos de mil visualizações.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
           {
             "kind": "video",
             "text": "77.892 visualizações com um tutorial que promete, no título, um anotador grátis e o mais seguro.",
@@ -2595,18 +2916,18 @@
         ]
       },
       "certainty": "low",
-      "certaintyReason": "O grupo é pequeno na amostra. As páginas de segurança das marcas não foram comparadas, então a resposta pode existir fora dos vídeos.",
-      "searchedIn": "408 comentários e 105 falas de vídeos em inglês",
-      "wouldConfirm": "Páginas de segurança das seis marcas e entrevistas com profissões que têm dever de sigilo"
+      "certaintyReason": "O grupo é pequeno, e as duas recusas citadas vêm do mesmo vídeo. Os vídeos e as páginas de segurança das marcas não foram lidos, então a resposta pode já estar neles.",
+      "searchedIn": "408 comentários e 105 falas de vídeos em inglês, mais os títulos de terceiros e dos canais oficiais",
+      "wouldConfirm": "Vídeos e páginas de segurança das seis marcas e entrevistas com profissões que têm dever de sigilo"
     },
     {
       "id": "ata-formal-exterior",
-      "title": "O cliente que faz a ata formal usa uma palavra que as marcas quase não usam",
-      "pain": "Quem procura \"meeting minutes\" (ata) encontra títulos de marca que falam em notas.",
+      "title": "Parte de quem precisa da ata em inglês diz \"meeting minutes\", termo raro nos títulos das marcas",
+      "pain": "Quem procura \"meeting minutes\" (ata) encontra mais títulos de marca que falam em notas.",
       "market": "abroad",
       "missing": "promise",
       "proof": {
-        "text": "O termo aparece nos comentários e quase não aparece nos títulos dos canais oficiais.",
+        "text": "O termo aparece em 8 comentários lidos e em só 4 dos 707 títulos dos canais oficiais.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -2663,7 +2984,7 @@
         ]
       },
       "counterproof": {
-        "text": "Marcas e clientes já se encontram na palavra \"notes\", mais comum dos dois lados. A falta do termo pode ser só escolha de vocabulário, não falta do recurso.",
+        "text": "Tactiq e MeetGeek já usam o termo em quatro títulos. Marcas e clientes também se encontram na palavra \"notes\", mais comum dos dois lados. A falta do termo pode ser só escolha de vocabulário, não falta do recurso.",
         "evidences": [
           {
             "kind": "sample_count",
