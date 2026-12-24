@@ -5,6 +5,7 @@ import type {
   YoutubeLanguage,
   YoutubeSearchOccupant,
   YoutubeStatementKind,
+  YoutubeThirdPartyVideo,
   YoutubeTone,
   YoutubeVideoType,
 } from '@domain/competitor-analysis'
@@ -19,6 +20,18 @@ export const BRANDS = {
 }
 
 export type BrandKey = keyof typeof BRANDS
+
+const OTHER_BRANDS = new Set([
+  'amie', 'apple voice memos', 'bee', 'bluedot', 'bubbles', 'caravela', 'chatgpt', 'claude', 'colibri', 'comu',
+  'comulytic', 'craftnote', 'descript', 'fellow', 'ferramenta de captura do windows', 'fieldy', 'flowtica',
+  'gemini', 'gensales', 'gong', 'google nativo', 'grabar', 'granola', 'happyscribe', 'hedy', 'inner ai', 'jamie',
+  'krisp', 'laxis', 'leexi', 'lilys ai', 'littlebird', 'maxiq', 'meetergo', 'meetily', 'mem', 'microsoft copilot',
+  'microsoft teams', 'microsoft word', 'minutes ai', 'mobvoi ticnote', 'notebooklm', 'notejoy', 'notion', 'notta',
+  'obs', 'onivly', 'perplexity', 'pipedrive', 'plaud', 'pocket', 'powerpoint', 'quill', 'read ai', 'rev',
+  'runable', 'samsung notes', 'samurai scribe', 'scribbl', 'scrnli', 'secondbrain voicepad', 'sembly',
+  'soundcore', 'speakwise', 'supernormal', 'taskade', 'ticnote', 'transkriptor', 'turboscribe', 'typeless',
+  'voibe', 'vomo', 'whisper', 'zoom',
+])
 
 export const VIDEO_TYPES: Record<string, YoutubeVideoType> = {
   tutorial: 'tutorial',
@@ -97,13 +110,27 @@ export const COUNTRIES: Record<string, string> = {
   Canada: 'Canadá',
 }
 
+export const LANGUAGES: Record<string, YoutubeLanguage> = {
+  pt: 'pt',
+  en: 'en',
+  es: 'other',
+  fr: 'other',
+  id: 'other',
+  it: 'other',
+}
+
+export const BASES: Record<string, YoutubeThirdPartyVideo['basis']> = {
+  transcricao: 'transcript',
+  metadados: 'metadata',
+}
+
 export function emptyToNull<Value>(value: Value) {
   return value === '' || value === undefined ? null : value
 }
 
-export function translate<Target>(table: Record<string, Target>, value: string) {
-  if (!(value in table)) {
-    throw new Error(`Valor sem tradução: ${value}`)
+export function translate<Target>(table: Record<string, Target>, value: string, problem = 'Valor sem tradução') {
+  if (!Object.hasOwn(table, value)) {
+    throw new Error(`${problem}: ${value}`)
   }
 
   return table[value]
@@ -114,7 +141,7 @@ export function translateOptional<Target>(table: Record<string, Target>, value: 
 }
 
 export function toLanguage(value: string | null): YoutubeLanguage {
-  return value === 'pt' || value === 'en' ? value : 'other'
+  return value ? translate(LANGUAGES, value, 'Idioma desconhecido') : 'other'
 }
 
 export function toBrandName(value: string | null) {
@@ -124,7 +151,15 @@ export function toBrandName(value: string | null) {
 
   const name = value.replace(/^outra:/, '').replace(/_/g, ' ')
 
-  return BRANDS[name as BrandKey] ?? name
+  if (Object.hasOwn(BRANDS, name)) {
+    return BRANDS[name as BrandKey]
+  }
+
+  if (!OTHER_BRANDS.has(name)) {
+    throw new Error(`Marca desconhecida: ${name}`)
+  }
+
+  return name
 }
 
 export function toDay(value: string | null) {

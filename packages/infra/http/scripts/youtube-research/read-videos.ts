@@ -2,6 +2,7 @@ import type { YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
 import type { ResearchSource } from './research-source'
 import type { AccentRestorer } from './restore-accents'
 import {
+  BASES,
   COMMERCIAL_SIGNALS,
   TONES,
   VIDEO_TYPES,
@@ -55,7 +56,7 @@ export function readVideos(source: ResearchSource, accents: AccentRestorer): You
     commercialSignal: translate(COMMERCIAL_SIGNALS, video.commercialSignal),
     commercialExcerpt: emptyToNull(video.commercialExcerpt),
     timesChannelMedian: emptyToNull(video.timesChannelMedian),
-    basis: video.basis === 'transcricao' ? 'transcript' : 'metadata',
+    basis: translate(BASES, video.basis, 'Base desconhecida'),
     summary: accents.restoreOptional(video.summary),
     brands: (tones.get(video.id) ?? []).map((mention) => ({
       name: toBrandName(mention.brand) ?? mention.brand,

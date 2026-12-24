@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
@@ -117,6 +118,23 @@ describe('load-youtube-research script', () => {
     await load()
 
     expect(await readResearch()).toEqual(first)
+  })
+
+  it.each([
+    ['class_videos', 'base', 'audio', 'Base desconhecida: audio'],
+    ['v_r_base', 'idioma', 'xx', 'Idioma desconhecido: xx'],
+    ['v_r_base', 'marca_principal', 'outra:marca_nova', 'Marca desconhecida: marca nova'],
+  ])('stops without saving on an unknown value in %s.%s', async (table, column, value, message) => {
+    await load()
+    const saved = await readResearch()
+    const brokenPath = join(directory, `unknown-${column}.sqlite`)
+    copyFileSync(sourcePath, brokenPath)
+    const database = new DatabaseSync(brokenPath)
+    database.prepare(`UPDATE ${table} SET ${column} = ?`).run(value)
+    database.close()
+
+    await expect(load([brokenPath, projectId])).rejects.toMatchObject({ stderr: expect.stringContaining(message) })
+    expect(await readResearch()).toEqual(saved)
   })
 
   it('fails with the usage when the project is missing', async () => {
