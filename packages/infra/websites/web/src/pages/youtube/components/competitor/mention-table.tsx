@@ -37,43 +37,45 @@ export function MentionTable({ mentions, creators }: MentionTableProps) {
   const channelUrls = new Map(creators.map((creator) => [creator.channelId, creator.url]))
 
   return (
-    <table className="w-full border-collapse text-[13px]">
-      <thead>
-        <tr>
-          <th scope="col" className={`${HEAD_CELL_CLASS} w-[42%]`}>Vídeo e canal</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Visualizações</th>
-          <th scope="col" className={HEAD_CELL_CLASS}>Tom</th>
-          <th scope="col" className={HEAD_CELL_CLASS}>Veredito sobre a marca</th>
-          <th scope="col" className={HEAD_CELL_CLASS}>Publicidade</th>
-        </tr>
-      </thead>
-      <tbody>
-        {mentions.map(({ video, tone, verdict }) => (
-          <tr key={video.id} data-video={video.id}>
-            <td className={`${CELL_CLASS} [overflow-wrap:anywhere]`}>
-              <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
-              <small className="block text-[11.5px] text-ink-3">
-                <ExternalLink href={channelUrls.get(video.channelId) ?? `https://www.youtube.com/channel/${video.channelId}`}>
-                  {video.channelName}
-                </ExternalLink>
-                {' · '}
-                {[
-                  LANGUAGE_LABELS[video.language],
-                  VIDEO_TYPE_LABELS[video.type],
-                  video.publishedAt ? formatCalendarDate(video.publishedAt) : 'data não medida',
-                  video.basis === 'metadata' ? 'classificado sem ouvir o vídeo' : null,
-                ]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </small>
-            </td>
-            <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
-            <td className={cn(CELL_CLASS, 'whitespace-nowrap font-bold', TONE_CLASSES[tone])}>{TONE_LABELS[tone]}</td>
-            <td className={cn(CELL_CLASS, 'first-letter:uppercase')}>{verdict ?? <span className="text-ink-3">sem veredito</span>}</td>
-            <td className={CELL_CLASS}>{COMMERCIAL_LABELS[video.commercialSignal]}</td>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse text-[13px]">
+        <thead>
+          <tr>
+            <th scope="col" className={`${HEAD_CELL_CLASS} w-[42%]`}>Vídeo e canal</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Visualizações</th>
+            <th scope="col" className={HEAD_CELL_CLASS}>Tom</th>
+            <th scope="col" className={HEAD_CELL_CLASS}>Veredito sobre a marca</th>
+            <th scope="col" className={HEAD_CELL_CLASS}>Publicidade</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {mentions.map(({ video, tone, verdict }) => (
+            <tr key={video.id} data-video={video.id}>
+              <td className={`${CELL_CLASS} [overflow-wrap:anywhere]`}>
+                <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
+                <small className="block text-[11.5px] text-ink-3">
+                  <ExternalLink href={channelUrls.get(video.channelId) ?? `https://www.youtube.com/channel/${video.channelId}`}>
+                    {video.channelName}
+                  </ExternalLink>
+                  {' · '}
+                  {[
+                    LANGUAGE_LABELS[video.language],
+                    VIDEO_TYPE_LABELS[video.type],
+                    video.publishedAt ? formatCalendarDate(video.publishedAt) : 'data não medida',
+                    video.basis === 'metadata' ? 'classificado sem ouvir o vídeo' : null,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </small>
+              </td>
+              <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
+              <td className={cn(CELL_CLASS, 'whitespace-nowrap font-bold', TONE_CLASSES[tone])}>{TONE_LABELS[tone]}</td>
+              <td className={cn(CELL_CLASS, 'first-letter:uppercase')}>{verdict ?? <span className="text-ink-3">sem veredito</span>}</td>
+              <td className={CELL_CLASS}>{COMMERCIAL_LABELS[video.commercialSignal]}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

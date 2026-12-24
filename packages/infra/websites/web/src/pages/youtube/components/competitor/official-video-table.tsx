@@ -7,55 +7,57 @@ import { buildVideoUrl, formatDuration } from '@/pages/youtube/utils/format-yout
 
 export function OfficialVideoTable({ videos }: { videos: YoutubeOfficialVideo[] }) {
   return (
-    <table className="w-full border-collapse text-[13px]">
-      <thead>
-        <tr>
-          <th scope="col" className={`${HEAD_CELL_CLASS} w-[42%]`}>Vídeo</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Visualizações</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Vezes a mediana</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Curtidas por mil</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Duração</th>
-          <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Publicado por volta de</th>
-        </tr>
-      </thead>
-      <tbody>
-        {videos.map((video) => (
-          <tr key={video.id}>
-            <td className={`${CELL_CLASS} [overflow-wrap:anywhere]`}>
-              <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
-            </td>
-            <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
-            <td className={NUMBER_CELL_CLASS}>
-              {video.timesChannelMedian === null ? (
-                <NotMeasured reason="Canal sem lista de vídeos coletada." />
-              ) : (
-                `${formatNumber(video.timesChannelMedian)}×`
-              )}
-            </td>
-            <td className={NUMBER_CELL_CLASS}>
-              {video.likesPerThousandViews === null ? (
-                <NotMeasured reason="Curtidas ocultas ou não coletadas." />
-              ) : (
-                formatNumber(video.likesPerThousandViews)
-              )}
-            </td>
-            <td className={`${NUMBER_CELL_CLASS} whitespace-nowrap`}>
-              {video.durationSeconds === null ? (
-                <NotMeasured reason="A coleta não trouxe a duração." />
-              ) : (
-                formatDuration(video.durationSeconds)
-              )}
-            </td>
-            <td className={NUMBER_CELL_CLASS}>
-              {video.publishedAt === null ? (
-                <NotMeasured reason="A coleta não trouxe a data." />
-              ) : (
-                formatCalendarDate(video.publishedAt.slice(0, 7))
-              )}
-            </td>
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[640px] border-collapse text-[13px]">
+        <thead>
+          <tr>
+            <th scope="col" className={`${HEAD_CELL_CLASS} w-[42%]`}>Vídeo</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Visualizações</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Vezes a mediana</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Curtidas por mil</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Duração</th>
+            <th scope="col" className={NUMBER_HEAD_CELL_CLASS}>Publicado por volta de</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {videos.map((video) => (
+            <tr key={video.id}>
+              <td className={`${CELL_CLASS} [overflow-wrap:anywhere]`}>
+                <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
+              </td>
+              <td className={NUMBER_CELL_CLASS}>{formatNumber(video.views)}</td>
+              <td className={NUMBER_CELL_CLASS}>
+                {video.timesChannelMedian === null ? (
+                  <NotMeasured reason="Canal sem lista de vídeos coletada." />
+                ) : (
+                  `${formatNumber(video.timesChannelMedian)}×`
+                )}
+              </td>
+              <td className={NUMBER_CELL_CLASS}>
+                {video.likesPerThousandViews === null ? (
+                  <NotMeasured reason="Curtidas ocultas ou não coletadas." />
+                ) : (
+                  formatNumber(video.likesPerThousandViews)
+                )}
+              </td>
+              <td className={`${NUMBER_CELL_CLASS} whitespace-nowrap`}>
+                {video.durationSeconds === null ? (
+                  <NotMeasured reason="A coleta não trouxe a duração." />
+                ) : (
+                  formatDuration(video.durationSeconds)
+                )}
+              </td>
+              <td className={NUMBER_CELL_CLASS}>
+                {video.publishedAt === null ? (
+                  <NotMeasured reason="A coleta não trouxe a data." />
+                ) : (
+                  formatCalendarDate(video.publishedAt.slice(0, 7))
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
   )
 }

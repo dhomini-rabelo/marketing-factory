@@ -17,7 +17,7 @@ export function NumbersFrame({ title, subtitle, competitors, columns }: NumbersF
       {competitors.length === 0 ? (
         <p className="p-3 text-[12.5px] text-ink-3">{title}: nenhum concorrente na pesquisa.</p>
       ) : (
-        <div className="min-w-[1080px]">
+        <div className="min-w-[1120px]">
           <MetricBlock
             title={title}
             subtitle={subtitle}
