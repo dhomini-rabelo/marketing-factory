@@ -4,6 +4,7 @@ import { formatCount } from '@/pages/seo/utils/format-count'
 import { ExternalLink } from '@/pages/youtube/components/external-link'
 import { ResearchNotes } from '@/pages/youtube/components/research-notes'
 import { groupSponsoredVideos } from '@/pages/youtube/utils/creator-summary'
+import { formatBrand } from '@/pages/youtube/utils/format-brand'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 
 type SponsorshipProps = {
@@ -14,11 +15,6 @@ type SponsorshipProps = {
 
 function describesReportTable({ body }: ResearchNote): boolean {
   return body.some(({ text }) => text.includes('A tabela mostra'))
-}
-
-function formatBrand(brand: string, competitorNames: string[]): string {
-  if (competitorNames.includes(brand)) return brand
-  return brand.charAt(0).toUpperCase() + brand.slice(1)
 }
 
 export function Sponsorship({ notes, videos, competitorNames }: SponsorshipProps) {
