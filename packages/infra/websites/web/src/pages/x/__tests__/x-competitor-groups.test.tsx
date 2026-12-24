@@ -73,6 +73,21 @@ describe('aba do concorrente: o que rende por grupo', () => {
     expect(posts[1]).toHaveTextContent('Achado na busca')
   })
 
+  it('dá a cada valor o nome da coluna, para a linha virar cartão na tela estreita', async () => {
+    const competitor = buildFoundCompetitor({ posts: [buildPost(1)] })
+    const { section } = await openXCompetitor(competitor, {
+      indicators: buildGroup('opening/question', 60, 4),
+      posts: [buildPostIndicator(1)],
+    })
+    const table = within(section(SECTION).getByRole('table'))
+    const [, ...columns] = table.getAllByRole('columnheader').map((header) => header.textContent)
+    const row = table.getByRole('rowheader').closest('tr')!
+    const cells = Array.from(row.querySelectorAll('td'))
+
+    expect(cells).toHaveLength(columns.length)
+    cells.forEach((cell, index) => expect(cell).toHaveTextContent(`${columns[index]}:`))
+  })
+
   it('desenha a barra com a marca de 1× só na coluna de rendimento', async () => {
     const competitor = buildFoundCompetitor({ posts: [buildPost(1)] })
     const { section } = await openXCompetitor(competitor, {

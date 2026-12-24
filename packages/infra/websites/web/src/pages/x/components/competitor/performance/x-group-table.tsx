@@ -36,8 +36,8 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
 
   return (
     <div className="overflow-x-auto rounded-2 bg-card shadow-1">
-      <table className="w-full text-[13px]">
-        <thead>
+      <table className="w-full text-[13px] max-sm:block">
+        <thead className="max-sm:sr-only">
           <tr className="text-left text-xs text-ink-2">
             <th scope="col" className="px-3.5 py-2">
               {X_GROUP_CUTS[cut].label}
@@ -49,7 +49,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
             ))}
           </tr>
         </thead>
-        <tbody>
+        <tbody className="max-sm:block">
           {rows.map((row) => (
             <XGroupRow key={row.keyPrefix} row={row} scale={scale} />
           ))}
