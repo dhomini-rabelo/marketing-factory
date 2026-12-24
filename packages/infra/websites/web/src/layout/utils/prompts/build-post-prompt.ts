@@ -21,7 +21,7 @@ type PromptInput = {
 }
 
 function buildMarkGeneratedSection(projectUrl: string): string {
-  const command = `curl -sS -X PATCH ${projectUrl}/calendar/post-status -H 'Content-Type: application/json' -d '{"date":"AAAA-MM-DD","title":"<título exato da linha>","generated":true}'`
+  const command = `jq -n --rawfile content posts/{slug}.md --arg date 'AAAA-MM-DD' --arg title '<título exato da linha>' '{date:$date,title:$title,generated:true,content:$content}' | curl -sS -X PATCH ${projectUrl}/calendar/post-status -H 'Content-Type: application/json' --data @-`
 
   return [
     POST_PROMPT_MARK_GENERATED_HEADING,

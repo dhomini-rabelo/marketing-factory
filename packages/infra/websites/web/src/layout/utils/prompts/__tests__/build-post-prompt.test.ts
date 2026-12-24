@@ -46,12 +46,19 @@ describe('buildPostPrompt', () => {
     const step = prompt.slice(prompt.indexOf('## Marcar o post como gerado no calendário'))
 
     expect(step).toContain(
-      `curl -sS -X PATCH ${PROJECT_URL}/calendar/post-status -H 'Content-Type: application/json' -d '{"date":"AAAA-MM-DD","title":"<título exato da linha>","generated":true}'`,
+      `jq -n --rawfile content posts/{slug}.md --arg date 'AAAA-MM-DD' --arg title '<título exato da linha>' '{date:$date,title:$title,generated:true,content:$content}' | curl -sS -X PATCH ${PROJECT_URL}/calendar/post-status -H 'Content-Type: application/json' --data @-`,
     )
     expect(step).toContain('`date` e pelo `title` exatos da linha do calendário')
     expect(step).toContain('200 com `"generated":true`')
     expect(step).toContain('CALENDAR_POST_NOT_FOUND')
     expect(prompt.trimEnd().endsWith('no relatório final.')).toBe(true)
+  })
+
+  it('sends the whole Markdown file, front matter included, and explains the size limit', () => {
+    expect(prompt).toContain('front matter')
+    expect(prompt).toContain('content')
+    expect(prompt).toContain('VALIDATION_ERROR')
+    expect(prompt).toContain('200000')
   })
 
   it('marks the post only after saving the file and passing the review', () => {
