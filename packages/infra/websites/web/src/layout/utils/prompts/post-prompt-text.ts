@@ -120,11 +120,36 @@ Releia o arquivo como editor desconfiado, não como autor. Rode e corrija, na or
 8. Início de frase: \`grep -oE "(^|[.!?] )[A-ZÁÉÍÓÚÂÊÔÃÕÇ][^ ]*" posts/{slug}.md | sed -E 's/^[.!?] //' | uniq -c | awk '$1>=3'\`. Cada linha que aparecer é uma palavra (inclusive "O" e "A") que abre 3 frases seguidas, mesmo atravessando parágrafo: reescreva uma de cada. Depois leia 3 parágrafos seguidos: se três frases seguidas têm o mesmo tamanho, reescreva uma.
 Refaça até passar tudo. Só então siga.`
 
+export const POST_PROMPT_IMAGES = `## Imagens do post (depois da revisão)
+Com o texto revisado, acrescente ao fim do MESMO arquivo \`posts/{slug}.md\` uma seção com os prompts das imagens do post. Quem gera as imagens é o Grok, fora daqui: você só escreve os prompts. A seção vem depois da revisão, então ela não entra na contagem de palavras nem de H2 do post. Use este formato, com estes rótulos e esta ordem:
+
+\`\`\`markdown
+## Imagens do post
+
+### Imagem 1: capa
+- Onde entra: capa do post
+- Texto alternativo: <frase em português, descreve a imagem, sem "imagem de">
+- Prompt: <prompt em inglês para o Grok, uma linha, sem texto escrito dentro da imagem, com formato 16:9 e estilo consistente>
+
+### Imagem 2: <nome curto>
+- Onde entra: <depois de qual título ou parágrafo>
+- Texto alternativo: ...
+- Prompt: ...
+\`\`\`
+
+Regras:
+- De 2 a 4 imagens: a capa mais 1 a 3 no corpo. Cada imagem do corpo se liga a um trecho real do post (diga o título ou o parágrafo em "Onde entra").
+- Todas no mesmo estilo: o primeiro prompt define o estilo (tipo de ilustração ou foto, paleta, luz, enquadramento) e os outros o repetem com as mesmas palavras.
+- Cada prompt tem uma linha só, em inglês, descreve a cena do trecho e termina com o formato 16:9. Sem texto escrito dentro da imagem, sem logo de marca de terceiros e sem rosto de pessoa real conhecida.
+- O texto alternativo é em português, descreve o que a imagem mostra e não começa com "imagem de" nem "foto de".
+- Não use o título "## Imagens do post" em outro lugar do arquivo.
+- O comando de envio do passo final continua o mesmo: o arquivo inteiro já leva a seção.`
+
 export const POST_PROMPT_FINAL_REPORT = `## Relatório final
 Responda só com: o caminho do arquivo, título, slug, contagem de palavras, travessões, fontes usadas, links internos (slug de cada um) e o que faltou nos documentos. Não cole o post na conversa.`
 
 export const POST_PROMPT_MARK_GENERATED_HEADING = `## Marcar o post como gerado no calendário`
 
-export const POST_PROMPT_MARK_GENERATED_INTRO = `Só depois de salvar o arquivo e passar a revisão, avise o app de que o post foi gerado e envie o texto dele. Rode o comando abaixo trocando \`posts/{slug}.md\` pelo arquivo que você salvou (o \`.md\` completo, com o front matter), e AAAA-MM-DD e o título pela \`date\` e pelo \`title\` exatos da linha do calendário que você escreveu (copie os dois sem mudar nada, com acentos e pontuação). O jq monta o corpo com o texto do arquivo, porque aspas e quebras de linha não cabem num JSON escrito à mão. Se o título tiver aspas simples, escreva o valor de \`--arg title\` entre aspas duplas.`
+export const POST_PROMPT_MARK_GENERATED_INTRO = `Só depois de salvar o arquivo, passar a revisão e acrescentar a seção de imagens, avise o app de que o post foi gerado e envie o texto dele. Rode o comando abaixo trocando \`posts/{slug}.md\` pelo arquivo que você salvou (o \`.md\` completo, com o front matter e a seção de imagens), e AAAA-MM-DD e o título pela \`date\` e pelo \`title\` exatos da linha do calendário que você escreveu (copie os dois sem mudar nada, com acentos e pontuação). O jq monta o corpo com o texto do arquivo, porque aspas e quebras de linha não cabem num JSON escrito à mão. Se o título tiver aspas simples, escreva o valor de \`--arg title\` entre aspas duplas.`
 
 export const POST_PROMPT_MARK_GENERATED_CHECK = `Confira a resposta: 200 com \`"generated":true\` quer dizer que o calendário agora mostra o post como gerado. 404 com \`CALENDAR_POST_NOT_FOUND\` quer dizer que a data ou o título não batem com a linha do calendário: corrija e rode de novo. 400 com \`VALIDATION_ERROR\` quer dizer que o corpo é inválido, por exemplo texto acima de 200000 caracteres: corrija e rode de novo. Se não gerou o post, não marque. Inclua o resultado da marcação (código da resposta) no relatório final.`
