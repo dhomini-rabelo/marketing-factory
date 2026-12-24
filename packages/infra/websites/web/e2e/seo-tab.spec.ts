@@ -6,6 +6,7 @@ import {
   createProjectViaApi,
   saveCompetitorsViaApi,
   saveDocumentViaApi,
+  savePostStatusViaApi,
   saveSearchSnapshotsViaApi,
   saveSeoRoundViaApi,
 } from '@e2e/helpers/project-api'
@@ -250,8 +251,8 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(siteRow.getByRole('link', { name: 'notícia' })).toHaveCount(0)
 
       await openSeoTab(page, 'Calendário')
-      const blogCell = calendarGrid.locator(`[title^="${blogPost.title}"]`)
-      const siteCell = calendarGrid.locator(`[title^="${sitePost.title}"]`)
+      const blogCell = calendarGrid.locator(`div:has(> button[title^="${blogPost.title}"])`)
+      const siteCell = calendarGrid.locator(`div:has(> button[title^="${sitePost.title}"])`)
       await expect(blogCell).toContainText(blogPost.title)
       await expect(siteCell).toContainText(sitePost.title)
       await expect(blogCell.getByText('gerado', { exact: true })).toBeVisible()
@@ -267,6 +268,8 @@ test.describe('aba SEO e navegação do projeto', () => {
       const postPrompt = await page.evaluate(() => navigator.clipboard.readText())
       expect(postPrompt).toContain(project.id)
       expect(postPrompt).toContain('/calendar/post-status')
+      expect(postPrompt).toContain('jq -n --rawfile content')
+      expect(postPrompt).toContain('generated:true,content:$content')
       expect(postPrompt).not.toContain('{{')
     })
 
@@ -281,7 +284,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       await returnToWindow(page)
 
       await openSeoTab(page, 'Calendário')
-      await expect(calendarGrid.locator(`[title^="${replacingPost.title}"]`)).toBeVisible()
+      await expect(calendarGrid.locator(`button[title^="${replacingPost.title}"]`)).toBeVisible()
       await expect(page.getByText(blogPost.title)).toHaveCount(0)
       await expect(page.getByText(sitePost.title)).toHaveCount(0)
 
@@ -304,7 +307,147 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expectDocumentListed(page.getByRole('button', { name: new RegExp(POST_CALENDAR_DOCUMENT_TITLE) }))
     })
   })
+
+  test('modal do post: texto sem o YAML, descrição para o Google, lista de gerados e os estados sem texto e não gerado', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request)
+    const today = formatIsoDate(new Date())
+    const withText: CalendarBodyPost = {
+      date: today,
+      title: 'Como cobrar assinatura em oficina pequena',
+      mainQuery: 'cobrar assinatura oficina',
+      intent: 'informacional',
+      type: 'guia',
+      reason: 'Consulta perto do top 10',
+      newsUrl: null,
+      isGenerated: true,
+    }
+    const withoutText: CalendarBodyPost = {
+      ...withText,
+      title: 'Checklist de revisão para a oficina',
+      mainQuery: 'checklist revisão oficina',
+      type: 'checklist',
+    }
+    const notGenerated: CalendarBodyPost = {
+      ...withText,
+      title: 'Guia de preços de serviço da oficina',
+      mainQuery: 'preço serviço oficina',
+      isGenerated: false,
+    }
+    await saveDocumentViaApi(request, project.id, {
+      title: POST_CALENDAR_DOCUMENT_TITLE,
+      description: 'Documento do calendário gravado pelo e2e',
+      body: buildPostCalendarBody({ generatedAt: today, posts: [withText, withoutText, notGenerated] }),
+    })
+    await savePostStatusViaApi(request, project.id, {
+      date: withText.date,
+      title: withText.title,
+      generated: true,
+      content: POST_TEXT,
+    })
+
+    const projectUrl = `/projects/${project.id}`
+    const calendarGrid = page.getByRole('region', { name: 'Calendário (blog)', exact: true })
+    const planning = page.getByRole('region', { name: 'Planejamento de posts', exact: true })
+    const generatedList = page.getByRole('article', { name: 'Posts gerados' })
+    const dialogOf = (post: CalendarBodyPost) => page.getByRole('dialog', { name: `Post: ${post.title}` })
+    const googleDescription = (dialog: Locator) => dialog.getByRole('region', { name: 'Descrição para o Google' })
+
+    await page.goto(`${projectUrl}/channels/seo`)
+    await returnToWindow(page)
+
+    await test.step('grade: clicar no post gerado com texto abre o modal sem o YAML e com a descrição para o Google', async () => {
+      await calendarGrid.locator(`button[title^="${withText.title}"]`).click()
+      const dialog = dialogOf(withText)
+      await expect(dialog).toBeVisible()
+      await expect(dialog.getByRole('heading', { name: withText.title, level: 3 })).toBeVisible()
+      await expect(dialog.getByText('gerado', { exact: true })).toBeVisible()
+      await expect(dialog.getByRole('heading', { name: 'Comece pelo cliente recorrente' })).toBeVisible()
+      await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
+      await expect(dialog).not.toContainText('meta_description')
+      await expect(dialog).not.toContainText('title: "')
+      await expect(googleDescription(dialog)).toContainText(POST_TEXT_META_DESCRIPTION)
+    })
+
+    await test.step('Esc fecha o modal', async () => {
+      await page.keyboard.press('Escape')
+      await expect(dialogOf(withText)).toHaveCount(0)
+    })
+
+    await test.step('lista Posts gerados: fica abaixo da grade e mostra só os gerados, com e sem texto', async () => {
+      await expect(generatedList).toBeVisible()
+      const gridBox = await calendarGrid.getByRole('article').first().boundingBox()
+      const listBox = await generatedList.boundingBox()
+      expect(gridBox).not.toBeNull()
+      expect(listBox).not.toBeNull()
+      expect(listBox!.y).toBeGreaterThanOrEqual(gridBox!.y + gridBox!.height)
+
+      await expect(generatedList.getByRole('button')).toHaveCount(2)
+      await expect(generatedList.getByRole('button', { name: new RegExp(`${withText.title}.*com texto`) })).toBeVisible()
+      await expect(generatedList.getByRole('button', { name: new RegExp(`${withoutText.title}.*sem texto`) })).toBeVisible()
+      await expect(generatedList.getByText(notGenerated.title)).toHaveCount(0)
+    })
+
+    await test.step('lista: abrir o post com texto mostra o mesmo texto e a mesma descrição; o botão Fechar fecha', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(withText.title) }).click()
+      const dialog = dialogOf(withText)
+      await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
+      await expect(dialog).not.toContainText('meta_description')
+      await expect(googleDescription(dialog)).toContainText(POST_TEXT_META_DESCRIPTION)
+
+      await dialog.getByRole('button', { name: 'Fechar' }).click()
+      await expect(dialog).toHaveCount(0)
+    })
+
+    await test.step('gerado sem texto: o modal mostra a mensagem do estado (b)', async () => {
+      await generatedList.getByRole('button', { name: new RegExp(withoutText.title) }).click()
+      const dialog = dialogOf(withoutText)
+      await expect(dialog.getByText(TEXT_NOT_SENT_MESSAGE)).toBeVisible()
+      await expect(googleDescription(dialog)).toHaveCount(0)
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    })
+
+    await test.step('não gerado: clicar na grade mostra o estado (a)', async () => {
+      await calendarGrid.locator(`button[title^="${notGenerated.title}"]`).click()
+      const dialog = dialogOf(notGenerated)
+      await expect(dialog.getByText(NOT_GENERATED_MESSAGE)).toBeVisible()
+      await expect(dialog.getByText('não gerado', { exact: true })).toBeVisible()
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+    })
+
+    await test.step('Planejamento: clicar na linha da pauta abre o modal', async () => {
+      await openSeoTab(page, 'Planejamento')
+      const plan = planning.getByRole('table', { name: 'Pauta do mês' })
+
+      await plan.getByRole('row').filter({ hasText: withText.title }).getByRole('button', { name: withText.title }).click()
+      const dialog = dialogOf(withText)
+      await expect(dialog).toContainText('Texto do post gravado pelo e2e.')
+      await page.keyboard.press('Escape')
+      await expect(dialog).toHaveCount(0)
+
+      await plan.getByRole('row').filter({ hasText: notGenerated.title }).getByRole('cell').nth(3).click()
+      await expect(dialogOf(notGenerated).getByText(NOT_GENERATED_MESSAGE)).toBeVisible()
+    })
+  })
 })
+
+const POST_TEXT_META_DESCRIPTION = 'Aprenda a cobrar assinatura na oficina sem perder o cliente antigo.'
+const POST_TEXT = [
+  '---',
+  'title: "Como cobrar assinatura em oficina pequena"',
+  `meta_description: "${POST_TEXT_META_DESCRIPTION}"`,
+  '---',
+  '',
+  '## Comece pelo cliente recorrente',
+  '',
+  'Texto do post gravado pelo e2e.',
+].join('\n')
+const TEXT_NOT_SENT_MESSAGE = 'Este post está marcado como gerado, mas o texto não foi enviado ao app.'
+const NOT_GENERATED_MESSAGE = 'Este post ainda não foi gerado.'
 
 async function expectDocumentListed(documentButton: Locator) {
   await expect(documentButton).toHaveCount(1)

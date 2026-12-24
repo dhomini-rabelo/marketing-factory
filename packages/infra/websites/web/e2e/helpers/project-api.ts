@@ -52,6 +52,22 @@ export async function saveDocumentViaApi(
   return { wasCreated: response.status() === HTTP_CREATED }
 }
 
+type PostStatusInput = {
+  date: string
+  title: string
+  generated: boolean
+  content?: string
+}
+
+export async function savePostStatusViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  input: PostStatusInput,
+): Promise<void> {
+  const response = await request.patch(`${API_URL}/projects/${projectId}/calendar/post-status`, { data: input })
+  expect(response.status()).toBe(HTTP_OK)
+}
+
 export type ChannelFindingInput = {
   competitor: string
   aspect: 'format' | 'topic' | 'frequency' | 'performance' | 'cta'
