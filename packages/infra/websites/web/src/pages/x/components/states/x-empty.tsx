@@ -15,23 +15,18 @@ export function XEmpty() {
   const { projectId = '' } = useParams()
   const competitorsRequest = useCompetitorsData(projectId)
   const list = competitorsRequest.state.data
-  const isApproved = list?.approval === CompetitorApproval.APPROVED
+  const isLocked = list !== undefined && list.approval !== CompetitorApproval.APPROVED
   const promptText = buildXChoicePrompt(chooseXPrompt([], { startNew: false }), projectId)
   const card = { step: 1, title: CARD_TITLE, hint: CARD_HINT, promptText }
 
-  if (competitorsRequest.state.isLoading) {
+  if (!competitorsRequest.state.isFetched) {
     return null
   }
 
   return (
     <div className="mt-6 max-w-2xl">
       <p className="mb-4 text-ink-2">Nenhuma coleta do X gravada ainda</p>
-      {isApproved ? (
-        <>
-          <PromptCard {...card} copyLabel="Copiar prompt" variant="primary" />
-          <XEmptySteps names={list.competitors.map((competitor) => competitor.name)} />
-        </>
-      ) : (
+      {isLocked ? (
         <>
           <p role="status" className="mb-4 rounded-2 bg-card px-4 py-3 text-sm font-semibold shadow-1">
             Aprove a lista de concorrentes antes de coletar o X.{' '}
@@ -40,6 +35,11 @@ export function XEmpty() {
             </Link>
           </p>
           <LockedPromptCard {...card} />
+        </>
+      ) : (
+        <>
+          <PromptCard {...card} copyLabel="Copiar prompt" variant="primary" />
+          {list && <XEmptySteps names={list.competitors.map((competitor) => competitor.name)} />}
         </>
       )}
       <XEmptyChannel />

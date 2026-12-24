@@ -15,19 +15,14 @@ type XCollectActionsProps = {
 export function XCollectActions({ rounds }: XCollectActionsProps) {
   const { projectId } = useXRound()
   const competitorsRequest = useCompetitorsData(projectId)
-  const isApproved = competitorsRequest.state.data?.approval === CompetitorApproval.APPROVED
+  const approval = competitorsRequest.state.data?.approval
+  const isLocked = approval !== undefined && approval !== CompetitorApproval.APPROVED
   const choice = chooseXPrompt(rounds, { startNew: false })
 
   return (
     <div data-secao="coleta" className="flex flex-wrap items-start gap-3 sm:ml-auto">
       <div>
-        {isApproved ? (
-          <XCopyPrompt
-            promptText={buildXChoicePrompt(choice, projectId)}
-            label="Copiar prompt"
-            variant="primary"
-          />
-        ) : (
+        {isLocked ? (
           <button
             type="button"
             disabled
@@ -35,15 +30,21 @@ export function XCollectActions({ rounds }: XCollectActionsProps) {
           >
             Copiar prompt
           </button>
+        ) : (
+          <XCopyPrompt
+            promptText={buildXChoicePrompt(choice, projectId)}
+            label="Copiar prompt"
+            variant="primary"
+          />
         )}
         <p className="mt-1 text-xs text-ink-2">
-          {isApproved
-            ? describeXPromptChoice(choice)
-            : 'Aprove a lista de concorrentes para liberar'}
+          {isLocked
+            ? 'Aprove a lista de concorrentes para liberar'
+            : describeXPromptChoice(choice)}
         </p>
       </div>
       {canStartNewXCollection(rounds) && (
-        <XNewCollection rounds={rounds} isLocked={!isApproved} />
+        <XNewCollection rounds={rounds} isLocked={isLocked} />
       )}
     </div>
   )
