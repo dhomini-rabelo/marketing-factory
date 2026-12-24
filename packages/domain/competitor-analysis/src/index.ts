@@ -35,6 +35,9 @@ export * from '@domain/competitor-analysis/application/validation/x-metrics'
 export * from '@domain/competitor-analysis/application/validation/x-search'
 export * from '@domain/competitor-analysis/application/validation/x-signals'
 export * from '@domain/competitor-analysis/application/validation/x-summary'
+export * from '@domain/competitor-analysis/application/validation/x-synthesis/validate-x-synthesis'
+export * from '@domain/competitor-analysis/application/validation/x-synthesis/x-synthesis-input'
+export * from '@domain/competitor-analysis/application/validation/x-synthesis/x-synthesis-references'
 export * from '@domain/competitor-analysis/application/validation/x-video'
 
 // @domain/competitor-analysis/application/use-cases
@@ -64,6 +67,7 @@ export * from '@domain/competitor-analysis/application/use-cases/x/resolve-x-rou
 export * from '@domain/competitor-analysis/application/use-cases/x/find-x-expected-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/x/get-x-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/x/save-x-competitor/save-x-competitor'
+export * from '@domain/competitor-analysis/application/use-cases/x/save-x-synthesis/save-x-synthesis'
 
 // @domain/competitor-analysis/application/utils
 export * from '@domain/competitor-analysis/application/utils/build-x-period'
