@@ -51,11 +51,11 @@ describe('pesquisa avançada do YouTube: vídeos dos concorrentes', () => {
     expect(everyday.getByText('22 de 215 vídeos do canal lidos')).toBeInTheDocument()
   })
 
-  it('mostra cinco por canal e a lista inteira em "ver todos"', async () => {
+  it('mostra três por canal e a lista inteira em "ver todos"', async () => {
     renderYoutubePage(ADVANCED_PATH, withOutliers(7))
 
     const [outliers] = await findCards('Fathom')
-    expect(outliers.queryByRole('link', { name: 'Anúncio 6' })).not.toBeInTheDocument()
+    expect(outliers.queryByRole('link', { name: 'Anúncio 4' })).not.toBeInTheDocument()
     await userEvent.click(outliers.getByRole('button', { name: 'ver todos (7)' }))
 
     const dialog = within(screen.getByRole('dialog', { name: 'Vídeos fora da curva de Fathom' }))
@@ -81,5 +81,32 @@ describe('pesquisa avançada do YouTube: vídeos dos concorrentes', () => {
 
     expect(outliers.getByText('Nenhum vídeo fora da curva entre os lidos.')).toBeInTheDocument()
     expect(everyday.getByText('Nenhum outro vídeo coletado neste canal.')).toBeInTheDocument()
+  })
+
+  it('deixa as notas por marca para o detalhe do concorrente', async () => {
+    const note = (text: string, title: string | null = null) => ({ title, body: [{ text, url: null }] })
+    const outliers = [note('Separei os vídeos.'), note('o anúncio tem 27 segundos.', 'Fathom')]
+    const everyday = [note('Exemplos que ficaram fora:'), note('Otter: notas ao vivo, 36 mil.'), note('tl;dv publica mais.')]
+    renderYoutubePage(ADVANCED_PATH, {
+      [`GET ${API_ROUTES.youtube.research('p1')}`]: {
+        body: { ...YOUTUBE_RESEARCH, notes: { ...YOUTUBE_RESEARCH.notes, outliers, everyday } },
+      },
+    })
+
+    const section = within(await findOverviewSection(TITLE))
+
+    expect(section.getByText('Separei os vídeos.')).toBeInTheDocument()
+    expect(section.getByText('tl;dv publica mais.')).toBeInTheDocument()
+    expect(section.queryByText('O anúncio tem 27 segundos.')).not.toBeInTheDocument()
+    expect(section.queryByText('Exemplos que ficaram fora:')).not.toBeInTheDocument()
+    expect(section.queryByText(/notas ao vivo/)).not.toBeInTheDocument()
+  })
+
+  it('mostra a data aproximada só com mês e ano', async () => {
+    renderYoutubePage(ADVANCED_PATH)
+
+    const [, everyday] = await findCards('Fathom')
+
+    expect(everyday.getByText(/por volta de 09\/2026/)).toBeInTheDocument()
   })
 })

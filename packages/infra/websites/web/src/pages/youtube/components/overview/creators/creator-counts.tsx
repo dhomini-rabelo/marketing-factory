@@ -31,7 +31,7 @@ export function CreatorCounts({ title, caveat, counts }: CreatorCountsProps) {
           <tbody>
             {counts.map(({ label, channels, portuguese }) => (
               <tr key={label} className="border-t border-line">
-                <td className="py-1 pr-2">{label}</td>
+                <td className="py-1 pr-2 first-letter:uppercase">{label}</td>
                 <td className="w-[38%] py-1 pr-2">
                   <ValueBar value={channels} max={maxChannels} label={formatNumber(channels)} />
                 </td>

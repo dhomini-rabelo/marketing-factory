@@ -1,4 +1,4 @@
-import type { YoutubeCreator, YoutubeCreatorType, YoutubeLanguage } from '@/api/models/youtube-research'
+import type { YoutubeCreator, YoutubeCreatorType } from '@/api/models/youtube-research'
 
 export const CREATOR_TYPE_LABELS: Record<YoutubeCreatorType, string> = {
   general_tutorials: 'Tutoriais gerais',
@@ -11,12 +11,6 @@ export const CREATOR_TYPE_LABELS: Record<YoutubeCreatorType, string> = {
   business_sales: 'Negócios e vendas',
   project_management: 'Gestão de projetos',
   other: 'Outros',
-}
-
-export const LANGUAGE_LABELS: Record<YoutubeLanguage, string> = {
-  pt: 'português',
-  en: 'inglês',
-  other: 'outro idioma',
 }
 
 export const FIT_LABELS: Record<NonNullable<YoutubeCreator['fit']>, string> = {

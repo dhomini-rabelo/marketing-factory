@@ -63,7 +63,7 @@ export const CHANNEL_COLUMNS: OverviewColumn[] = [
     rule: NO_VIDEO_LIST,
     describeDetail: (profile) => describeCount(profile, 'videosLast30Days', 'em 30'),
   }),
-  buildColumn({ metricKey: 'medianViews', label: 'Mediana de visualizações', confidence: 'medium', best: 'max', rule: NO_VIDEO_LIST }),
+  buildColumn({ metricKey: 'medianViews', label: 'Mediana de views', confidence: 'medium', best: 'max', rule: NO_VIDEO_LIST }),
   buildColumn({ metricKey: 'maxViews', label: 'Vídeo mais visto', confidence: 'medium', best: 'max', rule: NO_VIDEO_LIST }),
   buildColumn({
     metricKey: 'medianDurationSeconds',
@@ -76,7 +76,7 @@ export const CHANNEL_COLUMNS: OverviewColumn[] = [
 ]
 
 export const MENTION_COLUMNS: OverviewColumn[] = [
-  buildColumn({ metricKey: 'mentionVideos', label: 'Vídeos que citam', confidence: 'medium', best: 'max', rule: NO_CLASSIFICATION }),
+  buildColumn({ metricKey: 'mentionVideos', label: 'Vídeos', confidence: 'medium', best: 'max', rule: NO_CLASSIFICATION }),
   buildColumn({ metricKey: 'mentionPortuguese', label: 'Em português', confidence: 'medium', best: 'max', rule: NO_CLASSIFICATION }),
   buildColumn({
     metricKey: 'mentionPositive',
@@ -91,7 +91,7 @@ export const MENTION_COLUMNS: OverviewColumn[] = [
   buildColumn({ metricKey: 'mentionNegative', label: 'Contra', confidence: 'low', best: null, rule: NO_CLASSIFICATION }),
   buildColumn({
     metricKey: 'mentionWithCriticism',
-    label: 'Com alguma crítica',
+    label: 'Com crítica',
     confidence: 'low',
     best: null,
     rule: NO_CLASSIFICATION,

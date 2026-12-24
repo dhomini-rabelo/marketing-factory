@@ -3,7 +3,8 @@ import { formatCalendarDate, formatNumber } from '@/pages/search-performance/uti
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { ExternalLink } from '@/pages/youtube/components/external-link'
-import { CREATOR_TYPE_LABELS, FIT_LABELS, LANGUAGE_LABELS } from '@/pages/youtube/utils/creator-labels'
+import { CREATOR_TYPE_LABELS, FIT_LABELS } from '@/pages/youtube/utils/creator-labels'
+import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 import { cn } from '@/layout/utils/styles'
 
 type CreatorListProps = {
@@ -22,7 +23,7 @@ export function CreatorList({ creators, className }: CreatorListProps) {
         >
           <p>
             <ExternalLink href={creator.url}>{creator.name}</ExternalLink>
-            <span className="ml-2 text-[11.5px] font-semibold text-ink-3">
+            <span className="ml-2 inline-block text-[11.5px] font-semibold text-ink-3 first-letter:uppercase">
               {creator.fit === null ? 'não avaliado a fundo' : FIT_LABELS[creator.fit]}
             </span>
           </p>
@@ -47,8 +48,8 @@ export function CreatorList({ creators, className }: CreatorListProps) {
             {creator.lastVideoAt && ` · último coletado em ${formatCalendarDate(creator.lastVideoAt)}`}
             {creator.type && ` · ${CREATOR_TYPE_LABELS[creator.type]}`}
           </p>
-          {creator.niche && <p className="font-semibold">{creator.niche}</p>}
-          {creator.reason && <p className="text-[12.5px] leading-normal">{creator.reason}</p>}
+          {creator.niche && <p className="font-semibold first-letter:uppercase">{creator.niche}</p>}
+          {creator.reason && <p className="text-[12.5px] leading-normal first-letter:uppercase">{creator.reason}</p>}
           {creator.commercialNotes && (
             <p className="text-[12.5px] text-ink-2">
               <b className="font-semibold text-attention">Relação comercial: </b>

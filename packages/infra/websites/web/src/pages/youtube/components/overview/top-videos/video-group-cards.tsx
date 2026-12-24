@@ -1,15 +1,11 @@
-import { useState } from 'react'
 import type { YoutubeCompetitor } from '@/api/models/youtube-research'
-import { ModalDialog } from '@/layout/components/common/modal-dialog'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
+import { ListDialogButton } from '@/pages/youtube/components/overview/detail-lists/list-dialog-button'
 import { OfficialVideoList } from '@/pages/youtube/components/overview/top-videos/official-video-list'
-import {
-  formatCoverage,
-  MAX_VISIBLE_VIDEOS,
-  readVideoGroup,
-  type VideoGroup,
-} from '@/pages/youtube/utils/competitor-videos'
+import { formatCoverage, readVideoGroup, type VideoGroup } from '@/pages/youtube/utils/competitor-videos'
+
+const MAX_CARD_VIDEOS = 3
 
 type VideoGroupCardsProps = {
   group: VideoGroup
@@ -31,12 +27,10 @@ const GROUP_TEXTS: Record<VideoGroup, { headline: string; singularHeadline?: str
 }
 
 export function VideoGroupCards({ group, competitors }: VideoGroupCardsProps) {
-  const [openName, setOpenName] = useState<string | null>(null)
-  const openCompetitor = competitors.find((competitor) => competitor.name === openName)
   const texts = GROUP_TEXTS[group]
 
   return (
-    <div className="grid grid-cols-3 gap-3.5 px-5 pb-5 pt-1">
+    <div className="grid grid-cols-3 gap-3.5 px-4 pb-4 pt-1">
       {competitors.map((competitor) => {
         const videos = readVideoGroup(competitor, group)
         const headline = group === 'outliers' ? videos.length : competitor.medianViews
@@ -66,25 +60,19 @@ export function VideoGroupCards({ group, competitors }: VideoGroupCardsProps) {
             {videos.length === 0 ? (
               <p className="text-[13px] text-ink-3">{texts.empty}</p>
             ) : (
-              <OfficialVideoList videos={videos.slice(0, MAX_VISIBLE_VIDEOS)} />
+              <OfficialVideoList videos={videos.slice(0, MAX_CARD_VIDEOS)} />
             )}
-            {videos.length > MAX_VISIBLE_VIDEOS && (
-              <button
-                type="button"
-                className="justify-self-start text-[12.5px] font-semibold text-brand"
-                onClick={() => setOpenName(competitor.name)}
+            {videos.length > MAX_CARD_VIDEOS && (
+              <ListDialogButton
+                label={`ver todos (${formatNumber(videos.length)})`}
+                title={`${texts.dialogTitle} ${competitor.name}`}
               >
-                ver todos ({formatNumber(videos.length)})
-              </button>
+                <OfficialVideoList videos={videos} />
+              </ListDialogButton>
             )}
           </article>
         )
       })}
-      {openCompetitor && (
-        <ModalDialog title={`${texts.dialogTitle} ${openCompetitor.name}`} onClose={() => setOpenName(null)}>
-          <OfficialVideoList videos={readVideoGroup(openCompetitor, group)} />
-        </ModalDialog>
-      )}
     </div>
   )
 }

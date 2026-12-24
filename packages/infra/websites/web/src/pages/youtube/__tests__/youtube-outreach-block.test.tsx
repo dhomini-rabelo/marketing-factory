@@ -60,4 +60,18 @@ describe('pesquisa avançada do YouTube: criadores para abordar', () => {
     expect(section.getByText('Nenhum criador para abordar.')).toBeInTheDocument()
     expect(section.queryByRole('table')).not.toBeInTheDocument()
   })
+
+  it('explica como abordar, com maiúscula no começo de cada passo', async () => {
+    const note = { title: 'Pergunte sobre exclusividade', body: [{ text: 'e sobre os links que já mantêm.', url: null }] }
+    renderYoutubePage(ADVANCED_PATH, {
+      [RESEARCH_ROUTE]: {
+        body: { ...YOUTUBE_RESEARCH, notes: { ...YOUTUBE_RESEARCH.notes, creatorSteps: [note] } },
+      },
+    })
+
+    const section = within(await findOverviewSection(TITLE))
+
+    expect(section.getByRole('heading', { name: 'Como abordar' })).toBeInTheDocument()
+    expect(section.getByText('E sobre os links que já mantêm.')).toBeInTheDocument()
+  })
 })

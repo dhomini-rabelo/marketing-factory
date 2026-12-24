@@ -31,7 +31,7 @@ describe('pesquisa avançada do YouTube: conclusões', () => {
 
     const section = within(await findOverviewSection('Conclusões'))
 
-    expect(section.getByRole('link', { name: 'um da Fireflies' })).toHaveAttribute('href', 'https://youtu.be/a')
+    expect(section.getByRole('link', { name: 'Um da Fireflies' })).toHaveAttribute('href', 'https://youtu.be/a')
   })
 
   it('avisa quando a pesquisa não registrou conclusões', async () => {

@@ -37,7 +37,7 @@ export function OfficialVideoList({ videos }: { videos: YoutubeOfficialVideo[] }
             {video.publishedAt === null ? (
               <NotMeasured label="data: não medido" reason="A coleta não trouxe a data." />
             ) : (
-              `por volta de ${formatCalendarDate(video.publishedAt)}`
+              `por volta de ${formatCalendarDate(video.publishedAt.slice(0, 7))}`
             )}
           </small>
         </li>
