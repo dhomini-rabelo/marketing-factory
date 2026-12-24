@@ -16,6 +16,7 @@ import {
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicator } from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { listXOffers } from '@/pages/x/utils/x-groups'
 
 const SECTION = 'O que rende e o que não rende'
 
@@ -108,6 +109,16 @@ describe('aba do concorrente: o que rende por grupo', () => {
 
     expect(row.textContent?.match(/poucos posts \(2\)/g)).toHaveLength(1)
     expect(table.getByRole('rowheader')).toHaveTextContent('poucos posts (2)')
+  })
+
+  it('junta a mesma oferta escrita com outra caixa, com o primeiro nome', () => {
+    const link = { url: 'https://tldv.io/trial', destination: XLinkDestination.TRIAL }
+    const cite = (number: number, offer: string) =>
+      buildPost(number, { links: [{ ...link, offer, placement: XLinkPlacement.POST }] })
+
+    const offers = listXOffers([cite(1, 'Teste grátis'), cite(2, 'teste grátis ')])
+
+    expect(offers.map(({ offer, posts }) => [offer, posts.length])).toEqual([['Teste grátis', 2]])
   })
 
   it('no destino do link mostra as ofertas citadas e a posição do link', async () => {

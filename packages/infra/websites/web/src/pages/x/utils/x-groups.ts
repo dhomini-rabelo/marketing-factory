@@ -118,17 +118,19 @@ export function listXGroupRows(
 }
 
 export function listXOffers(posts: XPost[]): { offer: string; posts: XPost[] }[] {
-  const offers = new Map<string, XPost[]>()
+  const offers = new Map<string, { offer: string; posts: XPost[] }>()
 
   for (const post of sortXGroupPosts(posts)) {
-    const cited = new Set(post.links.flatMap((link) => link.offer?.trim() || []))
+    const names = post.links.flatMap((link) => link.offer?.trim() || [])
+    const cited = new Map(names.map((name) => [normalizeXGroupValue(name), name]))
 
-    for (const offer of cited) {
-      offers.set(offer, [...(offers.get(offer) ?? []), post])
+    for (const [key, name] of cited) {
+      const current = offers.get(key) ?? { offer: name, posts: [] }
+      offers.set(key, { ...current, posts: [...current.posts, post] })
     }
   }
 
-  return [...offers].map(([offer, citing]) => ({ offer, posts: citing }))
+  return [...offers.values()]
 }
 
 export function listXOpenedPosts(posts: XPost[]): XPost[] {
