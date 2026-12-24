@@ -331,6 +331,41 @@ describe('competitor tab blog sections', () => {
     expect(findRow(section, 'https://cally.com/b').getByText('sem imagens')).toBeInTheDocument()
   })
 
+  it('shows the image kinds of the competitor with pt-BR labels and the note', async () => {
+    const imageKindsDetail: SeoCompetitor = {
+      ...blogDetail,
+      profile: {
+        ...(blogDetail.profile as Record<string, unknown>),
+        texts: {
+          limits: BLOG_LIMITS,
+          imageKinds: 'captura-da-plataforma, pessoas-em-videochamada, ilustracao',
+          imageNote: '6 imagens de 3 posts: prints do produto e fotos de reunião',
+        },
+      },
+    }
+    renderSeoPage({ [COMPETITOR_ROUTE]: { body: imageKindsDetail } })
+    await openTab(COMPETITOR_NAME)
+    await screen.findByText('Imagens por post', { selector: 'h3' })
+
+    const block = within(findSection('Imagens por post').getByText('Tipo de imagem', { selector: 'h4' }).parentElement as HTMLElement)
+    expect(block.getByText('captura da plataforma')).toBeInTheDocument()
+    expect(block.getByText('pessoas em videochamada')).toBeInTheDocument()
+    expect(block.getByText('ilustração')).toBeInTheDocument()
+    expect(block.getByText('6 imagens de 3 posts: prints do produto e fotos de reunião')).toBeInTheDocument()
+    expect(block.queryByText('não coletado')).not.toBeInTheDocument()
+  })
+
+  it('shows "não coletado" for the image kind on a round saved before the field existed, keeping the table', async () => {
+    renderSeoPage({ [COMPETITOR_ROUTE]: { body: blogDetail } })
+    await openTab(COMPETITOR_NAME)
+    await screen.findByText('Imagens por post', { selector: 'h3' })
+
+    const section = findSection('Imagens por post')
+    const block = within(section.getByText('Tipo de imagem', { selector: 'h4' }).parentElement as HTMLElement)
+    expect(block.getByText('não coletado')).toBeInTheDocument()
+    expect(findRow(section, 'https://cally.com/a').getByText('50%')).toBeInTheDocument()
+  })
+
   it('shows FAQ, schema types, call-to-action destinations and the reason when the schema is missing', async () => {
     renderSeoPage({ [COMPETITOR_ROUTE]: { body: blogDetail } })
     await openTab(COMPETITOR_NAME)
