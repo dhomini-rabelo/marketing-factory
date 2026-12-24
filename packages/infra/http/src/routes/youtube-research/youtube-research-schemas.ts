@@ -72,6 +72,7 @@ const thirdPartyVideo = z.strictObject({
   mainBrand: longText.nullable(),
   commercialSignal,
   commercialExcerpt: longText.nullable(),
+  sponsor: shortText.optional(),
   timesChannelMedian: measure.nullable(),
   basis: z.enum(['transcript', 'metadata']),
   summary: longText.nullable(),

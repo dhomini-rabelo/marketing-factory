@@ -102,6 +102,33 @@ describe('youtube research routes', () => {
     expect(found.body).toEqual(document)
   })
 
+  it('keeps who paid a video', async () => {
+    const video = {
+      id: 'video-1',
+      title: 'Resenha paga',
+      channelId: 'channel-1',
+      channelName: 'Canal',
+      views: 10,
+      publishedAt: null,
+      language: 'en' as const,
+      type: 'review' as const,
+      mainBrand: 'Meetily',
+      commercialSignal: 'sponsored' as const,
+      commercialExcerpt: 'Presented by Zapier',
+      sponsor: 'Zapier',
+      timesChannelMedian: null,
+      basis: 'metadata' as const,
+      summary: null,
+      brands: [],
+    }
+    const document = buildDocument({ videos: [video] })
+
+    const saved = await save(document)
+
+    expect(saved.status).toBe(201)
+    expect((await read()).body.videos).toEqual([video])
+  })
+
   it('saves and returns the chapters', async () => {
     const document = buildDocument({ chapters: makeYoutubeResearchChapters() })
 

@@ -66,6 +66,7 @@ export type YoutubeThirdPartyVideo = {
   mainBrand: string | null
   commercialSignal: YoutubeCommercialSignal
   commercialExcerpt: string | null
+  sponsor?: string
   timesChannelMedian: number | null
   basis: 'transcript' | 'metadata'
   summary: string | null

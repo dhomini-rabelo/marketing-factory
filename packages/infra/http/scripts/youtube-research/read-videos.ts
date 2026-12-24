@@ -1,4 +1,5 @@
 import type { YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
+import type { VideoCorrections } from './curated-data'
 import type { ResearchSource } from './research-source'
 import type { AccentRestorer } from './restore-accents'
 import {
@@ -39,7 +40,7 @@ function readTones(source: ResearchSource) {
 export function readVideos(
   source: ResearchSource,
   accents: AccentRestorer,
-  curatedSummaries: Record<string, string>,
+  { curatedSummaries, corrections }: { curatedSummaries: Record<string, string>; corrections: VideoCorrections },
 ): YoutubeThirdPartyVideo[] {
   const tones = readTones(source)
   const rows = source.rows<VideoRow>(`
@@ -67,5 +68,6 @@ export function readVideos(
       tone: translate(TONES, mention.tone),
       verdict: accents.restoreOptional(mention.verdict),
     })),
+    ...corrections[video.id],
   }))
 }
