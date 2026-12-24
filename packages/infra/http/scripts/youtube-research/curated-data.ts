@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import type { YoutubeResearchDocument } from '@domain/competitor-analysis'
+import type { YoutubeCreator, YoutubeResearchDocument } from '@domain/competitor-analysis'
 import type { BrandKey } from './values'
 
 export type ReportTexts = Pick<
@@ -8,6 +8,8 @@ export type ReportTexts = Pick<
 > & { brandNotes: Record<BrandKey, YoutubeResearchDocument['lead']> }
 
 type CommentKey = { videoId: string; n: number }
+
+export type CreatorTexts = Record<string, Partial<Pick<YoutubeCreator, 'niche' | 'reason' | 'commercialNotes'>>>
 
 function readData<Content>(file: string): Content {
   return JSON.parse(readFileSync(new URL(`./curated/${file}`, import.meta.url), 'utf8')) as Content
@@ -19,6 +21,10 @@ export function commentKey(videoId: string, position: number) {
 
 export function readReportTexts() {
   return readData<ReportTexts>('report-texts.json')
+}
+
+export function readCreatorTexts() {
+  return readData<CreatorTexts>('creator-texts.json')
 }
 
 export function readAccents() {

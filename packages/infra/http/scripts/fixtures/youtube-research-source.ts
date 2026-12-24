@@ -1,5 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 
+export const CURATED_CHANNEL_ID = 'UCGM7A0ps5KuZ7hZidTv26Pg'
+
 const BRAND_KEYS = ['tldv', 'fireflies', 'otter', 'fathom', 'meetgeek', 'tactiq']
 
 const TABLES: Record<string, string> = {
@@ -62,6 +64,10 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
   insert('v_r_criadores', [
     'channel-1', 'Canal de exemplo', 'https://www.youtube.com/channel/channel-1', 'pt', 500, 0, 1, 900,
     '2026-05-02', 'produtividade', 'reunioes', 3, 'audiencia propria', '', null,
+  ])
+  insert('v_r_criadores', [
+    CURATED_CHANNEL_ID, 'Canal com texto curado', `https://www.youtube.com/channel/${CURATED_CHANNEL_ID}`, 'en',
+    50200, 1, 1, 100, '2026-05-02', 'produtividade', 'negocios', null, 'en, 50 mil, ativo', '', null,
   ])
   insert('v_criadores', ['channel-1', 'Brazil'])
   insert('v_canal_mediana', ['channel-1', 450])

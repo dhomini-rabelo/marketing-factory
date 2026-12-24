@@ -8,7 +8,7 @@ import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-research-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
-import { createResearchSource } from './fixtures/youtube-research-source'
+import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
 
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
@@ -89,6 +89,17 @@ describe('load-youtube-research script', () => {
     expect(research.comments[2]).toMatchObject({
       summary: 'pergunta se e grátis por mês',
       quote: 'e gratis ou pago por mes?',
+    })
+  })
+
+  it('replaces the internal notes of a creator with the curated text', async () => {
+    await load()
+    const research = await readResearch()
+
+    expect(research.creators[1]).toMatchObject({
+      channelId: CURATED_CHANNEL_ID,
+      niche: 'negócios',
+      reason: expect.stringContaining('Em inglês, 50 mil inscritos'),
     })
   })
 
