@@ -74,7 +74,7 @@ test.describe('aba SEO e navegação do projeto', () => {
 
       expect(indexOf(/^Início$/)).toBe(0)
       expect(indexOf(SEO_MENU_LINK_NAME)).toBe(1)
-      expect(indexOf(/Site e preço/)).toBeGreaterThan(1)
+      expect(indexOf(/Site e preço/)).toBe(-1)
       expect(indexOf(/Anúncios/)).toBeGreaterThan(1)
       await expect(menu.getByRole('heading')).toHaveCount(0)
     })
