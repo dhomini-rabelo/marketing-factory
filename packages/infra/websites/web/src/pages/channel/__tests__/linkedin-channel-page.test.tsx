@@ -14,6 +14,7 @@ const COMPETITOR_NAME = 'Alfa Pesquisa'
 
 const channelRoute = (channel: string) => `GET ${API_ROUTES.channels.detail(PROJECT_ID, channel)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
+const linkedinAnalysisRoute = `GET ${API_ROUTES.linkedinAnalysis.detail(PROJECT_ID)}`
 const linkedinListRoute = `GET ${API_ROUTES.linkedinCompetitors.list(PROJECT_ID)}`
 const linkedinDetailRoute = `GET ${API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, COMPETITOR_NAME)}`
 
@@ -72,7 +73,14 @@ const analysis: ChannelAnalysis = {
 const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
 
 function renderPage(routes: MockRoutes, channel = 'linkedin') {
-  const api = mockApi({ [competitorsRoute]: { body: competitorsList }, ...routes })
+  const api = mockApi({
+    [competitorsRoute]: { body: competitorsList },
+    [linkedinAnalysisRoute]: {
+      status: 404,
+      body: { error: { code: 'LINKEDIN_ANALYSIS_NOT_FOUND', message: 'A análise ainda não foi gravada.' } },
+    },
+    ...routes,
+  })
   const view = renderWithProviders(<ChannelPage />, {
     initialEntry: `/projects/${PROJECT_ID}/channels/${channel}`,
     routePath: '/projects/:projectId/channels/:channel',

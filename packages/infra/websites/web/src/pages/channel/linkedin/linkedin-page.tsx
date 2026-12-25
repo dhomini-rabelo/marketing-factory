@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import { ApiError } from '@/api/client'
 import { useChannelData } from '@/layout/hooks/api/use-channel-data'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
+import { useLinkedinAnalysisData } from '@/layout/hooks/api/use-linkedin-analysis-data'
 import { useLinkedinCompetitorsFullData } from '@/layout/hooks/api/use-linkedin-competitors-full-data'
 import { BestContent } from '@/pages/channel/components/best-content'
 import { ChannelError } from '@/pages/channel/components/channel-error'
@@ -10,6 +11,7 @@ import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { ChannelNotFound } from '@/pages/channel/components/channel-not-found'
 import { ChannelScore } from '@/pages/channel/components/channel-score'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
+import { AnalysisSection } from '@/pages/channel/linkedin/components/analysis/analysis-section'
 import { AspectBlocksWithPosts } from '@/pages/channel/linkedin/components/aspect-blocks-with-posts'
 import { CompetitorsSection } from '@/pages/channel/linkedin/components/competitors-section'
 import { LinkedinNotCollected } from '@/pages/channel/linkedin/components/linkedin-not-collected'
@@ -23,6 +25,7 @@ import {
   CHANNEL_NOT_FOUND_CODE,
   LINKEDIN_CHANNEL,
 } from '@/pages/channel/linkedin/utils/linkedin-channel'
+import { buildResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
 import { groupFindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
 
 export function LinkedinChannelPage() {
@@ -30,6 +33,7 @@ export function LinkedinChannelPage() {
   const channelRequest = useChannelData({ projectId, channel: LINKEDIN_CHANNEL, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const fullRequest = useLinkedinCompetitorsFullData({ projectId, enabled: true })
+  const analysisRequest = useLinkedinAnalysisData({ projectId, enabled: true })
   const { data: analysis, isLoading, isError, error } = channelRequest.state
 
   if (isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) return <ChannelLoading />
@@ -55,6 +59,7 @@ export function LinkedinChannelPage() {
 
   const findingsByAspect = groupFindingsByAspect(analysis.findings, approved)
   const entries = buildCompetitorEntries(approved, fullRequest.state.competitors)
+  const researchStatus = buildResearchStatus(approved, fullRequest.state.competitors)
 
   return (
     <div className="grid content-start gap-5 px-9 pb-10 pt-7">
@@ -67,6 +72,11 @@ export function LinkedinChannelPage() {
         titleAddon={<OriginSeal />}
       />
       {analysis.partial && <PartialNotice />}
+      <AnalysisSection
+        analysis={analysisRequest}
+        approvedCount={researchStatus.approvedTotal}
+        latestCollectedAt={researchStatus.latestCollectedAt}
+      />
       <div className="grid grid-cols-2 gap-4">
         <ChannelScore score={analysis.score} rationale={analysis.rationale} />
         <BestContent bestContent={analysis.bestContent} />

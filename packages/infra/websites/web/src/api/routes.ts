@@ -22,6 +22,9 @@ export const API_ROUTES = {
     detail: (projectId: string, competitorName: string) =>
       `/projects/${projectId}/channels/linkedin/competitors/${encodeURIComponent(competitorName)}`,
   },
+  linkedinAnalysis: {
+    detail: (projectId: string) => `/projects/${projectId}/channels/linkedin/analysis`,
+  },
   seo: {
     rounds: (projectId: string) => `/projects/${projectId}/seo/rounds`,
     round: (projectId: string, roundId: string) => `/projects/${projectId}/seo/rounds/${roundId}`,
