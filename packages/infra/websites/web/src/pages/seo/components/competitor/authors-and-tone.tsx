@@ -1,7 +1,7 @@
 import { LowConfidenceBadge } from '@/pages/seo/components/competitor/low-confidence-badge'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { OverviewSection } from '@/pages/seo/components/overview/overview-section'
-import { formatNumber } from '@/pages/seo/utils/format-number'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { describeMissingReason } from '@/pages/seo/utils/seo-limits'
 import { readProfileNumber, readProfileText } from '@/pages/seo/utils/seo-profile'
 

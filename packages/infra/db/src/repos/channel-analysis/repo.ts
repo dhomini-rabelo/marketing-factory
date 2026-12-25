@@ -5,6 +5,7 @@ import {
   Channel,
   ChannelAnalysis,
   ChannelAnalysisRepository,
+  SeoScore,
 } from '@domain/competitor-analysis'
 import {
   ChannelAnalysisMapper,
@@ -19,6 +20,8 @@ const ANALYSIS_COLUMNS = `
   best_content_basis AS bestContentBasis,
   collected_at AS collectedAt
 `
+
+const SEO_SCORE_CHANNEL = 'seo'
 
 const FINDING_COLUMNS = `
   project_id AS projectId, channel, position, competitor, aspect, kind,
@@ -118,6 +121,17 @@ export class SqliteChannelAnalysisRepository extends ChannelAnalysisRepository {
       (first, second) =>
         CHANNEL_ORDER.indexOf(first.props.channel) - CHANNEL_ORDER.indexOf(second.props.channel),
     )
+  }
+
+  async findSeoScore(projectId: ID): Promise<SeoScore | null> {
+    const record = this.database
+      .prepare(
+        `SELECT score, collected_at AS collectedAt FROM channel_analyses
+         WHERE project_id = ? AND channel = ?`,
+      )
+      .get(projectId.toValue(), SEO_SCORE_CHANNEL) as { score: number; collectedAt: string } | undefined
+
+    return record ? { score: record.score, collectedAt: new Date(record.collectedAt) } : null
   }
 
   private findAnalysisRecord(projectId: string, channel: string): ChannelAnalysisRecord | undefined {

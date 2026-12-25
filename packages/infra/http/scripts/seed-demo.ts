@@ -1,4 +1,5 @@
 import { DEMO_CHANNEL_ANALYSES, DEMO_COMPETITORS, DemoCompetitor, MARKED_COMPETITOR_NAMES } from './seed-demo-collection'
+import { saveSearchSnapshots } from './seed-demo-search-snapshot'
 import { SEO_DEMO_COMPETITORS, SeoVariant, saveSeoRound } from './seed-demo-seo'
 import { sendJson } from './send-json'
 
@@ -27,8 +28,14 @@ type SavedCompetitors = {
 type SeedOptions = {
   extraProjectsCount: number
   collectionProjectName: string | null
+  snapshotProjectName: string | null
   approveCompetitors: boolean
   seoVariant: SeoVariant | null
+}
+
+type SeededProjectIds = {
+  collectionProjectId: string | null
+  snapshotProjectId: string | null
 }
 
 const DEFAULT_API_URL = 'http://127.0.0.1:7341'
@@ -186,15 +193,21 @@ async function saveDocuments(apiUrl: string, projectId: string, documents: DemoD
   }
 }
 
-function readCollectionProjectName(args: string[]): string | null {
-  const flagIndex = args.indexOf('--coleta')
+function readProjectNameFlag(args: string[], flag: string): string | null {
+  const flagIndex = args.indexOf(flag)
   if (flagIndex === -1) return null
 
   const projectName = args[flagIndex + 1]
   if (!projectName || projectName.startsWith('--')) {
-    throw new Error('--coleta espera o nome de um projeto')
+    throw new Error(`${flag} espera o nome de um projeto`)
   }
   return projectName
+}
+
+function assertKnownProject(flag: string, projectName: string | null, knownNames: string[]) {
+  if (projectName !== null && !knownNames.includes(projectName)) {
+    throw new Error(`${flag} recebeu o projeto "${projectName}", que este seed não cria: ${knownNames.join(', ')}`)
+  }
 }
 
 const SEO_VARIANT_FLAGS: Record<string, SeoVariant> = {
@@ -218,7 +231,8 @@ function readSeoVariant(args: string[]): SeoVariant | null {
 function readSeedOptions(args: string[]): SeedOptions {
   const options: SeedOptions = {
     extraProjectsCount: readExtraProjectsCount(args),
-    collectionProjectName: readCollectionProjectName(args),
+    collectionProjectName: readProjectNameFlag(args, '--coleta'),
+    snapshotProjectName: readProjectNameFlag(args, '--retrato'),
     approveCompetitors: args.includes('--aprovada'),
     seoVariant: readSeoVariant(args),
   }
@@ -271,13 +285,10 @@ function listCollectionCompetitors(seoVariant: SeoVariant | null): DemoCompetito
   return seoVariant === null ? DEMO_COMPETITORS : SEO_DEMO_COMPETITORS
 }
 
-async function seedDemo(apiUrl: string, options: SeedOptions): Promise<string | null> {
-  if (options.collectionProjectName !== null) {
-    const knownNames = listProjectNames(options.extraProjectsCount)
-    if (!knownNames.includes(options.collectionProjectName)) {
-      throw new Error(`--coleta recebeu o projeto "${options.collectionProjectName}", que este seed não cria: ${knownNames.join(', ')}`)
-    }
-  }
+async function seedDemo(apiUrl: string, options: SeedOptions): Promise<SeededProjectIds> {
+  const knownNames = listProjectNames(options.extraProjectsCount)
+  assertKnownProject('--coleta', options.collectionProjectName, knownNames)
+  assertKnownProject('--retrato', options.snapshotProjectName, knownNames)
 
   const projectIdsByName = new Map<string, string>()
 
@@ -297,24 +308,45 @@ async function seedDemo(apiUrl: string, options: SeedOptions): Promise<string | 
     projectIdsByName.set(extraProjectName(position), created.id)
   }
 
-  if (options.collectionProjectName !== null) {
-    const projectId = projectIdsByName.get(options.collectionProjectName) as string
-    const markedNames = options.seoVariant === null ? MARKED_COMPETITOR_NAMES : []
-    await saveCollection(apiUrl, projectId, options.approveCompetitors, listCollectionCompetitors(options.seoVariant), markedNames)
-    if (options.seoVariant !== null) {
-      await saveSeoRound(apiUrl, projectId, options.seoVariant)
-    }
-    return projectId
-  }
+  const collectionProjectId = await seedCollectionProject(apiUrl, options, projectIdsByName)
+  const snapshotProjectId = await seedSnapshotProject(apiUrl, options, projectIdsByName)
 
-  return null
+  return { collectionProjectId, snapshotProjectId }
+}
+
+async function seedCollectionProject(
+  apiUrl: string,
+  options: SeedOptions,
+  projectIdsByName: Map<string, string>,
+): Promise<string | null> {
+  if (options.collectionProjectName === null) return null
+
+  const projectId = projectIdsByName.get(options.collectionProjectName) as string
+  const markedNames = options.seoVariant === null ? MARKED_COMPETITOR_NAMES : []
+  await saveCollection(apiUrl, projectId, options.approveCompetitors, listCollectionCompetitors(options.seoVariant), markedNames)
+  if (options.seoVariant !== null) {
+    await saveSeoRound(apiUrl, projectId, options.seoVariant)
+  }
+  return projectId
+}
+
+async function seedSnapshotProject(
+  apiUrl: string,
+  options: SeedOptions,
+  projectIdsByName: Map<string, string>,
+): Promise<string | null> {
+  if (options.snapshotProjectName === null) return null
+
+  const projectId = projectIdsByName.get(options.snapshotProjectName) as string
+  await saveSearchSnapshots(apiUrl, projectId)
+  return projectId
 }
 
 const apiUrl = process.env.API_URL || DEFAULT_API_URL
 const options = readSeedOptions(process.argv.slice(2))
 
 seedDemo(apiUrl, options)
-  .then((collectionProjectId) => {
+  .then(({ collectionProjectId, snapshotProjectId }) => {
     const total = DEMO_PROJECTS.length + options.extraProjectsCount
     console.log(`${total} projetos criados em ${apiUrl}`)
     if (options.collectionProjectName !== null) {
@@ -324,6 +356,9 @@ seedDemo(apiUrl, options)
     }
     if (options.seoVariant !== null) {
       console.log(`SEO gravado (${options.seoVariant}): projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/seo`)
+    }
+    if (options.snapshotProjectName !== null) {
+      console.log(`Retratos do Google gravados em ${options.snapshotProjectName}: projectId ${snapshotProjectId}, tela em /projects/${snapshotProjectId}/search-performance`)
     }
   })
   .catch((error: unknown) => {

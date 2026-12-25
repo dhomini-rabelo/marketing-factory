@@ -2,7 +2,13 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { getCalendarPostImage } from '@infra/http/routes/calendar/get-post-image'
+import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-posts'
+import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
+import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
+import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
+import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
 import { saveChannelAnalysis } from '@infra/http/routes/channel/save-channel-analysis'
 import { listCompetitors } from '@infra/http/routes/competitor/list-competitors'
@@ -16,6 +22,9 @@ import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
 import { updateProject } from '@infra/http/routes/project/update-project'
+import { getSearchSnapshot } from '@infra/http/routes/search-snapshot/get-search-snapshot'
+import { listSearchSnapshots } from '@infra/http/routes/search-snapshot/list-search-snapshots'
+import { saveSearchSnapshot } from '@infra/http/routes/search-snapshot/save-search-snapshot'
 import { createSeoRound } from '@infra/http/routes/seo/create-seo-round'
 import { getSeoCompetitor } from '@infra/http/routes/seo/get-seo-competitor'
 import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
@@ -35,10 +44,15 @@ app.put('/projects/:id', updateProject)
 app.get('/projects/:id/documents', listDocuments)
 app.get('/projects/:id/documents/:slug', getDocument)
 app.put('/projects/:id/documents', saveDocument)
+app.patch('/projects/:id/calendar/post-status', markCalendarPost)
+app.get('/projects/:id/calendar/posts', listCalendarPosts)
+app.post('/projects/:id/calendar/post-images', readPostImageBody, saveCalendarPostImage)
+app.get('/projects/:id/calendar/post-images', getCalendarPostImage)
 
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)
+app.get('/projects/:id/seo-score', getSeoScore)
 app.put('/projects/:id/competitors', saveCompetitors)
 app.get('/projects/:id/competitors', listCompetitors)
 app.patch('/projects/:id/competitors/:competitorId', markCompetitor)
@@ -50,5 +64,9 @@ app.get('/projects/:id/seo/rounds/:roundId', getSeoRound)
 app.put('/projects/:id/seo/rounds/:roundId/competitors/:name', saveSeoCompetitor)
 app.get('/projects/:id/seo/rounds/:roundId/competitors/:name', getSeoCompetitor)
 app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
+
+app.post('/projects/:id/search-snapshots', saveSearchSnapshot)
+app.get('/projects/:id/search-snapshots', listSearchSnapshots)
+app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
 
 app.use(errorHandler)

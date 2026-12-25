@@ -2,7 +2,7 @@ import { z } from 'zod'
 
 const objectSchema = z.record(z.string(), z.unknown())
 
-function isRealDate(value: string) {
+export function isRealDate(value: string) {
   return !Number.isNaN(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value
 }
 

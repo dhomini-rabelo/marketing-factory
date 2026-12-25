@@ -1,7 +1,7 @@
 import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { TopicRow } from '@/pages/seo/components/overview/topic-row'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { formatNumber } from '@/pages/seo/utils/format-number'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { buildNoTopicsMessage, MAX_VISIBLE_TOPICS, readBlogPosts, readTopics } from '@/pages/seo/utils/seo-topics'
 
 type TopicCardProps = {

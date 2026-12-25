@@ -1,3 +1,5 @@
+import { AUDIENCE_DOCUMENT_TITLE } from '@/layout/utils/prompts/document-titles'
+
 type PromptInput = {
   projectId: string
   apiUrl: string
@@ -19,9 +21,16 @@ export function buildCollectionPrompt({ projectId, apiUrl }: PromptInput): strin
     '- O que você não achou não vira afirmação sobre o produto: não escreva "sem site", "sem preços" ou "não tem app" só porque não encontrou. O que o produto não faz só entra quando o repositório diz isso, numa regra, numa mensagem ou na documentação. Nos documentos, não liste o que não encontrou; a única exceção é o documento de preços.',
     '- Grave só o detalhe que ajuda a falar do produto. Deixe de fora regras de formulário e de configuração, como tamanho mínimo de senha, limite de caracteres de um campo, validade de um código de verificação ou nomes que não podem se repetir, e funções que todo produto tem, como recuperar a senha.',
     '- Cada fato fica num documento só, o que trata do assunto. Um limite ou prazo gravado num documento não se repete em outro; se outro documento precisar dele, cite o título do documento em que ele está.',
-    '- Não procure nem grave público-alvo, dores, proposta de valor, diferenciais, concorrentes, tom de voz, depoimentos ou números de clientes. Isso não fica no repositório e é coletado em outra etapa.',
+    `- Não procure no repositório público-alvo, dores, proposta de valor, diferenciais, concorrentes, tom de voz, depoimentos ou números de clientes, e não grave nada disso a partir dele. Isso não fica no repositório. Público-alvo, dores, proposta de valor, diferenciais, tom de voz e posicionamento você pergunta ao usuário (seção "${AUDIENCE_DOCUMENT_TITLE}"); concorrentes, depoimentos e números de clientes: isso é coletado em outra etapa.`,
     '- Escreva em português do Brasil, em linguagem de produto: o que a pessoa consegue fazer e o que acontece. Nada de caminho de arquivo, nome de função ou variável, código de erro, rota de API, comando ou endereço de desenvolvimento (localhost).',
     '- Nos documentos, não ponha seção de fontes, lista de onde você procurou nem o link do repositório.',
+    '',
+    `## ${AUDIENCE_DOCUMENT_TITLE}`,
+    'Comece por aqui, antes de ler o repositório: pergunte ao usuário, nesta conversa, numa mensagem só, o público-alvo, as dores, a proposta de valor, os diferenciais, o tom de voz e o posicionamento do produto, e espere a resposta.',
+    'Não procure essas respostas no repositório e não as invente: grave só o que o usuário disser.',
+    `Grave as respostas com PUT ${documentsUrl} no título "${AUDIENCE_DOCUMENT_TITLE}", com o corpo JSON de "## Como gravar". O body tem uma seção ## por item, na ordem da pergunta. Gravar de novo com o mesmo título substitui o documento.`,
+    'O que o usuário não souber ou não responder fica como "não informado". Sem nenhuma resposta, não grave o documento e siga com o repositório.',
+    `Na resposta final, diga se gravou "${AUDIENCE_DOCUMENT_TITLE}" e quais itens ficaram como "não informado", ou que não gravou por falta de resposta.`,
     '',
     '## O que gravar',
     '1. Visão geral do produto: o que é, onde roda (web, mobile, extensão) e em que fase está.',

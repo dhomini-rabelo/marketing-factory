@@ -4,9 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorRole } from '@/api/models/competitor'
 import { SeoRoundStatus, SeoTool, type SeoRound, type SeoRoundCompetitor, type SeoRoundSummary } from '@/api/models/seo'
 import { API_ROUTES } from '@/api/routes'
-import { mockApi } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SeoPage } from '@/pages/seo/page'
+import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
 const LIMITS = 'Sitemap não abriu; blog sem pasta identificável.'
@@ -60,13 +58,12 @@ function buildRound(competitors: SeoRoundCompetitor[], overrides: Partial<SeoRou
 }
 
 function renderOverview(competitors: SeoRoundCompetitor[], overrides: Partial<SeoRound> = {}) {
-  mockApi({
-    [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
-    [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: buildRound(competitors, overrides) },
-  })
-  return renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-    routePath: '/projects/:projectId/channels/seo',
+  return renderSeoTab({
+    tab: 'pesquisa-avancada',
+    routes: {
+      [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: buildRound(competitors, overrides) },
+    },
   })
 }
 
@@ -134,6 +131,34 @@ describe('SeoOverview comparativo', () => {
     expect(rowNames()).toEqual(['Cally', 'Fireflies'])
     await user.click(within(effortTable).getByRole('button', { name: /Posts no blog/ }))
     expect(rowNames()).toEqual(['Fireflies', 'Cally'])
+  })
+
+  it('draws a bar in each measured cell, proportional to the column maximum, with the value written on it', async () => {
+    renderOverview([cally, fireflies])
+
+    await screen.findByText('Esforço de publicação')
+    const [effortTable] = screen.getAllByRole('table')
+    const readBar = (competitor: string, value: string) => {
+      const cell = effortTable.querySelector(`tr[data-competitor="${competitor}"] td[data-value="${value}"]`) as HTMLElement
+      const bar = cell.querySelector<HTMLElement>('.bg-brand\\/70')
+      return { width: bar?.style.width, label: within(cell).getByText(Number(value).toLocaleString('pt-BR')) }
+    }
+
+    expect(readBar('Cally', '120').width).toBe('40%')
+    expect(readBar('Fireflies', '300').width).toBe('100%')
+    expect(readBar('Cally', '900').width).toBe(`${(900 / 1400) * 100}%`)
+    expect(readBar('Fireflies', '1400').width).toBe('100%')
+    expect(readBar('Cally', '120').label).toBeInTheDocument()
+  })
+
+  it('draws no bar where the value was not measured', async () => {
+    renderOverview([cally, fireflies])
+
+    await screen.findByText('Esforço de publicação')
+    const [effortTable] = screen.getAllByRole('table')
+    const notMeasuredCell = effortTable.querySelector('tr[data-competitor="Fireflies"] td[data-value=""]') as HTMLElement
+
+    expect(notMeasuredCell.querySelector('.bg-brand\\/70')).toBeNull()
   })
 
   it('shows a single competitor without sorting or best value', async () => {
@@ -283,22 +308,22 @@ describe('SeoOverview falha ao carregar a rodada', () => {
   it('shows the failure and requests the round again on retry', async () => {
     const user = userEvent.setup()
     let attempts = 0
-    const api = mockApi({
-      [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
-      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: () => {
-        attempts += 1
-        return attempts === 1 ? { status: 500, body: { error: 'x' } } : { body: buildRound([cally]) }
+    const api = renderSeoTab({
+      tab: 'pesquisa-avancada',
+      routes: {
+        [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds: [summary] } },
+        [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: () => {
+          attempts += 1
+          return attempts === 1 ? { status: 500, body: { error: 'x' } } : { body: buildRound([cally]) }
+        },
       },
     })
-    renderWithProviders(<SeoPage />, {
-      initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-      routePath: '/projects/:projectId/channels/seo',
-    })
+    const research = getRegion('Pesquisa avançada')
 
-    expect(await screen.findByText('Não foi possível carregar a rodada.')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    expect(await research.findByText('Não foi possível carregar a rodada.')).toBeInTheDocument()
+    await user.click(research.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByText('Esforço de publicação')).toBeInTheDocument()
+    expect(await research.findByText('Esforço de publicação')).toBeInTheDocument()
     expect(api.requestsTo('GET', API_ROUTES.seo.round(PROJECT_ID, 'latest'))).toHaveLength(2)
   })
 })

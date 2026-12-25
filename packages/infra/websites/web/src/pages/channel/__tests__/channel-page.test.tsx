@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import {
   Channel,
@@ -235,5 +236,45 @@ describe('ChannelPage', () => {
     })
 
     expect(await screen.findByText('Todo guia traz um vídeo incorporado.')).toBeInTheDocument()
+  })
+
+  describe('old Site e preço address', () => {
+    function LocationProbe() {
+      const { pathname, search } = useLocation()
+      return <p>{`${pathname}${search}`}</p>
+    }
+
+    function renderOldAddress(entry: string, routes: MockRoutes = {}) {
+      const api = mockApi({ [competitorsRoute]: { body: competitorsList }, ...routes })
+      renderWithProviders(
+        <Routes>
+          <Route path="/projects/:projectId/channels/seo/:tab?" element={<LocationProbe />} />
+          <Route path="/projects/:projectId/channels/:channel" element={<ChannelPage />} />
+        </Routes>,
+        { initialEntry: entry },
+      )
+      return api
+    }
+
+    it('redirects to the Pesquisa inicial tab of SEO', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/site-pricing`)
+
+      expect(await screen.findByText(`/projects/${PROJECT_ID}/channels/seo/pesquisa-inicial`)).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    })
+
+    it('keeps the query string when redirecting', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/site-pricing?search=preco`)
+
+      expect(
+        await screen.findByText(`/projects/${PROJECT_ID}/channels/seo/pesquisa-inicial?search=preco`),
+      ).toBeInTheDocument()
+    })
+
+    it('does not redirect the other channels', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/linkedin`, { [channelRoute('linkedin')]: { body: buildAnalysis() } })
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'LinkedIn' })).toBeInTheDocument()
+    })
   })
 })
