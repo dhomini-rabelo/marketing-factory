@@ -724,7 +724,7 @@ test.describe('linkedin channel page research status panel', () => {
     await captureProof(page, 'r26-copiado')
   })
 
-  test('S45 o painel fica no topo, antes do cabeçalho do canal, e diz que o app não sabe se a análise foi feita', async ({
+  test('S45 o painel fica no topo, antes do cabeçalho do canal, e diz que a análise não foi feita', async ({
     page,
     request,
   }) => {
@@ -734,8 +734,10 @@ test.describe('linkedin channel page research status panel', () => {
     const panelBox = await panel(page).boundingBox()
     const headingBox = await page.getByRole('heading', { name: /LinkedIn/, level: 1 }).boundingBox()
     expect(panelBox?.y).toBeLessThan(headingBox?.y ?? 0)
-    await expect(analysisStep(page)).toContainText('O app não sabe se a análise foi feita')
+    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'not-done')
+    await expect(analysisStep(page)).toContainText('Análise: não feita')
     await expect(analysisStep(page)).toContainText('coletas/{data}/analise.md')
+    await expect(panel(page)).not.toContainText('O app não sabe')
     await expect(panel(page)).not.toContainText('Análise feita')
   })
 

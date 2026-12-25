@@ -12,7 +12,7 @@ const completeStatus: ResearchStatus = {
   latestCollectionDate: '2026-12-24',
 }
 
-const input = { projectName: 'Bancada', projectId: 'proj-1', status: completeStatus }
+const input = { projectName: 'Bancada', projectId: 'proj-1', status: completeStatus, apiUrl: 'http://127.0.0.1:7371' }
 
 describe('buildAnalysisPrompt', () => {
   it('names the project, its id, the collected competitors and the collection date', () => {
@@ -31,7 +31,21 @@ describe('buildAnalysisPrompt', () => {
     expect(prompt).toContain('sufixo -2, -3')
     expect(prompt).toContain('analise.md dentro dessa mesma pasta')
     expect(prompt).not.toContain('coletas/2026-12-24/analise.md')
-    expect(prompt).toContain('Mostre a pesquisa completa na resposta')
+    expect(prompt).toContain('5. Mostre a pesquisa completa na resposta')
+  })
+
+  it('orders to save the same result in the app with a PUT to the project analysis route', () => {
+    const prompt = buildAnalysisPrompt(input)
+
+    expect(prompt).toContain('4. Grave o mesmo resultado no app: PUT http://127.0.0.1:7371/projects/proj-1/channels/linkedin/analysis')
+    expect(prompt).toContain('Content-Type: application/json')
+    expect(prompt).toContain('docs/pesquisa-linkedin/analise-api.md')
+    expect(prompt).toContain('se vier 400, corrija os campos apontados')
+    expect(prompt).toContain('unknowns ou missing')
+  })
+
+  it('does not say the app is unaware of the analysis', () => {
+    expect(buildAnalysisPrompt(input)).not.toContain('não sabe')
   })
 
   it('has no line about missing or partial competitors when the collection is complete', () => {

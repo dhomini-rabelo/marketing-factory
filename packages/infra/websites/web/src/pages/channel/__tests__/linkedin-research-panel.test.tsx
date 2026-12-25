@@ -4,9 +4,11 @@ import type { Competitor } from '@/api/models/competitor'
 import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
 import { API_ROUTES } from '@/api/routes'
 import { API_URL } from '@/core/config'
+import type { UseLinkedinAnalysisDataResult } from '@/layout/hooks/api/use-linkedin-analysis-data'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { ResearchStatusPanel } from '@/pages/channel/linkedin/components/research-status-panel'
+import { buildAnalysis } from '@/pages/channel/linkedin/utils/__tests__/analysis-factory'
 import { buildCompetitorData } from '@/pages/channel/linkedin/utils/__tests__/linkedin-factory'
 import { buildCompetitor } from '@/pages/channel/linkedin/utils/__tests__/research-factory'
 
@@ -20,10 +22,32 @@ function buildFetched(name: string, status: 'complete' | 'partial'): LinkedinCom
   return buildCompetitorData({ name, competitor: name, normalizedName: name.toLowerCase(), status })
 }
 
-function renderPanel(fetched: LinkedinCompetitorHttp[], hasError = false) {
+type AnalysisState = Partial<UseLinkedinAnalysisDataResult['state']>
+
+function buildAnalysisRequest(state: AnalysisState = {}): UseLinkedinAnalysisDataResult {
+  return {
+    state: {
+      data: undefined,
+      isLoading: false,
+      isError: false,
+      error: null,
+      isNotSaved: true,
+      ...state,
+    },
+    actions: { refetch: vi.fn() },
+  } as unknown as UseLinkedinAnalysisDataResult
+}
+
+function renderPanel(fetched: LinkedinCompetitorHttp[], hasError = false, analysisState: AnalysisState = {}) {
   mockApi({ [projectRoute]: { body: { id: PROJECT_ID, name: 'Bancada' } } })
   return renderWithProviders(
-    <ResearchStatusPanel projectId={PROJECT_ID} approved={approved} fetched={fetched} hasError={hasError} />,
+    <ResearchStatusPanel
+      projectId={PROJECT_ID}
+      approved={approved}
+      fetched={fetched}
+      hasError={hasError}
+      analysis={buildAnalysisRequest(analysisState)}
+    />,
   )
 }
 
@@ -120,5 +144,58 @@ describe('ResearchStatusPanel compact cards', () => {
     const missingList = document.querySelector('[data-lista="faltam"]')
     expect(missingList).toHaveAttribute('title', 'Faltam: Beta Insights')
     expect(missingList).toHaveClass('line-clamp-2')
+  })
+})
+
+describe('ResearchStatusPanel analysis state', () => {
+  const collected = [buildFetched('Alfa Pesquisa', 'complete'), buildFetched('Beta Insights', 'complete')]
+  const analysisStep = () => document.querySelector('[data-passo="analise"]') as HTMLElement
+
+  it('says the analysis was not done when none was saved, and never says the app does not know', async () => {
+    renderPanel(collected)
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(analysisStep()).toHaveAttribute('data-analise', 'not-done')
+    expect(within(analysisStep()).getByText('Análise: não feita')).toBeInTheDocument()
+    expect(analysisStep().textContent).not.toContain('não sabe')
+  })
+
+  it('says when the analysis was done and offers the prompt to redo it', async () => {
+    renderPanel(collected, false, {
+      isNotSaved: false,
+      data: buildAnalysis({ analyzedAt: '2099-01-10', collectedAt: '2099-01-10' }),
+    })
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(analysisStep()).toHaveAttribute('data-analise', 'done')
+    expect(within(analysisStep()).getByText('Análise feita em 10/01/2099')).toBeInTheDocument()
+    expect(within(analysisStep()).getByText('Prompt do Claude Code, para refazer a análise')).toBeInTheDocument()
+  })
+
+  it('says the analysis is outdated when the collection is newer', async () => {
+    renderPanel(collected, false, {
+      isNotSaved: false,
+      data: buildAnalysis({ analyzedAt: '2000-01-10', collectedAt: '2000-01-10' }),
+    })
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(analysisStep()).toHaveAttribute('data-analise', 'outdated')
+    expect(analysisStep()).toHaveTextContent('Análise desatualizada')
+  })
+
+  it('does not claim the analysis was not done when its read failed', async () => {
+    renderPanel(collected, false, { isNotSaved: false, isError: true })
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(analysisStep()).toHaveAttribute('data-analise', 'unavailable')
+    expect(analysisStep()).toHaveTextContent('Não foi possível ler o estado da análise')
+    expect(analysisStep().textContent).not.toMatch(/não feita/i)
+  })
+
+  it('puts the PUT route of the project analysis in the Claude Code prompt', async () => {
+    renderPanel(collected)
+
+    const box = await screen.findByLabelText('Prompt para o Claude Code')
+    expect(box).toHaveTextContent(`PUT ${API_URL}/projects/${PROJECT_ID}/channels/linkedin/analysis`)
   })
 })

@@ -45,6 +45,7 @@ export function LinkedinChannelPage() {
       approved={approved}
       fetched={fullRequest.state.competitors}
       hasError={competitorsRequest.state.isError || fullRequest.state.hasError}
+      analysis={analysisRequest}
     />
   )
 
