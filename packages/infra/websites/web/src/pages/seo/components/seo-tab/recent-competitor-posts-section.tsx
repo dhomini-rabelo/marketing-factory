@@ -1,13 +1,12 @@
 import { useSeoCompetitorsData } from '@/layout/hooks/api/use-seo-competitors-data'
 import { useSeoRoundData } from '@/layout/hooks/api/use-seo-round-data'
 import { useSeoRoundsData } from '@/layout/hooks/api/use-seo-rounds-data'
-import { NoSnapshotNotice } from '@/pages/seo/components/seo-tab/no-snapshot-notice'
 import { RecentPostsTable } from '@/pages/seo/components/seo-tab/recent-posts-table'
 import { SeoError } from '@/pages/seo/components/seo-error'
 import { SeoLoading } from '@/pages/seo/components/seo-loading'
+import { SeoStartNotice } from '@/pages/seo/components/seo-start/seo-start-notice'
 import { LATEST_ROUND } from '@/pages/seo/hooks/use-seo-round-id'
 import { selectRecentPosts, RECENT_POSTS_WINDOW_DAYS } from '@/pages/seo/utils/recent-competitor-posts'
-import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 type RecentCompetitorPostsSectionProps = {
   projectId: string
@@ -41,15 +40,7 @@ export function RecentCompetitorPostsSection({ projectId }: RecentCompetitorPost
 
   if (isLoading) return <SeoLoading />
   if (isError) return <SeoError onRetry={handleRetry} />
-  if (!hasRounds) {
-    return (
-      <NoSnapshotNotice
-        text="Ainda não há rodada de SEO."
-        to={buildSeoPageTabPath(projectId, 'pesquisa-avancada')}
-        linkLabel="Coletar a rodada em Pesquisa avançada"
-      />
-    )
-  }
+  if (!hasRounds) return <SeoStartNotice text="Ainda não há rodada de SEO." />
   if (!round) return null
 
   const { posts, undatedCount } = selectRecentPosts({ competitors: competitorsRequest.state.data, collectedAt: round.collectedAt })

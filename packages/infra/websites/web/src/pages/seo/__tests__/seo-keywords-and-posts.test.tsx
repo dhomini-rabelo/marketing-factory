@@ -145,7 +145,7 @@ describe('Post performance block', () => {
     const posts = getRegion('Desempenho dos posts')
 
     expect(await posts.findByText('Ainda não há rodada de SEO.')).toBeInTheDocument()
-    expect(posts.getByRole('table', { name: /Páginas quase no top 10/ })).toBeInTheDocument()
+    expect(await posts.findByRole('table', { name: /Páginas quase no top 10/ })).toBeInTheDocument()
   })
 
   it('opens the card to record a new snapshot when "Atualizar análise de páginas" is clicked', async () => {
