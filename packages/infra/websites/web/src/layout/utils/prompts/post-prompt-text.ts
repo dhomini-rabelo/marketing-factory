@@ -1,3 +1,5 @@
+import { BRAND_ASSETS_DOCUMENT_TITLE } from '@/layout/utils/prompts/document-titles'
+
 export const POST_PROMPT_INTRO = `Você é redator sênior de conteúdo da empresa do meu projeto. Escreve em português do Brasil, para um leitor específico, com opinião e com fatos que dá para conferir. Vai escrever UM post de blog e salvá-lo como arquivo Markdown neste repositório, com busca na web para a pesquisa. Não entre em nenhuma conta e não abra redes sociais.`
 
 export const POST_PROMPT_POST = `## O post
@@ -13,7 +15,8 @@ Nada do projeto vem escrito aqui. Leia na hora, nesta ordem, e anote os fatos qu
 5. O documento "Público-alvo e posicionamento", se existir: é o seu leitor.
 6. O documento "Notícias quentes", se existir e o post tiver notícia: use só item com verificação "verificada".
 7. Os concorrentes aprovados (sem "incorrect": true): GET .../competitors
-8. A rodada de SEO mais recente: GET .../seo/rounds e depois .../seo/rounds/{roundId}. Veja os clusters da consulta principal e o que os concorrentes já cobrem.
+8. A rodada de SEO mais recente: GET .../seo/rounds e depois .../seo/rounds/{roundId}. Veja os clusters da consulta principal e o que os concorrentes já cobrem. Para as imagens, leia de cada concorrente (\`competitors[].profile.texts\`) os campos \`texts.imageKinds\` e \`texts.imageNote\` (bloco "Tipo de imagem") e a contagem de imagens por post (campo \`images\` de cada página, tabela "Imagens por post").
+9. O documento "${BRAND_ASSETS_DOCUMENT_TITLE}": GET .../documents/canais-links-e-ativos. Leia sempre a seção \`## Marca\`: paleta em hex (cor principal e de apoio), fonte, logo e estilo de UI. As imagens do post saem daí.
 
 Quando algo faltar, faça assim e liste a falta no relatório final:
 - Sem documento de público-alvo: monte o leitor com a descrição do projeto, a intenção e a consulta da linha e os concorrentes (quem busca isso). Descreva-o em uma frase, por cargo ou situação (por exemplo, "quem organiza reuniões com clientes e grava no Meet"), sem inventar número sobre ele.
@@ -152,8 +155,10 @@ Exemplo de imagem gerada:
 - Tipo: gerada
 - Onde entra: depois do título "Como transformar a reunião em tarefas"
 - Texto alternativo: Quadro com cartões de tarefas organizados em três colunas
-- Prompt: Flat vector illustration of a kanban board with three columns and colorful task cards, soft teal and warm gray palette, clean light, wide shot, 16:9
+- Prompt: Flat vector illustration of a kanban board with three columns and task cards, main color <HEX PRINCIPAL lido em ## Marca>, support colors <HEX DE APOIO lidos em ## Marca>, visual style <estilo do nicho e dos concorrentes>, clean light, wide shot, no text in the image, 16:9
 \`\`\`
+
+No exemplo acima, os trechos entre < > são lacunas: preencha com os hex e o estilo que você leu, e não copie nenhuma cor do exemplo.
 
 Exemplo de captura de tela:
 \`\`\`markdown
@@ -167,19 +172,22 @@ Exemplo de captura de tela:
 
 Regras:
 - De 2 a 4 imagens no total: a capa mais 1 a 3 no corpo. Cada imagem do corpo se liga a um trecho real do post (diga o título ou o parágrafo em "Onde entra").
-- A capa é sempre \`gerada\`.
+- A capa é sempre \`gerada\`. Ela (Imagem 1) segue a paleta e a fonte da marca lidas em \`## Marca\`: o \`Prompt\` cita os hex e o nome da fonte como referência de estilo (formas e tipografia da marca; a imagem não leva texto escrito).
 - Use \`captura\` só quando o post fala do produto da própria empresa e existe uma tela real dele para mostrar (veja nos documentos de features qual). No máximo 2 capturas por post. Post sobre tema geral, sobre concorrente ou sem tela real a mostrar leva só imagens \`gerada\`. Na captura, não invente tela nem rota que os documentos não citam: descreva a tela pelo que a feature faz.
 - Imagem \`gerada\` leva \`Prompt\`; imagem \`captura\` leva \`Tela\` (e \`Mostrar\`) e não leva \`Prompt\`. Sem \`Tipo\`, vale \`gerada\`, mas escreva sempre o campo.
 - Imagens \`gerada\` no mesmo estilo: o primeiro prompt define o estilo (tipo de ilustração ou foto, paleta, luz, enquadramento) e os outros o repetem com as mesmas palavras.
 - Cada \`Prompt\` tem uma linha só, em inglês, descreve a cena do trecho e termina com o formato 16:9. Sem texto escrito dentro da imagem, sem logo de marca de terceiros e sem rosto de pessoa real conhecida.
+- Fundamentação das imagens \`gerada\` (marca, nicho e concorrentes). O PRIMEIRO \`Prompt\` do arquivo, o da capa, que define o estilo, traz: (a) a paleta da marca com os hex lidos de \`## Marca\` (cor principal e cores de apoio, no formato "main color #XXXXXX"), nunca cor inventada nem nome de cor sem o hex; (b) o estilo visual coerente com o nicho do produto e com o que os concorrentes usam, pelos tipos de \`texts.imageKinds\` e pela \`texts.imageNote\` que você leu; (c) o formato e a proporção (16:9) e a ausência de texto embutido, e a imagem leva o campo \`Texto alternativo\`. Cada \`Prompt\` \`gerada\` seguinte repete a paleta, os hex e o estilo com as mesmas palavras.
+- Faltou o documento "${BRAND_ASSETS_DOCUMENT_TITLE}", ou a seção \`## Marca\` dele, ou o \`texts.imageKinds\` dos concorrentes? Não invente cor nem estilo de concorrente. Escreva a falta no relatório final do post e use estilo neutro, sem cor nomeada (sem hex e sem nome de cor), no \`Prompt\`.
+- No relatório final, diga para cada estilo de imagem \`gerada\` a quem ele se parece entre os concorrentes (pelo \`imageKinds\`) e em que ele se diferencia.
 - O texto alternativo é em português, descreve o que a imagem mostra e não começa com "imagem de" nem "foto de".
 - Não use o título "## Imagens do post" em outro lugar do arquivo.
 - O comando de envio do passo final continua o mesmo: o arquivo inteiro já leva a seção.
 
-Conferência final da seção: rode \`grep -c "^### Imagem" posts/{slug}.md\` (de 2 a 4) e confira cada imagem. O \`Tipo\` é exatamente \`gerada\` ou \`captura\`; a \`gerada\` tem \`Prompt\`; a \`captura\` tem \`Tela\`; a capa é \`gerada\`; há no máximo 2 \`captura\`. O que faltar, corrija antes de seguir.`
+Conferência final da seção: rode \`grep -c "^### Imagem" posts/{slug}.md\` (de 2 a 4) e confira cada imagem. O \`Tipo\` é exatamente \`gerada\` ou \`captura\`; a \`gerada\` tem \`Prompt\`; a \`captura\` tem \`Tela\`; a capa é \`gerada\`; há no máximo 2 \`captura\`. O primeiro \`Prompt\` cita o hex da cor principal lido de \`## Marca\` (ou a falta da marca está anotada para o relatório final) e nenhum \`Prompt\` traz cor que não esteja na marca. O que faltar, corrija antes de seguir.`
 
 export const POST_PROMPT_FINAL_REPORT = `## Relatório final
-Responda só com: o caminho do arquivo, título, slug, contagem de palavras, travessões, fontes usadas, links internos (slug de cada um) e o que faltou nos documentos. Não cole o post na conversa.`
+Responda só com: o caminho do arquivo, título, slug, contagem de palavras, travessões, fontes usadas, links internos (slug de cada um) e o que faltou nos documentos (inclusive a falta de \`## Marca\` ou de \`texts.imageKinds\`, se houve). Para as imagens \`gerada\`, diga a quem o estilo se parece entre os concorrentes e em que ele se diferencia. Não cole o post na conversa.`
 
 export const POST_PROMPT_MARK_GENERATED_HEADING = `## Marcar o post como gerado no calendário`
 

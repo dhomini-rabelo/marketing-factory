@@ -87,6 +87,18 @@ describe('buildPostPrompt', () => {
     expect(prompt).not.toContain('Downloads')
   })
 
+  it('asks to read the brand section of the channels and assets document, and the image kinds of each competitor, before writing', () => {
+    const readingStep = prompt.slice(
+      prompt.indexOf('## O que ler antes de escrever'),
+      prompt.indexOf('## Quem fala'),
+    )
+
+    expect(readingStep).toContain('O documento "Canais, links e ativos": GET .../documents/canais-links-e-ativos')
+    expect(readingStep).toContain('Leia sempre a seção `## Marca`: paleta em hex')
+    expect(readingStep).toContain('`texts.imageKinds` e `texts.imageNote`')
+    expect(readingStep).toContain('contagem de imagens por post')
+  })
+
   describe('image prompts step', () => {
     const imagesStep = prompt.slice(
       prompt.indexOf('## Imagens do post (depois da revisão)'),
@@ -154,6 +166,41 @@ describe('buildPostPrompt', () => {
 
     it('forbids text inside the image, third party logos and real known faces', () => {
       expect(imagesStep).toContain('Sem texto escrito dentro da imagem, sem logo de marca de terceiros e sem rosto de pessoa real conhecida')
+    })
+
+    it('requires the brand hex palette, the niche and competitor style and the format in the first Prompt', () => {
+      expect(imagesStep).toContain('O PRIMEIRO `Prompt` do arquivo, o da capa, que define o estilo, traz')
+      expect(imagesStep).toContain('(a) a paleta da marca com os hex lidos de `## Marca`')
+      expect(imagesStep).toContain('nunca cor inventada nem nome de cor sem o hex')
+      expect(imagesStep).toContain('(b) o estilo visual coerente com o nicho do produto e com o que os concorrentes usam')
+      expect(imagesStep).toContain('`texts.imageKinds`')
+      expect(imagesStep).toContain('(c) o formato e a proporção (16:9) e a ausência de texto embutido, e a imagem leva o campo `Texto alternativo`')
+      expect(imagesStep).toContain('Cada `Prompt` `gerada` seguinte repete a paleta, os hex e o estilo')
+    })
+
+    it('makes the cover follow the brand palette and font while the screenshot stays the same', () => {
+      expect(imagesStep).toContain('Ela (Imagem 1) segue a paleta e a fonte da marca lidas em `## Marca`')
+      expect(imagesStep).toContain('Imagem `gerada` leva `Prompt`; imagem `captura` leva `Tela` (e `Mostrar`) e não leva `Prompt`')
+    })
+
+    it('tells to report the missing brand or image kinds instead of inventing, and to use a neutral style without a named color', () => {
+      expect(imagesStep).toContain('Não invente cor nem estilo de concorrente')
+      expect(imagesStep).toContain('Escreva a falta no relatório final do post')
+      expect(imagesStep).toContain('estilo neutro, sem cor nomeada (sem hex e sem nome de cor)')
+    })
+
+    it('checks the brand hex in the final check and asks the final report who the style resembles and how it differs', () => {
+      expect(imagesStep).toContain('O primeiro `Prompt` cita o hex da cor principal lido de `## Marca`')
+      expect(imagesStep).toContain('a quem ele se parece entre os concorrentes (pelo `imageKinds`) e em que ele se diferencia')
+      expect(prompt.slice(prompt.indexOf('## Relatório final'), prompt.indexOf('## Marcar o post'))).toContain(
+        'a quem o estilo se parece entre os concorrentes e em que ele se diferencia',
+      )
+    })
+
+    it('does not carry the fixed teal example nor a color that does not come from the brand', () => {
+      expect(prompt.toLowerCase()).not.toContain('teal')
+      expect(imagesStep).not.toMatch(/#[0-9a-fA-F]{6}\b/)
+      expect(imagesStep).not.toMatch(/\b(orange|gray|grey|blue|green|red|purple|pink|yellow)\b/i)
     })
 
     it('keeps the send command the same, with the whole file', () => {
