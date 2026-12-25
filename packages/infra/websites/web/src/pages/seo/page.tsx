@@ -25,7 +25,7 @@ export function SeoPage() {
       <SeoStart />
       <div ref={anchorRef} className="relative top-4" />
       <SeoPageTabBar />
-      <main className="grid min-h-screen min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-9 px-9 pb-12 pt-6">
+      <main className="grid min-h-[calc(100vh-3rem)] min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-9 px-9 pb-12 pt-6">
         <SeoTabContent slug={slug} projectId={projectId} />
       </main>
     </div>

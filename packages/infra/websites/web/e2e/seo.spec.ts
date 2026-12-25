@@ -6,13 +6,14 @@ import {
   saveCompetitorsViaApi,
   saveSeoRoundViaApi,
 } from '@e2e/helpers/project-api'
-import { openSeoTab } from '@e2e/helpers/seo-tabs'
+import { openSeoTab, SEO_TAB_LABELS, seoTabBar } from '@e2e/helpers/seo-tabs'
 import { returnToWindow } from '@e2e/helpers/window'
 
 const COMPETITOR_TAB_NAME = 'Fireflies.ai'
 const NO_IMAGE_KINDS_TAB_NAME = 'tl;dv'
+const STUCK_BAR_MAX_TOP = 1
 
-test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba e uma janela de detalhe abrem', async ({
+test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava a rodada pela API, o bloco some e a Visão geral, uma aba e uma janela de detalhe abrem', async ({
   page,
   request,
 }) => {
@@ -26,21 +27,48 @@ test('copia o prompt, o agente grava a rodada pela API e a Visão geral, uma aba
 
   await page.goto(`/projects/${project.id}/channels/seo`)
   await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  const start = page.getByRole('region', { name: 'Comece pela pesquisa de SEO', exact: true })
+  await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
+  await expect(start).toBeInViewport()
+  await expect(start.getByRole('listitem')).toHaveCount(3)
+
   await openSeoTab(page, 'Pesquisa avançada')
+  await expect(start).toBeVisible()
   await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
-  await page.getByRole('region', { name: 'Pesquisa avançada', exact: true }).getByRole('button', { name: 'Copiar prompt' }).click()
+  await start.getByRole('button', { name: 'Copiar prompt' }).click()
   const prompt = await page.evaluate(() => navigator.clipboard.readText())
   expect(prompt).toContain(`/projects/${project.id}/seo/rounds`)
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  await expect(start).not.toBeInViewport()
+  for (const label of SEO_TAB_LABELS) {
+    await expect(seoTabBar(page).getByRole('link', { name: label, exact: true })).toBeInViewport({ ratio: 1 })
+  }
+  await expect.poll(async () => (await seoTabBar(page).boundingBox())?.y).toBeLessThan(STUCK_BAR_MAX_TOP)
+  const barBox = await seoTabBar(page).boundingBox()
+  const titleBox = await page.getByRole('heading', { name: 'Pesquisa avançada', level: 2, exact: true }).boundingBox()
+  expect(titleBox!.y).toBeGreaterThanOrEqual(barBox!.y + barBox!.height)
+
+  await page.getByRole('link', { name: 'Ver o prompt da coleta no topo desta tela' }).click()
+  await expect(start.getByRole('heading', { name: 'Comece pela pesquisa de SEO', level: 2 })).toBeInViewport({ ratio: 1 })
+  await expect(start.getByRole('button', { name: 'Copiar prompt' })).toBeInViewport({ ratio: 1 })
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/seo/pesquisa-avancada#inicio-pesquisa-seo`)
 
   await saveSeoRoundViaApi(project.id)
   await page.reload()
   await returnToWindow(page)
-  await expect(page).toHaveURL(`/projects/${project.id}/channels/seo/pesquisa-avancada`)
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/seo/pesquisa-avancada#inicio-pesquisa-seo`)
 
   const tabs = page.getByRole('navigation', { name: 'Visão geral ou um concorrente' })
   await expect(tabs.getByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true')
   await expect(tabs.getByRole('button')).toHaveCount(SEO_DEMO_COMPETITORS.length + 1)
   await expect(page.getByRole('heading', { name: 'Comparativo dos concorrentes', level: 3 })).toBeVisible()
+  await expect(start).toHaveCount(0)
+  await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toHaveCount(0)
+  await openSeoTab(page, 'Calendário')
+  await expect(page.getByText('Ainda não há calendário.')).toBeVisible()
+  await expect(start).toHaveCount(0)
+  await openSeoTab(page, 'Pesquisa avançada')
 
   await page.getByRole('button', { name: /^ver todas/ }).first().click()
   const comparisonsDialog = page.getByRole('dialog', { name: /^Comparações de / })
