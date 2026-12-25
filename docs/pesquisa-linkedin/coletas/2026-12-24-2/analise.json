@@ -1,0 +1,961 @@
+{
+  "schema": "linkedin-analysis/1",
+  "analyzedAt": "2026-12-25T19:09:03-03:00",
+  "collectedAt": "2026-12-25T18:51:26-03:00",
+  "collectionFolder": "coletas/2026-12-24-2",
+  "competitors": ["tl;dv"],
+  "missingCompetitors": ["Fireflies.ai", "Otter.ai", "Fathom", "MeetGeek", "Tactiq"],
+  "opening": {
+    "question": "O que a amostra sustenta e o que não?",
+    "answer": "O que a página tl;dv compartilha e o que dois funcionários publicam: vídeos curtos de humor em inglês, em sua maioria; 12 dos 31 são esquetes sobre vendas; 5 fazem piada com o próprio LinkedIn; 5 pedem interação direta. Sem venda direta do produto no texto: o nome \"tl;dv\" aparece em 3 dos 31 textos e nenhum post tem link.",
+    "certainty": "média",
+    "certaintyReason": "Composição da amostra e formatos: alta. Temas e engajamento geral: média. Diferença por tema, formato ou autor: baixa (3 posts concentram 40% dos comentários; autor, tema e formato se misturam). Recomendação: baixa (hipóteses de 1 concorrente).",
+    "unknowns": [
+      {
+        "item": "Pilares da página tl;dv (como ela fala por conta própria)",
+        "searchedIn": "`concorrentes/tl-dv.json`: os 31 posts são reposts, 0 autorais da página"
+      },
+      {
+        "item": "Ritmo de publicação da página",
+        "searchedIn": "`limits.notes`: a data de cada post é a do original do funcionário, não a do compartilhamento"
+      },
+      {
+        "item": "Comparação com outros concorrentes",
+        "searchedIn": "Só 1 concorrente com coleta; 5 aprovados sem coleta"
+      },
+      {
+        "item": "Perfil dos seguidores",
+        "searchedIn": "`people`: lê comentadores e reatores de 7 posts, não os seguidores"
+      },
+      {
+        "item": "O que o vídeo mostra",
+        "searchedIn": "O campo `media` citado em `limits.notes` não existe nos posts; a imagem não está no arquivo"
+      },
+      {
+        "item": "Qualquer recomendação firme",
+        "searchedIn": "Não há descrição do projeto Cally nos arquivos"
+      }
+    ]
+  },
+  "conclusions": [
+    {
+      "text": "Há 1 concorrente com coleta (tl;dv, 38.000 seguidores, `status: complete`) e 31 posts lidos. Os 31 são reposts (\"compartilhou\") de posts de dois funcionários: Tomas Budin (16) e Renée Shaw (15). Zero posts autorais da página, zero fixados, zero textos cortados, zero links e zero hashtags (`limits.notes`, campos `isRepost`, `isPinned`, `textTruncated`, `links`, `hashtags`).",
+      "kind": "fact",
+      "certainty": "alta",
+      "evidences": [
+        {
+          "statement": "Composição da amostra: 31 reposts, 2 autores (Tomas Budin 16, Renée Shaw 15), 0 autorais da página; janela de 90 dias (2026-09-26 a 2026-12-25).",
+          "competitor": "tl;dv"
+        }
+      ]
+    },
+    {
+      "text": "O que a amostra sustenta. O que a página tl;dv compartilha e o que esses dois funcionários publicam: vídeos curtos de humor em inglês, em sua maioria; 12 dos 31 são esquetes sobre vendas; 5 fazem piada com o próprio LinkedIn; 5 pedem interação direta. Sem venda direta do produto no texto: o nome \"tl;dv\" aparece em 3 dos 31 textos e nenhum post tem link.",
+      "kind": "fact",
+      "certainty": "média",
+      "evidences": [
+        {
+          "statement": "P3 (2026-11-27, Tomas), esquete de vendas: \"If you're wondering what a Sales Rep's morning routine looks like...\" com 207 reações, 28 comentários, 3 reposts.",
+          "ref": "P3",
+          "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7532100974203641857/",
+          "competitor": "tl;dv"
+        },
+        {
+          "statement": "P22 (2026-10-21, Renée), humor sobre o LinkedIn: \"founders of linkedin, listen to my advice\", 271 reações, 62 comentários, 2 reposts.",
+          "ref": "P22",
+          "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7518588398744571904/",
+          "competitor": "tl;dv"
+        },
+        {
+          "statement": "P25 (2026-10-15, Renée), pedido de interação: \"please share with me\", 122 reações, 256 comentários, 1 repost.",
+          "ref": "P25",
+          "url": "https://www.linkedin.com/feed/update/urn:li:share:7516376413415993345/",
+          "competitor": "tl;dv"
+        },
+        {
+          "statement": "P8 (2026-11-11, Renée): \"LinkedIn, research by tl;dv\", um dos 3 textos que citam o nome do produto.",
+          "ref": "P8",
+          "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7526207069071499264/",
+          "competitor": "tl;dv"
+        }
+      ]
+    },
+    {
+      "text": "Engajamento. Mediana de 114 reações, 22 comentários e 2 reposts por post (31 posts). Três posts concentram 468 dos 1.160 comentários (40,3%): P25, P19 e P30.",
+      "kind": "fact",
+      "certainty": "média",
+      "evidences": [
+        {
+          "statement": "P25 (2026-10-15, Renée): 122 reações, 256 comentários, 1 repost.",
+          "ref": "P25",
+          "url": "https://www.linkedin.com/feed/update/urn:li:share:7516376413415993345/",
+          "competitor": "tl;dv"
+        },
+        {
+          "statement": "P19 (2026-10-28, Renée): 347 reações, 112 comentários, 4 reposts.",
+          "ref": "P19",
+          "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7521123508421029888/",
+          "competitor": "tl;dv"
+        },
+        {
+          "statement": "P30 (2026-09-30, Renée): 267 reações, 100 comentários, 2 reposts.",
+          "ref": "P30",
+          "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7510901071486251008/",
+          "competitor": "tl;dv"
+        }
+      ]
+    },
+    {
+      "text": "A diferença de comentários entre temas e formatos aparece misturada com a diferença entre os dois autores: a mediana de comentários por reação é 0,112 nos posts de Tomas e 0,323 nos de Renée (16 e 15 posts). Com os dados desta coleta não dá para separar autor, tema e formato.",
+      "kind": "inference",
+      "certainty": "baixa",
+      "evidences": [
+        {
+          "statement": "Tomas Budin: 16 posts, soma de comentários ÷ soma de reações 261 ÷ 2.096 = 0,125, mediana da razão 0,112. Renée Shaw: 15 posts, 899 ÷ 2.133 = 0,421, mediana da razão 0,323.",
+          "competitor": "tl;dv"
+        }
+      ]
+    },
+    {
+      "text": "Como a página tl;dv fala por conta própria (não há post autoral), pilares da página, ritmo de publicação da página, comparação com outros concorrentes, perfil dos seguidores, o que o vídeo mostra (a imagem não está no arquivo), e qualquer recomendação firme (não há descrição do projeto Cally nos arquivos) não dá para afirmar. Ver \"Confiança e limites\".",
+      "kind": "unknown",
+      "certainty": "baixa",
+      "evidences": []
+    },
+    {
+      "text": "O que falta: ver a última seção.",
+      "kind": "unknown",
+      "certainty": "baixa",
+      "evidences": []
+    }
+  ],
+  "base": {
+    "files": [
+      {
+        "name": "concorrentes/tl-dv.json (32 KB)",
+        "use": "Fonte principal: 31 posts, `limits`, `reading`, `people`, `newsletter`"
+      },
+      {
+        "name": "paginas.json (2,5 KB, `collectedAt` 2026-12-24)",
+        "use": "Páginas candidatas e seguidores quando apareceram"
+      },
+      {
+        "name": "app-posts/tl-dv.json (24 KB)",
+        "use": "Não lido como fonte, como o método manda. Fato: conferi por comparação e é idêntico a `concorrentes/tl-dv.json` (mesmo conteúdo em todas as 11 chaves)"
+      },
+      {
+        "name": "sintese-app.json, analise-anterior-app_*.json",
+        "use": "Fato: não existem nesta pasta. Não há síntese do app para confrontar; confronto só com o `reading` do Grok, dentro do próprio JSON"
+      }
+    ],
+    "samples": [
+      {
+        "competitor": "tl;dv",
+        "rows": [
+          { "label": "Posts lidos", "value": "31" },
+          { "label": "Autorais da página", "value": "0" },
+          { "label": "Reposts", "value": "31 (Tomas Budin 16, Renée Shaw 15)" },
+          { "label": "Fixados", "value": "0" },
+          { "label": "Texto cortado (`textTruncated: true`)", "value": "0" },
+          { "label": "Campos `null` nos posts", "value": "nenhum (links e hashtags vazios em todos)" },
+          { "label": "Intervalo real de datas", "value": "2025-11-07 a 2026-12-09" },
+          {
+            "label": "Janela declarada",
+            "value": "2026-09-26 a 2026-12-25 (90 dias), `maxPosts` 50, `reachedMaxPosts: false`"
+          },
+          {
+            "label": "Posts dentro da janela pelas datas",
+            "value": "30 (P17, de 2025-11-07, está fora pela data)"
+          },
+          {
+            "label": "Dados de pessoas",
+            "value": "7 posts lidos com 225 comentários; 9 posts de 2 representantes lidos"
+          },
+          { "label": "Newsletter", "value": "`none`" }
+        ]
+      }
+    ]
+  },
+  "competitorReports": [
+    {
+      "competitor": "tl;dv",
+      "sections": [
+        {
+          "id": "identidade",
+          "title": "Identidade e posicionamento",
+          "blocks": [
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Página `https://www.linkedin.com/company/tl-dv/`, 38.000 seguidores (`followers`), exibidos como \"38 mil seguidores\"; um comentário da própria página exibe 38.318 (`limits.notes`). Em `paginas.json` o candidato escolhido se chama \"tl;dv - AI Meeting Assistant\", com site declarado `https://tldv.io`, achado por `google_search`."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "`paginas.json` lista uma segunda página candidata, \"tl;dv Brasil - Resumos de Reuniões com IA\" (`/company/tl-dv-brasil`, site `https://tldv.io/pt-br/`, seguidores `null`). Ela não foi coletada."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Quem fala nos 31 posts: Tomas Budin, cargo no perfil \"Catch up on meetings in minutes with tl;dv | Video Content Creator at tl;dv\", e Renée Shaw, \"storytelling @ tl;dv 💙\". Os dois são classificados como `specialist`."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Os outros representantes encontrados em `people.representatives` (6): Raphael Allstadt (\"Meeting AI @ tl;dv (2m Users)\"), Suellen Lorga (\"CS @ tl;dv 💙\"), Zita Bacelar Moura (\"Product Marketing and Localisation @tl;dv // European Portuguese (ptPT) Language Lead\"), Vignesh Nehru (\"Founding Sales at tl;dv\"), Katja Vogrinec Štabuc (\"Customer Success at tl;dv\") e Brendon Schwarz (\"Super Duper Real CS @ tl;dv\"). Aparecem como comentadores ou reatores; nenhum teve posts lidos (`postsStatus: not_read`)."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Bio da página, setor, tamanho da empresa e proposta de valor declarada: a página Sobre não está nos arquivos (só o campo `newsletter.note` diz que \"Início, Sobre e Publicações\" foram olhados, sem trazer o conteúdo)."
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "A página usa a conta da empresa como vitrine de dois criadores de conteúdo internos (cargos de criador de vídeo e de \"storytelling\"). Raciocínio: 31 de 31 posts vêm de dois nomes com esses cargos, e nenhum de outra função. Amostra: 31 posts; vale para o que a página compartilha, não para a estratégia inteira."
+            }
+          ]
+        },
+        {
+          "id": "pilares",
+          "title": "Pilares e temas",
+          "blocks": [
+            {
+              "type": "note",
+              "text": "Critério (inferência, a partir do texto; a imagem e o vídeo não estão nos arquivos): cada post entra em um tema principal, na ordem da tabela. Os nomes nasceram dos textos. Contagens são fato sobre esse critério."
+            },
+            {
+              "type": "table",
+              "caption": "Temas dos 31 posts",
+              "columns": ["Tema", "Critério", "Posts", "n"],
+              "rows": [
+                [
+                  "Esquetes sobre vendas e prospecção",
+                  "o texto cita Sales, Sales Rep, prospect, cold call, pitch ou founder pitchando",
+                  "P2, P3, P4, P6, P7, P10, P13, P18, P20, P21, P26, P29",
+                  "12"
+                ],
+                ["Humor sobre o próprio LinkedIn", "o texto cita \"LinkedIn\"", "P8, P12, P22, P30, P31", "5"],
+                [
+                  "Pedido direto de interação ou ajuda",
+                  "o texto pede comentário, compartilhamento, ajuda ou faz pergunta ao público",
+                  "P1, P11, P15, P25, P28",
+                  "5"
+                ],
+                [
+                  "Bastidores da equipe e da marca",
+                  "o texto fala do trabalho, do arquivo ou da família do criador",
+                  "P17, P19, P27",
+                  "3"
+                ],
+                ["Vida corporativa genérica", "reunião, avaliação de desempenho, Slack, fora de vendas", "P14, P23, P24", "3"],
+                [
+                  "Observações isoladas (assunto com 1 post, fora da taxonomia)",
+                  "P5 \"The name's Maker, Decision Maker\" (documento); P9 \"incredible new research ... how people are meeting their partners in 2026\" (imagem); P16 \"What if ghosting meant you became a real ghost?\" (Halloween)",
+                  "P5, P9, P16",
+                  "3"
+                ]
+              ]
+            },
+            { "type": "note", "text": "Total: 12 + 5 + 5 + 3 + 3 + 3 = 31." },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Esquetes sobre vendas (12). Todos são vídeo (12 de 12). Seis abrem com \"If ...\" (P2, P3, P4, P6, P13, P20).",
+              "evidences": [
+                {
+                  "statement": "P3 (2026-11-27, Tomas): \"If you're wondering what a Sales Rep's morning routine looks like...\" com 207 reações, 28 comentários, 3 reposts.",
+                  "ref": "P3",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7532100974203641857/"
+                },
+                {
+                  "statement": "P13 (2026-11-03, Tomas): \"If Sales had a Rom Com.\" com 198 reações, 21 comentários, 12 reposts (o maior número de reposts da amostra).",
+                  "ref": "P13",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523391493949181952/"
+                },
+                {
+                  "statement": "P29 (2026-10-08, Tomas): \"POV: ChatGPT is your sales coach\" com 194 reações, 20 comentários, 4 reposts.",
+                  "ref": "P29",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7513988598715604992/"
+                }
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "11 dos 12 esquetes sobre vendas são de Tomas; 1 é de Renée (P26, \"sales prospect (Australian) (realistic)\")."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Humor sobre o próprio LinkedIn (5): 4 vídeos e 1 documento; 4 de 5 são de Renée.",
+              "evidences": [
+                {
+                  "statement": "P22 (2026-10-21, Renée): \"founders of linkedin, listen to my advice\", 271 reações, 62 comentários, 2 reposts.",
+                  "ref": "P22",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7518588398744571904/"
+                },
+                {
+                  "statement": "P30 (2026-09-30, Renée): \"linkedin i am back from my holiday i didn't get fired yay\", 267 reações, 100 comentários, 2 reposts.",
+                  "ref": "P30",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7510901071486251008/"
+                },
+                {
+                  "statement": "P12 (2026-11-04, Renée, documento): \"LinkedIn isn't the place to make friendships that span countries.\", 154 reações, 60 comentários, 2 reposts.",
+                  "ref": "P12",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7523689108465086464/"
+                }
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "O humor sobre o LinkedIn é metalinguagem de criador: o público-alvo da piada é quem usa o LinkedIn para trabalhar (cabe com a audiência da seção \"Pessoas\", em que Marketing/Conteúdo é o maior grupo). Amostra: 5 posts; confiança baixa."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Pedido direto de interação (5). Textos: P1 \"Tell us yours in the comments!\" (2026-12-09), P11 \"looking for SF founders!!!\" (2026-11-05), P15 \"please turn sound on 🔈 help me get this message to Sam!\" (2026-11-02), P25 \"please share with me\" (2026-10-15, imagem), P28 \"what's on your calendar this week?\" (2026-10-12, documento). P25 tem 122 reações, 256 comentários e 1 repost: é o maior número de comentários da amostra e a maior razão comentários por reação (2,10).",
+              "evidences": [
+                {
+                  "statement": "P25 (2026-10-15, Renée, imagem): \"please share with me\", 122 reações, 256 comentários, 1 repost.",
+                  "ref": "P25",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:share:7516376413415993345/"
+                }
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Por que P25 gerou 256 comentários: o texto são 3 palavras e a imagem não está no arquivo."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Bastidores (3). P17 (\"what do you do at tl;dv??\", 2025-11-07, vídeo, 107 reações, 28 comentários), P19 (\"B2B insights ft:my Dad!\", 2026-10-28, vídeo, 347 reações, 112 comentários, 4 reposts: o post com mais reações da amostra), P27 (\"here's some of rejected video ideas from the tl;dv archive\", 2026-10-12, texto, 12 itens, 816 caracteres, 56 reações, 39 comentários). Os três são de Renée.",
+              "evidences": [
+                {
+                  "statement": "P19 (2026-10-28, Renée): \"B2B insights ft:my Dad!\", 347 reações, 112 comentários, 4 reposts.",
+                  "ref": "P19",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7521123508421029888/"
+                }
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Vida corporativa (3). P14 (\"by the way, when a CEO says \"lfg 🔥\" in slack...\", imagem), P23 (\"What is a meeting?\", vídeo, 101 reações, 12 comentários), P24 (\"me in my performance review\", imagem, 87 reações, 14 comentários)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Observações isoladas: P5, P9 e P16 (na tabela acima). P16 é o único post com marca de data sazonal (Halloween) e P31 menciona fim de trimestre (\"Happy end of Q3 everyone!\"); nenhum dos dois forma tema (1 post cada)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Confronto com o `reading` do Grok. `reading.topics` diz \"Esquetes de humor sobre rotina de vendas ... e bastidores/comunidade de vendas\", marcado `kind: fact`. Só 12 dos 31 posts (38,7%) têm vendas ou prospecção no texto; 5 falam do LinkedIn e 5 pedem interação. A síntese do Grok descreve o tema maior e omite o resto; serve como pista, não como conclusão."
+            }
+          ]
+        },
+        {
+          "id": "formatos",
+          "title": "Formatos e o que cada um rende",
+          "blocks": [
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Contagem por `format`: vídeo 23, imagem 4, documento 3, texto 1 (soma 31). Bate com `reading.format`."
+            },
+            {
+              "type": "table",
+              "caption": "Engajamento por formato",
+              "columns": [
+                "Formato",
+                "n",
+                "Reações média / mediana",
+                "Comentários média / mediana",
+                "Reposts média / mediana",
+                "Comentários ÷ reações (soma)",
+                "Mediana da razão por post"
+              ],
+              "rows": [
+                ["Vídeo", "23", "146,5 / 114", "30,3 / 20", "2,78 / 2", "698 ÷ 3.370 = 0,207", "0,136"],
+                ["Imagem", "4", "109,0 / 113,5", "79,0 / 23", "1,25 / 1", "316 ÷ 436 = 0,725", "0,218"],
+                ["Documento", "3", "122,3 / 146", "35,7 / 25", "2,33 / 2", "107 ÷ 367 = 0,292", "0,328"],
+                ["Texto", "1", "56 / 56", "39 / 39", "1 / 1", "39 ÷ 56 = 0,696", "0,696"],
+                ["Não vídeo (8)", "8", "107,4 / 113,5", "57,8 / 27,5", "1,62 / 1,5", "462 ÷ 859 = 0,538", "0,302"]
+              ]
+            },
+            { "type": "finding", "kind": "fact", "text": "Texto (n = 1) fica como observação isolada: P27." },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Vídeo contra não vídeo (23 contra 8): a mediana de reações é praticamente igual (114 contra 113,5); a média de comentários dos não vídeos (57,8) é puxada por P25 (256 comentários, imagem); sem P25, as 3 imagens restantes têm média de 20 comentários ((30 + 16 + 14) ÷ 3)."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Que algum formato rende mais. Os números aparecem acima: as medianas de reações são iguais entre vídeo e não vídeo, as de comentários diferem pouco (20 contra 27,5) e a diferença das médias vem de um post. Imagem (4) e documento (3) têm amostra mínima."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "O que cada vídeo mostra (duração, produto na tela, legenda): o campo `media`, que `limits.notes` diz existir, não está nos posts."
+            }
+          ]
+        },
+        {
+          "id": "voz",
+          "title": "Voz e comunicação",
+          "blocks": [
+            { "type": "finding", "kind": "fact", "text": "Idioma: os 31 textos estão em inglês." },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Tamanho: média de 93,7 caracteres e 16,8 palavras por texto; mediana de 64 caracteres e 12 palavras; mínimo 20 caracteres; máximo 816 (P27, a lista de 12 ideias rejeitadas). Textos completos: nenhum `textTruncated`, então a estrutura vale para os 31."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Estrutura de Tomas: 15 dos 16 textos de Tomas têm duas partes separadas por linhas em branco: uma frase de situação e uma frase de fecho. Exemplo P4 (2026-11-19): \"If Sydney Sweeney made an ad for Sales\" seguido de \"Who has a nicer bum be honest\". Os 15 são vídeos. Em Renée, 0 de 15 seguem esse padrão."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Estrutura de Renée: 11 dos 15 textos de Renée começam em minúscula (P9, P11, P14, P15, P22, P24, P25, P26, P27, P28, P30); nenhum texto de Tomas começa em minúscula. Exemplos: \"please share with me\" (P25), \"linkedin i am back from my holiday i didn't get fired yay\" (P30)."
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "A \"voz da marca\" nesta amostra são duas vozes: a de Tomas, roteirizada, com maiúscula inicial, de esquete com fecho; e a de Renée, coloquial, em primeira pessoa, de diário de criador. Raciocínio: os dois padrões de escrita não se misturam em 31 posts. Amostra: 16 e 15 posts."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Tom: humor e sátira em todos os textos que têm tema de vendas (12 de 12 são esquetes); linguagem informal (\"lfg\", \"POV\", \"yay\"); referências de cultura pop (P2 \"MTV Cribs\", P4 \"Sydney Sweeney\", P13 \"Hugh Grant and Julia Roberts\")."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Vocabulário. Contagem de posts cujo texto contém: \"sales\" 10 (P2, P3, P4, P6, P13, P20, P21, P26, P27, P29); \"linkedin\" 5; \"founder\" 4 (P7, P11, P22, P27); \"meeting\" 3 (P9, P23, P27); \"prospect\" 3 (P18, P20, P26)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Menção ao produto: o nome \"tl;dv\" aparece em 3 textos: P8 (\"LinkedIn, research by tl;dv\"), P17 (\"what do you do at tl;dv??\") e P27 (\"the tl;dv archive\", mais \"selling tl;dv\" e \"pitching tl;dv\" nos itens). Nenhum texto descreve função do produto; P27 cita \"using meeting transcripts\" como ideia de vídeo rejeitada. Nenhum post tem link."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Chamada para ação: convites explícitos à interação em 5 posts (P1, P11, P15, P25, P28); perguntas com \"?\" em 6 posts (P16, P17, P18, P21, P23, P28). Nenhum CTA comercial (sem link, sem \"teste\", sem \"agende\") nos 31. Confere com `reading.cta`."
+            },
+            { "type": "finding", "kind": "fact", "text": "Emoji: 3 posts com emoji: P1 ❤️, P14 🔥, P15 🔈. Hashtags: 0." },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Pessoas e humor: os 31 posts são de pessoas nomeadas. Três textos falam de \"my Dad\" (P19), \"my neighbour\" (P21) e \"my performance review\" (P24)."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "O conteúdo do vídeo (rostos, atores): não está no arquivo."
+            }
+          ]
+        },
+        {
+          "id": "ritmo",
+          "title": "Ritmo",
+          "blocks": [
+            {
+              "type": "note",
+              "text": "Datas diárias são confiáveis (derivadas do ID do post, `limits.notes`). Mas são a data do post original do funcionário, não a do compartilhamento pela página."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "30 posts na janela pelas datas, em 27 dias distintos; 3 dias com 2 posts (2026-10-12, 2026-11-03, 2026-11-05). Dias da semana: segunda 4, terça 6, quarta 6, quinta 8, sexta 6; 0 em sábado e domingo."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Posts por semana (segunda-feira de início): 09-28: 2; 10-05: 1; 10-12: 5; 10-19: 3; 10-26: 4; 11-02: 7; 11-09: 2; 11-16: 3; 11-23: 1; 11-30: 1; 12-07: 1; 12-14: 0; 12-21: 0. As semanas 10-05 a 11-16 somam 25 posts (média 3,6 por semana); as de 11-23 a 12-07 somam 3 (1 por semana); 2 posts em 09-28 a 10-04 (janela começa em 09-26)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "O último post da amostra é de 2026-12-09; nos 16 dias até o fim da janela (2026-12-10 a 2026-12-25) a página não compartilhou nenhum. Nesses dias, Tomas e Renée publicaram 9 posts por conta própria (seção `people`), e nenhum aparece em `posts`."
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "O ritmo de compartilhamento caiu depois de meados de novembro (3,6 por semana contra 1 por semana). Raciocínio: as duas faixas de semanas acima. Amostra: 13 semanas, 30 posts; as semanas finais podem refletir coleta (o Grok só lê o que a tela mostra) ou parada do compartilhamento, e os arquivos não separam as duas. Confiança baixa."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "O ritmo de publicação da página, nem o horário (a data é por dia)."
+            }
+          ]
+        },
+        {
+          "id": "engajamento",
+          "title": "Engajamento por tema e por formato",
+          "blocks": [
+            {
+              "type": "note",
+              "text": "Números de entrada: 31 posts, 4.229 reações, 1.160 comentários, 77 reposts (todos os posts têm pelo menos 1 repost)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Geral: reações média 136,4 e mediana 114; comentários média 37,4 e mediana 22; reposts média 2,48 e mediana 2. Razão comentários ÷ reações: 1.160 ÷ 4.229 = 0,274 (soma) e 0,161 (mediana da razão por post)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Métrica de repost: as contagens são do post original do funcionário; a tela do repost não separa as do compartilhamento (`limits.notes`). Nada nesta seção mede o desempenho do compartilhamento da página."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Concentração: P25, P19 e P30 somam 256 + 112 + 100 = 468 dos 1.160 comentários (40,3%). Por isso as médias de comentários superam as medianas (37,4 contra 22).",
+              "evidences": [
+                {
+                  "statement": "P25: 256 comentários (imagem, \"please share with me\").",
+                  "ref": "P25",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:share:7516376413415993345/"
+                },
+                {
+                  "statement": "P19: 112 comentários (vídeo, \"B2B insights ft:my Dad!\").",
+                  "ref": "P19",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7521123508421029888/"
+                },
+                {
+                  "statement": "P30: 100 comentários (vídeo, \"linkedin i am back from my holiday i didn't get fired yay\").",
+                  "ref": "P30",
+                  "url": "https://www.linkedin.com/feed/update/urn:li:ugcPost:7510901071486251008/"
+                }
+              ]
+            },
+            {
+              "type": "table",
+              "caption": "Engajamento por tema",
+              "columns": [
+                "Tema",
+                "n",
+                "Reações média / mediana",
+                "Comentários média / mediana",
+                "Reposts média / mediana",
+                "Soma C ÷ soma R",
+                "Mediana da razão"
+              ],
+              "rows": [
+                ["Esquetes sobre vendas", "12", "131,6 / 124,5", "18,1 / 15,5", "3,25 / 2,5", "217 ÷ 1.579 = 0,137", "0,121"],
+                ["Humor sobre o LinkedIn", "5", "197,2 / 180", "55,6 / 60", "2,20 / 2", "278 ÷ 986 = 0,282", "0,375"],
+                ["Pedido de interação", "5", "117,4 / 122", "76,4 / 29", "1,80 / 1", "382 ÷ 587 = 0,651", "0,468"],
+                ["(sem P25)", "4", "116,2 / 119,5", "31,5 / 27", "2,00 / 1,5", "126 ÷ 465 = 0,271", "0,319"],
+                ["Bastidores", "3", "170,0 / 107", "59,7 / 39", "2,00 / 1", "179 ÷ 510 = 0,351", "0,323"],
+                ["Vida corporativa", "3", "102,0 / 101", "14,0 / 14", "1,33 / 1", "42 ÷ 306 = 0,137", "0,136"],
+                ["Observações isoladas", "3", "87,0 / 85", "20,7 / 22", "2,67 / 3", "62 ÷ 261 = 0,238", "0,275"]
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Humor sobre o LinkedIn (n = 5) tem mediana de 180 reações contra 104 nos outros 26 posts; mediana de comentários 60 contra 20,5 (soma de comentários 278 contra 882)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Confusão de autor. Distribuição de autor por tema: esquetes de vendas, 11 de Tomas e 1 de Renée; humor sobre o LinkedIn, 4 de Renée e 1 de Tomas; pedido de interação, 4 de Renée e 1 de Tomas; bastidores, 3 de 3 de Renée."
+            },
+            {
+              "type": "table",
+              "caption": "Engajamento por autor",
+              "columns": [
+                "Autor",
+                "n",
+                "Reações média / mediana",
+                "Comentários média / mediana",
+                "Reposts média / mediana",
+                "Soma C ÷ soma R",
+                "Mediana da razão"
+              ],
+              "rows": [
+                ["Tomas Budin", "16", "131,0 / 127", "16,3 / 13,5", "3,12 / 3", "261 ÷ 2.096 = 0,125", "0,112"],
+                ["Renée Shaw", "15", "142,2 / 114", "59,9 / 39", "1,80 / 2", "899 ÷ 2.133 = 0,421", "0,323"]
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Dentro do mesmo autor: entre os posts de Tomas, esquetes de vendas (n = 11) têm mediana de 153 reações, 14 comentários e razão mediana 0,106; os outros 5 de Tomas têm mediana de 101 reações, 12 comentários e razão 0,118. Entre os de Renée, só há 1 esquete de vendas; comparar não é possível."
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "A razão comentários por reação acompanha o autor mais do que o tema: com Tomas fixo, vendas e não vendas têm razões quase iguais (0,106 e 0,118), enquanto Renée tem 0,323 contra 0,112 de Tomas. Raciocínio: a comparação dentro de Tomas elimina a diferença de autor. Amostra: 11 contra 5 posts em Tomas; confiança baixa a média. A causa (estilo de texto, pedido de comentário, o que cada vídeo mostra) não dá para afirmar."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Que humor sobre o LinkedIn rende mais que esquetes de vendas, apesar das medianas (180 contra 124,5 reações): 4 de 5 são de Renée e a amostra é 5 contra 12. O mesmo vale para pedido de interação: com P25 a soma de comentários é 382 (razão 0,651), sem ele 126 (razão 0,271), e a diferença some ao tirar um post."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Maiores e menores. Reações, maiores: P19 347; P22 271; P30 267; P3 207; P13 198. Quatro posts passam de 200 reações (P19, P22, P30, P3). Três dos cinco maiores são de Renée. Reações, menores: P27 56; P15 62; P6 66; P18 66; P5 67. Comentários, maiores: P25 256; P19 112; P30 100; P22 62; P12 60. Os cinco são de Renée. Comentários, menores: P2 6; P20 7; P6 9; P18 10. Razão comentários ÷ reações, maiores: P25 2,10; P27 0,70; P11 0,63; P15 0,47; P12 0,39 e P8 0,39. Menores: P20 e P31 (0,07), P1 e P7 (0,08). Reposts, maiores: P13 12; P7 5; com 4 reposts: P11, P16, P19, P21 e P29. Só P13 (12) fica muito acima da mediana (2)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Por mês. 2026-09: 1 post; 2026-10: 14; 2026-11: 13; 2026-12: 2; mais 1 de 2025-11."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Tendência por mês: setembro e dezembro têm 1 e 2 posts."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Reações por seguidor: não calculada. Os 38.000 seguidores são da página; as reações vêm dos posts originais dos funcionários (`limits.notes`), de outra audiência. Dividir uma pela outra daria um número sem sentido."
+            }
+          ]
+        },
+        {
+          "id": "audiencia",
+          "title": "Quem engaja (audiência) e quem fala pela marca (representantes)",
+          "blocks": [
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Amostra. `people.sample`: 7 posts lidos, 225 comentários, lista de reações lida (`reactionsListRead: true`); base `commenters-and-reactors`; contagens \"aproximadas (classificação manual)\" e \"primeira tela da lista de reações (10 por post)\". Não é o perfil dos seguidores."
+            },
+            {
+              "type": "table",
+              "caption": "Cargos (`audience.roles`). Soma dos rótulos: 222",
+              "columns": ["Cargo", "Contagem", "% de 222"],
+              "rows": [
+                ["Marketing/Conteúdo/Social/Copy", "55", "24,8%"],
+                ["Vendas/AE/SDR/BDR", "50", "22,5%"],
+                ["Outros/sem cargo claro", "40", "18,0%"],
+                ["Fundador/CEO/C-level", "30", "13,5%"],
+                ["Produto/PMM/PM", "25", "11,3%"],
+                ["Customer Success", "12", "5,4%"],
+                ["Engenharia/Dados", "10", "4,5%"]
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Setores (`audience.sectors`). Soma dos rótulos: 142. SaaS B2B 90 (63,4%), IA/Meeting & Sales tech 25 (17,6%), RH/People tech 8, Fintech 8, Saúde/Life sciences 6, Jurídico 5."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Comentadores por cargo (`commenters.byRole`): Marketing/conteúdo/social 45, Vendas 35, Fundador/CEO 25, Produto/PMM 15, Customer Success 10, Diretor/Head 10, Engenharia/dados 8; `unknownRole` 15. Soma: 148 + 15 = 163."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "A maior fatia é Marketing/Conteúdo (55), seguida de Vendas (50), nas duas contagens (`audience.roles` e `commenters.byRole`, 45 contra 35)."
+            },
+            {
+              "type": "finding",
+              "kind": "inference",
+              "text": "Quem comenta e reage nesta amostra é, em maior parte, gente de marketing/conteúdo e de vendas em SaaS B2B; o humor de vendas e o humor do LinkedIn encontram público nesses dois grupos. Amostra: 7 posts, ~225 comentários; confiança baixa a média (classificação manual e contagens que não fecham)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Inconsistência dos números: a soma dos cargos é 222, a dos comentadores por cargo é 163 e os comentários lidos são 225; a soma dos setores é 142. As três bases não se reconciliam, e `audience.note` diz que são aproximadas."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Amostra de posts: dos 7 posts da amostra de pessoas, só 3 aparecem em `posts`: P19, P22 e P30 (os 3 com mais reações). Os outros 4 (IDs 7503860185183145984, 7508896935328792576, 7506715830873710592, 7501285343485259777, citados em `engagement`) não estão entre os 31 posts analisados. P19, P22 e P30 têm 112 + 62 + 100 = 274 comentários, mais que os 225 lidos para os 7. Ou seja, a leitura foi parcial. `limits.notes` diz que a amostra são \"os 7 posts de maior reação\", mas os 7 maiores em `posts` são P19, P22, P30, P3, P13, P29 e P7 (por reações), e só 3 deles entraram."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "O perfil dos seguidores da página, nem a audiência dos esquetes de Tomas (nenhum post de Tomas está entre os 3 lidos)."
+            },
+            {
+              "type": "table",
+              "caption": "Representantes e o que postam (9 posts lidos de 2 pessoas)",
+              "columns": [
+                "Pessoa",
+                "Posts",
+                "Datas",
+                "Formatos",
+                "Reações média / mediana",
+                "Comentários média / mediana",
+                "Reposts média"
+              ],
+              "rows": [
+                ["Tomas Budin", "5", "2026-12-14 (4), 2026-12-17 (1)", "vídeo 4, imagem 1", "50,0 / 55", "3,4 / 3", "0,8"],
+                [
+                  "Renée Shaw",
+                  "4",
+                  "2026-12-21 (2), 2026-12-23, 2026-12-25",
+                  "enquete 2, documento 1, outro 1",
+                  "35,0 / 23",
+                  "15,5 / 15",
+                  "0,25"
+                ]
+              ]
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Tomas: quatro vídeos no mesmo dia (2026-12-14), do tipo \"Hollywood is lying to us.\", \"If Santa worked in Customer Success\", mais um post de imagem \"Did you see our James Bond movie? So much fun investing in such a ridiculous idea. Dream gig with a dream team 🍸\" (16 reações, 0 comentários). Renée: \"genuinely\" (enquete \"how are you doing ?\", 279 votos, 13 reações, 8 comentários); \"LinkedIn I am scheduling this ooooh i'm in the future\" (documento de 8 páginas, 31 reações, 7 comentários); \"hey LinkedIn please remember where I parked I'll be back in Jan\" (81 reações, 22 comentários); enquete \"do you write a newsletter?\" (53 votos, 15 reações, 25 comentários)."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Mesmos temas dos posts da página: esquetes de vendas e CS em Tomas, humor sobre o LinkedIn e interação em Renée."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Que os posts próprios rendem menos que os compartilhados pela página (média de 43,3 reações em 9 posts contra 136,4 em 31): os 9 são de 2026-12-14 a 2026-12-25, com poucos dias para acumular reações, e a página escolhe o que compartilhar."
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Engajamento dos representantes em outros posts. Em `engagement`: Tomas reposta 4 posts; Renée reposta 3 e comenta 2; Raphael Allstadt comenta 5; Suellen Lorga 4; Zita Bacelar Moura 3; Vignesh Nehru reage 1; Katja Vogrinec Štabuc comenta 1; Brendon Schwarz comenta 1. São 7 URLs distintas, o mesmo número de posts da amostra de pessoas."
+            }
+          ]
+        },
+        {
+          "id": "newsletter",
+          "title": "Newsletter",
+          "blocks": [
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "`newsletter.status` = `none`; nota: \"Nenhuma seção/aba de newsletter nem link /newsletters/ em Início, Sobre e Publicações da página.\""
+            },
+            {
+              "type": "finding",
+              "kind": "fact",
+              "text": "Isso permite dizer que as três abas lidas da página não mostram newsletter. A enquete própria de Renée (2026-12-21, seção `people`, fora dos 31 posts) pergunta \"do you write a newsletter?\"; é pergunta da própria Renée e não diz nada sobre a tl;dv."
+            },
+            {
+              "type": "finding",
+              "kind": "unknown",
+              "text": "Que a tl;dv não tem newsletter fora do LinkedIn."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "crossCompetitor": {
+    "status": "not_possible",
+    "blocks": [
+      {
+        "type": "finding",
+        "kind": "fact",
+        "text": "Só 1 concorrente tem amostra (tl;dv). Não há comparação possível: sem matriz comparativa, sem mapa de temas entre concorrentes, sem \"o que funciona\" por comparação."
+      },
+      {
+        "type": "finding",
+        "kind": "fact",
+        "text": "Fora desta análise: 5 concorrentes aprovados ainda sem coleta: Fireflies.ai, Otter.ai, Fathom, MeetGeek e Tactiq. Contexto de `paginas.json`, que não é comparação: Otter.ai tem `followers` 31.794; Fathom tem a página atual `fathomdotai` (seguidores `null`) e uma anterior `fathom-video` com 14.321; Fireflies.ai, MeetGeek e Tactiq não têm seguidores no arquivo; Tactiq está como `role: secondary`, os demais como `main`."
+      },
+      {
+        "type": "finding",
+        "kind": "unknown",
+        "text": "Matriz comparativa, mapa de temas, o que funciona: dependem de dois ou mais concorrentes com amostra comparável."
+      }
+    ]
+  },
+  "recommendation": {
+    "intro": "Os arquivos trazem o nome do projeto (Cally) e a lista de concorrentes, mas nenhuma descrição do que o Cally faz. A página candidata se chama \"tl;dv - AI Meeting Assistant\" (`paginas.json`). Tudo abaixo é hipótese a testar, de uma amostra de um concorrente com 31 posts compartilhados, sem post autoral.",
+    "items": [
+      {
+        "title": "Criador de conteúdo com rosto e nome próprios",
+        "kind": "hypothesis",
+        "text": "Hipótese a testar, de uma amostra de um concorrente com 31 posts compartilhados, sem post autoral.",
+        "evidence": "31 de 31 posts da página tl;dv são de dois funcionários nomeados, com cargo de criador (Tomas Budin, Renée Shaw), e os 5 posts com mais comentários são de Renée.",
+        "test": "Publicar 8 a 12 posts de uma pessoa da equipe em 6 semanas e comparar comentários por reação com o mesmo número de posts da conta da empresa."
+      },
+      {
+        "title": "Esquete curta em vídeo de duas partes (situação e fecho)",
+        "kind": "hypothesis",
+        "text": "Hipótese a testar, de uma amostra de um concorrente com 31 posts compartilhados, sem post autoral.",
+        "evidence": "15 dos 16 posts de Tomas seguem o padrão, todos em vídeo, com mediana de 127 reações (n = 16). Limite: a mediana de comentários é baixa (13,5).",
+        "test": "6 vídeos nesse formato; considerar sucesso se a mediana de reações ficar acima de 100, e comentário por reação serve para ver se o formato gera conversa."
+      },
+      {
+        "title": "Pedido direto de interação",
+        "kind": "hypothesis",
+        "text": "Hipótese a testar, de uma amostra de um concorrente com 31 posts compartilhados, sem post autoral.",
+        "evidence": "P25 (256 comentários) é um caso isolado; sem ele, o tema tem mediana de 27 comentários contra 20,5 nos demais, diferença pequena (n = 4 contra 26).",
+        "test": "4 posts com pergunta explícita contra 4 sem, no mesmo autor e formato."
+      },
+      {
+        "title": "Tom informal em inglês, sem CTA comercial",
+        "kind": "hypothesis",
+        "text": "Hipótese a testar, de uma amostra de um concorrente com 31 posts compartilhados, sem post autoral.",
+        "evidence": "0 de 31 posts com link ou CTA comercial. Não dá para afirmar o idioma certo para o Cally: a coleta é de uma página em inglês; existe uma página \"tl;dv Brasil\" que não foi lida. A língua do Cally não está nos arquivos."
+      },
+      {
+        "title": "Calendário",
+        "kind": "hypothesis",
+        "text": "Isso descreve o concorrente e não indica cadência ideal.",
+        "evidence": "O tl;dv teve posts só de segunda a sexta (30 de 30), com 3,6 por semana de 10-05 a 11-16 e 1 por semana depois.",
+        "test": "2 posts por semana por 6 semanas, dias úteis, e medir mediana de reações."
+      },
+      {
+        "title": "Lacuna a investigar, não recomendação",
+        "kind": "gap",
+        "text": "Nenhum post da amostra fala de função do produto.",
+        "evidence": "Não dá para afirmar se isso é escolha (o produto aparece em outros lugares da página) ou ausência. Falta a coleta de posts autorais da página."
+      }
+    ]
+  },
+  "confidence": {
+    "rows": [
+      {
+        "claim": "Composição da amostra (31 reposts, 2 autores, 0 autorais)",
+        "sample": "31 posts, janela 90 dias",
+        "level": "alta",
+        "reason": "dado direto, cobre a janela"
+      },
+      {
+        "claim": "Formatos (23 / 4 / 3 / 1)",
+        "sample": "31 posts",
+        "level": "alta",
+        "reason": ""
+      },
+      {
+        "claim": "Temas (12 / 5 / 5 / 3 / 3 / 3)",
+        "sample": "31 posts, só o texto",
+        "level": "média",
+        "reason": "contagem direta, classificação minha; imagem e vídeo fora do arquivo"
+      },
+      {
+        "claim": "Voz: dois padrões de escrita, inglês, sem CTA comercial",
+        "sample": "31 textos completos",
+        "level": "média a alta",
+        "reason": "para o texto; baixa para a página como marca (sem posts autorais)"
+      },
+      {
+        "claim": "Ritmo (3,6 por semana, depois 1 por semana, 0 desde 12-10)",
+        "sample": "30 posts em 13 semanas",
+        "level": "baixa",
+        "reason": "data do original, não do compartilhamento"
+      },
+      {
+        "claim": "Engajamento geral (medianas 114 / 22 / 2)",
+        "sample": "31 posts",
+        "level": "média",
+        "reason": "contagens do post original do funcionário"
+      },
+      {
+        "claim": "Diferença por tema, formato ou autor",
+        "sample": "3 a 23 posts por grupo",
+        "level": "baixa",
+        "reason": "confusão entre autor, tema e formato; 3 posts concentram 40% dos comentários"
+      },
+      {
+        "claim": "Audiência (marketing e vendas em SaaS B2B)",
+        "sample": "7 posts, ~225 comentários, 10 reatores por post",
+        "level": "baixa a média",
+        "reason": "classificação manual; só 3 dos 7 posts estão em `posts`; as somas não fecham"
+      },
+      {
+        "claim": "Representantes",
+        "sample": "2 pessoas com posts lidos (9 posts), 6 sem leitura",
+        "level": "baixa",
+        "reason": ""
+      },
+      {
+        "claim": "Newsletter `none`",
+        "sample": "3 abas da página",
+        "level": "média",
+        "reason": ""
+      },
+      {
+        "claim": "Recomendação",
+        "sample": "1 concorrente",
+        "level": "baixa",
+        "reason": "hipóteses"
+      }
+    ],
+    "nullFields": "`followers` da candidata \"tl;dv Brasil\" `null`; `profileUrl` de Vignesh Nehru `null`; `postsStatus: not_read` em 6 representantes (Raphael Allstadt, Suellen Lorga, Zita Bacelar Moura, Vignesh Nehru, Katja Vogrinec Štabuc, Brendon Schwarz); `reading` `null` nesses 6; seguidores `null` ou ausentes para Fireflies.ai, MeetGeek e Tactiq em `paginas.json`.",
+    "divergences": [
+      "`limits.notes` diz \"31 reposts\" na janela, mas P17 tem data de 2025-11-07, fora da janela (2026-09-26 a 2026-12-25). A própria nota admite: o ID é de 2025-11-07 e o post aparece como \"1 m\" (recompartilhado). Pelas datas, são 30 na janela.",
+      "`limits.notes` diz que \"11 posts anteriores a 2026-09-26 ficaram fora\" e, em outra nota, \"10 posts com data '3 m' ... gravados com inWindow:false para referência\". O JSON tem 31 posts e nenhum campo `inWindow`; esses posts de fora não estão no arquivo.",
+      "`limits.notes` diz que há detalhes de mídia no campo `media`; o campo não existe nos posts.",
+      "`reading.frequency` marca \"31 reposts na janela\" como `hypothesis`; as contas desta análise mostram 30 na janela por data.",
+      "`reading.topics` marca como `fact` um tema (\"vendas\") que cobre 12 de 31 posts.",
+      "`people`: a amostra é descrita como \"os 7 posts de maior reação\", mas só 3 estão entre os 7 maiores de `posts`; e as somas de cargos, setores e comentadores não coincidem (222, 142, 163 contra 225 comentários).",
+      "`paginas.json` tem `collectedAt` 2026-12-24 e a coleta de tl;dv tem 2026-12-25T18:51:26-03:00; a pasta se chama `2026-12-24-2`."
+    ]
+  },
+  "missing": [
+    {
+      "title": "Posts autorais da página tl;dv",
+      "text": "Hoje 0. Pedir ao Grok pelo menos 20 posts autorais (ou o aviso explícito de que a página não publicou autoralmente na janela, com a lista de abas olhadas), com a data do compartilhamento além da do original.",
+      "answers": "como a página fala por conta própria, pilares da página, ritmo da página, CTA e menção ao produto."
+    },
+    {
+      "title": "Data do compartilhamento (\"compartilhou\") de cada repost",
+      "text": "Separada da data do post original.",
+      "answers": "ritmo real de compartilhamento da página e se a queda desde meados de novembro existe."
+    },
+    {
+      "title": "Posts de fora da janela e os 4 posts da amostra de pessoas que não estão em `posts`",
+      "text": "IDs 7503860185183145984, 7508896935328792576, 7506715830873710592, 7501285343485259777.",
+      "answers": "a audiência foi lida em posts que não estão no conjunto analisado."
+    },
+    {
+      "title": "Comentários e reatores de posts de Tomas",
+      "text": "Nenhum foi lido: os 3 posts lidos em `posts` são de Renée. Ao menos 5 posts, e a lista completa de comentários dos posts com mais de 100 comentários (P19, P25, P30).",
+      "answers": "audiência dos esquetes de vendas e por que P25 teve 256 comentários."
+    },
+    {
+      "title": "O que cada vídeo e imagem mostra",
+      "text": "Duração, se o produto aparece na tela, legenda, descrição do que acontece (o campo `media`).",
+      "answers": "voz e comunicação além do texto, menção ao produto nos vídeos, o que cada formato rende."
+    },
+    {
+      "title": "Página Sobre da tl;dv",
+      "text": "Descrição, setor, tamanho, bio.",
+      "answers": "identidade e posicionamento."
+    },
+    {
+      "title": "Página tl;dv Brasil",
+      "text": "`/company/tl-dv-brasil`, pelo menos 20 posts autorais em 90 dias.",
+      "answers": "se há comunicação em português e como difere da página global."
+    },
+    {
+      "title": "Os 5 concorrentes sem coleta",
+      "text": "Fireflies.ai, Otter.ai, Fathom, MeetGeek, Tactiq, cada um com pelo menos 20 posts autorais em 90 dias, texto completo e pessoas.",
+      "answers": "libera a seção \"Entre concorrentes\" (matriz, mapa de temas, o que funciona)."
+    },
+    {
+      "title": "Descrição do projeto Cally",
+      "text": "O que faz, para quem, idioma do público.",
+      "answers": "sem ela, a recomendação continua hipótese."
+    },
+    {
+      "title": "Posts dos 6 representantes sem leitura",
+      "text": "Ao menos dos que aparecem com mais engajamento (Raphael Allstadt, Suellen Lorga, Zita Bacelar Moura).",
+      "answers": "se há mais vozes internas e o que postam."
+    }
+  ],
+  "assumptions": [
+    "A coleta analisada é a de maior sufixo para a data pedida: `coletas/2026-12-24-2/`, porque `coletas/2026-12-25` não existe e `collectedAt` de `concorrentes/tl-dv.json` é 2026-12-25.",
+    "`app-posts/tl-dv.json` não foi usado como fonte (o método manda não ler); a identidade com `concorrentes/tl-dv.json` foi confirmada por comparação.",
+    "Os temas foram atribuídos a um tema principal por post, só pelo texto; o vídeo, a imagem e o documento não estão nos arquivos.",
+    "A data de cada post é a do post original, e P17 foi mantido entre os 31 posts analisados, mesmo fora da janela pelas datas, por constar em `posts` e estar marcado como re-compartilhado em `limits.notes`.",
+    "O Cally é tratado como projeto de descrição desconhecida; a página candidata \"tl;dv - AI Meeting Assistant\" é o único indício de categoria nos arquivos, e não foi usado para afirmar nada sobre o produto.",
+    "Os números das seções de pessoas (cargos, setores) são tomados como estão, com a ressalva de que são aproximados e não reconciliáveis."
+  ]
+}
