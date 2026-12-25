@@ -1,6 +1,7 @@
 // @domain/competitor-analysis/enterprise/entities
 export * from '@domain/competitor-analysis/enterprise/entities/channel-analysis'
 export * from '@domain/competitor-analysis/enterprise/entities/competitor'
+export * from '@domain/competitor-analysis/enterprise/entities/linkedin-analysis'
 export * from '@domain/competitor-analysis/enterprise/entities/linkedin-competitor-data'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-competitor-data'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round'
@@ -9,6 +10,7 @@ export * from '@domain/competitor-analysis/enterprise/entities/seo-round-documen
 // @domain/competitor-analysis/application/repositories
 export * from '@domain/competitor-analysis/application/repositories/channel-analysis'
 export * from '@domain/competitor-analysis/application/repositories/competitor'
+export * from '@domain/competitor-analysis/application/repositories/linkedin-analysis'
 export * from '@domain/competitor-analysis/application/repositories/linkedin-competitor'
 export * from '@domain/competitor-analysis/application/repositories/seo-round'
 
@@ -34,8 +36,10 @@ export * from '@domain/competitor-analysis/application/use-cases/competitor/list
 export * from '@domain/competitor-analysis/application/use-cases/competitor/mark-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/competitor/save-competitors'
 export * from '@domain/competitor-analysis/application/use-cases/competitor/set-competitors-approval'
+export * from '@domain/competitor-analysis/application/use-cases/linkedin/get-linkedin-analysis'
 export * from '@domain/competitor-analysis/application/use-cases/linkedin/get-linkedin-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/linkedin/list-linkedin-competitors'
+export * from '@domain/competitor-analysis/application/use-cases/linkedin/save-linkedin-analysis'
 export * from '@domain/competitor-analysis/application/use-cases/linkedin/save-linkedin-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/seo/create-seo-round'
 export * from '@domain/competitor-analysis/application/use-cases/seo/find-project-competitor'

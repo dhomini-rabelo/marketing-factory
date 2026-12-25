@@ -12,8 +12,10 @@ import { setCompetitorsApproval } from '@infra/http/routes/competitor/set-compet
 import { getDocument } from '@infra/http/routes/document/get-document'
 import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
+import { getLinkedinAnalysis } from '@infra/http/routes/linkedin/get-linkedin-analysis'
 import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-competitor'
 import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
+import { saveLinkedinAnalysis } from '@infra/http/routes/linkedin/save-linkedin-analysis'
 import { saveLinkedinCompetitor } from '@infra/http/routes/linkedin/save-linkedin-competitor'
 import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
@@ -42,6 +44,8 @@ app.put('/projects/:id/documents', saveDocument)
 app.put('/projects/:id/channels/linkedin/competitors/:name', saveLinkedinCompetitor)
 app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetitor)
 app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
+app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
+app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)

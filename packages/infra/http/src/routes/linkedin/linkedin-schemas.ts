@@ -31,8 +31,8 @@ const MAX_NEWSLETTER_FREQUENCY = 100
 const MAX_EDITIONS = 5
 const MAX_EDITION_TITLE = 200
 
-const urlSchema = z.string().url().max(MAX_URL)
-const dateSchema = z.string().refine((value) => !Number.isNaN(Date.parse(value)))
+export const urlSchema = z.string().url().max(MAX_URL)
+export const dateSchema = z.string().refine((value) => !Number.isNaN(Date.parse(value)))
 const countSchema = z.number().int().min(0).nullable()
 const positiveCountSchema = z.number().int().min(1)
 

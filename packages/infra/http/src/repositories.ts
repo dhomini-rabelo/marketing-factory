@@ -3,6 +3,7 @@ import {
   SqliteChannelAnalysisRepository,
   SqliteCompetitorRepository,
   SqliteDocumentRepository,
+  SqliteLinkedinAnalysisRepository,
   SqliteLinkedinCompetitorRepository,
   SqliteProjectRepository,
   SqliteSeoRoundRepository,
@@ -16,3 +17,4 @@ export const channelAnalysisRepository = new SqliteChannelAnalysisRepository(dat
 export const competitorRepository = new SqliteCompetitorRepository(database)
 export const seoRoundRepository = new SqliteSeoRoundRepository(database)
 export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorRepository(database)
+export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
