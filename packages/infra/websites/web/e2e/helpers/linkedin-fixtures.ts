@@ -81,3 +81,80 @@ export async function saveLinkedinFixturesViaApi(
 
   await saveChannelViaApi(request, projectId, 'linkedin', synthesis)
 }
+
+export const ANALYSIS_EVIDENCE_URL = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/'
+export const ANALYSIS_COLLECTED_AT = '2026-12-06T15:20:00-03:00'
+export const ANALYSIS_TABLE_CAPTION = 'Formatos por concorrente'
+
+type LinkedinAnalysisBody = Record<string, unknown>
+
+export function buildLinkedinAnalysisBody(overrides: LinkedinAnalysisBody = {}): LinkedinAnalysisBody {
+  const competitors = readLinkedinCompetitorFixtures().competitors.map((competitor) => competitor.name)
+  return {
+    schema: 'linkedin-analysis-v1',
+    analyzedAt: '2026-12-10',
+    collectedAt: ANALYSIS_COLLECTED_AT,
+    collectionFolder: 'coletas/2026-12-06',
+    competitors,
+    missingCompetitors: [],
+    opening: {
+      question: 'O que os concorrentes publicam no LinkedIn?',
+      answer: 'Publicam carrossel e texto curto, com ritmo semanal.',
+      certainty: 'média',
+      certaintyReason: 'Amostra de posts recentes de cada concorrente.',
+      unknowns: [{ item: 'Alcance real dos posts', searchedIn: 'página pública' }],
+    },
+    conclusions: [
+      {
+        text: 'Carrossel concentra as maiores reações.',
+        kind: 'fact',
+        certainty: 'alta',
+        evidences: [
+          { statement: 'Post com mais reações da amostra', ref: 'P1', url: ANALYSIS_EVIDENCE_URL, competitor: competitors[0] },
+        ],
+      },
+      { text: 'A frequência sobe às terças.', kind: 'inference', certainty: 'baixa', evidences: [] },
+    ],
+    base: { files: [{ name: 'alfa-pesquisa.json', use: 'Posts da Alfa Pesquisa' }], samples: [] },
+    competitorReports: [
+      {
+        competitor: competitors[0],
+        sections: [{ id: 'formatos', title: 'Formatos', blocks: [{ type: 'note', text: 'Predomina carrossel.' }] }],
+      },
+    ],
+    crossCompetitor: {
+      status: 'done',
+      blocks: [
+        {
+          type: 'table',
+          caption: ANALYSIS_TABLE_CAPTION,
+          columns: ['Concorrente', 'Formato'],
+          rows: [[competitors[0], 'Carrossel']],
+        },
+      ],
+    },
+    recommendation: {
+      intro: 'Testar carrossel semanal.',
+      items: [
+        { title: 'Carrossel às terças', kind: 'hypothesis', text: 'Publicar às terças.', evidence: 'Conclusão 2', test: 'Quatro semanas' },
+      ],
+    },
+    confidence: {
+      rows: [{ claim: 'Carrossel engaja mais', sample: 'Posts lidos', level: 'média', reason: 'Amostra pequena' }],
+      nullFields: null,
+      divergences: [],
+    },
+    missing: [{ title: 'Impressões', text: 'Não aparecem na página pública.', answers: 'Alcance real' }],
+    assumptions: ['Reações públicas representam o engajamento.'],
+    ...overrides,
+  }
+}
+
+export async function putLinkedinAnalysis(
+  request: APIRequestContext,
+  projectId: string,
+  body: LinkedinAnalysisBody,
+): Promise<void> {
+  const response = await request.put(`${API_URL}/projects/${projectId}/channels/linkedin/analysis`, { data: body })
+  expect([HTTP_OK, HTTP_CREATED]).toContain(response.status())
+}

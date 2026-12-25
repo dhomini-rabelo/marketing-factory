@@ -1,6 +1,10 @@
 import { mkdirSync } from 'node:fs'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import {
+  ANALYSIS_EVIDENCE_URL,
+  ANALYSIS_TABLE_CAPTION,
+  buildLinkedinAnalysisBody,
+  putLinkedinAnalysis,
   readLinkedinCompetitorFixtures,
   saveLinkedinCompetitorViaApi,
   saveLinkedinFixturesViaApi,
@@ -860,5 +864,132 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(copyGrokButton(page)).toBeVisible()
     await expect(copyAnalysisButton(page)).toBeVisible()
     await captureProof(page, 'r34-600-empilhado')
+  })
+})
+
+test.describe('linkedin channel page analysis section', () => {
+  const analysisSection = (page: Page) => section(page, 'Análise')
+  const stateNotice = (page: Page, state: string) => analysisSection(page).locator(`[data-estado="${state}"]`)
+  const ANALYSIS_URL_PATTERN = '**/channels/linkedin/analysis'
+
+  async function captureAnalysisProof(page: Page, name: string): Promise<void> {
+    const directory = process.env.PROOF_SCREENSHOT_DIR
+    if (!directory) return
+    mkdirSync(directory, { recursive: true })
+    await analysisSection(page).screenshot({ path: `${directory}/${name}.png` })
+  }
+
+  test('S53 com a análise gravada mostra Resumo, conclusões numeradas, evidência com link, tabela, Recomendação, Confiança e "O que falta coletar"', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLinkedinPage(page, projectId)
+
+    const analysis = analysisSection(page)
+    await expect(analysis.getByRole('heading', { name: 'Análise', level: 2 })).toBeVisible()
+    await expect(analysis.getByRole('heading', { name: 'Resumo', level: 3 })).toBeVisible()
+    await expect(analysis.getByText('Publicam carrossel e texto curto, com ritmo semanal.')).toBeVisible()
+    await expect(analysis.locator('[data-conclusao="1"]')).toContainText('Carrossel concentra as maiores reações.')
+    await expect(analysis.locator('[data-conclusao="2"]')).toContainText('A frequência sobe às terças.')
+
+    await expect(analysis.locator('[data-evidencia]')).toHaveCount(0)
+    await analysis.locator('[data-conclusao="1"]').getByRole('button', { name: /1 evidência/ }).click()
+    const evidenceLink = analysis.locator('[data-evidencia]').getByRole('link', { name: 'Ver post' })
+    await expect(evidenceLink).toHaveAttribute('href', ANALYSIS_EVIDENCE_URL)
+    await expect(evidenceLink).toHaveAttribute('rel', 'noopener noreferrer')
+
+    await expect(analysis.locator(`[data-tabela="${ANALYSIS_TABLE_CAPTION}"]`)).toBeVisible()
+    for (const title of ['Recomendação', 'Confiança e limites', 'O que falta coletar']) {
+      await expect(analysis.getByRole('heading', { name: title, level: 3 })).toBeVisible()
+    }
+    await expect(stateNotice(page, 'parcial')).toHaveCount(0)
+    await expect(stateNotice(page, 'desatualizada')).toHaveCount(0)
+    await captureAnalysisProof(page, 'r35-analise-completa')
+  })
+
+  test('S54 sem análise gravada mostra o estado vazio com a instrução do passo 2, sem erro', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    await expect(stateNotice(page, 'vazio')).toContainText('A análise ainda não foi feita')
+    await expect(analysisSection(page).getByRole('alert')).toHaveCount(0)
+    await captureAnalysisProof(page, 'r35-analise-vazia')
+  })
+
+  test('S55 se a análise falha ao carregar mostra o erro e "Tentar de novo" carrega a análise', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    let isFailing = true
+    await page.route(ANALYSIS_URL_PATTERN, async (route) => {
+      if (isFailing) {
+        await route.fulfill({
+          status: 500,
+          contentType: 'application/json',
+          body: JSON.stringify({ error: { code: 'INTERNAL', message: 'Falhou' } }),
+        })
+        return
+      }
+      await route.continue()
+    })
+    await openLinkedinPage(page, projectId)
+
+    await expect(stateNotice(page, 'erro')).toContainText('Não foi possível carregar a análise.')
+    await captureAnalysisProof(page, 'r35-analise-erro')
+
+    isFailing = false
+    await analysisSection(page).getByRole('button', { name: 'Tentar de novo' }).click()
+
+    await expect(analysisSection(page).locator('[data-conclusao="1"]')).toBeVisible()
+    await expect(stateNotice(page, 'erro')).toHaveCount(0)
+  })
+
+  test('S56 análise que cobre menos concorrentes e é mais antiga que a coleta mostra os avisos "parcial" e "desatualizada"', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    const names = FIXTURES.competitors.map((competitor) => competitor.name)
+    await putLinkedinAnalysis(
+      request,
+      projectId,
+      buildLinkedinAnalysisBody({
+        collectedAt: '2026-11-01',
+        competitors: names.slice(0, 3),
+        missingCompetitors: names.slice(3),
+        competitorReports: [],
+      }),
+    )
+    await openLinkedinPage(page, projectId)
+
+    await expect(stateNotice(page, 'parcial')).toContainText(`cobre 3 de ${names.length} concorrentes aprovados`)
+    await expect(stateNotice(page, 'parcial')).toContainText(`faltam ${names.slice(3).join(', ')}`)
+    await expect(stateNotice(page, 'desatualizada')).toContainText('Há coleta mais nova (06/12) que a análise (01/11)')
+    await expect(analysisSection(page).locator('[data-conclusao="1"]')).toBeVisible()
+    await captureAnalysisProof(page, 'r35-analise-avisos')
+  })
+
+  test('S57 o chip da navegação rola até a parte e a seção Análise vem antes do bloco de achados', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    await page.setViewportSize({ width: 1440, height: 700 })
+    await openLinkedinPage(page, projectId)
+
+    const analysis = analysisSection(page)
+    const part = analysis.locator('[data-parte="premissas"]')
+    const analysisBox = await analysis.boundingBox()
+    const scoreBox = await page.getByRole('region', { name: 'Nota do canal' }).boundingBox()
+    const findingsBox = await page.getByRole('region', { name: 'Formato', exact: true }).boundingBox()
+    expect(analysisBox).not.toBeNull()
+    expect(scoreBox).not.toBeNull()
+    expect(findingsBox).not.toBeNull()
+    expect((analysisBox?.y ?? 0) + (analysisBox?.height ?? 0)).toBeLessThanOrEqual(scoreBox?.y ?? 0)
+    expect((analysisBox?.y ?? 0) + (analysisBox?.height ?? 0)).toBeLessThanOrEqual(findingsBox?.y ?? 0)
+
+    await expect(part).not.toBeInViewport()
+    await analysis.getByRole('navigation', { name: 'Partes da análise' }).getByRole('button', { name: 'Premissas' }).click()
+    await expect(part).toBeInViewport()
   })
 })
