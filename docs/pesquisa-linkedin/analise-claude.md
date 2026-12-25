@@ -89,10 +89,22 @@ A seção é obrigatória e traz, por afirmação-chave, o tamanho da amostra (p
 
 Seção final obrigatória. Concreta: quantos concorrentes ainda sem leitura, quantos posts autorais por concorrente, janela, o que o Grok precisa trazer (texto completo, comentários, perfis, página Sobre) e quais perguntas do relatório cada coleta passa a responder.
 
+## Gravar na API
+
+Além do `analise.md`, o Claude grava a mesma análise no app para a tela do canal mostrá-la:
+
+`PUT {API_URL}/projects/{projectId}/channels/linkedin/analysis`, `Content-Type: application/json`. O prompt do painel traz a URL e o id do projeto já preenchidos. O formato do corpo, com um exemplo mínimo válido, está em [`analise-api.md`](./analise-api.md).
+
+- Monte o corpo a partir do que já está no `analise.md`: Resumo vira `opening` e `conclusions`, cada bloco de concorrente vira um item de `competitorReports`, Recomendação, Confiança e limites e "O que falta coletar" viram `recommendation`, `confidence` e `missing`.
+- Mantenha as marcas (`fact`, `inference`, `unknown`) e os P-ids e urls das evidências.
+- Confira a resposta: `201` (primeira gravação) ou `200` (substituiu). Com `400`, corrija os campos apontados e envie de novo. Não afrouxe o conteúdo para caber.
+- O que a coleta não traz não se inventa: vai em `opening.unknowns` e em `missing`.
+
 ## Como o Claude roda a análise
 
 1. Ler os arquivos da tabela acima (poucos KB cada).
 2. Calcular as contagens e médias com um script simples sobre `concorrentes/*.json`, em vez de contar de cabeça; copiar os números para o relatório.
 3. Escrever `analise.md` na pasta da coleta, em português, seguindo a estrutura.
 4. Reler cada afirmação: tem marca, link ou raciocínio, e a amostra que a sustenta?
-5. Mostrar ao usuário o resumo e a lista do que falta coletar.
+5. Gravar a mesma análise na API (seção "Gravar na API") e conferir o `201` ou `200`.
+6. Mostrar ao usuário o resumo e a lista do que falta coletar.
