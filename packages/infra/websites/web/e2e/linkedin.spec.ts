@@ -599,6 +599,13 @@ test.describe('linkedin channel page research status panel', () => {
   const copyAnalysisButton = (page: Page) => panel(page).getByRole('button', { name: 'Copiar prompt', exact: true })
   const copyGrokButton = (page: Page) => panel(page).getByRole('button', { name: 'Copiar prompt do Grok' })
 
+  const promptDetails = (step: Locator) => step.locator('details')
+
+  async function openPrompt(step: Locator): Promise<void> {
+    await promptDetails(step).locator('summary').click()
+    await expect(promptDetails(step)).toHaveAttribute('open', '')
+  }
+
   async function captureProof(page: Page, name: string): Promise<void> {
     const directory = process.env.PROOF_SCREENSHOT_DIR
     if (!directory) return
@@ -629,6 +636,7 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[0].name)
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[total - 1].name)
     await expect(collectStep(page)).toContainText('docs/pesquisa-linkedin/prompt-grok.md')
+    await openPrompt(collectStep(page))
     await expect(grokPromptBox(page)).toBeVisible()
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
     await expect(analysisStep(page)).toContainText('depende do passo 1')
@@ -810,5 +818,47 @@ test.describe('linkedin channel page research status panel', () => {
     expect(copied).toContain(`A API do app fica em \`${API_URL}\``)
     expect(copied).not.toContain('troque pelo id')
     await captureProof(page, 'r29-grok-copiado')
+  })
+
+  test('S51 em 1440px os dois cartões ficam lado a lado na mesma linha, com o prompt recolhido e o Copiar visível', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLinkedinPage(page, projectId)
+
+    const collectBox = await collectStep(page).boundingBox()
+    const analysisBox = await analysisStep(page).boundingBox()
+    expect(collectBox?.y).toBe(analysisBox?.y)
+    expect(analysisBox?.x).toBeGreaterThan((collectBox?.x ?? 0) + (collectBox?.width ?? 0) - 1)
+    await expect(promptDetails(collectStep(page))).not.toHaveAttribute('open', '')
+    await expect(promptDetails(analysisStep(page))).not.toHaveAttribute('open', '')
+    await expect(grokPromptBox(page)).toBeHidden()
+    await expect(promptBox(page)).toBeHidden()
+    await expect(copyGrokButton(page)).toBeVisible()
+    await expect(copyAnalysisButton(page)).toBeVisible()
+    await captureProof(page, 'r34-1440-recolhido')
+
+    await openPrompt(analysisStep(page))
+    await expect(promptBox(page)).toBeVisible()
+    await expect(copyAnalysisButton(page)).toBeVisible()
+    const collectAfterOpen = await collectStep(page).boundingBox()
+    expect(collectAfterOpen?.height).toBe(collectBox?.height)
+    await captureProof(page, 'r34-1440-expandido')
+  })
+
+  test('S52 em 600px os cartões empilham, com o Passo 1 acima do Passo 2 e o Copiar visível', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await page.setViewportSize({ width: 600, height: 900 })
+    await openLinkedinPage(page, projectId)
+
+    const collectBox = await collectStep(page).boundingBox()
+    const analysisBox = await analysisStep(page).boundingBox()
+    expect(analysisBox?.y).toBeGreaterThan((collectBox?.y ?? 0) + (collectBox?.height ?? 0) - 1)
+    await expect(promptDetails(collectStep(page))).not.toHaveAttribute('open', '')
+    await expect(copyGrokButton(page)).toBeVisible()
+    await expect(copyAnalysisButton(page)).toBeVisible()
+    await captureProof(page, 'r34-600-empilhado')
   })
 })

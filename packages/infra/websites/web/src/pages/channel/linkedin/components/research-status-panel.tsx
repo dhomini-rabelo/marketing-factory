@@ -31,18 +31,18 @@ export function ResearchStatusPanel({ projectId, approved, fetched, hasError }: 
     <section
       aria-label="Status da pesquisa e próximo passo"
       data-secao="Status da pesquisa"
-      className="grid gap-3 rounded-3 bg-card p-5 shadow-2"
+      className="grid gap-2.5 rounded-3 bg-card p-4 shadow-2"
     >
-      <h2 className="font-brand text-[22px] font-extrabold tracking-[-0.02em]">Status da pesquisa e próximo passo</h2>
+      <h2 className="font-brand text-[16px] font-extrabold tracking-[-0.02em]">Status da pesquisa e próximo passo</h2>
       {hasError ? (
         <p data-aviso="status-indisponivel" className="text-[13.5px] text-attention">
           {STATUS_UNAVAILABLE_TEXT}
         </p>
       ) : (
-        <>
+        <div className="grid grid-cols-2 items-start gap-3 max-[819px]:grid-cols-1">
           <ResearchCollectStep status={status} grokPromptText={grokPromptText} />
           <ResearchAnalysisStep status={status} promptText={promptText} />
-        </>
+        </div>
       )}
     </section>
   )

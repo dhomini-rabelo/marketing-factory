@@ -72,3 +72,53 @@ describe('ResearchStatusPanel Grok prompt', () => {
     expect(screen.queryByLabelText('Prompt para o Grok')).not.toBeInTheDocument()
   })
 })
+
+describe('ResearchStatusPanel compact cards', () => {
+  it('shows both prompts collapsed and expands one with "Ver prompt"', async () => {
+    const { user } = renderPanel([buildFetched('Alfa Pesquisa', 'complete')])
+
+    const grokDetails = (await screen.findByLabelText('Prompt para o Grok')).closest('details') as HTMLDetailsElement
+    const claudeDetails = screen.getByLabelText('Prompt para o Claude Code').closest('details') as HTMLDetailsElement
+    expect(grokDetails.open).toBe(false)
+    expect(claudeDetails.open).toBe(false)
+
+    await user.click(within(grokDetails).getByText('Ver prompt'))
+
+    expect(grokDetails.open).toBe(true)
+    expect(claudeDetails.open).toBe(false)
+  })
+
+  it('copies the prompt without expanding it', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    const { user } = renderPanel([buildFetched('Alfa Pesquisa', 'complete')])
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const box = await screen.findByLabelText('Prompt para o Claude Code')
+    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+
+    expect(writeText).toHaveBeenCalledWith(box.textContent)
+    expect((box.closest('details') as HTMLDetailsElement).open).toBe(false)
+  })
+
+  it('opens the prompt when copying fails so the text can be selected', async () => {
+    const writeText = vi.fn().mockRejectedValue(new Error('denied'))
+    const { user } = renderPanel([])
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
+
+    const box = await screen.findByLabelText('Prompt para o Grok')
+    await user.click(screen.getByRole('button', { name: GROK_BUTTON }))
+
+    expect(await screen.findByRole('alert')).toBeInTheDocument()
+    expect((box.closest('details') as HTMLDetailsElement).open).toBe(true)
+  })
+
+  it('keeps the copy button outside the collapsible prompt and lists names with the full text as title', async () => {
+    renderPanel([buildFetched('Alfa Pesquisa', 'partial')])
+
+    const copyButton = await screen.findByRole('button', { name: GROK_BUTTON })
+    expect(copyButton.closest('details')).toBeNull()
+    const missingList = document.querySelector('[data-lista="faltam"]')
+    expect(missingList).toHaveAttribute('title', 'Faltam: Beta Insights')
+    expect(missingList).toHaveClass('line-clamp-2')
+  })
+})
