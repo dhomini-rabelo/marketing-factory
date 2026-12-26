@@ -2,7 +2,6 @@ import type {
   ContentChapter,
   ChannelChapter,
   EvidenceMarket,
-  OpportunitiesChapter,
   StudyMarket,
 } from '@/api/models/youtube-research-chapters'
 import { UNSTATED_MARKET_LABEL } from '@/layout/utils/research/research-labels'
@@ -24,10 +23,4 @@ export const THEME_DIRECTION_LABELS: Record<ContentChapter['themes'][number]['di
   falling: 'em queda',
   saturated: 'saturado',
   unclear: 'sem direção clara',
-}
-
-export const SPACE_MISSING_LABELS: Record<OpportunitiesChapter['spaces'][number]['missing'], string> = {
-  promise: 'falta promessa',
-  content: 'falta conteúdo',
-  answer: 'falta resposta',
 }

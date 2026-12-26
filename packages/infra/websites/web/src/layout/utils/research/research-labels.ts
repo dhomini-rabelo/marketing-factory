@@ -1,4 +1,4 @@
-import type { Certainty, ResearchEvidence } from '@/api/models/research'
+import type { Certainty, ResearchEvidence, ResearchSpace } from '@/api/models/research'
 
 export const NOT_FOUND_TEXT = 'não achado nas páginas abertas'
 
@@ -26,4 +26,10 @@ export const WARNING_LABELS: Record<ResearchEvidence['warnings'][number], string
   unverified_quote: 'frase não conferida na página',
   approximate_date: 'data aproximada',
   market_from_language: 'mercado deduzido do idioma',
+}
+
+export const SPACE_MISSING_LABELS: Record<ResearchSpace['missing'], string> = {
+  promise: 'falta promessa',
+  content: 'falta conteúdo',
+  answer: 'falta resposta',
 }

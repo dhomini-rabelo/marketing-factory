@@ -9,6 +9,7 @@ import type {
   MarketOverviewChapter,
   MarketResearch,
   MarketSide,
+  MarketSummaryChapter,
 } from '@/api/models/market-research'
 import { buildMarketResearchScope } from '@/pages/project-home/utils/build-market-research-scope'
 
@@ -189,6 +190,52 @@ export const COMPETITORS_CHAPTER: MarketCompetitorsChapter = {
     { ...buildFinding('cobranca', 'abroad', 'A cobrança surpreende'), brands: ['Calendly'] },
   ],
   otherBrands: [{ id: 'doctoralia', name: 'Doctoralia', role: 'aparece em comparativos', evidences: [HOME_EVIDENCE] }],
+}
+
+export const SUMMARY_CHAPTER: MarketSummaryChapter = {
+  opening: buildOpening('O que a pesquisa mostra?', 'o conjunto'),
+  conclusions: [
+    {
+      id: 'telefone',
+      text: 'A marcação ainda passa pelo telefone.',
+      markets: ['home'],
+      certainty: 'medium',
+      evidences: [{ ...HOME_EVIDENCE, chapterId: 'market' }],
+    },
+  ],
+  crossReading: [
+    {
+      id: 'faltas',
+      pain: 'Paciente falta sem avisar',
+      market: 'home',
+      customers: buildClaim('A recepção liga para confirmar'),
+      promisedBy: buildClaim('AgendaJá promete menos faltas'),
+      criticized: buildClaim('Lembrete que não chega'),
+      suggests: 'Há dor sem resposta clara.',
+      doesNotProve: 'Não mede quantas clínicas sofrem.',
+    },
+  ],
+  spaces: [
+    {
+      id: 'confirmacao',
+      title: 'Confirmação sem telefonema',
+      pain: 'Paciente falta sem avisar',
+      market: 'home',
+      missing: 'answer',
+      proof: buildClaim('Clínicas confirmam à mão'),
+      counterproof: buildClaim('AgendaJá já envia SMS'),
+      certainty: 'low',
+      certaintyReason: 'Uma fonte só.',
+      searchedIn: 'sites das marcas',
+      wouldConfirm: 'entrevistas com recepções',
+    },
+  ],
+  reading: {
+    pagesOpened: 27,
+    webSearches: 24,
+    note: 'Parte das páginas foi lida só no resultado de busca.',
+    notCollected: [{ item: 'Preço da Calendly em euros', reason: 'não está publicado' }],
+  },
 }
 
 export const MARKET_RESEARCH: MarketResearch = {

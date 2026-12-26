@@ -5,13 +5,14 @@ import { ResearchGaps } from '@/pages/project-home/components/advanced-research/
 import { CompetitorsChapter } from '@/pages/project-home/components/chapters/competitors/competitors-chapter'
 import { CustomersChapter } from '@/pages/project-home/components/chapters/customers/customers-chapter'
 import { MarketChapter } from '@/pages/project-home/components/chapters/market/market-chapter'
+import { SummaryChapter } from '@/pages/project-home/components/chapters/summary/summary-chapter'
 import { buildMarketResearchScope } from '@/pages/project-home/utils/build-market-research-scope'
 import { MARKET_CHAPTER_ORDER, MARKET_CHAPTERS } from '@/pages/project-home/utils/market-chapters'
 
 export function MarketResearchChapters({ research }: { research: MarketResearch }) {
-  const { market, customers, competitors } = research.chapters
+  const { summary, market, customers, competitors } = research.chapters
   const scope = buildMarketResearchScope(research.homeMarket)
-  const savedChapters = MARKET_CHAPTER_ORDER.filter((chapterId) => chapterId !== 'summary' && research.chapters[chapterId] !== null)
+  const savedChapters = MARKET_CHAPTER_ORDER.filter((chapterId) => research.chapters[chapterId] !== null)
   const lastResearchedAt = Object.values(research.chapters)
     .flatMap((chapter) => (chapter ? [chapter.researchedAt] : []))
     .sort()
@@ -32,6 +33,7 @@ export function MarketResearchChapters({ research }: { research: MarketResearch 
       }
     >
       <ResearchGaps chapters={research.chapters} />
+      {summary && <SummaryChapter chapter={summary.data} scope={scope} />}
       {market && <MarketChapter chapter={market.data} scope={scope} />}
       {customers && <CustomersChapter chapter={customers.data} scope={scope} />}
       {competitors && <CompetitorsChapter chapter={competitors.data} scope={scope} homeMarket={research.homeMarket} />}

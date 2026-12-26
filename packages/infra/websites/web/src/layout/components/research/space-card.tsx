@@ -1,14 +1,17 @@
-import type { OpportunitiesChapter } from '@/api/models/youtube-research-chapters'
-import { SpaceClaim } from '@/pages/youtube/components/chapters/opportunities/space-claim'
-import { SpaceField } from '@/pages/youtube/components/chapters/opportunities/space-field'
-import { CERTAINTY_LABELS } from '@/layout/utils/research/research-labels'
-import { MARKET_LABELS, SPACE_MISSING_LABELS } from '@/pages/youtube/utils/study-labels'
+import type { ResearchSpace } from '@/api/models/research'
+import { SpaceClaim } from '@/layout/components/research/space-claim'
+import { SpaceField } from '@/layout/components/research/space-field'
+import { useResearchScope } from '@/layout/contexts/research-scope-context'
+import { CERTAINTY_LABELS, SPACE_MISSING_LABELS } from '@/layout/utils/research/research-labels'
+import { formatMarket } from '@/layout/utils/research/research-scope'
 
-export function SpaceCard({ space }: { space: OpportunitiesChapter['spaces'][number] }) {
+export function SpaceCard({ space }: { space: ResearchSpace }) {
+  const { markets } = useResearchScope()
+
   return (
     <article aria-label={space.title} className="grid min-w-0 content-start gap-2 break-words rounded-3 bg-card p-3.5 shadow-1">
       <p className="flex flex-wrap gap-1.5">
-        {[SPACE_MISSING_LABELS[space.missing], MARKET_LABELS[space.market]].map((tag) => (
+        {[SPACE_MISSING_LABELS[space.missing], formatMarket(markets, space.market)].map((tag) => (
           <span key={tag} className="rounded-full bg-code-bg px-2 py-0.5 text-[10.5px] font-bold">
             {tag}
           </span>

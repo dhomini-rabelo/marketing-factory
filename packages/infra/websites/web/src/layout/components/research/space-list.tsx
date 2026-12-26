@@ -1,9 +1,9 @@
-import type { OpportunitiesChapter } from '@/api/models/youtube-research-chapters'
-import { SpaceCard } from '@/pages/youtube/components/chapters/opportunities/space-card'
+import type { ResearchSpace } from '@/api/models/research'
 import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { SpaceCard } from '@/layout/components/research/space-card'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
-export function SpaceList({ spaces }: { spaces: OpportunitiesChapter['spaces'] }) {
+export function SpaceList({ spaces }: { spaces: ResearchSpace[] }) {
   const { state, actions } = useCappedItems(spaces)
 
   if (spaces.length === 0) return <p className="text-[13px] text-ink-3">Nenhum espaço do mercado na pesquisa.</p>

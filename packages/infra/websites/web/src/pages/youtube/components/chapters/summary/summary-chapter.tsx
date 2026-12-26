@@ -1,6 +1,7 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { ConclusionList } from '@/layout/components/research/conclusion-list'
-import { ReadingCoverage } from '@/pages/youtube/components/chapters/summary/reading-coverage'
+import { ReadingCoverage } from '@/layout/components/research/reading-coverage'
+import { SampleCounts } from '@/pages/youtube/components/chapters/summary/sample-counts'
 import { ChapterOpening } from '@/layout/components/research/chapter-opening'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ChapterSection } from '@/layout/components/research/chapter-section'
@@ -21,7 +22,9 @@ export function SummaryChapter({ research }: { research: YoutubeResearch }) {
         <ConclusionList conclusions={summary.conclusions} />
       </ChapterPart>
       <ChapterPart id="coleta" title="O que foi lido">
-        <ReadingCoverage sample={research.sample} reading={summary.reading} />
+        <ReadingCoverage reading={summary.reading}>
+          <SampleCounts sample={research.sample} />
+        </ReadingCoverage>
       </ChapterPart>
     </ChapterSection>
   )

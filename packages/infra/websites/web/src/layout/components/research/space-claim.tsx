@@ -1,8 +1,8 @@
-import type { Claim } from '@/api/models/youtube-research-chapters'
+import type { ResearchClaim } from '@/api/models/research'
 import { EvidenceList } from '@/layout/components/research/evidence-list'
 import { formatCount } from '@/pages/seo/utils/format-count'
 
-export function SpaceClaim({ claim }: { claim: Claim }) {
+export function SpaceClaim({ claim }: { claim: ResearchClaim }) {
   return (
     <>
       <p>{claim.text}</p>

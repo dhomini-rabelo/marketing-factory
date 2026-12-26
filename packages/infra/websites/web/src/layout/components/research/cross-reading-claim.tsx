@@ -1,9 +1,9 @@
-import type { Claim } from '@/api/models/youtube-research-chapters'
+import type { ResearchClaim } from '@/api/models/research'
 import { EvidenceList } from '@/layout/components/research/evidence-list'
 
 type CrossReadingClaimProps = {
   title: string
-  claim: Claim
+  claim: ResearchClaim
 }
 
 export function CrossReadingClaim({ title, claim }: CrossReadingClaimProps) {

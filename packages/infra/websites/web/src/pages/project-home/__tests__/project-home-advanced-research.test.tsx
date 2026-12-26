@@ -1,12 +1,12 @@
 import { screen, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorApproval, CompetitorRole, type Competitor, type CompetitorsList } from '@/api/models/competitor'
 import type { MarketResearch } from '@/api/models/market-research'
 import { ProjectPhase, ProjectPlatform, type Project } from '@/api/models/project'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { COMPETITORS_CHAPTER, MARKET_RESEARCH } from '@/pages/project-home/__tests__/utils/market-research-fixture'
+import { COMPETITORS_CHAPTER, MARKET_RESEARCH, SUMMARY_CHAPTER } from '@/pages/project-home/__tests__/utils/market-research-fixture'
 import { ProjectHomePage } from '@/pages/project-home/page'
 
 const PROJECT_ID = 'p1'
@@ -38,6 +38,16 @@ const withCompetitors: MarketResearch = {
     ...MARKET_RESEARCH.chapters,
     competitors: { researchedAt: '2026-12-24', savedAt: '2026-12-24T12:00:00.000Z', data: COMPETITORS_CHAPTER },
   },
+}
+
+function withSummary(savedAt: string): MarketResearch {
+  return {
+    ...withCompetitors,
+    chapters: {
+      ...withCompetitors.chapters,
+      summary: { researchedAt: '2026-12-24', savedAt, data: SUMMARY_CHAPTER },
+    },
+  }
 }
 
 function buildCompetitor(name: string): Competitor {
@@ -79,6 +89,10 @@ async function findChapterButtons() {
 }
 
 describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('says it is loading while the research has not arrived', () => {
     renderPage(() => new Promise(() => {}))
 
@@ -133,6 +147,46 @@ describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
       'Recepção com o telefone ocupado em Portugal',
     )
     expect(screen.queryByText('Brasil')).not.toBeInTheDocument()
+  })
+
+  it('puts Resumo first among the four chapters and reports nothing outdated', async () => {
+    renderPage({ body: withSummary('2026-12-25T12:00:00.000Z') })
+
+    expect(await findChapterButtons()).toEqual(['Resumo', 'Mercado', 'Clientes', 'Concorrentes'])
+    const regions = screen.getAllByRole('region', { name: /^(Resumo|Mercado|Clientes|Concorrentes)$/ })
+    expect(regions.map((region) => region.getAttribute('aria-label'))).toEqual(['Resumo', 'Mercado', 'Clientes', 'Concorrentes'])
+    expect(screen.queryByRole('note')).not.toBeInTheDocument()
+  })
+
+  it('works without Resumo and names it as missing', async () => {
+    renderPage({ body: withCompetitors })
+
+    expect(await findChapterButtons()).toEqual(['Mercado', 'Clientes', 'Concorrentes'])
+    expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
+    expect(screen.getByRole('note')).toHaveTextContent('Capítulos que faltam: Resumo.')
+    expect(screen.getByRole('note')).not.toHaveTextContent('desatualizado')
+  })
+
+  it('says Resumo is outdated when a chapter was saved after it', async () => {
+    renderPage({ body: withSummary('2026-12-22T12:00:00.000Z') })
+
+    expect(await screen.findByRole('note')).toHaveTextContent(
+      'Resumo desatualizado. Capítulos gravados depois dele: Clientes, Concorrentes.',
+    )
+    expect(screen.getByRole('region', { name: 'Resumo' })).toBeInTheDocument()
+  })
+
+  it('takes the reader from a conclusion to the chapter of its evidence', async () => {
+    const scrolled = vi.fn()
+    Element.prototype.scrollIntoView = function scrollIntoView(this: Element) {
+      scrolled(this.getAttribute('aria-label'))
+    }
+    const { user } = renderPage({ body: withSummary('2026-12-25T12:00:00.000Z') })
+    const conclusions = await screen.findByRole('list', { name: 'Conclusões' })
+
+    await user.click(within(conclusions).getByRole('button', { name: 'Mercado' }))
+
+    expect(scrolled).toHaveBeenLastCalledWith('Mercado')
   })
 
   it('names the approved competitors that the Concorrentes chapter leaves out', async () => {

@@ -42,3 +42,26 @@ export type ResearchConclusion<Market extends string = string, ChapterId extends
   certainty: Certainty
   evidences: (ResearchEvidence<Market> & { chapterId: ChapterId })[]
 }
+
+export type ResearchClaim<Market extends string = string> = { text: string; evidences: ResearchEvidence<Market>[] }
+
+export type ResearchSpace<Market extends string = string> = {
+  id: string
+  title: string
+  pain: string
+  market: Market
+  missing: 'promise' | 'content' | 'answer'
+  proof: ResearchClaim<Market>
+  counterproof: ResearchClaim<Market>
+  certainty: Certainty
+  certaintyReason: string
+  searchedIn: string
+  wouldConfirm: string
+}
+
+export type ResearchReading = {
+  pagesOpened: number
+  webSearches: number
+  note?: string | null
+  notCollected: { item: string; reason: string }[]
+}

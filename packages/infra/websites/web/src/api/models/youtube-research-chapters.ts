@@ -1,4 +1,4 @@
-import type { Certainty, ResearchConclusion, ResearchEvidence, ResearchFinding, ResearchOpening } from '@/api/models/research'
+import type { Certainty, ResearchConclusion, ResearchEvidence, ResearchFinding, ResearchOpening, ResearchSpace } from '@/api/models/research'
 export type ChapterId = 'summary' | 'market' | 'customers' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
 export type StudyMarket = 'brazil' | 'abroad'
 export type EvidenceMarket = StudyMarket | 'unstated'
@@ -82,14 +82,7 @@ export type OpportunitiesChapter = {
     suggests: string
     doesNotProve: string
   }[]
-  spaces: {
-    id: string; title: string; pain: string; market: StudyMarket
-    missing: 'promise' | 'content' | 'answer'
-    proof: Claim
-    counterproof: Claim
-    certainty: Certainty; certaintyReason: string
-    searchedIn: string; wouldConfirm: string
-  }[]
+  spaces: ResearchSpace<StudyMarket>[]
 }
 
 export type YoutubeResearchChapters = {

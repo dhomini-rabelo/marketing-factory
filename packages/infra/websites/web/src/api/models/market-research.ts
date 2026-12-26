@@ -1,4 +1,11 @@
-import type { Certainty, ResearchConclusion, ResearchEvidence, ResearchFinding, ResearchOpening } from '@/api/models/research'
+import type {
+  ResearchConclusion,
+  ResearchEvidence,
+  ResearchFinding,
+  ResearchOpening,
+  ResearchReading,
+  ResearchSpace,
+} from '@/api/models/research'
 
 export type MarketChapterId = 'summary' | 'market' | 'customers' | 'competitors'
 export type MarketSide = 'home' | 'abroad'
@@ -21,25 +28,8 @@ export type MarketSummaryChapter = {
     suggests: string
     doesNotProve: string
   }[]
-  spaces: {
-    id: string
-    title: string
-    pain: string
-    market: MarketSide
-    missing: 'promise' | 'content' | 'answer'
-    proof: MarketClaim
-    counterproof: MarketClaim
-    certainty: Certainty
-    certaintyReason: string
-    searchedIn: string
-    wouldConfirm: string
-  }[]
-  reading: {
-    pagesOpened: number
-    webSearches: number
-    note: string | null
-    notCollected: { item: string; reason: string }[]
-  }
+  spaces: ResearchSpace<MarketSide>[]
+  reading: ResearchReading & { note: string | null }
 }
 
 export type MarketOverviewChapter = {
