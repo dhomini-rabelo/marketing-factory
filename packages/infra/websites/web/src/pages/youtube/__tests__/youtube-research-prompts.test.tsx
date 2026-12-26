@@ -117,6 +117,7 @@ describe('YouTube research prompts', () => {
     expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
     expect(within(analysisStep).getByText('Próximo passo')).toBeInTheDocument()
     expect(within(analysisStep).getByRole('button', { name: COPY_ANALYSIS })).toBeInTheDocument()
+    expect(analysisStep).toHaveTextContent('escreve os capítulos e grava a pesquisa aqui')
   })
 
   it.each([

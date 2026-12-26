@@ -14,7 +14,7 @@ export function AnalysisStep({ status, hasCollection, promptText }: AnalysisStep
   return (
     <ResearchStepCard title="Passo 2 · Analisar e gravar" state={status.analysisState} isNextStep={isNextStep}>
       <p className="text-[13px] text-ink-2">
-        Cole no Claude Code, na mesma máquina da coleta. Ele lê o que foi coletado, escreve os seis capítulos e grava a
+        Cole no Claude Code, na mesma máquina da coleta. Ele lê o que foi coletado, escreve os capítulos e grava a
         pesquisa aqui. Não faz pedidos ao YouTube.
       </p>
       {status.analysisState === 'outdated' && (
