@@ -40,10 +40,10 @@ describe('X posts: what each one promises', () => {
     await userEvent.click(within(section).getByText('Resumo pronto'))
     expect(within(proven).getByRole('list', { name: 'Provas' })).toBeVisible()
     expect(within(proven).getByRole('listitem')).toBeVisible()
-    expect(within(proven).queryByText('O bot não gravou o motivo')).not.toBeInTheDocument()
+    expect(within(proven).queryByText('Sem motivo registrado')).not.toBeInTheDocument()
 
     await userEvent.click(within(section).getByText('Times de vendas'))
-    expect(within(unproven).getByText('O bot não gravou o motivo')).toBeVisible()
+    expect(within(unproven).getByText('Sem motivo registrado')).toBeVisible()
     expect(within(unproven).queryByRole('listitem')).not.toBeInTheDocument()
   })
 

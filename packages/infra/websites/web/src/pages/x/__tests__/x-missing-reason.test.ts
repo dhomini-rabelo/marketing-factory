@@ -35,7 +35,7 @@ describe('explainXMissing', () => {
   })
 
   it('says the bot saved no reason when there is none', () => {
-    expect(explainXMissing({ field: 'videos', limits })).toBe('O bot não gravou o motivo')
+    expect(explainXMissing({ field: 'videos', limits })).toBe('Sem motivo registrado')
   })
 
   it('says the old sample did not include the block', () => {

@@ -121,8 +121,8 @@ function XComplaintReplyRate({ name, complaints }: { name: string; complaints: X
     return (
       <p className="text-[13px] text-attention">
         {unchecked > 0
-          ? `A taxa de resposta não aparece: ${unchecked} de ${complaints.length} queixas sem conferência. Ela só aparece com até 20% sem conferência.`
-          : 'A taxa de resposta não aparece: a conferência das respostas não terminou.'}
+          ? `A taxa de resposta não aparece: ainda não se verificou se a empresa respondeu a ${unchecked} de ${complaints.length} queixas. A taxa só é calculada com pelo menos 80% das queixas verificadas.`
+          : 'A taxa de resposta não aparece: a verificação das respostas não terminou.'}
       </p>
     )
   }

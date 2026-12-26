@@ -229,11 +229,11 @@ export function describeXMissingStep(
   company?: string,
 ): string {
   if (chapter === 'category' && (!round.category || round.missing.category)) {
-    return 'Falta a etapa: categoria.'
+    return 'Ainda falta ler: categoria.'
   }
 
   if (chapter === 'creators' && (!round.creators || round.missing.creators)) {
-    return 'Falta a etapa: criadores.'
+    return 'Ainda falta ler: criadores.'
   }
 
   if (CHAPTER_STAGES[chapter].length > 0) {
@@ -250,7 +250,7 @@ export function describeXMissingStep(
     )
 
     if (stage) {
-      return `Falta a etapa: ${X_STAGE_LABELS[stage]}.`
+      return `Ainda falta ler: ${X_STAGE_LABELS[stage]}.`
     }
   }
 

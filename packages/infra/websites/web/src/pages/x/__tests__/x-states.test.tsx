@@ -295,7 +295,7 @@ describe('XPage banners', () => {
           synthesis: XMissingReason.NOT_SAVED,
         },
       }),
-      `Piloto em andamento: faltam quem fala pela empresa do ${PILOT}.`,
+      `Piloto em andamento. Ainda falta ler, sobre o ${PILOT}: quem fala pela empresa.`,
     ],
     [
       'only the pilot',

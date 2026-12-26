@@ -35,7 +35,7 @@ describe('X overview about this collection', () => {
     const section = await renderSection({ competitors: [competitor] })
 
     expect(section.getByText('posts vistos').nextSibling).toHaveTextContent('1.200')
-    expect(section.getByText('documentos gravados').nextSibling).toHaveTextContent('1')
+    expect(section.getByText('partes já lidas').nextSibling).toHaveTextContent('1')
   })
 
   it('keeps the reading of every document behind one disclosure', async () => {
@@ -77,7 +77,7 @@ describe('X overview about this collection', () => {
     renderXChapter(<XCollectionAbout />, round)
 
     const section = within(screen.getByRole('region', { name: TITLE }))
-    expect(section.getByText('posts gravados').nextSibling).toHaveTextContent('7')
+    expect(section.getByText('posts na pesquisa').nextSibling).toHaveTextContent('7')
   })
 
   it('names the missing field in words', async () => {

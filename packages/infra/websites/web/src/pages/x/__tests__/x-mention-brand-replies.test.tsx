@@ -150,7 +150,7 @@ describe('O que falam, como a empresa responde', () => {
     )
 
     expect(
-      group(BLOCK).getByText(/A taxa de resposta não aparece: 2 de 3 queixas sem conferência/),
+      group(BLOCK).getByText(/ainda não se verificou se a empresa respondeu a 2 de 3 queixas/),
     ).toBeInTheDocument()
     expect(group(BLOCK).queryByText(/Taxa de resposta nas queixas/)).not.toBeInTheDocument()
   })

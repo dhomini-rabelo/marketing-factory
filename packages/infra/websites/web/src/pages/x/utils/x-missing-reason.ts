@@ -43,7 +43,7 @@ export function explainXMissing(input: XMissingReasonInput): string {
     return `Nada encontrado. Termos: ${search.terms.join(', ')}. Resultados lidos: ${search.resultsRead}`
   }
 
-  return 'O bot não gravou o motivo'
+  return 'Sem motivo registrado'
 }
 
 export function hasXGap(field: string, stage: XStageStatus, limits: XLimits): boolean {

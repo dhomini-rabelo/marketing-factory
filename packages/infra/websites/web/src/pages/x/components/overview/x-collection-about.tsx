@@ -20,9 +20,9 @@ export function XCollectionAbout() {
   const { postsSeen, posts, signals, entries } = summarizeXCollection(round)
   const totals = [
     { label: 'posts vistos', value: postsSeen },
-    { label: 'posts gravados', value: posts },
-    { label: 'sinais gravados', value: signals },
-    { label: 'documentos gravados', value: entries.length },
+    { label: 'posts na pesquisa', value: posts },
+    { label: 'sinais do público', value: signals },
+    { label: 'partes já lidas', value: entries.length },
   ]
 
   return (

@@ -171,6 +171,10 @@ function findInterruption(round: XRound): string | null {
   return null
 }
 
+function joinXList(items: string[]): string {
+  return items.join(', ').replace(/, (?=[^,]*$)/, ' e ')
+}
+
 function getPilotBanner(round: XRound, rounds: XRoundSummary[]): XBanner | null {
   const [first] = round.expectedCompetitors
   const [saved] = round.competitors
@@ -194,7 +198,7 @@ function getPilotBanner(round: XRound, rounds: XRoundSummary[]): XBanner | null 
   if (!hasComplete(round, first.normalizedName)) {
     return {
       kind: XBannerKind.PILOT_RUNNING,
-      text: `Piloto em andamento: faltam ${pending.join(', ')} do ${first.name}.`,
+      text: `Piloto em andamento. Ainda falta ler, sobre o ${first.name}: ${joinXList(pending)}.`,
     }
   }
 

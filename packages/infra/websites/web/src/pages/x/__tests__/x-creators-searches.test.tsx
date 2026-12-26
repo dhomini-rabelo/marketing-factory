@@ -70,6 +70,6 @@ describe('XCreatorsSearches', () => {
     })
 
     expect(screen.getByText('A busca do X não abriu')).toBeInTheDocument()
-    expect(screen.getByText('O bot não gravou o motivo')).toBeInTheDocument()
+    expect(screen.getByText('Sem motivo registrado')).toBeInTheDocument()
   })
 })

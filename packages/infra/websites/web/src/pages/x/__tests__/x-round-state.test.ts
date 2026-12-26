@@ -115,7 +115,7 @@ describe('getXBanner', () => {
   it('lists the missing stages while the pilot runs', () => {
     expect(getXBanner(runningPilot, [runningPilot])).toEqual({
       kind: XBannerKind.PILOT_RUNNING,
-      text: 'Piloto em andamento: faltam menções, quem fala pela empresa do tl;dv.',
+      text: 'Piloto em andamento. Ainda falta ler, sobre o tl;dv: menções e quem fala pela empresa.',
     })
   })
 
