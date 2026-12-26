@@ -1,6 +1,9 @@
 import { useState } from 'react'
 import { XSpeakerInterest, type XMention } from '@/api/models/x-competitor'
-import type { XMentionGroupProps } from '@/pages/x/components/chapters/mentions/x-mention-group'
+import {
+  X_MENTION_GRID_CLASS_NAME,
+  type XMentionGroupProps,
+} from '@/pages/x/components/chapters/mentions/x-mention-group'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
 import {
   countXRivals,
@@ -65,7 +68,10 @@ export function XMentionComparisons({
             <h5 className="text-[13px] font-semibold text-ink-2">
               {column.title} ({column.entries.length})
             </h5>
-            <ul aria-label="Menções" className="grid items-start gap-3">
+            <ul
+              aria-label="Menções"
+              className={columns.length === 1 ? X_MENTION_GRID_CLASS_NAME : 'grid items-start gap-3'}
+            >
               {column.entries
                 .filter((entry) => visible.has(entry))
                 .map((entry) => (

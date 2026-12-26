@@ -16,11 +16,10 @@ export function XPositioningSection({ competitor }: XPositioningSectionProps) {
 
   return (
     <section aria-label="Posicionamento" className="grid gap-3">
-      <h3 className="text-base font-bold">Posicionamento</h3>
-      <p>
-        <XSeal kind="reading" />
-      </p>
-      <div className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere]">
+      <div className="rounded-3 bg-card shadow-1 [overflow-wrap:anywhere]">
+        <p className="px-3.5 pt-2.5">
+          <XSeal kind="reading" />
+        </p>
         {X_POSITIONING_LINES.map(({ field, label }) => {
           const claim = positioning[field]
 

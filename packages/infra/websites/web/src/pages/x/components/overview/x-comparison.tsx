@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { DataTable } from '@/layout/components/research/data-table'
 import { XComparisonPosts } from '@/pages/x/components/overview/x-comparison-posts'
@@ -29,13 +30,13 @@ export function XComparison() {
         {round.competitors.length === 0 ? (
           <p className="text-[13px] text-ink-2">Nenhuma empresa lida ainda.</p>
         ) : (
-          <div className="min-w-0 rounded-3 bg-card px-4 py-3 shadow-1">
+          <XTableCard>
             <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn>
               {round.competitors.map((competitor) => (
                 <XComparisonRow key={competitor.name} competitor={competitor} />
               ))}
             </DataTable>
-          </div>
+          </XTableCard>
         )}
         {unread.length > 0 && (
           <p className="text-[13px] text-ink-2">Ainda não lidas: {unread.join(', ')}</p>

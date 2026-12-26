@@ -1,3 +1,5 @@
+import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCreatorsDocument } from '@/api/models/x-round-document'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
 import { XCreatorsBlock } from '@/pages/x/components/creators/x-creators-block'
@@ -28,17 +30,18 @@ export function XCreatorsTools({ creators }: XCreatorsToolsProps) {
         stage={toXCreatorsStage(creators)}
         hasData={tools.length > 0}
       >
-        <div className="overflow-x-auto rounded-2 bg-card shadow-1">
-          <table aria-label={TITLE} className="w-full border-collapse text-left text-[13px]">
+        <XTableCard>
+        <div className="overflow-x-auto">
+          <table aria-label={TITLE} className="w-full border-collapse text-left text-[12.5px]">
             <thead>
-              <tr className="text-[11.5px] text-ink-3">
-                <th scope="col" className="px-3.5 py-2 font-semibold">
+              <tr>
+                <th scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
                   Ferramenta
                 </th>
-                <th scope="col" className="px-2 py-2 text-right font-semibold">
+                <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} text-right`}>
                   Vídeos
                 </th>
-                <th scope="col" className="px-3.5 py-2 text-right font-semibold">
+                <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} pr-0 text-right`}>
                   Criadores
                 </th>
               </tr>
@@ -46,16 +49,17 @@ export function XCreatorsTools({ creators }: XCreatorsToolsProps) {
             <tbody>
               {tools.map((tool) => (
                 <tr key={tool.name} className="border-t border-line">
-                  <th scope="row" className="px-3.5 py-1.5 font-bold [overflow-wrap:anywhere]">
+                  <th scope="row" className="py-2 pr-2 font-bold [overflow-wrap:anywhere]">
                     {tool.name}
                   </th>
-                  <td className="px-2 py-1.5 text-right">{tool.videos}</td>
-                  <td className="px-3.5 py-1.5 text-right">{tool.creators}</td>
+                  <td className="py-2 pr-2 text-right">{tool.videos}</td>
+                  <td className="py-2 text-right">{tool.creators}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+        </XTableCard>
       </XPartState>
       {tools.length > 0 && withoutTool > 0 && (
         <p className="text-xs text-ink-3">Vídeos sem ferramenta citada: {withoutTool}</p>

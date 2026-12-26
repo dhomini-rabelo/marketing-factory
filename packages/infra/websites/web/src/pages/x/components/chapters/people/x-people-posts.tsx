@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
 import { XPeoplePart } from '@/pages/x/components/chapters/people/x-people-part'
@@ -41,15 +42,17 @@ function XCompanyPosts({ competitor }: { competitor: XCompetitor }) {
         <p>Nenhum post sobre a empresa ou o mercado entre os guardados.</p>
       )}
       {rows.length > 0 && (
-        <DataTable
-          label={`O que rendeu em ${name}`}
-          columns={X_PERSON_POST_COLUMNS}
-          hasActionColumn
-        >
-          {rows.map(({ person, post }) => (
-            <XPersonPost key={post.url} person={person} post={post} signals={signals} />
-          ))}
-        </DataTable>
+        <XTableCard>
+          <DataTable
+            label={`O que rendeu em ${name}`}
+            columns={X_PERSON_POST_COLUMNS}
+            hasActionColumn
+          >
+            {rows.map(({ person, post }) => (
+              <XPersonPost key={post.url} person={person} post={post} signals={signals} />
+            ))}
+          </DataTable>
+        </XTableCard>
       )}
     </div>
   )

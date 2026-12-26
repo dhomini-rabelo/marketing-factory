@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XStage, XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XSwitchStatus, type XSwitch } from '@/api/models/x-competitor'
 import {
@@ -32,7 +33,7 @@ export function XMentionSwitches({ unchecked, ...section }: XMentionSwitchesProp
       renderCardContent={({ mention }) => mention.switch && <XSwitchPath {...mention.switch} />}
     >
       {unchecked.length > 0 && (
-        <p className="text-[13px] text-ink-2">
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           {entries.length === 0 && !showsCompany
             ? 'Ainda não conferido'
             : `Ainda não conferido: ${names}`}

@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
 import { ExpandableRow } from '@/layout/components/research/expandable-row'
@@ -25,34 +26,36 @@ export function XDestinationTable({ competitor }: XDestinationTableProps) {
 
   return (
     <div className="grid gap-2">
-      <DataTable
-        label={`Destinos dos links de ${competitor.name}`}
-        columns={['Destino', 'Posts', 'No post', 'Na primeira resposta', 'Ofertas', '']}
-        hasActionColumn
-      >
-        {rows.map((row) => (
-          <ExpandableRow
-            key={row.label}
-            actionLabel="posts"
-            cells={[
-              row.label,
-              row.posts.length,
-              row.inPost,
-              row.inFirstReply,
-              row.offers.join(', ') || 'não registrada',
-            ]}
-          >
-            <ul className="grid gap-1">
-              {row.urls.map((url) => (
-                <li key={url}>
-                  <XExternalLink href={url}>{url}</XExternalLink>
-                </li>
-              ))}
-            </ul>
-            <XCompactPostList posts={row.posts} />
-          </ExpandableRow>
-        ))}
-      </DataTable>
+      <XTableCard>
+        <DataTable
+          label={`Destinos dos links de ${competitor.name}`}
+          columns={['Destino', 'Posts', 'No post', 'Na primeira resposta', 'Ofertas', '']}
+          hasActionColumn
+        >
+          {rows.map((row) => (
+            <ExpandableRow
+              key={row.label}
+              actionLabel="posts"
+              cells={[
+                row.label,
+                row.posts.length,
+                row.inPost,
+                row.inFirstReply,
+                row.offers.join(', ') || 'não registrada',
+              ]}
+            >
+              <ul className="grid gap-1">
+                {row.urls.map((url) => (
+                  <li key={url}>
+                    <XExternalLink href={url}>{url}</XExternalLink>
+                  </li>
+                ))}
+              </ul>
+              <XCompactPostList posts={row.posts} />
+            </ExpandableRow>
+          ))}
+        </DataTable>
+      </XTableCard>
       <p className="text-[12px] text-ink-3">
         Posts sem link: {withoutLink} de {posts.length}
       </p>

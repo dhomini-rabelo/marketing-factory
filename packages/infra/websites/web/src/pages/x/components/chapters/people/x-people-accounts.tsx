@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { type XCompetitor, XStageStatus } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
 import { XPeoplePart } from '@/pages/x/components/chapters/people/x-people-part'
@@ -70,43 +71,45 @@ function XCompanyAccounts({ competitor }: { competitor: XCompetitor }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <h4 className="font-bold">{name}</h4>
-      <DataTable label={`Marca ou pessoa em ${name}`} columns={columns} hasActionColumn>
-        <tr className="border-t border-line align-top">
-          <td className="py-2 pr-2 font-bold">
-            Conta oficial{' '}
-            {profile.handle && (
-              <XExternalLink href={`https://x.com/${profile.handle}`}>
-                @{profile.handle}
-              </XExternalLink>
+      <XTableCard>
+        <DataTable label={`Marca ou pessoa em ${name}`} columns={columns} hasActionColumn>
+          <tr className="border-t border-line align-top">
+            <td className="py-2 pr-2 font-bold">
+              Conta oficial{' '}
+              {profile.handle && (
+                <XExternalLink href={`https://x.com/${profile.handle}`}>
+                  @{profile.handle}
+                </XExternalLink>
+              )}
+            </td>
+            {showFollowers && (
+              <td className="py-2 pr-2">
+                <XIndicatorValue indicatorKey={buildXCompetitorKey(name, 'followers')} />
+              </td>
             )}
-          </td>
-          {showFollowers && (
-            <td className="py-2 pr-2">
-              <XIndicatorValue indicatorKey={buildXCompetitorKey(name, 'followers')} />
+            {metrics.map((metric) => (
+              <td key={metric} className="py-2 pr-2">
+                <XIndicatorValue
+                  indicatorKey={buildXCompetitorKey(name, metric)}
+                  isFocusTarget={false}
+                />
+              </td>
+            ))}
+            <td colSpan={3} className="py-2 text-ink-3">
+              é a base da comparação
             </td>
-          )}
-          {metrics.map((metric) => (
-            <td key={metric} className="py-2 pr-2">
-              <XIndicatorValue
-                indicatorKey={buildXCompetitorKey(name, metric)}
-                isFocusTarget={false}
-              />
-            </td>
+          </tr>
+          {rankXRepresentatives(representatives).map((person) => (
+            <XPersonRow
+              key={person.handle}
+              companyName={name}
+              person={person}
+              metrics={metrics}
+              showFollowers={showFollowers}
+            />
           ))}
-          <td colSpan={3} className="py-2 text-ink-3">
-            é a base da comparação
-          </td>
-        </tr>
-        {rankXRepresentatives(representatives).map((person) => (
-          <XPersonRow
-            key={person.handle}
-            companyName={name}
-            person={person}
-            metrics={metrics}
-            showFollowers={showFollowers}
-          />
-        ))}
-      </DataTable>
+        </DataTable>
+      </XTableCard>
     </div>
   )
 }

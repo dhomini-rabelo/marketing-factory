@@ -67,7 +67,7 @@ describe('X gaps chapter', () => {
     expect(chapter.queryByText(/Entra com 3 empresas lidas/)).not.toBeInTheDocument()
     expect(chapter.getByText('Há um espaço em português')).toBeVisible()
     expect(chapter.getByText('Descreve o mercado. Não recomenda conteúdo.')).toBeVisible()
-    expect(chapter.getByText('Leitura do bot')).toBeVisible()
+    expect(chapter.getAllByText('Leitura do bot')[0]).toBeVisible()
     const gap = within(chapter.getByRole('article', { name: 'Ninguém fala de português' }))
     expect(gap.getByText('· prova forte', { exact: false })).toBeVisible()
     expect(gap.getByText('Os pedidos ficam sem resposta.')).toBeVisible()

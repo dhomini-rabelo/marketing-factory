@@ -57,11 +57,11 @@ export function XMentionCard({
   return (
     <li
       ref={ref}
-      className="grid content-start gap-2 rounded-2 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere]"
+      className="grid content-start gap-2 rounded-3 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere]"
     >
       <p className="text-xs text-ink-2">
         {showsCompany && <strong className="text-ink">{competitor.name} · </strong>}
-        {X_STANCE_LABELS[mention.stance]} · {formatXDate(mention.publishedAt)}
+        Tom: {X_STANCE_LABELS[mention.stance]} · {formatXDate(mention.publishedAt)}
         {mention.rivals.length > 0 && ` · cita ${mention.rivals.join(', ')}`}
       </p>
       <XQuote text={mention.text} language={mention.language} translation={mention.textPt} />
@@ -83,7 +83,7 @@ export function XMentionCard({
         <ul aria-label="Sinais" className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-ink-2">
           {signals.map((signal) => (
             <li key={signal.id}>
-              {X_SIGNAL_KIND_LABELS[signal.kind]} · {signal.topic}
+              Tipo de sinal: {X_SIGNAL_KIND_LABELS[signal.kind]} · {signal.topic}
             </li>
           ))}
         </ul>

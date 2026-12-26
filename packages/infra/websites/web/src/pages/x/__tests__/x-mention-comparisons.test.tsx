@@ -38,6 +38,14 @@ describe('O que falam, comparações', () => {
     expect(cards('Comparações')).toHaveLength(4)
   })
 
+  it('com uma coluna só, usa a mesma grade de cards dos outros grupos', () => {
+    openReading([
+      buildReadingCompany('tl;dv', 1, [comparison(null), comparison(null), comparison(null)]),
+    ])
+
+    expect(group('Comparações').getByRole('list', { name: 'Menções' })).toHaveClass('md:grid-cols-2')
+  })
+
   it('some com a coluna vazia', () => {
     openReading([
       buildReadingCompany('tl;dv', 1, [comparison(XSpeakerInterest.AD, ['Otter'])]),

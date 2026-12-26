@@ -84,3 +84,11 @@ export function pickXAudienceTone(value: number, maximum: number): XAudienceTone
 export function describeXReplyCount(count: number): string {
   return `${count} ${count === 1 ? 'resposta' : 'respostas'}`
 }
+
+export type XReadAudienceColumn = XAudienceColumn & {
+  replies: NonNullable<XAudienceColumn['replies']>
+}
+
+export function isXReadAudienceColumn(column: XAudienceColumn): column is XReadAudienceColumn {
+  return column.replies !== null
+}

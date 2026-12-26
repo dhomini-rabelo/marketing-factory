@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useState, type ReactNode } from 'react'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
 import {
@@ -5,6 +6,9 @@ import {
   X_VISIBLE_GROUP_CARDS,
   type XMentionEntry,
 } from '@/pages/x/utils/x-mention-groups'
+
+export const X_MENTION_GRID_CLASS_NAME =
+  'grid gap-3 md:grid-cols-2 md:[&>li:last-child:nth-child(odd)]:col-span-2'
 
 export type XMentionGroupProps = {
   title: string
@@ -50,7 +54,7 @@ export function XMentionGroupSection({
         {entries.length > 0 || emptyText ? `${title} (${entries.length})` : title}
       </h4>
       {children}
-      {entries.length === 0 && emptyText && <p className="text-[13px] text-ink-2">{emptyText}</p>}
+      {entries.length === 0 && emptyText && <p className={X_EMPTY_CARD_CLASS_NAME}>{emptyText}</p>}
       {blocks.map((block) => {
         const cards = block.entries.filter((entry) => visible.has(entry))
 
@@ -65,7 +69,7 @@ export function XMentionGroupSection({
                 {block.topic} ({block.total})
               </h5>
             )}
-            <ul aria-label="Menções" className="grid items-start gap-3 md:grid-cols-2">
+            <ul aria-label="Menções" className={X_MENTION_GRID_CLASS_NAME}>
               {cards.map((entry) => (
                 <XMentionCard
                   key={`${entry.competitor.name} ${entry.mention.url}`}

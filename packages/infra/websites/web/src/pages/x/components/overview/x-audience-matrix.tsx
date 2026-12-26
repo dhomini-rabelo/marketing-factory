@@ -1,4 +1,5 @@
-import { XAudienceNotCollected } from '@/pages/x/components/overview/x-audience-not-collected'
+import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import {
   X_AUDIENCE_CELL_CLASS_NAME,
   X_AUDIENCE_TOPIC_CLASS_NAME,
@@ -6,6 +7,7 @@ import {
 import { XAudienceRow } from '@/pages/x/components/overview/x-audience-row'
 import {
   findXAudienceMaximum,
+  isXReadAudienceColumn,
   type XAudienceColumn,
   type XAudienceRowData,
 } from '@/pages/x/utils/x-audience'
@@ -16,30 +18,33 @@ type XAudienceMatrixProps = {
 }
 
 export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
+  const readColumns = columns.filter(isXReadAudienceColumn)
+  const missingNames = columns.filter((column) => !isXReadAudienceColumn(column)).map(({ name }) => name)
   const maximum = findXAudienceMaximum(rows, columns)
-  const replyCount = columns.reduce((total, column) => total + (column.replies?.length ?? 0), 0)
+  const replyCount = readColumns.reduce((total, column) => total + column.replies.length, 0)
 
   return (
-    <div className="min-w-0 overflow-x-auto rounded-3 bg-card shadow-1">
+    <XTableCard>
+      <div className="overflow-x-auto">
       <table className="w-full border-collapse">
         <thead>
-          <tr className="text-xs text-ink-3">
-            <th scope="col" className="sticky left-0 bg-card px-2 py-2 text-left">
+          <tr>
+            <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} sticky left-0 bg-card text-left`}>
               Assunto
             </th>
-            {columns.map((column) => (
-              <th key={column.name} scope="col" className={X_AUDIENCE_CELL_CLASS_NAME}>
+            {readColumns.map((column) => (
+              <th key={column.name} scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} ${X_AUDIENCE_CELL_CLASS_NAME}`}>
                 {column.name}
               </th>
             ))}
-            <th scope="col" className={X_AUDIENCE_CELL_CLASS_NAME}>
+            <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} ${X_AUDIENCE_CELL_CLASS_NAME}`}>
               Total
             </th>
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
-            <XAudienceRow key={row.topic} row={row} columns={columns} maximum={maximum} />
+            <XAudienceRow key={row.topic} row={row} columns={readColumns} maximum={maximum} />
           ))}
         </tbody>
         <tfoot>
@@ -47,15 +52,19 @@ export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
             <th scope="row" className={X_AUDIENCE_TOPIC_CLASS_NAME}>
               Total
             </th>
-            {columns.map((column) => (
+            {readColumns.map((column) => (
               <td key={column.name} className={X_AUDIENCE_CELL_CLASS_NAME}>
-                {column.replies?.length ?? <XAudienceNotCollected />}
+                {column.replies.length}
               </td>
             ))}
             <td className={X_AUDIENCE_CELL_CLASS_NAME}>{replyCount}</td>
           </tr>
         </tfoot>
       </table>
-    </div>
+      </div>
+      {missingNames.length > 0 && (
+        <p className="text-[12px] text-ink-3">Faltam: {missingNames.join(', ')}.</p>
+      )}
+    </XTableCard>
   )
 }

@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { type XCompetitor, XStage } from '@/api/models/x'
 import { XReason } from '@/pages/x/components/common/x-reason'
-import { XSeal } from '@/pages/x/components/common/x-seal'
 import { XCompactPost } from '@/pages/x/components/competitor/performance/x-compact-post'
 import { XPostCard } from '@/pages/x/components/competitor/posts/x-post-card'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
@@ -43,7 +42,6 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
 
   return (
     <section aria-label="Posts por dentro" className="grid gap-3">
-      <h3 className="text-base font-bold">Posts por dentro</h3>
       {isReasonShown && <XReason field="posts" stage={stage} limits={competitor.limits} />}
       {competitor.posts.length > 0 && (
         <p className="text-[12px] text-ink-3">
@@ -58,9 +56,6 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
       )}
       {posts.length > 0 && (
         <>
-          <p>
-            <XSeal kind="reading" />
-          </p>
           <ul
             ref={listRef}
             aria-label="Posts abertos"

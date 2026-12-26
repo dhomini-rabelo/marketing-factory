@@ -129,7 +129,7 @@ describe('X overview: what the audience says about each one', () => {
     )
   })
 
-  it('never shows zero for a competitor that was not collected', async () => {
+  it('keeps a competitor that was not collected out of the columns and names it below', async () => {
     const skipped = buildCompetitor({
       name: 'Otter',
       stages: buildStages(XStageStatus.DONE, {
@@ -142,8 +142,9 @@ describe('X overview: what the audience says about each one', () => {
 
     const cells = cellsOf(rowOf(section, 'Preço'))
 
-    expect(cells[2]).toBe('–ainda não coletado')
-    expect(cells[3]).toBe('–ainda não coletado')
+    expect(cells).toHaveLength(3)
+    expect(within(section).queryByRole('columnheader', { name: /Otter|Grain/ })).not.toBeInTheDocument()
+    expect(within(section).getByText(/^Faltam: .*Otter/)).toBeVisible()
     expect(within(section).queryByRole('button', { name: /Otter|Grain/ })).not.toBeInTheDocument()
   })
 

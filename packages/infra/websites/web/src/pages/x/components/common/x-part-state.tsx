@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { ReactNode } from 'react'
 import { XStageStatus } from '@/api/models/x'
 import { describeXEmptyPart } from '@/pages/x/utils/x-missing-situation'
@@ -22,7 +23,7 @@ export function XPartState({
 }: XPartStateProps) {
   if (!hasData) {
     return (
-      <p className="text-[13px] text-ink-2">
+      <p className={X_EMPTY_CARD_CLASS_NAME}>
         {describeXEmptyPart(what, stage, searchFailure)}
       </p>
     )

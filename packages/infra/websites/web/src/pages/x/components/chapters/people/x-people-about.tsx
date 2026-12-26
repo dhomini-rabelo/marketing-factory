@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { XPersonPostAbout, XPersonPostSource } from '@/api/models/x-competitor'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -21,41 +22,43 @@ export function XPeopleAbout({ competitors }: XPeopleAboutProps) {
       {competitors.map((competitor) => (
         <div key={competitor.name} className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
           <h4 className="font-bold">{competitor.name}</h4>
-          <DataTable
-            label={`Assunto dos posts em ${competitor.name}`}
-            columns={['Pessoa', ...ABOUTS.map((about) => X_ABOUT_LABELS[about])]}
-          >
-            {rankXRepresentatives(competitor.representatives).map((person) => {
-              const isClassified = person.posts.some(
-                (post) => post.source === XPersonPostSource.RECENT && post.about !== null,
-              )
-
-              return (
-                <tr key={person.handle} className="border-t border-line align-top">
-                  <th scope="row" className="py-2 pr-2">
-                    {person.name}
-                  </th>
-                  {!isClassified && (
-                    <td colSpan={ABOUTS.length} className="py-2 text-ink-3">
-                      sem posts recentes classificados
-                    </td>
-                  )}
-                  {isClassified &&
-                    ABOUTS.map((about) => (
-                      <td key={about} className="py-2 pr-2">
-                        <XIndicatorValue
-                          indicatorKey={buildXPersonKey(
-                            competitor.name,
-                            person.handle,
-                            `about/${about}`,
-                          )}
-                        />
+          <XTableCard>
+            <DataTable
+              label={`Assunto dos posts em ${competitor.name}`}
+              columns={['Pessoa', ...ABOUTS.map((about) => X_ABOUT_LABELS[about])]}
+            >
+              {rankXRepresentatives(competitor.representatives).map((person) => {
+                const isClassified = person.posts.some(
+                  (post) => post.source === XPersonPostSource.RECENT && post.about !== null,
+                )
+  
+                return (
+                  <tr key={person.handle} className="border-t border-line align-top">
+                    <th scope="row" className="py-2 pr-2">
+                      {person.name}
+                    </th>
+                    {!isClassified && (
+                      <td colSpan={ABOUTS.length} className="py-2 text-ink-3">
+                        sem posts recentes classificados
                       </td>
-                    ))}
-                </tr>
-              )
-            })}
-          </DataTable>
+                    )}
+                    {isClassified &&
+                      ABOUTS.map((about) => (
+                        <td key={about} className="py-2 pr-2">
+                          <XIndicatorValue
+                            indicatorKey={buildXPersonKey(
+                              competitor.name,
+                              person.handle,
+                              `about/${about}`,
+                            )}
+                          />
+                        </td>
+                      ))}
+                  </tr>
+                )
+              })}
+            </DataTable>
+          </XTableCard>
         </div>
       ))}
     </XPeoplePart>

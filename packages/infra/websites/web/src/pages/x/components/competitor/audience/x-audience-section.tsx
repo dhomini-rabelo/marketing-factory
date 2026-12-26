@@ -26,7 +26,6 @@ export function XAudienceSection({ competitor }: XAudienceSectionProps) {
 
   return (
     <section aria-label="O que o público responde" className="grid gap-3">
-      <h3 className="text-base font-bold">O que o público responde</h3>
       {isReasonShown && <XReason field="signals" stage={stage} limits={limits} />}
       {topics.length > 0 && (
         <>

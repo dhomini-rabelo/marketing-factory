@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import type { XRoleType } from '@/api/models/x-competitor'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -41,20 +42,22 @@ export function XPeopleThemes({ competitors }: XPeopleThemesProps) {
         </p>
       )}
       {themes.length > 0 && (
-        <DataTable label="Temas por papel" columns={['Papel', ...columns]}>
-          {roles.map((role) => (
-            <tr key={role ?? X_UNCHECKED_ROLE} className="border-t border-line align-top">
-              <th scope="row" className="py-2 pr-2">
-                {role ? X_ROLE_LABELS[role] : X_UNCHECKED_ROLE}
-              </th>
-              {columns.map((theme) => (
-                <td key={theme} className="py-2 pr-2">
-                  {posts.filter((post) => post.role === role && post.theme === theme).length}
-                </td>
-              ))}
-            </tr>
-          ))}
-        </DataTable>
+        <XTableCard>
+          <DataTable label="Temas por papel" columns={['Papel', ...columns]}>
+            {roles.map((role) => (
+              <tr key={role ?? X_UNCHECKED_ROLE} className="border-t border-line align-top">
+                <th scope="row" className="py-2 pr-2">
+                  {role ? X_ROLE_LABELS[role] : X_UNCHECKED_ROLE}
+                </th>
+                {columns.map((theme) => (
+                  <td key={theme} className="py-2 pr-2">
+                    {posts.filter((post) => post.role === role && post.theme === theme).length}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </DataTable>
+        </XTableCard>
       )}
     </XPeoplePart>
   )

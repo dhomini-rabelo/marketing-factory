@@ -2,7 +2,6 @@ import { XStageStatus } from '@/api/models/x'
 import type { XSynthesisDocument } from '@/api/models/x-round-document'
 import { XSaturated } from '@/pages/x/components/chapters/gaps/x-saturated'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
-import { XSeal } from '@/pages/x/components/common/x-seal'
 import { XGaps } from '@/pages/x/components/overview/x-gaps'
 import { XSpacesPart } from '@/pages/x/components/overview/x-spaces-part'
 
@@ -15,10 +14,7 @@ export function XGapsBlocks({ synthesis }: XGapsBlocksProps) {
 
   return (
     <>
-      <p>
-        <XSeal kind="reading" />
-      </p>
-      <XSpacesPart title="Espaços">
+      <XSpacesPart title="Espaços" isReading={gaps.length > 0}>
         <XPartState
           what="espaço sem dono"
           stage={XStageStatus.DONE}
@@ -27,7 +23,7 @@ export function XGapsBlocks({ synthesis }: XGapsBlocksProps) {
           <XGaps gaps={gaps} />
         </XPartState>
       </XSpacesPart>
-      <XSpacesPart title="Promessa que ninguém faz">
+      <XSpacesPart title="Promessa que ninguém faz" isReading={Boolean(promiseGap)}>
         <XPartState
           what="promessa que o público pede e nenhuma empresa faz"
           stage={XStageStatus.DONE}
@@ -38,7 +34,7 @@ export function XGapsBlocks({ synthesis }: XGapsBlocksProps) {
           </p>
         </XPartState>
       </XSpacesPart>
-      <XSpacesPart title="Já saturado">
+      <XSpacesPart title="Já saturado" isReading={saturated.length > 0}>
         <XPartState
           what="assunto saturado"
           stage={XStageStatus.DONE}

@@ -1,3 +1,5 @@
+import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { Fragment, useState } from 'react'
 import { XMentionGroup, XStage, XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XSpeakerInterest, type XMention } from '@/api/models/x-competitor'
@@ -90,18 +92,19 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
   const span = columns.length + (showsUnchecked ? 3 : 2)
 
   return (
-    <div className="overflow-x-auto rounded-2 bg-card shadow-1">
-      <table className="w-full text-left text-[13px]">
-        <caption className="px-3 pt-2.5 text-left text-[15px] font-bold">Panorama</caption>
+    <XTableCard>
+      <div className="overflow-x-auto">
+      <table className="w-full text-left text-[12.5px]">
+        <caption className="pb-2 text-left text-[15px] font-bold">Panorama</caption>
         <thead>
-          <tr className="text-xs text-ink-2">
+          <tr>
             {['Empresa', 'Menções', ...columns.map((column) => column.title)].map((title) => (
-              <th key={title} scope="col" className="px-3 py-2 align-bottom font-semibold">
+              <th key={title} scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
                 {title}
               </th>
             ))}
             {showsUnchecked && (
-              <th scope="col" className="px-3 py-2 align-bottom font-semibold">
+              <th scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
                 Interesse não conferido
               </th>
             )}
@@ -115,7 +118,7 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
             return (
               <Fragment key={name}>
                 <tr className="border-t border-line">
-                  <th scope="row" className="px-3 py-2">
+                  <th scope="row" className="py-2 pr-2">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -126,12 +129,12 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
                       <span className="sr-only">, buscas feitas</span>
                     </button>
                   </th>
-                  <td className="px-3 py-2">{mentions.length || 'nenhuma lida'}</td>
+                  <td className="py-2 pr-2">{mentions.length || 'nenhuma lida'}</td>
                   {columns.map((column) => {
                     const cell = readCell(competitor, column)
 
                     return (
-                      <td key={column.id} className="px-3 py-2">
+                      <td key={column.id} className="py-2 pr-2">
                         {!cell ? (
                           <span className="text-ink-3">não conferido</span>
                         ) : (
@@ -141,14 +144,14 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
                     )
                   })}
                   {showsUnchecked && (
-                    <td className="px-3 py-2">
+                    <td className="py-2 pr-2">
                       {mentions.length ? countUnchecked(mentions) : 'nenhuma lida'}
                     </td>
                   )}
                 </tr>
                 {isOpen && (
                   <tr>
-                    <td colSpan={span} className="px-3 pb-3 text-xs text-ink-2">
+                    <td colSpan={span} className="pb-3 text-xs text-ink-2">
                       {mentionSearches.length > 0 ? (
                         <XMentionSearches searches={mentionSearches} />
                       ) : (
@@ -162,7 +165,8 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
           })}
         </tbody>
       </table>
-    </div>
+      </div>
+    </XTableCard>
   )
 }
 

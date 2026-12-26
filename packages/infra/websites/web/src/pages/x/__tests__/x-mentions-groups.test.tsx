@@ -312,11 +312,11 @@ describe('O que falam, grupos', () => {
 
     await user.click(screen.getByRole('button', { name: 'prova tl;dv 7' }))
 
-    expect(document.activeElement).toHaveTextContent('tl;dv · Neutra')
+    expect(document.activeElement).toHaveTextContent('tl;dv · Tom: Neutra')
 
     await user.click(screen.getByRole('button', { name: 'prova Fathom 7' }))
 
-    expect(document.activeElement).toHaveTextContent('Fathom · Neutra')
+    expect(document.activeElement).toHaveTextContent('Fathom · Tom: Neutra')
   })
 
   it('mostra os selos, os sinais e a evidência do interesse', () => {
@@ -356,6 +356,10 @@ describe('O que falam, grupos', () => {
     expect(card).toHaveTextContent('trocou por Fathom')
     expect(card).toHaveTextContent('Sinal do interesse: link com ref')
     expect(card).toHaveTextContent('Objeção · preço')
+  
+    const signalCard = screen.getByRole('list', { name: 'Sinais' }).closest('li[class]')
+    expect(signalCard).toHaveTextContent(/Tom: (Elogio|Crítica|Comparação|Neutra)/)
+    expect(screen.getByRole('list', { name: 'Sinais' })).toHaveTextContent('Tipo de sinal: Objeção · preço')
   })
 
   it('diz que as trocas não foram conferidas, sem mostrar zero', () => {
