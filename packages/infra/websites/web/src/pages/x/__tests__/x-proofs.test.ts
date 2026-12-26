@@ -49,6 +49,7 @@ const round = buildRound({
 const indicators: XIndicators = {
   roundId: round.id,
   previousRoundId: null,
+  mentions: [],
   indicators: [buildIndicator({ key: 'competitor/Fathom/followers', value: 900, sample: 1 })],
   posts: [],
 }

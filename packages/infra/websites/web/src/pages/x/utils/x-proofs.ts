@@ -60,7 +60,12 @@ type XProofSource = {
   competitor?: string
 }
 
-type XUrlEvidenceKind = XEvidenceKind.POST | XEvidenceKind.VIDEO | XEvidenceKind.MENTION
+type XUrlEvidenceKind =
+  | XEvidenceKind.POST
+  | XEvidenceKind.PERSON_POST
+  | XEvidenceKind.CATEGORY_POST
+  | XEvidenceKind.VIDEO
+  | XEvidenceKind.MENTION
 
 type XUrlEvidence = Extract<XEvidence, { kind: XUrlEvidenceKind }>
 
@@ -169,13 +174,11 @@ function listItemGroups(round: XRound): XItemGroup[] {
   const competitorGroups = round.competitors.flatMap((competitor) => {
     const owner = competitor.name
     const tab = buildXCompetitorTab(owner)
-    const posts = [
-      ...competitor.posts,
-      ...competitor.representatives.flatMap((representative) => representative.posts),
-    ]
+    const personPosts = competitor.representatives.flatMap((representative) => representative.posts)
 
     return [
-      { kind: XEvidenceKind.POST as const, owner, tab, items: posts },
+      { kind: XEvidenceKind.POST as const, owner, tab, items: competitor.posts },
+      { kind: XEvidenceKind.PERSON_POST as const, owner, tab, items: personPosts },
       { kind: XEvidenceKind.MENTION as const, owner, tab, items: competitor.mentions },
     ]
   })
@@ -185,14 +188,20 @@ function listItemGroups(round: XRound): XItemGroup[] {
     tab: X_CREATORS_TAB,
     items: creator.videos,
   }))
-  const categoryGroup = {
+  const categoryRequestGroup = {
     kind: XEvidenceKind.MENTION as const,
     owner: CATEGORY_OWNER,
     tab: X_OVERVIEW_TAB,
     items: round.category?.requests ?? [],
   }
+  const categoryPostGroup = {
+    kind: XEvidenceKind.CATEGORY_POST as const,
+    owner: CATEGORY_OWNER,
+    tab: X_OVERVIEW_TAB,
+    items: round.category?.posts ?? [],
+  }
 
-  return [...competitorGroups, ...creatorGroups, categoryGroup]
+  return [...competitorGroups, ...creatorGroups, categoryRequestGroup, categoryPostGroup]
 }
 
 function listProfiles(round: XRound): { name: string; url: string | null }[] {

@@ -24,7 +24,6 @@ export function XConclusions({ competitor }: XConclusionsProps) {
           <li key={index} className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere]">
             <div className="grid gap-1.5 px-3.5 py-3">
               <p className="font-bold">{item.claim}</p>
-              <p>Para o Cally: {item.useForUs}</p>
             </div>
             <XDetails summary="Ver os posts e as frases">
               <XProofList

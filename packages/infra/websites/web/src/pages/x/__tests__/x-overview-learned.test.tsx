@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { XEvidenceKind, type XConclusion } from '@/api/models/x-round-document'
+import {
+  XEvidenceKind,
+  type XConclusion,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import { buildRound, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
 
@@ -9,7 +14,9 @@ function buildConclusion(title: string): XConclusion {
   return {
     title,
     support: `Apoio de ${title}`,
-    forUs: `Fazer ${title}`,
+    chapter: XConclusionChapter.POSTS,
+    certainty: XCertainty.MEDIUM,
+    certaintyReason: 'Amostra pequena',
     limit: `Limite de ${title}`,
     evidence: [{ kind: XEvidenceKind.POST, url: 'https://x.com/conta/status/1' }],
   }
@@ -22,7 +29,7 @@ function renderSynthesis(conclusions: XConclusion[] | null) {
 }
 
 describe('X overview: what we learned', () => {
-  it('shows at most six conclusions with their support and advice, marked as a bot reading', async () => {
+  it('shows at most six conclusions with their support and no advice, marked as a bot reading', async () => {
     const titles = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
     const section = await renderSynthesis(titles.map(buildConclusion))
 
@@ -30,8 +37,7 @@ describe('X overview: what we learned', () => {
     expect(within(section).getByText('Leitura do bot')).toBeVisible()
     const card = within(section).getByRole('article', { name: 'A' })
     expect(within(card).getByText('Apoio de A')).toBeVisible()
-    expect(within(card).getByText('Para o Cally')).toBeVisible()
-    expect(within(card).getByText('Fazer A')).toBeVisible()
+    expect(within(card).queryByText('Para o Cally')).not.toBeInTheDocument()
     expect(within(card).getByText('Limite: Limite de A')).not.toBeVisible()
   })
 

@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { XIndicatorNote, type XIndicator } from '@/api/models/x-indicators'
 import type { XProfile } from '@/api/models/x-competitor'
 import { XEvidenceKind, XGapStrength, type XSynthesisDocument } from '@/api/models/x-round-document'
@@ -13,8 +13,7 @@ import {
 } from '@/pages/x/__tests__/x-util-fixtures'
 import { nameXIndicator } from '@/pages/x/utils/x-indicator-name'
 
-const TITLE = 'Espaços e pautas para o Cally'
-const CONVERSATION_URL = 'https://x.com/someone/status/1'
+const TITLE = 'Espaços para o Cally'
 
 const synthesis = buildSynthesis({
   gaps: [
@@ -22,36 +21,11 @@ const synthesis = buildSynthesis({
       title: 'Ninguém fala de português',
       why: 'Os pedidos ficam sem resposta.',
       strength: XGapStrength.STRONG,
+      couldBeWrong: 'A busca pode ter perdido pedidos.',
       evidence: [],
     },
   ],
-  agenda: [
-    {
-      title: 'Gravar em português',
-      format: 'video',
-      durationSeconds: 45,
-      opening: 'question',
-      successSignal: 'salvos acima do normal',
-      evidence: [],
-    },
-  ],
-  scripts: [
-    {
-      agendaIndex: 0,
-      scenes: [{ startSecond: 0, endSecond: 3, image: 'tela do app', line: 'Já tentou?' }],
-      measure: 'salvos em 7 dias',
-      toCheck: ['preço atual'],
-    },
-  ],
-  conversations: [
-    {
-      url: CONVERSATION_URL,
-      reason: 'Pede um gravador em português.',
-      draftReply: 'O Cally grava em português.',
-      caution: 'Não prometa integração.',
-    },
-  ],
-} as unknown as Partial<XSynthesisDocument>)
+})
 
 const competitors = [
   { name: 'tl;dv', followers: 900 },
@@ -80,8 +54,8 @@ async function renderSection(
   return { ...view, section: within(await screen.findByRole('region', { name: TITLE })) }
 }
 
-describe('X overview spaces and agenda', () => {
-  it('shows gaps, agenda in order and the script of each agenda item', async () => {
+describe('X overview spaces', () => {
+  it('shows the gaps with their strength and reason', async () => {
     const { section } = await renderSection({ synthesis })
 
     expect(section.getByText('Leitura do bot')).toBeInTheDocument()
@@ -89,27 +63,6 @@ describe('X overview spaces and agenda', () => {
     expect(section.getByText('· prova forte', { exact: false })).toBeInTheDocument()
     const gap = within(section.getByRole('article', { name: 'Ninguém fala de português' }))
     expect(gap.getByText('Os pedidos ficam sem resposta.')).toBeInTheDocument()
-    const agenda = within(section.getByRole('group', { name: 'Pautas, em ordem' }))
-    const cells = ['1', 'Gravar em português', 'Vídeo, 45 s', 'Pergunta', 'sem prova']
-    cells.forEach((cell) => expect(agenda.getByText(cell)).toBeInTheDocument())
-    expect(agenda.getByText('Deu certo se: salvos acima do normal')).toBeInTheDocument()
-    expect(agenda.getByText('#:')).toHaveClass('sr-only')
-    const scenes = section.getByRole('list', { name: 'Cenas: Gravar em português', hidden: true })
-    expect(scenes).toHaveTextContent('0–3 s · Imagem: tela do app · Fala: Já tentou?')
-    expect(section.getByText('Confira antes de gravar')).toBeInTheDocument()
-  })
-
-  it('copies the reply draft and says that the bot does not answer', async () => {
-    const user = userEvent.setup()
-    const { section } = await renderSection({ synthesis })
-    const writeText = vi.spyOn(navigator.clipboard, 'writeText')
-
-    expect(section.getByText('O bot não responde. Quem publica é você.')).toBeInTheDocument()
-    await user.click(section.getByText('Rascunho de resposta'))
-    await user.click(section.getByRole('button', { name: 'Copiar rascunho' }))
-
-    expect(writeText).toHaveBeenCalledWith('O Cally grava em português.')
-    expect(section.getByText('Não prometa integração.')).toBeInTheDocument()
   })
 
   it('builds the ruler from the two smallest accounts even without synthesis', async () => {

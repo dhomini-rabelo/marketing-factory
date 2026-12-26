@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { XStage, XStageStatus } from '@/api/models/x'
 import { XSignalKind, XSignalOrigin, type XSignal } from '@/api/models/x-competitor'
 import { XIndicatorUnit, type XIndicator } from '@/api/models/x-indicators'
-import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
+import {
+  type XConclusion,
+  XEvidenceKind,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import {
   buildFoundCompetitor,
   buildPost,
@@ -29,6 +34,7 @@ function buildSignal(id: number, overrides: Partial<XSignal> = {}): XSignal {
     date: `2026-11-0${id}T12:00:00.000Z`,
     sourceUrl: postUrl(1),
     brandReplied: null,
+    itemUrl: null,
     ...overrides,
   }
 }
@@ -123,7 +129,9 @@ describe('o que o público responde no X', () => {
     const conclusion: XConclusion = {
       title: 'Responde pouco',
       support: 'Metade sem resposta',
-      forUs: 'Responder',
+      chapter: XConclusionChapter.POSTS,
+      certainty: XCertainty.MEDIUM,
+      certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.INDICATOR, key }],
     }

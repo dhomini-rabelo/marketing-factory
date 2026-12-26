@@ -97,13 +97,10 @@ export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSy
   return {
     writtenAt: '2026-12-20T12:00:00.000Z',
     conclusions: [],
+    publicQuotes: [],
     promiseGap: null,
     gaps: [],
-    agenda: [],
-    scripts: [],
-    avoid: [],
-    creatorsToContact: [],
-    conversations: [],
+    saturated: [],
     ...overrides,
   }
 }

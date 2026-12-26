@@ -5,7 +5,6 @@ import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix
 import { XCreatorsModels } from '@/pages/x/components/creators/x-creators-models'
 import { XCreatorsQuestions } from '@/pages/x/components/creators/x-creators-questions'
 import { XCreatorsSearches } from '@/pages/x/components/creators/x-creators-searches'
-import { XCreatorsToContact }from '@/pages/x/components/creators/x-creators-to-contact'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { summarizeXCreatorsVolume, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
 import { describeXEmptyCreators } from '@/pages/x/utils/x-round-state'
@@ -31,7 +30,6 @@ export function XCreatorsTab() {
       </div>
       {round.creators && (
         <>
-          <XCreatorsToContact />
           <XCreatorsLearned creators={round.creators} />
           <XCreatorsMatrix creators={round.creators} selected={filter} onSelect={setFilter} />
           <XCreatorsModels creators={round.creators} />

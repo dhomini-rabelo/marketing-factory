@@ -44,7 +44,6 @@ export function buildCreator(overrides: Partial<XCreator> = {}): XCreator {
     followers: null,
     followersApproximate: false,
     angle: null,
-    fitForUs: null,
     typeReason: 'Publica aulas',
     language: XContentLanguage.PT,
     type: XCreatorType.EDUCATOR,

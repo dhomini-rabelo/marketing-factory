@@ -14,10 +14,6 @@ export function XConclusionCard({ conclusion }: XConclusionCardProps) {
     >
       <h3 className="font-bold">{conclusion.title}</h3>
       <p className="font-semibold text-brand-deep">{conclusion.support}</p>
-      <div className="rounded-2 bg-code-bg p-2.5">
-        <p className="text-xs font-semibold text-ink-2">Para o Cally</p>
-        <p>{conclusion.forUs}</p>
-      </div>
       <details className="mt-auto pt-1">
         <summary className="cursor-pointer rounded-1 text-[13px] font-semibold text-brand focus-visible:outline-2 focus-visible:outline-brand">
           Posts, sinais e limite

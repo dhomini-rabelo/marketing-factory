@@ -93,7 +93,17 @@ describe('getXBanner', () => {
       competitors: [
         buildCompetitor({
           mentionSearches: [
-            { query: 'tldv', status: XSearchStatus.INTERRUPTED, resultsRead: 1, valid: 0 },
+            {
+              query: 'tldv',
+              status: XSearchStatus.INTERRUPTED,
+              resultsRead: 1,
+              valid: 0,
+              purpose: null,
+              start: null,
+              end: null,
+              reachedLimit: null,
+              outcome: null,
+            },
           ],
         }),
       ],

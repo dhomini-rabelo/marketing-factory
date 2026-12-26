@@ -139,7 +139,6 @@ function buildRound({
           [XStage.INSIDE]: XStageStatus.DONE,
           [XStage.CONVERSATIONS]: XStageStatus.DONE,
           [XStage.MENTIONS]: XStageStatus.DONE,
-          [XStage.REPUTATION]: XStageStatus.DONE,
           [XStage.REPUTATION]: reputation,
           [XStage.PEOPLE]: people,
         },

@@ -248,8 +248,8 @@ describe('XDrawer', () => {
 
   it('lists the signals of a topic recorded with other case or outer spaces', () => {
     const signals = [
-      { ...signal, topic: ' Preço ', brandReplied: null },
-      { ...signal, id: 's2', topic: 'preço', brandReplied: null },
+      { ...signal, topic: ' Preço ', brandReplied: null, itemUrl: null },
+      { ...signal, id: 's2', topic: 'preço', brandReplied: null, itemUrl: null },
     ]
     renderInRound(<XSignalDrawer topic=" Preço " competitorName="Fathom" onClose={vi.fn()} />, {
       round: buildRound({ competitors: [buildCompetitor({ name: 'Fathom', signals })] }),

@@ -8,7 +8,12 @@ import {
   type XRepresentativePost,
   XRepresentativeSource,
 } from '@/api/models/x-competitor'
-import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
+import {
+  type XConclusion,
+  XEvidenceKind,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
@@ -25,6 +30,17 @@ function buildPersonPost(number: number): XRepresentativePost {
     format: XPostFormat.TEXT,
     metrics: { views: 100, likes: number, replies: 0, reposts: 0, bookmarks: 0 },
     metricsApproximate: false,
+    source: null,
+    about: null,
+    textPt: null,
+    theme: null,
+    opening: null,
+    language: null,
+    isThread: null,
+    video: null,
+    opened: null,
+    repliesRead: null,
+    whyItWorked: null,
   }
 }
 
@@ -41,6 +57,8 @@ function buildPerson(number: number, overrides: Partial<XRepresentative> = {}): 
     evidence: 'Founder @tldv',
     evidenceUrl: `https://x.com/pessoa${number}/status/9`,
     foundVia: XRepresentativeSource.READ_POSTS,
+    roleType: null,
+    reading: null,
     posts: [buildPersonPost(number * 10 + 1), buildPersonPost(number * 10 + 2)],
     ...overrides,
   }
@@ -176,7 +194,9 @@ describe('quem fala pela empresa no X', () => {
     const conclusion: XConclusion = {
       title: 'Pessoas falam',
       support: 'Publicam',
-      forUs: 'Acompanhar',
+      chapter: XConclusionChapter.POSTS,
+      certainty: XCertainty.MEDIUM,
+      certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(11) }],
     }

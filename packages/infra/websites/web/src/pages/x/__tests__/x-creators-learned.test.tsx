@@ -18,7 +18,7 @@ describe('o que aprendemos sobre criadores', () => {
 
     const cards = within(screen.getByRole('list', { name: 'Conclusões' })).getAllByText(/^Conclusão/)
     expect(cards).toHaveLength(5)
-    expect(screen.getByText('Para o Cally: Uso 1')).toBeInTheDocument()
+    expect(screen.queryByText(/Uso 1/)).not.toBeInTheDocument()
     expect(screen.getByText('Leitura do bot')).toBeInTheDocument()
 
     await user.click(screen.getAllByText('Vídeos que provam')[0])

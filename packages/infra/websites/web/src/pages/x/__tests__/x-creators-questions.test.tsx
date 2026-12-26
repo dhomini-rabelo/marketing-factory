@@ -29,6 +29,7 @@ function buildSignal(overrides: Partial<XSignal>): XSignal {
     date: '2026-11-03',
     sourceUrl: VIDEO_URL,
     brandReplied: null,
+    itemUrl: null,
     ...overrides,
   }
 }

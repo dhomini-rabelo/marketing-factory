@@ -20,7 +20,7 @@ export type SeoScoreResponse = { seoScore: SeoScore | null }
 export type SeoRoundsResponse = { rounds: SeoRoundSummary[] }
 
 export type SearchSnapshotsResponse = { snapshots: SearchSnapshotSummary[] }
-export type XRoundsResponse = { rounds: XRoundSummary[] }
+export type XRoundsResponse = { collectionFormat: number; rounds: XRoundSummary[] }
 
 export type CompetitorsApprovalResponse = { approval: CompetitorApproval }
 

@@ -8,7 +8,12 @@ import {
   XSearchStatus,
 } from '@/api/models/x-competitor'
 import { XIndicatorUnit } from '@/api/models/x-indicators'
-import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
+import {
+  type XConclusion,
+  XEvidenceKind,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
@@ -28,12 +33,26 @@ function buildMention(number: number, overrides: Partial<XMention> = {}): XMenti
     rivals: [],
     metrics: { views: 100, likes: number, replies: 0, reposts: 0, bookmarks: 0 },
     metricsApproximate: false,
+    speaker: null,
+    switch: null,
+    brandResponse: null,
+    eventId: null,
     ...overrides,
   }
 }
 
 const SEARCHES = [
-  { query: 'tldv -from:tldv', status: XSearchStatus.DONE, resultsRead: 20, valid: 5 },
+  {
+    query: 'tldv -from:tldv',
+    status: XSearchStatus.DONE,
+    resultsRead: 20,
+    valid: 5,
+    purpose: null,
+    start: null,
+    end: null,
+    reachedLimit: null,
+    outcome: null,
+  },
 ]
 
 const MENTIONS = [
@@ -113,7 +132,9 @@ describe('o que dizem fora da conta no X', () => {
     const conclusion: XConclusion = {
       title: 'Citam rival',
       support: 'Comparam',
-      forUs: 'Responder',
+      chapter: XConclusionChapter.POSTS,
+      certainty: XCertainty.MEDIUM,
+      certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.MENTION, url: postUrl(1) }],
     }

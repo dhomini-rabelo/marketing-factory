@@ -3,7 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
 import { type XPost, XPostFormat, XPostSource } from '@/api/models/x-competitor'
 import type { XPostIndicator } from '@/api/models/x-indicators'
-import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
+import {
+  type XConclusion,
+  XEvidenceKind,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import {
   buildFoundCompetitor,
   buildPost,
@@ -136,7 +141,7 @@ describe('todos os posts do concorrente no X', () => {
 
     expect(first.textContent).toContain('thread')
     expect(first.textContent).toContain('menos de 7 dias: fora da mediana')
-    expect(first.textContent).toContain('Não foi aberto: ficou fora dos 18 mais fortes')
+    expect(first.textContent).toContain('Não foi aberto: ficou fora dos 12 mais fortes')
     expect(second.textContent).toContain('O bot não gravou o motivo')
   })
 
@@ -159,7 +164,9 @@ describe('todos os posts do concorrente no X', () => {
     const conclusion: XConclusion = {
       title: 'Post fraco',
       support: 'Publicam',
-      forUs: 'Evitar',
+      chapter: XConclusionChapter.POSTS,
+      certainty: XCertainty.MEDIUM,
+      certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(1) }],
     }

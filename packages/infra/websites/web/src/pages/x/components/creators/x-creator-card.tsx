@@ -47,10 +47,6 @@ export function XCreatorCard({ creator, limits }: XCreatorCardProps) {
           {X_LANGUAGE_LABELS[creator.language]} · {X_CREATOR_TYPE_LABELS[creator.type]}
         </p>
         <div>
-          <strong>Conversa com o Cally?</strong>{' '}
-          {creator.fitForUs ?? <XReason field="creators.fitForUs" limits={limits} />}
-        </div>
-        <div>
           <strong>Ângulo</strong> <XSeal kind="hypothesis" />{' '}
           {creator.angle ?? <XReason field="creators.angle" limits={limits} />}
         </div>

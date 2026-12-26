@@ -23,6 +23,7 @@ export enum XStage {
   INSIDE = 'inside',
   CONVERSATIONS = 'conversations',
   MENTIONS = 'mentions',
+  REPUTATION = 'reputation',
   PEOPLE = 'people',
 }
 
@@ -94,9 +95,25 @@ export type XRound = XRoundSummary & {
   synthesis: XSynthesisDocument | null
 }
 
+export enum XMentionGroup {
+  COMPLAINTS = 'complaints',
+  SWITCHES = 'switches',
+  COMPARISONS = 'comparisons',
+  REQUESTS = 'requests',
+  PRAISE = 'praise',
+  ONLY_MENTIONS = 'only_mentions',
+}
+
+export type XMentionIndicator = {
+  competitor: string
+  url: string
+  group: XMentionGroup
+}
+
 export type XIndicators = {
   roundId: string
   previousRoundId: string | null
   indicators: XIndicator[]
   posts: XPostIndicator[]
+  mentions: XMentionIndicator[]
 }

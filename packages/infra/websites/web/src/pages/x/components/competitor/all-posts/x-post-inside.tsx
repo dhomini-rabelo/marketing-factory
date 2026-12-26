@@ -31,7 +31,7 @@ export function XPostInside({ competitor, post }: XPostInsideProps) {
   }
 
   if (indicator && !indicator.amongStrongest) {
-    return <p>Não foi aberto: ficou fora dos 18 mais fortes</p>
+    return <p>Não foi aberto: ficou fora dos 12 mais fortes</p>
   }
 
   return (

@@ -55,6 +55,8 @@ export function buildPost(number: number, overrides: Partial<XPost> = {}): XPost
     promise: null,
     whyItWorked: null,
     video: null,
+    isReply: null,
+    replyTo: null,
     ...overrides,
   }
 }
@@ -138,6 +140,8 @@ export function buildFoundCompetitor(overrides: Partial<XCompetitor> = {}): XCom
     signals: [],
     mentions: [],
     mentionSearches: [],
+    brandReplySearch: null,
+    events: [],
     positioning: { promise: null, audience: null, proof: null, difference: null },
     summary: [],
     representatives: [],

@@ -38,7 +38,7 @@ const EMPTY_STEPS = [
   '3Cole no Grok bot.',
   '4Volte aqui para ver a rodada.',
 ]
-const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 9 dias, com até 300 posts por dia.`
+const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 13 dias, com até 300 posts por dia.`
 const COLLECT_RISK = 'Ir devagar não garante que o X não bloqueie ou suspenda a conta.'
 const WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 

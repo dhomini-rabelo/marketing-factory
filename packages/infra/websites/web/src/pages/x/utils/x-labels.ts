@@ -22,6 +22,7 @@ export const X_STAGE_LABELS: Record<XStage, string> = {
   [XStage.INSIDE]: 'posts abertos',
   [XStage.CONVERSATIONS]: 'conversas',
   [XStage.MENTIONS]: 'menções',
+  [XStage.REPUTATION]: 'reputação',
   [XStage.PEOPLE]: 'quem fala pela empresa',
 }
 

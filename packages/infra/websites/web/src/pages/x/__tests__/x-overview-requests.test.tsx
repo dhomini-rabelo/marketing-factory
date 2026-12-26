@@ -48,6 +48,8 @@ function buildCategory(overrides: Partial<XCategoryDocument> = {}): XCategoryDoc
       },
     ],
     signals: [],
+    posts: [],
+    terms: [],
     requests: [],
     limits: { postsSeen: 40, notes: null, missing: [] },
     ...overrides,

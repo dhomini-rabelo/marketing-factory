@@ -26,6 +26,7 @@ function buildSignal(id: string, topic: string): XSignal {
     date: '2026-05-11',
     sourceUrl: `https://x.com/someone/status/${id}`,
     brandReplied: null,
+    itemUrl: null,
   }
 }
 
