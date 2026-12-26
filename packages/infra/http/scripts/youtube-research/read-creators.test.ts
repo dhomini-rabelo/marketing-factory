@@ -33,8 +33,21 @@ describe('readCreators', () => {
 
     database.exec(`
       INSERT INTO v_r_criadores (canal_id, canal, url, idiomas, videos_no_tema, views_soma, tipo_criador)
-      VALUES ('company', 'Empresa', 'https://www.youtube.com/channel/company', 'pt', 1, 10, 'empresa_da_categoria')`)
+      VALUES ('company', 'Empresa', 'https://www.youtube.com/channel/company', 'pt', 1, 10, 'empresa_da_categoria');
+      INSERT INTO v_r_criadores (canal_id, canal, url, idiomas, videos_no_tema, views_soma)
+      VALUES ('bilingual', 'Bilíngue', 'https://www.youtube.com/channel/bilingual', 'pt,en', 3, 120),
+        ('tied', 'Empate', 'https://www.youtube.com/channel/tied', 'pt,en', 2, 60)`)
+    addVideos(database, 'bilingual', [['en', 10], ['en', 10], ['pt', 100]])
+    addVideos(database, 'tied', [['pt', 10], ['en', 50]])
     database.close()
+  }
+
+  function addVideos(database: DatabaseSync, channelId: string, videos: [string, number][]) {
+    const insert = database.prepare(
+      `INSERT INTO v_r_base (video_id, canal_id, idioma, views, autoria) VALUES (?, ?, ?, ?, 'terceiro')`,
+    )
+
+    videos.forEach(([language, views], position) => insert.run(`${channelId}-${position}`, channelId, language, views))
   }
 
   function readCreator(channelId: string) {
@@ -46,5 +59,13 @@ describe('readCreators', () => {
 
   it('reads a company of the category with third party videos as another type of channel', () => {
     expect(readCreator('company')).toMatchObject({ type: 'other' })
+  })
+
+  it('gives a channel of two languages the one of most of its videos', () => {
+    expect(readCreator('bilingual')).toMatchObject({ language: 'en' })
+  })
+
+  it('breaks a tie between languages by the views of the videos', () => {
+    expect(readCreator('tied')).toMatchObject({ language: 'en' })
   })
 })
