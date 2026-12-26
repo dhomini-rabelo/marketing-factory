@@ -35,7 +35,7 @@ export function ExpandableRow({ cells, actionLabel = 'fonte', children }: Expand
       {isOpen && (
         <tr>
           <td colSpan={cells.length + 1} className="border-l-[3px] border-brand bg-code-bg pb-3 pt-1">
-            <div className="sticky left-0 w-[100cqw] break-words px-3">{children}</div>
+            <div className="sticky left-0 w-[calc(100cqw-3px)] break-words px-3">{children}</div>
           </td>
         </tr>
       )}
