@@ -35,6 +35,7 @@ export function RoundContent({ rounds }: { rounds: TiktokRoundSummary[] }) {
     projectId,
     round,
     competitors: competitorsRequest.state.data?.competitors ?? [],
+    hasCompetitorsError: competitorsRequest.state.isFetched && !competitorsRequest.state.data,
     isNotCollected: channelError instanceof ApiError && channelError.code === ANALYSIS_NOT_FOUND_CODE,
   }
 

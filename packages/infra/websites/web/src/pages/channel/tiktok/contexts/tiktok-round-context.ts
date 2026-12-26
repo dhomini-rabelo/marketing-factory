@@ -6,6 +6,7 @@ export type TiktokRoundContextValue = {
   projectId: string
   round: TiktokRoundDetails
   competitors: Competitor[]
+  hasCompetitorsError: boolean
   isNotCollected: boolean
 }
 
