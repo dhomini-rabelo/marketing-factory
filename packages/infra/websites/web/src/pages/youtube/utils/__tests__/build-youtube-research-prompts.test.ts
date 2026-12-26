@@ -114,6 +114,13 @@ describe('buildYoutubeResearchPrompts, analysis step', () => {
     expect(analysis).toContain('10 vídeos ou mais na lista')
   })
 
+  it('ties every cited video to a real database id, and refuses one that does not exist', () => {
+    expect(analysis).toContain('**Todo vídeo citado leva a um vídeo real.**')
+    expect(analysis).toContain('`videos`, `resultados_busca` ou `videos_do_canal`')
+    expect(analysis).toContain('`url` é `https://www.youtube.com/watch?v=ID`, nunca `null`')
+    expect(analysis).toContain('Um id que não existe reprova a conferência')
+  })
+
   it('leaves the general market to the Início page', () => {
     expect(analysis).toContain('pertencem à pesquisa de mercado da página de Início')
     expect(analysis).not.toContain('market-research/chapters')

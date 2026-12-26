@@ -126,7 +126,7 @@ Releia o `topics.json` e os cinco capítulos e confira cada afirmação com a ev
 - `conclusions`: o que se sustenta, da mais importante para a menos importante, uma ideia por conclusão, entendida sem abrir os capítulos. `markets` diz a quais mercados ela se aplica, e cada um precisa de evidência própria.
 - `reading.notCollected`: o que ficou de fora e por quê: buscas, vídeos sem transcrição, concorrente sem canal, coleta parcial ou bloqueada. As contagens do que foi lido o app já calcula; não as repita.
 
-Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente `chapterId`: `topics`, `competitors`, `channel`, `content`, `creators` ou `opportunities`. O `topics.json` não traz evidências prontas: com `chapterId` `topics`, escreva a evidência no formato da Parte 5, do tipo `video`, com um vídeo citado em `videoIds`, ou `sample_count`, com o tema e a consulta em `method`. Esse campo só existe em `conclusions`. A certeza de uma conclusão não passa da certeza dos achados em que ela se apoia.
+Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente `chapterId`: `topics`, `competitors`, `channel`, `content`, `creators` ou `opportunities`. O `topics.json` não traz evidências prontas: com `chapterId` `topics`, escreva a evidência no formato da Parte 5, do tipo `video`, com a `url` montada do id de um vídeo citado em `videoIds`, ou `sample_count`, com o tema e a consulta em `method`. Esse campo só existe em `conclusions`. A certeza de uma conclusão não passa da certeza dos achados em que ela se apoia.
 
 ## Páginas da web, só em três listas
 `channel.measures`, `channel.cases` e `creators.payments` não saem da coleta. Só para elas, pesquise páginas públicas fora do YouTube, nos dois idiomas. Não entre em conta, não preencha formulário e não contorne captcha, bloqueio nem página paga. Abra a fonte original; o trecho mostrado na busca não sustenta afirmação. Depois de três buscas com palavras diferentes sem resultado, deixe a lista como `[]` e registre a falta em `unknowns`. Se você não tem acesso à web, faça o mesmo.
@@ -152,6 +152,11 @@ Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente
 
    Em "renderam X de Y", Y soma só rendeu, no meio e não rendeu.
 10. **O tamanho da amostra aparece sempre.** A mediana de um tema por idioma pede 3 vídeos medidos; a de vezes o normal do canal, 5. Abaixo disso, escreva "não medido". A busca do YouTube já traz os mais vistos: compare um tema com outro e não trate o resultado como taxa de sucesso.
+11. **Todo vídeo citado leva a um vídeo real.** Vale para o vídeo usado como exemplo, apoio ou menção, em qualquer capítulo e no Resumo. Ele é identificado pelo id de 11 caracteres que está no `pesquisa.sqlite` (`videos`, `resultados_busca` ou `videos_do_canal`), e desse id sai o link para o YouTube:
+    - em `topics.json`, o id entra em `videoIds`, e o app monta o link;
+    - em evidência do tipo `video` ou `comment`, `url` é `https://www.youtube.com/watch?v=ID`, nunca `null`.
+
+    Um texto seu (`text`, `title`, `counterpoint` e os demais) só cita um vídeo que esteja em `videoIds` ou numa evidência do mesmo item. Onde não há nenhum dos dois, como em `opening`, e no texto de uma contagem, não cite um vídeo específico. Não invente, complete nem adivinhe id: sem o id no banco, o vídeo não é citado.
 
 # Parte 5. Formato
 
@@ -679,7 +684,8 @@ pnpm exec tsx scripts/check-youtube-chapter.ts $P/chapters/competitors.json
 
 O programa confere só a forma. Antes de gravar, confira você:
 - cada evidência diz o que a afirmação diz, e cada frase cabe no tamanho da prova;
-- com um script, cada citação literal de vídeo ou comentário existe no banco, e cada id de vídeo também;
+- com um script, cada citação literal de vídeo ou comentário existe no banco;
+- com um script, todo vídeo citado tem id existente: procure em `videos`, `resultados_busca` e `videos_do_canal` cada id de `videoIds` e o id de cada `url` de vídeo do YouTube. Evidência do tipo `video` ou `comment` sem essa `url` também é erro. Um id que não existe reprova a conferência: corrija ou tire a citação antes de gravar (regra 11);
 - cada número bate com uma consulta feita agora, depois da última classificação;
 - no `topics.json`, cada `topicId` existe, cada vídeo citado tem aquele tema como principal e cada leitura diz o tamanho da amostra;
 - o que falta está escrito como "não medido", nunca estimado;
