@@ -11,6 +11,7 @@ Content-Type: application/json
 - `400` traz os campos inválidos: corrija só eles e envie de novo. O schema descarta chave desconhecida, não rejeita; mas o que é obrigatório precisa vir.
 - `GET` na mesma rota devolve o que foi gravado (`404` com `LINKEDIN_ANALYSIS_NOT_FOUND` quando nada foi gravado).
 - Não invente dado: o que a coleta não traz vai em `opening.unknowns` e em `missing`.
+- Texto puro: o app não renderiza markdown, então crases e asteriscos aparecem na tela. Escreva limits.notes, sem crases. Em `recommendation.items[].text`, deixe vazio (`""`) quando a coleta não traz esse texto.
 
 ## Campos
 
