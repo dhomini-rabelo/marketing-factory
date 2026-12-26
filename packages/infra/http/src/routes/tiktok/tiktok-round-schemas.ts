@@ -491,7 +491,7 @@ const themeSchema = z
   .object({
     term: requiredTextSchema,
     popularity: valueSchema,
-    lowSupply: z.boolean(),
+    lowSupply: orMissingSchema(z.boolean()),
     contentTheme: z.string().nullable(),
     evidence: evidenceSchema,
   })
@@ -688,6 +688,7 @@ const suggestionSchema = z
 const testSuggestionSchema = z
   .object({
     title: requiredTextSchema,
+    formatTitle: requiredTextSchema,
     format: requiredTextSchema,
     theme: requiredTextSchema,
     tone: listedSchema(z.enum(TiktokTone)),

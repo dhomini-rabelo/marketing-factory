@@ -191,6 +191,7 @@ describe('parseTiktokRoundBody', () => {
   it('reports an empty list that needs an item as required', () => {
     const suggestion = {
       title: 'Teste',
+      formatTitle: 'Formato',
       format: 'Vídeo',
       theme: 'Ata',
       tone: TiktokTone.INFORMAL,

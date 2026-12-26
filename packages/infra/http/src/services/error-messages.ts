@@ -90,6 +90,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([id]) =>
       `points to ${id}, which does not exist in this round, use the id of an existing item`,
   },
+  [TiktokRoundRule.UNKNOWN_FORMAT_TITLE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([title]) =>
+      `names the format ${title}, which is not suggested in this round, copy the title of an item of opportunities.formats`,
+  },
   [TiktokRoundRule.BANNED_INSPIRATION]: {
     code: 'RULE_BROKEN',
     describeProblem: ([id]) => `points to the vetoed video ${id}, remove it from the inspirations`,

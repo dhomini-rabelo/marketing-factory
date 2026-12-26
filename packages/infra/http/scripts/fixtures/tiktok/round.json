@@ -12042,6 +12042,7 @@
         "publications": 3,
         "metric": "7 dias depois de cada publicação: a mediana de visualizações e as interações (curtidas, comentários e compartilhamentos) divididas pelas visualizações",
         "title": "Pessoa falando para a câmera",
+        "formatTitle": "Pessoa falando para a câmera",
         "format": "vídeo, pessoa falando",
         "openingExample": "Parei de anotar reunião. Olha o que mudou.",
         "inspiredByIds": [
@@ -12070,6 +12071,7 @@
         "publications": 3,
         "metric": "7 dias depois de cada publicação: a mediana de visualizações e as interações (curtidas, comentários e compartilhamentos) divididas pelas visualizações",
         "title": "Demonstração na tela",
+        "formatTitle": "Demonstração na tela",
         "format": "vídeo, demonstração",
         "openingExample": "Uma hora de reunião em 5 linhas.",
         "inspiredByIds": [
@@ -12098,6 +12100,7 @@
         "publications": 3,
         "metric": "7 dias depois de cada publicação: a mediana de visualizações e as interações (curtidas, comentários e compartilhamentos) divididas pelas visualizações",
         "title": "Carrossel",
+        "formatTitle": "Carrossel",
         "format": "carrossel",
         "openingExample": "5 coisas que somem quando ninguém faz a ata.",
         "inspiredByIds": [

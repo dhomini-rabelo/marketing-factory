@@ -50,6 +50,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
     ...data.summary.conclusions.flatMap(checkConclusionExamples),
     ...checkReferences(data),
     ...checkInspirations(data),
+    ...checkTestFormats(data),
   ]
 
   if (issues.length > 0) {
@@ -397,6 +398,22 @@ function checkInspirations(data: TiktokRoundData): FieldIssue[] {
           ]
         : [],
     ),
+  )
+}
+
+function checkTestFormats(data: TiktokRoundData): FieldIssue[] {
+  const formatTitles = new Set(data.opportunities.formats.map((format) => format.title))
+
+  return data.opportunities.tests.flatMap(({ formatTitle }, index) =>
+    formatTitles.has(formatTitle)
+      ? []
+      : [
+          {
+            field: `opportunities.tests[${index}].formatTitle`,
+            code: TiktokRoundRule.UNKNOWN_FORMAT_TITLE,
+            variables: [formatTitle],
+          },
+        ],
   )
 }
 

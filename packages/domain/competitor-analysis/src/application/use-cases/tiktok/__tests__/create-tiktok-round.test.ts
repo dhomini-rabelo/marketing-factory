@@ -518,6 +518,29 @@ describe('CreateTiktokRoundUseCase', () => {
     ])
   })
 
+  it('refuses a test tied to a format that is not suggested', async () => {
+    const data = makeTiktokRoundData()
+    data.opportunities.tests[0].formatTitle = 'missing'
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'opportunities.tests[0].formatTitle',
+        code: TiktokRoundRule.UNKNOWN_FORMAT_TITLE,
+        variables: ['missing'],
+      },
+    ])
+  })
+
+  it('accepts a test tied to any of the listed formats', async () => {
+    const data = makeTiktokRoundData()
+    data.opportunities.formats.push({ ...data.opportunities.formats[0], title: 'Second format' })
+    data.opportunities.tests[0].formatTitle = 'Second format'
+
+    await expect(create(data)).resolves.toBeDefined()
+  })
+
   it.each([
     {
       field: 'opportunities.tests[0].inspiredByIds[0]',

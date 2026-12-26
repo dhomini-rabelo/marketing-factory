@@ -99,6 +99,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `is an example` | conclusão não aceita evidência `example` nem anotação com `example: true` |
 | `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe |
 | `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
+| `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -112,6 +113,7 @@ Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as mai
 | texto livre | string, pode ser vazia (`""`) |
 | texto ou `null` | string ou `null` |
 | valor ou ausência | texto, ou `{ "missing": "motivo da falta" }` |
+| booleano ou ausência | `true`, `false` ou `{ "missing": "motivo da falta" }` |
 | opção ou outro | uma das opções da lista, ou `{ "other": "texto" }` |
 | data | `AAAA-MM-DD`, data que existe |
 | link | URL `http` ou `https`, até 500 caracteres |
@@ -411,7 +413,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `themes` | por mercado | em cada um, uma lista de temas ou `{ "missing": "motivo" }` |
 | `themes.{mercado}[].term` | texto | termo buscado |
 | `themes.{mercado}[].popularity` | valor ou ausência | popularidade |
-| `themes.{mercado}[].lowSupply` | booleano | muita busca e poucos vídeos |
+| `themes.{mercado}[].lowSupply` | booleano ou ausência | muita busca e poucos vídeos; o "não mostra" da folha vai como `{ "missing": "a ferramenta não mostra" }`, nunca como `false` |
 | `themes.{mercado}[].contentTheme` | texto ou `null` | tema das fichas em que aparece |
 | `themes.{mercado}[].evidence` | evidência | |
 | `ads` | lista, até 12 por mercado | anúncios anotados |
@@ -530,6 +532,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `formats[].evidence` | evidência | |
 | `tests` | lista, até 3 | testes na conta |
 | `tests[].title` | texto | o teste |
+| `tests[].formatTitle` | texto | o formato sugerido que o teste põe à prova: o `title` de um item de `formats`, copiado igual |
 | `tests[].format` | texto | formato |
 | `tests[].theme` | texto | tema |
 | `tests[].tone` | opção ou outro | os mesmos de `tone` na ficha |

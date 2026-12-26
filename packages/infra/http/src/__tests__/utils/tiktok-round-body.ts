@@ -312,6 +312,7 @@ export function buildTiktokRoundBody(overrides: Partial<TiktokRoundData> = {}): 
       tests: [
         {
           title: 'Ata sem anotar',
+          formatTitle: 'Tela gravada',
           format: 'Tela gravada',
           theme: 'Fim da reunião',
           tone: TiktokTone.INFORMAL,

@@ -201,6 +201,7 @@ export function makeTiktokStudy(overrides: Partial<TiktokStudy> = {}): TiktokStu
 export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
   const conclusionId = some.string()
   const crossReadingId = some.string()
+  const formatTitle = some.string()
   const firstSource = makeTiktokWebEvidence()
   const secondSource = makeTiktokWebEvidence()
   const study = makeTiktokStudy()
@@ -305,7 +306,7 @@ export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): T
       ],
       formats: [
         {
-          title: some.string(),
+          title: formatTitle,
           reason: some.string(),
           proof: some.string(),
           conclusionId,
@@ -324,6 +325,7 @@ export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): T
       tests: [
         {
           title: some.string(),
+          formatTitle,
           format: some.string(),
           theme: some.string(),
           tone: some.valueBetween(...Object.values(TiktokTone)),

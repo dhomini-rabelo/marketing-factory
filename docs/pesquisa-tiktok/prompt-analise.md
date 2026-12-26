@@ -153,7 +153,7 @@ A rodada tem data, contagem de consultas por bloco, lista do que não foi coleta
 
 **Sugestões:** até 3 formatos para testar e até 3 criadores do Brasil para procurar, com o motivo, a evidência e a conclusão de onde saíram. Sem evidência para três, traga menos e explique.
 
-**Testes na conta do Cally:** até 3, ligados aos formatos sugeridos. Cada um tem formato, tema, tom, abertura de exemplo, a dor ou o espaço vazio de onde saiu, os itens que o inspiraram, quantas publicações fazer, que número comparar nas estatísticas da conta e o que ainda não se sabe. Muda uma coisa por vez, funciona sem histórico na conta e não promete resultado. Vídeo vetado nunca vira sugestão nem teste.
+**Testes na conta do Cally:** até 3, ligados aos formatos sugeridos. `formatTitle` leva o título do formato sugerido que o teste põe à prova, copiado igual. Cada um tem formato, tema, tom, abertura de exemplo, a dor ou o espaço vazio de onde saiu, os itens que o inspiraram, quantas publicações fazer, que número comparar nas estatísticas da conta e o que ainda não se sabe. Muda uma coisa por vez, funciona sem histórico na conta e não promete resultado. Vídeo vetado nunca vira sugestão nem teste.
 
 **Linguagem:** português simples e frases curtas. A frase original fica no idioma dela, com tradução curta.
 
@@ -187,7 +187,8 @@ O formato completo está em docs/pesquisa-tiktok/rodada-api.md. Leia antes de mo
 - **Tamanho dos textos:** abertura, texto na tela, frase de cliente e tradução até 200 caracteres; a leitura de cada mercado (`suggests` mais `cannotConclude`) até 400 palavras; link só `http` ou `https`, até 500 caracteres.
 - **`confirmed: true`** em criador exige `size`, `sizeDate` e `evidence` de página aberta, sem o aviso "visto só na busca".
 - **`numbers` preenchido** exige `declaredBy`. Consulta `notSeen` exige `reason`.
-- **Teste** exige ao menos 1 item em `inspiredByIds`, nenhum deles vídeo vetado, e `publications` inteiro a partir de 1.
+- **"Muita busca, poucos vídeos: não mostra"** vai em `lowSupply` como `{ "missing": "a ferramenta não mostra" }`, nunca como `false`.
+- **Teste** exige `formatTitle` igual ao `title` de um item de `formats`, ao menos 1 item em `inspiredByIds`, nenhum deles vídeo vetado, e `publications` inteiro a partir de 1.
 
 Se algum item for recusado, diga qual e por quê, corrija o que for seu e grave de novo. O que depender de mim, pergunte sem pedir que eu refaça as consultas.
 

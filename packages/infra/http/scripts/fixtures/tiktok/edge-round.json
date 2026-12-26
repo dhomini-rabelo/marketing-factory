@@ -1652,6 +1652,7 @@
     "tests": [
       {
         "title": "Ata pronta no fim da reunião",
+        "formatTitle": "Pessoa falando sobre a ata",
         "format": "vídeo, pessoa falando",
         "theme": "ata automática da reunião",
         "tone": "informal",

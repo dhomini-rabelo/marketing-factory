@@ -303,6 +303,32 @@ describe('tiktok round routes', () => {
     expect(read.body.data.content.ads[0].sheet.tone).toEqual({ other: 'sarcástico' })
   })
 
+  it('keeps the supply of a theme that the tool does not show as missing, not as no', async () => {
+    const theme = {
+      term: 'meeting notes',
+      popularity: 'alta',
+      lowSupply: { missing: 'a ferramenta não mostra' },
+      contentTheme: null,
+      evidence: buildTiktokRoundBody().opportunities.tests[0].evidence,
+    }
+
+    const created = await createRound(changeBody(['content', 'themes', 'abroad'], [theme]))
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.content.themes.abroad).toEqual([theme])
+  })
+
+  it('refuses a test tied to a format that is not suggested', async () => {
+    await expectRejected(changeBody(['opportunities', 'tests', 0, 'formatTitle'], 'missing'), [
+      [
+        'opportunities.tests[0].formatTitle',
+        'RULE_BROKEN',
+        'names the format missing, which is not suggested in this round',
+      ],
+    ])
+  })
+
   it('refuses an unknown field', async () => {
     await expectRejected(changeBody(['content', 'ads', 0, 'shares'], '10'), [
       ['content.ads[0].shares', 'UNKNOWN_FIELD', 'is not a field of this body, remove it'],
@@ -448,6 +474,7 @@ describe('tiktok round routes', () => {
   it.each([
     { field: 'title', value: undefined },
     { field: 'format', value: undefined },
+    { field: 'formatTitle', value: undefined },
     { field: 'theme', value: undefined },
     { field: 'tone', value: undefined },
     { field: 'openingExample', value: undefined },

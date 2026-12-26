@@ -450,7 +450,7 @@ export type TiktokDescribedVideo = {
 export type TiktokTheme = {
   term: string
   popularity: TiktokValue
-  lowSupply: boolean
+  lowSupply: boolean | TiktokMissing
   contentTheme: string | null
   evidence: TiktokEvidence
 }
@@ -596,6 +596,7 @@ export type TiktokSuggestion = {
 
 export type TiktokTestSuggestion = {
   title: string
+  formatTitle: string
   format: string
   theme: string
   tone: TiktokListed<TiktokTone>
