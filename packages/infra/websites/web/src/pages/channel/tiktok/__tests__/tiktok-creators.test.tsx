@@ -4,6 +4,9 @@ import { describe, expect, it } from 'vitest'
 import {
   TiktokEvidenceWarning,
   TiktokMarket,
+  TiktokQueryStatus,
+  TiktokStatementKind,
+  type TiktokCreator,
   type TiktokCreatorPayment,
   type TiktokCreatorsStudy,
   type TiktokWebMention,
@@ -11,6 +14,8 @@ import {
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
   makeTiktokAnnotationEvidence,
+  makeTiktokContentSheet,
+  makeTiktokCreator,
   makeTiktokRealCreator,
   makeTiktokRoundData,
   makeTiktokWebEvidence,
@@ -280,5 +285,137 @@ describe('TikTok creators chapter', () => {
     renderCreators()
 
     expect(within(getPart('criadores-web')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
+  })
+})
+
+describe('TikTok creators chapter, profiles with a watched video', () => {
+  const getProfiles = (market: string) => screen.getByRole('region', { name: `Perfis: ${market}` })
+
+  const getTypes = (market: string) => screen.getByRole('region', { name: `Tipos: ${market}` })
+
+  function makeWatched(handle: string, overrides: Partial<TiktokCreator> = {}) {
+    const creator = makeTiktokCreator({ handle, ...overrides })
+
+    return { ...creator, video: { ...creator.video, opening: `opening of ${handle}` } }
+  }
+
+  function renderWithoutTool(creators: Partial<TiktokCreatorsStudy> = {}) {
+    const data = makeTiktokRoundData()
+
+    return renderTiktokRound(<CreatorsSection />, {
+      data: {
+        creators: { ...data.creators, fromTool: [], ...creators },
+        queries: data.queries.map((query) => ({
+          ...query,
+          status: TiktokQueryStatus.NOT_SEEN,
+          reason: 'sem conta de anunciante',
+        })),
+      },
+    })
+  }
+
+  it('shows each creator of a market with the watched video', async () => {
+    const creator = makeTiktokCreator({
+      handle: '@ana',
+      country: 'Brasil',
+      type: 'Produtividade',
+      followers: '10 mil',
+      sponsored: { missing: 'the profile does not say' },
+      reason: 'talks about minutes',
+    })
+
+    renderCreators({
+      fromTool: [
+        {
+          ...creator,
+          video: {
+            ...creator.video,
+            opening: 'my minutes write themselves',
+            views: '14 mil',
+            sheet: makeTiktokContentSheet({ theme: { kind: TiktokStatementKind.HYPOTHESIS, text: 'free minutes' } }),
+            evidence: makeTiktokAnnotationEvidence({ url: 'https://example.com/video', example: true }),
+          },
+        },
+      ],
+    })
+
+    const brazil = getProfiles('Brasil')
+
+    expect(within(brazil).getByText('Brasil · Produtividade')).toBeInTheDocument()
+    expect(within(brazil).getByText('“my minutes write themselves”')).toBeInTheDocument()
+    expect(within(brazil).getByText(/vídeo, demonstração · informal · free minutes/)).toHaveTextContent(
+      '14 mil visualizações',
+    )
+    expect(within(brazil).getByRole('link', { name: 'ver vídeo' })).toHaveAttribute('href', 'https://example.com/video')
+    expect(within(brazil).getByText('10 mil')).toBeInTheDocument()
+    expect(within(brazil).getByText('não coletado')).toHaveAttribute('title', 'não coletado: the profile does not say')
+    expect(within(getPart('criadores-perfis')).getByText('exemplo')).toBeInTheDocument()
+
+    await userEvent.click(within(brazil).getByRole('button', { name: 'Detalhe de @ana' }))
+
+    expect(within(brazil).getByText('talks about minutes')).toBeInTheDocument()
+  })
+
+  it('keeps the video when its views are unknown', () => {
+    const creator = makeWatched('@ana')
+
+    renderCreators({ fromTool: [{ ...creator, video: { ...creator.video, views: { missing: 'not shown' } } }] })
+
+    const brazil = getProfiles('Brasil')
+
+    expect(within(brazil).getByText('visualizações: sem dado')).toBeInTheDocument()
+    expect(within(brazil).getByText('“opening of @ana”')).toBeInTheDocument()
+  })
+
+  it('counts the creators found in Brazil and the words used, without filling the list with foreigners', () => {
+    renderCreators({
+      fromTool: [makeWatched('@gringo', { market: TiktokMarket.ABROAD })],
+      foundInBrazil: 3,
+      searchedWords: ['reunião', 'meeting notes'],
+    })
+
+    const part = getPart('criadores-perfis')
+
+    expect(within(part).getByText('Criadores do Brasil achados: 3')).toBeInTheDocument()
+    expect(within(part).getByText('Palavras usadas na busca: reunião, meeting notes')).toBeInTheDocument()
+    expect(within(getProfiles('Brasil')).getByText('procurado, nada encontrado')).toBeInTheDocument()
+    expect(within(getProfiles('Brasil')).queryByText('@gringo')).not.toBeInTheDocument()
+    expect(within(getProfiles('Exterior')).getByText('@gringo')).toBeInTheDocument()
+  })
+
+  it('says why TikTok One was not collected and keeps who the web cites', () => {
+    renderWithoutTool({ webMentions: [makeTiktokWebMention()], foundInBrazil: 0 })
+
+    const reason = 'não coletado: sem conta de anunciante'
+    const part = getPart('criadores-perfis')
+
+    expect(within(part).getAllByText(reason)).toHaveLength(2)
+    expect(within(getPart('criadores-tipos')).getAllByText(reason)).toHaveLength(2)
+    expect(within(part).queryByText(/Criadores do Brasil achados/)).not.toBeInTheDocument()
+    expect(within(getPart('criadores-web')).getByText('Kananda')).toBeInTheDocument()
+  })
+
+  it('counts the types of creator of each market with a watched opening', async () => {
+    renderCreators({
+      fromTool: [
+        makeWatched('@ana', { type: 'professor' }),
+        makeWatched('@bia', { type: 'professor' }),
+        ...['b', 'c', 'd', 'e', 'f'].map((type) => makeWatched(`@${type}`, { type })),
+        makeWatched('@bob', { market: TiktokMarket.ABROAD, type: 'founder' }),
+      ],
+    })
+
+    const brazil = getTypes('Brasil')
+
+    expect(within(brazil).getByText('professor')).toBeInTheDocument()
+    expect(within(brazil).getByText('2 de 7 criadores')).toBeInTheDocument()
+    expect(within(brazil).getByText('“opening of @ana”')).toBeInTheDocument()
+    expect(within(brazil).queryByText('founder')).not.toBeInTheDocument()
+    expect(within(brazil).queryByText('f')).not.toBeInTheDocument()
+    expect(within(getTypes('Exterior')).getByText('1 de 1 criadores')).toBeInTheDocument()
+
+    await userEvent.click(within(brazil).getByRole('button', { name: 'ver mais 1' }))
+
+    expect(within(brazil).getByText('f')).toBeInTheDocument()
   })
 })
