@@ -27,7 +27,11 @@ export function RoundContent({ rounds }: { rounds: TiktokRoundSummary[] }) {
 
   if (!round) {
     if (error instanceof ApiError && error.code === ROUND_NOT_FOUND_CODE) return <RoundUnknown />
-    return isError ? <RoundError onRetry={() => roundRequest.actions.refetch()} /> : <RoundLoading />
+    return isError ? (
+      <RoundError message="Não foi possível carregar esta rodada." onRetry={() => roundRequest.actions.refetch()} />
+    ) : (
+      <RoundLoading />
+    )
   }
 
   const channelError = channelRequest.state.error

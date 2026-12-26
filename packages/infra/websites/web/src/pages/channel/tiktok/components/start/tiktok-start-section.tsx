@@ -6,11 +6,11 @@ import { TiktokStartReady } from '@/pages/channel/tiktok/components/start/tiktok
 
 type TiktokStartSectionProps = {
   id: string
-  rounds: TiktokRoundSummary[] | undefined
+  rounds: TiktokRoundSummary[]
 }
 
 export function TiktokStartSection({ id, rounds }: TiktokStartSectionProps) {
-  if (rounds && rounds.length > 0) {
+  if (rounds.length > 0) {
     return (
       <section
         id={id}
@@ -24,7 +24,7 @@ export function TiktokStartSection({ id, rounds }: TiktokStartSectionProps) {
   }
 
   return (
-    <ResearchSection id={id} title="Comece pela pesquisa do TikTok" note={rounds ? 'ainda não há rodada' : undefined}>
+    <ResearchSection id={id} title="Comece pela pesquisa do TikTok" note="ainda não há rodada">
       <TiktokStartReady />
     </ResearchSection>
   )

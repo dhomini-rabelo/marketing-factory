@@ -8,9 +8,9 @@ import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { InitialResearchContent } from '@/pages/channel/tiktok/components/initial-research-content'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { RoundContent } from '@/pages/channel/tiktok/components/round/round-content'
+import { RoundError } from '@/pages/channel/tiktok/components/round/round-error'
 import { RoundScript } from '@/pages/channel/tiktok/components/round/round-script'
 import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
-import { RoundStatus } from '@/pages/channel/tiktok/components/round-status'
 import { ScriptBlockTable } from '@/pages/channel/tiktok/components/script-block-table'
 import { StartOffer } from '@/pages/channel/tiktok/components/start-offer'
 import { TiktokStartSection } from '@/pages/channel/tiktok/components/start/tiktok-start-section'
@@ -39,21 +39,30 @@ export function TiktokChannelPage() {
   const rounds = roundsRequest.state.data
   const isNotCollected = error instanceof ApiError && error.code === ANALYSIS_NOT_FOUND_CODE
 
-  const hasRounds = rounds !== undefined && rounds.length > 0
+  const header = {
+    projectId,
+    analysis: isNotCollected ? undefined : analysis,
+    competitors: competitorsRequest.state.data?.competitors ?? [],
+  }
+
+  if (!rounds) {
+    return (
+      <TiktokFrame {...header} items={[]}>
+        <RoundError
+          message="Não foi possível carregar a pesquisa do TikTok."
+          onRetry={() => roundsRequest.actions.refetch()}
+        />
+      </TiktokFrame>
+    )
+  }
+
+  const hasRounds = rounds.length > 0
 
   return (
     <TiktokFrame
-      projectId={projectId}
-      analysis={isNotCollected ? undefined : analysis}
-      competitors={competitorsRequest.state.data?.competitors ?? []}
+      {...header}
       items={hasRounds ? CHAPTER_PARTS : START_PARTS}
-      status={
-        hasRounds ? (
-          <RoundSwitch rounds={rounds} />
-        ) : (
-          <RoundStatus rounds={rounds} onRetry={() => roundsRequest.actions.refetch()} />
-        )
-      }
+      status={hasRounds ? <RoundSwitch rounds={rounds} /> : <span className="text-ink-3">ainda sem rodada</span>}
     >
       {hasRounds ? (
         <>

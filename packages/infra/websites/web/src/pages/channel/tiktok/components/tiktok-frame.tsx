@@ -14,7 +14,7 @@ type TiktokFrameProps = {
   analysis: ChannelAnalysis | undefined
   competitors: Competitor[]
   items: NavItem[]
-  status: ReactNode
+  status?: ReactNode
   children: ReactNode
 }
 
@@ -35,7 +35,7 @@ export function TiktokFrame({ projectId, analysis, competitors, items, status, c
           </header>
         )}
       </div>
-      <TopNav items={items}>{status}</TopNav>
+      {items.length > 0 && <TopNav items={items}>{status}</TopNav>}
       <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8 pt-5 md:max-xl:[&_table]:table-auto md:max-lg:[&_.grid-cols-2]:grid-cols-1">
         {children}
       </div>

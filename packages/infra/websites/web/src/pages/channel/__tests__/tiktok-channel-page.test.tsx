@@ -290,22 +290,24 @@ describe('TiktokChannelPage', () => {
     expect(region.querySelector('td pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK))
   })
 
-  it('tells that the rounds could not be read and tries again', async () => {
+  it('shows only the failure and the retry when the rounds cannot be read', async () => {
     let isFailing = true
     const { user } = renderPage({
       [roundsRoute]: () => (isFailing ? serverError : { body: { rounds: [] } }),
     })
-    await findScript()
 
-    expect(within(getStatusBar()).getByText('não foi possível ver as rodadas')).toBeInTheDocument()
-    expect(getPromptText().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
-    expect(screen.queryByText(NO_ROUND_NOTE)).not.toBeInTheDocument()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa do TikTok.')
+    expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: START_TITLE })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: COPY_SCRIPT })).not.toBeInTheDocument()
 
     isFailing = false
-    await user.click(within(getStatusBar()).getByRole('button', { name: 'Tentar de novo' }))
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await within(getStatusBar()).findByText('ainda sem rodada')).toBeInTheDocument()
-    expect(getPromptText().getByText(NO_ROUND_NOTE)).toBeInTheDocument()
+    expect(await screen.findByRole('region', { name: START_TITLE })).toBeInTheDocument()
+    expect(within(getStatusBar()).getByText('ainda sem rodada')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 
