@@ -11,6 +11,7 @@ import {
 import {
   makeTiktokDescribedVideo,
   makeTiktokRoundData,
+  makeTiktokStudy,
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
@@ -104,5 +105,56 @@ describe('TikTok content chapter, real videos', () => {
     renderTiktokRound(<ContentRealParts />, { data: makeData({}) })
 
     expect(getPart('Vídeos vetados')).toHaveTextContent('não achado nas páginas abertas')
+  })
+})
+
+describe('TikTok content chapter, published studies', () => {
+  it('shows each study with its numbers, sample, country, date, source and interest', () => {
+    renderTiktokRound(<ContentRealParts />, {
+      data: makeData({
+        studyWarnings: ['Os estudos discordam.'],
+        studies: [
+          makeTiktokStudy({
+            measured: 'taxa de engajamento',
+            numbers: '2,5%',
+            sample: '1 milhão de vídeos',
+            country: 'Estados Unidos',
+            period: '2025',
+            sourceName: 'Fonte A',
+            url: 'https://example.com/a',
+            sellsRelated: 'sim, vende ferramenta',
+            readAt: '2026-12-24',
+          }),
+          makeTiktokStudy({ measured: 'taxa de engajamento', numbers: '4,9%', reused: true }),
+        ],
+      }),
+    })
+
+    const table = screen.getByRole('table', { name: 'Estudos publicados' })
+    for (const text of ['2,5%', '4,9%', '1 milhão de vídeos; Estados Unidos; 2025', 'sim, vende ferramenta', 'reaproveitado']) {
+      expect(within(table).getByText(text)).toBeInTheDocument()
+    }
+    expect(within(table).getByRole('link', { name: 'Fonte A' })).toHaveAttribute('href', 'https://example.com/a')
+    expect(within(table).getAllByText('lido em 24 dez')).toHaveLength(2)
+    expect(screen.getByText('Os estudos discordam.')).toBeInTheDocument()
+    expect(screen.getByText('sem dado para o Brasil')).toBeInTheDocument()
+  })
+
+  it('keeps a study whose page went offline, with the day it was read', () => {
+    renderTiktokRound(<ContentRealParts />, {
+      data: makeData({ studies: [makeTiktokStudy({ offline: true, readAt: '2026-12-24', country: 'Brasil' })] }),
+    })
+
+    const table = screen.getByRole('table', { name: 'Estudos publicados' })
+    expect(within(table).getByText('a página saiu do ar; lida em 24 dez')).toBeInTheDocument()
+    expect(screen.queryByText('sem dado para o Brasil')).not.toBeInTheDocument()
+  })
+
+  it('does not repeat the Brazil warning and says when no study was read', () => {
+    renderTiktokRound(<ContentRealParts />, { data: makeData({ studyWarnings: ['Sem dado para o Brasil.'] }) })
+
+    const part = getPart('Formatos: o que estudos publicados mediram')
+    expect(within(part).getAllByText(/sem dado para o brasil/i)).toHaveLength(1)
+    expect(part).toHaveTextContent('não achado nas páginas abertas')
   })
 })
