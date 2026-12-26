@@ -2,6 +2,7 @@ import { TiktokChapterId } from '@/api/models/tiktok-round-data'
 import { CreatorsMissingList } from '@/pages/channel/tiktok/components/chapters/creators/creators-missing-list'
 import { CreatorsPaymentsTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-payments-table'
 import { CreatorsRealTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-real-table'
+import { CreatorsWebMentions } from '@/pages/channel/tiktok/components/chapters/creators/creators-web-mentions'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
@@ -20,7 +21,7 @@ const SHORTCUTS = [
 
 export function CreatorsSection() {
   const { round } = useTiktokRound()
-  const { opening, real, payments } = round.data.creators
+  const { opening, real, payments, webMentions, cited } = round.data.creators
   const confirmed = real.filter((creator) => creator.confirmed)
   const unconfirmed = real.filter((creator) => !creator.confirmed)
 
@@ -55,7 +56,7 @@ export function CreatorsSection() {
         title="Citados em sites e notícias"
         note="Até 5 por mercado. Só perfis profissionais públicos; o número de seguidores é o que a fonte diz, não conferido no TikTok."
       >
-        {null}
+        <CreatorsWebMentions mentions={webMentions} cited={cited} />
       </ChapterPart>
       <ChapterPart id="criadores-perfis" title="Perfis com um vídeo assistido" note="Abra a linha para ver o motivo.">
         {null}

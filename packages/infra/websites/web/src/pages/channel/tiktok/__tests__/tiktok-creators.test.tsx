@@ -6,9 +6,11 @@ import {
   TiktokMarket,
   type TiktokCreatorPayment,
   type TiktokCreatorsStudy,
+  type TiktokWebMention,
 } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
+  makeTiktokAnnotationEvidence,
   makeTiktokRealCreator,
   makeTiktokRoundData,
   makeTiktokWebEvidence,
@@ -36,6 +38,16 @@ function makeTiktokPayment(overrides: Partial<TiktokCreatorPayment> = {}): Tikto
   }
 }
 
+function makeTiktokWebMention(overrides: Partial<TiktokWebMention> = {}): TiktokWebMention {
+  return {
+    name: 'Kananda',
+    market: TiktokMarket.BRAZIL,
+    note: 'study and science',
+    evidence: makeTiktokWebEvidence(),
+    ...overrides,
+  }
+}
+
 const getPart = (id: string) => document.getElementById(id) as HTMLElement
 
 const getTable = (name: string) => screen.getByRole('table', { name })
@@ -48,6 +60,7 @@ describe('TikTok creators chapter', () => {
       opening: null,
       real: [makeTiktokRealCreator(), makeTiktokRealCreator({ market: TiktokMarket.ABROAD })],
       payments: [makeTiktokPayment(), makeTiktokPayment({ market: TiktokMarket.BRAZIL })],
+      webMentions: [makeTiktokWebMention(), makeTiktokWebMention({ market: TiktokMarket.ABROAD })],
     })
 
     const chapter = screen.getByRole('region', { name: 'Criadores' })
@@ -86,7 +99,7 @@ describe('TikTok creators chapter', () => {
 
     expect(within(brazil).getAllByText('não informado')).toHaveLength(2)
     expect(within(brazil).getByText('tamanho não informado')).toBeInTheDocument()
-    expect(within(brazil).getByText('data não informado')).toBeInTheDocument()
+    expect(within(brazil).getByText('data não informada')).toBeInTheDocument()
 
     await userEvent.click(within(brazil).getByRole('button', { name: 'Fonte de @ana' }))
 
@@ -129,7 +142,7 @@ describe('TikTok creators chapter', () => {
 
     expect(within(brazil).getByText('@carla')).toBeInTheDocument()
     expect(within(brazil).getByText('Falta: date of the size; network of the number')).toBeInTheDocument()
-    expect(within(brazil).getByText('data não informado')).toBeInTheDocument()
+    expect(within(brazil).getByText('data não informada')).toBeInTheDocument()
     expect(within(brazil).getByRole('link', { name: 'Some list' })).toHaveAttribute('href', 'https://example.com/list')
     expect(within(abroad).getByText('Falta: não informado')).toBeInTheDocument()
     expect(within(abroad).getByText('Printed guide')).toBeInTheDocument()
@@ -219,5 +232,53 @@ describe('TikTok creators chapter', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
 
     expect(screen.getByText('@c5')).toBeInTheDocument()
+  })
+
+  it('shows who the web cites per market, with the link of the page', () => {
+    renderCreators({
+      webMentions: [
+        makeTiktokWebMention({
+          evidence: makeTiktokWebEvidence({ sourceName: 'Forbes', url: 'https://example.com/forbes' }),
+        }),
+      ],
+      cited: [
+        {
+          handle: '@ana',
+          market: TiktokMarket.BRAZIL,
+          page: 'List of 10 productivity profiles',
+          note: 'cited for a video about notes',
+          evidence: { origin: 'example', statement: 'profile cited on this page' },
+        },
+        {
+          handle: '@bob',
+          market: TiktokMarket.ABROAD,
+          page: 'https://example.com/newsletter',
+          note: 'talks about meeting tools',
+          evidence: makeTiktokAnnotationEvidence({ url: 'https://example.com/seen' }),
+        },
+      ],
+    })
+
+    const brazil = screen.getByRole('region', { name: 'Quem a web cita: Brasil' })
+    const abroad = screen.getByRole('region', { name: 'Quem a web cita: Exterior' })
+    const names = within(brazil)
+      .getAllByRole('listitem')
+      .map((item) => item.firstElementChild?.textContent)
+
+    expect(names).toEqual(['Kananda', '@ana'])
+    expect(within(brazil).getByRole('link', { name: 'Forbes' })).toHaveAttribute('href', 'https://example.com/forbes')
+    expect(within(brazil).getByText('List of 10 productivity profiles')).toBeInTheDocument()
+    expect(within(brazil).getByText('exemplo')).toBeInTheDocument()
+    expect(within(abroad).getByRole('link', { name: 'página que cita' })).toHaveAttribute(
+      'href',
+      'https://example.com/newsletter',
+    )
+    expect(within(abroad).queryByText('Kananda')).not.toBeInTheDocument()
+  })
+
+  it('says when the web cites nobody in a market', () => {
+    renderCreators()
+
+    expect(within(getPart('criadores-web')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
   })
 })

@@ -15,7 +15,7 @@ export function CreatorsSize({ size, sizeDate }: CreatorsSizeProps) {
   return (
     <div className="grid justify-items-start gap-0.5 leading-snug">
       <p>{size ?? `tamanho ${NOT_INFORMED}`}</p>
-      <p className="text-[11px] text-ink-3">{sizeDate ? `data: ${describeDate(sizeDate)}` : `data ${NOT_INFORMED}`}</p>
+      <p className="text-[11px] text-ink-3">{sizeDate ? `data: ${describeDate(sizeDate)}` : 'data não informada'}</p>
       {isOld && (
         <p className="rounded-1 border border-dashed border-attention px-1.5 text-[11px] font-bold text-attention">
           número antigo, de {year}
