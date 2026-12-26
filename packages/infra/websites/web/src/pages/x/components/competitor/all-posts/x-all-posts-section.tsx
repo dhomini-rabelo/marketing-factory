@@ -10,6 +10,7 @@ import {
   X_TABLE_HEADER_CLASS_NAME,
 } from '@/pages/x/components/competitor/x-table-class-names'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   filterXPosts,
@@ -27,7 +28,8 @@ type XAllPostsSectionProps = {
 
 export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   const { indicators } = useXRound()
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const [selection, setSelection] = useState(X_EMPTY_POST_SELECTION)
   const [order, setOrder] = useState(XPostOrder.HIGHEST_MULTIPLE)
   const [isExpanded, setIsExpanded] = useState(false)

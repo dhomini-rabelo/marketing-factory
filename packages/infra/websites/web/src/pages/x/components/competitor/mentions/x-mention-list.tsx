@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import type { XMention } from '@/api/models/x-competitor'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
-import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { rankXMentions, X_VISIBLE_MENTIONS } from '@/pages/x/utils/x-mentions'
 
@@ -10,7 +10,7 @@ type XMentionListProps = {
 }
 
 export function XMentionList({ mentions }: XMentionListProps) {
-  const { focusKey } = useXNavigation()
+  const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
   const ranked = rankXMentions(mentions)
   const hidden = ranked.slice(X_VISIBLE_MENTIONS)

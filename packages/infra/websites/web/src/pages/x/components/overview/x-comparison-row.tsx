@@ -2,7 +2,6 @@ import { XComparisonNumbers } from '@/pages/x/components/overview/x-comparison-n
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { describeXAccountGap } from '@/pages/x/utils/x-account-gap'
-import { buildXCompetitorTab } from '@/pages/x/utils/x-tab'
 import type { MouseEvent } from 'react'
 
 type XComparisonRowProps = {
@@ -11,12 +10,12 @@ type XComparisonRowProps = {
 
 export function XComparisonRow({ name }: XComparisonRowProps) {
   const { round } = useXRound()
-  const { openTab } = useXNavigation()
+  const { selectCompany } = useXNavigation()
   const competitor = round.competitors.find((item) => item.name === name)
   const gap = describeXAccountGap(competitor)
 
   function open() {
-    openTab(buildXCompetitorTab(name))
+    selectCompany(name)
   }
 
   function openFromRow(event: MouseEvent<HTMLTableRowElement>) {

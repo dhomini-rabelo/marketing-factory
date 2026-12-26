@@ -1,5 +1,5 @@
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
-import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
 import { listXYearRepeats } from '@/pages/x/utils/x-year'
@@ -10,7 +10,7 @@ type XYearRepeatsProps = {
 
 export function XYearRepeats({ competitorName }: XYearRepeatsProps) {
   const { indicators } = useXRound()
-  const { focusKey } = useXNavigation()
+  const focusKey = useXFocusKey()
 
   if (!indicators) {
     return <p className="text-ink-2">{X_LOAD_FAILED}</p>

@@ -10,7 +10,7 @@ import {
   X_CREATORS_LIST_FOCUS_KEY,
   X_OTHER_TOOLS,
 } from '@/pages/x/utils/x-creators'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import { buildCreator, buildCreatorsDocument, buildVideo, renderXSection } from './x-creators-fixtures'
 import { buildSummary } from './x-util-fixtures'
 
@@ -89,7 +89,7 @@ describe('quem fala de quê', () => {
     await user.click(table.getByRole('button', { name: 'Ensino, tl;dv: 2' }))
 
     expect(onSelect).toHaveBeenCalledWith({ type: XCreatorType.EDUCATOR, tool: 'tl;dv' })
-    expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, X_CREATORS_LIST_FOCUS_KEY)
+    expect(goTo).toHaveBeenCalledWith(X_CREATORS_DESTINATION, X_CREATORS_LIST_FOCUS_KEY)
   })
 
   it('gives a cell the intensity of its count, with the strongest from three on', () => {

@@ -2,28 +2,28 @@ import { XMentionStance } from "@/api/models/x-competitor";
 import type { XIndicator } from "@/api/models/x-indicators";
 import { decodeXKeyPart } from "./x-indicator-name";
 import {
-  buildXCompetitorTab,
-  X_CREATORS_TAB,
-  X_OVERVIEW_TAB,
-  type XTab,
-} from "./x-tab";
+  buildXCompanyDestination,
+  X_CREATORS_DESTINATION,
+  X_OVERVIEW_DESTINATION,
+  type XDestination,
+} from "./x-destination";
 
 type ReadValue = (key: string) => number;
 
-export function findXIndicatorTab(
+export function findXIndicatorDestination(
   key: string,
   indicators: XIndicator[],
-): XTab | null {
+): XDestination | null {
   const [scope, ...parts] = key.split("/");
   const read: ReadValue = (target) =>
     indicators.find((item) => item.key === target)?.value ?? 0;
 
   if (scope === "competitor") {
-    return findCompetitorMeasureTab(parts, read);
+    return findCompetitorMeasureDestination(parts, read);
   }
 
   if (scope === "baseline") {
-    return X_OVERVIEW_TAB;
+    return X_OVERVIEW_DESTINATION;
   }
 
   if (scope === "creators") {
@@ -31,42 +31,42 @@ export function findXIndicatorTab(
 
     if (family === "approach") {
       return read(`creators/approach/${approach}/videos`) > 0
-        ? X_CREATORS_TAB
+        ? X_CREATORS_DESTINATION
         : null;
     }
 
-    return isShownSignalCount(parts) && read(key) > 0 ? X_CREATORS_TAB : null;
+    return isShownSignalCount(parts) && read(key) > 0 ? X_CREATORS_DESTINATION : null;
   }
 
   if (parts[0] === "group") {
-    return isShownPooledGroup(parts, read) ? X_OVERVIEW_TAB : null;
+    return isShownPooledGroup(parts, read) ? X_OVERVIEW_DESTINATION : null;
   }
 
-  return isShownSignalCount(parts) && read(key) > 0 ? X_OVERVIEW_TAB : null;
+  return isShownSignalCount(parts) && read(key) > 0 ? X_OVERVIEW_DESTINATION : null;
 }
 
-function findCompetitorMeasureTab(
+function findCompetitorMeasureDestination(
   parts: string[],
   read: ReadValue,
-): XTab | null {
+): XDestination | null {
   const [name, ...measure] = parts;
   const [family, first] = measure;
-  const tab = buildXCompetitorTab(decodeXKeyPart(name));
+  const company = buildXCompanyDestination(decodeXKeyPart(name));
   const path = measure.join("/");
 
   if (family === "year" && first === "topInteractions") {
-    return X_OVERVIEW_TAB;
+    return X_OVERVIEW_DESTINATION;
   }
 
   if (family === "mentions") {
     const hasMentions = Object.values(XMentionStance).some(
       (stance) => read(`competitor/${name}/mentions/stance/${stance}`) > 0,
     );
-    return hasMentions ? tab : null;
+    return hasMentions ? company : null;
   }
 
   if (family !== "signals" || first === "replyRate") {
-    return tab;
+    return company;
   }
 
   if (!isShownSignalCount(measure)) {
@@ -74,10 +74,10 @@ function findCompetitorMeasureTab(
   }
 
   if (read(`competitor/${name}/${path}`) > 0) {
-    return tab;
+    return company;
   }
 
-  return read(`all/${path}`) > 0 ? X_OVERVIEW_TAB : null;
+  return read(`all/${path}`) > 0 ? X_OVERVIEW_DESTINATION : null;
 }
 
 function isShownSignalCount([family, subject, , measure]: string[]): boolean {

@@ -6,7 +6,7 @@ import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { formatXCount } from '@/pages/x/utils/format-x-number'
 import { findXBestVideo, getXVideoInteractions, previewXText } from '@/pages/x/utils/x-creators'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 
 type XCreatorBestVideoProps = {
   handle: string
@@ -32,7 +32,7 @@ export function XCreatorBestVideo({ handle, videos, limits }: XCreatorBestVideoP
     <div>
       <strong>Melhor vídeo</strong>{' '}
       {isByBookmarks ? '(mais salvo)' : '(mais interações: nenhum vídeo mostra salvos)'}
-      <XProofButton onClick={() => goTo(X_CREATORS_TAB, buildXPostFocusKey(video.url))}>
+      <XProofButton onClick={() => goTo(X_CREATORS_DESTINATION, buildXPostFocusKey(video.url))}>
         @{handle}: “{previewXText(video.text)}” · {isByBookmarks ? 'salvos' : 'interações'}:{' '}
         {amount}
       </XProofButton>

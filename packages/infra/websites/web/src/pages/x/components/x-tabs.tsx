@@ -1,6 +1,10 @@
 import { XTabButton } from '@/pages/x/components/x-tab-button'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
-import { buildXCompetitorTab, X_CREATORS_TAB, X_OVERVIEW_TAB } from '@/pages/x/utils/x-tab'
+import {
+  buildXCompanyDestination,
+  X_CREATORS_DESTINATION,
+  X_OVERVIEW_DESTINATION,
+} from '@/pages/x/utils/x-destination'
 
 export function XTabs() {
   const { round } = useXRound()
@@ -12,16 +16,16 @@ export function XTabs() {
       data-secao="abas"
       className="mt-3 flex flex-wrap gap-1.5"
     >
-      <XTabButton tab={X_OVERVIEW_TAB} label="Visão geral" />
+      <XTabButton destination={X_OVERVIEW_DESTINATION} label="Visão geral" />
       {expectedCompetitors.map(({ name }) => (
         <XTabButton
           key={name}
-          tab={buildXCompetitorTab(name)}
+          destination={buildXCompanyDestination(name)}
           label={name}
           missingReason={missing.competitors.find((item) => item.name === name)?.reason}
         />
       ))}
-      <XTabButton tab={X_CREATORS_TAB} label="Criadores" missingReason={missing.creators} />
+      <XTabButton destination={X_CREATORS_DESTINATION} label="Criadores" missingReason={missing.creators} />
     </nav>
   )
 }

@@ -3,7 +3,7 @@ import type { XSignal } from '@/api/models/x-competitor'
 import { cn } from '@/layout/utils/styles'
 import { X_REQUEST_COLUMNS_CLASS_NAME } from '@/pages/x/components/overview/x-request-class-names'
 import { XRequestRow } from '@/pages/x/components/overview/x-request-row'
-import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXIndicatorFocusKey } from '@/pages/x/utils/x-focus-key'
 import { listXRequestTopics, X_VISIBLE_REQUEST_TOPICS } from '@/pages/x/utils/x-requests'
@@ -14,7 +14,7 @@ type XRequestTopicsProps = {
 
 export function XRequestTopics({ signals }: XRequestTopicsProps) {
   const { indicators } = useXRound()
-  const { focusKey } = useXNavigation()
+  const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
   const topics = listXRequestTopics(signals, indicators?.indicators ?? [])
   const hidden = topics.slice(X_VISIBLE_REQUEST_TOPICS)

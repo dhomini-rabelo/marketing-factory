@@ -37,6 +37,55 @@ const GROUPS: Record<string, { name: string; labels: Record<string, string> }> =
   placement: { name: 'posição do link', labels: X_PLACEMENT_LABELS },
 }
 
+const MENTION_NAMES: Record<string, Record<string, string>> = {
+  interest: {
+    ad: 'Menções com publicidade declarada',
+    affiliate: 'Menções com afiliação declarada',
+    vendor: 'Menções de quem vende ferramenta',
+    none_declared: 'Menções sem interesse declarado',
+  },
+  relation: {
+    customer: 'Menções de clientes',
+    former_customer: 'Menções de ex-clientes',
+    evaluating: 'Menções de quem está avaliando',
+    unknown: 'Menções sem relação conhecida',
+  },
+  brandResponse: {
+    replied: 'Menções respondidas pela empresa',
+    none_public: 'Menções sem resposta pública',
+    not_checked: 'Menções sem resposta conferida',
+    unavailable: 'Menções com resposta indisponível',
+  },
+  switch: {
+    switched: 'Menções de quem trocou',
+    threatens: 'Menções de quem ameaça trocar',
+  },
+  group: {
+    complaints: 'Menções de queixa',
+    switches: 'Menções de troca',
+    comparisons: 'Menções de comparação',
+    requests: 'Menções de pedido',
+    praise: 'Menções de elogio',
+    only_mentions: 'Menções que só citam',
+  },
+  replyRate: {
+    all: 'Menções respondidas pela empresa, em percentual',
+    complaints: 'Queixas respondidas pela empresa, em percentual',
+  },
+}
+
+const PERSON_ABOUT_NAMES: Record<string, string> = {
+  company: 'sobre a empresa',
+  product: 'sobre o produto',
+  market: 'sobre o mercado',
+  other: 'sobre outro assunto',
+}
+
+const PERSON_VERSUS_NAMES: Record<string, string> = {
+  views: 'Visualizações em relação à conta oficial',
+  interactions: 'Interações em relação à conta oficial',
+}
+
 const BOUND_NAMES: Record<string, string> = { low: 'menor valor', high: 'maior valor' }
 
 const SHARED_SCOPES: Record<string, string> = {
@@ -71,7 +120,11 @@ function nameXMeasure(parts: string[]): string | null {
   }
 
   if (family === 'mentions') {
-    return `Menções com tom ${findXLabel(X_STANCE_LABELS, second)}`
+    return nameXMentionMeasure(parts.slice(1))
+  }
+
+  if (family === 'people') {
+    return nameXPersonMeasure(parts.slice(1))
   }
 
   if (family === 'year') {
@@ -85,6 +138,32 @@ function nameXMeasure(parts: string[]): string | null {
   }
 
   return METRIC_NAMES[family] ?? null
+}
+
+function nameXMentionMeasure([family, value]: string[]): string | null {
+  if (family === 'stance') {
+    return `Menções com tom ${findXLabel(X_STANCE_LABELS, value)}`
+  }
+
+  if (family === 'month') {
+    const [year, month] = value.split('-')
+    return `Menções em ${month}/${year}`
+  }
+
+  return MENTION_NAMES[family]?.[value] ?? null
+}
+
+function nameXPersonMeasure([handle, measure, value]: string[]): string | null {
+  if (handle === 'active') {
+    return 'Pessoas ativas'
+  }
+
+  if (measure === 'about') {
+    return `Posts de @${handle} ${findXLabel(PERSON_ABOUT_NAMES, value)}`
+  }
+
+  const name = measure === 'versusBrand' ? PERSON_VERSUS_NAMES[value] : METRIC_NAMES[measure]
+  return name ? `${name} de @${handle}` : null
 }
 
 function nameXSignalMeasure([family, value, measure]: string[]): string {

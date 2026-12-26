@@ -9,6 +9,7 @@ import {
   type XCreatorsListSelection,
 } from '@/pages/x/components/creators/x-creators-list-filters'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   buildXCreatorFocusKey,
@@ -55,7 +56,8 @@ function isFocusedBy(creator: XCreator, focusKey: string): boolean {
 
 export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsListProps) {
   const { round } = useXRound()
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const competitorNames = round.expectedCompetitors.map((competitor) => competitor.name)
   const target = creators.creators.find((creator) => isFocusedBy(creator, focusKey ?? ''))
   const [local, setLocal] = useState({ selection: X_EMPTY_SELECTION, request: focusRequest })

@@ -23,6 +23,7 @@ import { XSignalDrawer } from '@/pages/x/components/common/x-signal-drawer'
 import { XWeeklyRhythm } from '@/pages/x/components/competitor/limits/x-weekly-rhythm'
 import { XKeyNumbers } from '@/pages/x/components/competitor/summary/x-key-numbers'
 import { XNavigationProvider } from '@/pages/x/components/x-navigation-provider'
+import { XChapterContext } from '@/pages/x/contexts/x-chapter-context'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { XRoundContext } from '@/pages/x/contexts/x-round-context'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
@@ -62,8 +63,12 @@ type RenderOptions = {
 }
 
 function CurrentTab() {
-  const { tab } = useXNavigation()
-  return <output aria-label="Aba atual">{tab.name ?? tab.kind}</output>
+  const { chapterId, companyName } = useXNavigation()
+  return (
+    <output aria-label="Aba atual">
+      {chapterId === 'companies' ? companyName : chapterId}
+    </output>
+  )
 }
 
 function renderInRound(ui: ReactElement, options: RenderOptions = {}) {
@@ -81,7 +86,7 @@ function renderInRound(ui: ReactElement, options: RenderOptions = {}) {
   return renderWithProviders(
     <XNavigationProvider>
       <XRoundContext.Provider value={value}>
-        {ui}
+        <XChapterContext.Provider value="companies">{ui}</XChapterContext.Provider>
         <CurrentTab />
       </XRoundContext.Provider>
     </XNavigationProvider>,

@@ -1,9 +1,11 @@
 import { useState } from 'react'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { findXFocusedCut, XGroupCut } from '@/pages/x/utils/x-groups'
 
 export function useXGroupCut(competitorName: string) {
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const focusedCut = findXFocusedCut(focusKey, competitorName)
   const [selection, setSelection] = useState({
     cut: focusedCut ?? XGroupCut.OPENING,

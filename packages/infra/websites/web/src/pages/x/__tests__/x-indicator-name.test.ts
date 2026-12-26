@@ -1,8 +1,12 @@
 import { describe, expect, it } from 'vitest'
 
 import { nameXIndicator } from '../utils/x-indicator-name'
-import { findXIndicatorTab } from '../utils/x-indicator-tab'
-import { buildXCompetitorTab, X_CREATORS_TAB, X_OVERVIEW_TAB } from '../utils/x-tab'
+import {
+  buildXCompanyDestination,
+  X_CREATORS_DESTINATION,
+  X_OVERVIEW_DESTINATION,
+} from '../utils/x-destination'
+import { findXIndicatorDestination } from '../utils/x-indicator-tab'
 import { buildIndicator } from './x-util-fixtures'
 
 describe('nameXIndicator', () => {
@@ -21,6 +25,26 @@ describe('nameXIndicator', () => {
     ['competitor/Fathom/signals/replyRate', 'Respostas da marca · Fathom'],
     ['creators/approach/tutorial/views', 'Visualizações (mediana) · Tutorial · criadores'],
     ['baseline/postsPerWeek/low', 'Régua de partida: Posts por semana, menor valor'],
+    ['competitor/Fathom/mentions/interest/affiliate', 'Menções com afiliação declarada · Fathom'],
+    ['competitor/Fathom/mentions/relation/former_customer', 'Menções de ex-clientes · Fathom'],
+    [
+      'competitor/Fathom/mentions/brandResponse/none_public',
+      'Menções sem resposta pública · Fathom',
+    ],
+    ['competitor/Fathom/mentions/switch/threatens', 'Menções de quem ameaça trocar · Fathom'],
+    ['competitor/Fathom/mentions/month/2026-05', 'Menções em 05/2026 · Fathom'],
+    ['competitor/Fathom/mentions/group/complaints', 'Menções de queixa · Fathom'],
+    [
+      'competitor/Fathom/mentions/replyRate/complaints',
+      'Queixas respondidas pela empresa, em percentual · Fathom',
+    ],
+    ['competitor/Fathom/people/active', 'Pessoas ativas · Fathom'],
+    ['competitor/Fathom/people/ana/about/market', 'Posts de @ana sobre o mercado · Fathom'],
+    ['competitor/Fathom/people/ana/postsPerWeek', 'Posts por semana de @ana · Fathom'],
+    [
+      'competitor/Fathom/people/ana/versusBrand/views',
+      'Visualizações em relação à conta oficial de @ana · Fathom',
+    ],
   ])('names %s in Portuguese', (key, name) => {
     expect(nameXIndicator(key)).toBe(name)
   })
@@ -30,7 +54,7 @@ describe('nameXIndicator', () => {
   })
 })
 
-describe('findXIndicatorTab', () => {
+describe('findXIndicatorDestination', () => {
   const indicators = Object.entries({
     'all/signals/topic/price/count': 2,
     'all/signals/topic/support/count': 0,
@@ -49,24 +73,24 @@ describe('findXIndicatorTab', () => {
     'creators/approach/tutorial/videos': 2,
     'creators/approach/demo/videos': 0,
   }).map(([key, value]) => buildIndicator({ key, value }))
-  const fathom = buildXCompetitorTab('Fathom')
+  const fathom = buildXCompanyDestination('Fathom')
 
   it.each([
-    ['competitor/tl%3Bdv/followers', buildXCompetitorTab('tl;dv')],
-    ['competitor/Fathom/year/topInteractions', X_OVERVIEW_TAB],
+    ['competitor/tl%3Bdv/followers', buildXCompanyDestination('tl;dv')],
+    ['competitor/Fathom/year/topInteractions', X_OVERVIEW_DESTINATION],
     ['competitor/Fathom/year/opening/question/quarters', fathom],
     ['competitor/Fathom/group/duration/short/yield', fathom],
     ['competitor/Fathom/signals/replyRate', fathom],
-    ['competitor/Fathom/signals/topic/price/count', X_OVERVIEW_TAB],
+    ['competitor/Fathom/signals/topic/price/count', X_OVERVIEW_DESTINATION],
     ['competitor/Fathom/mentions/stance/criticism', fathom],
-    ['all/signals/topic/price/count', X_OVERVIEW_TAB],
-    ['all/group/opening/question/yield', X_OVERVIEW_TAB],
-    ['category/signals/topic/price/count', X_OVERVIEW_TAB],
-    ['creators/signals/topic/price/count', X_CREATORS_TAB],
-    ['creators/approach/tutorial/views', X_CREATORS_TAB],
-    ['baseline/postsPerWeek/low', X_OVERVIEW_TAB],
-  ])('leads %s to the tab that shows the number', (key, tab) => {
-    expect(findXIndicatorTab(key, indicators)).toEqual(tab)
+    ['all/signals/topic/price/count', X_OVERVIEW_DESTINATION],
+    ['all/group/opening/question/yield', X_OVERVIEW_DESTINATION],
+    ['category/signals/topic/price/count', X_OVERVIEW_DESTINATION],
+    ['creators/signals/topic/price/count', X_CREATORS_DESTINATION],
+    ['creators/approach/tutorial/views', X_CREATORS_DESTINATION],
+    ['baseline/postsPerWeek/low', X_OVERVIEW_DESTINATION],
+  ])('leads %s to the place that shows the number', (key, destination) => {
+    expect(findXIndicatorDestination(key, indicators)).toEqual(destination)
   })
 
   it.each([
@@ -90,6 +114,6 @@ describe('findXIndicatorTab', () => {
     'creators/signals/topic/support/count',
     'creators/approach/demo/videos',
   ])('has nowhere to take %s', (key) => {
-    expect(findXIndicatorTab(key, indicators)).toBeNull()
+    expect(findXIndicatorDestination(key, indicators)).toBeNull()
   })
 })

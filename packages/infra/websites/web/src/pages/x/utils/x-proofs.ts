@@ -5,16 +5,16 @@ import {
   XSignalDocumentSource,
 } from '@/api/models/x-round-document'
 import { formatXIndicator, X_LOAD_FAILED } from './format-x-number'
+import {
+  buildXCompanyDestination,
+  isSameXDestination,
+  X_CREATORS_DESTINATION,
+  X_OVERVIEW_DESTINATION,
+  type XDestination,
+} from './x-destination'
 import { buildXIndicatorFocusKey, buildXPostFocusKey, getXPostNumber } from './x-focus-key'
 import { nameXIndicator } from './x-indicator-name'
-import { findXIndicatorTab } from './x-indicator-tab'
-import {
-  buildXCompetitorTab,
-  isSameXTab,
-  X_CREATORS_TAB,
-  X_OVERVIEW_TAB,
-  type XTab,
-} from './x-tab'
+import { findXIndicatorDestination } from './x-indicator-tab'
 
 export enum XProofKind {
   ITEM = 'item',
@@ -30,7 +30,7 @@ export type XProofItem = {
   date: string
   owner: string
   url: string
-  tab: XTab
+  destination: XDestination
   focusKey: string
 }
 
@@ -48,7 +48,7 @@ export type XProof =
       name: string
       valueText: string
       sample: number | null
-      tab: XTab | null
+      destination: XDestination | null
       focusKey: string
     }
   | { kind: XProofKind.PROFILE; name: string; url: string }
@@ -74,7 +74,7 @@ type XSignalEvidence = Extract<XEvidence, { kind: XEvidenceKind.SIGNAL }>
 type XItemGroup = {
   kind: XUrlEvidenceKind
   owner: string
-  tab: XTab
+  destination: XDestination
   items: { url: string; text: string; publishedAt: string }[]
 }
 
@@ -130,7 +130,7 @@ function resolveIndicator(key: string, indicators: XIndicators | undefined): XPr
     name: nameXIndicator(key),
     valueText: indicator ? formatXIndicator(indicator) : X_LOAD_FAILED,
     sample: indicator?.sample ?? null,
-    tab: indicators ? findXIndicatorTab(key, indicators.indicators) : null,
+    destination: indicators ? findXIndicatorDestination(key, indicators.indicators) : null,
     focusKey: buildXIndicatorFocusKey(key),
   }
 }
@@ -138,9 +138,9 @@ function resolveIndicator(key: string, indicators: XIndicators | undefined): XPr
 function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource): XProof {
   const { url, kind } = evidence
   const reference = toReference(url)
-  const preferredTab = competitor === undefined ? null : buildXCompetitorTab(competitor)
+  const preferred = competitor === undefined ? null : buildXCompanyDestination(competitor)
   const rankGroup = (group: XItemGroup) => {
-    const isPreferred = preferredTab !== null && isSameXTab(group.tab, preferredTab)
+    const isPreferred = preferred !== null && isSameXDestination(group.destination, preferred)
     return Number(isPreferred) * 2 + Number(group.kind === kind)
   }
   const groups = listItemGroups(round).sort((first, second) => rankGroup(second) - rankGroup(first))
@@ -155,7 +155,7 @@ function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource)
         date: item.publishedAt,
         owner: group.owner,
         url: item.url,
-        tab: group.tab,
+        destination: group.destination,
         focusKey: buildXPostFocusKey(item.url),
       }
     }
@@ -173,31 +173,31 @@ function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource)
 function listItemGroups(round: XRound): XItemGroup[] {
   const competitorGroups = round.competitors.flatMap((competitor) => {
     const owner = competitor.name
-    const tab = buildXCompetitorTab(owner)
+    const destination = buildXCompanyDestination(owner)
     const personPosts = competitor.representatives.flatMap((representative) => representative.posts)
 
     return [
-      { kind: XEvidenceKind.POST as const, owner, tab, items: competitor.posts },
-      { kind: XEvidenceKind.PERSON_POST as const, owner, tab, items: personPosts },
-      { kind: XEvidenceKind.MENTION as const, owner, tab, items: competitor.mentions },
+      { kind: XEvidenceKind.POST as const, owner, destination, items: competitor.posts },
+      { kind: XEvidenceKind.PERSON_POST as const, owner, destination, items: personPosts },
+      { kind: XEvidenceKind.MENTION as const, owner, destination, items: competitor.mentions },
     ]
   })
   const creatorGroups = (round.creators?.creators ?? []).map((creator) => ({
     kind: XEvidenceKind.VIDEO as const,
     owner: creator.name ?? `@${creator.handle}`,
-    tab: X_CREATORS_TAB,
+    destination: X_CREATORS_DESTINATION,
     items: creator.videos,
   }))
   const categoryRequestGroup = {
     kind: XEvidenceKind.MENTION as const,
     owner: CATEGORY_OWNER,
-    tab: X_OVERVIEW_TAB,
+    destination: X_OVERVIEW_DESTINATION,
     items: round.category?.requests ?? [],
   }
   const categoryPostGroup = {
     kind: XEvidenceKind.CATEGORY_POST as const,
     owner: CATEGORY_OWNER,
-    tab: X_OVERVIEW_TAB,
+    destination: X_OVERVIEW_DESTINATION,
     items: round.category?.posts ?? [],
   }
 

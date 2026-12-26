@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type XIndicator, XIndicatorNote, XIndicatorUnit } from '@/api/models/x-indicators'
 import { type XCreatorsDocument, XVideoApproach } from '@/api/models/x-round-document'
 import { XCreatorsModels } from '@/pages/x/components/creators/x-creators-models'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import { buildCreator, buildCreatorsDocument, buildVideo, renderXSection } from './x-creators-fixtures'
 import { buildIndicators } from './x-render-page'
 
@@ -100,7 +100,7 @@ describe('modelos de vídeo', () => {
 
     await user.click(videos[0])
 
-    expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, 'post:102')
+    expect(goTo).toHaveBeenCalledWith(X_CREATORS_DESTINATION, 'post:102')
     expect(within(second).getByText('Poucos tutoriais para descrever')).toBeInTheDocument()
   })
 

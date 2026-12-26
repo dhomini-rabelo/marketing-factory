@@ -4,7 +4,7 @@ import { type XCompetitor, XStage } from '@/api/models/x'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XSeal } from '@/pages/x/components/common/x-seal'
 import { XPostCard } from '@/pages/x/components/competitor/posts/x-post-card'
-import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import {
@@ -20,7 +20,7 @@ type XPostsSectionProps = {
 
 export function XPostsSection({ competitor }: XPostsSectionProps) {
   const { indicators } = useXRound()
-  const { focusKey } = useXNavigation()
+  const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
   const listRef = useRef<HTMLUListElement>(null)
   const posts = listXOpenedPosts(competitor, indicators)

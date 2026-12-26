@@ -32,7 +32,7 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
   }
 
   if (proof.kind === XProofKind.INDICATOR) {
-    const { tab, focusKey } = proof
+    const { destination, focusKey } = proof
     const content = (
       <>
         {proof.name}: <b>{proof.valueText}</b>
@@ -40,8 +40,8 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
       </>
     )
 
-    return tab ? (
-      <XProofButton onClick={() => goTo(tab, focusKey)}>{content}</XProofButton>
+    return destination ? (
+      <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
     ) : (
       <span>{content}</span>
     )
@@ -50,7 +50,7 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
   const isLong = proof.text.length > PREVIEW_LENGTH
 
   return (
-    <XProofButton onClick={() => goTo(proof.tab, proof.focusKey)}>
+    <XProofButton onClick={() => goTo(proof.destination, proof.focusKey)}>
       {isLong ? `${proof.text.slice(0, PREVIEW_LENGTH)}…` : proof.text}
       <span className="text-ink-2">
         {' '}

@@ -6,7 +6,6 @@ import { XTabPanel } from '@/pages/x/components/x-tab-panel'
 import { XTabs } from '@/pages/x/components/x-tabs'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
-import { X_OVERVIEW_TAB, XTabKind } from '@/pages/x/utils/x-tab'
 
 type XRoundViewProps = {
   rounds: XRoundSummary[]
@@ -14,16 +13,16 @@ type XRoundViewProps = {
 
 export function XRoundView({ rounds }: XRoundViewProps) {
   const { round } = useXRound()
-  const { tab, openTab } = useXNavigation()
+  const { chapterId, companyName, openChapter } = useXNavigation()
   const isTabMissing =
-    tab.kind === XTabKind.COMPETITOR &&
-    !round.expectedCompetitors.some((competitor) => competitor.name === tab.name)
+    chapterId === 'companies' &&
+    !round.expectedCompetitors.some((competitor) => competitor.name === companyName)
 
   useEffect(() => {
     if (isTabMissing) {
-      openTab(X_OVERVIEW_TAB)
+      openChapter('overview')
     }
-  }, [isTabMissing, openTab])
+  }, [isTabMissing, openChapter])
 
   return (
     <>
