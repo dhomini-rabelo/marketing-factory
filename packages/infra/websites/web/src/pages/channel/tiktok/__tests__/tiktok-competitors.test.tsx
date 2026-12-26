@@ -2,7 +2,11 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
-import { TiktokBrandStatus, type TiktokCompetitorsStudy } from '@/api/models/tiktok-round-data'
+import {
+  TiktokBrandStatus,
+  TiktokPromiseReach,
+  type TiktokCompetitorsStudy,
+} from '@/api/models/tiktok-round-data'
 import { makeTiktokWebEvidence } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { CompetitorsSection } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-section'
@@ -131,5 +135,103 @@ describe('competitor sheets', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ficha de Acme' }))
     const prices = screen.getByRole('region', { name: 'Acme: Preços' })
     expect(within(prices).getByText('preço não visto')).toBeInTheDocument()
+  })
+})
+
+function makePromise(promise: string, reach: TiktokPromiseReach, brands: string[] = ['Acme']) {
+  return { promise, reach, brands, evidences: [makeTiktokWebEvidence({ statement: `read about ${promise}` })] }
+}
+
+const openedPage = { url: 'https://acme.com/pricing', competitor: 'Acme', opened: true, readAt: '2026-12-01' }
+
+describe('promise map', () => {
+  it('groups the promises by reach and opens the source', async () => {
+    const promises = [1, 2, 3, 4, 5, 6].map((index) => makePromise(`promise ${index}`, TiktokPromiseReach.ALL))
+    renderChapter({ promises })
+
+    const card = screen.getByRole('region', { name: 'Todos prometem' })
+    expect(within(card).queryByText('promise 6')).not.toBeInTheDocument()
+
+    await userEvent.click(within(card).getByRole('button', { name: 'ver mais 1' }))
+    expect(within(card).getByText('promise 6')).toBeInTheDocument()
+
+    await userEvent.click(within(card).getAllByText('fonte')[0])
+    expect(within(card).getByText('read about promise 1')).toBeVisible()
+  })
+
+  it('says which cards are empty and where the missing promises were looked for', () => {
+    renderTiktokRound(<CompetitorsSection />, {
+      data: {
+        competitors: makeStudy(),
+        web: {
+          pages: [openedPage, { ...openedPage, url: 'https://acme.com/blocked', opened: false }],
+          searches: [],
+        },
+      },
+    })
+
+    const only = screen.getByRole('region', { name: 'Só um promete' })
+    expect(within(only).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    const none = screen.getByRole('region', { name: 'Não achado em nenhum' })
+    expect(within(none).getByText(/Acme \(https:\/\/acme\.com\/pricing\)/)).toBeInTheDocument()
+    expect(within(none).queryByText(/blocked/)).not.toBeInTheDocument()
+  })
+})
+
+function makeClaim(text: string) {
+  const evidence = makeTiktokWebEvidence({ url: 'https://acme.com/br', statement: 'seen on the Brazilian page' })
+
+  return { text, evidences: [evidence] }
+}
+
+const brazilRow = {
+  name: 'Acme',
+  site: makeClaim('site in Portuguese'),
+  priceInReais: makeClaim('R$ 50'),
+  transcription: makeClaim('transcribes'),
+  support: makeClaim('email only'),
+  brazilianCustomer: makeClaim('one school'),
+}
+
+describe('competitors in Brazil', () => {
+  it('shows the row and each source once', async () => {
+    renderChapter({ brazil: [brazilRow] })
+
+    const row = findRow('Concorrentes no Brasil', 'Acme')
+    expect(within(row).getByText('R$ 50')).toBeInTheDocument()
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Fontes de Acme no Brasil' }))
+
+    expect(screen.getAllByText('seen on the Brazilian page')).toHaveLength(1)
+  })
+
+  it('keeps a brand without data for Brazil', () => {
+    renderChapter({}, [makeCompetitor('Ghost')])
+
+    const row = findRow('Concorrentes no Brasil', 'Ghost')
+    expect(within(row).getAllByText('não achado nas páginas abertas')).toHaveLength(5)
+  })
+})
+
+describe('repeated criticisms', () => {
+  const criticism = { strength: 'forte', evidences: [makeTiktokWebEvidence({ statement: 'bad audio' })] }
+
+  it('lists only what three brands share', () => {
+    renderChapter({
+      criticisms: [
+        { ...criticism, criticism: 'shared by three', brands: ['Acme', 'Beta', 'Gama'] },
+        { ...criticism, criticism: 'same brand twice', brands: ['Acme', 'acme', 'Beta'] },
+      ],
+    })
+
+    expect(screen.getByText('shared by three')).toBeInTheDocument()
+    expect(screen.getByText('forte: Acme, Beta, Gama')).toBeInTheDocument()
+    expect(screen.queryByText('same brand twice')).not.toBeInTheDocument()
+  })
+
+  it('says no criticism was seen in three brands', () => {
+    renderChapter()
+
+    expect(screen.getByText('nenhuma crítica vista em 3 marcas')).toBeInTheDocument()
   })
 })
