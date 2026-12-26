@@ -1,9 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { TiktokQueryStatus, type TiktokRoundData } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
-import { makeTiktokRoundData } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import {
+  makeTiktokAnnotationEvidence,
+  makeTiktokRoundData,
+} from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { SummarySection } from '@/pages/channel/tiktok/components/chapters/summary/summary-section'
 
 function makeData(overrides: Partial<TiktokRoundData> = {}): Partial<TiktokRoundData> {
@@ -75,5 +78,36 @@ describe('summary chapter', () => {
     expect(coverage).toHaveTextContent('Formato: carrossel: não coletado: not shown')
     expect(coverage).toHaveTextContent('Consulta 2: não coletado: the tool did not open')
     expect(coverage).toHaveTextContent('Consultas que faltam: 3, 4, 5')
+  })
+
+  it('takes the reader from the shortcuts to each part of the chapter', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderTiktokRound(<SummarySection />, { data: makeData() })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Conclusões' }))
+    await userEvent.click(screen.getByRole('button', { name: 'O que foi lido' }))
+
+    expect(scrollIntoView.mock.contexts).toEqual([
+      document.getElementById('conclusoes'),
+      document.getElementById('coleta'),
+    ])
+  })
+
+  it('warns that there are conclusions supported by an example', () => {
+    const data = makeData()
+    const [conclusion] = data.summary?.conclusions ?? []
+    const evidences = [{ ...makeTiktokAnnotationEvidence({ example: true }), chapterId: conclusion.evidences[0].chapterId }]
+    renderTiktokRound(<SummarySection />, {
+      data: { ...data, summary: { opening: null, conclusions: [{ ...conclusion, evidences }], explanation: null } },
+    })
+
+    expect(screen.getByText('Há conclusões apoiadas em exemplo; abra as evidências.')).toBeInTheDocument()
+  })
+
+  it('has no example warning when every evidence is real', () => {
+    renderTiktokRound(<SummarySection />, { data: makeData() })
+
+    expect(screen.queryByText(/apoiadas em exemplo/)).not.toBeInTheDocument()
   })
 })
