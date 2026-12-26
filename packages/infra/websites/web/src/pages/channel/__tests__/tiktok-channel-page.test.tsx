@@ -69,9 +69,9 @@ const analysis: ChannelAnalysis = {
 
 const round: TiktokRoundSummary = {
   id: 'r2',
-  collectedAt: '2026-03-10T12:00:00.000Z',
-  createdAt: '2026-03-10T12:00:00.000Z',
-  savedAt: '2026-03-10T12:00:00.000Z',
+  collectedAt: '2026-03-10',
+  createdAt: '2026-03-10',
+  savedAt: '2026-03-10',
   status: TiktokRoundStatus.PARTIAL,
   done: 12,
   total: 33,
@@ -260,7 +260,7 @@ describe('TiktokChannelPage', () => {
   })
 
   it('tells the last round and keeps only the copy of the prompt at the top', async () => {
-    const older = { ...round, id: 'r1', collectedAt: '2026-02-01T12:00:00.000Z', done: 3 }
+    const older = { ...round, id: 'r1', collectedAt: '2026-02-01', done: 3 }
     const { user, writeText } = renderPage({ [roundsRoute]: { body: { rounds: [round, older] } } })
     await findScript()
 
