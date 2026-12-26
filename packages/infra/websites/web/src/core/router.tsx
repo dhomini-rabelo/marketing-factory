@@ -3,6 +3,7 @@ import { createBrowserRouter } from 'react-router'
 import { AppShell } from '@/layout/components/common/app-shell'
 
 const HomePage = lazy(() => import('@/pages/home/page').then((module) => ({ default: module.HomePage })))
+const RedditPage = lazy(() => import('@/pages/reddit/page').then((module) => ({ default: module.RedditPage })))
 const NewProjectPage = lazy(() =>
   import('@/pages/new-project/page').then((module) => ({ default: module.NewProjectPage })),
 )
@@ -30,6 +31,7 @@ export const router = createBrowserRouter([
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },
       { path: '/projects/:projectId/competitors', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/pesquisa-avancada', element: <ProjectHomePage /> },
+      { path: '/projects/:projectId/channels/reddit/:tab?', element: <RedditPage /> },
       { path: '/projects/:projectId/search-performance', element: <SearchPerformancePage /> },
     ],
   },
