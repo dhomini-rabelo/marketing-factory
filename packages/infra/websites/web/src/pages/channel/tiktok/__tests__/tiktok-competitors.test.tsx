@@ -11,6 +11,7 @@ import {
 import {
   makeTiktokAnnotationEvidence,
   makeTiktokCompetitorAd,
+  makeTiktokRoundData,
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
@@ -37,8 +38,27 @@ function makeStudy(overrides: Partial<TiktokCompetitorsStudy> = {}): TiktokCompe
   return { opening: null, sheets: [], onTikTok: [], ads: [], promises: [], brazil: [], criticisms: [], ...overrides }
 }
 
-function renderChapter(study: Partial<TiktokCompetitorsStudy> = {}, competitors: Competitor[] = []) {
-  return renderTiktokRound(<CompetitorsSection />, { data: { competitors: makeStudy(study) }, competitors })
+function renderChapter(
+  study: Partial<TiktokCompetitorsStudy> = {},
+  competitors: Competitor[] = [],
+  openedBrands: string[] = [],
+) {
+  const { web } = makeTiktokRoundData()
+  const brandPages = openedBrands.map((brand) => ({ url: `https://${brand}.example.com`, competitor: brand, opened: true }))
+
+  return renderTiktokRound(<CompetitorsSection />, {
+    data: { competitors: makeStudy(study), web: { ...web, pages: [...web.pages, ...brandPages] } },
+    competitors,
+  })
+}
+
+function renderWithoutPages(study: Partial<TiktokCompetitorsStudy> = {}, competitors: Competitor[] = []) {
+  const { web } = makeTiktokRoundData()
+
+  return renderTiktokRound(<CompetitorsSection />, {
+    data: { competitors: makeStudy(study), web: { ...web, pages: [] } },
+    competitors,
+  })
 }
 
 function findRow(tableName: string, text: string) {
@@ -83,13 +103,33 @@ describe('competitors on TikTok', () => {
   })
 
   it('keeps an approved competitor without any finding, with the pages searched', () => {
-    renderChapter({}, [makeCompetitor('Ghost'), makeCompetitor('Wrong', { incorrect: true })])
+    renderChapter({}, [makeCompetitor('Ghost'), makeCompetitor('Wrong', { incorrect: true })], ['Ghost'])
 
     const row = findRow('Concorrentes no TikTok', 'Ghost')
     expect(within(row).getByText('não achado')).toBeInTheDocument()
     expect(within(row).getByText('não achado nas páginas abertas')).toBeInTheDocument()
-    expect(within(row).getByText(/nenhuma página aberta para esta marca/)).toBeInTheDocument()
+    expect(within(row).getByText(/https:\/\/Ghost\.example\.com/)).toBeInTheDocument()
     expect(screen.queryByText('Wrong')).not.toBeInTheDocument()
+  })
+
+  it('says a brand without an opened page was not collected, not that nothing was found', () => {
+    renderChapter({}, [makeCompetitor('Ghost')])
+
+    for (const table of ['Concorrentes no TikTok', 'Fichas dos concorrentes', 'Concorrentes no Brasil']) {
+      const row = findRow(table, 'Ghost')
+
+      expect(within(row).getAllByText('não coletado: nenhuma página aberta').length).toBeGreaterThan(0)
+      expect(within(row).queryByText(/não achado/)).not.toBeInTheDocument()
+    }
+    expect(within(findRow('Concorrentes no TikTok', 'Ghost')).getByText('não coletado')).toBeInTheDocument()
+  })
+
+  it('says it was not collected when no page was opened and there is no brand', () => {
+    renderWithoutPages()
+
+    expect(screen.getAllByText('não coletado: nenhuma página aberta').length).toBeGreaterThan(1)
+    expect(screen.queryByText('não achado nas páginas abertas')).not.toBeInTheDocument()
+    expect(screen.queryByText('nenhuma crítica vista em 3 marcas')).not.toBeInTheDocument()
   })
 
   it('says nothing was found when there is no brand at all', () => {
@@ -120,7 +160,7 @@ const sheet = {
 
 describe('competitor sheets', () => {
   it('opens a sheet with both prices and the blocks with nothing found', async () => {
-    renderChapter({ sheets: [sheet] })
+    renderChapter({ sheets: [sheet] }, [], ['Acme'])
 
     const row = findRow('Fichas dos concorrentes', 'notes by itself')
     await userEvent.click(within(row).getByRole('button', { name: 'Ficha de Acme' }))
@@ -132,13 +172,13 @@ describe('competitor sheets', () => {
     const audience = screen.getByRole('region', { name: 'Acme: Para quem fala' })
     expect(within(audience).getByText('não achado nas páginas abertas')).toBeInTheDocument()
     const detail = audience.closest('tr') as HTMLElement
-    expect(within(detail).getAllByText('Procurado em: nenhuma página aberta para esta marca')).toHaveLength(1)
+    expect(within(detail).getAllByText('Procurado em: https://Acme.example.com')).toHaveLength(1)
   })
 
   it('says the price was not seen and keeps a brand without sheet', async () => {
     renderChapter({ sheets: [{ ...sheet, summary: { ...sheet.summary, price: '' }, prices: [] }] }, [
       makeCompetitor('Ghost'),
-    ])
+    ], ['Ghost'])
 
     const ghost = findRow('Fichas dos concorrentes', 'Ghost')
     expect(within(ghost).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
@@ -146,7 +186,7 @@ describe('competitor sheets', () => {
 
     await userEvent.click(within(ghost).getByRole('button', { name: 'Ficha de Ghost' }))
     const sheets = screen.getByRole('table', { name: 'Fichas dos concorrentes' })
-    expect(within(sheets).getByText(/nenhuma página aberta para esta marca/)).toBeInTheDocument()
+    expect(within(sheets).getByText(/https:\/\/Ghost\.example\.com/)).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Ficha de Acme' }))
     const prices = screen.getByRole('region', { name: 'Acme: Preços' })
@@ -232,7 +272,7 @@ describe('competitors in Brazil', () => {
   })
 
   it('keeps a brand without data for Brazil', () => {
-    renderChapter({}, [makeCompetitor('Ghost')])
+    renderChapter({}, [makeCompetitor('Ghost')], ['Ghost'])
 
     const row = findRow('Concorrentes no Brasil', 'Ghost')
     expect(within(row).getAllByText('não achado nas páginas abertas')).toHaveLength(5)
@@ -314,6 +354,10 @@ describe('competitor ads seen in Europe', () => {
     renderTiktokRound(<CompetitorsSection />, {
       data: {
         competitors: makeStudy(),
+        web: {
+          ...makeTiktokRoundData().web,
+          pages: [{ url: 'https://ghost.example.com', competitor: 'Ghost', opened: true }],
+        },
         queries: [
           {
             number: 23,

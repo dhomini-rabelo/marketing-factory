@@ -4,6 +4,7 @@ import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-mo
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { describeWebAbsence, NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const MINIMUM_BRANDS = 3
 
@@ -18,11 +19,14 @@ export function CompetitorsCriticisms() {
     }))
     .filter(({ brands }) => brands.length >= MINIMUM_BRANDS)
   const { state, actions } = useCappedItems(repeated)
+  const absence = describeWebAbsence(round)
 
   return (
     <div className="grid gap-1.5 rounded-3 bg-card px-4 py-3 shadow-1">
       {repeated.length === 0 && (
-        <p className="text-[12.5px] font-semibold text-attention">nenhuma crítica vista em 3 marcas</p>
+        <p className="text-[12.5px] font-semibold text-attention">
+          {absence === NO_PAGE_OPENED ? absence : 'nenhuma crítica vista em 3 marcas'}
+        </p>
       )}
       <ul>
         {state.visibleItems.map(({ criticism, brands, evidences }, index) => (

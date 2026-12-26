@@ -6,6 +6,8 @@ import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-mo
 import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-evidence'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Quem paga ou publica', width: 220 },
@@ -21,12 +23,13 @@ type CreatorsPaymentsTableProps = {
 }
 
 export function CreatorsPaymentsTable({ market, payments }: CreatorsPaymentsTableProps) {
+  const { round } = useTiktokRound()
   const { state, actions } = useCappedItems(payments)
 
   return (
     <CreatorsMarketCard market={market}>
       {payments.length === 0 ? (
-        <p className="text-[13px] text-ink-2">não achado nas páginas abertas</p>
+        <p className="text-[13px] text-ink-2">{describeWebAbsence(round)}</p>
       ) : (
         <DataTable label={`Quanto se paga: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
           {state.visibleItems.map(({ payer, network, value, rule, evidence }, index) => (

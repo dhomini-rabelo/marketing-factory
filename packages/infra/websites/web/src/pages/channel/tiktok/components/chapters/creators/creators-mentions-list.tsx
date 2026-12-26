@@ -2,6 +2,8 @@ import type { TiktokCitedCreator, TiktokWebMention } from '@/api/models/tiktok-r
 import { CreatorsCitedPage } from '@/pages/channel/tiktok/components/chapters/creators/creators-cited-page'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-evidence'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 type CreatorsMentionsListProps = {
   mentions: TiktokWebMention[]
@@ -9,8 +11,10 @@ type CreatorsMentionsListProps = {
 }
 
 export function CreatorsMentionsList({ mentions, cited }: CreatorsMentionsListProps) {
+  const { round } = useTiktokRound()
+
   if (mentions.length + cited.length === 0) {
-    return <p className="text-[12px] text-ink-3">não achado nas páginas abertas</p>
+    return <p className="text-[12px] text-ink-3">{describeWebAbsence(round)}</p>
   }
 
   return (

@@ -8,6 +8,8 @@ import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 import { NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Perfil', width: 200 },
@@ -23,12 +25,13 @@ type CreatorsRealTableProps = {
 }
 
 export function CreatorsRealTable({ market, creators }: CreatorsRealTableProps) {
+  const { round } = useTiktokRound()
   const { state, actions } = useCappedItems(creators)
 
   return (
     <CreatorsMarketCard market={market}>
       {creators.length === 0 ? (
-        <p className="text-[13px] text-ink-2">não achado nas páginas abertas</p>
+        <p className="text-[13px] text-ink-2">{describeWebAbsence(round)}</p>
       ) : (
         <WideTable label={`Criadores reais: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
           {state.visibleItems.map(({ handle, niche, size, sizeDate, brands, evidence }, index) => (

@@ -1,4 +1,5 @@
 import type { Competitor } from '@/api/models/competitor'
+import type { TiktokRoundDetails } from '@/api/models/tiktok'
 import {
   TiktokBrandStatus,
   type TiktokBrandOnTikTok,
@@ -6,8 +7,7 @@ import {
   type TiktokWebPage,
 } from '@/api/models/tiktok-round-data'
 import { normalizeCompetitorName } from '@/layout/utils/competitor-analysis/normalize-competitor-name'
-
-export const NOT_FOUND_IN_PAGES = 'não achado nas páginas abertas'
+import { describeWebAbsence, NOT_FOUND_IN_OPENED_PAGES } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function isSameBrand(first: string, second: string): boolean {
   return normalizeCompetitorName(first) === normalizeCompetitorName(second)
@@ -39,26 +39,28 @@ export function describeOpenedPages(pages: TiktokWebPage[]): string {
 
   const groups = distinct.map((brand) => `${brand} (${describeSearchedPages(pages, brand)})`)
 
-  return `${NOT_FOUND_IN_PAGES}: ${groups.join(', ')}.`
+  return `${NOT_FOUND_IN_OPENED_PAGES}: ${groups.join(', ')}.`
 }
 
 export function findTiktokEntry(
   entries: TiktokBrandOnTikTok[],
-  pages: TiktokWebPage[],
+  round: Pick<TiktokRoundDetails, 'data'>,
   brand: string,
 ): TiktokBrandOnTikTok {
   const entry = entries.find((candidate) => isSameBrand(candidate.brand, brand))
 
   if (entry) return entry
 
+  const absence = describeWebAbsence(round, brand)
+
   return {
     brand,
     status: TiktokBrandStatus.NOT_FOUND,
-    address: { missing: `procurado, ${NOT_FOUND_IN_PAGES}` },
+    address: { missing: absence === NOT_FOUND_IN_OPENED_PAGES ? `procurado, ${absence}` : absence },
     whatItDoes: null,
     numbers: null,
     declaredBy: null,
-    searchedIn: describeSearchedPages(pages, brand),
+    searchedIn: describeSearchedPages(round.data.web.pages, brand),
     evidences: [],
   }
 }

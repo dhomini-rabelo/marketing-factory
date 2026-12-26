@@ -25,7 +25,6 @@ export function CreatorsSection() {
   const { round } = useTiktokRound()
   const { opening, real, payments, webMentions, cited } = round.data.creators
   const confirmed = real.filter((creator) => creator.confirmed)
-  const unconfirmed = real.filter((creator) => !creator.confirmed)
 
   return (
     <ResearchSection id={TiktokChapterId.CREATORS} title="Criadores" note="quem publica, quanto se paga e quem a web cita">
@@ -41,7 +40,7 @@ export function CreatorsSection() {
       </ChapterPart>
       <ChapterPart id="criadores-faltando" title="O que falta confirmar" note="Não entram na lista acima enquanto faltar o que está indicado.">
         <MarketPair title="Perfis com dado faltando">
-          {(market) => <CreatorsMissingList creators={unconfirmed.filter((creator) => creator.market === market)} />}
+          {(market) => <CreatorsMissingList creators={real.filter((creator) => creator.market === market)} />}
         </MarketPair>
       </ChapterPart>
       <ChapterPart

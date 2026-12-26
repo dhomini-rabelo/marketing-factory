@@ -159,7 +159,30 @@ describe('TikTok creators chapter', () => {
     renderCreators({ real: [] })
 
     expect(within(getPart('criadores-reais')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
+    expect(within(getPart('criadores-faltando')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
+    expect(screen.queryByText('nenhum perfil com dado faltando')).not.toBeInTheDocument()
+  })
+
+  it('says no profile is missing data when every profile of the market is confirmed', () => {
+    renderCreators({ real: [makeTiktokRealCreator(), makeTiktokRealCreator({ market: TiktokMarket.ABROAD })] })
+
     expect(within(getPart('criadores-faltando')).getAllByText('nenhum perfil com dado faltando')).toHaveLength(2)
+  })
+
+  it('says it was not collected when no page was opened', () => {
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<CreatorsSection />, {
+      data: {
+        web: { ...data.web, pages: [] },
+        creators: { ...data.creators, real: [], payments: [], webMentions: [], cited: [] },
+      },
+    })
+
+    for (const id of ['criadores-reais', 'criadores-faltando', 'criadores-pagamentos', 'criadores-web']) {
+      expect(within(getPart(id)).getAllByText('não coletado: nenhuma página aberta')).toHaveLength(2)
+    }
+    expect(screen.queryByText('não achado nas páginas abertas')).not.toBeInTheDocument()
   })
 
   it('marks a number older than the year before the round', () => {

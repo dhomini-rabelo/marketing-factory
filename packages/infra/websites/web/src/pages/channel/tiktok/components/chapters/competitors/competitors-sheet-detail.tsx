@@ -1,8 +1,9 @@
 import type { TiktokCompetitorSheet } from '@/api/models/tiktok-round-data'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
-import { describeSearchedPages, NOT_FOUND_IN_PAGES } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
+import { describeSearchedPages } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { PRICE_NOT_SEEN, SHEET_BLOCKS } from '@/pages/channel/tiktok/components/chapters/competitors/utils/sheet-blocks'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function CompetitorsSheetDetail({ sheet }: { sheet: TiktokCompetitorSheet }) {
   const { round } = useTiktokRound()
@@ -24,7 +25,7 @@ export function CompetitorsSheetDetail({ sheet }: { sheet: TiktokCompetitorSheet
             <h4 className="text-[11px] font-bold uppercase text-ink-3">{title}</h4>
             {key === 'prices' && sheet.priceNote && <p className="text-[12px] font-semibold text-attention">{sheet.priceNote}</p>}
             {sheet[key].length === 0 && (
-              <p className="text-[12.5px] font-semibold text-attention">{key === 'prices' ? PRICE_NOT_SEEN : NOT_FOUND_IN_PAGES}</p>
+              <p className="text-[12.5px] font-semibold text-attention">{key === 'prices' ? PRICE_NOT_SEEN : describeWebAbsence(round, sheet.name)}</p>
             )}
             <CompetitorsSources evidences={sheet[key]} />
           </section>

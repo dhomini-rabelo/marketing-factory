@@ -1,8 +1,9 @@
 import { CompetitorsBrazilRow } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brazil-row'
-import { listBrands, NOT_FOUND_IN_PAGES } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
+import { listBrands } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Marca', width: 90 },
@@ -28,7 +29,7 @@ export function CompetitorsBrazilTable() {
           <CompetitorsBrazilRow key={brand} brand={brand} />
         ))}
       </DataTable>
-      {brands.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{NOT_FOUND_IN_PAGES}</p>}
+      {brands.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>}
     </div>
   )
 }

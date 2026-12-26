@@ -1,9 +1,10 @@
 import type { TiktokPromiseRow } from '@/api/models/tiktok-round-data'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
-import { NOT_FOUND_IN_PAGES } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 type CompetitorsPromiseCardProps = {
   title: string
@@ -12,6 +13,7 @@ type CompetitorsPromiseCardProps = {
 }
 
 export function CompetitorsPromiseCard({ title, note, promises }: CompetitorsPromiseCardProps) {
+  const { round } = useTiktokRound()
   const { state, actions } = useCappedItems(promises)
 
   return (
@@ -20,7 +22,7 @@ export function CompetitorsPromiseCard({ title, note, promises }: CompetitorsPro
         <span className="text-[13.5px] font-bold">{title}</span>
         <SourceMark kind="web" />
       </p>
-      {promises.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{NOT_FOUND_IN_PAGES}</p>}
+      {promises.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>}
       <ul>
         {state.visibleItems.map(({ promise, brands, evidences }, index) => (
           <li key={`${promise} ${index}`} className="border-t border-line py-1.5 first:border-t-0">

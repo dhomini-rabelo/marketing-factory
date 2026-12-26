@@ -1,7 +1,8 @@
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
-import { describeSearchedPages, isSameBrand, NOT_FOUND_IN_PAGES } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
+import { describeSearchedPages, isSameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function CompetitorsBrazilRow({ brand }: { brand: string }) {
   const { round } = useTiktokRound()
@@ -21,7 +22,7 @@ export function CompetitorsBrazilRow({ brand }: { brand: string }) {
       actionLabel="fontes"
       cells={[
         <span className="font-bold">{brand}</span>,
-        ...claims.map((claim) => claim?.text || NOT_FOUND_IN_PAGES),
+        ...claims.map((claim) => claim?.text || describeWebAbsence(round, brand)),
       ]}
     >
       <div className="grid gap-2 py-2">
