@@ -207,12 +207,63 @@ describe('SqliteInstagramSessionRepository', () => {
     await sut.saveSession(
       makeState({ links: [makeLink(), makeLink({ code: 'DY5X72kxE-4' })] }),
     )
+    const changedLink = makeLink({
+      position: 5,
+      format: InstagramFormat.VIDEO,
+      videoTabViews: 40_000_000,
+      videoTabViewsReason: 'Outro motivo',
+      readAt: new Date('2026-12-28T10:00:00.000Z'),
+      openedVideo: {
+        author: 'other',
+        publishedAtText: '3 d',
+        language: InstagramLanguage.ENGLISH,
+        likesText: '60 mil',
+        commentsText: '9.000',
+        matchesTopic: true,
+        reason: 'Mesmo assunto',
+        caption: 'Outra legenda',
+        likesReadAt: new Date('2026-12-28T10:00:00.000Z'),
+        commentsReadAt: new Date('2026-12-29T10:00:00.000Z'),
+      },
+    })
     const changed = makeState({
-      session: makeSession({ notice: null, recordCount: 4 }),
-      pages: [{ ...makePage(1), place: InstagramPlace.INSTAGRAM }],
-      profiles: [{ ...makeProfile(), followers: 57000 }],
-      hashtags: [{ ...makeHashtag(), status: InstagramHashtagStatus.APPROVED }],
-      links: [makeLink({ position: 5, videoTabViews: 40_000_000 })],
+      session: makeSession({
+        readAt: new Date('2026-12-28T09:00:00.000Z'),
+        latestReadAt: new Date('2026-12-28T10:00:00.000Z'),
+        notice: null,
+        missing: [{ part: 'perfis', reason: 'faltam 2' }],
+        notMeasured: [{ item: '/p/Y/', reason: 'sumiu' }],
+        recordCount: 4,
+      }),
+      pages: [
+        {
+          ...makePage(1),
+          url: 'https://www.instagram.com/explore/tags/other/',
+          place: InstagramPlace.INSTAGRAM,
+        },
+      ],
+      profiles: [
+        {
+          ...makeProfile(),
+          competitorId: createID(),
+          confirmationEvidence: 'Site oficial',
+          language: InstagramLanguage.ENGLISH,
+          followers: 57000,
+          followersReadAt: new Date('2026-12-28'),
+          followersSource: 'https://example.com/brand',
+          notMeasured: { posts: 'não abriu' },
+        },
+      ],
+      hashtags: [
+        {
+          ...makeHashtag(),
+          topic: InstagramTopic.TRANSCRIPTION,
+          language: InstagramLanguage.PORTUGUESE,
+          status: InstagramHashtagStatus.APPROVED,
+          reason: 'Dentro do assunto',
+        },
+      ],
+      links: [changedLink],
     })
 
     await sut.saveSession(changed)

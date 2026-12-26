@@ -2,18 +2,18 @@ import type { InstagramProfileRecord } from '@domain/competitor-analysis/applica
 import {
   checkOptionalUrl,
   checkRequiredWhen,
-  validateFieldIssues,
 } from '@domain/competitor-analysis/application/validation/field-issues'
+import type { FieldIssue } from '@domain/projects'
 
-export function validateInstagramProfile(input: {
+export function checkInstagramProfile(input: {
   profile: InstagramProfileRecord
   position: number
-}): void {
+}): (FieldIssue | null)[] {
   const { profile, position } = input
   const prefix = `records[${position}]`
   const hasFollowers = profile.followers !== null && profile.followers !== undefined
 
-  validateFieldIssues([
+  return [
     checkRequiredWhen({
       field: `${prefix}.followersReadAt`,
       value: profile.followersReadAt,
@@ -30,5 +30,5 @@ export function validateInstagramProfile(input: {
       value: profile.confirmationEvidence,
       isRequired: Boolean(profile.competitorId),
     }),
-  ])
+  ]
 }

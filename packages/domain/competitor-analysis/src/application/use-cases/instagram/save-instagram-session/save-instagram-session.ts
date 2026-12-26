@@ -30,7 +30,7 @@ import {
 } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-session/merge-session-rows'
 import { readPostCode } from '@domain/competitor-analysis/application/utils/read-post-code'
 import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
-import { validateInstagramProfile } from '@domain/competitor-analysis/application/validation/instagram-profile'
+import { checkInstagramProfile } from '@domain/competitor-analysis/application/validation/instagram-profile'
 import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
 import {
   InstagramRecordType,
@@ -84,14 +84,13 @@ export class SaveInstagramSessionUseCase implements UseCase<Payload, Response> {
   ): Promise<void> {
     const profiles = this.selectRecords(records, InstagramRecordType.PROFILE)
 
-    profiles.forEach(({ record, position }) =>
-      validateInstagramProfile({ profile: record, position }),
-    )
-
     const competitors = await this.repos.competitor.listByProject(projectId)
     const competitorIds = competitors.map((competitor) => competitor.id.toValue())
 
     validateFieldIssues([
+      ...profiles.flatMap(({ record, position }) =>
+        checkInstagramProfile({ profile: record, position }),
+      ),
       ...profiles.map((profile) => this.checkCompetitor(profile, competitorIds)),
       ...this.selectRecords(records, InstagramRecordType.LINK).map((link) => this.checkLink(link)),
     ])

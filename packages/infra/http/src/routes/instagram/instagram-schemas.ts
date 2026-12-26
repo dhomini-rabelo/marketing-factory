@@ -2,11 +2,13 @@ import { z } from 'zod'
 import { InstagramOpenedBy } from '@domain/competitor-analysis'
 import { isRealDate } from '@infra/http/routes/seo/seo-schemas'
 
+export const dateSchema = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine(isRealDate)
+
 export const instagramCollectionBodySchema = z.object({
-  startedAt: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .refine(isRealDate),
+  startedAt: dateSchema,
   openedBy: z.enum(InstagramOpenedBy),
   startNew: z.boolean().optional(),
 })

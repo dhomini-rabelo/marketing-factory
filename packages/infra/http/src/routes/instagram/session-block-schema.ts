@@ -8,8 +8,10 @@ import {
   InstagramRecordType,
   InstagramTopic,
 } from '@domain/competitor-analysis'
-import { instagramCollectionParamsSchema } from '@infra/http/routes/instagram/instagram-schemas'
-import { isRealDate } from '@infra/http/routes/seo/seo-schemas'
+import {
+  dateSchema,
+  instagramCollectionParamsSchema,
+} from '@infra/http/routes/instagram/instagram-schemas'
 
 const stepSchema = z.union([z.literal(1), z.literal(2)])
 
@@ -18,11 +20,6 @@ const positiveIntegerSchema = z.number().int().positive()
 const countSchema = z.number().int().nonnegative()
 
 const nameSchema = z.string().min(1)
-
-const dateSchema = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/)
-  .refine(isRealDate)
 
 const optionalTextSchema = z.string().nullable().optional()
 

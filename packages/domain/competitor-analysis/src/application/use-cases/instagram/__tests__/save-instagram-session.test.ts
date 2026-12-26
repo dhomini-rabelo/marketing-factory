@@ -269,6 +269,20 @@ describe('SaveInstagramSessionUseCase', () => {
     })
   })
 
+  it('keeps the progress of the bigger block when both were read at the same instant', async () => {
+    await save(block([hashtag(), link()], { notice: 'grown' }))
+
+    await save(
+      block([hashtag()], { notice: 'small', missing: [{ part: 'links', reason: 'not yet' }] }),
+    )
+
+    expect(sessionRepository.sessions[0]).toMatchObject({
+      recordCount: 2,
+      notice: 'grown',
+      missing: [],
+    })
+  })
+
   it('takes the date of the first block in a collection opened by the external pages', async () => {
     openCollection(InstagramOpenedBy.EXTERNAL_PAGES)
     const otherDate = { collectionStartedAt: '2026-12-28' }
@@ -291,6 +305,18 @@ describe('SaveInstagramSessionUseCase', () => {
     const fields = await refusedFields(block([hashtag(), profile(overrides)]))
 
     expect(fields).toEqual([`records[1].${field}`])
+    expect(storedRows()).toEqual(emptyRows)
+  })
+
+  it('refuses the fields of every invalid profile at once', async () => {
+    const fields = await refusedFields(
+      block([
+        profile({ followersReadAt: null }),
+        profile({ handle: 'other', followersSource: null }),
+      ]),
+    )
+
+    expect(fields).toEqual(['records[0].followersReadAt', 'records[1].followersSource'])
     expect(storedRows()).toEqual(emptyRows)
   })
 
@@ -348,6 +374,55 @@ describe('SaveInstagramSessionUseCase', () => {
 
     expect(fields).toEqual([`records[0].openedVideo.${field}`])
     expect(sessionRepository.sessions).toHaveLength(1)
+  })
+
+  describe('a hashtag read again in another session', () => {
+    const notOpened = hashtag({
+      status: InstagramHashtagStatus.NOT_OPENED,
+      language: null,
+      reason: 'no time left',
+    })
+
+    const saveInSecondSession = (record: InstagramHashtagRecord) =>
+      save(block([record], { session: 2, readAt: LATER_READ }))
+
+    it.each([
+      { status: InstagramHashtagStatus.APPROVED, reason: null },
+      { status: InstagramHashtagStatus.REJECTED, reason: 'off topic' },
+      { status: InstagramHashtagStatus.NOT_OPENED, reason: 'login wall' },
+    ])('completes a hashtag saved as not opened with $status', async ({ status, reason }) => {
+      await save(block([notOpened]))
+
+      await saveInSecondSession(hashtag({ status, reason }))
+
+      expect(sessionRepository.hashtags).toEqual([
+        expect.objectContaining({ status, reason, language: InstagramLanguage.ENGLISH }),
+      ])
+    })
+
+    it.each([InstagramHashtagStatus.APPROVED, InstagramHashtagStatus.REJECTED])(
+      'keeps a hashtag saved as %s when a later delivery did not open it',
+      async (status) => {
+        await save(block([hashtag({ status })]))
+
+        await saveInSecondSession(notOpened)
+
+        expect(sessionRepository.sessions).toHaveLength(2)
+        expect(sessionRepository.hashtags).toEqual([
+          expect.objectContaining({ status, reason: null, language: InstagramLanguage.ENGLISH }),
+        ])
+      },
+    )
+
+    it('refuses another topic for a hashtag saved as not opened', async () => {
+      await save(block([notOpened]))
+
+      const fields = await refusedFields(
+        block([hashtag({ topic: InstagramTopic.TRANSCRIPTION })], { session: 2 }),
+      )
+
+      expect(fields).toEqual(['records[0].topic'])
+    })
   })
 
   describe('followers of an account read again in another session', () => {

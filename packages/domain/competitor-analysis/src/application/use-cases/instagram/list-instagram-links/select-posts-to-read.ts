@@ -35,7 +35,7 @@ interface Input {
   collectionStartedAt: Date
 }
 
-type Pick = {
+type PostPick = {
   link: InstagramLink
   reason: InstagramSelectionReason
 }
@@ -46,7 +46,7 @@ export function selectPostsToRead(input: Input): InstagramSelectedPost[] {
   return groupByCode(picks, input.hashtags)
 }
 
-function pickFromHashtags(input: Input): Pick[] {
+function pickFromHashtags(input: Input): PostPick[] {
   return groupBySource(input.links, InstagramLinkOrigin.HASHTAG).flatMap((grid) =>
     grid
       .filter((link) => isRecentVideo(link, input.collectionStartedAt))
@@ -55,7 +55,7 @@ function pickFromHashtags(input: Input): Pick[] {
   )
 }
 
-function pickFromVideoTabs(input: Input): Pick[] {
+function pickFromVideoTabs(input: Input): PostPick[] {
   const competitorHandles = new Set(
     input.profiles.filter((profile) => profile.competitorId).map((profile) => profile.handle),
   )
@@ -67,7 +67,7 @@ function pickFromVideoTabs(input: Input): Pick[] {
   )
 }
 
-function pickFromCompetitorTab(tab: InstagramLink[], collectionStartedAt: Date): Pick[] {
+function pickFromCompetitorTab(tab: InstagramLink[], collectionStartedAt: Date): PostPick[] {
   return tab
     .filter((link) => isPublishedWithin(link, collectionStartedAt, COMPETITOR_RECENT_MONTHS))
     .sort((left, right) => readPublishedTime(right) - readPublishedTime(left))
@@ -75,7 +75,7 @@ function pickFromCompetitorTab(tab: InstagramLink[], collectionStartedAt: Date):
     .map((link) => ({ link, reason: InstagramSelectionReason.RECENT_OF_COMPETITOR }))
 }
 
-function pickFromCreatorTab(tab: InstagramLink[], collectionStartedAt: Date): Pick[] {
+function pickFromCreatorTab(tab: InstagramLink[], collectionStartedAt: Date): PostPick[] {
   return tab
     .filter((link) => isRecentVideo(link, collectionStartedAt) && link.videoTabViews !== null)
     .sort((left, right) => (right.videoTabViews ?? 0) - (left.videoTabViews ?? 0))
@@ -83,7 +83,7 @@ function pickFromCreatorTab(tab: InstagramLink[], collectionStartedAt: Date): Pi
     .map((link) => ({ link, reason: InstagramSelectionReason.MOST_VIEWED_OF_CREATOR }))
 }
 
-function pickFromTagged(input: Input): Pick[] {
+function pickFromTagged(input: Input): PostPick[] {
   const grids = groupBySource(input.links, InstagramLinkOrigin.TAGGED).map((grid) =>
     grid.filter((link) => isRecentVideo(link, input.collectionStartedAt)),
   )
@@ -151,7 +151,7 @@ function readPublishedTime(link: InstagramLink): number {
   return readPostCodeDate(link.code).getTime()
 }
 
-function groupByCode(picks: Pick[], hashtags: InstagramHashtag[]): InstagramSelectedPost[] {
+function groupByCode(picks: PostPick[], hashtags: InstagramHashtag[]): InstagramSelectedPost[] {
   const posts = new Map<string, InstagramSelectedPost>()
 
   picks.forEach(({ link, reason }) => {

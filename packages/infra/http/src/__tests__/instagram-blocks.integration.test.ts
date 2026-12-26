@@ -108,6 +108,10 @@ describe('instagram session blocks', () => {
       ...block,
       records: block.records.slice(0, 1),
     })
+    const unmarkedBlock = { ...block }
+    Reflect.deleteProperty(unmarkedBlock, 'recordCount')
+    Reflect.deleteProperty(unmarkedBlock, 'end')
+    const unmarked = await sendSessionBlock<ErrorBody>(target, unmarkedBlock)
     const otherStep = await sendSessionBlock<ErrorBody>(target, { ...block, step: 2 }, path)
     const otherCollection = await sendSessionBlock<ErrorBody>(target, {
       ...block,
@@ -123,6 +127,12 @@ describe('instagram session blocks', () => {
         'The block is incomplete, send it again with every record, its recordCount and the end mark',
       declared: 2,
       received: 1,
+    })
+    expect(unmarked.status).toBe(400)
+    expect(unmarked.body.error).toMatchObject({
+      code: 'INSTAGRAM_BLOCK_TRUNCATED',
+      declared: null,
+      received: 2,
     })
     expect([otherStep.status, otherCollection.status]).toEqual([409, 409])
     for (const refused of [otherStep, otherCollection]) {
@@ -157,6 +167,26 @@ describe('instagram session blocks', () => {
     expect(linksAfter.body.hashtags).toHaveLength(1)
     expect(progress.body.pages.grok.used).toBe(2)
     expect(progress.body.steps[0].sessions).toBe(1)
+  })
+
+  it('refuses a block that changes a saved part and keeps what was recorded', async () => {
+    const target = await openInstagramTarget(app)
+    await sendSessionBlock(
+      target,
+      makeSessionBlock(1, { records: [makeLinkRecord(FIRST_CODE, { format: 'video' })] }),
+    )
+    const linksBefore = await readCollectedLinks(target)
+
+    const refused = await sendSessionBlock<ErrorBody>(
+      target,
+      makeSessionBlock(1, { records: [makeLinkRecord(FIRST_CODE, { format: 'carousel' })] }),
+    )
+    const linksAfter = await readCollectedLinks(target)
+
+    expect(refused.status).toBe(409)
+    expect(refused.body.error.code).toBe('INSTAGRAM_PART_ALREADY_SAVED')
+    expect(refused.body.error.fields?.[0].field).toBe('records[0].format')
+    expect(linksAfter.body).toEqual(linksBefore.body)
   })
 
   it('takes the date of the first block after a reading of external pages', async () => {

@@ -4,7 +4,10 @@ import {
   keepReasonsOfEmptyFields,
   mergeMeasuredFields,
 } from '@domain/competitor-analysis/application/utils/merge-measured-fields'
-import type { InstagramHashtag } from '@domain/competitor-analysis/enterprise/entities/instagram-hashtag'
+import {
+  InstagramHashtag,
+  InstagramHashtagStatus,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-hashtag'
 import type {
   InstagramLink,
   InstagramOpenedVideo,
@@ -59,7 +62,10 @@ export function mergeSession(
     return delivered
   }
 
-  const isDeliveryLatest = delivered.latestReadAt.getTime() >= stored.latestReadAt.getTime()
+  const readAtDifference = delivered.latestReadAt.getTime() - stored.latestReadAt.getTime()
+  const isDeliveryNewer = readAtDifference > 0
+  const isDeliveryAsBig = readAtDifference === 0 && delivered.recordCount >= stored.recordCount
+  const isDeliveryLatest = isDeliveryNewer || isDeliveryAsBig
   const latest = isDeliveryLatest ? delivered : stored
 
   return { ...latest, readAt: stored.readAt }
@@ -79,8 +85,15 @@ export function mergeHashtag(
   delivered: InstagramHashtag,
 ): MeasuredFieldsMerge<InstagramHashtag> {
   const { topic, language, status, reason } = delivered
+  const isStoredNotOpened = stored.status === InstagramHashtagStatus.NOT_OPENED
+  const isDeliveryNotOpened = status === InstagramHashtagStatus.NOT_OPENED
+  const current = isStoredNotOpened ? { ...stored, status, reason } : stored
+  const openingResult = isDeliveryNotOpened ? {} : { status, reason }
 
-  return mergeMeasuredFields({ stored, incoming: { topic, language, status, reason } })
+  return mergeMeasuredFields({
+    stored: current,
+    incoming: { topic, language, ...openingResult },
+  })
 }
 
 export function mergeProfile(
