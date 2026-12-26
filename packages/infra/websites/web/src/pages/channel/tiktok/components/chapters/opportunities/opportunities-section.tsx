@@ -1,6 +1,33 @@
-import { TiktokChapterId } from '@/api/models/tiktok-round-data'
-import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
+import { TiktokChapterId } from "@/api/models/tiktok-round-data";
+import { OpportunitiesCrossReading } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-cross-reading";
+import { OpportunitiesSuggestions } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-suggestions";
+import { ResearchSection } from "@/pages/channel/tiktok/components/research-section";
+import { ChapterOpening } from "@/pages/channel/tiktok/components/shared/chapter-opening";
+import { ChapterPart } from "@/pages/channel/tiktok/components/shared/chapter-part";
+import { useTiktokRound } from "@/pages/channel/tiktok/contexts/tiktok-round-context";
+
+const SHORTCUTS = [
+  { id: "oportunidades-leitura-cruzada", label: "Leitura cruzada" },
+  { id: "oportunidades-sugestoes", label: "Sugestões e testes" },
+];
 
 export function OpportunitiesSection() {
-  return <ResearchSection id={TiktokChapterId.OPPORTUNITIES} title="Oportunidades" />
+  const { round } = useTiktokRound();
+  const { opening } = round.data.opportunities;
+
+  return (
+    <ResearchSection id={TiktokChapterId.OPPORTUNITIES} title="Oportunidades">
+      <ChapterOpening opening={opening} shortcuts={SHORTCUTS} />
+      <ChapterPart
+        id="oportunidades-leitura-cruzada"
+        title="Leitura cruzada"
+        note="cada dor: o que o cliente diz, quem promete, quem é criticado e se há conteúdo"
+      >
+        <OpportunitiesCrossReading />
+      </ChapterPart>
+      <ChapterPart id="oportunidades-sugestoes" title="Sugestões e testes">
+        <OpportunitiesSuggestions />
+      </ChapterPart>
+    </ResearchSection>
+  );
 }
