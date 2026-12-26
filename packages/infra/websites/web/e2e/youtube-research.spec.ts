@@ -1,10 +1,22 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
 import {
+  API_URL,
+  approveCompetitorsViaApi,
+  createProjectViaApi,
+  saveChannelViaApi,
+  saveCompetitorsViaApi,
+} from '@e2e/helpers/project-api'
+import { expectPromptCopied, expectResearchLocked, findStep } from '@e2e/helpers/research-panel'
+import { uniqueName } from '@e2e/helpers/unique-name'
+import {
+  BAKERY_COMPETITOR_NAMES,
+  BAKERY_YOUTUBE_RESEARCH,
   COMPETITOR_WITH_VIDEOS,
   COMPETITOR_WITHOUT_VIDEOS,
   EVERYDAY_VIDEOS,
+  saveYoutubeCollectionViaApi,
   saveYoutubeResearchViaApi,
+  UNCOLLECTED_COMPETITOR,
   YOUTUBE_RESEARCH,
 } from '@e2e/helpers/youtube-research'
 import { formatCalendarDate } from '../src/layout/utils/format-calendar-date'
@@ -15,6 +27,8 @@ import { CHAPTERS } from '../src/pages/youtube/utils/chapters'
 const INITIAL_RATIONALE = 'Motivo inventado da nota do canal de vídeos'
 const CHECKED_WIDTHS = [768, 1024]
 const VIEWPORT_HEIGHT = 900
+const COLLECTION_STEP = 'Passo 1 · Coletar no YouTube'
+const ANALYSIS_STEP = 'Passo 2 · Analisar e gravar'
 
 test.describe('pesquisa avançada do canal YouTube', () => {
   test('sai do estado vazio e mostra os seis capítulos, as evidências, o concorrente e a lista completa', async ({
@@ -180,6 +194,84 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         await expectNoHorizontalOverflow(page)
       })
     }
+  })
+
+  test('passa de bloqueada para sem pesquisa, parcial e completa, e copia o prompt dos dois passos', async ({
+    page,
+    request,
+  }) => {
+    const project = await createProjectViaApi(request, { name: uniqueName('Padaria') })
+    const promptParts = [project.name, project.id, API_URL, ...BAKERY_COMPETITOR_NAMES]
+    const collectionStep = findStep(page, COLLECTION_STEP)
+    const analysisStep = findStep(page, ANALYSIS_STEP)
+    const collectionCopy = { step: collectionStep, copyLabel: 'Copiar prompt da coleta', promptLabel: 'Prompt da coleta' }
+    const analysisCopy = { step: analysisStep, copyLabel: 'Copiar prompt da análise', promptLabel: 'Prompt da análise' }
+    const chapterNav = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+
+    await page.goto(`/projects/${project.id}/channels/youtube/pesquisa-avancada`)
+
+    await test.step('bloqueada: sem lista de concorrentes e com a lista ainda não aprovada', async () => {
+      await expectResearchLocked(page, project.id)
+
+      await saveCompetitorsViaApi(
+        request,
+        project.id,
+        BAKERY_COMPETITOR_NAMES.map((name) => ({ name, role: 'main' as const })),
+      )
+      await page.reload()
+      await expectResearchLocked(page, project.id)
+    })
+
+    await test.step('sem pesquisa: a coleta é o próximo passo e a análise fica bloqueada', async () => {
+      await approveCompetitorsViaApi(request, project.id)
+      await page.reload()
+
+      await expect(collectionStep).toHaveAttribute('data-estado', 'not-done')
+      await expect(collectionStep).toContainText('Próximo passo')
+      await expect(collectionStep).toContainText('contraria os termos de uso do YouTube')
+      await expect(analysisStep).toHaveAttribute('data-estado', 'blocked')
+      await expect(analysisStep.getByRole('button')).toHaveCount(0)
+      await expect(chapterNav).toHaveCount(0)
+      await expectPromptCopied(page, collectionCopy, promptParts)
+    })
+
+    await test.step('parcial: a coleta parada mostra o motivo e libera a análise', async () => {
+      await saveYoutubeCollectionViaApi(request, project.id, 'partial')
+      await page.reload()
+
+      await expect(collectionStep).toHaveAttribute('data-estado', 'partial')
+      await expect(collectionStep).toContainText('o teto de transcrições acabou')
+      await expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
+      await expect(analysisStep).toContainText('Próximo passo')
+      await expectPromptCopied(page, analysisCopy, promptParts)
+    })
+
+    await test.step('completa: os dois passos feitos e a conclusão leva ao capítulo', async () => {
+      await saveYoutubeCollectionViaApi(request, project.id, 'complete')
+      await saveYoutubeResearchViaApi(request, project.id, BAKERY_YOUTUBE_RESEARCH)
+      await page.reload()
+
+      await expect(collectionStep).toHaveAttribute('data-estado', 'done')
+      await expect(analysisStep).toHaveAttribute('data-estado', 'done')
+      await expectPromptCopied(page, collectionCopy, promptParts)
+      await expectPromptCopied(page, analysisCopy, promptParts)
+
+      const [conclusion] = BAKERY_YOUTUBE_RESEARCH.chapters.summary.conclusions
+      const { label } = CHAPTERS[conclusion!.evidences[0]!.chapterId]
+      const chapterTitle = findChapter(page, label).getByRole('heading', { level: 2 })
+      await expect(chapterTitle).not.toBeInViewport()
+      await findConclusion(page, conclusion!.text).getByRole('button', { name: label, exact: true }).click()
+      await expect(chapterTitle).toBeInViewport()
+    })
+
+    await test.step('canal não coletado: aparece como não medido, sem zero', async () => {
+      await findAccordionButton(findChapter(page, CHAPTERS.competitors.label), UNCOLLECTED_COMPETITOR.name).click()
+
+      const detail = page.getByRole('region', { name: `Detalhe de ${UNCOLLECTED_COMPETITOR.name}`, exact: true })
+      await expect(detail.locator('[data-numero="Vídeos lidos"]')).toContainText('não medido')
+      await expect(detail.locator('[data-numero="Últimos 90 dias"]')).toContainText('não medido')
+      await expect(detail).toContainText('Canal não coletado: não há vídeos lidos dele.')
+    })
   })
 })
 
