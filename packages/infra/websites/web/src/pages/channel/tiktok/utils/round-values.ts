@@ -11,6 +11,7 @@ const MISSING_PREFIXES = [
   'sem dado',
   'não informado',
   'não dá para saber',
+  'não confirmado',
 ]
 const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/
 const WEB_ADDRESS = /^https?:\/\//i

@@ -46,6 +46,7 @@ describe('round values', () => {
     'sem dado',
     'não informado',
     'não dá para saber',
+    'não confirmado nas páginas abertas',
   ])(
     'does not repeat the prefix on "%s"',
     (missing) => {
