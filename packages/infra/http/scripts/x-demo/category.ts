@@ -8,6 +8,8 @@ const SEARCHES = [
   { query: '"não lembro o que foi decidido"', kind: 'problem', language: 'pt' },
   { query: '"meeting notes" hate', kind: 'problem', language: 'en' },
   { query: '"forgot the action items"', kind: 'problem', language: 'en' },
+  { query: '"reunião sem ata"', kind: 'problem', language: 'pt' },
+  { query: '"who is taking notes"', kind: 'problem', language: 'en' },
   { query: '"alguém indica" gravador de reunião', kind: 'recent_request', language: 'pt' },
   { query: '"recommend" meeting recorder', kind: 'recent_request', language: 'en' },
 ]
@@ -28,6 +30,20 @@ const REQUESTS = [
   { text: 'Looking for a cheap notetaker for a team of five.', language: 'en', need: 'Preço para time pequeno' },
 ]
 
+const POSTS = [
+  { text: 'Saí da reunião e ninguém sabe o que ficou combinado.', textPt: null, language: 'pt', theme: 'Decisões perdidas', opening: 'situation', format: 'text', likes: 310 },
+  { text: 'Three meetings today and not a single written decision.', textPt: 'Três reuniões hoje e nenhuma decisão escrita.', language: 'en', theme: 'Decisões perdidas', opening: 'number', format: 'text', likes: 240 },
+  { text: 'Quem anota a reunião não participa dela.', textPt: null, language: 'pt', theme: 'Anotação manual', opening: 'opinion', format: 'image', likes: 175 },
+  { text: 'Is it just me or do meeting notes die in a doc nobody opens?', textPt: 'Só eu acho que a ata morre num documento que ninguém abre?', language: 'en', theme: 'Ata esquecida', opening: 'question', format: 'video', likes: 120 },
+]
+
+const TERMS = [
+  { term: 'ata de reunião', language: 'pt', post: 1 },
+  { term: 'o que ficou combinado', language: 'pt', post: 1 },
+  { term: 'meeting notes', language: 'en', post: 4 },
+  { term: 'written decision', language: 'en', post: 2 },
+]
+
 export function buildCategoryDocument(collectedAt: string) {
   const today = toDate(collectedAt)
 
@@ -45,6 +61,18 @@ export function buildCategoryDocument(collectedAt: string) {
       sourceUrl: buildThirdPartyUrl(buildPostId(PROBLEM_GROUP, index + 1)),
       brandReplied: null,
     })),
+    posts: POSTS.map(({ likes, ...post }, index) => ({
+      ...post,
+      url: buildThirdPartyUrl(buildPostId(PROBLEM_GROUP, index + 1)),
+      publishedAt: addDays(today, -(30 + index * 41)),
+      textTruncated: false,
+      metrics: buildMetrics(likes),
+      metricsApproximate: false,
+    })),
+    terms: TERMS.map(({ post, ...term }) => ({
+      ...term,
+      quoteUrls: [buildThirdPartyUrl(buildPostId(PROBLEM_GROUP, post))],
+    })),
     requests: REQUESTS.map((request, index) => ({
       ...request,
       url: buildThirdPartyUrl(buildPostId(REQUEST_GROUP, index + 1)),
@@ -53,7 +81,7 @@ export function buildCategoryDocument(collectedAt: string) {
       metrics: buildMetrics(24 + index * 9),
       metricsApproximate: false,
     })),
-    limits: { postsSeen: 120, notes: EXAMPLE_NOTE, missing: [] },
+    limits: { postsSeen: 160, notes: EXAMPLE_NOTE, missing: [] },
   }
 }
 

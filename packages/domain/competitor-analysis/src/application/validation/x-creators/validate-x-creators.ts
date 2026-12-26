@@ -36,7 +36,7 @@ import {
   XVideoApproach,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
-const EXPECTED_SEARCHES = 24
+const EXPECTED_SEARCHES = 16
 const MAX_SIGNALS = 72
 const MAX_APPROACH_NOTES = 8
 const MAX_OUT_OF_FILTER_POSTS = 5

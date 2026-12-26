@@ -5,7 +5,7 @@ const CREATOR_GROUP = 60
 const OUT_OF_FILTER_GROUP = 70
 const OPENED_CREATORS = 6
 const REPLIES_READ = 6
-const CATEGORY_TERMS = ['gravador de reunião', 'resumo de reunião', 'transcrição de chamada', 'AI notetaker', 'meeting recorder', 'meeting summary']
+const CATEGORY_TERMS = ['gravador de reunião', 'meeting recorder']
 
 const CREATORS = [
   { handle: 'ex_criadora_ia', language: 'pt', type: 'ai_curator', approach: 'tool_list', followers: 82000, likes: 900, disclosure: 'not_declared' },
@@ -94,7 +94,6 @@ function buildCreator(creator: (typeof CREATORS)[number], index: number, today: 
     type: creator.type,
     typeReason: 'A bio e os posts lidos tratam desse assunto.',
     angle: 'Mostra a ferramenta numa reunião comum e diz o que faltou.',
-    fitForUs: 'Fala com quem passa o dia em chamada e decide a ferramenta do time.',
     videos,
   }
 }

@@ -116,7 +116,6 @@ export type XCreator = {
   type: XCreatorType
   typeReason: string
   angle: string | null
-  fitForUs: string | null
   videos: XCreatorVideo[]
 }
 
@@ -166,11 +165,34 @@ export type XCategoryRequest = {
   metricsApproximate: boolean
 }
 
+export type XCategoryPost = Pick<
+  XPost,
+  | 'url'
+  | 'publishedAt'
+  | 'text'
+  | 'textPt'
+  | 'textTruncated'
+  | 'language'
+  | 'theme'
+  | 'opening'
+  | 'format'
+  | 'metrics'
+  | 'metricsApproximate'
+>
+
+export type XCategoryTerm = {
+  term: string
+  language: XContentLanguage
+  quoteUrls: string[]
+}
+
 export type XCategoryDocument = {
   collectedAt: string
   status: XCollectionStatus
   searches: XCategorySearch[]
   signals: XSignal[]
+  posts: XCategoryPost[]
+  terms: XCategoryTerm[]
   requests: XCategoryRequest[]
   limits: XLimits
 }

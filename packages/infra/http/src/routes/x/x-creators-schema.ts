@@ -52,7 +52,6 @@ const creatorSchema = z.object({
   type: xText,
   typeReason: xText,
   angle: xOptionalText,
-  fitForUs: xOptionalText,
   videos: z.array(creatorVideoSchema),
 })
 

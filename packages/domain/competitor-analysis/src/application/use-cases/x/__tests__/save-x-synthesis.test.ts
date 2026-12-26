@@ -81,7 +81,6 @@ const creator: XCreator = {
   type: XCreatorType.REVIEWER,
   typeReason: 'Uses the product',
   angle: null,
-  fitForUs: null,
   videos: [video],
 }
 

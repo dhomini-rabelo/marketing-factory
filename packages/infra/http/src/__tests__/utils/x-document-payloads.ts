@@ -178,7 +178,7 @@ export function buildXFilledCompetitor(period: XPeriod) {
 }
 
 function buildXCreatorSearches() {
-  return Array.from({ length: 24 }, (_, index) => ({
+  return Array.from({ length: 16 }, (_, index) => ({
     query: `term ${Math.floor(index / 2) + 1} filter:videos`,
     half: (index % 2) + 1,
     status: 'done',
@@ -223,7 +223,6 @@ export function buildXCreators() {
         type: 'ai_curator',
         typeReason: 'Publica listas de ferramentas',
         angle: 'Listas curtas',
-        fitForUs: 'Público de times remotos',
         videos: [
           openedVideo,
           {
@@ -266,6 +265,8 @@ export function buildXCategory() {
     { kind: 'problem', language: 'pt' },
     { kind: 'problem', language: 'en' },
     { kind: 'problem', language: 'en' },
+    { kind: 'problem', language: 'pt' },
+    { kind: 'problem', language: 'en' },
     { kind: 'recent_request', language: 'pt' },
     { kind: 'recent_request', language: 'en' },
   ].map((search, index) => ({
@@ -283,6 +284,22 @@ export function buildXCategory() {
     signals: [
       buildXSignal({ id: 'g1', origin: 'category', sourceUrl: buildXPostUrl('dani', '960') }),
     ],
+    posts: [
+      {
+        url: buildXPostUrl('dani', '960'),
+        publishedAt: '2026-08-12',
+        text: 'I lose half of the meeting taking notes',
+        textPt: 'Perco metade da reunião anotando',
+        textTruncated: false,
+        language: 'en',
+        theme: 'Anotação manual',
+        opening: 'situation',
+        format: 'text',
+        metrics,
+        metricsApproximate: false,
+      },
+    ],
+    terms: [{ term: 'taking notes', language: 'en', quoteUrls: [buildXPostUrl('dani', '960')] }],
     requests: [
       {
         url: REQUEST_URL,

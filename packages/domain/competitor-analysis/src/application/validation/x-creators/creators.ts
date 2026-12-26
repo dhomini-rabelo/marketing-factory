@@ -32,9 +32,9 @@ import {
   XVideoApproach,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
-const MAX_CREATORS = 30
+const MAX_CREATORS = 15
 const MAX_VIDEOS_PER_CREATOR = 5
-const MAX_OPENED_VIDEOS = 12
+const MAX_OPENED_VIDEOS = 8
 const MAX_TOOLS = 10
 
 type Creator = XInput<XCreatorsDocument>['creators'][number]
@@ -107,11 +107,6 @@ function checkProfile(field: string, creator: Creator): (FieldIssue | null)[] {
     checkOptionalText({
       field: `${field}.angle`,
       value: creator.angle,
-      maxLength: X_MAX_LENGTH.LONG_TEXT,
-    }),
-    checkOptionalText({
-      field: `${field}.fitForUs`,
-      value: creator.fitForUs,
       maxLength: X_MAX_LENGTH.LONG_TEXT,
     }),
     checkXMinItems({ field: `${field}.videos`, count: creator.videos.length, minItems: 1 }),

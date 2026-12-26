@@ -182,6 +182,8 @@ export function makeXCategoryDocument(
     status: XCollectionStatus.COMPLETE,
     searches: [],
     signals: [],
+    posts: [],
+    terms: [],
     requests: [],
     limits: { postsSeen: 0, notes: null, missing: [] },
     ...overrides,

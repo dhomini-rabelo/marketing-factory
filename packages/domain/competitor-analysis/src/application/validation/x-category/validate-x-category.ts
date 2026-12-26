@@ -16,6 +16,10 @@ import {
   checkXPostUrl,
   checkXUnique,
 } from '@domain/competitor-analysis/application/validation/x-fields'
+import {
+  checkXCategoryPosts,
+  checkXCategoryTerms,
+} from '@domain/competitor-analysis/application/validation/x-category/posts-and-terms'
 import { checkXLimits } from '@domain/competitor-analysis/application/validation/x-limits'
 import { checkXMetrics } from '@domain/competitor-analysis/application/validation/x-metrics'
 import {
@@ -34,8 +38,8 @@ import {
   XContentLanguage,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
-const EXPECTED_SEARCHES = 6
-const MAX_SIGNALS = 80
+const EXPECTED_SEARCHES = 8
+const MAX_SIGNALS = 120
 const MAX_REQUESTS = 40
 const REQUEST_WINDOW_DAYS = 30
 const ISO_DATE_LENGTH = 10
@@ -61,7 +65,9 @@ export function validateXCategory(input: { data: Document; topicsInUse: string[]
       maxItems: MAX_SIGNALS,
       isKnownSource: () => true,
     }),
+    ...checkXCategoryPosts(data.posts),
     ...checkRequests(data),
+    ...checkXCategoryTerms(data),
     ...checkXLimits(data.limits),
   ])
 }

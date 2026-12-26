@@ -78,7 +78,6 @@ function makeCreator(overrides: Partial<XCreator> = {}): XCreator {
     type: XCreatorType.REVIEWER,
     typeReason: 'Reviews tools every week',
     angle: null,
-    fitForUs: null,
     videos: [makeVideo()],
     ...overrides,
   }
@@ -94,8 +93,19 @@ function makeSearches(count: number, status = XSearchStatus.DONE) {
   }))
 }
 
+function makeCreators(count: number, openedCount: number) {
+  return Array.from({ length: count }, (_, index) =>
+    makeCreator({
+      handle: `creator${index}`,
+      videos: [
+        makeVideo({ url: `https://x.com/a/status/${index}`, opened: index < openedCount }),
+      ],
+    }),
+  )
+}
+
 function makeDocument(overrides: Partial<XCreatorsDocument> = {}): XCreatorsDocument {
-  return makeXCreatorsDocument({ searches: makeSearches(24), ...overrides })
+  return makeXCreatorsDocument({ searches: makeSearches(16), ...overrides })
 }
 
 function save(data: XCreatorsDocument) {
@@ -188,9 +198,9 @@ describe('SaveXCreatorsUseCase', () => {
   })
 
   it('refuses complete with missing or interrupted searches', async () => {
-    expect(await listIssues({ searches: makeSearches(23) })).toEqual(['status:INVALID_OPTION'])
+    expect(await listIssues({ searches: makeSearches(15) })).toEqual(['status:INVALID_OPTION'])
     expect(
-      await listIssues({ searches: makeSearches(24, XSearchStatus.INTERRUPTED) }),
+      await listIssues({ searches: makeSearches(16, XSearchStatus.INTERRUPTED) }),
     ).toEqual(['status:INVALID_OPTION'])
   })
 
@@ -205,15 +215,26 @@ describe('SaveXCreatorsUseCase', () => {
     ])
   })
 
-  it('refuses a creator without video and more than twelve opened videos', async () => {
-    const creators = Array.from({ length: 13 }, (_, index) =>
-      makeCreator({
-        handle: `creator${index}`,
-        videos: [makeVideo({ url: `https://x.com/a/status/${index}`, opened: true })],
-      }),
-    )
+  it('accepts sixteen searches, fifteen creators and eight opened videos', async () => {
+    const { wasCreated } = await save(makeDocument({ creators: makeCreators(15, 8) }))
 
-    expect(await listIssues({ creators })).toEqual(['creators:TOO_MANY_ITEMS'])
+    expect(wasCreated).toBe(true)
+  })
+
+  it('refuses one search and one creator above the limits', async () => {
+    const issues = await listIssues({
+      status: XCollectionStatus.PARTIAL,
+      searches: makeSearches(17),
+      creators: makeCreators(16, 0),
+    })
+
+    expect(issues).toEqual(['searches:TOO_MANY_ITEMS', 'creators:TOO_MANY_ITEMS'])
+  })
+
+  it('refuses a creator without video and more than eight opened videos', async () => {
+    expect(await listIssues({ creators: makeCreators(9, 9) })).toEqual([
+      'creators:TOO_MANY_ITEMS',
+    ])
     expect(await listIssues({ creators: [makeCreator({ videos: [] })] })).toEqual([
       'creators[0].videos:REQUIRED',
     ])

@@ -16,6 +16,17 @@ export function convertXCategory(input: {
   return {
     ...data,
     signals: convertXSignals(data.signals, keptHandles),
+    posts: data.posts.map((post) => ({
+      ...post,
+      url: toXThirdPartyUrl(post.url),
+      text: redactXText(post.text, keptHandles),
+      textPt: redactXOptionalText(post.textPt, keptHandles),
+    })),
+    terms: data.terms.map((term) => ({
+      ...term,
+      term: redactXText(term.term, keptHandles),
+      quoteUrls: term.quoteUrls.map(toXThirdPartyUrl),
+    })),
     requests: data.requests.map((request) => ({
       ...request,
       url: toXThirdPartyUrl(request.url),
