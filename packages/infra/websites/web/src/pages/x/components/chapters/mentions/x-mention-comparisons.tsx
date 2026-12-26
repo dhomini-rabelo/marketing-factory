@@ -2,8 +2,11 @@ import { useState } from 'react'
 import { XSpeakerInterest, type XMention } from '@/api/models/x-competitor'
 import type { XMentionGroupProps } from '@/pages/x/components/chapters/mentions/x-mention-group'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
-import { X_VISIBLE_GROUP_CARDS, type XMentionEntry } from '@/pages/x/utils/x-mention-groups'
-import { countXRivals } from '@/pages/x/utils/x-mentions'
+import {
+  countXRivals,
+  X_VISIBLE_GROUP_CARDS,
+  type XMentionEntry,
+} from '@/pages/x/utils/x-mention-groups'
 
 type XMentionComparisonsProps = Pick<
   XMentionGroupProps,

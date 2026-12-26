@@ -1,13 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XCompetitor, XMentionGroup, XStage, XStageStatus } from '@/api/models/x'
 import {
   type XMention,
   XMentionStance,
   XProfileStatus,
   XSearchStatus,
 } from '@/api/models/x-competitor'
-import { XIndicatorUnit } from '@/api/models/x-indicators'
 import {
   type XConclusion,
   XEvidenceKind,
@@ -18,9 +17,6 @@ import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-compe
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
-import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
-
-const SECTION = 'O que dizem fora da conta'
 
 function buildMention(number: number, overrides: Partial<XMention> = {}): XMention {
   return {
@@ -65,70 +61,65 @@ const MENTIONS = [
   }),
 ]
 
-function listMentions(element: HTMLElement) {
-  const list = within(element).getByRole('list', { name: 'Menções' })
+const GROUPS = MENTIONS.map((mention) => ({
+  competitor: NAME,
+  url: mention.url,
+  group: XMentionGroup.PRAISE,
+}))
 
-  return Array.from(list.children) as HTMLElement[]
+function listCards(element: HTMLElement) {
+  return within(element)
+    .queryAllByRole('list', { name: 'Menções' })
+    .flatMap((list) => Array.from(list.children) as HTMLElement[])
 }
 
-describe('o que dizem fora da conta no X', () => {
+describe('o que falam da empresa, no capítulo Empresas do X', () => {
   async function open(overrides: Partial<XCompetitor> = {}) {
     const competitor = buildFoundCompetitor({
       mentions: MENTIONS,
       mentionSearches: SEARCHES,
       ...overrides,
     })
-    const view = await openXCompetitor(competitor, {
-      indicators: [
-        {
-          key: buildXCompetitorKey(NAME, 'mentions/stance/praise'),
-          value: 5,
-          unit: XIndicatorUnit.COUNT,
-          sample: 5,
-          note: null,
-          previous: null,
-        },
-      ],
-    })
-    const element = view.tab.getByRole('region', { name: SECTION })
 
-    return { ...view, element }
+    return openXCompetitor(competitor, { mentions: GROUPS })
   }
 
-  it('mostra os tons, os rivais citados e as três menções de mais interações', async () => {
-    const { element } = await open()
-    const [first, second, third] = listMentions(element)
+  async function openSearches(view: Awaited<ReturnType<typeof open>>) {
+    const panorama = within(view.tab.getByRole('table', { name: 'Panorama' }))
 
-    expect(element).toHaveTextContent('Elogio5')
-    expect(element).toHaveTextContent('Rivais citados: Otter (2), Fathom (1)')
-    expect(listMentions(element)).toHaveLength(3)
-    expect(first).toHaveTextContent('Mencao 4')
-    expect(second).toHaveTextContent('Mencao 3')
-    expect(third).toHaveTextContent('Mencao 2')
+    await view.user.click(panorama.getByRole('button', { name: new RegExp(NAME) }))
+
+    return panorama
+  }
+
+  it('mostra o panorama e todas as menções no grupo, com os rivais citados', async () => {
+    const view = await open()
+    const praise = view.tab.getByRole('region', { name: 'Elogios' })
+
+    expect(view.tab.getByRole('table', { name: 'Panorama' })).toBeInTheDocument()
+    expect(view.tab.getByText('5 menções lidas')).toBeInTheDocument()
+    expect(listCards(praise)).toHaveLength(5)
+    expect(praise).toHaveTextContent('cita Otter')
+    expect(praise).toHaveTextContent('cita otter, Fathom')
+    expect(within(listCards(praise)[0]).getByRole('link', { name: 'Abrir no X' })).toHaveAttribute(
+      'href',
+      postUrl(1),
+    )
+    expect(view.tab.getByRole('region', { name: 'Como a empresa responde' })).toBeInTheDocument()
   })
 
-  it('abre todas as menções, com a sem soma no fim, e as buscas', async () => {
+  it('abre as buscas feitas pela linha da empresa no panorama', async () => {
     const view = await open()
 
-    await view.user.click(within(view.element).getByRole('button', { name: /ver todas as 5/ }))
+    const panorama = await openSearches(view)
+    const searches = within(panorama.getByRole('list', { name: 'Buscas feitas' }))
 
-    const mentions = listMentions(view.element)
-
-    expect(mentions).toHaveLength(5)
-    expect(mentions[3]).toHaveTextContent('Primeira')
-    expect(mentions[4]).toHaveTextContent('Mencao 5')
-    expect(within(mentions[0]).getByRole('link', { name: 'Abrir no X' })).toHaveAttribute(
-      'href',
-      postUrl(4),
-    )
-
-    await view.user.click(within(view.element).getByText('Buscas feitas (1)'))
-
-    expect(within(view.element).getByText('tldv -from:tldv')).toBeVisible()
-    expect(view.element).toHaveTextContent('lidos: 20 · válidos: 5')
+    expect(searches.getByText('tldv -from:tldv')).toBeVisible()
+    expect(searches.getByRole('listitem')).toHaveTextContent('lidos: 20 · válidos: 5')
   })
 
   it('leva da prova de uma conclusão à menção escondida', async () => {
+    const mentions = Array.from({ length: 12 }, (_, index) => buildMention(index + 1))
     const conclusion: XConclusion = {
       title: 'Citam rival',
       support: 'Comparam',
@@ -136,44 +127,49 @@ describe('o que dizem fora da conta no X', () => {
       certainty: XCertainty.MEDIUM,
       certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
-      evidence: [{ kind: XEvidenceKind.MENTION, url: postUrl(1) }],
+      evidence: [{ kind: XEvidenceKind.MENTION, url: postUrl(12) }],
     }
     const synthesis = buildSynthesis({ conclusions: [conclusion] })
-    const competitor = buildFoundCompetitor({ mentions: MENTIONS })
+    const competitor = buildFoundCompetitor({ mentions })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
     const card = within(await screen.findByRole('article', { name: 'Citam rival' }))
 
-    await user.click(card.getByText('Posts, sinais e limite'))
-    await user.click(card.getByRole('button', { name: /Mencao 1/ }))
+    await user.click(card.getByRole('button', { name: '1 prova' }))
+    await user.click(card.getByRole('button', { name: /Mencao 12/ }))
 
     const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
 
-    expect(chapter.getByText('Mencao 1', { selector: 'p' }).closest('li')).toHaveFocus()
+    expect(chapter.getByText('Mencao 12', { selector: 'p' }).closest('li')).toHaveFocus()
   })
 
-  it('diz que ninguém citou a marca, com as buscas à vista', async () => {
-    const { element } = await open({ mentions: [] })
+  it('diz que procurou e não achou, com as buscas na linha do panorama', async () => {
+    const view = await open({ mentions: [] })
 
-    expect(element).toHaveTextContent('Ninguém citou a marca nas buscas feitas')
-    expect(within(element).getByText('tldv -from:tldv')).toBeVisible()
+    expect(view.tab.getByText(`Procuramos e não achamos menções a ${NAME}.`)).toBeInTheDocument()
+
+    const panorama = await openSearches(view)
+
+    expect(panorama.getByText('tldv -from:tldv')).toBeVisible()
   })
 
-  it('dá o motivo quando não houve busca', async () => {
-    const { element } = await open({
+  it('diz que ainda não foi lido quando não houve busca', async () => {
+    const view = await open({
       mentions: [],
       mentionSearches: [],
       stages: { ...buildStages(XStageStatus.DONE), [XStage.MENTIONS]: XStageStatus.NOT_STARTED },
     })
 
-    expect(within(element).getByText('Ainda não coletado')).toBeInTheDocument()
+    expect(
+      view.tab.getByText(`Ainda não lido. Vai mostrar menções a ${NAME}.`),
+    ).toBeInTheDocument()
   })
 
   it('aparece também no concorrente sem conta', async () => {
     const { profile } = buildFoundCompetitor()
-    const { element } = await open({
+    const view = await open({
       profile: { ...profile, status: XProfileStatus.NOT_FOUND, handle: null, url: null },
     })
 
-    expect(listMentions(element)).toHaveLength(3)
+    expect(listCards(view.tab.getByRole('region', { name: 'Elogios' }))).toHaveLength(5)
   })
 })

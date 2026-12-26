@@ -1,12 +1,12 @@
 import type { XCompetitor } from '@/api/models/x'
 import { XProfileStatus } from '@/api/models/x-competitor'
 import { XCompanyPart } from '@/pages/x/components/chapters/companies/x-company-part'
+import { XMentionSearches } from '@/pages/x/components/chapters/mentions/x-mention-searches'
+import { XMentionsBlocks } from '@/pages/x/components/chapters/mentions/x-mentions-blocks'
 import { XMomentsBlocks } from '@/pages/x/components/chapters/moments/x-moments-blocks'
 import { XAllPostsSection } from '@/pages/x/components/competitor/all-posts/x-all-posts-section'
 import { XAudienceSection } from '@/pages/x/components/competitor/audience/x-audience-section'
 import { XLimitsSection } from '@/pages/x/components/competitor/limits/x-limits-section'
-import { XMentionSearches } from '@/pages/x/components/competitor/mentions/x-mention-searches'
-import { XMentionsSection } from '@/pages/x/components/competitor/mentions/x-mentions-section'
 import { XPeopleSection } from '@/pages/x/components/competitor/people/x-people-section'
 import { XPerformanceSection } from '@/pages/x/components/competitor/performance/x-performance-section'
 import { XPostsSection } from '@/pages/x/components/competitor/posts/x-posts-section'
@@ -28,7 +28,7 @@ export function XCompanyReading({ competitor }: XCompanyReadingProps) {
       label={`O que falam (${competitor.mentions.length})`}
       companyName={name}
     >
-      <XMentionsSection competitor={competitor} />
+      <XMentionsBlocks competitors={[competitor]} />
     </XCompanyPart>
   )
 

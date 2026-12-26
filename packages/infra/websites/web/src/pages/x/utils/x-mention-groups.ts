@@ -2,7 +2,6 @@ import { XMentionGroup, XStage, XStageStatus, type XCompetitor, type XIndicators
 import { XSignalKind, XSignalOrigin, type XMention, type XSignal } from '@/api/models/x-competitor'
 import { buildXCompetitorKey } from './x-competitor-keys'
 import { buildXPostFocusKey } from './x-focus-key'
-import { getXInteractions } from './x-mentions'
 
 export const X_UNGROUPED = 'ungrouped'
 export const X_NO_TOPIC = 'Sem assunto marcado'
@@ -173,5 +172,31 @@ function classifyXMentionLanguage(language: string | null): XMentionLanguageOpti
   return (
     [XMentionLanguageOption.PT, XMentionLanguageOption.EN].find((option) => option === code) ??
     XMentionLanguageOption.OTHER
+  )
+}
+
+type XRivalCount = {
+  rival: string
+  count: number
+}
+
+function getXInteractions(item: XMention): number | null {
+  const { likes, replies, reposts } = item.metrics
+
+  return likes === null || replies === null || reposts === null ? null : likes + replies + reposts
+}
+
+export function countXRivals(mentions: XMention[]): XRivalCount[] {
+  const rivals = new Map<string, XRivalCount>()
+
+  for (const name of mentions.flatMap((mention) => mention.rivals)) {
+    const normalized = name.trim().toLowerCase()
+    const entry = rivals.get(normalized) ?? { rival: name.trim(), count: 0 }
+    rivals.set(normalized, { ...entry, count: entry.count + 1 })
+  }
+
+  return [...rivals.values()].sort(
+    (first, second) =>
+      second.count - first.count || first.rival.localeCompare(second.rival, 'pt-BR'),
   )
 }
