@@ -326,6 +326,43 @@ test('o selo "parcial sem login" só some com uma coleta grok-bot', async ({ pag
   await expect(channel).not.toContainText('parcial sem login')
 })
 
+test('abrir os posts de um grupo não parte palavras nas colunas de números', async ({ page }) => {
+  await page.setViewportSize({ width: 900, height: 900 })
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+
+  await openXChannel(page, projectId)
+  const region = await openTab(page, PILOT_NAME)
+  const table = region.getByRole('table').filter({ hasText: 'Rendimento' })
+  await table.locator('details').evaluateAll((all) =>
+    all.forEach((item) => {
+      item.setAttribute('open', '')
+      item.append(Object.assign(document.createElement('p'), { textContent: 'palavra '.repeat(80) }))
+    }),
+  )
+
+  const brokenWords = await table.locator('td').evaluateAll((cells) =>
+    cells.flatMap((cell) => {
+      const walker = document.createTreeWalker(cell, NodeFilter.SHOW_TEXT)
+      const broken: string[] = []
+
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        for (const word of (node.textContent ?? '').matchAll(/\S+/g)) {
+          const range = document.createRange()
+          range.setStart(node, word.index)
+          range.setEnd(node, word.index + word[0].length)
+          const lines = new Set(Array.from(range.getClientRects(), (rect) => Math.round(rect.top)))
+          if (lines.size > 1) broken.push(word[0])
+        }
+      }
+
+      return broken
+    }),
+  )
+
+  expect(await table.locator('td').count()).toBeGreaterThan(0)
+  expect(brokenWords).toEqual([])
+})
+
 test('em 390 px nenhuma aba rola para o lado', async ({ page }) => {
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
   await page.setViewportSize({ width: 390, height: 844 })

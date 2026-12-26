@@ -35,7 +35,7 @@ export function XGroupRow({ row, scale }: XGroupRowProps) {
         )}
       </th>
       {X_GROUP_COLUMNS.map(({ measure, label }) => (
-        <td key={measure} className="px-2.5 py-2.5 max-sm:block max-sm:px-3.5 max-sm:py-1">
+        <td key={measure} className="px-2.5 py-2.5 [overflow-wrap:normal] max-sm:block max-sm:px-3.5 max-sm:py-1">
           <span className="flex items-center gap-2">
             <span className={cn(X_TABLE_CELL_LABEL_CLASS_NAME, 'sm:hidden')}>{label}: </span>
             {measure === 'yield' && (
