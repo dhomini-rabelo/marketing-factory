@@ -521,7 +521,7 @@ describe('opportunities chapter: suggestions and tests', () => {
       },
     })
 
-    expect(screen.getByText(/compare os vídeos novos entre si/)).toBeInTheDocument()
+    expect(screen.getByText(/Se a conta não tem histórico, compare os vídeos novos entre si/)).toBeInTheDocument()
     expect(readCard('Vídeo')).toHaveTextContent('Históricosem número próprio da conta')
     expect(readCard('Carrossel')).toHaveTextContent('Históricotwo carousels, few saves')
   })

@@ -77,7 +77,7 @@ export function OpportunitiesSuggestions() {
       )}
       {tests.length > 0 && (
         <p className="text-[12.5px] text-ink-2">
-          <b className="text-ink">{describeWarning(tests)}</b> Sem histórico na conta, compare os vídeos novos entre si.
+          <b className="text-ink">{describeWarning(tests)}</b> Se a conta não tem histórico, compare os vídeos novos entre si.
           O teste de tom, com e sem humor, vem depois, no formato que for melhor.
         </p>
       )}
