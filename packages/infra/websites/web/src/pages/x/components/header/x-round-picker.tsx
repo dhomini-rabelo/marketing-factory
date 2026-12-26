@@ -2,7 +2,6 @@ import type { XRoundSummary } from '@/api/models/x'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { useXRoundId } from '@/pages/x/hooks/use-x-round-id'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
-import { X_TOOL_LABELS } from '@/pages/x/utils/x-labels'
 import { describeXRoundPosition, sortXRounds } from '@/pages/x/utils/x-round-state'
 
 type XRoundPickerProps = {
@@ -12,6 +11,15 @@ type XRoundPickerProps = {
 export function XRoundPicker({ rounds }: XRoundPickerProps) {
   const { summary } = useXRound()
   const { actions } = useXRoundId()
+  const dates = rounds.map((round) => formatXDate(round.startedAt))
+
+  function describeRound(round: XRoundSummary): string {
+    const date = formatXDate(round.startedAt)
+    const isDateRepeated = dates.indexOf(date) !== dates.lastIndexOf(date)
+    return isDateRepeated
+      ? `Rodada ${date} · ${describeXRoundPosition(rounds, round.id)}`
+      : `Rodada ${date}`
+  }
 
   return (
     <select
@@ -22,8 +30,7 @@ export function XRoundPicker({ rounds }: XRoundPickerProps) {
     >
       {sortXRounds(rounds).map((round) => (
         <option key={round.id} value={round.id}>
-          {describeXRoundPosition(rounds, round.id)} · {formatXDate(round.startedAt)} ·{' '}
-          {X_TOOL_LABELS[round.tool]}
+          {describeRound(round)}
         </option>
       ))}
     </select>

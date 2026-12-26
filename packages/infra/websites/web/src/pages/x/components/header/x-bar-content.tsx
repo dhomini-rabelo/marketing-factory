@@ -13,9 +13,11 @@ export function XBarContent({ rounds }: XBarContentProps) {
     <>
       <XRoundPicker rounds={rounds} />
       {summary.tool === XTool.EXAMPLE ? (
-        <span>exemplo</span>
+        <span className="whitespace-nowrap rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-deep">
+          exemplo
+        </span>
       ) : (
-        <span className="xl:max-[1400px]:hidden">
+        <span className="whitespace-nowrap xl:max-[1400px]:hidden">
           {summary.savedCompetitorsCount} de {summary.expectedCompetitorsCount} empresas
         </span>
       )}

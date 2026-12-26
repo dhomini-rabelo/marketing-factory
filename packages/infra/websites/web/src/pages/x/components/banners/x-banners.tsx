@@ -17,12 +17,12 @@ export function XBanners({ rounds }: XBannersProps) {
       {round.tool === XTool.EXAMPLE && (
         <p
           role="note"
-          className="mt-3 rounded-2 bg-brand-soft px-3.5 py-2.5 text-[13px] font-semibold text-brand-deep shadow-1"
+          className="rounded-2 bg-brand-soft px-3 py-1.5 font-semibold text-brand-deep"
         >
           Dados de exemplo. Não use para decidir.
         </p>
       )}
-      <div className="mt-3 grid gap-2">
+      <div className="grid gap-1.5">
         {progress && <XBanner>{progress.text}</XBanner>}
         {round.staleSynthesis && (
           <XBanner>

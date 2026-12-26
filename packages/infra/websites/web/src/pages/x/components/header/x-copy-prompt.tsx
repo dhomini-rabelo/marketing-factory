@@ -12,7 +12,7 @@ export function XCopyPrompt({ promptText, label, variant }: XCopyPromptProps) {
   const [isPromptVisible, setIsPromptVisible] = useState(false)
 
   return (
-    <div className="relative w-56 [&>div]:mt-0">
+    <div className="[&>div]:mt-0">
       <CopyButton
         textToCopy={promptText}
         selectableRef={promptRef}
@@ -23,7 +23,7 @@ export function XCopyPrompt({ promptText, label, variant }: XCopyPromptProps) {
       {isPromptVisible && (
         <pre
           ref={promptRef}
-          className="absolute right-0 z-10 mt-2 max-h-64 w-[min(480px,90vw)] overflow-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs text-code-text shadow-2"
+          className="absolute inset-x-0 z-30 mt-2 max-h-64 sm:left-auto sm:w-[min(480px,90vw)] overflow-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs text-code-text shadow-2"
         >
           {promptText}
         </pre>

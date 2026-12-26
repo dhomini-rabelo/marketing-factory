@@ -1,6 +1,5 @@
 import { ResearchDocument } from '@/layout/components/research/research-document'
 import type { XRoundSummary } from '@/api/models/x'
-import { XBanners } from '@/pages/x/components/banners/x-banners'
 import { XCategoryChapter } from '@/pages/x/components/chapters/category/x-category-chapter'
 import { XCompaniesChapter } from '@/pages/x/components/chapters/companies/x-companies-chapter'
 import { XCreatorsChapter } from '@/pages/x/components/chapters/creators/x-creators-chapter'
@@ -29,7 +28,6 @@ export function XRoundView({ rounds }: XRoundViewProps) {
   return (
     <>
       <XHeader rounds={rounds} />
-      <XBanners rounds={rounds} />
       <div className="mt-4">
         <ResearchDocument
           chapters={Object.values(X_CHAPTERS)}

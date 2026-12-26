@@ -72,7 +72,7 @@ const olderComplete = buildCompleteRound({
   createdAt: '2026-06-02T12:00:00.000Z',
 })
 
-function getSection(name: 'avisos' | 'barra'): HTMLElement {
+function getSection(name: 'avisos' | 'barra' | 'faixa'): HTMLElement {
   const section = document.querySelector<HTMLElement>(`[data-secao="${name}"]`)
 
   if (!section) {
@@ -144,6 +144,15 @@ describe('XPage without a round', () => {
     await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
 
     expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+  })
+
+  it('has no bar and no chapter navigation before the first round', async () => {
+    renderXRounds([])
+
+    expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Rodada' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-secao="barra"]')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
   })
 
   it('shows the prompt, the steps, the time and the risk when the list is approved', async () => {
@@ -332,6 +341,8 @@ describe('XPage banners', () => {
 
     expect(screen.getByRole('note')).toHaveTextContent('Dados de exemplo. Não use para decidir.')
     expect(header.getByText('Exemplo', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByRole('note')).not.toHaveClass('sticky')
+    expect(screen.getByText('exemplo', { selector: 'span' })).toBeInTheDocument()
   })
 
   it('warns that the synthesis is older than the data, after the progress banner', async () => {
@@ -360,23 +371,82 @@ describe('XPage banners', () => {
 })
 
 describe('XPage header', () => {
-  it('shows the round, the status, the count and the periods of a first collection', async () => {
+  it('shows the status, the count, the period and the tool in one line', async () => {
     renderXRounds([buildPilotRound()])
     const header = await findHeader()
 
     expect(screen.getByRole('option')).toHaveTextContent(
-      'Rodada 1 de 1 · a última · 01/12/2026 · Grok bot',
+      'Rodada 01/12/2026',
     )
-    expect(header.getByText('Parcial')).toBeInTheDocument()
-    expect(header.getByText('1 de 6 concorrentes')).toBeInTheDocument()
-    expect(
-      header.getByText(
-        'Melhores: 01/12/2025 a 01/12/2026. Recentes: até 90 dias antes de cada leitura.',
-      ),
-    ).toBeInTheDocument()
+    expect(header.getByText('Parcial').closest('p')).toHaveTextContent(
+      'Parcial · 1 de 6 empresas · 01/12/2025 a 01/12/2026 · Grok bot',
+    )
+    expect(header.getByText('Recentes: até 90 dias antes de cada leitura.')).toBeInTheDocument()
     expect(
       header.getByText('Primeira coleta: ainda não há com o que comparar'),
     ).toBeInTheDocument()
+  })
+
+  it('keeps the progress, the comparison and the buttons in one strip', async () => {
+    renderXRounds([buildPilotRound()])
+    await findEnabledButton('Copiar prompt')
+
+    const strip = within(getSection('faixa'))
+
+    expect(strip.getByRole('status')).toHaveTextContent('1 de 6 gravado.')
+    expect(strip.getByText('Primeira coleta: ainda não há com o que comparar')).toBeInTheDocument()
+    expect(strip.getByRole('button', { name: 'Copiar prompt' })).toBeEnabled()
+    expect(strip.getByRole('button', { name: 'Começar nova coleta' })).toBeInTheDocument()
+  })
+
+  it.each<[string, XRound]>([
+    ['Faltam até 11 dias de coleta.', buildPilotRound()],
+    [
+      'Falta até 1 dia de coleta.',
+      buildCompleteRound({
+        status: XRoundStatus.PARTIAL,
+        missing: {
+          competitors: [
+            {
+              name: PILOT,
+              reason: XMissingReason.PARTIAL,
+              stages: buildStages(XStageStatus.DONE, {
+                [XStage.PEOPLE]: XStageStatus.NOT_STARTED,
+              }),
+            },
+          ],
+          creators: null,
+          category: null,
+          synthesis: null,
+        },
+      }),
+    ],
+  ])('says "%s" for what the round still lacks', async (text, round) => {
+    renderXRounds([round])
+    const header = await findHeader()
+
+    expect(header.getByText(text)).toBeInTheDocument()
+  })
+
+  it.each<[string, XRound]>([
+    ['a complete round', buildCompleteRound()],
+    ['an example round', buildPilotRound({ tool: XTool.EXAMPLE })],
+    ['an old sample', buildPilotRound({ tool: XTool.CLAUDE_CODE })],
+  ])('estimates no collection days for %s', async (_, round) => {
+    renderXRounds([round])
+    const header = await findHeader()
+
+    expect(header.queryByText(/de coleta\.$/)).not.toBeInTheDocument()
+  })
+
+  it('tells apart two rounds started on the same day', async () => {
+    renderXRounds([buildPilotRound(), buildCompleteRound({ id: 'round-0' })])
+    await findHeader()
+
+    const labels = screen.getAllByRole('option').map((option) => option.textContent)
+
+    expect(new Set(labels).size).toBe(2)
+    expect(labels[0]).toMatch(/^Rodada 01\/12\/2026 · Rodada . de 2/)
   })
 
   it('shows the date of the previous round', async () => {
