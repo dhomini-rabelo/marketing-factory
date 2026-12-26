@@ -3,9 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import {
   TiktokEvidenceMarket,
+  TiktokGapMissing,
   TiktokMarket,
   type TiktokAd,
   type TiktokCrossReadingRow,
+  type TiktokGap,
   type TiktokOpportunitiesStudy,
 } from "@/api/models/tiktok-round-data";
 import { renderTiktokRound } from "@/pages/channel/tiktok/__tests__/render-tiktok-round";
@@ -54,6 +56,20 @@ function makeAdAbout(
     }),
     ...overrides,
   });
+}
+
+function makeGap(overrides: Partial<TiktokGap> = {}): TiktokGap {
+  return {
+    id: "gap-1",
+    crossReadingId: "row-1",
+    title: "nobody promises the next step",
+    pain: "forgetting what was agreed",
+    missing: TiktokGapMissing.PROMISE,
+    searchedIn: "competitor pages",
+    wouldConfirm: "a test video",
+    whoCanCheck: "the marketing team",
+    ...overrides,
+  };
 }
 
 type RenderOpportunitiesOptions = {
@@ -214,6 +230,95 @@ describe("opportunities chapter: cross reading", () => {
 
     expect(
       screen.getByText("Os anúncios e vídeos anotados são de exemplo."),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("opportunities chapter: empty spaces", () => {
+  it("shows what is missing, the pain of the linked row and how to check the hypothesis", () => {
+    renderOpportunities({
+      opportunities: {
+        gaps: [
+          makeGap(),
+          makeGap({
+            id: "gap-2",
+            title: "no video about it",
+            missing: TiktokGapMissing.CONTENT,
+          }),
+        ],
+      },
+      ads: [makeAdAbout("pricing")],
+    });
+
+    const promise = screen.getByRole("article", {
+      name: "nobody promises the next step",
+    });
+    expect(promise).toHaveTextContent("falta promessa");
+    expect(promise).toHaveTextContent("Dorforgetting what was agreed · Brasil");
+    expect(promise).toHaveTextContent("Onde foi procuradocompetitor pages");
+    expect(promise).toHaveTextContent("O que confirmariaa test video");
+    expect(promise).toHaveTextContent("Quem pode conferirthe marketing team");
+    expect(
+      screen.getByRole("article", { name: "no video about it" }),
+    ).toHaveTextContent("falta conteúdo");
+    expect(
+      screen.getByText(/nada foi conferido no TikTok/),
+    ).toBeInTheDocument();
+  });
+
+  it("hides the content spaces of a market whose content was not annotated and says so", () => {
+    renderOpportunities({
+      opportunities: {
+        crossReading: [
+          makeRow(),
+          makeRow({ id: "row-2", market: TiktokMarket.ABROAD }),
+        ],
+        gaps: [
+          makeGap({
+            title: "brazil content",
+            missing: TiktokGapMissing.CONTENT,
+          }),
+          makeGap({
+            id: "gap-2",
+            title: "abroad content",
+            crossReadingId: "row-2",
+            missing: TiktokGapMissing.CONTENT,
+          }),
+          makeGap({
+            id: "gap-3",
+            title: "abroad promise",
+            crossReadingId: "row-2",
+          }),
+        ],
+      },
+      ads: [makeAdAbout("pricing")],
+    });
+
+    expect(
+      screen.getByRole("article", { name: "brazil content" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("article", { name: "abroad promise" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("article", { name: "abroad content" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Exterior: 1 espaço de conteúdo não aparece: os anúncios e vídeos deste mercado não foram anotados",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/^Brasil: \d+ espaço/)).not.toBeInTheDocument();
+  });
+
+  it("says that no empty space was found instead of hiding the part", () => {
+    renderOpportunities();
+
+    expect(
+      screen.getByRole("heading", { name: "Espaços vazios" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("nenhum espaço vazio achado nas páginas abertas"),
     ).toBeInTheDocument();
   });
 });

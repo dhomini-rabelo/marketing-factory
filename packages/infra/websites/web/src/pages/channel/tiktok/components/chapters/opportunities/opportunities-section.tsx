@@ -1,5 +1,6 @@
 import { TiktokChapterId } from "@/api/models/tiktok-round-data";
 import { OpportunitiesCrossReading } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-cross-reading";
+import { OpportunitiesGaps } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-gaps";
 import { OpportunitiesSuggestions } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-suggestions";
 import { ResearchSection } from "@/pages/channel/tiktok/components/research-section";
 import { ChapterOpening } from "@/pages/channel/tiktok/components/shared/chapter-opening";
@@ -24,6 +25,13 @@ export function OpportunitiesSection() {
         note="cada dor: o que o cliente diz, quem promete, quem é criticado e se há conteúdo"
       >
         <OpportunitiesCrossReading />
+      </ChapterPart>
+      <ChapterPart
+        id="oportunidades-espacos"
+        title="Espaços vazios"
+        note="hipóteses para conferir, não conclusões"
+      >
+        <OpportunitiesGaps />
       </ChapterPart>
       <ChapterPart id="oportunidades-sugestoes" title="Sugestões e testes">
         <OpportunitiesSuggestions />
