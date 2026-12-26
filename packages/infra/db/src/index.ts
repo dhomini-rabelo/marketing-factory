@@ -6,6 +6,7 @@ export { SqliteCalendarPostRepository } from '@infra/db/repos/calendar-post/repo
 export { SqliteChannelAnalysisRepository } from '@infra/db/repos/channel-analysis/repo'
 export { SqliteCompetitorRepository } from '@infra/db/repos/competitor/repo'
 export { SqliteDocumentRepository } from '@infra/db/repos/document/repo'
+export { SqliteInstagramCollectionRepository } from '@infra/db/repos/instagram-collection/repo'
 export { SqliteLinkedinAnalysisRepository } from '@infra/db/repos/linkedin-analysis/repo'
 export { SqliteLinkedinCompetitorRepository } from '@infra/db/repos/linkedin-competitor/repo'
 export { SqlitePostImageRepository } from '@infra/db/repos/post-image/repo'

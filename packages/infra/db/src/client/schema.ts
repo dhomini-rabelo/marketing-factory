@@ -179,5 +179,13 @@ export function createSchema(database: Database): void {
       project_id TEXT PRIMARY KEY REFERENCES projects(id),
       approval TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS instagram_collections (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      started_at TEXT NOT NULL,
+      step_one_started_at TEXT,
+      opened_by TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
   `)
 }

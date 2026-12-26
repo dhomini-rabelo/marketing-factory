@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 import { DangerErrors, DomainError } from '@domain/base'
 import {
+  InstagramCollectionAlreadyOpenError,
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
@@ -20,6 +21,7 @@ export type ErrorBody = {
     code: string
     message: string
     fields?: { field: string; code: string; message: string }[]
+    collectionId?: string
   }
 }
 
@@ -51,6 +53,17 @@ export function errorHandler(
   if (error instanceof NoActiveCompetitorsError) {
     return sendError(response, HttpStatus.CONFLICT, {
       error: { code: 'NO_ACTIVE_COMPETITORS', message: describeNoActiveCompetitors() },
+    })
+  }
+
+  if (error instanceof InstagramCollectionAlreadyOpenError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'INSTAGRAM_COLLECTION_ALREADY_OPEN',
+        message:
+          'An Instagram collection is already open, save into it and send startNew only when the person chose a new collection',
+        collectionId: error.collectionId,
+      },
     })
   }
 
