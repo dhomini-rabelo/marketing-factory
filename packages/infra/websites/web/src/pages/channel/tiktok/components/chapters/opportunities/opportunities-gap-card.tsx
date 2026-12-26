@@ -1,9 +1,32 @@
 import { TiktokGapMissing, type TiktokGap, type TiktokMarket } from '@/api/models/tiktok-round-data'
+import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
+import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
+import { describeContentCoverage, readContentCoverage } from '@/pages/channel/tiktok/utils/cross-reading'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 
 const MISSING_LABELS: Record<TiktokGapMissing, string> = {
   [TiktokGapMissing.PROMISE]: 'falta promessa',
   [TiktokGapMissing.CONTENT]: 'falta conteúdo',
+}
+
+function ContentBase({ crossReadingId }: { crossReadingId: string }) {
+  const { round } = useTiktokRound()
+  const row = round.data.opportunities.crossReading.find((candidate) => candidate.id === crossReadingId)
+
+  if (!row) return null
+
+  const evidences = listAnnotatedItems(round.data, row.market).map((item) => item.evidence)
+
+  return (
+    <>
+      <p className="text-[11.5px] text-ink-3">
+        Base: itens anotados nas ferramentas do TikTok: {describeContentCoverage(readContentCoverage(round.data, row))}
+      </p>
+      <ExampleLine evidences={evidences}>itens anotados inventados.</ExampleLine>
+    </>
+  )
 }
 
 type OpportunitiesGapCardProps = {
@@ -31,6 +54,12 @@ export function OpportunitiesGapCard({ gap, market }: OpportunitiesGapCardProps)
           </div>
         ))}
       </dl>
+      {gap.missing === TiktokGapMissing.PROMISE && (
+        <span className="justify-self-start">
+          <SourceMark kind="web" />
+        </span>
+      )}
+      {gap.missing === TiktokGapMissing.CONTENT && <ContentBase crossReadingId={gap.crossReadingId} />}
     </article>
   )
 }

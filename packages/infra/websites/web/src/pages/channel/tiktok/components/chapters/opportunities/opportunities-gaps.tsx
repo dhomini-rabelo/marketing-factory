@@ -1,5 +1,4 @@
 import { OpportunitiesGapCard } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-gap-card'
-import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { splitGaps } from '@/pages/channel/tiktok/utils/cross-reading'
 import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
@@ -18,9 +17,7 @@ export function OpportunitiesGaps() {
 
   return (
     <>
-      <p className="flex items-center gap-2 text-[12px] text-ink-3">
-        <SourceMark kind="web" /> hipóteses, ainda não confirmadas no TikTok.
-      </p>
+      <p className="text-[12px] text-ink-3">hipóteses, ainda não confirmadas no TikTok.</p>
       {gaps.length === 0 && (
         <p className="text-[12.5px] font-semibold text-attention">nenhum espaço vazio achado nas páginas abertas</p>
       )}

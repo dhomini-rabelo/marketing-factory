@@ -258,8 +258,29 @@ describe('opportunities chapter: empty spaces', () => {
     expect(promise).toHaveTextContent('Onde foi procuradocompetitor pages')
     expect(promise).toHaveTextContent('O que confirmariaa test video')
     expect(promise).toHaveTextContent('Quem pode conferirthe marketing team')
-    expect(screen.getByRole('article', { name: 'no video about it' })).toHaveTextContent('falta conteúdo')
-    expect(screen.getByText(/ainda não confirmadas no TikTok/)).toBeInTheDocument()
+    const content = screen.getByRole('article', { name: 'no video about it' })
+    expect(content).toHaveTextContent('falta conteúdo')
+    expect(screen.getByText(/ainda não confirmadas no TikTok/)).not.toHaveTextContent('fonte real')
+    expect(screen.getByText(/ainda não confirmadas no TikTok/).textContent).toBe(
+      'hipóteses, ainda não confirmadas no TikTok.',
+    )
+    expect(promise).toHaveTextContent('fonte real')
+    expect(content).not.toHaveTextContent('fonte real')
+    expect(content).toHaveTextContent(
+      'Base: itens anotados nas ferramentas do TikTok: não apareceu no único item anotado',
+    )
+    expect(content).not.toHaveTextContent('inventados')
+  })
+
+  it('marks the base of a content space as an example when the annotated items are examples', () => {
+    renderOpportunities({
+      opportunities: { gaps: [makeGap({ missing: TiktokGapMissing.CONTENT })] },
+      ads: [makeAdAbout('pricing', { evidence: makeTiktokAnnotationEvidence({ example: true }) })],
+    })
+
+    expect(screen.getByRole('article', { name: 'nobody promises the next step' })).toHaveTextContent(
+      'exemplo itens anotados inventados.',
+    )
   })
 
   it('hides the content spaces of a market whose content was not annotated and says so', () => {
