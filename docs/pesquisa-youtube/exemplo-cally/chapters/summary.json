@@ -1,32 +1,28 @@
 {
   "opening": {
-    "question": "Como funciona o mercado de ferramentas que anotam reuniões, e o que muda entre o Brasil e o exterior?",
+    "question": "Quem ocupa o YouTube quando o assunto é anotar reuniões, o que rende e o que falta em português?",
     "answers": {
-      "home": "Nos comentários, a maior queixa é não conseguir gravar a reunião, e a maioria desses casos está em tutoriais de 2020 e 2021. No YouTube, quem busca em português encontra muito mais aula de como fazer do que comparação entre ferramentas. Entre as seis marcas estudadas, só uma mostrou preço em real, e nenhuma página lida oferece atendimento no idioma.",
-      "abroad": "As seis marcas prometem a nota pronta, e quatro delas já vendem o que vem depois da reunião. Quem troca de ferramenta, porém, reclama primeiro da qualidade do resultado. No YouTube, a busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todos os vídeos lidos entre os primeiros resultados."
+      "home": "Quem aparece primeiro na busca em português são criadores que ensinam a tarefa, muitas vezes com um recurso do Google ou da Microsoft. Entre os vídeos que renderam, três dos quatro mais vistos ensinam a gravar no Google Meet. Há pouca comparação e resenha, e os canais das seis marcas quase não publicam no idioma.",
+      "abroad": "A busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todos os vídeos lidos entre os primeiros resultados. Os vídeos que renderam ensinam a usar uma ferramenta ou ajudam a escolher uma. Nos canais das marcas, a maioria dos vídeos vistos tem menos de mil visualizações."
     },
     "certainty": "medium",
-    "certaintyReason": "As conclusões cruzam páginas públicas, vídeos, comentários e avaliações, e a maioria tem certeza média. A amostra do YouTube vem do que a busca mostrou, o idioma não prova o país, e parte dos números é de empresas interessadas no assunto.",
+    "certaintyReason": "As conclusões cruzam buscas, vídeos, comentários e canais, e a maioria tem certeza média. A amostra vem do que a busca mostrou, o idioma não prova o país, e parte dos canais das marcas foi lida por amostra.",
     "unknowns": [
-      {
-        "item": "Tamanho do mercado no Brasil, em reais ou em número de usuários",
-        "searchedIn": "buscas na web em português e inglês e relatórios de quatro consultorias"
-      },
-      {
-        "item": "Quem aprova e quem paga a ferramenta dentro da empresa",
-        "searchedIn": "buscas na web e páginas de pesquisa abertas"
-      },
       {
         "item": "Quanto o YouTube pesa na escolha de software de trabalho no Brasil",
         "searchedIn": "buscas na web em português e inglês e páginas de pesquisa abertas"
       },
       {
-        "item": "Qual das seis marcas transcreve melhor o português do Brasil",
-        "searchedIn": "páginas das marcas e vídeos lidos, onde não achamos teste das seis em português"
+        "item": "Se as marcas pagaram anúncio para os vídeos mais vistos",
+        "searchedIn": "visualizações e curtidas públicas dos vídeos oficiais, que não mostram se houve anúncio"
       },
       {
-        "item": "Com que frequência cada queixa acontece em cada marca",
-        "searchedIn": "avaliações públicas, comentários e vídeos, lidos por amostra"
+        "item": "Quanto tempo as pessoas assistem e de onde vêm as visitas",
+        "searchedIn": "dados públicos dos vídeos, que não trazem essa informação"
+      },
+      {
+        "item": "Quantas pessoas procuram comparação entre ferramentas em português",
+        "searchedIn": "buscas e sugestões do YouTube, que não mostram volume"
       }
     ]
   },
@@ -96,6 +92,521 @@
       ]
     },
     {
+      "id": "canais-das-marcas-exterior",
+      "text": "Os canais das seis marcas publicam quase nada em português, e a maioria dos vídeos vistos tem pouco público. Os poucos muito vistos quase não recebem curtidas, o que combina com anúncio, mas nada confirma que houve. A Tactiq é a exceção: ensina a tarefa em muitos títulos, e os vídeos mais vistos dela recebem mais curtidas.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "2 dos 707 títulos vistos nos canais oficiais estão em português: um da Fireflies e um da MeetGeek. Um terceiro é duvidoso.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Idioma visto só pelo título. Lista da aba de vídeos dos canais oficiais das seis marcas, sem Shorts e lives. Na tl;dv vimos 23 de 985 vídeos e na Fathom, 22 de 215",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "430 dos 707 vídeos vistos nos canais oficiais têm menos de mil visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Lista da aba de vídeos dos canais oficiais das seis marcas, sem Shorts e lives. Na tl;dv vimos 23 de 985 vídeos e na Fathom, 22 de 215",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "14 dos 18 vídeos de marca com 100 mil visualizações ou mais têm menos de 0,2 curtida por mil visualizações. Nos 8 vídeos de terceiros desse tamanho, a mediana é de 19,6 por mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Curtidas divididas por visualizações nos vídeos com 100 mil visualizações ou mais e curtidas visíveis",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        },
+        {
+          "kind": "video",
+          "text": "27.130.358 visualizações e 139 curtidas, no vídeo oficial mais visto entre os seis canais.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Try Fireflies AI Today",
+          "url": "https://www.youtube.com/watch?v=kxLIkNSSie8",
+          "method": null,
+          "publishedAt": "2025-02-08",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "134 dos 287 títulos vistos no canal da Tactiq trazem \"how to\" (como fazer).",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Busca de \"how to\" nos títulos da lista de vídeos do canal da Tactiq, sem Shorts e lives",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "Contraste: tutorial da Tactiq com 192.758 visualizações e 588 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Record a Google Meet in 2023 (Paid or Free)",
+          "url": "https://www.youtube.com/watch?v=Mcm3CDNMnd0",
+          "method": null,
+          "publishedAt": "2022-02-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "58 dos 159 vídeos vistos no canal da Fireflies saíram nos últimos 90 dias. A mediana do canal é de 100 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Lista da aba de vídeos do canal, sem Shorts e lives. As datas são aproximadas, porque a lista mostra só há quanto tempo o vídeo saiu",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "tarefa-rende-brasil",
+      "text": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar no Google Meet, e não da marca de um anotador. O sinal é fraco: são 12 vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "10 dos 12 vídeos em português que renderam são tutoriais; os outros são um relato de uso e uma comparação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        }
+      ]
+    },
+    {
+      "id": "comentarios-nos-videos",
+      "text": "Nos vídeos em português, mais da metade dos comentários lidos é de quem confere se a ferramenta serve para o seu caso ou travou no uso. A maior queixa é não conseguir gravar, quase toda em tutoriais de 2020 e 2021. A maioria das dúvidas sobre celular, convidado e outro programa fica sem resposta logo abaixo; ela pode estar em outro vídeo.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "86 comentários em 15 vídeos; o vídeo com mais casos tem 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Comentários de quem confere se a ferramenta do vídeo serve para o seu caso. Cada comentário conta em uma só etapa. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "46 comentários em 9 vídeos; o vídeo com mais casos tem 16.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Comentários de quem já passou da escolha e travou no uso. Cada comentário conta em uma só etapa. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "33 comentários em 4 vídeos; o vídeo com mais casos tem 14.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 5; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 3; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 5 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        }
+      ]
+    },
+    {
+      "id": "escolha-e-duvidas-brasil",
+      "text": "Em português, há muito mais aula do que comparação ou resenha, embora exista lista com bom público fora dos vídeos lidos. Reunião sem robô, privacidade e reunião presencial não aparecem nos títulos lidos. As buscas trouxeram poucos títulos sobre gravar sem robô e reunião presencial, com pouco público. A procura por esses assuntos não foi medida.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "49 dos 67 vídeos são tutoriais. Resenha, comparação e lista somam 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Fora dos vídeos lidos, uma lista com nove programas de transcrição tem 26.785 visualizações. Uma comparação em inglês entre Otter e Granola, com 7.834, aparece com o título em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português; a lista não foi assistida nem lida",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 59 títulos fala em reunião sem robô, privacidade ou reunião presencial.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Busca de palavras no título, como \"sem robô\", \"sem bot\", \"privacidade\", \"LGPD\" e \"presencial\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Fora dos vídeos lidos, 2 títulos em português falam em gravar sem robô: um da marca Grabar, com 100 visualizações, e um de outro canal, com 47.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português, sem contar título traduzido; os vídeos não foram lidos",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 títulos em português falam em reunião presencial: 3 da Speakwise, 1 da Grabar e 1 de outro canal. O mais visto tinha 131 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos e visualizações vistos nos resultados das buscas em português; nenhuma busca foi feita só sobre reunião presencial",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        }
+      ]
+    },
+    {
+      "id": "criador-vende-o-proprio-brasil",
+      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. A ferramenta entra como parte do que ele já ensina. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum vive de resenhar programas. A maioria dos vídeos não mostra oferta nenhuma.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "video",
+          "text": "Acesse nossos cursos e treinamentos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "ENCONTREI UMA IA PARA FAZER ATA DE REUNIÃO com INTELIGÊNCIA ARTIFICIAL – Simples e Eficiente!",
+          "url": "https://www.youtube.com/watch?v=H02Q8hlvIgc",
+          "method": null,
+          "publishedAt": "2025-04-02",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 dos 30 canais em português avaliados tratam principalmente de IA e automação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 dos 30 canais em português avaliados são de educação e 3 são de produtividade.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal do canal, lido na página e nos vídeos de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        }
+      ]
+    },
+    {
       "id": "busca-vende-exterior",
       "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas às feitas em português, e uma delas já pedia a melhor ferramenta.",
       "markets": [
@@ -134,6 +645,98 @@
           "isInterested": false,
           "warnings": [],
           "chapterId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "uso-ou-compra-rende-exterior",
+      "text": "Em inglês, os vídeos que renderam na amostra atendem a dois momentos: aprender a usar uma ferramenta ou decidir qual comprar. O assunto não explica o resultado sozinho, porque também há tutorial e comparação entre os que não renderam.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Dos 18 que renderam, 12 são tutoriais, 4 são listas e 2 são resenhas. Dos 14 que não renderam, 6 são resenhas, 5 são tutoriais e 3 são comparações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; os que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        }
+      ]
+    },
+    {
+      "id": "comissao-e-publi-exterior",
+      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Quem mais patrocina é a Fellow, uma concorrente fora das seis marcas. Isso não prova que o vídeo pago renda mais.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês; a marca principal é a mais tratada no vídeo, não o destino do link",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "A Fellow patrocina 6 dos 18 vídeos. Em 4 deles a Fireflies também é avaliada, e a Fellow sai elogiada nos 6. Dos seis concorrentes, só Fathom, com 2 vídeos no mesmo canal, e Otter, com 1, aparecem pagando ou em parceria.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "18 vídeos em inglês com patrocínio ou parceria declarada, separados por quem paga",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
         }
       ]
     },
@@ -196,290 +799,6 @@
             "search_only"
           ],
           "chapterId": "channel"
-        }
-      ]
-    },
-    {
-      "id": "tarefa-rende-brasil",
-      "text": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar no Google Meet, e não da marca de um anotador. O sinal é fraco: são 12 vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
-      "markets": [
-        "home"
-      ],
-      "certainty": "low",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "10 dos 12 vídeos em português que renderam são tutoriais; os outros são um relato de uso e uma comparação.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "content"
-        },
-        {
-          "kind": "sample_count",
-          "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "content"
-        }
-      ]
-    },
-    {
-      "id": "uso-ou-compra-rende-exterior",
-      "text": "Em inglês, os vídeos que renderam na amostra atendem a dois momentos: aprender a usar uma ferramenta ou decidir qual comprar. O assunto não explica o resultado sozinho, porque também há tutorial e comparação entre os que não renderam.",
-      "markets": [
-        "abroad"
-      ],
-      "certainty": "medium",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "Dos 18 que renderam, 12 são tutoriais, 4 são listas e 2 são resenhas. Dos 14 que não renderam, 6 são resenhas, 5 são tutoriais e 3 são comparações.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; os que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "content"
-        }
-      ]
-    },
-    {
-      "id": "criador-vende-o-proprio-brasil",
-      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. A ferramenta entra como parte do que ele já ensina. A maioria dos vídeos não mostra oferta nenhuma.",
-      "markets": [
-        "home"
-      ],
-      "certainty": "medium",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "creators"
-        },
-        {
-          "kind": "video",
-          "text": "Acesse nossos cursos e treinamentos",
-          "isLiteral": true,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "ENCONTREI UMA IA PARA FAZER ATA DE REUNIÃO com INTELIGÊNCIA ARTIFICIAL – Simples e Eficiente!",
-          "url": "https://www.youtube.com/watch?v=H02Q8hlvIgc",
-          "method": null,
-          "publishedAt": "2025-04-02",
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": true,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "creators"
-        }
-      ]
-    },
-    {
-      "id": "comissao-e-publi-exterior",
-      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência; isso não prova que o vídeo pago renda mais.",
-      "markets": [
-        "abroad"
-      ],
-      "certainty": "medium",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "235 vídeos de terceiros em inglês; a marca principal é a mais tratada no vídeo, não o destino do link",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "creators"
-        },
-        {
-          "kind": "sample_count",
-          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "creators"
-        }
-      ]
-    },
-    {
-      "id": "escolha-e-duvidas-brasil",
-      "text": "Em português, há muito mais aula do que comparação entre ferramentas, embora exista lista com bom público fora dos vídeos lidos. Nos comentários, a maioria das dúvidas sobre celular, convidado e outro programa de reunião fica sem resposta logo abaixo; ela pode estar em outro vídeo. A procura por comparação não foi medida.",
-      "markets": [
-        "home"
-      ],
-      "certainty": "medium",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "49 dos 67 vídeos são tutoriais. Resenha, comparação e lista somam 6.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
-        },
-        {
-          "kind": "sample_count",
-          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
-        },
-        {
-          "kind": "sample_count",
-          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 5; 2 com resposta logo abaixo.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
-        },
-        {
-          "kind": "sample_count",
-          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 3; 2 com resposta logo abaixo.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
-        },
-        {
-          "kind": "sample_count",
-          "text": "8 comentários em 5 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
-        },
-        {
-          "kind": "sample_count",
-          "text": "Fora dos vídeos lidos, uma lista com nove programas de transcrição tem 26.785 visualizações. Uma comparação em inglês entre Otter e Granola, com 7.834, aparece com o título em português.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Títulos e visualizações vistos nos resultados das buscas em português; a lista não foi assistida nem lida",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "home",
-          "isInterested": false,
-          "warnings": [
-            "market_from_language"
-          ],
-          "chapterId": "opportunities"
         }
       ]
     }
