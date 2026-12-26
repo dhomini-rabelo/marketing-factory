@@ -2,7 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { YoutubeResearch } from '@/api/models/youtube-research'
-import { PAGE_EVIDENCE, STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { COMMENT_EVIDENCE, PAGE_EVIDENCE, STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { makeTopic, makeTopicVideo, TOPICS } from '@/pages/youtube/__tests__/utils/topics-fixture'
 import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
 import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summary-chapter'
 import { CHAPTERS } from '@/pages/youtube/utils/chapters'
@@ -27,6 +28,25 @@ const COMPETITORS_CONCLUSION_RESEARCH: YoutubeResearch = {
     ...YOUTUBE_CHAPTERS,
     summary: { ...YOUTUBE_CHAPTERS.summary, conclusions: [{ ...firstConclusion!, evidences: [{ ...PAGE_EVIDENCE, chapterId: 'competitors' }] }] },
   },
+}
+
+function makeJudgedTopic(id: string, performed: number, judged: number) {
+  const videos = Array.from({ length: judged }, (_, position) =>
+    makeTopicVideo(`${id}-${position}`, { topicId: id, verdict: position < performed ? 'performed' : 'underperformed' }),
+  )
+
+  return { topic: makeTopic(id, videos), videos }
+}
+
+function buildResearchWithTopics(entries: ReturnType<typeof makeJudgedTopic>[]): YoutubeResearch {
+  return {
+    ...STUDY_RESEARCH,
+    topics: { ...TOPICS, topics: entries.map((entry) => entry.topic), videos: entries.flatMap((entry) => entry.videos) },
+  }
+}
+
+function findHighlights() {
+  return within(screen.getByRole('list', { name: 'Temas que mais renderam' })).getAllByRole('listitem')
 }
 
 function findConclusions() {
@@ -113,5 +133,115 @@ describe('YouTube summary chapter', () => {
 
     expect(screen.getByText('Nenhuma conclusão na pesquisa.')).toBeInTheDocument()
     expect(screen.getByText('Nada ficou registrado como não coletado.')).toBeInTheDocument()
+  })
+
+  it('opens with what the created content shows when the research has topics', () => {
+    render(<SummaryChapter research={buildResearchWithTopics([makeJudgedTopic('notas', 2, 5)])} />)
+
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'O que o conteúdo criado mostra',
+      'Conclusões',
+      'O que foi lido',
+    ])
+  })
+
+  it('leaves the content part out of the chapter and of its links without topics', () => {
+    render(<SummaryChapter research={STUDY_RESEARCH} />)
+
+    expect(screen.queryByText('O que o conteúdo criado mostra')).not.toBeInTheDocument()
+  })
+
+  it('ranks up to five topics with five judged videos or more by how many performed', () => {
+    const entries = [
+      makeJudgedTopic('um', 1, 5),
+      makeJudgedTopic('poucos', 4, 4),
+      makeJudgedTopic('seis', 6, 8),
+      makeJudgedTopic('nenhum', 0, 9),
+      makeJudgedTopic('cinco', 5, 7),
+      makeJudgedTopic('quatro', 4, 5),
+      makeJudgedTopic('três', 3, 5),
+      makeJudgedTopic('dois', 2, 5),
+    ]
+    render(<SummaryChapter research={buildResearchWithTopics(entries)} />)
+
+    const highlights = findHighlights()
+
+    expect(highlights.map((highlight) => highlight.querySelector('p')?.textContent)).toEqual([
+      'Tema seis',
+      'Tema cinco',
+      'Tema quatro',
+      'Tema três',
+      'Tema dois',
+    ])
+    expect(highlights[0]).toHaveTextContent('6 de 8 renderam')
+  })
+
+  it('links the best video of each topic to YouTube in a new tab with its numbers', () => {
+    const videos = [
+      makeTopicVideo('fraco', { timesChannelMedian: 3.5 }),
+      makeTopicVideo('melhor', { timesChannelMedian: 12, views: 90000, viewsPerSubscriber: 2.5 }),
+      ...['a', 'b', 'c'].map((id) => makeTopicVideo(id, { verdict: 'underperformed', timesChannelMedian: 20 })),
+    ]
+    render(<SummaryChapter research={buildResearchWithTopics([{ topic: makeTopic('notas', videos), videos }])} />)
+
+    const [highlight] = findHighlights()
+    const link = within(highlight!).getByRole('link')
+
+    expect(link).toHaveTextContent('Vídeo melhor')
+    expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=melhor')
+    expect(link).toHaveAttribute('target', '_blank')
+    expect(highlight).toHaveTextContent('2 de 5 renderam')
+    expect(highlight).toHaveTextContent('Canal melhor')
+    expect(highlight).toHaveTextContent('90.000 visualizações')
+    expect(highlight).toHaveTextContent('12 vezes o normal do canal')
+    expect(highlight).toHaveTextContent('2,5 por inscrito')
+  })
+
+  it('says why the best video has no comparison with its channel', () => {
+    const videos = Array.from({ length: 5 }, (_, position) =>
+      makeTopicVideo(`sem-${position}`, { timesChannelMedian: null, viewsPerSubscriber: null }),
+    )
+    render(<SummaryChapter research={buildResearchWithTopics([{ topic: makeTopic('notas', videos), videos }])} />)
+
+    const [highlight] = findHighlights()
+
+    expect(within(highlight!).getByTitle('Canal sem lista de vídeos coletada')).toHaveTextContent('não medido')
+    expect(highlight).not.toHaveTextContent('por inscrito')
+  })
+
+  it('scrolls to the topics chapter from the content part', async () => {
+    const scrolledIds = stubScrollIntoView()
+    render(
+      <>
+        <SummaryChapter research={buildResearchWithTopics([makeJudgedTopic('notas', 2, 5)])} />
+        <section id={CHAPTERS.topics.anchor} />
+      </>,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver todos os temas' }))
+
+    expect(scrolledIds).toEqual([CHAPTERS.topics.anchor])
+  })
+
+  it('writes a plain text when no topic has enough videos to compare', () => {
+    render(<SummaryChapter research={buildResearchWithTopics([makeJudgedTopic('notas', 4, 4)])} />)
+
+    expect(screen.getByText('Nenhum tema tem 5 vídeos ou mais para comparar e algum que rendeu.')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Temas que mais renderam' })).not.toBeInTheDocument()
+  })
+
+  it('links the video behind a conclusion to YouTube in a new tab', async () => {
+    const summary = {
+      ...YOUTUBE_CHAPTERS.summary,
+      conclusions: [{ ...firstConclusion!, evidences: [{ ...COMMENT_EVIDENCE, chapterId: 'content' as const }] }],
+    }
+    render(<SummaryChapter research={{ ...STUDY_RESEARCH, chapters: { ...YOUTUBE_CHAPTERS, summary } }} />)
+    const [conclusion] = findConclusions()
+
+    await userEvent.click(within(conclusion!).getByRole('button', { name: /1 evidência/ }))
+
+    const link = within(conclusion!).getByRole('link', { name: 'Fathom review after one year' })
+    expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=review-1')
+    expect(link).toHaveAttribute('target', '_blank')
   })
 })
