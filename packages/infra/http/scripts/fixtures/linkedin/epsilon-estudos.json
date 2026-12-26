@@ -1,0 +1,59 @@
+{
+  "schema": "linkedin-competitor/1",
+  "collectedAt": "2026-12-06T15:20:00-03:00",
+  "competitor": "Épsilon Estudos",
+  "pageUrl": "https://www.linkedin.com/company/epsilon-estudos-exemplo/",
+  "followers": 450,
+  "status": "complete",
+  "limits": {
+    "windowDays": 90,
+    "maxPosts": 50,
+    "loggedIn": true,
+    "notes": [
+      "Aba Posts lida logado; nenhum post na janela de 90 dias."
+    ]
+  },
+  "posts": [],
+  "reading": {
+    "format": {
+      "text": "Épsilon: formato lido da amostra pequena de posts.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topics": {
+      "text": "Épsilon: temas gerais de pesquisa e mercado.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "frequency": {
+      "text": "Épsilon: frequência estimada pela amostra, sem trecho que a comprove.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "tone": {
+      "text": "Épsilon: tom institucional.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "cta": {
+      "text": "Épsilon: poucos posts pedem uma ação.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topPost": {
+      "text": "Épsilon: post de maior retorno da amostra.",
+      "kind": "hypothesis",
+      "url": null
+    }
+  },
+  "people": {
+    "sample": {
+      "postsRead": 0,
+      "commentsRead": 0,
+      "reactionsListRead": false
+    },
+    "audience": null,
+    "commenters": null,
+    "representatives": []
+  }
+}

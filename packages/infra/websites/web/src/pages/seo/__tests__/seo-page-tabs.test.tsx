@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import { Route, Routes, useLocation } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Channel, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi } from '@/__tests__/utils/mock-api'
@@ -29,7 +29,7 @@ const TAB_LABELS = [
   'Pesquisa avançada',
 ]
 const TAB_REGIONS: Record<SeoPageTabSlug, string> = {
-  calendario: 'Calendário (blog e site)',
+  calendario: 'Calendário (blog)',
   desempenho: 'Desempenho dos posts',
   planejamento: 'Planejamento de posts',
   'site-no-google': 'Site no Google',
@@ -162,6 +162,24 @@ describe('SeoPage tabs', () => {
   })
 })
 
+describe('SeoPage scroll between tabs', () => {
+  it('returns to the tab bar only when the tab changes below it, never on the first load', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const rectangle = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, -100, 0, 0))
+
+    const { user } = renderSeoRoute(SEO_PATH)
+
+    expect(scrollIntoView).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole('link', { name: 'Planejamento' }))
+
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+    rectangle.mockRestore()
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+})
+
 describe('SeoPage links between tabs', () => {
   it('points the empty keywords to Site no Google', async () => {
     renderSeoTab({ tab: 'palavras-chave' })
@@ -183,14 +201,15 @@ describe('SeoPage links between tabs', () => {
     expect(link).toHaveAttribute('href', TAB_PATHS['site-no-google'])
   })
 
-  it('points the competitor posts without a round to Pesquisa avançada', async () => {
+  it('points the competitor posts without a round to the collection prompt on top', async () => {
     renderSeoTab({ tab: 'desempenho' })
 
     const link = await getRegion(TAB_REGIONS.desempenho).findByRole('link', {
-      name: 'Coletar a rodada em Pesquisa avançada',
+      name: 'Ver o prompt da coleta no topo desta tela',
     })
+    const start = await screen.findByRole('region', { name: 'Comece pela pesquisa de SEO' })
 
-    expect(link).toHaveAttribute('href', TAB_PATHS['pesquisa-avancada'])
+    expect(link).toHaveAttribute('href', `#${start.id}`)
   })
 
   it('points the calendar without a document to Planejamento', async () => {

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cn } from '@/layout/utils/styles'
 import { formatDate } from '@/pages/project/utils/format-date'
@@ -8,6 +9,7 @@ type ChannelHeaderProps = {
   channelName: string
   collectedAt: string
   findingsByAspect: FindingsByAspect
+  titleAddon?: ReactNode
   embedded?: boolean
 }
 
@@ -20,6 +22,7 @@ export function ChannelHeader({
   channelName,
   collectedAt,
   findingsByAspect,
+  titleAddon,
   embedded = false,
 }: ChannelHeaderProps) {
   const { findingsCount, factsCount, hypothesesCount, competitorsWithFinding, activeCompetitorsCount } = findingsByAspect
@@ -35,7 +38,10 @@ export function ChannelHeader({
             {' / Pesquisa inicial / '}
             {channelName}
           </nav>
-          <h1 className="font-brand text-[34px] font-extrabold leading-tight tracking-[-0.025em]">{channelName}</h1>
+          <h1 className="font-brand text-[34px] font-extrabold leading-tight tracking-[-0.025em]">
+            {channelName}
+            {titleAddon}
+          </h1>
         </>
       )}
       <p className={cn('flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2', !embedded && 'mt-2.5')}>

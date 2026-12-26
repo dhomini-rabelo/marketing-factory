@@ -26,6 +26,7 @@ export function buildDefaultRoutes(): MockRoutes {
     },
     [`GET ${API_ROUTES.searchSnapshots.list(PROJECT_ID)}`]: { body: { snapshots: [] } },
     [`GET ${API_ROUTES.documents.list(PROJECT_ID)}`]: { body: { documents: [] } },
+    [`GET ${API_ROUTES.calendarPosts.list(PROJECT_ID)}`]: { body: { posts: [] } },
   }
 }
 

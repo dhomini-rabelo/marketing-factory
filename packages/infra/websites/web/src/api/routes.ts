@@ -7,6 +7,10 @@ export const API_ROUTES = {
     list: (projectId: string) => `/projects/${projectId}/documents`,
     detail: (projectId: string, slug: string) => `/projects/${projectId}/documents/${slug}`,
   },
+  calendarPosts: {
+    list: (projectId: string) => `/projects/${projectId}/calendar/posts`,
+    images: (projectId: string) => `/projects/${projectId}/calendar/post-images`,
+  },
   channels: {
     list: (projectId: string) => `/projects/${projectId}/channels`,
     detail: (projectId: string, channel: string) => `/projects/${projectId}/channels/${channel}`,
@@ -16,6 +20,14 @@ export const API_ROUTES = {
     detail: (projectId: string, competitorId: string) =>
       `/projects/${projectId}/competitors/${competitorId}`,
     approval: (projectId: string) => `/projects/${projectId}/competitors-approval`,
+  },
+  linkedinCompetitors: {
+    list: (projectId: string) => `/projects/${projectId}/channels/linkedin/competitors`,
+    detail: (projectId: string, competitorName: string) =>
+      `/projects/${projectId}/channels/linkedin/competitors/${encodeURIComponent(competitorName)}`,
+  },
+  linkedinAnalysis: {
+    detail: (projectId: string) => `/projects/${projectId}/channels/linkedin/analysis`,
   },
   seo: {
     score: (projectId: string) => `/projects/${projectId}/seo-score`,

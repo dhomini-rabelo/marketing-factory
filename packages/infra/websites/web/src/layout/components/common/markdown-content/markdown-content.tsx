@@ -1,9 +1,9 @@
 import type { ComponentProps } from 'react'
 import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import { MARKDOWN_COMPONENTS } from '@/pages/project/components/document-item/document-item-markdown-components'
+import { MARKDOWN_COMPONENTS } from '@/layout/components/common/markdown-content/markdown-components'
 
-type DocumentItemMarkdownProps = {
+type MarkdownContentProps = {
   body: string
 }
 
@@ -19,7 +19,7 @@ function ExternalLink({ href, children }: ComponentProps<'a'>) {
 
 const COMPONENTS: Components = { ...MARKDOWN_COMPONENTS, 'a': ExternalLink }
 
-export function DocumentItemMarkdown({ body }: DocumentItemMarkdownProps) {
+export function MarkdownContent({ body }: MarkdownContentProps) {
   return (
     <div className={MARKDOWN_CLASSES}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>

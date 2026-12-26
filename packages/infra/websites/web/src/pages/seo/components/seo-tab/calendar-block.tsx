@@ -9,8 +9,8 @@ export function CalendarBlock({ projectId }: CalendarBlockProps) {
   return (
     <SeoBlock
       id="calendario-de-posts"
-      title="Calendário (blog e site)"
-      description="Só o que é publicado no blog e no site, porque é o que conta para o Google."
+      title="Calendário (blog)"
+      description="Só os posts do blog, com o selo de gerado ou não gerado."
     >
       <PostCalendarMonthBlock projectId={projectId} />
     </SeoBlock>

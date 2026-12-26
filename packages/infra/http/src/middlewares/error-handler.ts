@@ -111,7 +111,13 @@ function sendValidationError(response: Response, issues: FieldIssue[]) {
 }
 
 export function listSchemaIssues(error: ZodError): FieldIssue[] {
-  const fields = new Set(error.issues.map((issue) => formatIssuePath(issue.path)))
+  const fields = new Set(
+    error.issues.flatMap((issue) =>
+      issue.code === 'unrecognized_keys'
+        ? issue.keys.map((key) => formatIssuePath([...issue.path, key]))
+        : [formatIssuePath(issue.path)],
+    ),
+  )
 
   return [...fields].map((field) => ({ field, code: FieldErrorCode.REQUIRED }))
 }

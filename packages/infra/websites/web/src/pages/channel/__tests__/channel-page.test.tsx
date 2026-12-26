@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { Route, Routes, useLocation } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import {
   Channel,
@@ -77,7 +78,7 @@ function buildAnalysis(overrides: Partial<ChannelAnalysis> = {}): ChannelAnalysi
   }
 }
 
-function renderPage(routes: MockRoutes, channel = 'linkedin') {
+function renderPage(routes: MockRoutes, channel = 'instagram') {
   const api = mockApi({ [competitorsRoute]: { body: competitorsList }, ...routes })
   const view = renderWithProviders(<ChannelPage />, {
     initialEntry: `/projects/${PROJECT_ID}/channels/${channel}`,
@@ -88,22 +89,22 @@ function renderPage(routes: MockRoutes, channel = 'linkedin') {
 
 describe('ChannelPage', () => {
   it('shows the loading message while the channel is on its way', () => {
-    renderPage({ [channelRoute('linkedin')]: neverReplies })
+    renderPage({ [channelRoute('instagram')]: neverReplies })
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando canal...')
   })
 
   it('shows the channel name, the score, the rationale and the collection date', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis() } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'LinkedIn' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
     expect(screen.getByLabelText('Nota 9 de 10')).toBeInTheDocument()
     expect(screen.getByText('Quatro concorrentes publicam com frequência.')).toBeInTheDocument()
     expect(screen.getByText('Coletado 15 mar')).toBeInTheDocument()
   })
 
   it('expands and collapses the rationale', async () => {
-    const { user } = renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis() } })
+    const { user } = renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
     await user.click(await screen.findByRole('button', { name: 'ver tudo' }))
 
@@ -111,7 +112,7 @@ describe('ChannelPage', () => {
   })
 
   it('shows what performs best as a fact backed by a public number', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis() } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
     const section = await screen.findByRole('region', { name: 'O que performa melhor' })
 
@@ -123,7 +124,7 @@ describe('ChannelPage', () => {
 
   it('shows what performs best as a hypothesis without a public number', async () => {
     const bestContent = { type: 'Vídeo curto', evidence: 'Sem número público.', basis: FindingKind.HYPOTHESIS }
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis({ bestContent }) } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ bestContent }) } })
 
     const section = await screen.findByRole('region', { name: 'O que performa melhor' })
 
@@ -131,19 +132,19 @@ describe('ChannelPage', () => {
   })
 
   it('shows the partial notice only when the channel is partial', async () => {
-    const { unmount } = renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis({ partial: true }) } })
+    const { unmount } = renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ partial: true }) } })
 
     expect(await screen.findByRole('note')).toHaveTextContent('a leitura pública alcança só parte do canal')
     unmount()
 
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis({ partial: false }) } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ partial: false }) } })
     await screen.findByRole('heading', { level: 1 })
 
     expect(screen.queryByRole('note')).not.toBeInTheDocument()
   })
 
   it('shows a fact with the excerpt, the tool and a link that opens in a new tab', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis() } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
     const link = await screen.findByRole('link', { name: 'https://promob.example/guia' })
 
@@ -155,7 +156,7 @@ describe('ChannelPage', () => {
   })
 
   it('shows a hypothesis without link and without excerpt', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis() } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
     const block = await screen.findByRole('region', { name: 'Assunto' })
 
@@ -167,7 +168,7 @@ describe('ChannelPage', () => {
 
   it('does not turn a link that is not http or https into a link', async () => {
     const finding = { ...factFinding, url: 'javascript:alert(1)' }
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis({ findings: [finding] }) } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ findings: [finding] }) } })
 
     expect(await screen.findByText('javascript:alert(1)')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: /javascript/ })).not.toBeInTheDocument()
@@ -181,7 +182,7 @@ describe('ChannelPage', () => {
       bestContent: { type: payload, evidence: payload, basis: FindingKind.FACT },
       findings: [finding],
     })
-    const { container } = renderPage({ [channelRoute('linkedin')]: { body: analysis } })
+    const { container } = renderPage({ [channelRoute('instagram')]: { body: analysis } })
 
     await screen.findByRole('heading', { level: 1 })
 
@@ -191,7 +192,7 @@ describe('ChannelPage', () => {
   })
 
   it('shows "Nenhum achado registrado" with the score and the rationale when there are no findings', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: buildAnalysis({ findings: [] }) } })
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ findings: [] }) } })
 
     expect(await screen.findByText('Nenhum achado registrado')).toBeInTheDocument()
     expect(screen.getByLabelText('Nota 9 de 10')).toBeInTheDocument()
@@ -201,7 +202,7 @@ describe('ChannelPage', () => {
 
   it('shows that the channel was not collected, with the way back to the project', async () => {
     const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
-    renderPage({ [channelRoute('linkedin')]: notCollected })
+    renderPage({ [channelRoute('instagram')]: notCollected })
 
     expect(await screen.findByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
@@ -220,20 +221,60 @@ describe('ChannelPage', () => {
       attempts += 1
       return attempts === 1 ? serverError : { body: buildAnalysis() }
     }
-    const { user } = renderPage({ [channelRoute('linkedin')]: handler })
+    const { user } = renderPage({ [channelRoute('instagram')]: handler })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o canal.')
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'LinkedIn' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
   })
 
   it('still shows the findings when the competitors list fails', async () => {
     renderPage({
-      [channelRoute('linkedin')]: { body: buildAnalysis() },
+      [channelRoute('instagram')]: { body: buildAnalysis() },
       [competitorsRoute]: serverError,
     })
 
     expect(await screen.findByText('Todo guia traz um vídeo incorporado.')).toBeInTheDocument()
+  })
+
+  describe('old Site e preço address', () => {
+    function LocationProbe() {
+      const { pathname, search } = useLocation()
+      return <p>{`${pathname}${search}`}</p>
+    }
+
+    function renderOldAddress(entry: string, routes: MockRoutes = {}) {
+      const api = mockApi({ [competitorsRoute]: { body: competitorsList }, ...routes })
+      renderWithProviders(
+        <Routes>
+          <Route path="/projects/:projectId/channels/seo/:tab?" element={<LocationProbe />} />
+          <Route path="/projects/:projectId/channels/:channel" element={<ChannelPage />} />
+        </Routes>,
+        { initialEntry: entry },
+      )
+      return api
+    }
+
+    it('redirects to the Pesquisa inicial tab of SEO', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/site-pricing`)
+
+      expect(await screen.findByText(`/projects/${PROJECT_ID}/channels/seo/pesquisa-inicial`)).toBeInTheDocument()
+      expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    })
+
+    it('keeps the query string when redirecting', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/site-pricing?search=preco`)
+
+      expect(
+        await screen.findByText(`/projects/${PROJECT_ID}/channels/seo/pesquisa-inicial?search=preco`),
+      ).toBeInTheDocument()
+    })
+
+    it('does not redirect the other channels', async () => {
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/instagram`, { [channelRoute('instagram')]: { body: buildAnalysis() } })
+
+      expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
+    })
   })
 })

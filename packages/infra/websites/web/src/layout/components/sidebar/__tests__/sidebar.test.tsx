@@ -347,7 +347,7 @@ describe("Sidebar", () => {
       expect(home).toHaveAttribute("href", `/projects/${FIRST_PROJECT_ID}`);
     });
 
-    it("lists SEO first and then the channels in the order of the API, including site and ads", async () => {
+    it("lists SEO first and then the channels in the order of the API, without the site and price channel", async () => {
       renderSidebar(buildRoutes(FIRST_PROJECT_ID, approvedList, networkChannels));
 
       await screen.findByRole("link", { name: /Anúncios/ });
@@ -364,12 +364,24 @@ describe("Sidebar", () => {
         `/projects/${FIRST_PROJECT_ID}/channels/x`,
         `/projects/${FIRST_PROJECT_ID}/channels/tiktok`,
         `/projects/${FIRST_PROJECT_ID}/channels/youtube`,
-        `/projects/${FIRST_PROJECT_ID}/channels/site-pricing`,
         `/projects/${FIRST_PROJECT_ID}/channels/ads`,
       ]);
       expect(
-        within(group).getByRole("link", { name: /Site e preço/ }),
-      ).toBeInTheDocument();
+        within(group).queryByRole("link", { name: /Site e preço/ }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the empty channel message when the API only returns the site and price channel", async () => {
+      renderSidebar(
+        buildRoutes(FIRST_PROJECT_ID, approvedList, [
+          buildChannel(Channel.SITE_PRICING, { score: 7 }),
+        ]),
+      );
+
+      expect(await screen.findByText("Nenhum canal disponível.")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /Site e preço/ }),
+      ).not.toBeInTheDocument();
     });
 
     it("dims the channels but not the SEO link while the list is pending", async () => {

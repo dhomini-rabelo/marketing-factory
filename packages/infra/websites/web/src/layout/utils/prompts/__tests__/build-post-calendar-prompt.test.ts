@@ -36,14 +36,23 @@ describe('buildPostCalendarPrompt', () => {
     expect([...positions].sort((first, second) => first - second)).toEqual(positions)
   })
 
-  it('keeps the tips for blog and site and none for video or hashtags', () => {
+  it('keeps the tips for blog and none for video or hashtags', () => {
     expect(prompt).toContain('a consulta no título')
     expect(prompt).toContain('o gancho no começo do texto')
     expect(prompt).not.toContain('hashtag')
   })
 
-  it('limits the channels to blog and site', () => {
-    expect(prompt).toContain('canal é blog ou site')
+  it('limits the calendar to blog posts, with no channel column and no site pages', () => {
+    expect(prompt).toContain('Este calendário tem só posts de blog')
+    expect(prompt).not.toContain('canal')
+    expect(prompt).not.toContain('blog e para as páginas do site')
+  })
+
+  it('describes the status column and asks to keep the generated status of the previous calendar', () => {
+    expect(prompt).toContain('`status` é `não gerado` em todo post novo')
+    expect(prompt).toContain('troca para `gerado` depois, pela API do app')
+    expect(prompt).toContain('mantenha `gerado` nos posts que continuam com a mesma data e o mesmo título')
+    expect(prompt).toContain('"Calendário de posts" anterior')
   })
 
   it('uses as news hook only verified news up to 14 days old', () => {
@@ -54,7 +63,7 @@ describe('buildPostCalendarPrompt', () => {
 
   it('describes the exact body format', () => {
     expect(prompt).toContain('Gerado em: AAAA-MM-DD')
-    expect(prompt).toContain('| data | canal | título | consulta principal | intenção | tipo | motivo | notícia |')
+    expect(prompt).toContain('| data | título | consulta principal | intenção | tipo | motivo | notícia | status |')
     expect(prompt).toContain('## Fontes')
     expect(prompt).toContain('## O que faltou')
   })

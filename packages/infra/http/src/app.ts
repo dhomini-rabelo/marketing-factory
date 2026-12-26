@@ -2,6 +2,11 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { getCalendarPostImage } from '@infra/http/routes/calendar/get-post-image'
+import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-posts'
+import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
+import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
+import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
@@ -13,6 +18,11 @@ import { setCompetitorsApproval } from '@infra/http/routes/competitor/set-compet
 import { getDocument } from '@infra/http/routes/document/get-document'
 import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
+import { getLinkedinAnalysis } from '@infra/http/routes/linkedin/get-linkedin-analysis'
+import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-competitor'
+import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
+import { saveLinkedinAnalysis } from '@infra/http/routes/linkedin/save-linkedin-analysis'
+import { saveLinkedinCompetitor } from '@infra/http/routes/linkedin/save-linkedin-competitor'
 import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
@@ -42,7 +52,16 @@ app.put('/projects/:id', updateProject)
 app.get('/projects/:id/documents', listDocuments)
 app.get('/projects/:id/documents/:slug', getDocument)
 app.put('/projects/:id/documents', saveDocument)
+app.patch('/projects/:id/calendar/post-status', markCalendarPost)
+app.get('/projects/:id/calendar/posts', listCalendarPosts)
+app.post('/projects/:id/calendar/post-images', readPostImageBody, saveCalendarPostImage)
+app.get('/projects/:id/calendar/post-images', getCalendarPostImage)
 
+app.put('/projects/:id/channels/linkedin/competitors/:name', saveLinkedinCompetitor)
+app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetitor)
+app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
+app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
+app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)

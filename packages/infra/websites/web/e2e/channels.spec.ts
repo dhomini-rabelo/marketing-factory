@@ -11,6 +11,7 @@ import {
 import { SEO_MENU_LINK_NAME, openSeoTab } from '@e2e/helpers/seo-tabs'
 import { chooseProjectInSelect, returnToWindow } from '@e2e/helpers/window'
 
+const SITE_PRICING_KEY = 'site-pricing'
 const CHANNEL_LINK_SELECTOR = 'a[href*="/channels/"]:not([href$="/channels/seo"])'
 const PROJECT_URL_PATTERN = /\/projects\/[\w-]+$/
 const ASPECT_BLOCKS: { key: ChannelFindingInput['aspect']; label: string }[] = [
@@ -55,19 +56,24 @@ function channelHref(projectId: string, channel: string): string {
 
 test.describe.configure({ mode: 'serial' })
 
-test('mostra os oito canais sem coleta na ordem e com as chaves da API', async ({ page, request }) => {
+test('mostra na barra os sete canais sem coleta, na ordem da API e sem o Site e preço', async ({ page, request }) => {
   const project = await createProjectViaApi(request)
   const apiChannels = await listChannelsViaApi(request, project.id)
 
   await page.goto(`/projects/${project.id}`)
   const sidebar = page.getByRole('complementary')
   await expect(sidebar.getByRole('region', { name: 'Redes sociais' })).toBeVisible()
-  await expect(sidebar.locator(CHANNEL_LINK_SELECTOR)).toHaveCount(8)
+  await expect(sidebar.locator(CHANNEL_LINK_SELECTOR)).toHaveCount(7)
 
   expect(apiChannels).toHaveLength(8)
   expect(apiChannels.every((summary) => !summary.collected && summary.score === null)).toBe(true)
-  expect(await sidebarChannelHrefs(page)).toEqual(apiChannels.map((summary) => channelHref(project.id, summary.channel)))
-  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(8)
+  expect(await sidebarChannelHrefs(page)).toEqual(
+    apiChannels
+      .filter((summary) => summary.channel !== SITE_PRICING_KEY)
+      .map((summary) => channelHref(project.id, summary.channel)),
+  )
+  await expect(sidebar.getByRole('link', { name: /Site e preço/ })).toHaveCount(0)
+  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(7)
   await expect(sidebar.getByText('parcial sem login', { exact: true })).toHaveCount(4)
 
   await sidebar.getByRole('link', { name: SEO_MENU_LINK_NAME }).click()
@@ -96,15 +102,16 @@ test('grava cinco canais pela API e mostra a barra por nota, com a marca parcial
 
   await page.goto(`/projects/${project.id}`)
   const sidebar = page.getByRole('complementary')
-  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(8)
+  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(7)
   for (const [channel, score] of scores) {
     await saveChannelViaApi(request, project.id, channel, buildAnalysis({ score, rationale: `Motivo da nota ${score}` }))
   }
   await returnToWindow(page)
 
   const apiChannels = await listChannelsViaApi(request, project.id)
-  const expectedKeys = ['ads', 'x', 'linkedin', 'youtube', 'reddit', 'site-pricing', 'instagram', 'tiktok']
-  await expect.poll(() => sidebarChannelHrefs(page)).toEqual(expectedKeys.map((key) => channelHref(project.id, key)))
+  const expectedKeys = ['ads', 'x', 'linkedin', 'youtube', 'reddit', SITE_PRICING_KEY, 'instagram', 'tiktok']
+  const sidebarKeys = expectedKeys.filter((key) => key !== SITE_PRICING_KEY)
+  await expect.poll(() => sidebarChannelHrefs(page)).toEqual(sidebarKeys.map((key) => channelHref(project.id, key)))
   expect(apiChannels.map((summary) => summary.channel)).toEqual(expectedKeys)
 
   await expect(sidebar.getByRole('link', { name: /9\s*Anúncios/ })).toBeVisible()
@@ -112,7 +119,7 @@ test('grava cinco canais pela API e mostra a barra por nota, com a marca parcial
   await expect(sidebar.getByRole('link', { name: /3\s*Reddit\s*parcial sem login/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /TikTok\s*parcial sem login\s*sem coleta/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /Instagram\s*sem coleta/ })).toBeVisible()
-  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(3)
+  await expect(sidebar.getByText('sem coleta', { exact: true })).toHaveCount(2)
 
   await sidebar.getByRole('link', { name: /9\s*Anúncios/ }).click()
   await expect(page).toHaveURL(channelHref(project.id, 'ads'))
@@ -266,4 +273,25 @@ test('troca de projeto pelo select, abre a página do projeto e mostra só os ca
   await expect(page).toHaveURL(`/projects/${first.id}`)
   await expect(sidebar.getByRole('link', { name: /9\s*Anúncios/ })).toBeVisible()
   await expect(sidebar.getByRole('link', { name: /6\s*YouTube/ })).toHaveCount(0)
+})
+
+test('o Site e preço vive só na aba Pesquisa inicial do SEO e o endereço antigo leva até ela', async ({
+  page,
+  request,
+}) => {
+  const project = await createProjectViaApi(request)
+  await saveChannelViaApi(request, project.id, SITE_PRICING_KEY, buildAnalysis({ score: 8, rationale: 'Motivo do site' }))
+  await saveChannelViaApi(request, project.id, 'ads', buildAnalysis({ score: 9 }))
+
+  await page.goto(`/projects/${project.id}`)
+  const sidebar = page.getByRole('complementary')
+  await expect(sidebar.getByRole('link', { name: /9\s*Anúncios/ })).toBeVisible()
+  await expect(sidebar.getByRole('link', { name: /Site e preço/ })).toHaveCount(0)
+  await expect(sidebar.getByRole('link', { name: SEO_MENU_LINK_NAME })).toBeVisible()
+
+  await page.goto(channelHref(project.id, SITE_PRICING_KEY))
+  await expect(page).toHaveURL(`${channelHref(project.id, 'seo')}/pesquisa-inicial`)
+  await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  await expect(page.getByLabel('Nota 8 de 10')).toBeVisible()
+  await expect(page.getByText('Motivo do site')).toBeVisible()
 })

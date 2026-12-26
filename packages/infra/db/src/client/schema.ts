@@ -22,6 +22,24 @@ export function createSchema(database: Database): void {
       updated_at TEXT NOT NULL,
       UNIQUE (project_id, slug)
     );
+    CREATE TABLE IF NOT EXISTS calendar_posts (
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (project_id, date, title)
+    );
+    CREATE TABLE IF NOT EXISTS post_images (
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      date TEXT NOT NULL,
+      title TEXT NOT NULL,
+      slot INTEGER NOT NULL,
+      mime TEXT NOT NULL,
+      data BLOB NOT NULL,
+      updated_at TEXT NOT NULL,
+      PRIMARY KEY (project_id, date, title, slot)
+    );
     CREATE TABLE IF NOT EXISTS channel_analyses (
       id TEXT NOT NULL,
       project_id TEXT NOT NULL REFERENCES projects(id),
@@ -94,6 +112,26 @@ export function createSchema(database: Database): void {
       about TEXT NOT NULL,
       body TEXT NOT NULL,
       PRIMARY KEY (round_id, file_name)
+    );
+    CREATE TABLE IF NOT EXISTS linkedin_competitors (
+      id TEXT NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      normalized_name TEXT NOT NULL,
+      name TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      status TEXT NOT NULL,
+      followers INTEGER,
+      post_count INTEGER NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (project_id, normalized_name)
+    );
+    CREATE TABLE IF NOT EXISTS linkedin_analyses (
+      id TEXT NOT NULL,
+      project_id TEXT PRIMARY KEY REFERENCES projects(id),
+      analyzed_at TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      data TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS search_snapshots (
       id TEXT PRIMARY KEY,

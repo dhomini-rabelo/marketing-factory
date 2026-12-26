@@ -25,7 +25,7 @@ test('abre Site no Google, copia o prompt, o agente grava dois retratos pela API
   await expect(page).toHaveURL(`/projects/${project.id}/channels/seo`)
   await openSeoTab(page, 'Site no Google')
   await expect(page).toHaveURL(`/projects/${project.id}/channels/seo/site-no-google`)
-  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText('Site no Google')
+  await expect(page.getByRole('main').getByRole('heading', { level: 2 })).toHaveText(['Comece pela pesquisa de SEO', 'Site no Google'])
 
   const siteOnGoogle = page.getByRole('region', { name: 'Site no Google' })
   await expect(siteOnGoogle.getByText('Nenhum retrato do site no Google gravado ainda.')).toBeVisible()

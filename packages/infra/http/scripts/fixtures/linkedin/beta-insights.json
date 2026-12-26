@@ -1,0 +1,152 @@
+{
+  "schema": "linkedin-competitor/1",
+  "collectedAt": "2026-12-06T15:20:00-03:00",
+  "competitor": "Beta Insights",
+  "pageUrl": "https://www.linkedin.com/company/beta-insights-exemplo/",
+  "followers": 9200,
+  "status": "complete",
+  "limits": {
+    "windowDays": 90,
+    "maxPosts": 50,
+    "loggedIn": true,
+    "notes": [
+      "Aba Posts lida logado; comentários não apareceram em um post."
+    ]
+  },
+  "posts": [
+    {
+      "publishedAt": "2026-12-03",
+      "format": "text",
+      "text": "Três perguntas para fazer antes de contratar um instituto de pesquisa.",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 120,
+      "comments": 9,
+      "reposts": 4,
+      "author": "Beta Insights",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000201/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-19",
+      "format": "image",
+      "text": "Bastidores do nosso último estudo de mercado com 400 respondentes.",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 85,
+      "comments": null,
+      "reposts": 2,
+      "author": "Beta Insights",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000202/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-05",
+      "format": "article",
+      "text": "Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências de consumo. Relatório anual de tendências ",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 60,
+      "comments": 3,
+      "reposts": 1,
+      "author": "Beta Insights",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000204/",
+      "textTruncated": true
+    }
+  ],
+  "reading": {
+    "format": {
+      "text": "Beta: formato lido da amostra pequena de posts.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topics": {
+      "text": "Beta: temas gerais de pesquisa e mercado.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "frequency": {
+      "text": "Beta: frequência estimada pela amostra, sem trecho que a comprove.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "tone": {
+      "text": "Beta: tom institucional.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "cta": {
+      "text": "Beta: poucos posts pedem uma ação.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topPost": {
+      "text": "Beta: post de maior retorno da amostra.",
+      "kind": "hypothesis",
+      "url": null
+    }
+  },
+  "people": {
+    "sample": {
+      "postsRead": 3,
+      "commentsRead": 12,
+      "reactionsListRead": false
+    },
+    "audience": {
+      "basis": "commenters",
+      "roles": [
+        {
+          "label": "Analista de pesquisa",
+          "count": 7
+        },
+        {
+          "label": "Gerente de marketing",
+          "count": 5
+        }
+      ],
+      "sectors": [
+        {
+          "label": "Varejo",
+          "count": 8
+        }
+      ],
+      "note": "Inferência de 12 comentários de 3 posts; amostra pequena."
+    },
+    "commenters": {
+      "byRole": [
+        {
+          "role": "Analista de pesquisa",
+          "seniority": "specialist",
+          "comments": 7
+        },
+        {
+          "role": "Gerente de marketing",
+          "seniority": "manager",
+          "comments": 5
+        }
+      ],
+      "unknownRole": 0
+    },
+    "representatives": []
+  },
+  "newsletter": {
+    "status": "none",
+    "items": [],
+    "note": "Página lida; nenhuma newsletter publicada."
+  }
+}
