@@ -1,5 +1,6 @@
 import { CompetitorRole } from '@/api/models/competitor'
 import { TiktokBrandStatus } from '@/api/models/tiktok-round-data'
+import { CompetitorsAdProof } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ad-proof'
 import { CompetitorsAdQuote } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ad-quote'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
 import {
@@ -68,6 +69,9 @@ export function CompetitorsAdsRow({ brand }: { brand: string }) {
       ]}
     >
       <div className="grid gap-2 py-2">
+        {ads.map((ad) => (
+          <CompetitorsAdProof key={ad.id} ad={ad} />
+        ))}
         <CompetitorsSources evidences={evidences} />
         <p className="text-[12px] text-ink-3">Onde foi procurado: {searchedIn}</p>
       </div>

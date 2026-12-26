@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
   TiktokBrandStatus,
+  TiktokCallToAction,
   TiktokPromiseReach,
   TiktokQueryStatus,
   type TiktokCompetitorSheet,
@@ -413,7 +414,8 @@ describe('competitor ads seen in Europe', () => {
     expect(within(row).getByText('secundário')).toBeInTheDocument()
     expect(within(row).getByText('“Stop taking notes”')).toBeInTheDocument()
     expect(within(row).getByText(/vídeo, demonstração.*informal.*meeting notes/)).toBeInTheDocument()
-    expect(within(row).getByText(/visto em 20\/12\/2026/)).toBeInTheDocument()
+    expect(within(row).queryByText(/visto em 20\/12\/2026/)).not.toBeInTheDocument()
+    expect(within(row).getByText('exemplo')).toBeInTheDocument()
     expect(within(row).getByRole('link', { name: 'https://tiktok.com/@acme' })).toBeInTheDocument()
     expect(within(row).getByText('posts demos')).toBeInTheDocument()
     expect(screen.getByText('anúncios de exemplo, para mostrar o formato da tabela.')).toBeInTheDocument()
@@ -425,6 +427,18 @@ describe('competitor ads seen in Europe', () => {
 
     await userEvent.click(within(row).getByRole('button', { name: 'Detalhe de Acme' }))
     expect(screen.getByText(/Onde foi procurado: acme\.com/)).toBeInTheDocument()
+    expect(screen.getByText(/visto em 20\/12\/2026/)).toBeInTheDocument()
+  })
+
+  it('shows the call to action only when it was noted', () => {
+    const noted = { ...ad, id: 'noted', opening: 'Noted', callToAction: TiktokCallToAction.FREE_TRIAL }
+    const unnoted = { ...ad, id: 'unnoted', opening: 'Unnoted', callToAction: { other: 'não anotada' } }
+    renderChapter({ ads: [noted, unnoted] }, [makeCompetitor('Acme')])
+
+    const row = findRow('Anúncios vistos na Europa', 'Acme')
+
+    expect(within(row).getByText(/chamada: testar grátis/)).toBeInTheDocument()
+    expect(within(row).queryByText(/não anotada/)).not.toBeInTheDocument()
   })
 
   it('does not say a found brand was not found when what it does is unknown', () => {
