@@ -5,9 +5,14 @@ import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
   TiktokBrandStatus,
   TiktokPromiseReach,
+  TiktokQueryStatus,
   type TiktokCompetitorsStudy,
 } from '@/api/models/tiktok-round-data'
-import { makeTiktokWebEvidence } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import {
+  makeTiktokAnnotationEvidence,
+  makeTiktokCompetitorAd,
+  makeTiktokWebEvidence,
+} from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { CompetitorsSection } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-section'
 
@@ -234,5 +239,58 @@ describe('repeated criticisms', () => {
     renderChapter()
 
     expect(screen.getByText('nenhuma crítica vista em 3 marcas')).toBeInTheDocument()
+  })
+})
+
+describe('competitor ads seen in Europe', () => {
+  const ad = makeTiktokCompetitorAd({
+    advertiser: 'Acme',
+    opening: 'Stop taking notes',
+    evidence: makeTiktokAnnotationEvidence({ url: 'https://library.tiktok.com/ad/1', example: true }),
+  })
+
+  it('shows each ad with its opening, format, theme and a link that may be gone', async () => {
+    renderChapter({ ads: [ad], onTikTok: [{ ...brandOnTiktok, address: 'https://tiktok.com/@acme' }] }, [
+      makeCompetitor('Acme', { role: CompetitorRole.SECONDARY }),
+    ])
+
+    const row = findRow('Anúncios vistos na Europa', 'Acme')
+    expect(within(row).getByText('secundário')).toBeInTheDocument()
+    expect(within(row).getByText('“Stop taking notes”')).toBeInTheDocument()
+    expect(within(row).getByText(/vídeo, demonstração.*informal.*meeting notes/)).toBeInTheDocument()
+    expect(within(row).getByText(/visto em 20 dez/)).toBeInTheDocument()
+    expect(within(row).getByRole('link', { name: 'https://tiktok.com/@acme' })).toBeInTheDocument()
+    expect(within(row).getByText('posts demos')).toBeInTheDocument()
+    expect(screen.getByText('anúncios de exemplo, para mostrar o formato da tabela.')).toBeInTheDocument()
+
+    const link = within(row).getByRole('link', { name: 'ver anúncio (pode ter saído do ar)' })
+    expect(link).toHaveAttribute('href', 'https://library.tiktok.com/ad/1')
+    await userEvent.click(link)
+    expect(screen.queryByText(/Onde foi procurado/)).not.toBeInTheDocument()
+
+    await userEvent.click(within(row).getByRole('button', { name: 'Detalhe de Acme' }))
+    expect(screen.getByText(/Onde foi procurado: acme\.com/)).toBeInTheDocument()
+  })
+
+  it('keeps a competitor without ads or findings and says why', () => {
+    renderTiktokRound(<CompetitorsSection />, {
+      data: {
+        competitors: makeStudy(),
+        queries: [
+          {
+            number: 23,
+            status: TiktokQueryStatus.NOT_SEEN,
+            reason: 'não coletado: o Brasil não aparece nesta ferramenta',
+          },
+        ],
+      },
+      competitors: [makeCompetitor('Ghost')],
+    })
+
+    const row = findRow('Anúncios vistos na Europa', 'Ghost')
+    expect(within(row).getByText('não coletado: o Brasil não aparece nesta ferramenta')).toBeInTheDocument()
+    expect(within(row).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    expect(within(row).getByText(`procurado, não achado nas páginas abertas`)).toBeInTheDocument()
+    expect(screen.queryByText(/anúncios de exemplo/)).not.toBeInTheDocument()
   })
 })

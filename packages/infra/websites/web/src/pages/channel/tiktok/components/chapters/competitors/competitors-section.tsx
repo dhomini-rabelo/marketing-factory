@@ -1,4 +1,5 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { CompetitorsAdsTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ads-table'
 import { CompetitorsBrazilTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brazil-table'
 import { CompetitorsCriticisms } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-criticisms'
 import { CompetitorsPromiseMap } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-promise-map'
@@ -53,6 +54,13 @@ export function CompetitorsSection() {
         note="Mostra que a queixa existe, não quantas vezes acontece: poucas frases, notas baixas filtradas de propósito e amostras pequenas."
       >
         <CompetitorsCriticisms />
+      </ChapterPart>
+      <ChapterPart
+        id="anuncios-europa"
+        title="Anúncios vistos na Europa"
+        note="A Biblioteca Comercial só mostra a Europa; ficam fora das contagens de Brasil e exterior."
+      >
+        <CompetitorsAdsTable />
       </ChapterPart>
     </ResearchSection>
   )
