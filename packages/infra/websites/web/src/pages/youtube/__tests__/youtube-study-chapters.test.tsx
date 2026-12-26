@@ -19,7 +19,7 @@ import { ResearchScopeContext } from '@/layout/contexts/research-scope-context'
 import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const RESEARCH_ROUTE = `GET ${API_ROUTES.youtube.research('p1')}`
-const CHAPTER_NAMES = ['Resumo', 'Mercado', 'Clientes', 'Concorrentes', 'Canal', 'Conteúdo', 'Criadores', 'Oportunidades']
+const CHAPTER_NAMES = ['Resumo', 'Concorrentes', 'Canal', 'Conteúdo', 'Criadores', 'Oportunidades']
 
 function renderStudyPage() {
   return renderYoutubePage(ADVANCED_PATH, { [RESEARCH_ROUTE]: { body: STUDY_RESEARCH } })
@@ -55,7 +55,7 @@ afterEach(() => {
 })
 
 describe('YouTube study base', () => {
-  it('lists the eight chapters on the bar with the first one as current', async () => {
+  it('lists the six chapters on the bar with the first one as current', async () => {
     renderStudyPage()
 
     const buttons = within(await findChapterNav()).getAllByRole('button')
@@ -65,6 +65,8 @@ describe('YouTube study base', () => {
     expect(buttons.filter((button) => button.hasAttribute('aria-current'))).toHaveLength(1)
     CHAPTER_NAMES.forEach((name) => expect(screen.getByRole('region', { name })).toBeInTheDocument())
     expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Mercado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Clientes' })).not.toBeInTheDocument()
   })
 
   it('marks as current the chapter reached by the scroll', async () => {
@@ -72,12 +74,12 @@ describe('YouTube study base', () => {
     const nav = await findChapterNav()
 
     placeSection('resumo', -900)
-    placeSection('mercado', -300)
-    placeSection('clientes', 40)
-    placeSection('concorrentes', 700)
+    placeSection('concorrentes', -300)
+    placeSection('canal', 40)
+    placeSection('conteudo', 700)
     fireEvent.scroll(window)
 
-    expect(within(nav).getByRole('button', { name: 'Clientes' })).toHaveAttribute('aria-current', 'true')
+    expect(within(nav).getByRole('button', { name: 'Canal' })).toHaveAttribute('aria-current', 'true')
     expect(within(nav).getByRole('button', { name: 'Resumo' })).not.toHaveAttribute('aria-current')
   })
 

@@ -2,8 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { YoutubeResearch } from '@/api/models/youtube-research'
-import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
-import { MarketChapter } from '@/pages/youtube/components/chapters/market/market-chapter'
+import { PAGE_EVIDENCE, STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
 import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summary-chapter'
 import { CHAPTERS } from '@/pages/youtube/utils/chapters'
 
@@ -16,6 +16,16 @@ const EMPTY_RESEARCH: YoutubeResearch = {
       conclusions: [],
       reading: { ...YOUTUBE_CHAPTERS.summary.reading, notCollected: [] },
     },
+  },
+}
+
+const [firstConclusion] = YOUTUBE_CHAPTERS.summary.conclusions
+
+const COMPETITORS_CONCLUSION_RESEARCH: YoutubeResearch = {
+  ...STUDY_RESEARCH,
+  chapters: {
+    ...YOUTUBE_CHAPTERS,
+    summary: { ...YOUTUBE_CHAPTERS.summary, conclusions: [{ ...firstConclusion!, evidences: [{ ...PAGE_EVIDENCE, chapterId: 'competitors' }] }] },
   },
 }
 
@@ -87,15 +97,25 @@ describe('YouTube summary chapter', () => {
     const scrolledIds = stubScrollIntoView()
     render(
       <>
-        <SummaryChapter research={STUDY_RESEARCH} />
-        <MarketChapter research={STUDY_RESEARCH} />
+        <SummaryChapter research={COMPETITORS_CONCLUSION_RESEARCH} />
+        <CompetitorsChapter research={COMPETITORS_CONCLUSION_RESEARCH} />
       </>,
     )
     const [conclusion] = findConclusions()
 
-    await userEvent.click(within(conclusion!).getByRole('button', { name: CHAPTERS.market.label }))
+    await userEvent.click(within(conclusion!).getByRole('button', { name: CHAPTERS.competitors.label }))
 
-    expect(scrolledIds).toEqual([CHAPTERS.market.anchor])
+    expect(scrolledIds).toEqual([CHAPTERS.competitors.anchor])
+  })
+
+  it('points to Início, without a button, for a chapter that left this screen', () => {
+    render(<SummaryChapter research={STUDY_RESEARCH} />)
+    const [market, customers] = findConclusions()
+
+    expect(within(market!).getByText('Mercado, em Início')).toBeInTheDocument()
+    expect(within(customers!).getByText('Clientes, em Início')).toBeInTheDocument()
+    expect(within(market!).queryByRole('button', { name: /Mercado/ })).not.toBeInTheDocument()
+    expect(within(customers!).queryByRole('button', { name: /Clientes/ })).not.toBeInTheDocument()
   })
 
   it('writes a plain text for each empty list', () => {

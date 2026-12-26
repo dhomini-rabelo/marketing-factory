@@ -17,7 +17,7 @@ const CHECKED_WIDTHS = [768, 1024]
 const VIEWPORT_HEIGHT = 900
 
 test.describe('pesquisa avançada do canal YouTube', () => {
-  test('sai do estado vazio e mostra os oito capítulos, as evidências, o concorrente e a lista completa', async ({
+  test('sai do estado vazio e mostra os seis capítulos, as evidências, o concorrente e a lista completa', async ({
     page,
     request,
   }) => {
@@ -64,7 +64,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(bar).toContainText(formatNumber(YOUTUBE_RESEARCH.sample.commentsAnalyzed))
     })
 
-    await test.step('oito capítulos, na ordem, cada um com a pergunta e a resposta para os dois mercados', async () => {
+    await test.step('seis capítulos, na ordem, cada um com a pergunta e a resposta para os dois mercados', async () => {
       const labels = Object.values(CHAPTERS).map((chapter) => chapter.label)
       await expect(chapterNav.getByRole('button')).toHaveText(labels)
       await expect(content.getByRole('heading', { level: 2 })).toHaveText(labels)
@@ -78,7 +78,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       }
     })
 
-    await test.step('atalho: a barra, a abertura e a conclusão levam ao trecho escolhido', async () => {
+    await test.step('atalho: a barra e a abertura levam ao trecho escolhido, e a conclusão diz onde ele está', async () => {
       const creatorsTitle = findChapter(page, CHAPTERS.creators.label).getByRole('heading', { level: 2 })
       await expect(creatorsTitle).not.toBeInViewport()
       await chapterNav.getByRole('button', { name: CHAPTERS.creators.label, exact: true }).click()
@@ -96,11 +96,9 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         .click()
       await expect(brazilTitle).toBeInViewport()
 
-      const marketTitle = findChapter(page, CHAPTERS.market.label).getByRole('heading', { level: 2 })
-      await findConclusion(page, chapters.summary.conclusions[0].text)
-        .getByRole('button', { name: CHAPTERS.market.label, exact: true })
-        .click()
-      await expect(marketTitle).toBeInViewport()
+      const conclusion = findConclusion(page, chapters.summary.conclusions[0].text)
+      await expect(conclusion.getByText('Mercado, em Início', { exact: true })).toBeVisible()
+      await expect(conclusion.getByRole('button', { name: /Mercado/ })).toHaveCount(0)
     })
 
     await test.step('evidência: fechada de início, abre com o trecho e o endereço da fonte', async () => {
@@ -111,8 +109,8 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(conclusion.getByText(evidence.text)).toBeVisible()
       await expect(conclusion.getByRole('link', { name: evidence.sourceName })).toHaveAttribute('href', evidence.url!)
 
-      const finding = chapters.market.usage[0]
-      const findingItem = findChapter(page, CHAPTERS.market.label)
+      const finding = chapters.competitors.criticisms[0]
+      const findingItem = findChapter(page, CHAPTERS.competitors.label)
         .getByRole('listitem')
         .filter({ has: page.getByText(finding.title, { exact: true }) })
       await expect(findingItem.getByText(finding.evidences[0].text)).toBeHidden()

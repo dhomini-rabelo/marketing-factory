@@ -12,6 +12,7 @@ const PART_TITLES = [
   'Cada concorrente em detalhe',
   'No Brasil',
   'Críticas que se repetem',
+  'Comentários',
   'O que contam do próprio canal',
   'Marcas fora dos seis',
 ]
