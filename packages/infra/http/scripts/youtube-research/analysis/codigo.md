@@ -70,3 +70,28 @@ Depois de gravar tudo, `PASTA/temas.json` pode juntar temas parecidos:
 `{"afirmacao": {"grupo": ["tema a", "tema b"]}, "comentario": {...}}`. Em `comentario`, os grupos `opinião sobre o vídeo` e
 `pedido de material ou mais vídeos` sao contados a parte (falam do video, nao de produto). Depois rode
 `python3 criar_views.py --pasta PASTA`.
+
+## Temas dos vídeos
+Classifica por assunto os vídeos com ficha e os vistos só nas buscas. Vem depois de `criar_views.py`: exige as tabelas `class_videos` e `oficiais`.
+
+`python3 preparar_temas.py --pasta PASTA` gera `PASTA/lotes/temas-NN.md`. Cada item começa por `### id [A|B]`, com `OFICIAL` no fim quando o canal é de uma marca:
+- `A`: vídeo com ficha, no tema, de terceiro ou de concorrente da categoria, fora dos canais oficiais.
+- `B`: vídeo visto só no resultado das buscas.
+
+A classificação inteira vai em um arquivo, `PASTA/temas-videos.json`:
+```json
+{"temas": [{"id": "conserto-de-cambio", "nome": "Conserto de câmbio", "recorte": "Regular ou trocar o câmbio."}],
+ "videos": [{"id": "XXXXXXXXXXX", "tema": "conserto-de-cambio", "secundarios": [], "idioma": "pt", "origem": "B", "oficial": false}],
+ "foraDoAssunto": [{"id": "YYYYYYYYYYY", "motivo": "fala de outro assunto"}]}
+```
+- `temas`: de 20 a 35, ou menos com amostra pequena. Tema é assunto ou tarefa, nunca uma marca sozinha. A ordem da lista é a ordem gravada.
+  `id`: minúsculas sem acento, números e hífen, sem repetir. `nome` até 80; `recorte` até 240. Tema sem vídeo é aceito.
+- `videos`: `tema` é o principal; `secundarios` (opcional) tem até 2, diferentes dele e entre si. `idioma` (`pt` | `en` | `outro`) é obrigatório em `B`; em `A` vale o `idioma_real` da ficha.
+  `origem` e `oficial` são opcionais: se vierem, têm de bater com o banco.
+- `foraDoAssunto`: `motivo` até 200.
+
+Valide e depois grave:
+`python3 gravar_temas.py --pasta PASTA PASTA/temas-videos.json [--so-validar]`
+
+É tudo ou nada. Recusa: vídeo dos lotes que não está em `videos` nem em `foraDoAssunto`; vídeo fora dos lotes ou repetido; tema repetido ou inexistente; campo desconhecido; valor fora das regras acima.
+Regravar substitui a classificação inteira.

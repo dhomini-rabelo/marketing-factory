@@ -47,15 +47,19 @@ python3 $Y/collector/registro.py --pasta P                      # JSON com o res
 python3 $Y/analysis/preparar_lotes.py --pasta P
 python3 $Y/analysis/gravar.py --pasta P arquivo.json            # formato em ../analysis/codigo.md
 python3 $Y/analysis/criar_views.py --pasta P                    # depois de classificar
+python3 $Y/analysis/preparar_temas.py --pasta P                 # depois de criar_views.py
+python3 $Y/analysis/gravar_temas.py --pasta P P/temas-videos.json   # formato em ../analysis/codigo.md
 ```
 
 - `--teto` e `--max-min` vão antes do subcomando: `coletor.py --pasta P --teto videos=50 videos`.
 - `coletor.py --pasta P status` mostra os contadores.
 - Para só validar um arquivo de classificação, a opção vem depois do arquivo:
-  `gravar.py --pasta P arquivo.json --so-validar`. Antes do arquivo, falha.
+  `gravar.py --pasta P arquivo.json --so-validar`. Antes do arquivo, falha. No `gravar_temas.py`, `--so-validar`
+  vale em qualquer posição.
 
 A pasta `P` é `docs/pesquisa-youtube/coletas/{projectId}/{data}/` e guarda `pesquisa.json`, `plano-buscas.json`,
-`plano-sugestoes.json`, `pesquisa.sqlite`, `lotes/*.md` e `temas.json`.
+`plano-sugestoes.json`, `pesquisa.sqlite`, `lotes/*.md` (os de temas são `lotes/temas-*.md`), `temas.json` e
+`temas-videos.json`.
 
 `temas.json` é opcional e escrito pelo agente, para juntar temas parecidos:
 `{"afirmacao": {"grupo": ["tema", ...]}, "comentario": {...}}`. Tema fora do arquivo fica no próprio grupo.
@@ -108,5 +112,5 @@ Sem rede e sem o yt-dlp:
 
 ```bash
 (cd $Y/collector && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_coletor)
-(cd $Y/analysis && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_gravar)
+(cd $Y/analysis && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest test_gravar test_gravar_temas)
 ```
