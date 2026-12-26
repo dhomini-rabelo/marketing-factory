@@ -12,7 +12,7 @@ const BROKEN_LINE = 'LINK | pg=1 | n=2 | https://www.instagram.com/p/Dex7_dYBDo4
 const TAB_URL = 'https://www.instagram.com/mpaige13/reels/'
 
 const GROK_READING = {
-  hashtags: [{ pg: 1, tema: 2, hashtag: 'meetingnotes', idioma_da_busca: 'en' }],
+  hashtags: [{ pg: 1, tema: 2, hashtag: 'meetingnotes', idioma_da_busca: 'en', links_declarados: 20 }],
   links: [{ pg: 1, tema: 2, codigo: 'DgFw8w-xrJD', link: HASHTAG_LINK, [GRID_POSITION_KEY]: 1, tipo: 'video' }],
   videos: [
     {
@@ -30,7 +30,7 @@ const GROK_READING = {
       legenda: 'Comment AI',
     },
   ],
-  abas: [{ pg: 2, tema: 2, autor: 'mpaige13', seguidores: 56700, idioma: 'en' }],
+  abas: [{ pg: 2, tema: 2, autor: 'mpaige13', seguidores: 56700, idioma: 'en', videos_declarados: 30 }],
   itens: [
     {
       pg: 2,
@@ -132,5 +132,14 @@ describe('readGrokLinks', () => {
     })
     expect(reading).toMatchObject({ declaredRecordCount: 9, recordCount: 4 })
     expect(reading.block.recordCount).toBe(4)
+  })
+
+  it('counts the joined videos, the unmeasured items and the fields with no place', () => {
+    expect(reading).toMatchObject({ joinedVideoCount: 1, notMeasuredCount: 2 })
+    expect(reading.unfittedFields).toEqual({
+      'abas.tema': 1,
+      'abas.videos_declarados': 1,
+      'hashtags.links_declarados': 1,
+    })
   })
 })

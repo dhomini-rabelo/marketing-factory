@@ -50,6 +50,7 @@ const CREATOR_POST = {
   conta_e_marca: true,
   idioma_fala: null,
   idioma_autor: null,
+  nao_medido: { video_arquivo: 'a página não trouxe video_url' },
 }
 
 const DOUBTFUL_POST = {
@@ -116,6 +117,18 @@ describe('readPostFiles', () => {
       accountType: 'a leitura não separa criador de empresa',
       'facts.publicPageViews': 'a página pública não trouxe',
       'claudeReading.opening': 'leitura visual não feita',
+    })
+  })
+
+  it('gives the missing video file as the reason of the fields the visual reading fills', () => {
+    const [creator] = reading.posts.map(({ body }) => body)
+
+    expect(creator.notMeasured).toMatchObject({
+      'facts.screenText': 'a página não trouxe video_url',
+      'facts.ending': 'a página não trouxe video_url',
+      'claudeReading.opening': 'a página não trouxe video_url',
+      'claudeReading.structure': 'a página não trouxe video_url',
+      'claudeReading.whyItWorked': 'a página não trouxe video_url',
     })
   })
 

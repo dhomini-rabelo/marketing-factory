@@ -210,6 +210,21 @@ describe('SaveInstagramPostUseCase', () => {
     },
   )
 
+  it.each(['likes', 'facts.folowers'])(
+    'refuses a reason given for %s while completing a saved post, and keeps it',
+    async (field) => {
+      await save(delivery())
+      const stored = postRepository.states
+
+      const issues = await refusedIssues(completion({ notMeasured: { [field]: 'hidden' } }))
+
+      expect(issues).toEqual([
+        { field: `notMeasured.${field}`, code: FieldErrorCode.INVALID_OPTION },
+      ])
+      expect(postRepository.states).toEqual(stored)
+    },
+  )
+
   it('drops the speech reason of a post from another account', async () => {
     const { post } = await save(delivery({ notMeasured: { 'facts.speech': 'no file' } }))
 
@@ -226,6 +241,23 @@ describe('SaveInstagramPostUseCase', () => {
         { field: 'topics[1].topic', code: CompetitorAnalysisErrorCode.DUPLICATED_NAME },
       ])
       expect(postRepository.states).toEqual([])
+    },
+  )
+
+  it.each([true, false])(
+    'refuses the same topic twice while completing a saved post, the second confirmed %s',
+    async (confirmed) => {
+      await save(delivery())
+      const stored = postRepository.states
+
+      const issues = await refusedIssues(
+        completion({ topics: [topic(), topic({ confirmed })] }),
+      )
+
+      expect(issues).toEqual([
+        { field: 'topics[1].topic', code: CompetitorAnalysisErrorCode.DUPLICATED_NAME },
+      ])
+      expect(postRepository.states).toEqual(stored)
     },
   )
 

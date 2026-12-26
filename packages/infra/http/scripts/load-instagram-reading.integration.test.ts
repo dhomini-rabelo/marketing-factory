@@ -1,5 +1,7 @@
 import { execFile } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
@@ -126,6 +128,7 @@ describe('load-instagram-reading script', () => {
     const { stdout } = await runLoad()
 
     expect(stdout).toContain('Registros do Grok: 7 declarados, 5 enviados')
+    expect(stdout).toContain('Vídeos abertos juntados ao link: 0; itens em notMeasured: 1')
     expect(stdout).toContain('Páginas abertas pelo Claude: 3')
     expect(stdout).toContain(`Posts enviados (2):\n- ${CREATOR_POST}\n- ${HASHTAG_POST}\n`)
     expect(stdout).toContain(
@@ -143,6 +146,32 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain(`Posts recusados (1):\n- ${CREATOR_POST}: PUT `)
     expect(stdout).toContain('respondeu 400')
     expect((await readProgress(await findTarget())).body.posts).toMatchObject({ total: 1 })
+  })
+
+  it('stops at the first post the API fails on, with a non-zero exit', async () => {
+    const postRequests: string[] = []
+    const failingApi = createServer((request, response) => {
+      const isPostDelivery = request.url?.includes('/posts/') ?? false
+
+      if (isPostDelivery) {
+        postRequests.push(request.url ?? '')
+      }
+
+      response.writeHead(isPostDelivery ? 500 : 200, { 'Content-Type': 'application/json' })
+      response.end(JSON.stringify({ id: 'collection' }))
+    })
+    await new Promise<void>((resolve) => failingApi.listen(0, '127.0.0.1', resolve))
+    const { port } = failingApi.address() as AddressInfo
+
+    await expect(runLoad({ apiUrl: `http://127.0.0.1:${port}` })).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('respondeu 500'),
+    })
+    failingApi.close()
+
+    expect(postRequests).toEqual([
+      `/projects/${projectId}/channels/instagram/collections/collection/posts/${CREATOR_POST}`,
+    ])
   })
 
   it('requires API_URL, without a default address', async () => {

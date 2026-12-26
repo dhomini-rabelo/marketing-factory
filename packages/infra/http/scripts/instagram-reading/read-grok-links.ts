@@ -33,7 +33,11 @@ type LinkRecord = Extract<SessionRecord, { type: InstagramRecordType.LINK }>
 
 type GrokEntry = { pg: number; tema: number }
 
-type GrokHashtag = GrokEntry & { hashtag: string; idioma_da_busca: string | null }
+type GrokHashtag = GrokEntry & {
+  hashtag: string
+  idioma_da_busca: string | null
+  links_declarados?: number | null
+}
 
 type GrokLink = GrokEntry & { codigo: string; link: string; n: number; tipo: string }
 
@@ -50,7 +54,12 @@ type GrokVideo = GrokEntry & {
   legenda: string | null
 }
 
-type GrokTab = GrokEntry & { autor: string; seguidores: number | null; idioma: string | null }
+type GrokTab = GrokEntry & {
+  autor: string
+  seguidores: number | null
+  idioma: string | null
+  videos_declarados?: number | null
+}
 
 type GrokItem = GrokEntry & {
   link: string
@@ -82,6 +91,9 @@ export type GrokLinksReading = {
   block: SessionBlock
   declaredRecordCount: number | null
   recordCount: number
+  joinedVideoCount: number
+  notMeasuredCount: number
+  unfittedFields: Record<string, number>
 }
 
 export function readGrokLinks(folderPath: string): GrokLinksReading {
@@ -94,7 +106,30 @@ export function readGrokLinks(folderPath: string): GrokLinksReading {
     block,
     declaredRecordCount: declared ? Number(declared) : null,
     recordCount: block.records?.length ?? 0,
+    joinedVideoCount: countJoinedVideos(block),
+    notMeasuredCount: block.notMeasured?.length ?? 0,
+    unfittedFields: countUnfittedFields(reading),
   }
+}
+
+function countJoinedVideos(block: SessionBlock): number {
+  const joined = (block.records ?? []).filter(
+    (record) => record.type === InstagramRecordType.LINK && record.openedVideo,
+  )
+
+  return joined.length
+}
+
+function countUnfittedFields(reading: GrokReading): Record<string, number> {
+  const counts = {
+    'abas.tema': reading.abas.length,
+    'abas.videos_declarados': reading.abas.filter((tab) => tab.videos_declarados != null).length,
+    'hashtags.links_declarados': reading.hashtags.filter(
+      (hashtag) => hashtag.links_declarados != null,
+    ).length,
+  }
+
+  return Object.fromEntries(Object.entries(counts).filter(([, count]) => count > 0))
 }
 
 function buildBlock(reading: GrokReading): SessionBlock {

@@ -263,6 +263,7 @@ function readReasons(file: PostFile): Record<string, string> {
   const unmeasured = file.nao_medido ?? {}
   const visualReason =
     unmeasured.quadros ??
+    unmeasured.video_arquivo ??
     (file.leitura_visual?.feita
       ? 'a leitura visual não registrou este campo'
       : 'leitura visual não feita')

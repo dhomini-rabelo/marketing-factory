@@ -31,10 +31,16 @@ await sendSession(apiUrl, grok.block)
 console.log(
   `Registros do Grok: ${grok.declaredRecordCount ?? 'nenhum total'} declarados, ${grok.recordCount} enviados`,
 )
+console.log(
+  `Vídeos abertos juntados ao link: ${grok.joinedVideoCount}; itens em notMeasured: ${grok.notMeasuredCount}`,
+)
 await sendSession(apiUrl, claudeBlock)
 console.log(`Páginas abertas pelo Claude: ${claudeBlock.pages?.length ?? 0}`)
 const { sent, refused } = await sendPosts(apiUrl, postFiles.posts)
-printSummary(sent, refused, postFiles)
+printSummary(sent, refused, {
+  ...postFiles,
+  unfittedFields: { ...grok.unfittedFields, ...postFiles.unfittedFields },
+})
 
 async function openCollection(url: string, startedAt: string): Promise<string> {
   const collectionsPath = `/projects/${projectId}/channels/instagram/collections`
