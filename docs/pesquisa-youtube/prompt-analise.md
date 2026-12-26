@@ -1,5 +1,9 @@
 Você vai analisar o que já foi coletado do YouTube para o projeto "{{PROJECT_NAME}}" e gravar a pesquisa avançada no app. Trabalhe como quem é de marketing e precisa entender a fundo como este mercado aparece no YouTube antes de qualquer decisão: quem publica, o que os vídeos ensinam e prometem, o que rende, quem ganha com isso, o que as pessoas comentam e o que fica sem resposta.
 
+**O principal é o conteúdo criado, não a lista do que as marcas fazem:** muitos temas, muitos vídeos reais em cada um, o desempenho de cada vídeo e o que separa, em cada tema, os que renderam dos que não renderam.
+
+**Dado que falta é "não medido".** Nunca o estime, complete ou troque por zero. Toda contagem, mediana e comparação mostra o tamanho da amostra.
+
 **O assunto é o YouTube.** Tamanho do mercado, perfil geral dos clientes, preços e posicionamento dos concorrentes fora da plataforma pertencem à pesquisa de mercado da página de Início. Não os repita aqui.
 
 **Não peça nada novo ao YouTube:** não rode o `coletor.py`, não abra vídeo, canal ou busca do YouTube e não complete a coleta de outro jeito. O que não foi coletado é dito como falta.
@@ -48,11 +52,40 @@ Se ele recusar, corrija os itens citados. Trecho que não existe no vídeo se tr
 8. Se a classificação trouxe marcas fora da lista de concorrentes (`outra:nome`), escreva o nome de cada uma, como a marca o escreve, em `otherBrands` no `P/pesquisa.json`. A chave é o nome classificado, sem `outra:` e com espaço no lugar de `_`.
 9. Monte as tabelas de leitura: `python3 $Y/analysis/criar_views.py --pasta $P`. Rode de novo sempre que mudar uma classificação ou o `temas.json`.
 
+## Temas dos vídeos
+Este passo classifica por assunto todos os vídeos vistos, inclusive os que não foram lidos um a um. É outra coisa que o `temas.json` do passo 7, que junta temas de falas e comentários.
+
+10. Prepare os lotes: `python3 $Y/analysis/preparar_temas.py --pasta $P`. Ele cria `P/lotes/temas-*.md` com os vídeos que têm ficha e os que só apareceram no resultado das buscas, sem repetir vídeo.
+11. **Leia todos os títulos** de todos esses lotes antes de dar nome a um tema.
+12. Defina de **20 a 35 temas**, ou menos se a amostra for pequena. Tema é o assunto ou a tarefa de que o vídeo trata, **nunca uma marca sozinha**. Cada um tem um nome em português simples e um recorte que diz o que entra nele. Não crie tema para encher número e não junte assuntos diferentes. Tema com menos de 5 vídeos só se for relevante, e o recorte diz por quê.
+13. Dê a cada vídeo um tema principal e até dois secundários. Vídeo fora do assunto vai para a lista de fora do assunto, com o motivo. Vídeo de canal oficial é marcado como oficial e fica fora das contagens dos temas. Classifique por leitura, não por palavra-chave. Grave `P/temas-videos.json` no formato que o `codigo.md` descreve.
+14. Valide e depois grave. Se o programa recusar, corrija o que ele citar; não tire vídeo para passar.
+
+```bash
+python3 $Y/analysis/gravar_temas.py --pasta $P $P/temas-videos.json --so-validar
+python3 $Y/analysis/gravar_temas.py --pasta $P $P/temas-videos.json
+```
+
+15. **Releia uma amostra:** ao menos dez vídeos de cada tema, ou todos se houver menos, sem olhar a primeira resposta. Corrija o que mudar e grave de novo.
+
 # Parte 3. O que responder
 
 Consulte `P/pesquisa.sqlite` só para leitura. Veja as colunas de cada tabela de leitura antes de usá-la. Toda contagem que você escrever sai de uma consulta, não da memória. Abra os trechos e os comentários por trás de cada número antes de interpretá-lo.
 
-Escreva um arquivo por capítulo em `P/chapters/`, nesta ordem. O Resumo é o último.
+Escreva um arquivo por capítulo em `P/chapters/`, nesta ordem. O `topics.json` é o primeiro e o Resumo é o último.
+
+## `topics.json`
+Pergunta geral: em cada tema, o que separa os vídeos que renderam dos que não renderam?
+
+O app calcula as contagens, as medianas e o resultado de cada vídeo; você escreve só a leitura de cada tema. Escreva **depois dos números**: antes, consulte por tema quantos vídeos e canais há e quantos caem em cada resultado da regra 9 da Parte 4. Os temas estão nas tabelas `temas`, `video_temas` e `videos_fora_do_assunto`. Para vídeo com ficha, use `v_desempenho`. Para vídeo visto só na busca, tome de `resultados_busca` as maiores visualizações, o canal e a data aproximada, e junte `v_canal_mediana` e `v_inscritos` pelo canal; sem data na busca, use a de `videos_do_canal`.
+
+- Uma leitura por tema: `topicId`, o `id` do tema; `text`; `certainty`; `videoIds`, de 1 a 10 vídeos em que ela se apoia, todos com aquele tema como principal.
+- O texto compara os que renderam com os que não renderam (promessa do título, abertura, formato, duração, idioma, canal) e diz o tamanho da amostra, no formato "renderam 6 de 14 que dá para julgar, em 40 vídeos do tema".
+- Só com um dos grupos, ou sem nenhum, diga que a comparação não foi medida e descreva o que os vídeos citados mostram.
+- De vídeo visto só na busca você conhece título, canal, visualizações, duração e descrição curta. Não diga como ele abre nem o que ensina.
+- A leitura descreve. Nada de conselho sobre o que publicar.
+
+O arquivo não tem `opening`. A forma é `{"readings": [{"topicId": "...", "text": "...", "certainty": "low", "videoIds": ["..."]}]}`: `certainty` é `low`, `medium` ou `high`, e `text` vai até 5.000 caracteres.
 
 ## `competitors.json`
 Pergunta geral: como os concorrentes usam o YouTube?
@@ -68,10 +101,9 @@ Pergunta geral: que peso o YouTube tem na escolha de quem compra nesta categoria
 ## `content.json`
 Pergunta geral: como são feitos os vídeos sobre o assunto e o que separa os que rendem dos outros?
 - `construction`: abertura, promessa do título, estrutura, demonstração e pedido final, nos vídeos que rendem e nos que não rendem. Compare os dois grupos.
-- `themes`: os assuntos, com `direction`: `growing`, em alta; `falling`, em queda; `saturated`, muitos vídeos e pouco retorno para os novos; `unclear`, a amostra não mostra direção. Compare vídeos de idades diferentes com cuidado, porque o antigo teve mais tempo para somar visualizações. Na dúvida, `unclear`.
 - `formats`: que tipo de vídeo existe, em que quantidade e como rende. Fontes: `v_r_tipo_idioma`, `v_desempenho`, `v_r_afirmacoes`.
 
-Para dizer que um vídeo rendeu, compare com a mediana do próprio canal (`vezes_a_mediana`), não só pelo total de visualizações.
+Os assuntos dos vídeos estão no `topics.json`; não os repita aqui. Para dizer que um vídeo rendeu, use a regra 9 da Parte 4, não só o total de visualizações.
 
 ## `creators.json`
 Pergunta geral: quem são os criadores que falam disso e como ganham dinheiro?
@@ -87,12 +119,14 @@ Pergunta geral: o que as pessoas pedem nos vídeos e nos comentários e o que os
 Fontes: `v_r_comentarios_base`, `v_r_comentarios_tema`, `v_r_afirmacoes_base`. Separe os comentários sobre o vídeo (`sobre_o_video = 1`) dos que falam do assunto. Um comentário sem resposta na coleta pode ter sido respondido depois ou em outro lugar.
 
 ## `summary.json`
-Releia os cinco capítulos e confira cada afirmação com a evidência dela. A que não passa sai ou diminui no capítulo de origem, antes de entrar no Resumo.
-- `opening`: o que os cinco capítulos respondem juntos sobre o YouTube deste mercado. Em `unknowns`, as faltas que mais limitam a leitura.
+Releia o `topics.json` e os cinco capítulos e confira cada afirmação com a evidência dela. A que não passa sai ou diminui no capítulo de origem, antes de entrar no Resumo.
+
+**O Resumo começa pelo que o conteúdo criado mostra:** quais temas têm mais vídeos que renderam, quais não renderam e o que separa uns dos outros, com os números e o tamanho da amostra. O que as marcas fazem vem no fim.
+- `opening`: o que o conteúdo criado e os capítulos respondem juntos sobre o YouTube deste mercado. Em `unknowns`, as faltas que mais limitam a leitura.
 - `conclusions`: o que se sustenta, da mais importante para a menos importante, uma ideia por conclusão, entendida sem abrir os capítulos. `markets` diz a quais mercados ela se aplica, e cada um precisa de evidência própria.
 - `reading.notCollected`: o que ficou de fora e por quê: buscas, vídeos sem transcrição, concorrente sem canal, coleta parcial ou bloqueada. As contagens do que foi lido o app já calcula; não as repita.
 
-Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente `chapterId`: `competitors`, `channel`, `content`, `creators` ou `opportunities`. Esse campo só existe em `conclusions`. A certeza de uma conclusão não passa da certeza dos achados em que ela se apoia.
+Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente `chapterId`: `topics`, `competitors`, `channel`, `content`, `creators` ou `opportunities`. O `topics.json` não traz evidências prontas: com `chapterId` `topics`, escreva a evidência no formato da Parte 5, do tipo `video`, com um vídeo citado em `videoIds`, ou `sample_count`, com o tema e a consulta em `method`. Esse campo só existe em `conclusions`. A certeza de uma conclusão não passa da certeza dos achados em que ela se apoia.
 
 ## Páginas da web, só em três listas
 `channel.measures`, `channel.cases` e `creators.payments` não saem da coleta. Só para elas, pesquise páginas públicas fora do YouTube, nos dois idiomas. Não entre em conta, não preencha formulário e não contorne captcha, bloqueio nem página paga. Abra a fonte original; o trecho mostrado na busca não sustenta afirmação. Depois de três buscas com palavras diferentes sem resultado, deixe a lista como `[]` e registre a falta em `unknowns`. Se você não tem acesso à web, faça o mesmo.
@@ -108,6 +142,17 @@ Copie cada evidência do capítulo de origem sem mudar nenhum campo e acrescente
 7. **O mercado vem do conteúdo, não do idioma.** `home` é o mercado de origem do `pesquisa.json`; `abroad`, o resto do mundo. Use-os quando o vídeo, o canal ou a página mostra o país. Quando você só tem o idioma, acrescente o aviso `market_from_language`; quando não dá para saber, use `unstated`. Nos campos que só aceitam `home` ou `abroad`, deixe o item de fora e registre a falta.
 8. **Nome de quem comentou não entra** em campo nenhum, nem apelido ou `@`. Em `sourceName` de comentário, escreva "Comentário no vídeo" e o título. Comentário com `@`, inclusive `@[removido]`, não serve como evidência: escolha outro, sem editar a frase.
 
+9. **Rendeu e não rendeu seguem uma regra só**, a mesma que o app aplica. Conte só o tema principal e nenhum vídeo de canal oficial. A idade vai da publicação até a data de `v_ref`. A mediana do canal só vale com 10 vídeos ou mais na lista (`n_lista >= 10`). Zero visualização em vídeo visto só na busca é não medido. Aplique na ordem:
+   - **sem base de comparação:** não há mediana do canal válida nem inscritos;
+   - **sem data:** há base, mas falta a data;
+   - **cedo para dizer:** menos de 60 dias no ar; não conta como fracasso;
+   - **rendeu:** 1.000 visualizações ou mais e, além disso, mais de 3 vezes a mediana do canal ou mais de 0,5 visualização por inscrito;
+   - **não rendeu:** toda base disponível é baixa, até 1 vez a mediana e menos de 0,2 visualização por inscrito; a base que falta não conta contra nem a favor;
+   - **no meio:** o resto.
+
+   Em "renderam X de Y", Y soma só rendeu, no meio e não rendeu.
+10. **O tamanho da amostra aparece sempre.** A mediana de um tema por idioma pede 3 vídeos medidos; a de vezes o normal do canal, 5. Abaixo disso, escreva "não medido". A busca do YouTube já traz os mais vistos: compare um tema com outro e não trate o resultado como taxa de sucesso.
+
 # Parte 5. Formato
 
 Escreva em português simples, exceto as citações. Cada arquivo tem todas as chaves do exemplo e nenhuma a mais. Lista sem item é `[]`.
@@ -116,9 +161,9 @@ Escreva em português simples, exceto as citações. Cada arquivo tem todas as c
 - **Achado** (`ownChannelUse`, `influence`, `searchOccupation`, `construction`, `formats`, `types` e `earnings`): `id`; `tag`, o assunto em uma palavra, ou `null`; `title`, o achado em uma frase completa; `reach`, em quantos casos e em que amostra, ou `null`; `market` (`home`, `abroad` ou `unstated`); `certainty`; `counterpoint`, o que contraria ou limita, ou `null`; `evidences`, ao menos uma.
 - **Evidência**: `kind` (`video`, `comment`, `page` ou `sample_count`); `text`; `isLiteral`; `language` do texto (`pt`, `en` ou `other`); `translation`, a tradução para o português, obrigatória quando o texto é literal e não está em português, ou `null`; `sourceName`; `url`; `method`; `publishedAt` (`AAAA`, `AAAA-MM`, `AAAA-MM-DD` ou `null`); `readAt`; `market`; `isInterested`; `warnings`.
 - `warnings`: `search_only`, visto só no resultado da busca; `unverified_quote`, frase não conferida na origem; `approximate_date`, data aproximada; `market_from_language`, mercado deduzido do idioma. Sem aviso, `[]`.
-- `market` aceita `unstated` nos achados, em `themes`, em `payments` e nas evidências. Em `crossReading`, `spaces` e `markets`, só `home` ou `abroad`.
+- `market` aceita `unstated` nos achados, em `payments` e nas evidências. Em `crossReading`, `spaces` e `markets`, só `home` ou `abroad`.
 - `id`: texto curto em minúsculas, sem acento, com `-` no lugar de espaço, sem repetir dentro da mesma lista.
-- Limites: 5.000 caracteres nos textos longos; 300 em `question`, `id`, `tag`, `title`, `reach`, `sourceName`, `topic`, `theme`, `measuredBy`, `company`, `toldBy`, `payer`, `network` e `value`.
+- Limites: 5.000 caracteres nos textos longos; 300 em `question`, `id`, `tag`, `title`, `reach`, `sourceName`, `topic`, `measuredBy`, `company`, `toldBy`, `payer`, `network` e `value`.
 
 Os exemplos usam um negócio inventado (conserto de bicicletas) e mostram só a forma. **Não copie nada deles para o resultado.** Troque `AAAA-MM-DD` pela data real.
 
@@ -328,33 +373,6 @@ Os exemplos usam um negócio inventado (conserto de bicicletas) e mostram só a 
           "sourceName": "Como regular o câmbio, canal de mecânica",
           "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
           "method": "Início da transcrição, lote transcricao-a; vídeo com 4 vezes a mediana do canal",
-          "publishedAt": null,
-          "readAt": "AAAA-MM-DD",
-          "market": "home",
-          "isInterested": false,
-          "warnings": ["market_from_language"]
-        }
-      ]
-    }
-  ],
-  "themes": [
-    {
-      "id": "regular-o-cambio",
-      "theme": "Regular o câmbio",
-      "direction": "unclear",
-      "market": "home",
-      "reading": "É o assunto com mais vídeos na amostra, mas as datas não mostram se cresce.",
-      "certainty": "low",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "11 dos 40 vídeos lidos tratam de câmbio",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Vídeos classificados da coleta",
-          "url": null,
-          "method": "Contagem por grupo de tema em v_r_afirmacoes_base, 40 vídeos",
           "publishedAt": null,
           "readAt": "AAAA-MM-DD",
           "market": "home",
@@ -582,9 +600,9 @@ Os exemplos usam um negócio inventado (conserto de bicicletas) e mostram só a 
 ```json
 {
   "opening": {
-    "question": "O que o YouTube mostra sobre quem quer consertar a bicicleta?",
+    "question": "O que os vídeos sobre conserto de bicicleta mostram, e quais rendem?",
     "answers": {
-      "home": "Há muita aula de conserto e pouca resposta sobre preço.",
+      "home": "Os vídeos que rendem mostram o defeito logo no início; há pouca resposta sobre preço.",
       "abroad": "A coleta trouxe poucos vídeos que mostram o país."
     },
     "certainty": "low",
@@ -594,6 +612,30 @@ Os exemplos usam um negócio inventado (conserto de bicicletas) e mostram só a 
     ]
   },
   "conclusions": [
+    {
+      "id": "defeito-no-inicio-rende",
+      "text": "Nos vídeos lidos, os que rendem mostram o defeito antes de apresentar o canal.",
+      "markets": ["home"],
+      "certainty": "low",
+      "evidences": [
+        {
+          "chapterId": "content",
+          "kind": "video",
+          "text": "olha o barulho que essa corrente tá fazendo",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como regular o câmbio, canal de mecânica",
+          "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX",
+          "method": "Início da transcrição, lote transcricao-a; vídeo com 4 vezes a mediana do canal",
+          "publishedAt": null,
+          "readAt": "AAAA-MM-DD",
+          "market": "home",
+          "isInterested": false,
+          "warnings": ["market_from_language"]
+        }
+      ]
+    },
     {
       "id": "preco-sem-resposta",
       "text": "Nos vídeos lidos, a pergunta sobre o preço do conserto aparece nos comentários e fica sem resposta.",
@@ -629,7 +671,7 @@ Os exemplos usam um negócio inventado (conserto de bicicletas) e mostram só a 
 
 # Parte 6. Conferir e gravar
 
-Valide cada capítulo assim que terminar, a partir da pasta `packages/infra/http`:
+Valide cada capítulo, inclusive o `topics.json`, assim que terminar, a partir da pasta `packages/infra/http`:
 
 ```bash
 pnpm exec tsx scripts/check-youtube-chapter.ts $P/chapters/competitors.json
@@ -639,12 +681,14 @@ O programa confere só a forma. Antes de gravar, confira você:
 - cada evidência diz o que a afirmação diz, e cada frase cabe no tamanho da prova;
 - com um script, cada citação literal de vídeo ou comentário existe no banco, e cada id de vídeo também;
 - cada número bate com uma consulta feita agora, depois da última classificação;
+- no `topics.json`, cada `topicId` existe, cada vídeo citado tem aquele tema como principal e cada leitura diz o tamanho da amostra;
+- o que falta está escrito como "não medido", nunca estimado;
 - cada evidência do Resumo existe igual no capítulo de origem, sem contar o `chapterId`;
 - nenhuma resposta de `home` se apoia só em material de fora;
 - não há nome de quem comentou, nem conselho sobre o que publicar;
 - não sobrou texto dos exemplos, `AAAA-MM-DD`, `XXXXXXXXXXX` nem endereço `example.com`.
 
-Com os seis capítulos válidos, grave a pesquisa inteira, também a partir de `packages/infra/http`:
+Com o `topics.json` e os seis capítulos válidos, grave a pesquisa inteira, também a partir de `packages/infra/http`:
 
 ```bash
 API_URL={{API_URL}} pnpm exec tsx scripts/load-youtube-research.ts $P/pesquisa.sqlite {{PROJECT_ID}}
@@ -652,7 +696,7 @@ API_URL={{API_URL}} pnpm exec tsx scripts/load-youtube-research.ts $P/pesquisa.s
 
 | Resultado | O que fazer |
 |---|---|
-| `Pesquisa do YouTube carregada` | Gravado. Confira com `GET {projeto}/youtube-research`. |
+| `Pesquisa do YouTube carregada` | Gravado. Confira com `GET {projeto}/youtube-research`, como explicado abaixo. |
 | `Capítulo ausente` ou `Capítulo inválido` | A mensagem diz o arquivo e o campo. Corrija só isso. |
 | resposta 400 | `error.fields` diz o campo e o motivo. Corrija na classificação ou no capítulo. Se faltar evidência, tire o item; nunca invente um valor para passar. |
 | resposta 404 `COMPETITOR_NOT_FOUND` | Um nome do `P/pesquisa.json` difere do que está no app. Corrija `name` letra por letra. |
@@ -660,7 +704,9 @@ API_URL={{API_URL}} pnpm exec tsx scripts/load-youtube-research.ts $P/pesquisa.s
 | resposta 413 | O conjunto passou de 5 MB. Pare e avise. Não apague vídeos do banco para caber. |
 | Outro erro | Guarde a mensagem inteira, pare e avise. Não altere o código, o banco nem a classificação só para o erro sumir. |
 
+**Confira os temas na resposta.** O campo `topics` traz os vídeos, as contagens e o resultado que o app calculou. Sem esse campo, a gravação dos temas faltou: volte ao passo 14 da Parte 2 e grave a pesquisa de novo. Compare cada número do `topics.json` e do Resumo com ele. Se diferirem, vale o do app: corrija o texto e grave outra vez.
+
 Se a gravação falhar três vezes ou se a API parar de responder, deixe tudo na pasta e avise. O trabalho não se perde: basta repetir o último comando.
 
 ## Resposta final
-Diga só: se a pesquisa foi gravada; quantos vídeos, canais e comentários foram analisados; o que a releitura da amostra mudou; o que mais limita a leitura, inclusive coleta parcial ou bloqueada; e os caminhos da pasta e da cópia da pesquisa anterior, se havia. Não escreva os JSON na conversa.
+Diga só: se a pesquisa foi gravada; quantos vídeos, canais e comentários foram analisados; quantos temas há, quantos vídeos eles somam, quantos dá para julgar e quantos ficaram sem base ou sem data; o que a releitura da amostra mudou; o que mais limita a leitura, inclusive coleta parcial ou bloqueada; e os caminhos da pasta e da cópia da pesquisa anterior, se havia. Não escreva os JSON na conversa.
