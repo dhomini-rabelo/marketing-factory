@@ -27,6 +27,7 @@ export function describeNotFound(code: string, variables?: string[]): string {
     COMPETITOR_NOT_FOUND: 'Competitor not found in the project list',
     LINKEDIN_ANALYSIS_NOT_FOUND: 'LinkedIn analysis not saved yet',
     INSTAGRAM_COLLECTION_NOT_FOUND: 'Instagram collection not found',
+    INSTAGRAM_POST_NOT_FOUND: 'Instagram post not found',
     SEO_ROUND_NOT_FOUND: 'SEO round not found',
     SEO_COMPETITOR_NOT_FOUND: 'Competitor has no data in this SEO round',
     SEARCH_SNAPSHOT_NOT_FOUND: 'Search snapshot not found',

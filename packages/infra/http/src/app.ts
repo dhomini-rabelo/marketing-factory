@@ -19,6 +19,8 @@ import { getDocument } from '@infra/http/routes/document/get-document'
 import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
 import { getInstagramCollection } from '@infra/http/routes/instagram/get-collection'
+import { getInstagramLibrary } from '@infra/http/routes/instagram/get-library'
+import { getInstagramPost } from '@infra/http/routes/instagram/get-post'
 import { listInstagramCollections } from '@infra/http/routes/instagram/list-collections'
 import { listInstagramLinks } from '@infra/http/routes/instagram/list-links'
 import { openInstagramCollection } from '@infra/http/routes/instagram/open-collection'
@@ -74,6 +76,8 @@ app.put(
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/links', listInstagramLinks)
 app.put('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', saveInstagramPost)
+app.get('/projects/:id/channels/instagram/collections/:collectionId/library', getInstagramLibrary)
+app.get('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', getInstagramPost)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)

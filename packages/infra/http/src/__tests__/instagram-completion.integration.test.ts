@@ -127,6 +127,7 @@ describe('instagram collection completion', () => {
     expect(beyond.status).toBe(201)
     expect(overLimit.body.pages.grok).toEqual({ used: 121, limit: 120 })
     expect(overLimit.body.status).toBe('partial')
+    expect(overLimit.body.posts).toEqual({ total: 0, discarded: 0, partial: 0, awaitingRead: 2 })
     expect(links.body.links.map((link) => link.code)).toEqual([FIRST_CODE, SECOND_CODE])
   })
 
@@ -141,10 +142,12 @@ describe('instagram collection completion', () => {
         missing: stopped,
       }),
     )
+    await sendPost(target, FIRST_CODE, makeFullPost(FIRST_CODE))
     const progress = await readProgress(target)
     const links = await readCollectedLinks(target)
 
     expect(progress.body.status).toBe('partial')
+    expect(progress.body.posts).toEqual({ total: 1, discarded: 0, partial: 0, awaitingRead: 0 })
     expect(progress.body.steps[0]).toEqual({
       step: 1,
       status: 'half',

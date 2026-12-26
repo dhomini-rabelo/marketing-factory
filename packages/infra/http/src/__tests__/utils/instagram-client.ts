@@ -1,5 +1,9 @@
 import type { InstagramCollectionHttp } from '@infra/http/presenters/instagram-collection-presenter'
 import type { InstagramCollectionProgressHttp } from '@infra/http/presenters/instagram-collection-presenter'
+import type {
+  InstagramDescribedPostHttp,
+  InstagramLibraryHttp,
+} from '@infra/http/presenters/instagram-library-presenter'
 import type { InstagramCollectedLinksHttp } from '@infra/http/presenters/instagram-links-presenter'
 import type { InstagramPostHttp } from '@infra/http/presenters/instagram-post-presenter'
 import type { InstagramSessionHttp } from '@infra/http/presenters/instagram-session-presenter'
@@ -232,5 +236,21 @@ export function sendPost<Body = InstagramPostHttp>(
     method: 'PUT',
     path: `${collectionPath(target)}/posts/${code}`,
     body: post,
+  })
+}
+
+export function readLibrary(target: InstagramTarget) {
+  return sendJson<InstagramLibraryHttp>({
+    baseUrl: target.app.baseUrl,
+    method: 'GET',
+    path: `${collectionPath(target)}/library`,
+  })
+}
+
+export function readPost<Body = InstagramDescribedPostHttp>(target: InstagramTarget, code: string) {
+  return sendJson<Body>({
+    baseUrl: target.app.baseUrl,
+    method: 'GET',
+    path: `${collectionPath(target)}/posts/${code}`,
   })
 }

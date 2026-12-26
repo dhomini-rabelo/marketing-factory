@@ -14,6 +14,7 @@ import {
   makeHashtagRecord,
   makeLinkRecord,
   makeSessionBlock,
+  readPost,
   sendPost,
   sendSessionBlock,
 } from '@infra/http/__tests__/utils/instagram-client'
@@ -168,6 +169,8 @@ describe('instagram collection routes', () => {
       notMeasured: notRead,
     })
     const progress = await getCollection(target.collectionId)
+    const detail = await readPost(target, code)
+    const { followers, publicPageViews, ...facts } = second.body.facts
 
     expect(first.status).toBe(201)
     expect(first.body.facts.caption).toBeNull()
@@ -196,6 +199,24 @@ describe('instagram collection routes', () => {
       notMeasured: notRead,
     })
     expect(progress.body.steps[0].sessions).toBe(2)
+    expect(detail.status).toBe(200)
+    expect(detail.body).toEqual({
+      ...second.body,
+      facts,
+      publicPageViews: { value: publicPageViews, readAt: post.readAt, reason: null },
+      followers: {
+        value: followers,
+        readAt: null,
+        source: post.link,
+        reason: notRead['facts.followers'],
+      },
+      videoTabViews: { value: null, readAt: null, handle: null, reason: 'video-tab-not-read' },
+      viewsPerFollower: null,
+      viewsPerFollowerReason: 'followers-not-measured',
+      timesNormal: null,
+      timesNormalReason: 'video-tab-not-read',
+      timesNormalMark: null,
+    })
   })
 
   it('refuses a value left out without the reason and saves nothing', async () => {
@@ -282,9 +303,7 @@ describe('instagram collection routes', () => {
           step: 2,
           status: 'not-started',
           sessions: 0,
-          missing: [
-            { part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' },
-          ],
+          missing: [{ part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }],
         },
       ],
       pages: {
