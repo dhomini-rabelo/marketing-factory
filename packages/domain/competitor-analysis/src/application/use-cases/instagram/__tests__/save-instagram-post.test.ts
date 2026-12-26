@@ -1,0 +1,426 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createID } from '@domain/base'
+import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
+import { makeInstagramProfile } from '@domain/competitor-analysis/application/__tests__/factories/instagram-profile'
+import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
+import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
+import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-post'
+import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
+import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
+import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
+import { InstagramPartAlreadySavedError } from '@domain/competitor-analysis/application/errors/instagram-part-already-saved-error'
+import type {
+  InstagramPostDelivery,
+  InstagramTopicDelivery,
+} from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
+import { SaveInstagramPostUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/save-instagram-post'
+import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
+import { InstagramFormat } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
+import {
+  InstagramAccountType,
+  InstagramClaudeReading,
+  InstagramPostFacts,
+  InstagramPublishedAtSource,
+  InstagramTopicOrigin,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-post'
+import { InstagramLanguage } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
+import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
+import { FieldErrorCode, FieldsValidationError, Project } from '@domain/projects'
+
+const FIRST_READ = '2026-12-26T15:00:00-03:00'
+const LATER_READ = '2026-12-26T18:00:00-03:00'
+const EARLIER_READ = '2026-12-26T12:00:00-03:00'
+const CODE = 'DgFw8w-xrJD'
+const POST_LINK = `https://www.instagram.com/p/${CODE}/`
+const REEL_LINK = `https://www.instagram.com/reel/${CODE}/`
+const ACCOUNT = 'mpaige13'
+const SPEECH = [{ startSeconds: 0, endSeconds: 2.5, text: 'stop taking notes' }]
+
+const topic = (overrides: Partial<InstagramTopicDelivery> = {}): InstagramTopicDelivery => ({
+  topic: InstagramTopic.AI_MEETING_NOTES,
+  confirmed: true,
+  reason: 'shows the meeting notes app',
+  origin: InstagramTopicOrigin.HASHTAG,
+  source: 'ainotetaker',
+  ...overrides,
+})
+
+const facts = (overrides: Partial<InstagramPostFacts> = {}): Partial<InstagramPostFacts> => ({
+  followers: 56700,
+  publicPageViews: 954000,
+  likes: 54300,
+  comments: 8115,
+  durationSeconds: 42.1,
+  firstSentence: 'stop taking notes',
+  caption: 'meeting notes',
+  captionHashtags: ['ainotetaker'],
+  mentionedBrands: [],
+  screenText: 'never take notes again',
+  whatHappens: 'she records a meeting',
+  ending: 'asks to comment',
+  speechLanguage: 'en',
+  ...overrides,
+})
+
+const claudeReading = (
+  overrides: Partial<InstagramClaudeReading> = {},
+): Partial<InstagramClaudeReading> => ({
+  openingType: 'command',
+  opening: 'tells the viewer to stop',
+  structure: 'problem and demonstration',
+  whyItWorked: 'common pain',
+  comparedWith: 'twice the usual views',
+  ...overrides,
+})
+
+const delivery = (overrides: Partial<InstagramPostDelivery> = {}): InstagramPostDelivery => ({
+  link: POST_LINK,
+  readAt: FIRST_READ,
+  account: ACCOUNT,
+  accountType: InstagramAccountType.CREATOR,
+  language: InstagramLanguage.ENGLISH,
+  publishedAt: '2026-11-24',
+  publishedAtSource: InstagramPublishedAtSource.LINK_CODE,
+  format: InstagramFormat.VIDEO,
+  topics: [topic()],
+  facts: facts(),
+  claudeReading: claudeReading(),
+  ...overrides,
+})
+
+const completion = (overrides: Partial<InstagramPostDelivery> = {}): InstagramPostDelivery => ({
+  link: POST_LINK,
+  readAt: LATER_READ,
+  publishedAt: '2026-11-24',
+  publishedAtSource: InstagramPublishedAtSource.LINK_CODE,
+  format: InstagramFormat.VIDEO,
+  ...overrides,
+})
+
+describe('SaveInstagramPostUseCase', () => {
+  let projectRepository: InMemoryProjectRepository
+  let collectionRepository: InMemoryInstagramCollectionRepository
+  let sessionRepository: InMemoryInstagramSessionRepository
+  let postRepository: InMemoryInstagramPostRepository
+  let project: Project
+  let collection: InstagramCollection
+  let sut: SaveInstagramPostUseCase
+
+  const save = (postDelivery: InstagramPostDelivery) =>
+    sut.execute({
+      projectId: project.id.toValue(),
+      collectionId: 'latest',
+      code: CODE,
+      delivery: postDelivery,
+    })
+
+  const registerCompetitorAccount = () => {
+    sessionRepository.profiles = [
+      makeInstagramProfile({
+        collectionId: collection.id,
+        handle: ACCOUNT,
+        competitorId: createID(),
+      }),
+    ]
+  }
+
+  const refusal = (postDelivery: InstagramPostDelivery) =>
+    save(postDelivery).catch((caught: unknown) => caught)
+
+  const refusedIssues = async (postDelivery: InstagramPostDelivery) => {
+    const error = await refusal(postDelivery)
+
+    if (!(error instanceof FieldsValidationError)) {
+      throw new Error('The post was not refused by its fields')
+    }
+
+    return error.fields.map(({ field, code }) => ({ field, code }))
+  }
+
+  const conflictingFields = async (postDelivery: InstagramPostDelivery) => {
+    const error = await refusal(postDelivery)
+
+    if (!(error instanceof InstagramPartAlreadySavedError)) {
+      throw new Error('The post was not refused by a conflict')
+    }
+
+    return error.fields
+  }
+
+  beforeEach(() => {
+    projectRepository = new InMemoryProjectRepository()
+    collectionRepository = new InMemoryInstagramCollectionRepository()
+    sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
+    postRepository = new InMemoryInstagramPostRepository()
+    project = makeProject()
+    projectRepository.items.push(project)
+    collection = makeInstagramCollection({ projectId: project.id })
+    collectionRepository.collections = [collection]
+    sut = new SaveInstagramPostUseCase({
+      project: projectRepository,
+      instagramCollection: collectionRepository,
+      instagramSession: sessionRepository,
+      instagramPost: postRepository,
+    })
+  })
+
+  it('saves a new post with its topic and dates each number that is read again', async () => {
+    const { post, topics, wasCreated } = await save(delivery())
+
+    expect(wasCreated).toBe(true)
+    expect(post).toMatchObject({
+      code: CODE,
+      link: POST_LINK,
+      followersReadAt: new Date(FIRST_READ),
+      publicPageViewsReadAt: new Date(FIRST_READ),
+      likesReadAt: new Date(FIRST_READ),
+      commentsReadAt: new Date(FIRST_READ),
+    })
+    expect(topics).toEqual([{ ...topic(), collectionId: collection.id, code: CODE }])
+    expect(postRepository.states).toEqual([{ post, topics }])
+  })
+
+  it('refuses an empty field without reason, naming it, and saves nothing', async () => {
+    const issues = await refusedIssues(delivery({ facts: facts({ likes: null }) }))
+
+    expect(issues).toEqual([
+      { field: 'facts.likes', code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON },
+    ])
+    expect(postRepository.states).toEqual([])
+  })
+
+  it('refuses a reason given for a field that arrived filled', async () => {
+    const issues = await refusedIssues(delivery({ notMeasured: { 'facts.likes': 'hidden' } }))
+
+    expect(issues).toEqual([
+      { field: 'facts.likes', code: CompetitorAnalysisErrorCode.REASON_FOR_MEASURED_FIELD },
+    ])
+    expect(postRepository.states).toEqual([])
+  })
+
+  it('saves a post without account when the reason is given', async () => {
+    const { post } = await save(
+      delivery({ account: null, notMeasured: { account: 'the page does not show it' } }),
+    )
+
+    expect(post.account).toBeNull()
+    expect(post.notMeasured).toEqual({ account: 'the page does not show it' })
+  })
+
+  it('completes the empty fields of a saved post and drops their reasons', async () => {
+    await save(
+      delivery({
+        facts: facts({ caption: null }),
+        claudeReading: claudeReading({ opening: null }),
+        notMeasured: {
+          'facts.caption': 'not read yet',
+          'claudeReading.opening': 'video not seen',
+        },
+      }),
+    )
+
+    const { post, wasCreated } = await save(
+      completion({
+        facts: { caption: 'meeting notes' },
+        claudeReading: { opening: 'tells the viewer to stop' },
+      }),
+    )
+
+    expect(wasCreated).toBe(false)
+    expect(post.facts).toEqual({ ...facts(), speech: null })
+    expect(post.claudeReading).toEqual(claudeReading())
+    expect(post.account).toBe(ACCOUNT)
+    expect(post.notMeasured).toEqual({})
+    expect(postRepository.states).toHaveLength(1)
+  })
+
+  it.each<[string, Partial<InstagramPostDelivery>]>([
+    ['account', { account: 'another' }],
+    ['publishedAt', { publishedAt: '2026-11-25' }],
+    ['facts.caption', { facts: { caption: 'another caption' } }],
+    ['accountType', { accountType: InstagramAccountType.BRAND }],
+  ])('refuses to overwrite %s and keeps the saved post', async (field, overrides) => {
+    await save(delivery())
+    const stored = postRepository.states
+
+    const fields = await conflictingFields(completion(overrides))
+
+    expect(fields).toEqual([field])
+    expect(postRepository.states).toEqual(stored)
+  })
+
+  const newNumbers = { followers: 60000, publicPageViews: 990000, likes: 55000, comments: 8200 }
+
+  it('replaces the numbers and their dates with a later reading', async () => {
+    await save(delivery())
+
+    const { post } = await save(completion({ facts: newNumbers }))
+
+    expect(post.facts).toMatchObject(newNumbers)
+    expect(post).toMatchObject({
+      followersReadAt: new Date(LATER_READ),
+      publicPageViewsReadAt: new Date(LATER_READ),
+      likesReadAt: new Date(LATER_READ),
+      commentsReadAt: new Date(LATER_READ),
+    })
+  })
+
+  it.each([
+    ['the same date', FIRST_READ],
+    ['an earlier date', EARLIER_READ],
+  ])('accepts different numbers read on %s without replacing them', async (_, readAt) => {
+    await save(delivery())
+
+    const { post } = await save(completion({ readAt, facts: newNumbers }))
+
+    expect(post.facts).toMatchObject({
+      followers: 56700,
+      publicPageViews: 954000,
+      likes: 54300,
+      comments: 8115,
+    })
+    expect(post).toMatchObject({
+      followersReadAt: new Date(FIRST_READ),
+      publicPageViewsReadAt: new Date(FIRST_READ),
+      likesReadAt: new Date(FIRST_READ),
+      commentsReadAt: new Date(FIRST_READ),
+    })
+  })
+
+  it('keeps the number and its date when a later reading comes empty', async () => {
+    await save(delivery())
+
+    const { post } = await save(
+      completion({ facts: { likes: null }, notMeasured: { 'facts.likes': 'hidden' } }),
+    )
+
+    expect(post.facts.likes).toBe(54300)
+    expect(post.likesReadAt).toEqual(new Date(FIRST_READ))
+    expect(post.notMeasured).toEqual({})
+  })
+
+  it('dates only the views when they come new beside empty likes', async () => {
+    await save(delivery())
+
+    const { post } = await save(completion({ facts: { likes: null, publicPageViews: 990000 } }))
+
+    expect(post.facts).toMatchObject({ likes: 54300, publicPageViews: 990000 })
+    expect(post.publicPageViewsReadAt).toEqual(new Date(LATER_READ))
+    expect(post.likesReadAt).toEqual(new Date(FIRST_READ))
+    expect(post.followersReadAt).toEqual(new Date(FIRST_READ))
+    expect(post.commentsReadAt).toEqual(new Date(FIRST_READ))
+  })
+
+  it('fills an empty number with a reading older than the saved post', async () => {
+    await save(
+      delivery({ facts: facts({ likes: null }), notMeasured: { 'facts.likes': 'hidden' } }),
+    )
+
+    const { post } = await save(completion({ readAt: EARLIER_READ, facts: { likes: 100 } }))
+
+    expect(post.facts.likes).toBe(100)
+    expect(post.likesReadAt).toEqual(new Date(EARLIER_READ))
+    expect(post.notMeasured).toEqual({})
+  })
+
+  it('adds a second topic beside the first one', async () => {
+    await save(delivery())
+
+    const { topics } = await save(
+      completion({ topics: [topic({ topic: InstagramTopic.TRANSCRIPTION })] }),
+    )
+
+    expect(topics.map((saved) => saved.topic)).toEqual([
+      InstagramTopic.AI_MEETING_NOTES,
+      InstagramTopic.TRANSCRIPTION,
+    ])
+  })
+
+  it('keeps the first reason and source of a topic that arrives again', async () => {
+    await save(delivery())
+
+    const { topics } = await save(
+      completion({ topics: [topic({ reason: 'another reason', source: 'meetingnotes' })] }),
+    )
+
+    expect(topics).toEqual([{ ...topic(), collectionId: collection.id, code: CODE }])
+  })
+
+  it('refuses a saved topic with another confirmation', async () => {
+    await save(delivery())
+
+    const fields = await conflictingFields(completion({ topics: [topic({ confirmed: false })] }))
+
+    expect(fields).toEqual(['topics[0].confirmed'])
+    expect(postRepository.states[0]?.topics[0]?.confirmed).toBe(true)
+  })
+
+  it('saves the speech of a post from a competitor account', async () => {
+    registerCompetitorAccount()
+
+    const { post } = await save(delivery({ facts: facts({ speech: SPEECH }) }))
+
+    expect(post.facts.speech).toEqual(SPEECH)
+  })
+
+  it('refuses the speech of a post from another account', async () => {
+    const issues = await refusedIssues(delivery({ facts: facts({ speech: SPEECH }) }))
+
+    expect(issues).toEqual([{ field: 'facts.speech', code: FieldErrorCode.INVALID_OPTION }])
+    expect(postRepository.states).toEqual([])
+  })
+
+  it('asks a competitor account why the speech is empty', async () => {
+    registerCompetitorAccount()
+
+    const issues = await refusedIssues(delivery())
+
+    expect(issues).toEqual([
+      { field: 'facts.speech', code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON },
+    ])
+  })
+
+  it('accepts a post without topic only from a competitor account', async () => {
+    const withoutTopic = delivery({
+      topics: [],
+      notMeasured: { 'facts.speech': 'the video has no speech' },
+    })
+
+    const issues = await refusedIssues(withoutTopic)
+    registerCompetitorAccount()
+    const { topics } = await save(withoutTopic)
+
+    expect(issues).toEqual([{ field: 'topics', code: FieldErrorCode.REQUIRED }])
+    expect(topics).toEqual([])
+  })
+
+  it('marks a post as unavailable without erasing what was read', async () => {
+    const first = await save(delivery())
+
+    const { post, topics } = await save(completion({ unavailableSince: LATER_READ }))
+    const again = await save(completion({ unavailableSince: '2026-12-27T10:00:00-03:00' }))
+
+    expect(post).toEqual({ ...first.post, unavailableSince: new Date(LATER_READ) })
+    expect(topics).toEqual(first.topics)
+    expect(again.post.unavailableSince).toEqual(new Date(LATER_READ))
+  })
+
+  it('takes the reel link of a saved post as the same post and keeps the first link', async () => {
+    await save(delivery())
+
+    const { post, wasCreated } = await save(completion({ link: REEL_LINK }))
+
+    expect(wasCreated).toBe(false)
+    expect(post.link).toBe(POST_LINK)
+    expect(postRepository.states).toHaveLength(1)
+  })
+
+  it('refuses the link of another post', async () => {
+    const issues = await refusedIssues(
+      delivery({ link: 'https://www.instagram.com/p/Dex7_dYBDo4/' }),
+    )
+
+    expect(issues).toEqual([{ field: 'link', code: CompetitorAnalysisErrorCode.INVALID_URL }])
+    expect(postRepository.states).toEqual([])
+  })
+})

@@ -1,0 +1,70 @@
+import { ID } from '@domain/base'
+import type { InstagramPostDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
+import type {
+  InstagramClaudeReading,
+  InstagramPost,
+  InstagramPostFacts,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-post'
+
+const EMPTY_FACTS: InstagramPostFacts = {
+  followers: null,
+  publicPageViews: null,
+  likes: null,
+  comments: null,
+  durationSeconds: null,
+  firstSentence: null,
+  caption: null,
+  captionHashtags: null,
+  mentionedBrands: null,
+  screenText: null,
+  whatHappens: null,
+  ending: null,
+  speechLanguage: null,
+  speech: null,
+}
+
+const EMPTY_CLAUDE_READING: InstagramClaudeReading = {
+  openingType: null,
+  opening: null,
+  structure: null,
+  whyItWorked: null,
+  comparedWith: null,
+}
+
+export function buildInstagramPost(input: {
+  collectionId: ID
+  code: string
+  delivery: InstagramPostDelivery
+}): InstagramPost {
+  const { collectionId, code, delivery } = input
+  const readAt = new Date(delivery.readAt)
+  const facts = fillFields(EMPTY_FACTS, delivery.facts ?? {})
+  const dateOfReading = (value: number | null) => (value === null ? null : readAt)
+
+  return {
+    collectionId,
+    code,
+    link: delivery.link,
+    account: delivery.account ?? null,
+    accountType: delivery.accountType ?? null,
+    language: delivery.language ?? null,
+    publishedAt: new Date(delivery.publishedAt),
+    publishedAtSource: delivery.publishedAtSource,
+    format: delivery.format,
+    readAt,
+    unavailableSince: delivery.unavailableSince ? new Date(delivery.unavailableSince) : null,
+    facts,
+    claudeReading: fillFields(EMPTY_CLAUDE_READING, delivery.claudeReading ?? {}),
+    followersReadAt: dateOfReading(facts.followers),
+    publicPageViewsReadAt: dateOfReading(facts.publicPageViews),
+    likesReadAt: dateOfReading(facts.likes),
+    commentsReadAt: dateOfReading(facts.comments),
+    notMeasured: delivery.notMeasured ?? {},
+  }
+}
+
+function fillFields<Fields extends object>(empty: Fields, delivered: Partial<Fields>): Fields {
+  const keys = Object.keys(empty) as (keyof Fields)[]
+
+  return Object.fromEntries(keys.map((key) => [key, delivered[key] ?? null])) as Fields
+}
