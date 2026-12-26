@@ -6,6 +6,7 @@ import {
   makeXMetrics,
   makeXPost,
   makeXRepresentative,
+  makeXRepresentativePost,
 } from '@domain/competitor-analysis/application/__tests__/factories/x-competitor'
 import {
   makeXCategoryDocument,
@@ -99,7 +100,7 @@ beforeEach(() => {
         signals: [makeXSignal({ id: 's1' })],
         representatives: [
           makeXRepresentative({
-            posts: [makeXPost({ url: 'https://x.com/ana/status/150' })],
+            posts: [makeXRepresentativePost({ url: 'https://x.com/ana/status/150' })],
           }),
         ],
       }),

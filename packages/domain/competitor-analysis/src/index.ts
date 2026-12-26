@@ -24,6 +24,7 @@ export * from '@domain/competitor-analysis/application/repositories/youtube-rese
 
 // @domain/competitor-analysis/application/types
 export * from '@domain/competitor-analysis/application/types/repositories'
+export * from '@domain/competitor-analysis/application/types/x-competitor-input'
 export * from '@domain/competitor-analysis/application/types/x-input'
 
 // @domain/competitor-analysis/application/errors
@@ -33,6 +34,7 @@ export * from '@domain/competitor-analysis/application/errors/seo-competitor-alr
 export * from '@domain/competitor-analysis/application/errors/seo-document-already-saved-error'
 
 // @domain/competitor-analysis/application/validation
+export * from '@domain/competitor-analysis/application/utils/fill-x-competitor-defaults'
 export * from '@domain/competitor-analysis/application/validation/channel-analysis'
 export * from '@domain/competitor-analysis/application/validation/competitors'
 export * from '@domain/competitor-analysis/application/validation/x-round'

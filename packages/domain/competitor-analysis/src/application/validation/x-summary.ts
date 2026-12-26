@@ -3,6 +3,7 @@ import type { XInput } from '@domain/competitor-analysis/application/types/x-inp
 import { toXReferenceKey } from '@domain/competitor-analysis/application/utils/x-url'
 import {
   checkItemsLimit,
+  checkOptionalText,
   checkTextField,
 } from '@domain/competitor-analysis/application/validation/field-issues'
 import {
@@ -54,7 +55,7 @@ export function checkXSummary(input: {
         value: item.claim,
         maxLength: X_MAX_LENGTH.INTERPRETATION,
       }),
-      checkTextField({
+      checkOptionalText({
         field: `summary[${index}].useForUs`,
         value: item.useForUs,
         maxLength: X_MAX_LENGTH.INTERPRETATION,

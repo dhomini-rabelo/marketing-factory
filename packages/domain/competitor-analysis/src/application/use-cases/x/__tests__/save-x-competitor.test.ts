@@ -5,6 +5,7 @@ import {
   makeXMention,
   makeXPost,
   makeXRepresentative,
+  makeXRepresentativePost,
   makeXVideo,
 } from '@domain/competitor-analysis/application/__tests__/factories/x-competitor'
 import {
@@ -84,7 +85,19 @@ function makeFullDocument(): XCompetitorDocument {
       }),
     ],
     mentions: [makeXMention()],
-    mentionSearches: [{ query: 'acme', status: makeSearchStatus(), resultsRead: 1, valid: 1 }],
+    mentionSearches: [
+      {
+        query: 'acme',
+        status: makeSearchStatus(),
+        resultsRead: 1,
+        valid: 1,
+        purpose: null,
+        start: null,
+        end: null,
+        reachedLimit: null,
+        outcome: null,
+      },
+    ],
     signals: [
       makeXSignal({ id: 's1', sourceUrl: 'https://twitter.com/acme/status/100' }),
       makeXSignal({
@@ -107,15 +120,7 @@ function makeFullDocument(): XCompetitorDocument {
     representatives: [
       makeXRepresentative({
         posts: [
-          {
-            url: 'https://x.com/ana/status/300',
-            publishedAt: '2026-10-01',
-            text: '',
-            textTruncated: false,
-            format: makeXPost().format,
-            metrics: makeXPost().metrics,
-            metricsApproximate: false,
-          },
+          makeXRepresentativePost({ publishedAt: '2026-10-01', text: '' }),
         ],
       }),
     ],
@@ -248,6 +253,7 @@ describe('SaveXCompetitorUseCase', () => {
         inside: XStageStatus.NOT_STARTED,
         conversations: XStageStatus.NOT_STARTED,
         mentions: XStageStatus.DONE,
+        reputation: XStageStatus.NOT_STARTED,
         people: XStageStatus.NOT_STARTED,
       },
       recent: { ...base.recent, start: null, end: null },
@@ -315,6 +321,26 @@ describe('SaveXCompetitorUseCase', () => {
     })
 
     expect(issues).toEqual(['status:INVALID_OPTION', 'summary:REQUIRED'])
+  })
+
+  it('refuses a complete collection that does not report the reputation stage', async () => {
+    const { reputation: _reputation, ...stages } = makeXCompetitorDocument().stages
+
+    const issues = await listIssues({ stages: stages as XCompetitorDocument['stages'] })
+
+    expect(issues).toEqual(['status:INVALID_OPTION', 'summary:REQUIRED'])
+  })
+
+  it('saves the fields a collection does not send as empty values', async () => {
+    const {
+      brandReplySearch: _brandReplySearch,
+      events: _events,
+      ...base
+    } = makeXCompetitorDocument({ status: XCollectionStatus.PARTIAL })
+
+    const response = await save(base as XCompetitorDocument)
+
+    expect(response.competitor.props.data).toMatchObject({ brandReplySearch: null, events: [] })
   })
 
   it('accepts an unfinished collection as partial', async () => {

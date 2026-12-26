@@ -63,6 +63,7 @@ export function buildXSignal(input: {
     date: '2026-12-10',
     sourceUrl,
     brandReplied,
+    itemUrl: null,
   }
 }
 
@@ -115,6 +116,17 @@ export function buildXFilledCompetitor(period: XPeriod) {
         rivals: ['Otter.ai'],
         metrics,
         metricsApproximate: false,
+        speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
+        switch: null,
+        brandResponse: {
+          status: 'none_public',
+          by: null,
+          date: null,
+          url: null,
+          text: null,
+          textPt: null,
+        },
+        eventId: null,
       },
     ],
     representatives: [
@@ -130,6 +142,14 @@ export function buildXFilledCompetitor(period: XPeriod) {
         evidence: 'A empresa o apresenta como fundador',
         evidenceUrl: buildXPostUrl('tldview', '105'),
         foundVia: 'read_posts',
+        roleType: 'founder',
+        reading: {
+          start: period.start,
+          end: period.end,
+          originalsRead: 1,
+          reachedLimit: false,
+          isContinuous: true,
+        },
         posts: [
           {
             url: REPRESENTATIVE_POST_URL,
@@ -139,6 +159,17 @@ export function buildXFilledCompetitor(period: XPeriod) {
             format: 'text',
             metrics,
             metricsApproximate: false,
+            source: 'recent',
+            about: 'product',
+            textPt: 'Como construímos o tl;dv',
+            theme: null,
+            opening: 'other',
+            language: 'en',
+            isThread: false,
+            video: null,
+            opened: false,
+            repliesRead: 0,
+            whyItWorked: null,
           },
         ],
       },

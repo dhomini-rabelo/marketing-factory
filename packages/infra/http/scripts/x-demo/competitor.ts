@@ -158,7 +158,7 @@ export function buildCompetitorDocument(input: CompetitorInput) {
     status: 'complete',
     profile: buildProfile(company, strength),
     period: { start: period.start, end: period.end },
-    stages: { recent: 'done', best: 'done', inside: 'done', conversations: 'done', mentions: 'done', people: 'done' },
+    stages: { recent: 'done', best: 'done', inside: 'done', conversations: 'done', mentions: 'done', reputation: 'done', people: 'done' },
     recent: { start: recentStart, end: today, oldestPostRead: recentStart, reachedLimit: false, wasInterrupted: false, isContinuous: true },
     coverage: period.quarters.map(({ quarter, start, end }) => ({
       quarter,

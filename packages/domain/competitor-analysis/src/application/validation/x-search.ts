@@ -17,7 +17,7 @@ import {
 
 export function checkXSearch(input: {
   field: string
-  search: XInput<XMentionSearch>
+  search: XInput<Pick<XMentionSearch, 'query' | 'status' | 'resultsRead' | 'valid'>>
 }): (FieldIssue | null)[] {
   const { field, search } = input
 

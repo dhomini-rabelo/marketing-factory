@@ -61,6 +61,8 @@ export function buildXPost({ handle, postId, publishedOn, likes, source = 'recen
     promise: null,
     whyItWorked: null,
     video: null,
+    isReply: false,
+    replyTo: null,
   }
 }
 
@@ -115,6 +117,7 @@ export function buildXCompetitor({ period, handle, posts }: XCompetitorInput) {
       inside: 'done',
       conversations: 'done',
       mentions: 'done',
+      reputation: 'done',
       people: 'done',
     },
     recent: {
@@ -131,7 +134,30 @@ export function buildXCompetitor({ period, handle, posts }: XCompetitorInput) {
     posts,
     signals: [],
     mentions: [],
-    mentionSearches: [{ query: '@tldview', status: 'done', resultsRead: 0, valid: 0 }],
+    mentionSearches: [
+      {
+        query: '@tldview',
+        status: 'done',
+        resultsRead: 0,
+        valid: 0,
+        purpose: 'handle',
+        start: null,
+        end: null,
+        reachedLimit: false,
+        outcome: 'confirmed_empty',
+      },
+    ],
+    brandReplySearch: {
+      query: `from:${handle} filter:replies`,
+      status: 'done',
+      resultsRead: 0,
+      valid: 0,
+      start: null,
+      end: null,
+      reachedLimit: false,
+      outcome: 'confirmed_empty',
+    },
+    events: [],
     positioning: { promise: null, audience: null, proof: null, difference: null },
     summary: ['Demo curta', 'Ritmo semanal', 'Foco em integrações'].map((claim) => ({
       claim,

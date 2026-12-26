@@ -10,6 +10,8 @@ import {
   XProfileStatus,
   XSearchCheckStatus,
   XSearchMethod,
+  XSearchOutcome,
+  XSearchStatus,
   XSignal,
   XSignalKind,
   XSignalOrigin,
@@ -53,6 +55,7 @@ export function makeXSignal(overrides: Partial<XSignal> = {}): XSignal {
     date: '2026-12-01',
     sourceUrl: 'https://x.com/i/status/1',
     brandReplied: null,
+    itemUrl: null,
     ...overrides,
   }
 }
@@ -93,6 +96,7 @@ export function makeXCompetitorDocument(
       inside: XStageStatus.DONE,
       conversations: XStageStatus.DONE,
       mentions: XStageStatus.DONE,
+      reputation: XStageStatus.DONE,
       people: XStageStatus.DONE,
     },
     recent: {
@@ -118,6 +122,17 @@ export function makeXCompetitorDocument(
     signals: [],
     mentions: [],
     mentionSearches: [],
+    brandReplySearch: {
+      query: 'from:acme filter:replies',
+      status: XSearchStatus.DONE,
+      resultsRead: 0,
+      valid: 0,
+      start: null,
+      end: null,
+      reachedLimit: false,
+      outcome: XSearchOutcome.CONFIRMED_EMPTY,
+    },
+    events: [],
     positioning: { promise: null, audience: null, proof: null, difference: null },
     summary: [],
     representatives: [],

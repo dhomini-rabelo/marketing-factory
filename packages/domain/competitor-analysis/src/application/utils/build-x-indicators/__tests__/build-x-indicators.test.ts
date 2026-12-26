@@ -270,6 +270,10 @@ describe('buildXIndicators', () => {
       rivals: [],
       metrics: makeXMetrics(),
       metricsApproximate: false,
+      speaker: null,
+      switch: null,
+      brandResponse: null,
+      eventId: null,
     }
 
     const counted = build([competitor('Acme', { signals, mentions: [mention] })])

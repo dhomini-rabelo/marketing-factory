@@ -2,9 +2,11 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ID, createID } from '@domain/base'
 import {
   XCollectionStatus,
+  XCompetitorDocument,
   XRound,
   XRoundDocumentKind,
   XRoundProps,
+  XStageStatus,
   XTool,
 } from '@domain/competitor-analysis'
 import {
@@ -113,6 +115,33 @@ describe('SqliteXRoundRepository', () => {
     expect(found?.id.isEqual(competitor.id)).toBe(true)
     expect(found?.props).toEqual(competitor.props)
     expect(await repository.findCompetitor({ roundId: round.id, normalizedName: 'beta' })).toBeNull()
+  })
+
+  it('reads a competitor saved before the reputation stage as partial, with the new fields empty', async () => {
+    const round = await createRound()
+    const document = makeXCompetitorDocument()
+    const {
+      brandReplySearch: _brandReplySearch,
+      events: _events,
+      stages: { reputation: _reputation, ...oldStages },
+      ...oldDocument
+    } = document
+    const competitor = makeXCompetitorData({
+      roundId: round.id,
+      name: 'Acme',
+      data: { ...oldDocument, stages: oldStages } as XCompetitorDocument,
+    })
+    await repository.saveCompetitor(competitor)
+
+    const found = await repository.findCompetitor({ roundId: round.id, normalizedName: 'acme' })
+
+    expect(found?.props.data).toEqual({
+      ...document,
+      status: XCollectionStatus.PARTIAL,
+      stages: { ...document.stages, reputation: XStageStatus.NOT_STARTED },
+      brandReplySearch: null,
+      events: [],
+    })
   })
 
   it('replaces the competitor saved again, keeping its id and its place in the list', async () => {

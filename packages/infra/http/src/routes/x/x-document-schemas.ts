@@ -7,6 +7,9 @@ export const xOptionalText = z.string().nullable()
 export const xOptionalNumber = z.number().nullable()
 export const xOptionalFlag = z.boolean().nullable()
 export const xTextList = z.array(z.string())
+export const xNullishText = z.string().nullish()
+export const xNullishNumber = z.number().nullish()
+export const xNullishFlag = z.boolean().nullish()
 
 export const xLimitsSchema = z.object({
   postsSeen: xNumber,
@@ -45,10 +48,11 @@ export const xSignalSchema = z.object({
   date: xOptionalText,
   sourceUrl: xText,
   brandReplied: xOptionalFlag,
+  itemUrl: xNullishText.transform((value) => value ?? null),
 })
 
 export const xSummaryItemSchema = z.object({
   claim: xText,
   evidenceUrls: xTextList,
-  useForUs: xText,
+  useForUs: xNullishText.transform((value) => value ?? null),
 })

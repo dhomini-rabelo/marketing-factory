@@ -1,13 +1,13 @@
 import { createID } from '@domain/base'
 import {
   XCompetitorData,
-  XCompetitorDocument,
   XExpectedCompetitor,
   XRound,
   XRoundDocument,
   XRoundDocumentKind,
   XRoundDocumentProps,
   XTool,
+  readSavedXCompetitor,
 } from '@domain/competitor-analysis'
 import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
@@ -82,7 +82,7 @@ export class XRoundMapper {
       roundId: createID(record.roundId),
       name: record.name,
       normalizedName: record.normalizedName,
-      data: JSON.parse(record.data) as XCompetitorDocument,
+      data: readSavedXCompetitor(JSON.parse(record.data)),
       savedAt: new Date(record.savedAt),
     })
   }
