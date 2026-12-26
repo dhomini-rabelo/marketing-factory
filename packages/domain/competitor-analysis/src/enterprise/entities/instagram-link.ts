@@ -13,6 +13,13 @@ export enum InstagramFormat {
   CAROUSEL = 'carousel',
 }
 
+export enum InstagramSelectionReason {
+  FIRST_VIDEOS_OF_HASHTAG = 'first-videos-of-hashtag',
+  MOST_VIEWED_OF_CREATOR = 'most-viewed-of-creator',
+  RECENT_OF_COMPETITOR = 'recent-of-competitor',
+  TAGGED_COMPETITOR = 'tagged-competitor',
+}
+
 export interface InstagramOpenedVideo {
   author: string | null
   publishedAtText: string | null

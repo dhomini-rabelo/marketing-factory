@@ -20,7 +20,9 @@ import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
 import { getInstagramCollection } from '@infra/http/routes/instagram/get-collection'
 import { listInstagramCollections } from '@infra/http/routes/instagram/list-collections'
+import { listInstagramLinks } from '@infra/http/routes/instagram/list-links'
 import { openInstagramCollection } from '@infra/http/routes/instagram/open-collection'
+import { saveInstagramSession } from '@infra/http/routes/instagram/save-session'
 import { getLinkedinAnalysis } from '@infra/http/routes/linkedin/get-linkedin-analysis'
 import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-competitor'
 import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
@@ -65,6 +67,11 @@ app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
 app.post('/projects/:id/channels/instagram/collections', openInstagramCollection)
 app.get('/projects/:id/channels/instagram/collections', listInstagramCollections)
 app.get('/projects/:id/channels/instagram/collections/:collectionId', getInstagramCollection)
+app.put(
+  '/projects/:id/channels/instagram/collections/:collectionId/steps/:step/sessions/:number',
+  saveInstagramSession,
+)
+app.get('/projects/:id/channels/instagram/collections/:collectionId/links', listInstagramLinks)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)

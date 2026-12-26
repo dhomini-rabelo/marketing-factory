@@ -52,6 +52,8 @@ export * from '@domain/competitor-analysis/application/use-cases/competitor/set-
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-collections'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/list-instagram-links'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/select-posts-to-read'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/open-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-session/instagram-session-block'

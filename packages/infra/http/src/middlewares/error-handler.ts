@@ -2,7 +2,10 @@ import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 import { DangerErrors, DomainError } from '@domain/base'
 import {
+  InstagramBlockMismatchError,
+  InstagramBlockTruncatedError,
   InstagramCollectionAlreadyOpenError,
+  InstagramPartAlreadySavedError,
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
@@ -22,6 +25,8 @@ export type ErrorBody = {
     message: string
     fields?: { field: string; code: string; message: string }[]
     collectionId?: string
+    declared?: number | null
+    received?: number
   }
 }
 
@@ -63,6 +68,42 @@ export function errorHandler(
         message:
           'An Instagram collection is already open, save into it and send startNew only when the person chose a new collection',
         collectionId: error.collectionId,
+      },
+    })
+  }
+
+  if (error instanceof InstagramBlockTruncatedError) {
+    return sendError(response, HttpStatus.BAD_REQUEST, {
+      error: {
+        code: 'INSTAGRAM_BLOCK_TRUNCATED',
+        message:
+          'The block is incomplete, send it again with every record, its recordCount and the end mark',
+        declared: error.declared,
+        received: error.received,
+      },
+    })
+  }
+
+  if (error instanceof InstagramBlockMismatchError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'INSTAGRAM_BLOCK_MISMATCH',
+        message:
+          'The block belongs to another step, session or collection date than the one it was sent to',
+      },
+    })
+  }
+
+  if (error instanceof InstagramPartAlreadySavedError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'INSTAGRAM_PART_ALREADY_SAVED',
+        message: 'Nothing was saved because these fields already hold another value',
+        fields: error.fields.map((field) => ({
+          field,
+          code: 'ALREADY_SAVED',
+          message: `${field} already holds another value`,
+        })),
       },
     })
   }
