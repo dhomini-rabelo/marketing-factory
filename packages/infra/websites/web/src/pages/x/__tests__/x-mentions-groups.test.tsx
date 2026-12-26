@@ -187,6 +187,7 @@ describe('O que falam, grupos', () => {
       'Pedidos e dúvidas (1)',
       'Elogios (1)',
       'Só citam (1)',
+      'Como a empresa responde',
     ])
     expect(chapter().getByText('8 menções lidas')).toHaveAttribute('aria-live', 'polite')
     expect(cards('Queixas')).toHaveLength(3)
@@ -371,7 +372,7 @@ describe('O que falam, grupos', () => {
     open([TLDV()], { areIndicatorsFailed: true })
 
     expect(chapter().getByText(/Não foi possível carregar os grupos/)).toBeInTheDocument()
-    expect(headings()).toEqual(['Todas as menções (6)'])
+    expect(headings()).toEqual(['Todas as menções (6)', 'Como a empresa responde'])
     expect(cards('Todas as menções')[0]).toHaveTextContent('Mencao 6.')
   })
 

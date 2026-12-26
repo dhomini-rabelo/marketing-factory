@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { XStageStatus, type XCompetitor } from '@/api/models/x'
+import { XMentionBrandReplies } from '@/pages/x/components/chapters/mentions/x-mention-brand-replies'
 import { XMentionCompanyState } from '@/pages/x/components/chapters/mentions/x-mention-company-state'
 import { XMentionFilters } from '@/pages/x/components/chapters/mentions/x-mention-filters'
 import { XMentionGroups } from '@/pages/x/components/chapters/mentions/x-mention-groups'
@@ -70,6 +71,9 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
   }
 
   const total = entries.length
+  const selectedCompetitors = competitors.filter(
+    (competitor) => !selection.company || competitor.name === selection.company,
+  )
   const counter =
     filtered.length === total
       ? `${total} ${total === 1 ? 'menção lida' : 'menções lidas'}`
@@ -98,9 +102,7 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
             <p className="text-[13px] text-ink-2">Carregando os grupos…</p>
           ) : (
             <XMentionGroups
-              competitors={competitors.filter(
-                (competitor) => !selection.company || competitor.name === selection.company,
-              )}
+              competitors={selectedCompetitors}
               entries={sortXMentionEntries(filtered, order)}
               selectedTopic={selection.topic}
               isFiltered={Object.values(selection).some(Boolean)}
@@ -111,6 +113,7 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
           )}
         </>
       )}
+      <XMentionBrandReplies competitors={selectedCompetitors} entries={entries} />
     </div>
   )
 }
