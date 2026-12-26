@@ -1,0 +1,350 @@
+import {
+  TiktokCallToAction,
+  TiktokCertainty,
+  TiktokChapterId,
+  TiktokEvidenceMarket,
+  TiktokGapMissing,
+  TiktokMarket,
+  TiktokMediaFormat,
+  TiktokQueryStatus,
+  TiktokSpeaker,
+  TiktokStatementKind,
+  TiktokTestOrigin,
+  TiktokTone,
+  TiktokVideoGroup,
+  TiktokVideoType,
+  TiktokYesNo,
+  type TiktokAd,
+  type TiktokAnnotationEvidence,
+  type TiktokCompetitorAd,
+  type TiktokContentSheet,
+  type TiktokCreator,
+  type TiktokDescribedVideo,
+  type TiktokRealCreator,
+  type TiktokRoundData,
+  type TiktokStudy,
+  type TiktokWebEvidence,
+} from '@/api/models/tiktok-round-data'
+
+const QUERY_TOTAL = 33
+
+let sequence = 0
+
+function nextId(prefix: string): string {
+  sequence += 1
+  return `${prefix}-${sequence}`
+}
+
+export function makeTiktokWebEvidence(overrides: Partial<TiktokWebEvidence> = {}): TiktokWebEvidence {
+  const id = nextId('page')
+
+  return {
+    origin: 'web',
+    kind: TiktokStatementKind.FACT,
+    statement: `statement of ${id}`,
+    translation: null,
+    sourceName: `source of ${id}`,
+    url: `https://example.com/${id}`,
+    publishedAt: null,
+    readAt: '2026-12-24',
+    market: TiktokEvidenceMarket.BRAZIL,
+    warnings: [],
+    ...overrides,
+  }
+}
+
+export function makeTiktokAnnotationEvidence(
+  overrides: Partial<TiktokAnnotationEvidence> = {},
+): TiktokAnnotationEvidence {
+  return {
+    origin: 'annotation',
+    kind: TiktokStatementKind.FACT,
+    tool: 'Creative Center',
+    queryNumber: 1,
+    collectedAt: '2026-12-20',
+    url: null,
+    example: false,
+    ...overrides,
+  }
+}
+
+export function makeTiktokContentSheet(overrides: Partial<TiktokContentSheet> = {}): TiktokContentSheet {
+  const id = nextId('sheet')
+
+  return {
+    onScreenText: `on screen text of ${id}`,
+    about: `about of ${id}`,
+    theme: { kind: TiktokStatementKind.HYPOTHESIS, text: 'meeting notes' },
+    pain: { kind: TiktokStatementKind.HYPOTHESIS, text: 'forgetting what was agreed' },
+    promise: { kind: TiktokStatementKind.HYPOTHESIS, text: 'automatic summary' },
+    mediaFormat: TiktokMediaFormat.VIDEO,
+    videoType: TiktokVideoType.DEMONSTRATION,
+    tone: TiktokTone.INFORMAL,
+    humor: TiktokYesNo.NO,
+    speaker: TiktokSpeaker.CREATOR,
+    productEarly: TiktokYesNo.YES,
+    ...overrides,
+  }
+}
+
+export function makeTiktokAd(overrides: Partial<TiktokAd> = {}): TiktokAd {
+  const id = nextId('ad')
+
+  return {
+    id,
+    market: TiktokMarket.BRAZIL,
+    advertiser: `advertiser of ${id}`,
+    opening: `opening of ${id}`,
+    callToAction: TiktokCallToAction.FREE_TRIAL,
+    likes: '1,2 mil',
+    clickRank: { missing: 'the tool did not show it' },
+    sheet: makeTiktokContentSheet(),
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokCompetitorAd(overrides: Partial<TiktokCompetitorAd> = {}): TiktokCompetitorAd {
+  const id = nextId('competitor-ad')
+
+  return {
+    id,
+    advertiser: `advertiser of ${id}`,
+    opening: `opening of ${id}`,
+    callToAction: TiktokCallToAction.LEARN_MORE,
+    sheet: makeTiktokContentSheet(),
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokCreator(overrides: Partial<TiktokCreator> = {}): TiktokCreator {
+  const id = nextId('creator')
+
+  return {
+    handle: `@${id}`,
+    market: TiktokMarket.BRAZIL,
+    country: 'Brasil',
+    followers: '12 mil',
+    views: '3 mil',
+    type: 'professor',
+    sponsored: { missing: 'the profile does not say' },
+    reason: `reason of ${id}`,
+    video: {
+      id: `video-of-${id}`,
+      opening: `opening of ${id}`,
+      callToAction: TiktokCallToAction.FOLLOW,
+      views: '5 mil',
+      sheet: makeTiktokContentSheet(),
+      evidence: makeTiktokAnnotationEvidence(),
+    },
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokRealCreator(overrides: Partial<TiktokRealCreator> = {}): TiktokRealCreator {
+  const id = nextId('real-creator')
+
+  return {
+    handle: `@${id}`,
+    market: TiktokMarket.BRAZIL,
+    niche: null,
+    size: '80 mil',
+    sizeDate: '2026-12-20',
+    brands: null,
+    missing: [],
+    confirmed: true,
+    evidence: makeTiktokWebEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokDescribedVideo(overrides: Partial<TiktokDescribedVideo> = {}): TiktokDescribedVideo {
+  const id = nextId('described-video')
+
+  return {
+    id,
+    account: `@${id}`,
+    brand: null,
+    market: TiktokEvidenceMarket.BRAZIL,
+    group: TiktokVideoGroup.WORK,
+    opening: `opening of ${id}`,
+    openingKind: null,
+    scene: null,
+    format: 'screen recording',
+    whoAppears: null,
+    duration: null,
+    numbers: null,
+    declaredBy: null,
+    paid: null,
+    banned: null,
+    evidence: makeTiktokWebEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokStudy(overrides: Partial<TiktokStudy> = {}): TiktokStudy {
+  const id = nextId('study')
+
+  return {
+    measured: `measured of ${id}`,
+    numbers: `numbers of ${id}`,
+    sample: `sample of ${id}`,
+    country: 'Estados Unidos',
+    period: '2026',
+    sourceName: `source of ${id}`,
+    url: `https://example.com/${id}`,
+    sellsRelated: 'não',
+    readAt: '2026-12-24',
+    reused: false,
+    offline: false,
+    ...overrides,
+  }
+}
+
+export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
+  const conclusionId = nextId('conclusion')
+  const crossReadingId = nextId('cross-reading')
+  const formatTitle = 'screen demonstration'
+  const firstSource = makeTiktokWebEvidence()
+  const secondSource = makeTiktokWebEvidence()
+  const study = makeTiktokStudy()
+  const ad = makeTiktokAd()
+  const video = makeTiktokDescribedVideo()
+  const claim = () => ({ text: nextId('claim'), evidences: [firstSource] })
+
+  return {
+    collectedAt: '2026-12-24',
+    queries: Array.from({ length: QUERY_TOTAL }, (_, offset) => ({
+      number: offset + 1,
+      status: TiktokQueryStatus.DONE,
+      reason: null,
+    })),
+    notCollected: [],
+    web: {
+      pages: [firstSource.url, secondSource.url, study.url, video.evidence.url].map((url) => ({
+        url,
+        competitor: null,
+        opened: true,
+      })),
+      searches: [{ text: 'meeting notes app', competitor: null }],
+      notSearched: [],
+    },
+    summary: {
+      opening: null,
+      conclusions: [
+        {
+          id: conclusionId,
+          text: `text of ${conclusionId}`,
+          markets: [TiktokMarket.BRAZIL],
+          certainty: TiktokCertainty.MEDIUM,
+          evidences: [
+            { ...firstSource, chapterId: TiktokChapterId.MARKET },
+            { ...secondSource, chapterId: TiktokChapterId.CUSTOMERS },
+          ],
+        },
+      ],
+      explanation: 'why the conclusions hold',
+    },
+    market: { opening: null, usage: [], sizes: [], alternatives: [], rules: [] },
+    customers: { opening: null, points: [], vocabulary: [], blockers: [firstSource] },
+    competitors: {
+      opening: null,
+      sheets: [],
+      onTikTok: [],
+      ads: [makeTiktokCompetitorAd()],
+      promises: [],
+      brazil: [],
+      criticisms: [],
+    },
+    channel: { opening: null, reach: [], trending: [], cases: [], measures: [] },
+    content: {
+      opening: null,
+      describedVideos: [video],
+      themes: { brazil: { missing: 'the search tool did not open' }, abroad: [] },
+      ads: [ad],
+      hashtags: { brazil: [], abroad: [] },
+      studies: [study],
+      studyWarnings: [],
+      readings: {
+        brazil: { suggests: 'suggests in Brazil', cannotConclude: 'cannot conclude in Brazil' },
+        abroad: { suggests: 'suggests abroad', cannotConclude: 'cannot conclude abroad' },
+      },
+    },
+    creators: {
+      opening: null,
+      fromTool: [makeTiktokCreator()],
+      real: [],
+      cited: [],
+      webMentions: [],
+      payments: [],
+      searchedWords: ['meetings'],
+      foundInBrazil: 0,
+    },
+    opportunities: {
+      opening: null,
+      crossReading: [
+        {
+          id: crossReadingId,
+          pain: 'forgetting what was agreed',
+          market: TiktokMarket.BRAZIL,
+          customers: claim(),
+          promisedBy: claim(),
+          criticized: claim(),
+          contentTheme: null,
+          suggests: 'record the next step',
+          doesNotProve: 'that people would pay',
+        },
+      ],
+      gaps: [
+        {
+          id: nextId('gap'),
+          crossReadingId,
+          title: 'nobody promises the next step',
+          pain: 'forgetting what was agreed',
+          missing: TiktokGapMissing.PROMISE,
+          searchedIn: 'competitor pages',
+          wouldConfirm: 'a test video',
+          whoCanCheck: 'the marketing team',
+        },
+      ],
+      formats: [
+        {
+          title: formatTitle,
+          reason: 'seen most often',
+          proof: 'three ads',
+          conclusionId,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+      creatorsToContact: [
+        {
+          title: '@teacher',
+          reason: 'talks about meetings',
+          proof: 'one video',
+          conclusionId,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+      tests: [
+        {
+          title: 'show the summary first',
+          formatTitle,
+          format: 'vertical screen recording',
+          theme: 'meeting notes',
+          tone: TiktokTone.INFORMAL,
+          openingExample: 'You left the meeting. What now?',
+          inspiredByIds: [ad.id],
+          publications: 3,
+          metric: 'saves',
+          unknown: 'whether it works in Brazil',
+          from: { type: TiktokTestOrigin.PAIN, id: crossReadingId },
+          accountHistory: null,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+    },
+    ...overrides,
+  }
+}
