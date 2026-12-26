@@ -339,6 +339,12 @@ describe('TikTok creators chapter, profiles with a watched video', () => {
     })
   }
 
+  it('lets a long handle break so the profiles table stays inside its card', () => {
+    renderWithoutTool({ fromTool: [makeWatched('@ana.ferramentas.de.reuniao')] })
+
+    expect(within(getProfiles('Brasil')).getByText('@ana.ferramentas.de.reuniao').parentElement).toHaveClass('wrap-anywhere')
+  })
+
   it('shows each creator of a market with the watched video', async () => {
     const creator = makeTiktokCreator({
       handle: '@ana',

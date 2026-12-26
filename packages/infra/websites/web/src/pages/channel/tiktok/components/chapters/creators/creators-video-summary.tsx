@@ -8,7 +8,7 @@ export function CreatorsVideoSummary({ creator }: { creator: TiktokCreator }) {
   const url = video.evidence.origin === 'example' ? null : video.evidence.url
 
   return (
-    <div className="grid gap-0.5 break-words">
+    <div className="grid gap-0.5 wrap-anywhere">
       <p className="text-[13px] font-bold">{handle}</p>
       <p className="text-[11px] leading-snug text-ink-3">
         {country} · {type}
