@@ -15,7 +15,7 @@ export function TopNav({ items, children }: TopNavProps) {
 
   return (
     <div className="sticky top-0 z-20 -mx-6 flex h-12 items-stretch justify-between gap-3 border-b border-line bg-bg px-6 shadow-1 max-xl:h-auto max-xl:flex-col max-xl:gap-0 max-md:-mx-3 max-md:px-3">
-      <nav aria-label="Partes da pesquisa" className="flex items-stretch max-xl:h-11 max-xl:overflow-x-auto md:max-lg:-mx-4 md:max-lg:justify-between">
+      <nav aria-label="Partes da pesquisa" className="flex items-stretch max-xl:h-11 max-xl:overflow-x-auto md:max-lg:justify-between">
         {items.map((item) => (
           <button
             key={item.id}
