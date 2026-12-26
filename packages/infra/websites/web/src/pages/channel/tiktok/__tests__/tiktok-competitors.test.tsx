@@ -79,6 +79,17 @@ const brandOnTiktok = {
 }
 
 describe('competitors on TikTok', () => {
+  it('warns that brands may be missing only when the competitors did not load', () => {
+    const { unmount } = renderChapter()
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    unmount()
+
+    renderTiktokRound(<CompetitorsSection />, { data: { competitors: makeStudy() }, hasCompetitorsError: true })
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar os concorrentes do projeto')
+  })
+
   it('keeps the part titles and notes free of counts and claims the study did not make', () => {
     renderChapter({}, [makeCompetitor('Ghost')])
 

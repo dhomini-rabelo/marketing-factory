@@ -12,7 +12,7 @@ import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-pa
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 
 export function CompetitorsSection() {
-  const { round } = useTiktokRound()
+  const { round, hasCompetitorsError } = useTiktokRound()
   const { opening } = round.data.competitors
 
   return (
@@ -22,6 +22,11 @@ export function CompetitorsSection() {
       note="o que fazem no TikTok, o que dizem nos próprios sites e o que os clientes reclamam"
     >
       <ChapterOpening opening={opening} shortcuts={COMPETITOR_PARTS} />
+      {hasCompetitorsError && (
+        <p role="alert" className="text-[12.5px] font-semibold text-attention">
+          Não foi possível carregar os concorrentes do projeto. Marcas aprovadas sem nenhum achado podem faltar nas tabelas.
+        </p>
+      )}
       <ChapterPart
         id="concorrentes-tiktok"
         title="No TikTok"
