@@ -1,5 +1,6 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
 import { CreatorsMissingList } from '@/pages/channel/tiktok/components/chapters/creators/creators-missing-list'
+import { CreatorsPaymentsTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-payments-table'
 import { CreatorsRealTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-real-table'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
@@ -19,7 +20,7 @@ const SHORTCUTS = [
 
 export function CreatorsSection() {
   const { round } = useTiktokRound()
-  const { opening, real } = round.data.creators
+  const { opening, real, payments } = round.data.creators
   const confirmed = real.filter((creator) => creator.confirmed)
   const unconfirmed = real.filter((creator) => !creator.confirmed)
 
@@ -39,6 +40,28 @@ export function CreatorsSection() {
         <MarketPair title="Perfis com dado faltando">
           {(market) => <CreatorsMissingList creators={unconfirmed.filter((creator) => creator.market === market)} />}
         </MarketPair>
+      </ChapterPart>
+      <ChapterPart
+        id="criadores-pagamentos"
+        title="Quanto as marcas e o mercado pagam"
+        note="Programas publicados pelas próprias marcas e tabelas de preço de terceiros. Abra a linha para ver a fonte."
+      >
+        {MARKETS.map((market) => (
+          <CreatorsPaymentsTable key={market} market={market} payments={payments.filter((payment) => payment.market === market)} />
+        ))}
+      </ChapterPart>
+      <ChapterPart
+        id="criadores-web"
+        title="Citados em sites e notícias"
+        note="Até 5 por mercado. Só perfis profissionais públicos; o número de seguidores é o que a fonte diz, não conferido no TikTok."
+      >
+        {null}
+      </ChapterPart>
+      <ChapterPart id="criadores-perfis" title="Perfis com um vídeo assistido" note="Abra a linha para ver o motivo.">
+        {null}
+      </ChapterPart>
+      <ChapterPart id="criadores-tipos" title="Tipos de criador que falam da categoria">
+        {null}
       </ChapterPart>
     </ResearchSection>
   )

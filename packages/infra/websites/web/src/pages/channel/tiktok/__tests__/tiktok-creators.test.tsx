@@ -1,7 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { TiktokMarket, type TiktokCreatorsStudy } from '@/api/models/tiktok-round-data'
+import {
+  TiktokEvidenceWarning,
+  TiktokMarket,
+  type TiktokCreatorPayment,
+  type TiktokCreatorsStudy,
+} from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
   makeTiktokRealCreator,
@@ -19,6 +24,18 @@ function renderCreators(creators: Partial<TiktokCreatorsStudy> = {}) {
   })
 }
 
+function makeTiktokPayment(overrides: Partial<TiktokCreatorPayment> = {}): TiktokCreatorPayment {
+  return {
+    payer: 'Brand',
+    network: 'TikTok',
+    value: 'US$ 20',
+    rule: 'per approved video',
+    market: TiktokMarket.ABROAD,
+    evidence: makeTiktokWebEvidence(),
+    ...overrides,
+  }
+}
+
 const getPart = (id: string) => document.getElementById(id) as HTMLElement
 
 const getTable = (name: string) => screen.getByRole('table', { name })
@@ -30,6 +47,7 @@ describe('TikTok creators chapter', () => {
     renderCreators({
       opening: null,
       real: [makeTiktokRealCreator(), makeTiktokRealCreator({ market: TiktokMarket.ABROAD })],
+      payments: [makeTiktokPayment(), makeTiktokPayment({ market: TiktokMarket.BRAZIL })],
     })
 
     const chapter = screen.getByRole('region', { name: 'Criadores' })
@@ -138,6 +156,59 @@ describe('TikTok creators chapter', () => {
 
     expect(within(brazil).getByText('número antigo, de 2024')).toBeInTheDocument()
     expect(within(brazil).queryByText('número antigo, de 2025')).not.toBeInTheDocument()
+  })
+
+  it('lists what each market pays, with the network, the value, the rule and the warnings', () => {
+    renderCreators({
+      payments: [
+        makeTiktokPayment({
+          payer: 'tl;dv, ambassador',
+          network: 'TikTok or X',
+          value: 'US$ 50 per video',
+          rule: 'public profile only',
+          evidence: makeTiktokWebEvidence({
+            warnings: [TiktokEvidenceWarning.INTERESTED_SOURCE, TiktokEvidenceWarning.REUSED],
+          }),
+        }),
+        makeTiktokPayment({ payer: 'Price list', market: TiktokMarket.BRAZIL, value: 'R$ 300' }),
+      ],
+    })
+
+    const abroad = getTable('Quanto se paga: Exterior')
+    const brazil = getTable('Quanto se paga: Brasil')
+
+    expect(within(abroad).getByText('tl;dv, ambassador')).toBeInTheDocument()
+    expect(within(abroad).getByText('TikTok or X')).toBeInTheDocument()
+    expect(within(abroad).getByText('US$ 50 per video')).toBeInTheDocument()
+    expect(within(abroad).getByText('public profile only')).toBeInTheDocument()
+    expect(within(abroad).getByText('fonte interessada · reaproveitado')).toBeInTheDocument()
+    expect(within(abroad).queryByText('Price list')).not.toBeInTheDocument()
+    expect(within(brazil).getByText('R$ 300')).toBeInTheDocument()
+  })
+
+  it('opens the source of a payment', async () => {
+    renderCreators({
+      payments: [makeTiktokPayment({ payer: 'Gauth', evidence: makeTiktokWebEvidence({ statement: 'pays per view' }) })],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fonte de Gauth' }))
+
+    expect(screen.getByText('pays per view')).toBeInTheDocument()
+  })
+
+  it('keeps two payments of the same payer and says when a market has none', () => {
+    renderCreators({
+      payments: [
+        makeTiktokPayment({ payer: 'Gauth', network: 'TikTok' }),
+        makeTiktokPayment({ payer: 'Gauth', network: 'Instagram' }),
+      ],
+    })
+
+    const part = getPart('criadores-pagamentos')
+
+    expect(within(part).getAllByText('Gauth')).toHaveLength(2)
+    expect(within(part).getAllByText('não achado nas páginas abertas')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Quanto se paga' })).toBeInTheDocument()
   })
 
   it('shows five creators until asked for more', async () => {
