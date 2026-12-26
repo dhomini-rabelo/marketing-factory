@@ -1,3 +1,3 @@
 export function OpportunitiesSuggestions() {
-  return null;
+  return null
 }

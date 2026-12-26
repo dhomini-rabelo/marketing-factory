@@ -1,20 +1,21 @@
-import { TiktokChapterId } from "@/api/models/tiktok-round-data";
-import { OpportunitiesCrossReading } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-cross-reading";
-import { OpportunitiesGaps } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-gaps";
-import { OpportunitiesSuggestions } from "@/pages/channel/tiktok/components/chapters/opportunities/opportunities-suggestions";
-import { ResearchSection } from "@/pages/channel/tiktok/components/research-section";
-import { ChapterOpening } from "@/pages/channel/tiktok/components/shared/chapter-opening";
-import { ChapterPart } from "@/pages/channel/tiktok/components/shared/chapter-part";
-import { useTiktokRound } from "@/pages/channel/tiktok/contexts/tiktok-round-context";
+import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { OpportunitiesCrossReading } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-cross-reading'
+import { OpportunitiesGaps } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-gaps'
+import { OpportunitiesSuggestions } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-suggestions'
+import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
+import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
+import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 
 const SHORTCUTS = [
-  { id: "oportunidades-leitura-cruzada", label: "Leitura cruzada" },
-  { id: "oportunidades-sugestoes", label: "Sugestões e testes" },
-];
+  { id: 'oportunidades-leitura-cruzada', label: 'Leitura cruzada' },
+  { id: 'oportunidades-espacos', label: 'Espaços vazios' },
+  { id: 'oportunidades-sugestoes', label: 'Sugestões e testes' },
+]
 
 export function OpportunitiesSection() {
-  const { round } = useTiktokRound();
-  const { opening } = round.data.opportunities;
+  const { round } = useTiktokRound()
+  const { opening } = round.data.opportunities
 
   return (
     <ResearchSection id={TiktokChapterId.OPPORTUNITIES} title="Oportunidades">
@@ -26,16 +27,12 @@ export function OpportunitiesSection() {
       >
         <OpportunitiesCrossReading />
       </ChapterPart>
-      <ChapterPart
-        id="oportunidades-espacos"
-        title="Espaços vazios"
-        note="hipóteses para conferir, não conclusões"
-      >
+      <ChapterPart id="oportunidades-espacos" title="Espaços vazios" note="hipóteses para conferir, não conclusões">
         <OpportunitiesGaps />
       </ChapterPart>
       <ChapterPart id="oportunidades-sugestoes" title="Sugestões e testes">
         <OpportunitiesSuggestions />
       </ChapterPart>
     </ResearchSection>
-  );
+  )
 }
