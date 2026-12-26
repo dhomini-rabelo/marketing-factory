@@ -1,8 +1,9 @@
-import type { ResearchOpening } from '@/api/models/research'
 import { ShowMoreButton } from '@/layout/components/research/show-more-button'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
-export function OpeningUnknowns({ unknowns }: { unknowns: ResearchOpening['unknowns'] }) {
+export type OpeningUnknown = { item: string; searchedIn: string | null }
+
+export function OpeningUnknowns({ unknowns }: { unknowns: OpeningUnknown[] }) {
   const { state, actions } = useCappedItems(unknowns)
 
   return (
@@ -11,7 +12,13 @@ export function OpeningUnknowns({ unknowns }: { unknowns: ResearchOpening['unkno
       <ul className="grid gap-0.5">
         {state.visibleItems.map((unknown) => (
           <li key={unknown.item}>
-            {unknown.item}. <span className="text-ink-3">Procurado em: {unknown.searchedIn}.</span>
+            {unknown.item}.
+            {unknown.searchedIn !== null && (
+              <>
+                {' '}
+                <span className="text-ink-3">Procurado em: {unknown.searchedIn}.</span>
+              </>
+            )}
           </li>
         ))}
       </ul>
