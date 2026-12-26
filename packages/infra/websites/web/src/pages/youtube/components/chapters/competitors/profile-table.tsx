@@ -1,8 +1,8 @@
 import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
 import { ProfileDetail } from '@/pages/youtube/components/chapters/competitors/profile-detail'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
-import { ExpandableRow } from '@/pages/youtube/components/study/expandable-row'
-import { NOT_FOUND_TEXT } from '@/pages/youtube/utils/study-labels'
+import { DataTable } from '@/layout/components/research/data-table'
+import { ExpandableRow } from '@/layout/components/research/expandable-row'
+import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
 export function ProfileTable({ profiles }: { profiles: CompetitorsChapter['profiles'] }) {
   return (

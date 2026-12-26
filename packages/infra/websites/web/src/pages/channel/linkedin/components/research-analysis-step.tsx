@@ -1,4 +1,5 @@
-import { ResearchPromptBox } from '@/pages/channel/linkedin/components/research-prompt-box'
+import { RESEARCH_CHIP_CLASS_NAME } from '@/layout/components/research/research-chip-class-names'
+import { ResearchPromptBox } from '@/layout/components/research/research-prompt-box'
 import type { AnalysisStatus } from '@/pages/channel/linkedin/utils/analysis-status'
 import type { ResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
 import { ANALYSIS_STATE_CHIPS, ANALYSIS_STATE_CLASSES } from '@/pages/channel/linkedin/utils/research-texts'
@@ -26,7 +27,7 @@ export function ResearchAnalysisStep({ status, analysisStatus, promptText }: Res
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-[14px] font-bold">Passo 2 · Análise no Claude Code</h3>
         {chipLabel && (
-          <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold', ANALYSIS_STATE_CLASSES[analysisStatus.state])}>
+          <span className={cn(RESEARCH_CHIP_CLASS_NAME, ANALYSIS_STATE_CLASSES[analysisStatus.state])}>
             {chipLabel}
           </span>
         )}

@@ -8,18 +8,19 @@ import { MentionNumbersTable } from '@/pages/youtube/components/chapters/competi
 import { OtherBrandsTable } from '@/pages/youtube/components/chapters/competitors/other-brands-table'
 import { ProfileTable } from '@/pages/youtube/components/chapters/competitors/profile-table'
 import { PromiseMap } from '@/pages/youtube/components/chapters/competitors/promise-map'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { FindingPair } from '@/layout/components/research/finding-pair'
+import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 export function CompetitorsChapter({ research }: { research: YoutubeResearch }) {
   const chapter = research.chapters.competitors
   const criticisms = chapter.criticisms.map((criticism) => ({ ...criticism, tag: criticism.brands.join(', ') }))
 
   return (
-    <ChapterSection chapterId="competitors">
+    <ChapterSection chapterId="competitors" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={chapter.opening} parts={Object.values(COMPETITORS_PARTS)} />
       <ChapterPart id={COMPETITORS_PARTS.positions.id} title={COMPETITORS_PARTS.positions.label} note="abra a linha para ver o detalhe">
         <ProfileTable profiles={chapter.profiles} />

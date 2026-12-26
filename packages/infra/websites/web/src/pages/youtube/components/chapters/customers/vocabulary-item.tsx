@@ -1,5 +1,5 @@
 import type { CustomersChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceItem } from '@/pages/youtube/components/study/evidence-item'
+import { EvidenceItem } from '@/layout/components/research/evidence-item'
 import { USED_BY_LABELS } from '@/pages/youtube/utils/study-labels'
 
 export function VocabularyItem({ entry }: { entry: CustomersChapter['vocabulary'][number] }) {

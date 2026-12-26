@@ -1,8 +1,8 @@
-import type { ChapterOpening } from '@/api/models/youtube-research-chapters'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import type { ResearchOpening } from '@/api/models/research'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
-export function OpeningUnknowns({ unknowns }: { unknowns: ChapterOpening['unknowns'] }) {
+export function OpeningUnknowns({ unknowns }: { unknowns: ResearchOpening['unknowns'] }) {
   const { state, actions } = useCappedItems(unknowns)
 
   return (

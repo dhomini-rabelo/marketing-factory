@@ -1,11 +1,12 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { CommentExplorer } from '@/pages/youtube/components/chapters/customers/comment-explorer'
 import { VocabularyPair } from '@/pages/youtube/components/chapters/customers/vocabulary-pair'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { FindingPair } from '@/layout/components/research/finding-pair'
+import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CUSTOMERS_PARTS: ChapterPartLink[] = [
   { id: 'clientes-situacoes', label: 'Quem é' },
@@ -21,7 +22,7 @@ export function CustomersChapter({ research }: { research: YoutubeResearch }) {
   const { customers } = research.chapters
 
   return (
-    <ChapterSection chapterId="customers">
+    <ChapterSection chapterId="customers" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={customers.opening} parts={CUSTOMERS_PARTS} />
       <ChapterPart id="clientes-situacoes" title="Quem é">
         <FindingPair findings={customers.situations} />

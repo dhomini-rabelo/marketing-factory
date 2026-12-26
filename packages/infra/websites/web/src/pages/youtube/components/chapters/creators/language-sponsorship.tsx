@@ -1,7 +1,7 @@
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { SponsoredBrandRow } from '@/pages/youtube/components/chapters/creators/sponsored-brand-row'
-import { CardPill } from '@/pages/youtube/components/study/card-pill'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
+import { CardPill } from '@/layout/components/research/card-pill'
+import { DataTable } from '@/layout/components/research/data-table'
 import type { LanguagePayers } from '@/pages/youtube/utils/creator-summary'
 import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 

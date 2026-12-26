@@ -1,12 +1,16 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/layout/utils/styles'
-import { useCenteredItem } from '@/pages/youtube/hooks/use-centered-item'
-import { useCurrentChapter } from '@/pages/youtube/hooks/use-current-chapter'
-import { CHAPTERS } from '@/pages/youtube/utils/chapters'
-import { scrollToSection } from '@/pages/youtube/utils/scroll-to-section'
+import { useCenteredItem } from '@/layout/hooks/use-centered-item'
+import { useCurrentChapter } from '@/layout/hooks/use-current-chapter'
+import type { ResearchChapterLink } from '@/layout/utils/research/research-scope'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 
-export function ChapterNav({ children }: { children: ReactNode }) {
-  const chapters = Object.values(CHAPTERS)
+type ChapterNavProps = {
+  chapters: ResearchChapterLink[]
+  children: ReactNode
+}
+
+export function ChapterNav({ chapters, children }: ChapterNavProps) {
   const { state } = useCurrentChapter(chapters.map((chapter) => chapter.anchor))
   const navRef = useCenteredItem(state.currentId)
 

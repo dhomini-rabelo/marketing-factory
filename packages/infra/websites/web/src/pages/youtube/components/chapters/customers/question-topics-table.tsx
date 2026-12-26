@@ -1,8 +1,8 @@
 import type { YoutubeComment } from '@/api/models/youtube-research'
 import { QuestionTopicRow } from '@/pages/youtube/components/chapters/customers/question-topic-row'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { DataTable } from '@/layout/components/research/data-table'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { countBy } from '@/pages/youtube/utils/count-by'
 
 const CATCH_ALL_TOPIC = 'outros'

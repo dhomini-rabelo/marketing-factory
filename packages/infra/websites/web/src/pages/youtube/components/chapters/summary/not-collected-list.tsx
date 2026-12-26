@@ -1,6 +1,6 @@
 import type { SummaryChapter } from '@/api/models/youtube-research-chapters'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 export function NotCollectedList({ items }: { items: SummaryChapter['reading']['notCollected'] }) {
   const { state, actions } = useCappedItems(items)

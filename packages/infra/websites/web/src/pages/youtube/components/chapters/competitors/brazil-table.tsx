@@ -1,5 +1,5 @@
 import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceTable } from '@/pages/youtube/components/study/evidence-table'
+import { EvidenceTable } from '@/layout/components/research/evidence-table'
 
 export function BrazilTable({ brands }: { brands: CompetitorsChapter['brazil'] }) {
   return (

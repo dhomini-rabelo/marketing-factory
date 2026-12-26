@@ -3,12 +3,13 @@ import { CreatorExplorer } from '@/pages/youtube/components/chapters/creators/cr
 import { CreatorProfileCounts } from '@/pages/youtube/components/chapters/creators/creator-profile-counts'
 import { PaymentsTable } from '@/pages/youtube/components/chapters/creators/payments-table'
 import { Sponsorship } from '@/pages/youtube/components/chapters/creators/sponsorship'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
-import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { FindingPair } from '@/layout/components/research/finding-pair'
+import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CREATORS_PARTS: ChapterPartLink[] = [
   { id: 'criadores-tipos', label: 'Quem são' },
@@ -21,7 +22,7 @@ export function CreatorsChapter({ research }: { research: YoutubeResearch }) {
   const { creators } = research.chapters
 
   return (
-    <ChapterSection chapterId="creators">
+    <ChapterSection chapterId="creators" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={creators.opening} parts={CREATORS_PARTS} />
       <ChapterPart id="criadores-tipos" title="Quem são">
         <FindingPair findings={creators.types} />

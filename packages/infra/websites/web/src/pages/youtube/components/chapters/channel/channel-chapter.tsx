@@ -2,11 +2,12 @@ import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { ChannelCasesTable } from '@/pages/youtube/components/chapters/channel/channel-cases-table'
 import { ChannelMeasuresTable } from '@/pages/youtube/components/chapters/channel/channel-measures-table'
 import { SearchExplorer } from '@/pages/youtube/components/chapters/channel/search-explorer'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { FindingPair } from '@/layout/components/research/finding-pair'
+import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CHANNEL_PARTS = [
   { id: 'canal-peso', label: 'Peso na escolha' },
@@ -19,7 +20,7 @@ export function ChannelChapter({ research }: { research: YoutubeResearch }) {
   const { channel } = research.chapters
 
   return (
-    <ChapterSection chapterId="channel">
+    <ChapterSection chapterId="channel" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={channel.opening} parts={CHANNEL_PARTS} />
       <ChapterPart id="canal-peso" title="Peso na escolha">
         <FindingPair findings={channel.influence} />

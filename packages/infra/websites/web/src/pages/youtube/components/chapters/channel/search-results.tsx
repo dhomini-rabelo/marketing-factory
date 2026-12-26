@@ -1,7 +1,7 @@
 import type { YoutubeSearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
+import { ExternalLink } from '@/layout/components/common/external-link'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 import { LANGUAGE_LABELS, OCCUPANT_LABELS } from '@/pages/youtube/utils/youtube-labels'
 

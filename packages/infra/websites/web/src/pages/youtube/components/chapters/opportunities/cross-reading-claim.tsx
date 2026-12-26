@@ -1,5 +1,5 @@
 import type { Claim } from '@/api/models/youtube-research-chapters'
-import { EvidenceList } from '@/pages/youtube/components/study/evidence-list'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
 
 type CrossReadingClaimProps = {
   title: string

@@ -1,13 +1,13 @@
 import type { ReactNode } from 'react'
-import type { StudyEvidence } from '@/api/models/youtube-research-chapters'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
-import { EvidenceList } from '@/pages/youtube/components/study/evidence-list'
-import { ExpandableRow } from '@/pages/youtube/components/study/expandable-row'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
-import { NOT_FOUND_TEXT } from '@/pages/youtube/utils/study-labels'
+import type { ResearchEvidence } from '@/api/models/research'
+import { DataTable } from '@/layout/components/research/data-table'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
+import { ExpandableRow } from '@/layout/components/research/expandable-row'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
+import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
-export type EvidenceRow = { id: string; cells: ReactNode[]; evidences: StudyEvidence[] }
+export type EvidenceRow = { id: string; cells: ReactNode[]; evidences: ResearchEvidence[] }
 
 type EvidenceTableProps = {
   label: string

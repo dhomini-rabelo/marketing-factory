@@ -1,6 +1,6 @@
 import type { YoutubeThirdPartyVideo } from '@/api/models/youtube-research'
 import { formatCalendarDate, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
+import { ExternalLink } from '@/layout/components/common/external-link'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 import { LANGUAGE_LABELS, VIDEO_TYPE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 

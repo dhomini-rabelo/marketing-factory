@@ -3,7 +3,7 @@ import { formatDecimal, formatNumber } from '@/pages/search-performance/utils/fo
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
+import { DataTable } from '@/layout/components/research/data-table'
 import { VIDEO_TYPE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 
 type VideoTypesTableProps = {

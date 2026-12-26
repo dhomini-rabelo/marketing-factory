@@ -1,7 +1,7 @@
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { ExternalLink } from '@/layout/components/common/external-link'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import type { SponsoredBrand } from '@/pages/youtube/utils/creator-summary'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 

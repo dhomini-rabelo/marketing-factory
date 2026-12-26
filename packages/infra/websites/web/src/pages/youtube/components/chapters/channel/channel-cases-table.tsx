@@ -1,5 +1,5 @@
 import type { ChannelChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceTable } from '@/pages/youtube/components/study/evidence-table'
+import { EvidenceTable } from '@/layout/components/research/evidence-table'
 import { FOR_BUSINESSES_LABELS } from '@/pages/youtube/utils/study-labels'
 
 export function ChannelCasesTable({ cases }: { cases: ChannelChapter['cases'] }) {

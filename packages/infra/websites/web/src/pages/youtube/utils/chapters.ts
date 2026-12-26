@@ -1,8 +1,7 @@
 import type { ChapterId } from '@/api/models/youtube-research-chapters'
+import type { ResearchChapterLink } from '@/layout/utils/research/research-scope'
 
-export type ChapterPartLink = { id: string; label: string }
-
-export const CHAPTERS: Record<ChapterId, { anchor: string; label: string }> = {
+export const CHAPTERS: Record<ChapterId, ResearchChapterLink> = {
   summary: { anchor: 'resumo', label: 'Resumo' },
   market: { anchor: 'mercado', label: 'Mercado' },
   customers: { anchor: 'clientes', label: 'Clientes' },

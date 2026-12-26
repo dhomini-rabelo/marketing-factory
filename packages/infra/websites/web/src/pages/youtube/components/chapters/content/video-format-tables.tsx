@@ -1,7 +1,7 @@
 import type { YoutubeThirdPartyVideo, YoutubeVideoTypeStats } from '@/api/models/youtube-research'
 import { TutorialYearsTable } from '@/pages/youtube/components/chapters/content/tutorial-years-table'
 import { VideoTypesTable } from '@/pages/youtube/components/chapters/content/video-types-table'
-import { CardPill } from '@/pages/youtube/components/study/card-pill'
+import { CardPill } from '@/layout/components/research/card-pill'
 import { readTutorialsByYear } from '@/pages/youtube/utils/tutorials-by-year'
 import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 

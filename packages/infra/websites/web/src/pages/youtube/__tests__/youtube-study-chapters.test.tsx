@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import type { ReactElement, ReactNode } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/api/routes'
 import {
@@ -10,16 +11,26 @@ import {
   YOUTUBE_CHAPTERS,
 } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { ADVANCED_PATH, renderYoutubePage } from '@/pages/youtube/__tests__/utils/render-youtube-page'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { EvidenceItem } from '@/pages/youtube/components/study/evidence-item'
-import { EvidenceTable } from '@/pages/youtube/components/study/evidence-table'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { EvidenceItem } from '@/layout/components/research/evidence-item'
+import { EvidenceTable } from '@/layout/components/research/evidence-table'
+import { ResearchScopeContext } from '@/layout/contexts/research-scope-context'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const RESEARCH_ROUTE = `GET ${API_ROUTES.youtube.research('p1')}`
 const CHAPTER_NAMES = ['Resumo', 'Mercado', 'Clientes', 'Concorrentes', 'Canal', 'Conteúdo', 'Criadores', 'Oportunidades']
 
 function renderStudyPage() {
   return renderYoutubePage(ADVANCED_PATH, { [RESEARCH_ROUTE]: { body: STUDY_RESEARCH } })
+}
+
+function YoutubeScope({ children }: { children: ReactNode }) {
+  return <ResearchScopeContext.Provider value={YOUTUBE_RESEARCH_SCOPE}>{children}</ResearchScopeContext.Provider>
+}
+
+function renderInYoutubeScope(element: ReactElement) {
+  return render(element, { wrapper: YoutubeScope })
 }
 
 function findChapterNav() {
@@ -82,7 +93,7 @@ describe('YouTube study base', () => {
   it('scrolls to the part chosen on the opening shortcut', async () => {
     const scrolledIds = stubScrollIntoView()
     const user = userEvent.setup()
-    render(
+    renderInYoutubeScope(
       <>
         <ChapterOpening
           opening={YOUTUBE_CHAPTERS.market.opening}
@@ -108,7 +119,7 @@ describe('YouTube study base', () => {
   it('shows five unknowns on the opening until asked for more', async () => {
     const user = userEvent.setup()
     const unknowns = Array.from({ length: 7 }, (_, position) => ({ item: `Lacuna ${position + 1}`, searchedIn: 'páginas abertas' }))
-    render(<ChapterOpening opening={{ ...YOUTUBE_CHAPTERS.market.opening, unknowns }} />)
+    renderInYoutubeScope(<ChapterOpening opening={{ ...YOUTUBE_CHAPTERS.market.opening, unknowns }} />)
 
     expect(screen.getAllByRole('listitem')).toHaveLength(5)
     expect(screen.queryByText('Lacuna 6.')).not.toBeInTheDocument()
@@ -125,7 +136,7 @@ describe('YouTube study base', () => {
 
   it('opens a table row to show its evidence and closes it again', async () => {
     const user = userEvent.setup()
-    render(
+    renderInYoutubeScope(
       <EvidenceTable
         label="Tamanho do mercado"
         columns={['Recorte']}
@@ -147,7 +158,7 @@ describe('YouTube study base', () => {
   })
 
   it('links the evidence source and dates it', () => {
-    const { container } = render(<EvidenceItem evidence={PAGE_EVIDENCE} />)
+    const { container } = renderInYoutubeScope(<EvidenceItem evidence={PAGE_EVIDENCE} />)
 
     expect(screen.getByRole('link', { name: 'Panorama de reuniões' })).toHaveAttribute('href', 'https://example.com/panorama')
     expect(container).toHaveTextContent('publicado em 14/09/2026')
@@ -156,7 +167,7 @@ describe('YouTube study base', () => {
   })
 
   it('shows a count without link and without date, with what was counted', () => {
-    const { container } = render(<EvidenceItem evidence={COUNT_EVIDENCE} />)
+    const { container } = renderInYoutubeScope(<EvidenceItem evidence={COUNT_EVIDENCE} />)
 
     expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.getByText('Amostra desta pesquisa')).toBeInTheDocument()
@@ -165,7 +176,7 @@ describe('YouTube study base', () => {
   })
 
   it('quotes a literal sentence in another language and translates it', () => {
-    const { container } = render(<EvidenceItem evidence={COMMENT_EVIDENCE} />)
+    const { container } = renderInYoutubeScope(<EvidenceItem evidence={COMMENT_EVIDENCE} />)
 
     expect(screen.getByText(`"${COMMENT_EVIDENCE.text}"`)).toBeInTheDocument()
     expect(screen.getByText(`Tradução: ${COMMENT_EVIDENCE.translation}`)).toBeInTheDocument()

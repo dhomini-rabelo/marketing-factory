@@ -1,9 +1,9 @@
-import type { SummaryChapter } from '@/api/models/youtube-research-chapters'
-import { ConclusionCard } from '@/pages/youtube/components/chapters/summary/conclusion-card'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import type { ResearchConclusion } from '@/api/models/research'
+import { ConclusionCard } from '@/layout/components/research/conclusion-card'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
-export function ConclusionList({ conclusions }: { conclusions: SummaryChapter['conclusions'] }) {
+export function ConclusionList({ conclusions }: { conclusions: ResearchConclusion[] }) {
   const { state, actions } = useCappedItems(conclusions)
 
   if (conclusions.length === 0) return <p className="text-[12.5px] text-ink-3">Nenhuma conclusão na pesquisa.</p>

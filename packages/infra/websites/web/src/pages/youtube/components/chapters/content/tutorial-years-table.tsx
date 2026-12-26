@@ -1,7 +1,7 @@
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
+import { DataTable } from '@/layout/components/research/data-table'
 import type { TutorialPeriod, TutorialStats } from '@/pages/youtube/utils/tutorials-by-year'
 
 export function TutorialYearsTable({ periods }: { periods: TutorialPeriod[] }) {

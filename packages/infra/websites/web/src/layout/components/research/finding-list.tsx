@@ -1,12 +1,12 @@
-import type { Finding } from '@/api/models/youtube-research-chapters'
-import { FindingItem } from '@/pages/youtube/components/study/finding-item'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
-import { NOT_FOUND_TEXT } from '@/pages/youtube/utils/study-labels'
+import type { ResearchFinding } from '@/api/models/research'
+import { FindingItem } from '@/layout/components/research/finding-item'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
+import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
 type FindingListProps = {
   heading: string
-  findings: Finding[]
+  findings: ResearchFinding[]
 }
 
 export function FindingList({ heading, findings }: FindingListProps) {

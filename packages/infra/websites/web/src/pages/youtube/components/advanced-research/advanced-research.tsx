@@ -3,7 +3,7 @@ import { useYoutubeResearchData } from '@/layout/hooks/api/use-youtube-research-
 import { AdvancedResearchEmpty } from '@/pages/youtube/components/advanced-research/advanced-research-empty'
 import { AdvancedResearchError } from '@/pages/youtube/components/advanced-research/advanced-research-error'
 import { AdvancedResearchLoading } from '@/pages/youtube/components/advanced-research/advanced-research-loading'
-import { ResearchChapters } from '@/pages/youtube/components/study/research-chapters'
+import { ResearchChapters } from '@/pages/youtube/components/advanced-research/research-chapters'
 
 const RESEARCH_NOT_FOUND_CODE = 'YOUTUBE_RESEARCH_NOT_FOUND'
 

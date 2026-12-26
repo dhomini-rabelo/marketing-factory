@@ -1,5 +1,5 @@
 import type { MarketChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceTable } from '@/pages/youtube/components/study/evidence-table'
+import { EvidenceTable } from '@/layout/components/research/evidence-table'
 import { EVIDENCE_MARKET_LABELS, RULE_ORIGIN_LABELS, RULE_SUBJECT_LABELS } from '@/pages/youtube/utils/study-labels'
 
 const SUBJECTS = ['recording', 'creator_advertising'] as const

@@ -1,5 +1,5 @@
 import type { YoutubeStatement, YoutubeThirdPartyVideo } from '@/api/models/youtube-research'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
+import { ExternalLink } from '@/layout/components/common/external-link'
 import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
 import { LANGUAGE_LABELS, STATEMENT_KIND_LABELS } from '@/pages/youtube/utils/youtube-labels'
 

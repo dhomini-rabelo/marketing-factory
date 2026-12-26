@@ -1,7 +1,7 @@
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import type { CreatorCount } from '@/pages/youtube/utils/creator-summary'
 
 type CreatorCountsProps = {

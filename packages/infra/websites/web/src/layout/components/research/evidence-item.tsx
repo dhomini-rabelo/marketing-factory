@@ -1,14 +1,13 @@
-import type { StudyEvidence } from '@/api/models/youtube-research-chapters'
+import type { ResearchEvidence } from '@/api/models/research'
+import { ExternalLink } from '@/layout/components/common/external-link'
+import { useResearchScope } from '@/layout/contexts/research-scope-context'
+import { EVIDENCE_KIND_LABELS, EVIDENCE_LANGUAGE_LABELS, WARNING_LABELS } from '@/layout/utils/research/research-labels'
+import { formatMarket } from '@/layout/utils/research/research-scope'
 import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
-import {
-  EVIDENCE_KIND_LABELS,
-  EVIDENCE_LANGUAGE_LABELS,
-  EVIDENCE_MARKET_LABELS,
-  WARNING_LABELS,
-} from '@/pages/youtube/utils/study-labels'
 
-export function EvidenceItem({ evidence }: { evidence: StudyEvidence }) {
+export function EvidenceItem({ evidence }: { evidence: ResearchEvidence }) {
+  const { markets } = useResearchScope()
+
   return (
     <div data-evidencia={evidence.kind} className="grid gap-1 break-words">
       <p className="text-[13px] leading-snug">{evidence.isLiteral ? `"${evidence.text}"` : evidence.text}</p>
@@ -21,7 +20,7 @@ export function EvidenceItem({ evidence }: { evidence: StudyEvidence }) {
         {evidence.url ? <ExternalLink href={evidence.url}>{evidence.sourceName}</ExternalLink> : <span>{evidence.sourceName}</span>}
         <span>· {evidence.publishedAt ? `publicado em ${formatCalendarDate(evidence.publishedAt)}` : 'sem data'}</span>
         <span>· lido em {formatCalendarDate(evidence.readAt)}</span>
-        <span>· {EVIDENCE_MARKET_LABELS[evidence.market]}</span>
+        <span>· {formatMarket(markets, evidence.market)}</span>
         <span>· {EVIDENCE_LANGUAGE_LABELS[evidence.language]}</span>
         {evidence.isInterested && <span className="font-semibold text-attention">· fonte interessada</span>}
         {evidence.warnings.map((warning) => (

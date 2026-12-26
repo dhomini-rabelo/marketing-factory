@@ -1,6 +1,7 @@
 import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
 import { PromiseCard } from '@/pages/youtube/components/chapters/competitors/promise-card'
-import { NOT_FOUND_TEXT, PROMISE_REACH_TITLES } from '@/pages/youtube/utils/study-labels'
+import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
+import { PROMISE_REACH_TITLES } from '@/pages/youtube/utils/study-labels'
 
 type Promises = CompetitorsChapter['promises']
 

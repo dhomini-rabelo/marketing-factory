@@ -1,5 +1,5 @@
 import type { MarketChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceTable } from '@/pages/youtube/components/study/evidence-table'
+import { EvidenceTable } from '@/layout/components/research/evidence-table'
 
 export function MarketAlternativesTable({ alternatives }: { alternatives: MarketChapter['alternatives'] }) {
   return (

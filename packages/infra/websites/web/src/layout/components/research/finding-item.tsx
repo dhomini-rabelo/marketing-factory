@@ -1,8 +1,12 @@
-import type { Finding } from '@/api/models/youtube-research-chapters'
-import { EvidenceList } from '@/pages/youtube/components/study/evidence-list'
-import { CERTAINTY_LABELS, EVIDENCE_MARKET_LABELS } from '@/pages/youtube/utils/study-labels'
+import type { ResearchFinding } from '@/api/models/research'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
+import { useResearchScope } from '@/layout/contexts/research-scope-context'
+import { CERTAINTY_LABELS } from '@/layout/utils/research/research-labels'
+import { formatMarket } from '@/layout/utils/research/research-scope'
 
-export function FindingItem({ finding }: { finding: Finding }) {
+export function FindingItem({ finding }: { finding: ResearchFinding }) {
+  const { markets } = useResearchScope()
+
   return (
     <li className="border-t border-line first:border-t-0">
       <details className="py-1.5">
@@ -13,7 +17,7 @@ export function FindingItem({ finding }: { finding: Finding }) {
         </summary>
         <div className="grid gap-2 pl-4 pt-2">
           <p className="text-[12px] text-ink-2">
-            Certeza {CERTAINTY_LABELS[finding.certainty]} · {EVIDENCE_MARKET_LABELS[finding.market]}
+            Certeza {CERTAINTY_LABELS[finding.certainty]} · {formatMarket(markets, finding.market)}
           </p>
           {finding.counterpoint && (
             <p className="text-[12px] text-ink-2">

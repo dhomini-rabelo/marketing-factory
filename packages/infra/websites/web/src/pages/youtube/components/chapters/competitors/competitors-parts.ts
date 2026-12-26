@@ -1,4 +1,4 @@
-import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
+import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
 
 export const COMPETITORS_PARTS = {
   positions: { id: 'concorrentes-posicao', label: 'Posição de cada um' },

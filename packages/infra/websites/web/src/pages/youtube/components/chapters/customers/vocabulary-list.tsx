@@ -1,8 +1,8 @@
 import type { CustomersChapter } from '@/api/models/youtube-research-chapters'
 import { VocabularyItem } from '@/pages/youtube/components/chapters/customers/vocabulary-item'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
-import { NOT_FOUND_TEXT } from '@/pages/youtube/utils/study-labels'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
+import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
 type VocabularyListProps = {
   heading: string

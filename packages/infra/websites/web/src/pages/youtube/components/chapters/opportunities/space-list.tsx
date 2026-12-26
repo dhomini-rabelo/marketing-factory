@@ -1,7 +1,7 @@
 import type { OpportunitiesChapter } from '@/api/models/youtube-research-chapters'
 import { SpaceCard } from '@/pages/youtube/components/chapters/opportunities/space-card'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 export function SpaceList({ spaces }: { spaces: OpportunitiesChapter['spaces'] }) {
   const { state, actions } = useCappedItems(spaces)

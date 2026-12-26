@@ -3,12 +3,13 @@ import { OfficialTopVideos } from '@/pages/youtube/components/chapters/content/o
 import { ThemesTable } from '@/pages/youtube/components/chapters/content/themes-table'
 import { VideoExplorer } from '@/pages/youtube/components/chapters/content/video-explorer'
 import { VideoFormatTables } from '@/pages/youtube/components/chapters/content/video-format-tables'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
-import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
-import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
-import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { FindingPair } from '@/layout/components/research/finding-pair'
+import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CONTENT_PARTS: ChapterPartLink[] = [
   { id: 'conteudo-construcao', label: 'Como são feitos os que rendem' },
@@ -21,7 +22,7 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
   const { content } = research.chapters
 
   return (
-    <ChapterSection chapterId="content">
+    <ChapterSection chapterId="content" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={content.opening} parts={CONTENT_PARTS} />
       <ChapterPart id="conteudo-construcao" title="Como são feitos os que rendem">
         <FindingPair findings={content.construction} />

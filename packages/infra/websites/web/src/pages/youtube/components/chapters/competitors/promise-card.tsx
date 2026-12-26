@@ -1,7 +1,7 @@
 import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
-import { EvidenceList } from '@/pages/youtube/components/study/evidence-list'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 type PromiseCardProps = {
   title: string

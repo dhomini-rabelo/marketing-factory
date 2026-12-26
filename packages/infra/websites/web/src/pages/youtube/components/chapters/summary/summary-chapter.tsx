@@ -1,9 +1,10 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
-import { ConclusionList } from '@/pages/youtube/components/chapters/summary/conclusion-list'
+import { ConclusionList } from '@/layout/components/research/conclusion-list'
 import { ReadingCoverage } from '@/pages/youtube/components/chapters/summary/reading-coverage'
-import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
-import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
-import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
+import { ChapterOpening } from '@/layout/components/research/chapter-opening'
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { ChapterSection } from '@/layout/components/research/chapter-section'
+import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
 
 const SUMMARY_PARTS = [
   { id: 'conclusoes', label: 'Conclusões' },
@@ -14,7 +15,7 @@ export function SummaryChapter({ research }: { research: YoutubeResearch }) {
   const { summary } = research.chapters
 
   return (
-    <ChapterSection chapterId="summary">
+    <ChapterSection chapterId="summary" scope={YOUTUBE_RESEARCH_SCOPE}>
       <ChapterOpening opening={summary.opening} parts={SUMMARY_PARTS} />
       <ChapterPart id="conclusoes" title="Conclusões" note="cada uma com as evidências que a sustentam">
         <ConclusionList conclusions={summary.conclusions} />

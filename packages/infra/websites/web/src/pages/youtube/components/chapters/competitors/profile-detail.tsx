@@ -1,6 +1,6 @@
 import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
 import { PROFILE_FIELDS } from '@/pages/youtube/components/chapters/competitors/profile-fields'
-import { EvidenceList } from '@/pages/youtube/components/study/evidence-list'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
 
 export function ProfileDetail({ profile }: { profile: CompetitorsChapter['profiles'][number] }) {
   return (

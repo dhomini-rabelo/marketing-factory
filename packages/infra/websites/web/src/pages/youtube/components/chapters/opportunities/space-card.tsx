@@ -1,7 +1,8 @@
 import type { OpportunitiesChapter } from '@/api/models/youtube-research-chapters'
 import { SpaceClaim } from '@/pages/youtube/components/chapters/opportunities/space-claim'
 import { SpaceField } from '@/pages/youtube/components/chapters/opportunities/space-field'
-import { CERTAINTY_LABELS, MARKET_LABELS, SPACE_MISSING_LABELS } from '@/pages/youtube/utils/study-labels'
+import { CERTAINTY_LABELS } from '@/layout/utils/research/research-labels'
+import { MARKET_LABELS, SPACE_MISSING_LABELS } from '@/pages/youtube/utils/study-labels'
 
 export function SpaceCard({ space }: { space: OpportunitiesChapter['spaces'][number] }) {
   return (

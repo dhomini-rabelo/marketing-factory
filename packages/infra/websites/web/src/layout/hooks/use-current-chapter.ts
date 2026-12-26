@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { findCurrentSection } from '@/pages/youtube/utils/find-current-section'
+import { findCurrentSection } from '@/layout/utils/find-current-section'
 
 export function useCurrentChapter(sectionIds: string[]) {
   const [currentId, setCurrentId] = useState(sectionIds[0]!)

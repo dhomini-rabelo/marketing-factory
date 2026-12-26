@@ -1,10 +1,10 @@
 import type { OpportunitiesChapter, StudyMarket } from '@/api/models/youtube-research-chapters'
 import { CrossReadingDetail } from '@/pages/youtube/components/chapters/opportunities/cross-reading-detail'
-import { CardPill } from '@/pages/youtube/components/study/card-pill'
-import { DataTable } from '@/pages/youtube/components/study/data-table'
-import { ExpandableRow } from '@/pages/youtube/components/study/expandable-row'
-import { ShowMoreButton } from '@/pages/youtube/components/study/show-more-button'
-import { useCappedItems } from '@/pages/youtube/hooks/use-capped-items'
+import { CardPill } from '@/layout/components/research/card-pill'
+import { DataTable } from '@/layout/components/research/data-table'
+import { ExpandableRow } from '@/layout/components/research/expandable-row'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { MARKET_LABELS } from '@/pages/youtube/utils/study-labels'
 
 const COLUMNS = ['Dor', 'Cliente diz', 'Quem promete', 'Quem é criticado', 'Conteúdo', 'Fonte']

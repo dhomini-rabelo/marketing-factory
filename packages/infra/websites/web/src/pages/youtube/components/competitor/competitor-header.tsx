@@ -1,6 +1,6 @@
 import type { YoutubeCompetitor } from '@/api/models/youtube-research'
 import { formatSeoDate } from '@/pages/seo/utils/format-seo-date'
-import { ExternalLink } from '@/pages/youtube/components/external-link'
+import { ExternalLink } from '@/layout/components/common/external-link'
 import { formatCoverage } from '@/pages/youtube/utils/competitor-videos'
 
 type CompetitorHeaderProps = {
