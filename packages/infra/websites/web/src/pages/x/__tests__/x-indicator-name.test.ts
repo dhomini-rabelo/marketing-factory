@@ -89,6 +89,7 @@ describe('findXIndicatorDestination', () => {
     ['all/group/opening/question/yield', X_POSTS_DESTINATION],
     ['creators/approach/tutorial/views', X_CREATORS_DESTINATION],
     ['creators/volume/videos', X_CREATORS_DESTINATION],
+    ['creators/signals/topic/price/count', X_CREATORS_DESTINATION],
   ])('leads %s to the place that shows the number', (key, destination) => {
     expect(findXIndicatorDestination(key, indicators)).toEqual(destination)
   })
@@ -97,7 +98,6 @@ describe('findXIndicatorDestination', () => {
     'competitor/Fathom/signals/topic/price/count',
     'all/signals/topic/price/count',
     'category/signals/topic/price/count',
-    'creators/signals/topic/price/count',
     'baseline/postsPerWeek/low',
     'competitor/Fathom/signals/kind/complaint/count',
     'all/signals/kind/complaint/count',

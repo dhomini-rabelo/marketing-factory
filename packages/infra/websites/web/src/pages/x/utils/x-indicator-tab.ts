@@ -63,11 +63,15 @@ function findCompetitorMeasureDestination(
 }
 
 function findCreatorsMeasureDestination(
-  [family, approach]: string[],
+  parts: string[],
   read: ReadValue,
 ): XDestination | null {
+  const [family, approach] = parts;
+
   if (family === "signals") {
-    return null;
+    return isShownTopicCount(parts) && read(`creators/${parts.join("/")}`) > 0
+      ? X_CREATORS_DESTINATION
+      : null;
   }
 
   if (family === "approach") {
@@ -77,6 +81,10 @@ function findCreatorsMeasureDestination(
   }
 
   return X_CREATORS_DESTINATION;
+}
+
+function isShownTopicCount(parts: string[]): boolean {
+  return parts[1] === "topic" && parts.at(-1) === "count";
 }
 
 function isShownPooledGroup(

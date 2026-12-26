@@ -135,6 +135,16 @@ describe('resolveXProof', () => {
     expect(proof).toMatchObject({ kind: XProofKind.INDICATOR, valueText: '2', destination: null })
   })
 
+  it('takes a creators topic count to the creators chapter', () => {
+    const key = 'creators/signals/topic/pre%C3%A7o/count'
+    const proof = resolveXProof(
+      { kind: XEvidenceKind.INDICATOR, key },
+      { round, indicators: { ...indicators, indicators: [buildIndicator({ key, value: 2 })] } },
+    )
+
+    expect(proof).toMatchObject({ destination: X_CREATORS_DESTINATION, valueText: '2' })
+  })
+
   it('shows the name, value and sample of an indicator and the block that has it', () => {
     const key = 'competitor/Fathom/followers'
 
