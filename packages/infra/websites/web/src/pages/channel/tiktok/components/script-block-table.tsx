@@ -20,7 +20,7 @@ export function ScriptBlockTable({ block }: { block: ScriptBlock }) {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5 rounded-3 bg-card px-4 pb-3 pt-3 shadow-1">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-[12.5px] text-ink-2">
+        <p className="min-w-0 flex-[1_1_20rem] break-words text-[12.5px] text-ink-2">
           <b className="text-ink">Abrir:</b> {block.open}
         </p>
         <pre ref={textRef} className="sr-only">
