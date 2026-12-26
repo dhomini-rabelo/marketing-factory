@@ -73,6 +73,12 @@ export async function saveXCompetitorViaApi(request: APIRequestContext, round: X
   expect(response.ok(), await response.text()).toBe(true)
 }
 
+export async function saveAllXCompetitorsViaApi(request: APIRequestContext, round: XRound) {
+  for (const index of X_DEMO_COMPANIES.keys()) {
+    await saveXCompetitorViaApi(request, round, index)
+  }
+}
+
 export async function readXViaApi<Body>(request: APIRequestContext, path: string): Promise<Body> {
   const response = await request.get(`${API_URL}${path}`)
 

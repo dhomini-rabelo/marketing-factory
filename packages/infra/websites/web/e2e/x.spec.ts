@@ -1,16 +1,37 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type ElementHandle, type Locator, type Page } from '@playwright/test'
 import { API_URL } from '@e2e/helpers/project-api'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
   createXProjectViaApi,
   createXRoundViaApi,
   readXViaApi,
+  saveAllXCompetitorsViaApi,
   saveXCompetitorViaApi,
   X_COMPANY_NAMES,
 } from '@e2e/helpers/x-rounds'
-import { seedCompleteXRound } from '../../../http/scripts/x-demo/rounds'
+import { seedCompleteXRound, seedPartialXRound } from '../../../http/scripts/x-demo/rounds'
 
-const TABS_NAME = 'Visão geral, concorrentes ou criadores'
+const CHAPTERS_NAME = 'Capítulos da pesquisa'
+const CHAPTER_NAMES = [
+  'Visão geral',
+  'O que falam',
+  'Pessoas',
+  'O que publicam',
+  'Categoria',
+  'Momentos',
+  'Criadores',
+  'Espaço vazio',
+  'Empresas',
+]
+const COMPANY_PARTS = [
+  /^O que falam/,
+  /^Pessoas/,
+  /^O que publica$/,
+  /^Momentos/,
+  /^Todos os posts/,
+  /^Buscas e limites$/,
+]
+const OVERVIEW_PARTS = ['Conclusões', 'As empresas lado a lado', 'O público em três frases', 'O que foi lido']
 const [PILOT_NAME, NEXT_NAME] = X_COMPANY_NAMES
 const PILOT_PATTERN = PILOT_NAME.replace(/[()]/g, '\\$&')
 const PILOT_KEY = `competitor/${encodeURIComponent(PILOT_NAME)}`
@@ -34,15 +55,41 @@ async function copyPrompt(page: Page, label = 'Copiar prompt') {
   return page.evaluate(() => navigator.clipboard.readText())
 }
 
-function tabsOf(page: Page) {
-  return page.getByRole('navigation', { name: TABS_NAME })
+function navOf(page: Page) {
+  return page.getByRole('navigation', { name: CHAPTERS_NAME })
 }
 
-async function openTab(page: Page, name: string) {
-  await tabsOf(page).getByRole('button', { name }).click()
-  const region = page.getByRole('region', { name, exact: true }).first()
-  await expect(region).toBeVisible()
-  return region
+function chapterOf(page: Page, name: string) {
+  return page.getByRole('region', { name, exact: true }).first()
+}
+
+async function openChapter(page: Page, name: string) {
+  const item = navOf(page).getByRole('button', { name, exact: true })
+  await item.click()
+  await expect(item).toHaveAttribute('aria-current', 'true')
+  return chapterOf(page, name)
+}
+
+function escapePattern(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+}
+
+async function openCompany(page: Page, name: string) {
+  const chapter = await openChapter(page, 'Empresas')
+  const option = chapter
+    .getByRole('group', { name: 'Empresa', exact: true })
+    .getByRole('button', { name: new RegExp(`^${escapePattern(name)}(,|$)`) })
+  await option.click()
+  await expect(option).toHaveAttribute('aria-pressed', 'true')
+  return chapter.getByRole('region', { name, exact: true })
+}
+
+async function openCompanyPart(company: Locator, name: RegExp) {
+  const toggle = company.getByRole('button', { name }).and(company.locator('[aria-expanded]')).first()
+
+  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
+
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 }
 
 function readIndicators(request: APIRequestContext, projectId: string, roundId: string) {
@@ -52,16 +99,41 @@ function readIndicators(request: APIRequestContext, projectId: string, roundId: 
   )
 }
 
-async function expandAllPosts(page: Page) {
-  const posts = page.getByRole('list', { name: 'Posts abertos' }).locator(':scope > li')
-  const more = page.getByRole('button', { name: /^ver mais \d+$/ })
-  await expect(posts).toHaveCount(VISIBLE_POSTS)
+function pageOverflow(page: Page) {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+}
 
-  while ((await more.count()) > 0) {
-    await more.click()
-  }
+function measureBar(page: Page) {
+  return navOf(page).evaluate((nav) => {
+    const { top, bottom, height } = nav.parentElement!.getBoundingClientRect()
+    return { top, bottom, height }
+  })
+}
 
-  return posts
+async function waitForChapterScroll(chapter: Locator) {
+  await expect
+    .poll(() =>
+      chapter.evaluate((section) => {
+        const distance = section.getBoundingClientRect().top - parseFloat(getComputedStyle(section).scrollMarginTop)
+        const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
+        return Math.abs(distance) <= 2 || isAtBottom
+      }),
+    )
+    .toBe(true)
+}
+
+async function expectItemVisibleInNav(page: Page, name: string) {
+  await expect
+    .poll(() =>
+      navOf(page)
+        .getByRole('button', { name, exact: true })
+        .evaluate((item) => {
+          const own = item.getBoundingClientRect()
+          const nav = item.parentElement!.getBoundingClientRect()
+          return own.left >= nav.left - 1 && own.right <= Math.min(nav.right, window.innerWidth) + 1
+        }),
+    )
+    .toBe(true)
 }
 
 test('canal vazio com a lista aprovada copia o prompt que grava na rodada do projeto', async ({ page }) => {
@@ -87,27 +159,41 @@ test('só o piloto gravado mostra o andamento, os dados dele e outro prompt', as
   const continuePrompt = await copyPrompt(page)
   expect(continuePrompt).not.toBe(startPrompt)
 
-  const tabs = page.getByRole('navigation', { name: TABS_NAME })
-  await tabs.getByRole('button', { name: PILOT_NAME }).click()
-  await expect(page.getByRole('region', { name: PILOT_NAME }).getByRole('heading', { level: 2 })).toBeVisible()
-  await expect(page.getByRole('region', { name: PILOT_NAME }).locator(':scope > *')).toHaveCount(10)
+  await expect(navOf(page).getByRole('button')).toHaveText(CHAPTER_NAMES)
+  await expect(page.locator('p[data-secao="barra"]')).toContainText('1 de 6 empresas')
 
-  await tabs.getByRole('button', { name: NEXT_NAME }).click()
-  await expect(page.getByText('Ainda não coletado: entra depois que você conferir o piloto')).toBeVisible()
+  const pilot = await openCompany(page, PILOT_NAME)
+  for (const part of COMPANY_PARTS) {
+    await expect(pilot.getByRole('button', { name: part }).and(pilot.locator('[aria-expanded]'))).toHaveCount(1)
+  }
+
+  const next = await openCompany(page, NEXT_NAME)
+  await expect(next.getByText('Ainda não coletado: entra depois que você conferir o piloto')).toBeVisible()
+  await expect(next.getByRole('button')).toHaveCount(0)
 })
 
-test('a rodada completa mostra as 8 abas e os 9 blocos da visão geral e do concorrente', async ({ page }) => {
+test('a rodada completa mostra os 9 capítulos, as partes da visão geral e as seis partes da empresa', async ({
+  page,
+}) => {
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
 
   await openXChannel(page, projectId)
 
-  const tabs = page.getByRole('navigation', { name: TABS_NAME })
-  await expect(tabs.getByRole('button')).toHaveCount(X_COMPANY_NAMES.length + 2)
+  await expect(navOf(page).getByRole('button')).toHaveText(CHAPTER_NAMES)
   await expect(page.locator('[data-secao="avisos"] > div > *')).toHaveCount(0)
-  await expect(page.getByRole('region', { name: 'Visão geral', exact: true }).locator(':scope > *')).toHaveCount(9)
 
-  await tabs.getByRole('button', { name: PILOT_NAME }).click()
-  await expect(page.getByRole('region', { name: PILOT_NAME, exact: true }).locator(':scope > *')).toHaveCount(10)
+  for (const name of CHAPTER_NAMES) {
+    await expect(chapterOf(page, name).getByRole('heading', { level: 2, name, exact: true })).toBeVisible()
+  }
+
+  await expect(
+    chapterOf(page, 'Visão geral').getByRole('navigation', { name: /^Partes:/ }).getByRole('button'),
+  ).toHaveText(OVERVIEW_PARTS)
+
+  const pilot = await openCompany(page, PILOT_NAME)
+  for (const part of COMPANY_PARTS) {
+    await expect(pilot.getByRole('button', { name: part }).and(pilot.locator('[aria-expanded]'))).toHaveCount(1)
+  }
 })
 
 test('seguidores, mediana e rendimento são os dos indicadores', async ({ page, request }) => {
@@ -119,7 +205,7 @@ test('seguidores, mediana e rendimento são os dos indicadores', async ({ page, 
   )!
 
   await openXChannel(page, projectId)
-  await openTab(page, PILOT_NAME)
+  const pilot = await openCompany(page, PILOT_NAME)
 
   for (const metric of ['followers', 'medianInteractions']) {
     const key = `${PILOT_KEY}/${metric}`
@@ -127,12 +213,13 @@ test('seguidores, mediana e rendimento são os dos indicadores', async ({ page, 
     const approximate = valueOf(key)
       .toLocaleString('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
       .replace('\u00a0', ' ')
-    await expect(page.locator(`[data-indicator="${key}"]`).first()).toHaveText(
+    await expect(pilot.locator(`[data-indicator="${key}"]`).first()).toHaveText(
       new RegExp(`^(${exact.replaceAll('.', '\\.')}|≈ ${approximate})(?![\\d.,])`),
     )
   }
 
-  await expect(page.locator(`[data-indicator="${opening.key}"]`)).toContainText(
+  await openCompanyPart(pilot, /^O que publica$/)
+  await expect(pilot.locator(`[data-indicator="${opening.key}"]`)).toContainText(
     `${opening.value!.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}×`,
   )
 })
@@ -153,23 +240,25 @@ test('a célula da matriz abre tantas frases quanto o número e Esc devolve o fo
   await expect(cell).toBeFocused()
 })
 
-test('a prova da visão geral abre a aba certa com o post aberto e em foco', async ({ page, request }) => {
+test('a prova da visão geral leva ao capítulo Empresas com o post aberto e em foco', async ({ page, request }) => {
   const { projectId, roundId } = await seedCompleteXRound(API_URL, new Date())
-  const { synthesis } = await readXViaApi<{ synthesis: Synthesis }>(
-    request,
-    `/projects/${projectId}/channels/x/rounds/${roundId}`,
-  )
-  const conclusion = synthesis.conclusions.find(({ evidence }) => evidence.some(({ kind }) => kind === 'post'))!
-  const proofIndex = conclusion.evidence.findIndex(({ kind }) => kind === 'post')
-  const { url } = conclusion.evidence[proofIndex]
+  const roundPath = `/projects/${projectId}/channels/x/rounds/${roundId}`
+  const { synthesis } = await readXViaApi<{ synthesis: Synthesis }>(request, roundPath)
+  const [conclusion] = synthesis.conclusions
+  const { url } = synthesis.conclusions.flatMap(({ evidence }) => evidence).find(({ kind }) => kind === 'post')!
+  conclusion.evidence = [{ kind: 'post', url }]
+  const rewritten = await request.put(`${API_URL}${roundPath}/synthesis`, { data: synthesis })
+  expect(rewritten.ok(), await rewritten.text()).toBe(true)
 
   await openXChannel(page, projectId)
-  const card = page.getByRole('article', { name: conclusion.title, exact: true })
-  await card.getByText('Posts, sinais e limite').click()
-  await card.getByRole('list', { name: 'Provas' }).getByRole('button').nth(proofIndex).click()
+  const overview = chapterOf(page, 'Visão geral')
+  await overview.getByRole('button', { name: 'Ver 1 prova', exact: true }).first().click()
+  await overview.getByRole('list', { name: 'Provas' }).first().getByRole('button').click()
 
-  await expect(tabsOf(page).getByRole('button', { pressed: true })).not.toHaveAccessibleName('Visão geral')
-  const details = page.getByRole('list', { name: 'Posts abertos' }).locator(`li:has(a[href="${url}"]) > details`)
+  await expect(navOf(page).getByRole('button', { name: 'Empresas' })).toHaveAttribute('aria-current', 'true')
+  const details = chapterOf(page, 'Empresas')
+    .getByRole('list', { name: 'Posts', exact: true })
+    .locator(`li:has(a[href="${url}"]) > details`)
   await expect(details).toBeFocused()
   await expect(details).toHaveAttribute('open', '')
   await expect(details).toBeInViewport()
@@ -184,10 +273,12 @@ test('a prova troca o corte do indicador e abre o post que estava escondido', as
   )!
 
   await openXChannel(page, projectId)
-  await openTab(page, PILOT_NAME)
-  const posts = await expandAllPosts(page)
+  let pilot = await openCompany(page, PILOT_NAME)
+  await openCompanyPart(pilot, /^Todos os posts/)
+  const posts = pilot.getByRole('list', { name: 'Posts', exact: true }).locator(':scope > li')
+  await pilot.getByRole('button', { name: /^Ver todos os \d+$/ }).click()
   const totalPosts = await posts.count()
-  const hiddenUrl = (await posts.last().getByRole('link', { name: 'Abrir no X' }).getAttribute('href'))!
+  const hiddenUrl = (await posts.last().locator('a', { hasText: 'Abrir no X' }).getAttribute('href'))!
 
   const { synthesis } = await readXViaApi<{ synthesis: Synthesis }>(request, roundPath)
   const [conclusion] = synthesis.conclusions
@@ -199,38 +290,45 @@ test('a prova troca o corte do indicador e abre o post que estava escondido', as
   expect(rewritten.ok(), await rewritten.text()).toBe(true)
 
   await page.reload()
+  const overview = chapterOf(page, 'Visão geral')
   const clickProof = async (index: number) => {
-    await openTab(page, 'Visão geral')
-    const card = page.getByRole('article', { name: conclusion.title, exact: true })
-    const proof = card.getByRole('list', { name: 'Provas' }).getByRole('button').nth(index)
+    await openChapter(page, 'Visão geral')
+    const proofs = overview.getByRole('list', { name: 'Provas' }).first().getByRole('button')
 
-    if (!(await proof.isVisible())) await card.getByText('Posts, sinais e limite').click()
+    if ((await proofs.count()) === 0) {
+      await overview.getByRole('button', { name: 'Ver 2 provas', exact: true }).first().click()
+    }
 
-    await proof.click()
+    await proofs.nth(index).click()
   }
 
-  await openTab(page, PILOT_NAME)
-  await expect(page.getByRole('button', { name: 'Abertura', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  pilot = await openCompany(page, PILOT_NAME)
+  await openCompanyPart(pilot, /^O que publica$/)
+  await expect(pilot.getByRole('button', { name: 'Abertura', exact: true })).toHaveAttribute('aria-pressed', 'true')
   await clickProof(0)
-  await expect(page.getByRole('button', { name: 'Duração', exact: true })).toHaveAttribute('aria-pressed', 'true')
-  const indicator = page.locator(`[data-indicator="${duration.key}"]`)
+  await expect(pilot.getByRole('button', { name: 'Duração', exact: true })).toHaveAttribute('aria-pressed', 'true')
+  const indicator = pilot.locator(`[data-indicator="${duration.key}"]`)
   await expect(indicator).toBeFocused()
   await expect(indicator).toBeInViewport()
 
   await clickProof(1)
   await expect(posts).toHaveCount(totalPosts)
-  const details = page.locator(`li:has(a[href="${hiddenUrl}"]) > details`)
+  const details = pilot.locator(`li:has(a[href="${hiddenUrl}"]) > details`).and(posts.locator(':scope > details'))
   await expect(details).toBeFocused()
   await expect(details).toHaveAttribute('open', '')
   await expect(details).toBeInViewport()
 })
 
 test('nenhum detalhe fica sem texto e nenhuma chave de indicador aparece', async ({ page }) => {
+  test.setTimeout(120_000)
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
   await openXChannel(page, projectId)
 
-  for (const name of ['Visão geral', ...X_COMPANY_NAMES, 'Criadores']) {
-    await openTab(page, name)
+  await expect(navOf(page)).toBeVisible()
+
+  for (const name of X_COMPANY_NAMES) {
+    const company = await openCompany(page, name)
+    for (const part of COMPANY_PARTS) await openCompanyPart(company, part)
     await expect(page.locator('details').first()).toBeAttached()
     const emptyDetails = await page.locator('details').evaluateAll((elements) =>
       (elements as HTMLDetailsElement[])
@@ -250,11 +348,12 @@ test('nenhum detalhe fica sem texto e nenhuma chave de indicador aparece', async
 test('"ver mais 10" vai de 8 a 18 posts e o post de 5 meses mostra data, idade e posição', async ({ page }) => {
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
   await openXChannel(page, projectId)
-  await openTab(page, PILOT_NAME)
+  const pilot = await openCompany(page, PILOT_NAME)
+  await openCompanyPart(pilot, /^O que publica$/)
 
-  const posts = page.getByRole('list', { name: 'Posts abertos' }).locator(':scope > li')
+  const posts = pilot.getByRole('list', { name: 'Posts abertos' }).locator(':scope > li')
   await expect(posts).toHaveCount(VISIBLE_POSTS)
-  await page.getByRole('button', { name: 'ver mais 10' }).click()
+  await pilot.getByRole('button', { name: 'ver mais 10' }).click()
   await expect(posts).toHaveCount(EXPANDED_POSTS)
 
   const oldPost = posts.filter({ hasText: 'há 5 meses' }).first()
@@ -265,7 +364,7 @@ test('"ver mais 10" vai de 8 a 18 posts e o post de 5 meses mostra data, idade e
 test('a matriz de criadores filtra os cartões e "limpar filtro" devolve todos', async ({ page }) => {
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
   await openXChannel(page, projectId)
-  const creators = await openTab(page, 'Criadores')
+  const creators = await openChapter(page, 'Criadores')
 
   const cards = creators.getByRole('list', { name: 'Cartões de criadores' }).locator(':scope > li')
   await expect(cards.first()).toBeVisible()
@@ -285,8 +384,8 @@ test('a matriz de criadores filtra os cartões e "limpar filtro" devolve todos',
 test('a mudança aparece na segunda rodada e não aparece na primeira', async ({ page }) => {
   const { projectId, roundId } = await seedCompleteXRound(API_URL, new Date())
   await openXChannel(page, projectId)
-  const region = await openTab(page, PILOT_NAME)
-  const followers = page.locator(`[data-indicator="${PILOT_KEY}/followers"]`).first()
+  const region = await openCompany(page, PILOT_NAME)
+  const followers = region.locator(`[data-indicator="${PILOT_KEY}/followers"]`).first()
   await expect(followers).toContainText(CHANGE)
 
   const rounds = page.getByRole('combobox', { name: 'Rodada' })
@@ -331,8 +430,9 @@ test('abrir os posts de um grupo não parte palavras nas colunas de números', a
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
 
   await openXChannel(page, projectId)
-  const region = await openTab(page, PILOT_NAME)
-  const table = region.getByRole('table').filter({ hasText: 'Rendimento' })
+  const region = await openCompany(page, PILOT_NAME)
+  await openCompanyPart(region, /^O que publica$/)
+  const table = region.getByRole('table').filter({ hasText: 'Rendimento' }).first()
   await table.locator('details').evaluateAll((all) =>
     all.forEach((item) => {
       item.setAttribute('open', '')
@@ -363,19 +463,22 @@ test('abrir os posts de um grupo não parte palavras nas colunas de números', a
   expect(brokenWords).toEqual([])
 })
 
-test('em 390 px nenhuma aba rola para o lado', async ({ page }) => {
+test('em 390 px a página não rola para o lado, nem com as partes de cada empresa abertas', async ({ page }) => {
+  test.setTimeout(120_000)
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
   await page.setViewportSize({ width: 390, height: 844 })
   await openXChannel(page, projectId)
 
-  for (const name of ['Visão geral', ...X_COMPANY_NAMES, 'Criadores']) {
-    await openTab(page, name)
+  for (const name of CHAPTER_NAMES) {
+    await openChapter(page, name)
     await page.waitForLoadState('networkidle')
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
+    expect(await pageOverflow(page), name).toBeLessThanOrEqual(0)
+  }
 
-    expect(overflow, name).toBeLessThanOrEqual(0)
+  for (const name of X_COMPANY_NAMES) {
+    const company = await openCompany(page, name)
+    for (const part of COMPANY_PARTS) await openCompanyPart(company, part)
+    expect(await pageOverflow(page), name).toBeLessThanOrEqual(0)
   }
 })
 
@@ -401,4 +504,187 @@ test('"Começar nova coleta" copia o prompt de início e guarda a rodada abandon
   const options = page.getByRole('combobox', { name: 'Rodada' }).locator('option')
   await expect(options).toHaveCount(2)
   await expect(options.and(page.locator(`[value="${abandoned.roundId}"]`))).toHaveCount(1)
+})
+
+for (const viewport of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+  { width: 390, height: 844 },
+]) {
+  test(`em ${viewport.width} px a barra fica presa no topo e não cobre o título do capítulo`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const { projectId } = await seedCompleteXRound(API_URL, new Date())
+    await openXChannel(page, projectId)
+
+    for (const name of CHAPTER_NAMES) {
+      const chapter = await openChapter(page, name)
+      await waitForChapterScroll(chapter)
+      const bar = await measureBar(page)
+      const heading = (await chapter.getByRole('heading', { level: 2, name, exact: true }).boundingBox())!
+
+      expect(Math.abs(bar.top), name).toBeLessThanOrEqual(1)
+      expect(heading.y, name).toBeGreaterThanOrEqual(bar.bottom)
+      await expectItemVisibleInNav(page, name)
+
+      if (viewport.width === 390) expect(bar.height, name).toBeLessThan(96)
+      else expect(Math.round(bar.height), name).toBeLessThanOrEqual(49)
+    }
+
+    expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
+  })
+}
+
+test('em 390 px a rolagem da página marca o capítulo atual e o deixa visível na barra', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+  await openXChannel(page, projectId)
+  await expect(navOf(page)).toBeVisible()
+  await page.waitForLoadState('networkidle')
+
+  for (const name of [...CHAPTER_NAMES.slice(1), ...CHAPTER_NAMES.slice(0, -1).reverse()]) {
+    await chapterOf(page, name).evaluate((section) => section.scrollIntoView({ block: 'start', behavior: 'instant' }))
+
+    await expect(navOf(page).locator('[aria-current="true"]'), name).toHaveText(name)
+    await expectItemVisibleInNav(page, name)
+  }
+})
+
+test('a coleta parcial do tl;dv mostra o que foi lido e diz o que falta em cada capítulo', async ({ page }) => {
+  const { projectId } = await seedPartialXRound(API_URL, new Date())
+  await openXChannel(page, projectId)
+
+  const overview = chapterOf(page, 'Visão geral')
+  const others = X_COMPANY_NAMES.slice(1).join(', ')
+  await expect(overview.getByText(`Ainda não lidas: ${others}`).first()).toBeVisible()
+
+  const mentions = chapterOf(page, 'O que falam')
+  const panorama = mentions.getByRole('table', { name: 'Panorama' })
+  const columns = await panorama.getByRole('columnheader').allInnerTexts()
+  const cells = await panorama.getByRole('row', { name: new RegExp(escapePattern(PILOT_NAME)) }).locator('td').allInnerTexts()
+  const counts = Object.fromEntries(columns.slice(1).map((title, index) => [title.trim(), cells[index].trim()]))
+  expect(counts).toMatchObject({
+    Menções: '36',
+    Queixas: '7',
+    Comparações: '12',
+    'Pedidos e dúvidas': '3',
+    Elogios: '7',
+    'Só citam': '7',
+  })
+  await expect(mentions.getByText('Ainda não conferido').first()).toBeVisible()
+  await mentions.getByRole('combobox', { name: 'Idioma' }).selectOption({ label: 'português' })
+  await expect(mentions.getByText('0 de 36 menções')).toBeVisible()
+
+  await expect(chapterOf(page, 'Pessoas').getByText(`A procura por pessoas de ${PILOT_NAME} ainda não começou.`)).toBeVisible()
+
+  const posts = chapterOf(page, 'O que publicam')
+  await expect(posts.getByRole('heading', { name: 'O que prometem' })).toBeVisible()
+  await expect(posts.getByRole('heading', { name: 'O que rende' })).toHaveCount(0)
+
+  await expect(chapterOf(page, 'Categoria')).toContainText('Ainda não lido')
+  await expect(chapterOf(page, 'Criadores')).toContainText('Ainda não lido')
+  await expect(chapterOf(page, 'Espaço vazio')).toContainText('Hoje há 1.')
+
+  const selector = chapterOf(page, 'Empresas').getByRole('group', { name: 'Empresa', exact: true }).getByRole('button')
+  await expect(selector).toHaveText(
+    X_COMPANY_NAMES.map((name, index) => new RegExp(`^${escapePattern(name)},\\s*${index === 0 ? 'parcial' : 'não lida'}$`)),
+  )
+})
+
+test('a rodada com 6 empresas conta as seis, sem lacuna de empresa', async ({ page, request }) => {
+  const projectId = await createXProjectViaApi()
+  await saveAllXCompetitorsViaApi(request, await createXRoundViaApi(request, projectId, 'grok-bot'))
+  await openXChannel(page, projectId)
+
+  await expect(page.locator('p[data-secao="barra"]')).toContainText('6 de 6 empresas')
+  await expect(chapterOf(page, 'Visão geral').getByText(/Ainda não lidas/)).toHaveCount(0)
+
+  const panorama = chapterOf(page, 'O que falam').getByRole('table', { name: 'Panorama' })
+  await expect(panorama.locator('tbody th')).toHaveCount(X_COMPANY_NAMES.length)
+
+  const selector = chapterOf(page, 'Empresas').getByRole('group', { name: 'Empresa', exact: true }).getByRole('button')
+  await expect(selector).toHaveText(X_COMPANY_NAMES)
+
+  for (const name of X_COMPANY_NAMES) {
+    const company = await openCompany(page, name)
+    await expect(company.getByRole('button', { name: /^Todos os posts \(\d+\)/ })).toBeVisible()
+  }
+})
+
+async function revealProofs(scope: Locator) {
+  await scope.locator('details').evaluateAll((all) => all.forEach((item) => item.setAttribute('open', '')))
+  const closed = scope.getByRole('button', { name: /^Ver \d+ provas?$/, expanded: false })
+
+  while ((await closed.count()) > 0) await closed.first().click()
+
+  await scope.locator('details').evaluateAll((all) => all.forEach((item) => item.setAttribute('open', '')))
+}
+
+function focusState(button: ElementHandle) {
+  return button.evaluate((origin) => {
+    const element = document.activeElement
+
+    if (!element || element === document.body) return 'sem foco'
+    if (element === origin) return 'o foco ficou no botão'
+
+    const { top, bottom, width, height } = element.getBoundingClientRect()
+    const bar = document.querySelector('p[data-secao="barra"]')!.parentElement!.getBoundingClientRect()
+    const isDialog = element.closest('[role="dialog"], dialog') !== null
+    const isShown = width > 0 && height > 0 && bottom > (isDialog ? 0 : bar.bottom) && top < window.innerHeight
+
+    return isShown ? 'ok' : `foco fora da vista (${Math.round(top)} a ${Math.round(bottom)})`
+  })
+}
+
+async function findBrokenProofs(page: Page, scope: Locator, label: string) {
+  await revealProofs(scope)
+  const buttons = await scope.locator('[aria-label="Provas"] button').elementHandles()
+  const broken: string[] = []
+
+  for (const button of buttons) {
+    const text = (await button.textContent())?.slice(0, 80)
+    const isThere = await button.isVisible()
+
+    if (!isThere) {
+      broken.push(`${label}: ${text}: sumiu antes do clique`)
+      continue
+    }
+
+    await button.click()
+    let state = await focusState(button)
+
+    for (let attempt = 0; state !== 'ok' && attempt < 10; attempt += 1) {
+      await page.waitForTimeout(100)
+      state = await focusState(button)
+    }
+
+    if (state !== 'ok') broken.push(`${label}: ${text}: ${state}`)
+    if ((await page.getByRole('dialog').count()) > 0) await page.keyboard.press('Escape')
+  }
+
+  return { total: buttons.length, broken }
+}
+
+test('toda prova com botão termina com um elemento focado e visível', async ({ page }) => {
+  test.setTimeout(240_000)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+  await openXChannel(page, projectId)
+  await expect(navOf(page)).toBeVisible()
+  await page.waitForLoadState('networkidle')
+
+  const results = []
+
+  for (const name of CHAPTER_NAMES.slice(0, -1)) {
+    results.push(await findBrokenProofs(page, chapterOf(page, name), name))
+  }
+
+  for (const name of X_COMPANY_NAMES) {
+    const company = await openCompany(page, name)
+    for (const part of COMPANY_PARTS) await openCompanyPart(company, part)
+    results.push(await findBrokenProofs(page, chapterOf(page, 'Empresas'), `Empresas, ${name}`))
+  }
+
+  expect(results.reduce((sum, { total }) => sum + total, 0)).toBeGreaterThan(0)
+  expect(results.flatMap(({ broken }) => broken)).toEqual([])
 })
