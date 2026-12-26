@@ -16,6 +16,7 @@ function Hypothesis({ claim }: { claim: TiktokHypothesis }) {
 
 export function AdsSheetDetail({ item }: { item: AnnotatedItem }) {
   const { sheet } = item
+  const isAd = item.source === 'ad'
   const fields: [string, ReactNode][] = [
     ['Tema', <Hypothesis claim={sheet.theme} />],
     ['Dor', <Hypothesis claim={sheet.pain} />],
@@ -27,7 +28,7 @@ export function AdsSheetDetail({ item }: { item: AnnotatedItem }) {
     ['Humor', sheet.humor],
     ['Quem fala', readListed(sheet.speaker)],
     ['Produto nos 3 primeiros segundos', sheet.productEarly],
-    ['Resultado', <AdsResult item={item} />],
+    [isAd ? 'Resultado' : 'Visualizações', <AdsResult item={item} />],
   ]
 
   return (
@@ -51,7 +52,10 @@ export function AdsSheetDetail({ item }: { item: AnnotatedItem }) {
           </div>
         ))}
       </dl>
-      <EvidenceView evidence={item.evidence} linkLabel="ver anúncio (pode ter saído do ar)" />
+      <EvidenceView
+        evidence={item.evidence}
+        linkLabel={isAd ? 'ver anúncio (pode ter saído do ar)' : 'ver vídeo (pode ter saído do ar)'}
+      />
     </div>
   )
 }

@@ -4,13 +4,15 @@ import { AdsRepetition } from '@/pages/channel/tiktok/components/chapters/conten
 import { AdsSheetTable } from '@/pages/channel/tiktok/components/chapters/content/ads-sheet-table'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
-import { listAdItems } from '@/pages/channel/tiktok/utils/annotated-items'
+import { listAdItems, listAnnotatedItems, listVideoItems } from '@/pages/channel/tiktok/utils/annotated-items'
 import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { MARKETS } from '@/pages/channel/tiktok/utils/markets'
 
 export function AdsVideosSection({ data }: { data: TiktokRoundData }) {
-  const evidences = MARKETS.flatMap((market) => listAdItems(data, market)).map((item) => item.evidence)
+  const evidences = MARKETS.flatMap((market) => listAnnotatedItems(data, market)).map((item) => item.evidence)
   const explainNoAds = (market: TiktokMarket) => explainEmpty(data, { part: CollectedPart.ADS, market })
+
+  const explainNoVideos = (market: TiktokMarket) => explainEmpty(data, { part: CollectedPart.CREATORS, market })
 
   return (
     <ChapterPart
@@ -31,6 +33,13 @@ export function AdsVideosSection({ data }: { data: TiktokRoundData }) {
             <AdsSheetTable label="Anúncios da categoria" resultLabel="Curtidas e cliques" items={items} />
           </>
         )}
+      </AdsMarketPair>
+      <AdsMarketPair
+        title="Vídeos de criador"
+        itemsOf={(market) => listVideoItems(data, market)}
+        emptyTextOf={explainNoVideos}
+      >
+        {(items) => <AdsSheetTable label="Vídeos de criador" resultLabel="Visualizações" items={items} />}
       </AdsMarketPair>
     </ChapterPart>
   )

@@ -415,3 +415,78 @@ describe('TikTok content chapter, annotated ads', () => {
     expect(getAdsPart()).toHaveTextContent('inventados, para mostrar o formato da tabela')
   })
 })
+
+const VIDEOS_TITLE = 'Vídeos de criador'
+
+function makeVideo(video: Partial<TiktokCreator['video']> = {}, overrides: Partial<TiktokCreator> = {}) {
+  const creator = makeTiktokCreator(overrides)
+
+  return { ...creator, video: { ...creator.video, ...video } }
+}
+
+describe('TikTok content chapter, annotated creator videos', () => {
+  it('lists the videos of each market apart from the ads, with the creator and the views', () => {
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({
+        ads: [makeSheetAd({}, { opening: 'an ad' })],
+        videos: [
+          makeVideo({ opening: 'brazil video', views: '5 mil' }, { handle: '@ana' }),
+          makeVideo({ opening: 'abroad video' }, { market: TiktokMarket.ABROAD }),
+        ],
+      }),
+    })
+
+    const brazil = getMarket(VIDEOS_TITLE, 'Brasil')
+    expect(within(brazil).getByRole('columnheader', { name: 'Visualizações' })).toBeInTheDocument()
+    expect(brazil).toHaveTextContent('brazil video')
+    expect(brazil).toHaveTextContent('@ana')
+    expect(brazil).toHaveTextContent('5 mil')
+    expect(brazil).not.toHaveTextContent('curtidas')
+    expect(brazil).not.toHaveTextContent('an ad')
+    expect(brazil).not.toHaveTextContent('abroad video')
+    expect(getMarket(VIDEOS_TITLE, 'Exterior')).toHaveTextContent('abroad video')
+    expect(getMarket(ADS_TITLE, 'Brasil')).not.toHaveTextContent('brazil video')
+  })
+
+  it('opens the full sheet of a video with its views and a link that may be gone', async () => {
+    const evidence = makeTiktokAnnotationEvidence({ url: 'https://example.com/video' })
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ videos: [makeVideo({ opening: 'open me', evidence })] }),
+    })
+
+    const brazil = getMarket(VIDEOS_TITLE, 'Brasil')
+    await openSheet(brazil, 'open me')
+
+    expect(getField(brazil, 'Chamada')).toHaveTextContent('seguir')
+    expect(getField(brazil, 'Visualizações')).toHaveTextContent('5 mil')
+    expect(within(brazil).queryByText('Resultado', { selector: 'dt' })).not.toBeInTheDocument()
+    expect(within(brazil).getByRole('link', { name: 'ver vídeo (pode ter saído do ar)' })).toHaveAttribute(
+      'href',
+      'https://example.com/video',
+    )
+  })
+
+  it('says there is no data for missing views and keeps the video', () => {
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ videos: [makeVideo({ opening: 'no views', views: { missing: 'not shown' } })] }),
+    })
+
+    const brazil = getMarket(VIDEOS_TITLE, 'Brasil')
+    expect(brazil).toHaveTextContent('no views')
+    expect(within(brazil).getByText('sem dado')).toHaveAttribute('title', 'não coletado: not shown')
+  })
+
+  it('says why a market has no creator video', () => {
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ videos: [makeVideo()] }) })
+
+    expect(getAdsPart()).toHaveTextContent('Exteriorprocurado, nada encontrado')
+    expect(screen.queryByRole('region', { name: `${VIDEOS_TITLE}: Exterior` })).not.toBeInTheDocument()
+  })
+
+  it('tells that the videos were invented', () => {
+    const evidence = makeTiktokAnnotationEvidence({ example: true })
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ videos: [makeVideo({ evidence })] }) })
+
+    expect(getAdsPart()).toHaveTextContent('inventados, para mostrar o formato da tabela')
+  })
+})
