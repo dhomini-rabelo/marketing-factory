@@ -80,3 +80,56 @@ describe('competitors on TikTok', () => {
     expect(screen.getAllByText('não achado nas páginas abertas').length).toBeGreaterThan(1)
   })
 })
+
+const sheet = {
+  name: 'Acme',
+  summary: { promise: 'notes by itself', portuguese: 'yes, on the site', price: 'US$ 10' },
+  priceNote: 'two sources disagree',
+  certainty: 'Certeza média.',
+  unknown: 'churn',
+  promise: [makeTiktokWebEvidence({ statement: 'never take notes again' })],
+  audience: [],
+  portuguese: [],
+  prices: [
+    makeTiktokWebEvidence({ statement: 'US$ 10 a month', publishedAt: '2026-01-10' }),
+    makeTiktokWebEvidence({ statement: 'US$ 12 a month', publishedAt: '2026-06-10' }),
+  ],
+  proofs: [],
+  praises: [],
+  complaints: [],
+  acquisition: [makeTiktokWebEvidence({ statement: 'has an affiliate program' })],
+}
+
+describe('competitor sheets', () => {
+  it('opens a sheet with both prices and the blocks with nothing found', async () => {
+    renderChapter({ sheets: [sheet] })
+
+    const row = findRow('Fichas dos concorrentes', 'notes by itself')
+    await userEvent.click(within(row).getByRole('button', { name: 'Ficha de Acme' }))
+
+    expect(screen.getByText('US$ 10 a month')).toBeInTheDocument()
+    expect(screen.getByText('US$ 12 a month')).toBeInTheDocument()
+    expect(screen.getByText('two sources disagree')).toBeInTheDocument()
+    expect(screen.getByText('has an affiliate program')).toBeInTheDocument()
+    const audience = screen.getByRole('region', { name: 'Acme: Para quem fala' })
+    expect(within(audience).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+  })
+
+  it('says the price was not seen and keeps a brand without sheet', async () => {
+    renderChapter({ sheets: [{ ...sheet, summary: { ...sheet.summary, price: '' }, prices: [] }] }, [
+      makeCompetitor('Ghost'),
+    ])
+
+    const ghost = findRow('Fichas dos concorrentes', 'Ghost')
+    expect(within(ghost).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
+    expect(within(ghost).getByText('preço não visto')).toBeInTheDocument()
+
+    await userEvent.click(within(ghost).getByRole('button', { name: 'Ficha de Ghost' }))
+    const sheets = screen.getByRole('table', { name: 'Fichas dos concorrentes' })
+    expect(within(sheets).getByText(/nenhuma página aberta para esta marca/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Ficha de Acme' }))
+    const prices = screen.getByRole('region', { name: 'Acme: Preços' })
+    expect(within(prices).getByText('preço não visto')).toBeInTheDocument()
+  })
+})

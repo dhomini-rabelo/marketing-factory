@@ -1,4 +1,5 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { CompetitorsSheetTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sheet-table'
 import { CompetitorsTiktokTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-tiktok-table'
 import { listBrands } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { COMPETITOR_PARTS } from '@/pages/channel/tiktok/components/chapters/competitors/utils/competitor-parts'
@@ -25,6 +26,13 @@ export function CompetitorsSection() {
         note={`O que páginas fora do TikTok contam sobre as ${brandCount} marcas. View, curtida e impressão não são cadastro nem venda.`}
       >
         <CompetitorsTiktokTable />
+      </ChapterPart>
+      <ChapterPart
+        id="concorrentes-fichas"
+        title={brandCount > 0 ? `As ${brandCount} fichas` : 'As fichas'}
+        note="Abra a linha para ver tudo, com link. Preço, moeda e desconto podem mudar conforme o país de quem lê."
+      >
+        <CompetitorsSheetTable />
       </ChapterPart>
     </ResearchSection>
   )
