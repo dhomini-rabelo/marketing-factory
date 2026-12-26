@@ -395,6 +395,24 @@ describe('TikTok creators chapter, profiles with a watched video', () => {
     expect(within(getPart('criadores-web')).getByText('Kananda')).toBeInTheDocument()
   })
 
+  it('says nothing about creators of Brazil when only the searches abroad were done', () => {
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<CreatorsSection />, {
+      data: {
+        creators: { ...data.creators, foundInBrazil: 0 },
+        queries: data.queries.map((query) => ({
+          ...query,
+          status: [3, 4, 13, 14, 15, 16].includes(query.number)
+            ? TiktokQueryStatus.DONE
+            : TiktokQueryStatus.NOT_SEEN,
+        })),
+      },
+    })
+
+    expect(screen.queryByText(/Criadores do Brasil achados/)).not.toBeInTheDocument()
+  })
+
   it('counts the types of creator of each market with a watched opening', async () => {
     renderCreators({
       fromTool: [

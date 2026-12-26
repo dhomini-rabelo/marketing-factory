@@ -59,6 +59,15 @@ const brandOnTiktok = {
 }
 
 describe('competitors on TikTok', () => {
+  it('keeps the part titles and notes free of counts and claims the study did not make', () => {
+    renderChapter({}, [makeCompetitor('Ghost')])
+
+    expect(screen.getByRole('heading', { name: 'Fichas dos concorrentes' })).toBeInTheDocument()
+    expect(screen.getByText(/contam sobre as marcas\./)).toBeInTheDocument()
+    expect(screen.getByText('Mostra que a queixa existe, não quantas vezes acontece.')).toBeInTheDocument()
+    expect(screen.queryByText(/Certeza média|amostras pequenas/)).not.toBeInTheDocument()
+  })
+
   it('shows what each brand does and opens its source', async () => {
     renderChapter({ onTikTok: [brandOnTiktok] })
 

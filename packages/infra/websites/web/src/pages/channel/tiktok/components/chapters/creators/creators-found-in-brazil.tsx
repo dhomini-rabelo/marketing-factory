@@ -9,8 +9,10 @@ export function CreatorsFoundInBrazil() {
   const { queries } = round.data
   const { foundInBrazil, searchedWords } = round.data.creators
   const toolQueries = SCRIPT_BLOCKS.find((block) => block.id === TIKTOK_ONE_BLOCK)?.queries ?? []
+  const brazilToolQueries = toolQueries.filter(({ country }) => country === 'Brasil')
   const wasSearched = queries.some(
-    (query) => query.status === TiktokQueryStatus.DONE && toolQueries.some(({ number }) => number === query.number),
+    (query) =>
+      query.status === TiktokQueryStatus.DONE && brazilToolQueries.some(({ number }) => number === query.number),
   )
 
   if (!wasSearched) return null
