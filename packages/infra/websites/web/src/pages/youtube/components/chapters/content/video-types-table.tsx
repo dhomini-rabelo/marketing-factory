@@ -9,15 +9,22 @@ import { VIDEO_TYPE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 type VideoTypesTableProps = {
   label: string
   rows: YoutubeVideoTypeStats[]
+  collectionYear: number
 }
 
-const COLUMNS = ['Vídeos', 'Mediana de visualizações', 'De 2025 e 2026', 'Mediana dos recentes', 'Recentes contra o normal do canal']
-
-export function VideoTypesTable({ label, rows }: VideoTypesTableProps) {
+export function VideoTypesTable({ label, rows, collectionYear }: VideoTypesTableProps) {
+  const previousYear = collectionYear - 1
+  const columns = [
+    'Vídeos',
+    'Mediana de visualizações',
+    `De ${previousYear} e ${collectionYear}`,
+    'Mediana dos recentes',
+    'Recentes contra o normal do canal',
+  ]
   const maxRecentMedian = Math.max(0, ...rows.map((row) => row.recentMedianViews ?? 0))
 
   return (
-    <DataTable label={label} columns={[label, ...COLUMNS]}>
+    <DataTable label={label} columns={[label, ...columns]}>
       {rows.map((row) => (
         <tr key={row.type} className="border-t border-line align-top">
           <th scope="row" className="py-1.5 pr-2 font-bold">{VIDEO_TYPE_LABELS[row.type]}</th>
@@ -26,7 +33,7 @@ export function VideoTypesTable({ label, rows }: VideoTypesTableProps) {
           <td className="py-1.5 pr-2 tabular-nums">{formatNumber(row.recentVideos)}</td>
           <td className="w-[24%] py-1.5 pr-5">
             {row.recentMedianViews === null ? (
-              <NotMeasured reason="Nenhum vídeo de 2025 ou 2026 para medir" />
+              <NotMeasured reason={`Nenhum vídeo de ${previousYear} ou ${collectionYear} para medir`} />
             ) : (
               <ValueBar value={row.recentMedianViews} max={maxRecentMedian} label={formatNumber(row.recentMedianViews)} />
             )}

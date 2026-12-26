@@ -32,7 +32,11 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
       </ChapterPart>
       <ChapterPart id="conteudo-formatos" title="Formatos">
         <FindingPair findings={content.formats} />
-        <VideoFormatTables videoTypes={research.videoTypes} videos={research.videos} />
+        <VideoFormatTables
+          videoTypes={research.videoTypes}
+          videos={research.videos}
+          collectedAt={research.collectedAt}
+        />
       </ChapterPart>
       <ChapterPart
         id="conteudo-videos"

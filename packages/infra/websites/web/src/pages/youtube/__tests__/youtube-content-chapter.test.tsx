@@ -61,6 +61,38 @@ describe('YouTube content chapter', () => {
     expect(screen.getByRole('link', { name: 'Fathom and HubSpot webinar' })).toBeInTheDocument()
   })
 
+  it('counts the tutorials by year from the date of the collection, without losing any year', () => {
+    const [video] = STUDY_RESEARCH.videos
+    const videos = ['2023-05-01', '2024-05-01', '2025-05-01', '2026-05-01'].map((publishedAt) => ({
+      ...video!,
+      id: publishedAt,
+      publishedAt,
+    }))
+    render(<ContentChapter research={{ ...STUDY_RESEARCH, videos }} />)
+
+    const table = screen.getByRole('region', { name: 'Tutoriais por ano de publicação' })
+
+    expect(within(table).getAllByRole('rowheader').map((header) => header.textContent)).toEqual([
+      'Antes de 2024',
+      '2024',
+      '2025',
+      '2026',
+    ])
+    expect(within(table).getByRole('row', { name: /Antes de 2024/ })).toHaveTextContent('1 vídeo')
+  })
+
+  it('moves the years of the tables when the research was collected in another year', () => {
+    const [video] = STUDY_RESEARCH.videos
+    const videos = ['2023-05-01', '2024-05-01', '2028-01-10'].map((publishedAt) => ({ ...video!, id: publishedAt, publishedAt }))
+    render(<ContentChapter research={{ ...STUDY_RESEARCH, collectedAt: '2028-02-01', videos }} />)
+
+    const table = screen.getByRole('region', { name: 'Tutoriais por ano de publicação' })
+
+    expect(within(table).getAllByRole('rowheader').map((header) => header.textContent)).toEqual(['Antes de 2026', '2028'])
+    expect(within(table).getByRole('row', { name: /Antes de 2026/ })).toHaveTextContent('2 vídeos')
+    expect(screen.getByRole('region', { name: 'Tipos de vídeo em português' })).toHaveTextContent('De 2027 e 2028')
+  })
+
   it('opens the complete list of third party videos', async () => {
     const [video] = STUDY_RESEARCH.videos
     const videos = Array.from({ length: 6 }, (_, position) => ({ ...video!, id: `v${position}`, title: `Vídeo ${position}` }))

@@ -8,6 +8,7 @@ import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
 type VideoFormatTablesProps = {
   videoTypes: YoutubeVideoTypeStats[]
   videos: YoutubeThirdPartyVideo[]
+  collectedAt: string
 }
 
 const LANGUAGE_TABLES = [
@@ -15,8 +16,9 @@ const LANGUAGE_TABLES = [
   { language: 'en', label: 'Tipos de vídeo em inglês' },
 ] as const
 
-export function VideoFormatTables({ videoTypes, videos }: VideoFormatTablesProps) {
-  const periods = readTutorialsByYear(videos)
+export function VideoFormatTables({ videoTypes, videos, collectedAt }: VideoFormatTablesProps) {
+  const collectionYear = Number(collectedAt.slice(0, 4))
+  const periods = readTutorialsByYear(videos, collectionYear)
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
@@ -34,7 +36,7 @@ export function VideoFormatTables({ videoTypes, videos }: VideoFormatTablesProps
                     <span className="capitalize">{LANGUAGE_LABELS[language]}</span>
                   </CardPill>
                 </h4>
-                <VideoTypesTable label={label} rows={rows} />
+                <VideoTypesTable label={label} rows={rows} collectionYear={collectionYear} />
               </div>
             )
           )
