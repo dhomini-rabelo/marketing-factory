@@ -57,7 +57,7 @@ describe('JSON examples of prompt-analise.md', () => {
     const summary = youtubeResearchChapterSchemas.summary.parse(examples[CHAPTERS_IN_ORDER.indexOf('summary')])
 
     for (const { chapterId, ...evidence } of summary.conclusions.flatMap((conclusion) => conclusion.evidences)) {
-      expect(JSON.stringify(examples[CHAPTERS_IN_ORDER.indexOf(chapterId)])).toContain(JSON.stringify(evidence))
+      expect(JSON.stringify(examples[CHAPTERS_IN_ORDER.indexOf(chapterId as ChapterId)])).toContain(JSON.stringify(evidence))
     }
   })
 })

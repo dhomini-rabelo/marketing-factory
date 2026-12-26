@@ -18,7 +18,7 @@ const {
   findingFields,
 } = buildResearchSchemas({
   homeMarket: 'home',
-  chapterIds: ['competitors', 'channel', 'content', 'creators', 'opportunities'],
+  chapterIds: ['topics', 'competitors', 'channel', 'content', 'creators', 'opportunities'],
 })
 
 const findings = identifiedListOf(findingFields)
@@ -90,7 +90,7 @@ const content = z.strictObject({
       certainty,
       evidences: requiredEvidences,
     }),
-  ),
+  ).optional(),
   formats: findings,
 })
 

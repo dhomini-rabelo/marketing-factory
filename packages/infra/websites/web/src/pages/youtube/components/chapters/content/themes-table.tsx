@@ -5,7 +5,7 @@ import { CERTAINTY_LABELS } from '@/layout/utils/research/research-labels'
 import { formatMarket } from '@/layout/utils/research/research-scope'
 import { THEME_DIRECTION_LABELS } from '@/pages/youtube/utils/study-labels'
 
-export function ThemesTable({ themes }: { themes: ContentChapter['themes'] }) {
+export function ThemesTable({ themes }: { themes: NonNullable<ContentChapter['themes']> }) {
   const { markets } = useResearchScope()
   const rows = themes.map((theme) => ({
     id: theme.id,

@@ -1,14 +1,12 @@
 import { z } from 'zod'
 import { youtubeResearchChaptersSchema } from './youtube-research-chapters-schemas'
+import { measure, videoType } from './youtube-research-fields'
+import { youtubeTopicsSchema } from './youtube-research-topics-schemas'
 import { count, day, homeMarket, language, listOf, longText, shortText, webUrl } from '../research/research-fields'
 
 const MAXIMUM_COMPETITORS = 20
 const MAXIMUM_COMPETITOR_VIDEOS = 1000
-const measure = z.number().min(0)
 
-const videoType = z.enum([
-  'tutorial', 'review', 'comparison', 'list', 'demo', 'news', 'institutional', 'use_case', 'other',
-])
 const commercialSignal = z.enum(['none', 'affiliate', 'own_product', 'sponsored'])
 const tone = z.enum(['positive', 'negative', 'mixed', 'neutral'])
 const creatorType = z.enum([
@@ -164,4 +162,5 @@ export const youtubeResearchBodySchema = z.strictObject({
   statements: listOf(statement),
   comments: listOf(comment),
   chapters: youtubeResearchChaptersSchema,
+  topics: youtubeTopicsSchema.optional(),
 })

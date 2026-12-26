@@ -8,6 +8,7 @@ import type {
 
 export type { Certainty }
 export type ChapterId = 'summary' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
+export type SummaryEvidenceChapterId = Exclude<ChapterId, 'summary'> | 'topics'
 export type StudyMarket = 'home' | 'abroad'
 export type EvidenceMarket = StudyMarket | 'unstated'
 export type StudyEvidence = ResearchEvidence<'home'>
@@ -22,7 +23,7 @@ export type SummaryChapter = {
     text: string
     markets: StudyMarket[]
     certainty: Certainty
-    evidences: (StudyEvidence & { chapterId: Exclude<ChapterId, 'summary'> })[]
+    evidences: (StudyEvidence & { chapterId: SummaryEvidenceChapterId })[]
   }[]
   reading: { notCollected: { item: string; reason: string }[] }
 }
@@ -58,7 +59,7 @@ export type ChannelChapter = {
 export type ContentChapter = {
   opening: ChapterOpening
   construction: StudyFinding[]
-  themes: {
+  themes?: {
     id: string
     theme: string
     direction: 'growing' | 'falling' | 'saturated' | 'unclear'

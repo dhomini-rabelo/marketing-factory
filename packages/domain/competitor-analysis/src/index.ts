@@ -8,6 +8,7 @@ export * from '@domain/competitor-analysis/enterprise/entities/seo-round'
 export * from '@domain/competitor-analysis/enterprise/entities/seo-round-document'
 export * from '@domain/competitor-analysis/enterprise/entities/youtube-research'
 export * from '@domain/competitor-analysis/enterprise/entities/youtube-research-chapters'
+export * from '@domain/competitor-analysis/enterprise/entities/youtube-research-topics'
 
 // @domain/competitor-analysis/application/repositories
 export * from '@domain/competitor-analysis/application/repositories/channel-analysis'

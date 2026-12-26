@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { makeYoutubeResearchDocument } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research'
 import { makeYoutubeResearchChapters } from '@domain/competitor-analysis/application/__tests__/factories/youtube-research-chapters'
+import {
+  makeYoutubeTopics,
+  makeYoutubeTopicVideo,
+} from '@domain/competitor-analysis/application/__tests__/factories/youtube-research-topics'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-research-presenter'
@@ -99,6 +103,29 @@ describe('youtube research routes', () => {
     expect(saved.body).toEqual(document)
     expect(found.status).toBe(200)
     expect(found.body).toEqual(document)
+  })
+
+  it('returns the topics as they were saved, with a content chapter without themes', async () => {
+    const chapters = makeYoutubeResearchChapters()
+    delete chapters.content.themes
+    const document = buildDocument({ chapters, topics: makeYoutubeTopics() })
+
+    const saved = await save(document)
+    const found = await read()
+
+    expect(saved.status).toBe(201)
+    expect(saved.body).toEqual(document)
+    expect(found.body).toEqual(document)
+  })
+
+  it('refuses topics that point to a topic that does not exist and stores nothing', async () => {
+    const topics = makeYoutubeTopics({ videos: [makeYoutubeTopicVideo({ topicId: 'nenhum' })] })
+
+    const refused = await save<ErrorBody>(buildDocument({ topics }))
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.code).toBe('VALIDATION_ERROR')
+    expect(readStoredId()).toBeUndefined()
   })
 
   it('accepts a competitor without a channel', async () => {

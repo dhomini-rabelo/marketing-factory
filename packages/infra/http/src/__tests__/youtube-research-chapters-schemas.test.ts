@@ -67,7 +67,7 @@ describe('youtubeResearchChaptersSchema', () => {
   it.each<[string, Change, string]>([
     ['a finding', (chapters) => (chapters.channel.influence[0].evidences = []), 'channel.influence.0.evidences'],
     ['a conclusion', (chapters) => (chapters.summary.conclusions[0].evidences = []), 'summary.conclusions.0.evidences'],
-    ['a theme', (chapters) => (chapters.content.themes[0].evidences = []), 'content.themes.0.evidences'],
+    ['a theme', (chapters) => (chapters.content.themes![0].evidences = []), 'content.themes.0.evidences'],
     ['the proof of a space', (chapters) => (chapters.opportunities.spaces[0].proof.evidences = []), 'opportunities.spaces.0.proof.evidences'],
   ])('refuses %s without evidence', (_description, change, path) => {
     expect(readIssuePaths(change)).toEqual([path])
@@ -86,6 +86,18 @@ describe('youtubeResearchChaptersSchema', () => {
     ['the totals of pages and searches', (chapters) => Object.assign(chapters.summary.reading, { pagesOpened: 1 }), 'summary.reading'],
   ])('refuses %s, which moved to the market research', (_description, change, path) => {
     expect(readIssuePaths(change)).toEqual([path])
+  })
+
+  it('accepts a conclusion evidence that points to the topics', () => {
+    const paths = readIssuePaths((chapters) => (chapters.summary.conclusions[0].evidences[0].chapterId = 'topics'))
+
+    expect(paths).toEqual([])
+  })
+
+  it('accepts the content chapter without themes', () => {
+    const paths = readIssuePaths((chapters) => delete chapters.content.themes)
+
+    expect(paths).toEqual([])
   })
 
   it('refuses a conclusion evidence that points to a market chapter', () => {

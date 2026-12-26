@@ -20,16 +20,19 @@ const CONTENT_PARTS: ChapterPartLink[] = [
 
 export function ContentChapter({ research }: { research: YoutubeResearch }) {
   const { content } = research.chapters
+  const parts = content.themes ? CONTENT_PARTS : CONTENT_PARTS.filter((part) => part.id !== 'conteudo-assuntos')
 
   return (
     <ChapterSection chapterId="content" scope={buildYoutubeResearchScope(research.homeMarket)}>
-      <ChapterOpening opening={content.opening} parts={CONTENT_PARTS} />
+      <ChapterOpening opening={content.opening} parts={parts} />
       <ChapterPart id="conteudo-construcao" title="Como são feitos os que rendem">
         <FindingPair findings={content.construction} />
       </ChapterPart>
-      <ChapterPart id="conteudo-assuntos" title="Assuntos" note={OPEN_ROW_NOTE}>
-        <ThemesTable themes={content.themes} />
-      </ChapterPart>
+      {content.themes && (
+        <ChapterPart id="conteudo-assuntos" title="Assuntos" note={OPEN_ROW_NOTE}>
+          <ThemesTable themes={content.themes} />
+        </ChapterPart>
+      )}
       <ChapterPart id="conteudo-formatos" title="Formatos">
         <FindingPair findings={content.formats} />
         <VideoFormatTables

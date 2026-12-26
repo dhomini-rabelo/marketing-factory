@@ -9,7 +9,7 @@ export const FOR_BUSINESSES_LABELS: Record<ChannelChapter['cases'][number]['forB
   unstated: 'não informado',
 }
 
-export const THEME_DIRECTION_LABELS: Record<ContentChapter['themes'][number]['direction'], string> = {
+export const THEME_DIRECTION_LABELS: Record<NonNullable<ContentChapter['themes']>[number]['direction'], string> = {
   growing: 'em alta',
   falling: 'em queda',
   saturated: 'saturado',

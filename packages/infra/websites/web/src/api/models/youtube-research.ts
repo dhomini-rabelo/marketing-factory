@@ -1,5 +1,6 @@
 import type { HomeMarket } from '@/api/models/market-research'
 import type { YoutubeResearchChapters } from '@/api/models/youtube-research-chapters'
+import type { YoutubeTopics } from '@/api/models/youtube-research-topics'
 
 export type YoutubeLanguage = 'pt' | 'en' | 'other'
 export type YoutubeVideoType =
@@ -157,4 +158,5 @@ export type YoutubeResearch = {
   statements: YoutubeStatement[]
   comments: YoutubeComment[]
   chapters: YoutubeResearchChapters
+  topics?: YoutubeTopics
 }

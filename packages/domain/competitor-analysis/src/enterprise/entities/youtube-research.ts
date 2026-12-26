@@ -1,6 +1,7 @@
 import { Entity, ID } from '@domain/base'
 import type { HomeMarket } from '@domain/competitor-analysis/enterprise/entities/market-research'
 import type { YoutubeResearchChapters } from '@domain/competitor-analysis/enterprise/entities/youtube-research-chapters'
+import type { YoutubeTopics } from '@domain/competitor-analysis/enterprise/entities/youtube-research-topics'
 
 export type YoutubeLanguage = 'pt' | 'en' | 'other'
 export type YoutubeVideoType =
@@ -158,6 +159,7 @@ export type YoutubeResearchDocument = {
   statements: YoutubeStatement[]
   comments: YoutubeComment[]
   chapters: YoutubeResearchChapters
+  topics?: YoutubeTopics
 }
 
 export interface YoutubeResearchProps {

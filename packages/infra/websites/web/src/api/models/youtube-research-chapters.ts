@@ -34,7 +34,7 @@ export type ChannelChapter = {
 export type ContentChapter = {
   opening: ChapterOpening
   construction: Finding[]
-  themes: { id: string; theme: string; direction: 'growing' | 'falling' | 'saturated' | 'unclear'; market: EvidenceMarket; reading: string; certainty: Certainty; evidences: StudyEvidence[] }[]
+  themes?: { id: string; theme: string; direction: 'growing' | 'falling' | 'saturated' | 'unclear'; market: EvidenceMarket; reading: string; certainty: Certainty; evidences: StudyEvidence[] }[]
   formats: Finding[]
 }
 

@@ -29,6 +29,14 @@ describe('YouTube content chapter', () => {
     ])
   })
 
+  it('leaves the themes out of the chapter and of its links when the research has none', () => {
+    const { themes: _themes, ...content } = YOUTUBE_CHAPTERS.content
+    render(<ContentChapter research={{ ...STUDY_RESEARCH, chapters: { ...YOUTUBE_CHAPTERS, content } }} />)
+
+    expect(screen.queryByRole('region', { name: 'Assuntos' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Assuntos')).not.toBeInTheDocument()
+  })
+
   it('keeps Brazil and abroad findings in their own columns', () => {
     render(<ContentChapter research={STUDY_RESEARCH} />)
 
