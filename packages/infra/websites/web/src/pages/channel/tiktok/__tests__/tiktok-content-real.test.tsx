@@ -1,0 +1,108 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import {
+  TiktokEvidenceMarket,
+  TiktokOpeningKind,
+  TiktokVideoGroup,
+  TiktokYesNo,
+  type TiktokContentStudy,
+} from '@/api/models/tiktok-round-data'
+import {
+  makeTiktokDescribedVideo,
+  makeTiktokRoundData,
+  makeTiktokWebEvidence,
+} from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import { ContentRealParts } from '@/pages/channel/tiktok/components/chapters/content/content-real-parts'
+
+function makeData(content: Partial<TiktokContentStudy>) {
+  return { content: { ...makeTiktokRoundData().content, describedVideos: [], studies: [], studyWarnings: [], ...content } }
+}
+
+function getPart(name: string) {
+  return screen.getByRole('heading', { level: 3, name }).closest('div[id]') as HTMLElement
+}
+
+describe('TikTok content chapter, real videos', () => {
+  it('lists described videos by group, in the given order and without any count', async () => {
+    renderTiktokRound(<ContentRealParts />, {
+      data: makeData({
+        describedVideos: [
+          makeTiktokDescribedVideo({
+            account: '@primeiro',
+            opening: 'você sai da reunião',
+            openingKind: TiktokOpeningKind.SPEECH,
+            openingTranslation: 'tradução da abertura',
+            format: 'tela gravada',
+            numbers: '2 milhões de views',
+            declaredBy: 'o próprio autor',
+            paid: TiktokYesNo.YES,
+            evidence: makeTiktokWebEvidence({ statement: 'frase sobre o vídeo' }),
+          }),
+          makeTiktokDescribedVideo({ account: '@segundo' }),
+          makeTiktokDescribedVideo({ account: '@terceiro', group: TiktokVideoGroup.STUDY }),
+        ],
+      }),
+    })
+
+    const work = screen.getByRole('table', { name: 'Vídeos reais: trabalho' })
+    expect(within(work).getByText('“você sai da reunião”')).toBeInTheDocument()
+    expect(within(work).getByText('Tradução: tradução da abertura')).toBeInTheDocument()
+    expect(within(work).getByText('2 milhões de views')).toBeInTheDocument()
+    expect(within(work).getByText('declarou: o próprio autor')).toBeInTheDocument()
+    expect(within(work).getByText('publicidade paga')).toBeInTheDocument()
+    expect(work.textContent!.indexOf('@primeiro')).toBeLessThan(work.textContent!.indexOf('@segundo'))
+    expect(within(screen.getByRole('table', { name: 'Vídeos reais: estudo' })).getByText('@terceiro')).toBeInTheDocument()
+    expect(getPart('Vídeos reais')).toHaveTextContent('Ela não diz que formato vence.')
+    expect(getPart('Vídeos reais').textContent).not.toMatch(/\d+ de \d+/)
+
+    await userEvent.click(screen.getByRole('button', { name: /Fonte do vídeo de @primeiro/ }))
+
+    expect(screen.getByText('frase sobre o vídeo')).toBeInTheDocument()
+  })
+
+  it('says what was not informed and that no Brazilian video was found', () => {
+    renderTiktokRound(<ContentRealParts />, {
+      data: makeData({
+        describedVideos: [
+          makeTiktokDescribedVideo({ account: null, brand: null, opening: null, market: TiktokEvidenceMarket.ABROAD }),
+        ],
+      }),
+    })
+
+    const work = screen.getByRole('table', { name: 'Vídeos reais: trabalho' })
+    expect(within(work).getByText('conta não informado')).toBeInTheDocument()
+    expect(within(work).getByText('frase: não informado')).toBeInTheDocument()
+    expect(within(work).getAllByText('não informado').length).toBeGreaterThanOrEqual(2)
+    expect(getPart('Vídeos reais')).toHaveTextContent('Nenhum vídeo comprovadamente brasileiro foi achado nas páginas abertas.')
+    expect(getPart('Vídeos reais')).toHaveTextContent('não achado nas páginas abertas')
+  })
+
+  it('keeps banned videos apart, marked, with who decided, why and where', () => {
+    renderTiktokRound(<ContentRealParts />, {
+      data: makeData({
+        describedVideos: [
+          makeTiktokDescribedVideo({
+            account: '@barrado',
+            banned: { by: 'regulador', reason: 'publicidade escondida', country: 'Reino Unido' },
+          }),
+          makeTiktokDescribedVideo({ account: '@vetado-sem-decisao', group: TiktokVideoGroup.BANNED }),
+        ],
+      }),
+    })
+
+    const banned = screen.getByRole('table', { name: 'Vídeos vetados' })
+    for (const text of ['@barrado', '@vetado-sem-decisao', 'regulador', 'publicidade escondida', 'Reino Unido']) {
+      expect(within(banned).getByText(text)).toBeInTheDocument()
+    }
+    expect(within(banned).getAllByText('vetado')).toHaveLength(2)
+    expect(within(screen.getByRole('table', { name: 'Vídeos reais: trabalho' })).queryByText('@barrado')).not.toBeInTheDocument()
+  })
+
+  it('keeps the banned part on screen when there is no banned video', () => {
+    renderTiktokRound(<ContentRealParts />, { data: makeData({}) })
+
+    expect(getPart('Vídeos vetados')).toHaveTextContent('não achado nas páginas abertas')
+  })
+})
