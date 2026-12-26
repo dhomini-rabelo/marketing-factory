@@ -14,7 +14,7 @@ type ConclusionCardProps = {
 
 export function ConclusionCard({ position, conclusion }: ConclusionCardProps) {
   const [isOpen, setIsOpen] = useState(false)
-  const { chapters, markets, externalChapterLabels = {} } = useResearchScope()
+  const { chapters, markets } = useResearchScope()
   const chapterIds = [...new Set(conclusion.evidences.map((evidence) => evidence.chapterId))]
 
   return (
@@ -28,19 +28,11 @@ export function ConclusionCard({ position, conclusion }: ConclusionCardProps) {
           </span>
           <span>certeza {CERTAINTY_LABELS[conclusion.certainty]}</span>
           <span>· ver no capítulo:</span>
-          {chapterIds.map((chapterId) => {
-            const chapter = chapters[chapterId]
-
-            return chapter ? (
-              <button key={chapterId} type="button" className="font-bold text-brand" onClick={() => scrollToSection(chapter.anchor)}>
-                {chapter.label}
-              </button>
-            ) : (
-              <span key={chapterId} className="font-bold">
-                {externalChapterLabels[chapterId]}
-              </span>
-            )
-          })}
+          {chapterIds.map((chapterId) => (
+            <button key={chapterId} type="button" className="font-bold text-brand" onClick={() => scrollToSection(chapters[chapterId]!.anchor)}>
+              {chapters[chapterId]!.label}
+            </button>
+          ))}
           <button type="button" aria-expanded={isOpen} className="font-bold text-brand" onClick={() => setIsOpen((current) => !current)}>
             · {formatCount(conclusion.evidences.length, 'evidência', 'evidências')} {isOpen ? '▾' : '▸'}
           </button>
@@ -49,7 +41,7 @@ export function ConclusionCard({ position, conclusion }: ConclusionCardProps) {
           <ul className="grid grid-cols-[minmax(0,1fr)] gap-x-4 gap-y-3 border-t border-line pt-2.5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             {conclusion.evidences.map((evidence, index) => (
               <li key={index} className="grid content-start gap-1">
-                <p className="text-[11px] font-bold uppercase text-ink-3">{chapters[evidence.chapterId]?.label ?? externalChapterLabels[evidence.chapterId]}</p>
+                <p className="text-[11px] font-bold uppercase text-ink-3">{chapters[evidence.chapterId]!.label}</p>
                 <EvidenceItem evidence={evidence} />
               </li>
             ))}
