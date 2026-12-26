@@ -172,10 +172,6 @@ describe('describeXEmptyCreators', () => {
       })),
     }) as unknown as XCreatorsDocument
 
-  it('says they were not collected yet', () => {
-    expect(describeXEmptyCreators(null)).toBe('Ainda não coletado')
-  })
-
   it('treats an empty complete search as a result', () => {
     expect(describeXEmptyCreators(creators(XCollectionStatus.COMPLETE, 0))).toBe(
       'Nenhum criador com vídeo em português ou inglês nos últimos 12 meses. Isso é um resultado: as buscas foram feitas.',

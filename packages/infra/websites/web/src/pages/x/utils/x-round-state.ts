@@ -105,11 +105,7 @@ export function getXBanner(round: XRound, rounds: XRoundSummary[]): XBanner | nu
   return getInterruptedBanner(round) ?? getPilotBanner(round, rounds) ?? getPartialBanner(round)
 }
 
-export function describeXEmptyCreators(creators: XCreatorsDocument | null): string | null {
-  if (!creators) {
-    return 'Ainda não coletado'
-  }
-
+export function describeXEmptyCreators(creators: XCreatorsDocument): string | null {
   if (creators.creators.length > 0) {
     return null
   }

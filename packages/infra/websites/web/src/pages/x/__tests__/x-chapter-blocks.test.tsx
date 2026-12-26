@@ -52,6 +52,14 @@ describe('X chapters', () => {
     expect(screen.getByText(/Entra com 3 empresas lidas. Hoje há 0./)).toBeInTheDocument()
   })
 
+  it('says what the creators chapter will show before they are read', () => {
+    renderXChapter(<XCreatorsChapter />, buildRound())
+
+    expect(
+      screen.getByText(/^Ainda não lido\. Vai mostrar quem faz vídeo sobre isso/),
+    ).toBeInTheDocument()
+  })
+
   it('says that the creators wait for the pilot', () => {
     renderXChapter(<XCreatorsChapter isWaitingForPilot />, buildRound())
 
