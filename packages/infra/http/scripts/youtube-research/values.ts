@@ -65,6 +65,7 @@ export const CREATOR_TYPES: Record<string, YoutubeCreatorType> = {
   profissional_de_nicho: 'niche_professional',
   negocios_e_vendas: 'business_sales',
   gestao_de_projetos: 'project_management',
+  empresa_da_categoria: 'other',
   outro: 'other',
 }
 
