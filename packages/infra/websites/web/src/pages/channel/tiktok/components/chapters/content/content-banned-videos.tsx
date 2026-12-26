@@ -4,7 +4,9 @@ import { isBannedVideo } from '@/pages/channel/tiktok/components/chapters/conten
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Conta ou marca', width: 150 },
@@ -16,6 +18,7 @@ const COLUMNS = [
 ]
 
 export function ContentBannedVideos({ videos }: { videos: TiktokDescribedVideo[] }) {
+  const { round } = useTiktokRound()
   const bannedVideos = videos.filter(isBannedVideo)
   const { state, actions } = useCappedItems(bannedVideos)
 
@@ -27,7 +30,7 @@ export function ContentBannedVideos({ videos }: { videos: TiktokDescribedVideo[]
             <ContentBannedRow key={video.id} video={video} />
           ))}
         </WideTable>
-        {bannedVideos.length === 0 && <p className="text-[12.5px] font-semibold text-attention">não achado nas páginas abertas</p>}
+        {bannedVideos.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>}
         <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
       </div>
     </ChapterPart>

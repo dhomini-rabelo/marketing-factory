@@ -2,7 +2,9 @@ import type { TiktokDescribedVideo, TiktokVideoGroup } from '@/api/models/tiktok
 import { ContentVideoRow } from '@/pages/channel/tiktok/components/chapters/content/content-video-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Conta ou marca', width: 140 },
@@ -14,6 +16,7 @@ const COLUMNS = [
 ]
 
 export function ContentVideosTable({ group, videos }: { group: TiktokVideoGroup; videos: TiktokDescribedVideo[] }) {
+  const { round } = useTiktokRound()
   const { state, actions } = useCappedItems(videos)
 
   return (
@@ -24,7 +27,7 @@ export function ContentVideosTable({ group, videos }: { group: TiktokVideoGroup;
           <ContentVideoRow key={video.id} video={video} />
         ))}
       </WideTable>
-      {videos.length === 0 && <p className="text-[12.5px] font-semibold text-attention">não achado nas páginas abertas</p>}
+      {videos.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>}
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
     </div>
   )

@@ -110,6 +110,21 @@ describe('TikTok content chapter, real videos', () => {
   })
 })
 
+describe('TikTok content chapter, web never opened', () => {
+  it('says the web was not collected instead of saying nothing was found', () => {
+    const base = makeTiktokRoundData()
+    renderTiktokRound(<ContentRealParts />, { data: { ...makeData({}), web: { ...base.web, pages: [] } } })
+
+    for (const part of ['Vídeos reais', 'Vídeos vetados', 'Formatos: o que estudos publicados mediram']) {
+      expect(getPart(part)).toHaveTextContent('não coletado: nenhuma página aberta')
+      expect(getPart(part)).not.toHaveTextContent('achado nas páginas abertas')
+    }
+    expect(getPart('Vídeos reais')).toHaveTextContent(
+      'Vídeo comprovadamente brasileiro: não coletado: nenhuma página aberta',
+    )
+  })
+})
+
 describe('TikTok content chapter, published studies', () => {
   it('shows each study with its numbers, sample, country, date, source and interest', () => {
     renderTiktokRound(<ContentRealParts />, {

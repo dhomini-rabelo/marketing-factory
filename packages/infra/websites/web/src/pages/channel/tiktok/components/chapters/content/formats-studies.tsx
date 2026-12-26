@@ -2,6 +2,8 @@ import type { TiktokStudy } from '@/api/models/tiktok-round-data'
 import { FormatsStudyRow } from '@/pages/channel/tiktok/components/chapters/content/formats-study-row'
 import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'O que mediu', width: 220 },
@@ -15,6 +17,7 @@ const BRAZIL_NAME = /\bbrasil\b/i
 const NO_BRAZIL_DATA = 'sem dado para o Brasil'
 
 export function FormatsStudies({ studies, warnings }: { studies: TiktokStudy[]; warnings: string[] }) {
+  const { round } = useTiktokRound()
   const isBrazilCovered = studies.some((study) => BRAZIL_NAME.test(study.country))
   const isAlreadyWarned = warnings.some((warning) => warning.toLowerCase().includes(NO_BRAZIL_DATA.toLowerCase()))
   const shownWarnings = isBrazilCovered || isAlreadyWarned ? warnings : [...warnings, NO_BRAZIL_DATA]
@@ -34,7 +37,7 @@ export function FormatsStudies({ studies, warnings }: { studies: TiktokStudy[]; 
             <FormatsStudyRow key={`${study.url}-${index}`} study={study} />
           ))}
         </DataTable>
-        {studies.length === 0 && <p className="text-[12.5px] font-semibold text-attention">não achado nas páginas abertas</p>}
+        {studies.length === 0 && <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>}
       </div>
     </ChapterPart>
   )

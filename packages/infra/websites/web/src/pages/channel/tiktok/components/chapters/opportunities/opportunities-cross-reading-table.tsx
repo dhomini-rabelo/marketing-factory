@@ -9,6 +9,7 @@ import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-con
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
 import { describeContentCoverage, readContentCoverage } from '@/pages/channel/tiktok/utils/cross-reading'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 import { isExample } from '@/pages/channel/tiktok/utils/round-values'
 
@@ -78,7 +79,7 @@ export function OpportunitiesCrossReadingTable({ market }: { market: TiktokMarke
         })}
       </DataTable>
       {rows.length === 0 && (
-        <p className="text-[12.5px] font-semibold text-attention">não achado nas páginas abertas</p>
+        <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>
       )}
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
     </section>

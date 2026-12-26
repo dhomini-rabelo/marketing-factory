@@ -15,6 +15,7 @@ import {
   type TiktokOpportunitiesStudy,
   type TiktokSuggestion,
   type TiktokTestSuggestion,
+  type TiktokWebResearch,
 } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
@@ -78,14 +79,21 @@ type RenderOpportunitiesOptions = {
   opportunities?: Partial<TiktokOpportunitiesStudy>
   ads?: TiktokAd[]
   describedVideos?: TiktokDescribedVideo[]
+  openedPages?: TiktokWebResearch['pages']
 }
 
-function renderOpportunities({ opportunities, ads = [], describedVideos = [] }: RenderOpportunitiesOptions = {}) {
+function renderOpportunities({
+  opportunities,
+  ads = [],
+  describedVideos = [],
+  openedPages,
+}: RenderOpportunitiesOptions = {}) {
   const base = makeTiktokRoundData()
 
   return renderTiktokRound(<OpportunitiesSection />, {
     data: {
       summary: base.summary,
+      web: { ...base.web, pages: openedPages ?? base.web.pages },
       content: { ...base.content, ads, describedVideos },
       creators: { ...base.creators, fromTool: [] },
       opportunities: {
@@ -324,6 +332,16 @@ describe('opportunities chapter: empty spaces', () => {
 
     expect(screen.getByRole('heading', { name: 'Espaços vazios' })).toBeInTheDocument()
     expect(screen.getByText('nenhum espaço vazio achado nas páginas abertas')).toBeInTheDocument()
+  })
+
+  it('says the web was not collected when no page was opened', () => {
+    renderOpportunities({ opportunities: { crossReading: [] }, openedPages: [] })
+
+    expect(readMarket('Brasil').getByText('não coletado: nenhuma página aberta')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Espaços vazios' }).closest('div[id]')).toHaveTextContent(
+      'não coletado: nenhuma página aberta',
+    )
+    expect(screen.queryByText(/achado nas páginas abertas/)).not.toBeInTheDocument()
   })
 })
 
