@@ -192,6 +192,7 @@ describe('MarketPair', () => {
   it('draws Brazil and abroad apart', () => {
     render(<MarketPair title="Preços">{(market) => <span>itens de {market}</span>}</MarketPair>)
 
+    expect(screen.getByRole('heading', { level: 4, name: 'Preços' })).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Preços: Brasil' })).getByText('itens de brazil')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Preços: Exterior' })).getByText('itens de abroad')).toBeInTheDocument()
   })
