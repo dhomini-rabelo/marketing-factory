@@ -91,7 +91,7 @@ describe('EvidenceView', () => {
 
     const { container } = render(<EvidenceView evidence={evidence} linkLabel="ver anúncio" />)
 
-    expect(container).toHaveTextContent('TikTok One · visto em 04 dez')
+    expect(container).toHaveTextContent('TikTok One · visto em 04/12/2026')
     expect(screen.getByText('Fato')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'ver anúncio' })).toHaveAttribute('href', evidence.url)
     expect(screen.queryByText('exemplo')).not.toBeInTheDocument()

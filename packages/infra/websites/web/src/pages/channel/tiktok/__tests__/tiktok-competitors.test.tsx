@@ -330,7 +330,7 @@ describe('competitor ads seen in Europe', () => {
     expect(within(row).getByText('secundário')).toBeInTheDocument()
     expect(within(row).getByText('“Stop taking notes”')).toBeInTheDocument()
     expect(within(row).getByText(/vídeo, demonstração.*informal.*meeting notes/)).toBeInTheDocument()
-    expect(within(row).getByText(/visto em 20 dez/)).toBeInTheDocument()
+    expect(within(row).getByText(/visto em 20\/12\/2026/)).toBeInTheDocument()
     expect(within(row).getByRole('link', { name: 'https://tiktok.com/@acme' })).toBeInTheDocument()
     expect(within(row).getByText('posts demos')).toBeInTheDocument()
     expect(screen.getByText('anúncios de exemplo, para mostrar o formato da tabela.')).toBeInTheDocument()
