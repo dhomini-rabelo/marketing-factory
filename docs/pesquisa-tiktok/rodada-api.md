@@ -212,10 +212,10 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `collectedAt` | data | data da rodada |
 | `queries` | lista | uma por consulta entregue |
 | `queries[].number` | inteiro de 1 a 33 | número do roteiro |
-| `queries[].status` | opção | `done`, `notSeen` |
+| `queries[].status` | opção | `done`: achei, ou procurei e não achei. `notSeen`: não consegui ver, a ferramenta não mostra, ou o perfil não foi feito porque a busca trouxe menos criadores. Omita só a consulta de bloco não entregue |
 | `queries[].reason` | texto ou `null` | obrigatório (texto) com `notSeen` |
 | `notCollected` | lista | o que não foi coletado |
-| `notCollected[].item` | texto | o que faltou |
+| `notCollected[].item` | texto | o que faltou. Formato sem nenhum item anotado: `Formato: carrossel` ou `Formato: imagem` |
 | `notCollected[].reason` | texto | por quê |
 | `web` | objeto | páginas, buscas e o que ficou de fora |
 | `web.pages` | lista | toda página tentada, aberta ou não |

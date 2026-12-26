@@ -110,9 +110,9 @@ Guarde os achados num arquivo de rascunho fora do git assim que cada frente fech
 
 ## 4. Análise das anotações
 
-1. **Confira antes de analisar.** Liste consultas feitas, não feitas e o motivo. O total é 33. Use só os blocos que entreguei; rodada parcial é válida.
+1. **Confira antes de analisar.** Liste consultas feitas, não feitas e o motivo. O total é 33. Use só os blocos que entreguei; rodada parcial é válida. Em `queries`, grave `done` quando achei, ou procurei e não achei. Grave `notSeen`, com o motivo em `reason`, quando não consegui ver, a ferramenta não mostra ou um perfil não foi feito porque a busca trouxe menos criadores. Deixe fora só a consulta de bloco que não entreguei.
 2. **Traduza os números das listas** pela legenda da folha: 0 é "não dá para saber" e 9 é "outro", com o texto que escrevi.
-3. **Separe formato e tipo.** Formato é vídeo, carrossel ou imagem. Tipo existe só em vídeo: demonstração, UGC, pessoa falando, encenação ou tutorial.
+3. **Separe formato e tipo.** Formato é vídeo, carrossel ou imagem. Tipo existe só em vídeo: demonstração, UGC, pessoa falando, encenação ou tutorial. Se nenhum item anotado for carrossel, ou nenhum for imagem, registre em `notCollected` o `item` `Formato: carrossel` ou `Formato: imagem`, com o motivo.
 4. **Proponha tema, dor e promessa de cada ficha** a partir da abertura, do texto na tela e da frase "do que fala". Marque como hipótese. Na ficha curta da Biblioteca, proponha só o tema. Se a ficha não permitir, use "não dá para saber". Agrupe em nomes curtos e repita o mesmo nome para a mesma ideia.
 5. **Use uma lista única de dores** em clientes, concorrentes e conteúdo, para as ligações do último capítulo fecharem.
 6. **Agrupe os tipos de criador** em poucos nomes, por mercado.
@@ -181,6 +181,7 @@ O formato completo está em docs/pesquisa-tiktok/rodada-api.md. Leia antes de mo
 - **Texto obrigatório não aceita branco.** Quando faltar o dado, use o texto da tabela de ausência. Em `note` de hashtag sem nada a anotar, escreva "sem nota".
 - **Conclusão** precisa de ao menos 2 fontes distintas: endereço de página da web, sem o aviso "visto só na busca", ou número de consulta das anotações com `example: false`. Duas evidências da mesma página ou consulta valem 1. Evidência de exemplo é recusada em conclusão. Com menos de 5 conclusões, preencha `summary.explanation`.
 - **Evidência da web:** o endereço precisa estar em `web.pages` com `opened: true`, salvo com o aviso "visto só na busca" ou "reaproveitado". Estudo precisa de página com `opened: true` ou de `reused: true`.
+- **Ficha curta** (anúncio da Biblioteca, em `competitors.ads`): `pain` e `promise` levam `{ "kind": "hypothesis", "text": "não dá para saber" }`; `callToAction`, `humor`, `speaker` e `productEarly` levam `"não dá para saber"`; `onScreenText` vai `""`.
 - **Consulta** vai de 1 a 33 em `queryNumber`. Criador citado numa página é evidência `web`, nunca anotação com consulta 0.
 - **`id` sem repetir** em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, o vídeo de cada item de `creators.fromTool`, `opportunities.crossReading` e `opportunities.gaps`. Use também `id` diferentes entre `content.ads`, `content.describedVideos`, `competitors.ads` e os vídeos de criador, porque `inspiredByIds` aponta para as quatro listas.
 - **Máximos:** 7 conclusões e 5 espaços vazios na rodada, não por mercado; 8 linhas de leitura cruzada por mercado; 3 formatos, 3 criadores a procurar e 3 testes; 12 anúncios por mercado e 3 por concorrente; 8 criadores das anotações no Brasil e 4 no exterior; 110 páginas (endereços distintos), 9 por concorrente, e 84 buscas.
