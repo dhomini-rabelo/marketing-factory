@@ -1,6 +1,7 @@
 import { type XSignal, XSearchStatus } from '@/api/models/x-competitor'
 import type { XIndicator } from '@/api/models/x-indicators'
 import {
+  type XContentLanguage,
   type XCreator,
   type XCreatorSearch,
   type XCreatorType,
@@ -19,7 +20,7 @@ const COUNT_SUFFIX = '/count'
 
 export type XCreatorsFilter = {
   type: XCreatorType
-  tool: string
+  language: XContentLanguage
 }
 
 export type XBestVideo = {
@@ -97,11 +98,8 @@ export function listXCreatorTools(creator: XCreator, competitorNames: string[]):
 export function matchesXCreatorFilter(
   creator: XCreator,
   filter: XCreatorsFilter,
-  competitorNames: string[],
 ): boolean {
-  const tools = listXCreatorTools(creator, competitorNames)
-
-  return creator.type === filter.type && tools.includes(filter.tool)
+  return creator.type === filter.type && creator.language === filter.language
 }
 
 function toHandleReference(handle: string): string {

@@ -1,10 +1,9 @@
-import { type XCreatorsDocument, XCreatorType } from '@/api/models/x-round-document'
+import { XContentLanguage, type XCreatorsDocument, XCreatorType } from '@/api/models/x-round-document'
 import { XCreatorsBlock } from '@/pages/x/components/creators/x-creators-block'
 import { XCreatorsEmptyReason } from '@/pages/x/components/creators/x-creators-empty-reason'
 import { XCreatorsMatrixCell } from '@/pages/x/components/creators/x-creators-matrix-cell'
-import { useXRound } from '@/pages/x/contexts/x-round-context'
-import { matchesXCreatorFilter, X_OTHER_TOOLS, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
-import { X_CREATOR_TYPE_LABELS } from '@/pages/x/utils/x-labels'
+import { matchesXCreatorFilter, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
+import { X_CREATOR_TYPE_LABELS, X_LANGUAGE_LABELS } from '@/pages/x/utils/x-labels'
 
 type XCreatorsMatrixProps = {
   creators: XCreatorsDocument
@@ -12,11 +11,9 @@ type XCreatorsMatrixProps = {
   onSelect: (filter: XCreatorsFilter) => void
 }
 
-const TITLE = 'Quem fala de quê'
+const TITLE = 'Quem são'
 
 export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatrixProps) {
-  const { round } = useXRound()
-
   if (creators.creators.length === 0) {
     return (
       <XCreatorsBlock title={TITLE}>
@@ -25,8 +22,7 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
     )
   }
 
-  const competitorNames = round.expectedCompetitors.map((competitor) => competitor.name)
-  const tools = [...competitorNames, X_OTHER_TOOLS]
+  const languages = Object.values(XContentLanguage)
   const types = Object.values(XCreatorType).filter((type) =>
     creators.creators.some((creator) => creator.type === type),
   )
@@ -34,7 +30,7 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
   return (
     <XCreatorsBlock
       title={TITLE}
-      subtitle="Número de criadores. Quem fala de duas ferramentas entra nas duas"
+      subtitle="Número de criadores por tipo e idioma. Toque num número para filtrar a lista"
     >
       <div className="overflow-x-auto rounded-2 bg-card shadow-1">
         <table aria-label={TITLE} className="w-full border-collapse text-left text-[13px]">
@@ -43,9 +39,9 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
               <th scope="col" className="sticky left-0 bg-card px-3.5 py-2 font-semibold">
                 Tipo de criador
               </th>
-              {tools.map((tool) => (
-                <th key={tool} scope="col" className="px-2 py-2 text-center font-semibold">
-                  {tool}
+              {languages.map((language) => (
+                <th key={language} scope="col" className="px-2 py-2 text-center font-semibold">
+                  {X_LANGUAGE_LABELS[language]}
                 </th>
               ))}
             </tr>
@@ -56,16 +52,16 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
                 <th scope="row" className="sticky left-0 z-10 min-w-32 bg-card px-3.5 py-1.5 font-bold">
                   {X_CREATOR_TYPE_LABELS[type]}
                 </th>
-                {tools.map((tool) => (
-                  <td key={tool} className="px-2 py-1.5 text-center">
+                {languages.map((language) => (
+                  <td key={language} className="px-2 py-1.5 text-center">
                     <XCreatorsMatrixCell
-                      filter={{ type, tool }}
+                      filter={{ type, language }}
                       count={
                         creators.creators.filter((creator) =>
-                          matchesXCreatorFilter(creator, { type, tool }, competitorNames),
+                          matchesXCreatorFilter(creator, { type, language }),
                         ).length
                       }
-                      isSelected={selected?.type === type && selected.tool === tool}
+                      isSelected={selected?.type === type && selected.language === language}
                       onSelect={onSelect}
                     />
                   </td>

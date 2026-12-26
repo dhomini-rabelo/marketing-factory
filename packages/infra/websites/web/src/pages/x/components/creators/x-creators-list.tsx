@@ -22,7 +22,7 @@ import {
   type XCreatorsFilter,
 } from '@/pages/x/utils/x-creators'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
-import { X_CREATOR_TYPE_LABELS } from '@/pages/x/utils/x-labels'
+import { X_CREATOR_TYPE_LABELS, X_LANGUAGE_LABELS } from '@/pages/x/utils/x-labels'
 
 type XCreatorsListProps = {
   creators: XCreatorsDocument
@@ -62,7 +62,7 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
   const target = creators.creators.find((creator) => isFocusedBy(creator, focusKey ?? ''))
   const [local, setLocal] = useState({ selection: X_EMPTY_SELECTION, request: focusRequest })
   const isHiddenByFilter = Boolean(
-    filter && target && !matchesXCreatorFilter(target, filter, competitorNames),
+    filter && target && !matchesXCreatorFilter(target, filter),
   )
 
   if (local.request !== focusRequest) {
@@ -80,7 +80,7 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
   const visible = sortXCreatorsByFollowers(creators.creators).filter(
     (creator) =>
       matchesSelection(creator, selection, competitorNames) &&
-      (!filter || matchesXCreatorFilter(creator, filter, competitorNames)),
+      (!filter || matchesXCreatorFilter(creator, filter)),
   )
 
   useEffect(() => {
@@ -113,7 +113,7 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
       />
       {filter && (
         <p className="text-[13px]">
-          Filtro da matriz: {X_CREATOR_TYPE_LABELS[filter.type]} · {filter.tool}{' '}
+          Filtro da matriz: {X_CREATOR_TYPE_LABELS[filter.type]} · {X_LANGUAGE_LABELS[filter.language]}{' '}
           <button type="button" className="font-semibold text-brand underline" onClick={onClearFilter}>
             limpar filtro
           </button>

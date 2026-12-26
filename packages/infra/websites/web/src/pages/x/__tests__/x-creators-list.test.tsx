@@ -129,10 +129,13 @@ describe('lista de criadores', () => {
   })
 
   it('writes the matrix filter and lets it be cleared', async () => {
-    const { user, onClearFilter } = renderList({ type: XCreatorType.EDUCATOR, tool: 'Fathom' })
+    const { user, onClearFilter } = renderList({
+      type: XCreatorType.EDUCATOR,
+      language: XContentLanguage.EN,
+    })
 
     expect(listCardNames()).toEqual(['@bia'])
-    expect(screen.getByText(/Filtro da matriz: Ensino · Fathom/)).toBeInTheDocument()
+    expect(screen.getByText(/Filtro da matriz: Ensino · Inglês/)).toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'limpar filtro' }))
     expect(onClearFilter).toHaveBeenCalled()
@@ -140,7 +143,7 @@ describe('lista de criadores', () => {
 
   it('clears the matrix filter and opens the card when the target video is hidden', () => {
     const { onClearFilter } = renderList(
-      { type: XCreatorType.EDUCATOR, tool: 'Fathom' },
+      { type: XCreatorType.EDUCATOR, language: XContentLanguage.EN },
       'post:4',
     )
 
