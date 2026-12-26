@@ -55,6 +55,7 @@ describe('summary chapter', () => {
     const notSearched = [
       { item: 'forums', reason: 'limite atingido' },
       { item: 'review page', reason: 'o site bloqueou' },
+      { item: 'price page', reason: 'não achado nas páginas abertas' },
     ]
     renderTiktokRound(<SummarySection />, { data: makeData({ web: { ...web, notSearched } }) })
 
@@ -62,6 +63,8 @@ describe('summary chapter', () => {
     expect(reading).toHaveTextContent('4aberturas de página e 1 buscas na web')
     expect(reading).toHaveTextContent('forums: não pesquisado: limite atingido')
     expect(reading).toHaveTextContent('review page: não coletado: o site bloqueou')
+    expect(reading).toHaveTextContent('price page: não achado nas páginas abertas')
+    expect(reading).not.toHaveTextContent('não coletado: não achado')
   })
 
   it('shows the queries done per block and lists what is missing', () => {

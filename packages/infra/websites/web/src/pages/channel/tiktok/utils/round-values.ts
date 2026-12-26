@@ -3,7 +3,15 @@ import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 
 export const NOT_INFORMED = 'não informado'
 
-const MISSING_PREFIXES = ['não coletado', 'procurado']
+const MISSING_PREFIXES = [
+  'não coletado',
+  'procurado',
+  'não pesquisado',
+  'não achado',
+  'sem dado',
+  'não informado',
+  'não dá para saber',
+]
 const FULL_DATE = /^\d{4}-\d{2}-\d{2}$/
 const WEB_ADDRESS = /^https?:\/\//i
 

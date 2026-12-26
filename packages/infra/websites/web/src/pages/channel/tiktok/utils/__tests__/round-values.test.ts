@@ -37,7 +37,16 @@ describe('round values', () => {
     expect(describeMissing({ missing: 'a ferramenta não abriu' })).toBe('não coletado: a ferramenta não abriu')
   })
 
-  it.each(['não coletado: a ferramenta não abriu', 'Não coletado por falta de conta', 'procurado, nada encontrado'])(
+  it.each([
+    'não coletado: a ferramenta não abriu',
+    'Não coletado por falta de conta',
+    'procurado, nada encontrado',
+    'não pesquisado: limite atingido',
+    'Não achado nas páginas abertas',
+    'sem dado',
+    'não informado',
+    'não dá para saber',
+  ])(
     'does not repeat the prefix on "%s"',
     (missing) => {
       expect(describeMissing({ missing })).toBe(missing)
