@@ -226,6 +226,8 @@ class Pesquisa(Base):
                  ("competitors[0].patterns.mention", lambda p: p["competitors"][0]["patterns"].update(mention="(")),
                  ("homeMarket.currency", lambda p: p["homeMarket"].pop("currency")),
                  ("searches.es", lambda p: p["searches"].update(es={})),
+                 ("project.id", lambda p: p["project"].update(id=5)),
+                 ("competitors[0].key", lambda p: p["competitors"][0].update(key=7)),
                  ("topic.subjetc", lambda p: p["topic"].update(subjetc="x"))]
         for campo, estragar in casos:
             with self.subTest(campo=campo):

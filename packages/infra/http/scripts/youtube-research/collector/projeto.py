@@ -46,7 +46,8 @@ def validar(cfg):
     _objeto(cfg, ARQUIVO, ("project", "homeMarket", "competitors", "topic", "searches"), ("otherBrands",))
     _objeto(cfg["project"], "project", ("id", "name"))
     _texto(cfg["project"]["name"], "project.name")
-    if not re.fullmatch(r"[A-Za-z0-9_\-]+", str(cfg["project"]["id"])):
+    _texto(cfg["project"]["id"], "project.id")
+    if not re.fullmatch(r"[A-Za-z0-9_\-]+", cfg["project"]["id"]):
         raise ConfigInvalida("project.id: use o id do projeto (letras, números, - e _)")
     _objeto(cfg["homeMarket"], "homeMarket", ("name", "language", "currency"))
     for chave, valor in cfg["homeMarket"].items():
@@ -58,7 +59,8 @@ def validar(cfg):
     for n, item in enumerate(cfg["competitors"]):
         campo = f"competitors[{n}]"
         _objeto(item, campo, ("key", "name", "channel", "patterns"))
-        if not re.fullmatch(r"[a-z0-9]+", str(item["key"])) or item["key"] in chaves | {"categoria"}:
+        _texto(item["key"], f"{campo}.key")
+        if not re.fullmatch(r"[a-z0-9]+", item["key"]) or item["key"] in chaves | {"categoria"}:
             raise ConfigInvalida(f"{campo}.key: use letras minúsculas e números, sem repetir e sem 'categoria'")
         chaves.add(item["key"])
         _texto(item["name"], f"{campo}.name")
