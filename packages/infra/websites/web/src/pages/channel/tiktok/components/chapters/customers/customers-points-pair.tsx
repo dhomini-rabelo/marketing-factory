@@ -1,5 +1,6 @@
 import {
   TiktokCustomerPointKind,
+  TiktokEvidenceMarket,
   type TiktokCustomerPoint,
 } from '@/api/models/tiktok-round-data'
 import { describeEmptyQuotes } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
@@ -14,8 +15,14 @@ type CustomersPointsPairProps = {
   brands: string[]
 }
 
+function describeSwitchSource({ quotes }: TiktokCustomerPoint) {
+  const sources = [...new Set(quotes.map((quote) => quote.sourceName))].join(', ')
+  const isCountryUnstated = quotes.every((quote) => quote.market === TiktokEvidenceMarket.UNSTATED)
+
+  return isCountryUnstated ? `fonte: ${sources}, país não informado` : `fonte: ${sources}`
+}
+
 function describeReach(point: TiktokCustomerPoint, brands: string[]) {
-  if (point.quotes.length === 0) return 'sem frase gravada'
   if (brands.length === 0) return undefined
 
   const seen = countBrandsInQuotes(point, brands)
@@ -27,12 +34,20 @@ function describeReach(point: TiktokCustomerPoint, brands: string[]) {
     : `frases de ${seen} das ${brands.length} marcas`
 }
 
+function describePoint(point: TiktokCustomerPoint, brands: string[]) {
+  if (point.quotes.length === 0) return 'sem frase gravada'
+
+  const source = point.kind === TiktokCustomerPointKind.SWITCH_REASON ? describeSwitchSource(point) : undefined
+
+  return [source, describeReach(point, brands)].filter(Boolean).join(' · ') || undefined
+}
+
 export function CustomersPointsPair({ points, kind, brands }: CustomersPointsPairProps) {
   const { round } = useTiktokRound()
   const toItem = (point: TiktokCustomerPoint, index: number): OpenItem => ({
     id: `${index}:${point.summary}`,
     title: point.summary,
-    note: describeReach(point, brands),
+    note: describePoint(point, brands),
     evidences: point.quotes,
   })
 

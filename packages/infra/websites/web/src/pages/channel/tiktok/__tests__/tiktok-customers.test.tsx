@@ -88,9 +88,33 @@ describe('customers chapter', () => {
       ],
     })
 
-    expect(getColumn('clientes-trocas', 'Brasil')).toHaveTextContent('price went up · frases de 1 das 3 marcas')
+    expect(getColumn('clientes-trocas', 'Brasil')).toHaveTextContent(
+      /price went up · fonte: source of page-\S+ · frases de 1 das 3 marcas/,
+    )
     expect(getColumn('clientes-trocas', 'Exterior')).not.toHaveTextContent('marcas')
     expect(getColumn('clientes-desejos', 'Brasil')).toHaveTextContent('no words kept · sem frase gravada')
+  })
+
+  it('names the source of each reason to switch, telling when the country is not stated', () => {
+    const quote = {
+      ...makeQuote('Elsewhere'),
+      sourceName: 'G2 Learn',
+      market: TiktokEvidenceMarket.UNSTATED,
+    }
+    renderCustomers({
+      points: [
+        makePoint({
+          kind: TiktokCustomerPointKind.SWITCH_REASON,
+          market: TiktokMarket.ABROAD,
+          summary: 'poor output: 30%',
+          quotes: [quote, quote],
+        }),
+      ],
+    })
+
+    expect(getColumn('clientes-trocas', 'Exterior')).toHaveTextContent(
+      'poor output: 30% · fonte: G2 Learn, país não informado',
+    )
   })
 
   it('leaves the brand count out when the round has no competitor sheet', () => {
