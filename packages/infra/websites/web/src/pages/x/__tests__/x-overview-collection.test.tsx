@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { XStage, XStageStatus } from '@/api/models/x'
+import { renderXChapter } from '@/pages/x/__tests__/x-render-chapter'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import {
   buildCompetitor,
@@ -9,6 +10,7 @@ import {
   buildStages,
   buildSynthesis,
 } from '@/pages/x/__tests__/x-util-fixtures'
+import { XCollectionAbout } from '@/pages/x/components/overview/x-collection-about'
 
 const TITLE = 'Sobre esta coleta'
 
@@ -49,12 +51,12 @@ describe('X overview about this collection', () => {
     const post = (id: number) => ({
       url: `https://x.com/someone/status/${id}`,
     })
-    const section = await renderSection({
+    const round = buildRound({
       competitors: [
         buildCompetitor({
           posts: [post(1), post(2)],
-          mentions: [post(3)],
-          representatives: [{ posts: [post(4), post(1)] }],
+          mentions: [{ ...post(3), rivals: [] }],
+          representatives: [{ url: 'https://x.com/pessoa', posts: [post(4), post(1)] }],
         } as unknown as Parameters<typeof buildCompetitor>[0]),
       ],
       creators: {
@@ -72,7 +74,9 @@ describe('X overview about this collection', () => {
         limits: { postsSeen: 0, notes: null, missing: [] },
       },
     } as unknown as Parameters<typeof buildRound>[0])
+    renderXChapter(<XCollectionAbout />, round)
 
+    const section = within(screen.getByRole('region', { name: TITLE }))
     expect(section.getByText('posts gravados').nextSibling).toHaveTextContent('7')
   })
 
@@ -101,7 +105,7 @@ describe('X overview about this collection', () => {
     await user.click(section.getByText('tl;dv'))
 
     expect(section.getByText('· lido em 10/12/2026 · posts vistos: 1.200')).toBeInTheDocument()
-    expect(section.getByText('A busca avançada parou de carregar.')).toBeInTheDocument()
+    expect(section.queryByText('A busca avançada parou de carregar.')).not.toBeInTheDocument()
     expect(section.getByRole('list', { name: 'Lacunas: tl;dv' })).toHaveTextContent(
       'Menções: Sem tempo para as menções',
     )

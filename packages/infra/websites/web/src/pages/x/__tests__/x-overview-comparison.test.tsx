@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { XProfileStatus, XSignalKind, type XSignal } from '@/api/models/x-competitor'
 import type { XCompetitor, XIndicators, XRound } from '@/api/models/x'
 import { XIndicatorNote, XIndicatorUnit, type XPostIndicator } from '@/api/models/x-indicators'
@@ -141,12 +141,18 @@ describe('X overview: comparison', () => {
     expect(findRow(section, 'Grain')).toHaveTextContent('Ainda não coletado')
   })
 
-  it('opens the competitor tab when the row is clicked', async () => {
+  it('selects the company and scrolls to the companies chapter when the row is clicked', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
     renderXRounds([buildRound({ competitors: [buildAccount()] })], { indicators })
     const row = findRow(await findComparison(), 'Grain')
+    const picker = within(screen.getByRole('group', { name: 'Empresa' }))
+    expect(picker.getByRole('button', { name: /^Grain/ })).toHaveAttribute('aria-pressed', 'false')
 
     await userEvent.click(within(row).getByText('Ainda não coletado'))
 
-    expect(screen.queryByRole('region', { name: 'Comparação' })).not.toBeInTheDocument()
+    expect(picker.getByRole('button', { name: /^Grain/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(scrollIntoView.mock.contexts[0]).toBe(screen.getByRole('region', { name: 'Empresas' }))
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
   })
 })

@@ -178,15 +178,28 @@ describe('aba do concorrente: posts por dentro', () => {
     })
     const view = await openXCompetitor(competitor, { posts: indicators })
     const summary = view.section('Resumo')
+    const allPosts = view.tab.getByRole('region', { name: 'Todos os posts' })
+
     const element = view.tab.getByRole('region', { name: SECTION })
 
-    expect(listCards(element)).toHaveLength(8)
+    expect(within(element).queryByText('Post numero 1')).toBeNull()
 
     await view.user.click(summary.getByText('Ver os posts e as frases'))
     await view.user.click(summary.getByRole('button', { name: /Post numero 1/ }))
 
-    const target = within(element).getByText('Post numero 1').closest('li') as HTMLElement
-    const details = target.querySelector('details') as HTMLDetailsElement
+    const row = within(allPosts)
+      .getByText('Post numero 1', { selector: 'summary *' })
+      .closest('details') as HTMLDetailsElement
+
+    expect(row.open).toBe(true)
+    expect(row).toHaveFocus()
+
+    expect(listCards(element)).toHaveLength(8)
+
+    await view.user.click(within(row).getByRole('button', { name: 'Ver o post por dentro' }))
+
+    const card = within(element).getByText('Post numero 1').closest('li') as HTMLElement
+    const details = card.querySelector('details') as HTMLDetailsElement
 
     expect(listCards(element)).toHaveLength(10)
     expect(details.open).toBe(true)
