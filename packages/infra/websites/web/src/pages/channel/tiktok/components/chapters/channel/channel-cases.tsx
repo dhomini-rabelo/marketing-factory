@@ -25,6 +25,7 @@ export function ChannelCases({ cases }: { cases: TiktokChannelCase[] }) {
         columns={COLUMNS}
         rows={cases.map((entry, index) => ({
           id: `${entry.company}-${index}`,
+          label: entry.company,
           cells: [entry.company, entry.measured, entry.forBusinesses, entry.toldBy],
           evidences: [entry.evidence],
         }))}

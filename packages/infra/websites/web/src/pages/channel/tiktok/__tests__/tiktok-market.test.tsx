@@ -142,7 +142,9 @@ describe('market chapter', () => {
     )
     expect(part).toHaveTextContent('Brasil: número próprio não achado nas páginas abertas')
 
-    for (const button of within(table).getAllByRole('button', { name: 'ver fonte' })) await userEvent.click(button)
+    for (const scope of ['meeting assistants worldwide', 'transcription tools']) {
+      await userEvent.click(within(table).getByRole('button', { name: `ver fonte: ${scope}` }))
+    }
 
     expect(table).toHaveTextContent('publicado em 10/01/2026')
     expect(table).toHaveTextContent('publicado em 02/05/2025')

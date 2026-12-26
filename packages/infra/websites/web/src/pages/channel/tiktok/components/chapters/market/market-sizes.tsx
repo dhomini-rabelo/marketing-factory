@@ -44,6 +44,7 @@ export function MarketSizes({ sizes }: { sizes: TiktokSizeEstimate[] }) {
         columns={COLUMNS}
         rows={sizes.map((size, index) => ({
           id: `${index}:${size.evidence.url}`,
+          label: size.scope,
           cells: [size.scope, size.year, size.value, size.projection, size.growth, describeEstimator(size.evidence)],
           evidences: [size.evidence],
         }))}

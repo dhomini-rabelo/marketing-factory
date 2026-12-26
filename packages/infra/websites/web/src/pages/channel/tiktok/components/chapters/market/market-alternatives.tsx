@@ -20,6 +20,7 @@ export function MarketAlternatives({ alternatives }: { alternatives: TiktokAlter
       columns={COLUMNS}
       rows={alternatives.map((alternative, position) => ({
         id: `${alternative.name}:${position}`,
+        label: alternative.name,
         cells: [
           alternative.name,
           alternative.feature,

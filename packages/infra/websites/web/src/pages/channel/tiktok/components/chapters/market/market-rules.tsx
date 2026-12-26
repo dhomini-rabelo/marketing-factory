@@ -19,6 +19,7 @@ export function MarketRules({ rules }: { rules: TiktokRule[] }) {
           .filter((rule) => rule.subject === subject)
           .map((rule, position) => ({
             id: `${rule.point}:${position}`,
+            label: rule.point,
             cells: [<span className="font-normal">{rule.point}</span>, rule.origin],
             evidences: [rule.evidence],
           }))}

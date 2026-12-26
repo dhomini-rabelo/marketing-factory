@@ -231,18 +231,19 @@ describe('OpenTable', () => {
   const columns = [{ label: 'Plano' }, { label: 'Preço' }]
 
   it('opens and closes the source of a row', async () => {
-    const rows = [{ id: 'free', cells: ['Grátis', 'R$ 0'], evidences: [makeTiktokWebEvidence({ statement: 'free plan' })] }]
+    const evidences = [makeTiktokWebEvidence({ statement: 'free plan' })]
+    const rows = [{ id: 'free', label: 'Grátis', cells: ['Grátis', 'R$ 0'], evidences }]
 
     render(<OpenTable label="Preços" columns={columns} rows={rows} emptyText="nada" />)
 
     expect(screen.getByRole('columnheader', { name: 'Fonte' })).toBeInTheDocument()
     expect(screen.queryByText('free plan')).not.toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'ver fonte' }))
+    await userEvent.click(screen.getByRole('button', { name: 'ver fonte: Grátis' }))
 
     expect(screen.getByText('free plan')).toBeInTheDocument()
 
-    await userEvent.click(screen.getByRole('button', { name: 'fechar' }))
+    await userEvent.click(screen.getByRole('button', { name: 'fechar: Grátis' }))
 
     expect(screen.queryByText('free plan')).not.toBeInTheDocument()
   })
