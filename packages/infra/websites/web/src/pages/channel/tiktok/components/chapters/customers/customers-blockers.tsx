@@ -1,7 +1,11 @@
 import type { TiktokWebEvidence } from '@/api/models/tiktok-round-data'
 import { OpenList } from '@/pages/channel/tiktok/components/shared/open-list'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function CustomersBlockers({ blockers }: { blockers: TiktokWebEvidence[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   return (
     <OpenList
       heading="O que também trava a adoção (não é frase de cliente)"
@@ -11,7 +15,7 @@ export function CustomersBlockers({ blockers }: { blockers: TiktokWebEvidence[] 
         note: blocker.sourceName,
         evidences: [blocker],
       }))}
-      emptyText="não achado nas páginas abertas"
+      emptyText={absence}
     />
   )
 }

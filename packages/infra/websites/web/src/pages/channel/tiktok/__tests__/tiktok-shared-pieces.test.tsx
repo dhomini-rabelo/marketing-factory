@@ -18,6 +18,7 @@ import {
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { listAdItems } from '@/pages/channel/tiktok/utils/annotated-items'
 import { tallyBy } from '@/pages/channel/tiktok/utils/tally-sheets'
+import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ItemQuote } from '@/pages/channel/tiktok/components/shared/item-quote'
@@ -154,7 +155,7 @@ describe('ChapterOpening', () => {
     const scrollIntoView = vi.fn()
     Element.prototype.scrollIntoView = scrollIntoView
 
-    render(
+    renderTiktokRound(
       <>
         <ChapterOpening opening={OPENING} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />
         <ChapterPart id="mercado-uso" title="Uso" note="quem usa">
@@ -180,7 +181,7 @@ describe('ChapterOpening', () => {
   })
 
   it('says it was not found and keeps the shortcuts when there is no opening', () => {
-    render(<ChapterOpening opening={null} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />)
+    renderTiktokRound(<ChapterOpening opening={null} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />)
 
     expect(screen.getByText('não achado nas páginas abertas')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Uso' })).toBeInTheDocument()

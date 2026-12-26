@@ -4,6 +4,8 @@ import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-mo
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Tema', width: 110 },
@@ -15,6 +17,8 @@ const COLUMNS = [
 ]
 
 export function ChannelMeasuresTable({ measures }: { measures: TiktokMeasure[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   const { state, actions } = useCappedItems(measures)
 
   return (
@@ -22,7 +26,7 @@ export function ChannelMeasuresTable({ measures }: { measures: TiktokMeasure[] }
       <p>
         <SourceMark kind="web" />
       </p>
-      {measures.length === 0 && <p className="text-[13px] text-ink-2">não achado nas páginas abertas</p>}
+      {measures.length === 0 && <p className="text-[13px] text-ink-2">{absence}</p>}
       <WideTable label="O que os estudos medem" columns={COLUMNS}>
         {state.visibleItems.map((measure, index) => (
           <ChannelMeasureRow key={`${measure.finding}-${index}`} measure={measure} />

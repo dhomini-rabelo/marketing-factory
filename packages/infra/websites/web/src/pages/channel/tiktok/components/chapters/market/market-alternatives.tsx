@@ -1,5 +1,7 @@
 import type { TiktokAlternative } from '@/api/models/tiktok-round-data'
 import { OpenTable } from '@/pages/channel/tiktok/components/shared/open-table'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'O que se usa', width: 170 },
@@ -10,6 +12,8 @@ const COLUMNS = [
 ]
 
 export function MarketAlternatives({ alternatives }: { alternatives: TiktokAlternative[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   return (
     <OpenTable
       label="Alternativas"
@@ -25,7 +29,7 @@ export function MarketAlternatives({ alternatives }: { alternatives: TiktokAlter
         ],
         evidences: alternative.evidences,
       }))}
-      emptyText="não achado nas páginas abertas"
+      emptyText={absence}
     />
   )
 }

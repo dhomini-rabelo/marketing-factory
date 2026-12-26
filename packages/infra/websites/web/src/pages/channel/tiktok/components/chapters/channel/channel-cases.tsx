@@ -1,5 +1,7 @@
 import { TiktokEvidenceMarket, type TiktokChannelCase } from '@/api/models/tiktok-round-data'
 import { OpenTable } from '@/pages/channel/tiktok/components/shared/open-table'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'Empresa', width: 210 },
@@ -9,12 +11,14 @@ const COLUMNS = [
 ]
 
 export function ChannelCases({ cases }: { cases: TiktokChannelCase[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   const lacksBrazilianCase = cases.length > 0 && !cases.some((entry) => entry.evidence.market === TiktokEvidenceMarket.BRAZIL)
 
   return (
     <>
       {lacksBrazilianCase && (
-        <p className="text-[12.5px] font-semibold text-attention">Caso brasileiro: não achado nas páginas abertas.</p>
+        <p className="text-[12.5px] font-semibold text-attention">Caso brasileiro: {absence}.</p>
       )}
       <OpenTable
         label="Casos de software"
@@ -24,7 +28,7 @@ export function ChannelCases({ cases }: { cases: TiktokChannelCase[] }) {
           cells: [entry.company, entry.measured, entry.forBusinesses, entry.toldBy],
           evidences: [entry.evidence],
         }))}
-        emptyText="não achado nas páginas abertas"
+        emptyText={absence}
       />
     </>
   )

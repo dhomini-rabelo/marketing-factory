@@ -1,6 +1,8 @@
 import { TiktokMarket, type TiktokTrendingTopic } from '@/api/models/tiktok-round-data'
 import { OpenList } from '@/pages/channel/tiktok/components/shared/open-list'
 import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const HEADINGS: Record<TiktokMarket, string> = {
   [TiktokMarket.BRAZIL]: MARKET_LABELS[TiktokMarket.BRAZIL],
@@ -8,6 +10,8 @@ const HEADINGS: Record<TiktokMarket, string> = {
 }
 
 export function ChannelTrendingPair({ trending }: { trending: TiktokTrendingTopic[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   return (
     <div className="grid grid-cols-2 gap-3">
       {MARKETS.map((market) => (
@@ -22,7 +26,7 @@ export function ChannelTrendingPair({ trending }: { trending: TiktokTrendingTopi
               note: topic.measured,
               evidences: [topic.evidence],
             }))}
-          emptyText="não achado nas páginas abertas"
+          emptyText={absence}
         />
       ))}
     </div>

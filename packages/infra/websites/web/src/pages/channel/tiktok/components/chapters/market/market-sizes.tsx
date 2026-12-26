@@ -5,6 +5,8 @@ import {
 } from '@/api/models/tiktok-round-data'
 import { OpenTable } from '@/pages/channel/tiktok/components/shared/open-table'
 import { describeSizeSpread } from '@/pages/channel/tiktok/utils/size-spread'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
   { label: 'O que inclui' },
@@ -19,6 +21,8 @@ const describeEstimator = ({ sourceName, warnings }: TiktokSizeEstimate['evidenc
   warnings.includes(TiktokEvidenceWarning.INTERESTED_SOURCE) ? `${sourceName} (vende relatório)` : sourceName
 
 export function MarketSizes({ sizes }: { sizes: TiktokSizeEstimate[] }) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   const spread = describeSizeSpread(sizes)
   const hasBrazilEstimate = sizes.some((size) => size.evidence.market === TiktokEvidenceMarket.BRAZIL)
 
@@ -31,7 +35,7 @@ export function MarketSizes({ sizes }: { sizes: TiktokSizeEstimate[] }) {
         {!hasBrazilEstimate && (
           <>
             {' '}
-            <b>Brasil: número próprio não achado nas páginas abertas.</b>
+            <b>Brasil: número próprio {absence}.</b>
           </>
         )}
       </p>
@@ -43,7 +47,7 @@ export function MarketSizes({ sizes }: { sizes: TiktokSizeEstimate[] }) {
           cells: [size.scope, size.year, size.value, size.projection, size.growth, describeEstimator(size.evidence)],
           evidences: [size.evidence],
         }))}
-        emptyText="não achado nas páginas abertas"
+        emptyText={absence}
       />
     </>
   )

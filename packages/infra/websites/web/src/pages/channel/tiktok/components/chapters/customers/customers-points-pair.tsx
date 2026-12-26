@@ -2,10 +2,11 @@ import {
   TiktokCustomerPointKind,
   type TiktokCustomerPoint,
 } from '@/api/models/tiktok-round-data'
-import { EMPTY_QUOTES_TEXT } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
+import { describeEmptyQuotes } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
 import { OpenList, type OpenItem } from '@/pages/channel/tiktok/components/shared/open-list'
 import { countBrandsInQuotes } from '@/pages/channel/tiktok/utils/customer-reach'
 import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 
 type CustomersPointsPairProps = {
   points: TiktokCustomerPoint[]
@@ -23,6 +24,7 @@ function describeReach(point: TiktokCustomerPoint, brands: string[]) {
 }
 
 export function CustomersPointsPair({ points, kind, brands }: CustomersPointsPairProps) {
+  const { round } = useTiktokRound()
   const toItem = (point: TiktokCustomerPoint, index: number): OpenItem => ({
     id: `${index}:${point.summary}`,
     title: point.summary,
@@ -36,7 +38,7 @@ export function CustomersPointsPair({ points, kind, brands }: CustomersPointsPai
         <OpenList
           key={market}
           heading={MARKET_LABELS[market]}
-          emptyText={EMPTY_QUOTES_TEXT[market]}
+          emptyText={describeEmptyQuotes(round, market)}
           items={points.filter((point) => point.market === market && point.kind === kind).map(toItem)}
         />
       ))}

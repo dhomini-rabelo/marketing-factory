@@ -2,6 +2,8 @@ import type { TiktokChapterOpening } from '@/api/models/tiktok-round-data'
 import { ChapterShortcuts, type ChapterShortcut } from '@/pages/channel/tiktok/components/shared/chapter-shortcuts'
 import { OpeningUnknowns } from '@/pages/channel/tiktok/components/shared/opening-unknowns'
 import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 type ChapterOpeningProps = {
   opening: TiktokChapterOpening | null
@@ -9,6 +11,8 @@ type ChapterOpeningProps = {
 }
 
 export function ChapterOpening({ opening, shortcuts }: ChapterOpeningProps) {
+  const { round } = useTiktokRound()
+  const absence = describeWebAbsence(round)
   return (
     <div className="grid gap-3 rounded-3 bg-card p-4 shadow-1">
       {opening ? (
@@ -28,7 +32,7 @@ export function ChapterOpening({ opening, shortcuts }: ChapterOpeningProps) {
           <OpeningUnknowns unknowns={opening.unknowns} />
         </>
       ) : (
-        <p className="text-[12.5px] font-semibold text-attention">não achado nas páginas abertas</p>
+        <p className="text-[12.5px] font-semibold text-attention">{absence}</p>
       )}
       <ChapterShortcuts label={opening ? `Partes: ${opening.question}` : 'Partes do capítulo'} shortcuts={shortcuts} />
     </div>
