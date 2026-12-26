@@ -1,5 +1,6 @@
 import type { TiktokRoundSummary } from '@/api/models/tiktok'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
+import { RoundNotice } from '@/pages/channel/tiktok/components/round/round-notice'
 import { TiktokCopyPrompt } from '@/pages/channel/tiktok/components/start/tiktok-copy-prompt'
 import { TiktokStartReady } from '@/pages/channel/tiktok/components/start/tiktok-start-ready'
 
@@ -16,7 +17,7 @@ export function TiktokStartSection({ id, rounds }: TiktokStartSectionProps) {
         aria-label="Começo"
         className="flex scroll-mt-16 flex-wrap items-center justify-between gap-3.5 max-xl:scroll-mt-24"
       >
-        <p className="text-[12.5px] text-ink-2">a leitura da rodada nesta tela ainda não está pronta</p>
+        <RoundNotice rounds={rounds} />
         <TiktokCopyPrompt />
       </section>
     )

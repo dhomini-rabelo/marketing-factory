@@ -1,0 +1,33 @@
+import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
+
+export const START_ID = 'entrega'
+export const SCRIPT_ID = 'roteiro'
+export const INITIAL_RESEARCH_ID = 'inicial'
+
+const SHORT_LABELS: Record<string, string> = { 'Biblioteca Comercial': 'Biblioteca' }
+
+export const BLOCK_SECTIONS = SCRIPT_BLOCKS.map((block, index) => ({
+  id: `bloco-${index + 1}`,
+  label: SHORT_LABELS[block.title] ?? block.title,
+  note: `bloco ${index + 1} · ${block.queries.length} consultas; abra a linha para ver o modelo do que anotar`,
+  block,
+}))
+
+export const START_PARTS = [
+  { id: START_ID, label: 'Começo' },
+  { id: SCRIPT_ID, label: 'Roteiro' },
+  ...BLOCK_SECTIONS,
+  { id: INITIAL_RESEARCH_ID, label: 'Pesquisa inicial' },
+]
+
+export const CHAPTER_PARTS = [
+  { id: TiktokChapterId.SUMMARY, label: 'Resumo' },
+  { id: TiktokChapterId.MARKET, label: 'Mercado' },
+  { id: TiktokChapterId.CUSTOMERS, label: 'Clientes' },
+  { id: TiktokChapterId.COMPETITORS, label: 'Concorrentes' },
+  { id: TiktokChapterId.CHANNEL, label: 'Canal' },
+  { id: TiktokChapterId.CONTENT, label: 'Conteúdo' },
+  { id: TiktokChapterId.CREATORS, label: 'Criadores' },
+  { id: TiktokChapterId.OPPORTUNITIES, label: 'Oportunidades' },
+]

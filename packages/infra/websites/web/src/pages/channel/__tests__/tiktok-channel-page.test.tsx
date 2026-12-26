@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
@@ -8,6 +8,8 @@ import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { API_URL } from '@/core/config'
 import { ChannelPage } from '@/pages/channel/page'
+import { makeTiktokRoundDetails } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 import { buildBlockScript, buildBlockSheets, buildResearchScript } from '@/pages/channel/tiktok/utils/build-research-script'
 import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
@@ -15,7 +17,20 @@ import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
 const PROJECT_ID = 'p1'
 const START_TITLE = 'Comece pela pesquisa do TikTok'
 const NO_ROUND_NOTE = 'ainda não há rodada'
-const NOT_READY = 'a leitura da rodada nesta tela ainda não está pronta'
+const COMPLETE_NOTICE = 'para uma nova rodada, refaça as consultas e copie o prompt'
+const PARTIAL_NOTICE = 'rodada parcial: faltam 21 consultas; anote-as e copie o prompt para completar'
+const LOADING_ROUND = 'Carregando rodada…'
+const SCRIPT_TOGGLE = 'Roteiro das 33 consultas'
+const CHAPTERS = [
+  'Resumo',
+  'Mercado',
+  'Clientes',
+  'Concorrentes',
+  'Canal',
+  'Conteúdo',
+  'Criadores',
+  'Oportunidades',
+]
 const NOT_COLLECTED = 'Este canal ainda não foi coletado.'
 const COPY_SCRIPT = 'Copiar o roteiro inteiro (33 consultas)'
 const [FIRST_BLOCK] = SCRIPT_BLOCKS
@@ -77,7 +92,23 @@ const round: TiktokRoundSummary = {
   total: 33,
 }
 
-function renderPage(routes: MockRoutes = {}) {
+const olderRound: TiktokRoundSummary = {
+  ...round,
+  id: 'r1',
+  collectedAt: '2026-02-01',
+  status: TiktokRoundStatus.COMPLETE,
+  done: 30,
+}
+
+const roundRoute = (roundId: string) => `GET ${API_ROUTES.tiktok.round(PROJECT_ID, roundId)}`
+const roundReply = (summary: TiktokRoundSummary, missing: number) => ({
+  body: makeTiktokRoundDetails({
+    round: { ...summary, missingQueries: Array.from({ length: missing }, (_, index) => 33 - index) },
+  }),
+})
+const roundNotFound = { status: 404, body: { error: { code: 'TIKTOK_ROUND_NOT_FOUND', message: 'Sem rodada' } } }
+
+function renderPage(routes: MockRoutes = {}, search = '') {
   const api = mockApi({
     [channelRoute]: { body: analysis },
     [competitorsRoute]: { body: competitorsList },
@@ -85,7 +116,7 @@ function renderPage(routes: MockRoutes = {}) {
     ...routes,
   })
   const view = renderWithProviders(<ChannelPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/tiktok`,
+    initialEntry: `/projects/${PROJECT_ID}/channels/tiktok${search}`,
     routePath: '/projects/:projectId/channels/:channel',
   })
   const writeText = vi.spyOn(navigator.clipboard, 'writeText')
@@ -259,23 +290,6 @@ describe('TiktokChannelPage', () => {
     expect(region.querySelector('td pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK))
   })
 
-  it('tells the last round and keeps only the copy of the prompt at the top', async () => {
-    const older = { ...round, id: 'r1', collectedAt: '2026-02-01', done: 3 }
-    const { user, writeText } = renderPage({ [roundsRoute]: { body: { rounds: [round, older] } } })
-    await findScript()
-
-    expect(within(getStatusBar()).getByText('última rodada: 10 mar, 12 de 33 consultas')).toBeInTheDocument()
-    const start = within(screen.getByRole('region', { name: 'Começo' }))
-    expect(start.getByText(NOT_READY)).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: START_TITLE })).not.toBeInTheDocument()
-    expect(screen.queryByText(NO_ROUND_NOTE)).not.toBeInTheDocument()
-    expect(screen.queryByText('Cole no Claude com as anotações.')).not.toBeInTheDocument()
-
-    await user.click(start.getByRole('button', { name: 'Copiar prompt' }))
-
-    expect(writeText).toHaveBeenCalledWith(buildAnalysisPrompt({ projectId: PROJECT_ID, apiUrl: API_URL }))
-  })
-
   it('tells that the rounds could not be read and tries again', async () => {
     let isFailing = true
     const { user } = renderPage({
@@ -292,5 +306,151 @@ describe('TiktokChannelPage', () => {
 
     expect(await within(getStatusBar()).findByText('ainda sem rodada')).toBeInTheDocument()
     expect(getPromptText().getByText(NO_ROUND_NOTE)).toBeInTheDocument()
+  })
+})
+
+function renderRoundPage(routes: MockRoutes = {}, search = '') {
+  return renderPage(
+    {
+      [roundsRoute]: { body: { rounds: [round, olderRound] } },
+      [roundRoute('r2')]: roundReply(round, 21),
+      [roundRoute('r1')]: roundReply(olderRound, 0),
+      ...routes,
+    },
+    search,
+  )
+}
+
+function findChapter(name: string) {
+  return screen.findByRole('region', { name })
+}
+
+function getStrip() {
+  return within(screen.getByRole('region', { name: 'Começo' }))
+}
+
+function getNavigationLabels() {
+  const navigation = screen.getByRole('navigation', { name: 'Partes da pesquisa' })
+  return within(navigation).getAllByRole('button').map((button) => button.textContent)
+}
+
+describe('TiktokChannelPage with a saved round', () => {
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('opens the latest round with the eight chapters, the switch and the small strip', async () => {
+    renderRoundPage()
+
+    const channel = await findChapter('Canal')
+
+    expect(getNavigationLabels()).toEqual(CHAPTERS)
+    const sections = screen.getAllByRole('region').map((section) => section.getAttribute('aria-label') ?? '')
+    expect(sections.filter((name) => CHAPTERS.includes(name))).toEqual(CHAPTERS)
+    expect(screen.getByRole('combobox', { name: 'Rodada' })).toHaveDisplayValue('Rodada 10 mar')
+    expect(within(getStatusBar()).getByRole('button', { name: '12 de 33 consultas' })).toBeInTheDocument()
+    expect(await getStrip().findByText(PARTIAL_NOTICE)).toBeInTheDocument()
+    expect(getStrip().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: START_TITLE })).not.toBeInTheDocument()
+    expect(await within(channel).findByText(analysis.rationale)).toBeInTheDocument()
+  })
+
+  it('keeps the initial research part of a project without it', async () => {
+    renderRoundPage({ [channelRoute]: notCollected })
+
+    const channel = await findChapter('Canal')
+
+    expect(await within(channel).findByText(NOT_COLLECTED)).toBeInTheDocument()
+  })
+
+  it('switches the round and says what the complete one asks for', async () => {
+    const { user, requestsTo } = renderRoundPage()
+    await findChapter('Resumo')
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'r1')
+
+    expect(await getStrip().findByText(COMPLETE_NOTICE)).toBeInTheDocument()
+    expect(within(getStatusBar()).getByRole('button', { name: '30 de 33 consultas' })).toBeInTheDocument()
+    expect(await findChapter('Resumo')).toBeInTheDocument()
+    expect(requestsTo('GET', API_ROUTES.tiktok.round(PROJECT_ID, 'r1'))).toHaveLength(1)
+  })
+
+  it('opens the round named in the address', async () => {
+    const { requestsTo } = renderRoundPage({}, '?round=r1')
+
+    await findChapter('Resumo')
+
+    expect(screen.getByRole('combobox', { name: 'Rodada' })).toHaveDisplayValue('Rodada 01 fev')
+    expect(requestsTo('GET', API_ROUTES.tiktok.round(PROJECT_ID, 'r2'))).toHaveLength(0)
+  })
+
+  it('keeps the bar and the strip while the round is loading', async () => {
+    renderRoundPage({ [roundRoute('r2')]: neverReplies })
+
+    expect(await screen.findByText(LOADING_ROUND)).toBeInTheDocument()
+    expect(getNavigationLabels()).toEqual(CHAPTERS)
+    expect(getStrip().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
+  })
+
+  it('tells that the round does not exist and opens the latest one', async () => {
+    const { user } = renderRoundPage({ [roundRoute('gone')]: roundNotFound }, '?round=gone')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Esta rodada não existe.')
+
+    await user.click(screen.getByRole('button', { name: 'Abrir a mais recente' }))
+
+    expect(await findChapter('Resumo')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Rodada' })).toHaveDisplayValue('Rodada 10 mar')
+  })
+
+  it('tells that the round could not be loaded and tries again without leaving the page', async () => {
+    let isFailing = true
+    const { user } = renderRoundPage({
+      [roundRoute('r2')]: () => (isFailing ? serverError : roundReply(round, 21)),
+    })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar esta rodada.')
+    expect(getNavigationLabels()).toEqual(CHAPTERS)
+
+    isFailing = false
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await findChapter('Resumo')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('keeps the script of the 33 queries closed until asked', async () => {
+    const { user, writeText } = renderRoundPage()
+    await findChapter('Resumo')
+    const toggle = screen.getByRole('button', { name: `▸ ${SCRIPT_TOGGLE}` })
+
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: COPY_SCRIPT })).not.toBeInTheDocument()
+
+    await user.click(toggle)
+    await user.click(screen.getByRole('button', { name: COPY_SCRIPT }))
+
+    expect(getQueryNumbers()).toHaveLength(33)
+    expect(writeText).toHaveBeenCalledWith(buildResearchScript())
+    expect(screen.getByRole('button', { name: `▾ ${SCRIPT_TOGGLE}` })).toHaveAttribute('aria-expanded', 'true')
+  })
+})
+
+describe('RoundSwitch', () => {
+  it('scrolls to what was read from the count of queries', async () => {
+    const scrollIntoView = vi.fn()
+    const { user } = renderWithProviders(
+      <>
+        <div id="coleta" />
+        <RoundSwitch rounds={[round]} />
+      </>,
+    )
+    const coverage = document.getElementById('coleta') as HTMLElement
+    coverage.scrollIntoView = scrollIntoView
+
+    await user.click(screen.getByRole('button', { name: '12 de 33 consultas' }))
+
+    await waitFor(() => expect(scrollIntoView).toHaveBeenCalled())
   })
 })

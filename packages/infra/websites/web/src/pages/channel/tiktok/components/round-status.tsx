@@ -1,5 +1,4 @@
 import type { TiktokRoundSummary } from '@/api/models/tiktok'
-import { formatCalendarDay } from '@/pages/project/utils/format-date'
 
 type RoundStatusProps = {
   rounds: TiktokRoundSummary[] | undefined
@@ -18,15 +17,5 @@ export function RoundStatus({ rounds, onRetry }: RoundStatusProps) {
     )
   }
 
-  const [latest] = rounds
-
-  if (!latest) {
-    return <span className="text-ink-3">ainda sem rodada</span>
-  }
-
-  return (
-    <span className="text-ink-2">
-      última rodada: {formatCalendarDay(latest.collectedAt)}, {latest.done} de {latest.total} consultas
-    </span>
-  )
+  return <span className="text-ink-3">ainda sem rodada</span>
 }
