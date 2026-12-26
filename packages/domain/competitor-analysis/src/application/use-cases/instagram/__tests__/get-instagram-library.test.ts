@@ -13,7 +13,10 @@ import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
 import { GetInstagramLibraryUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/get-instagram-library'
 import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
-import { InstagramLinkOrigin } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
+import {
+  InstagramLink,
+  InstagramLinkOrigin,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import { InstagramPost } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
 import { Project } from '@domain/projects'
@@ -145,6 +148,70 @@ describe('GetInstagramLibraryUseCase', () => {
       [outside.code, 'not-in-video-tab'],
       [unmeasured.code, 'hidden on the tab'],
     ])
+  })
+
+  function saveTabLink(overrides: Partial<InstagramLink>) {
+    const link = makeInstagramLink({
+      collectionId: collection.id,
+      origin: InstagramLinkOrigin.VIDEO_TAB,
+      ...overrides,
+    })
+    sessionRepository.links.push(link)
+
+    return link
+  }
+
+  it('keeps the number read only on the tab of another account', async () => {
+    const post = savePost({ account: 'creator' })
+    const link = saveTabLink({ source: 'brand', code: post.code, videoTabViews: 1805 })
+
+    const [described] = (await execute()).posts
+
+    expect(described.videoTabViews).toEqual({
+      value: 1805,
+      readAt: link.readAt,
+      handle: 'brand',
+      reason: null,
+    })
+    expect(described.metrics.timesNormal).toBeNull()
+    expect(described.metrics.timesNormalReason).toBe('video-tab-not-read')
+  })
+
+  it('prefers the tab of the post account over a newer reading of another account', async () => {
+    const post = savePost({ account: 'creator' })
+    saveTabLink({
+      source: 'brand',
+      code: post.code,
+      videoTabViews: 20,
+      readAt: new Date('2026-12-27T10:00:00-03:00'),
+    })
+    saveTabLink({ source: 'creator', code: post.code, videoTabViews: 10 })
+
+    const [described] = (await execute()).posts
+
+    expect(described.videoTabViews).toMatchObject({ value: 10, handle: 'creator' })
+  })
+
+  it('picks the newest measured number among the tabs of other accounts', async () => {
+    const post = savePost({ account: 'creator' })
+    const readings = [
+      { source: 'oldest', videoTabViews: 10, day: '24' },
+      { source: 'newest', videoTabViews: 30, day: '26' },
+      { source: 'middle', videoTabViews: 20, day: '25' },
+      { source: 'unmeasured', videoTabViews: null, day: '27' },
+    ]
+    readings.forEach(({ source, videoTabViews, day }) =>
+      saveTabLink({
+        source,
+        code: post.code,
+        videoTabViews,
+        readAt: new Date(`2026-12-${day}T10:00:00-03:00`),
+      }),
+    )
+
+    const [described] = (await execute()).posts
+
+    expect(described.videoTabViews).toMatchObject({ value: 30, handle: 'newest' })
   })
 
   it('refuses a collection that does not exist', async () => {

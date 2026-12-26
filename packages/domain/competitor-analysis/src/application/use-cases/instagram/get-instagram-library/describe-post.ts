@@ -4,7 +4,10 @@ import {
   calculatePostMetrics,
   readAccountTab,
 } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/calculate-post-metrics'
-import type { InstagramLink } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
+import {
+  InstagramLink,
+  InstagramLinkOrigin,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import {
   InstagramPost,
   InstagramTimesNormalReason,
@@ -43,7 +46,7 @@ function readVideoTabViews(input: {
   links: InstagramLink[]
 }): InstagramVideoTabViews {
   const tab = readAccountTab(input)
-  const link = tab.find(({ code }) => code === input.post.code)
+  const link = tab.find(({ code }) => code === input.post.code) ?? findInOtherVideoTabs(input)
 
   if (!link) {
     const reason =
@@ -62,4 +65,27 @@ function readVideoTabViews(input: {
     handle: link.source,
     reason: wasMeasured ? null : link.videoTabViewsReason,
   }
+}
+
+function findInOtherVideoTabs({
+  post,
+  links,
+}: {
+  post: InstagramPost
+  links: InstagramLink[]
+}): InstagramLink | undefined {
+  const sightings = links.filter(
+    (link) => link.origin === InstagramLinkOrigin.VIDEO_TAB && link.code === post.code,
+  )
+  const [newestMeasured] = sightings.sort(compareByMeasurementAndRecency)
+
+  return newestMeasured
+}
+
+function compareByMeasurementAndRecency(left: InstagramLink, right: InstagramLink): number {
+  return (
+    Number(right.videoTabViews !== null) - Number(left.videoTabViews !== null) ||
+    right.readAt.getTime() - left.readAt.getTime() ||
+    left.source.localeCompare(right.source)
+  )
 }
