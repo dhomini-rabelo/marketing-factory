@@ -26,7 +26,10 @@ describe('StartOffer', () => {
 
     expect(screen.getByText('Roteiro feito para a categoria de reuniões.')).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'Copiar o roteiro inteiro (33 consultas)' }))
+    const button = screen.getByRole('button', { name: 'Copiar o roteiro inteiro (33 consultas)' })
+    expect(button).not.toHaveClass('bg-brand')
+
+    await user.click(button)
 
     expect(writeText).toHaveBeenCalledWith(buildResearchScript())
     expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument()

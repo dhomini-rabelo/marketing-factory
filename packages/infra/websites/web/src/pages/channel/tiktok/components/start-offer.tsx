@@ -33,7 +33,7 @@ export function StartOffer() {
         <p>Pode fazer um bloco por dia e entregar ao Claude só os que terminou. A rodada entra como parcial e pode ser completada depois.</p>
         <p>Se uma consulta não abrir, marque “não consegui ver”, com o motivo, e siga para a próxima.</p>
         <pre ref={textRef} className="sr-only">{text}</pre>
-        <CopyButton textToCopy={text} selectableRef={textRef} label={`Copiar o roteiro inteiro (${SCRIPT_QUERY_COUNT} consultas)`} variant="primary" />
+        <CopyButton textToCopy={text} selectableRef={textRef} label={`Copiar o roteiro inteiro (${SCRIPT_QUERY_COUNT} consultas)`} variant="secondary" />
       </div>
     </div>
   )
