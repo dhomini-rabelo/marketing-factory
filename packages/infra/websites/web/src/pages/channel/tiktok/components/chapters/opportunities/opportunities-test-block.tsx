@@ -1,9 +1,10 @@
 import { TiktokTestOrigin, type TiktokTestSuggestion } from '@/api/models/tiktok-round-data'
 import { OpportunitiesInspirationQuote } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-inspiration-quote'
+import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { findInspirations } from '@/pages/channel/tiktok/utils/inspirations'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
-import { NOT_INFORMED, readListed } from '@/pages/channel/tiktok/utils/round-values'
+import { isExample, NOT_INFORMED, readListed } from '@/pages/channel/tiktok/utils/round-values'
 
 const ORIGIN_LABELS: Record<TiktokTestOrigin, string> = {
   [TiktokTestOrigin.PAIN]: 'Dor',
@@ -32,7 +33,10 @@ export function OpportunitiesTestBlock({ test }: { test: TiktokTestSuggestion })
 
   return (
     <div className="grid content-start gap-2 border-t border-line p-3.5">
-      <h5 className="text-[11px] font-bold uppercase text-ink-3">Teste para fazer · abertura de exemplo</h5>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <h5 className="text-[11px] font-bold uppercase text-ink-3">Teste para fazer · abertura de exemplo</h5>
+        {isExample(test.evidence) && <SourceMark kind="example" />}
+      </div>
       <p className="text-[16px] font-bold leading-snug">“{test.openingExample}”</p>
       <dl className="grid grid-cols-[88px_1fr] gap-x-2 gap-y-1 text-[12.5px] leading-snug">
         {fields.map(([label, value]) => (

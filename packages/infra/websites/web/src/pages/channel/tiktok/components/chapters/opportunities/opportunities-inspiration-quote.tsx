@@ -1,5 +1,6 @@
+import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import type { Inspiration } from '@/pages/channel/tiktok/utils/inspirations'
-import { isWebUrl, NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
+import { isExample, isWebUrl, NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
 
 export function OpportunitiesInspirationQuote({ inspiration }: { inspiration: Inspiration }) {
   const { opening, publisher, format, evidence } = inspiration
@@ -13,6 +14,7 @@ export function OpportunitiesInspirationQuote({ inspiration }: { inspiration: In
       <p className="flex flex-wrap items-baseline gap-x-1 text-[11px] text-ink-3">
         <span className="font-semibold text-ink-2">{publisher}</span>
         <span>· {format}</span>
+        {isExample(evidence) && <SourceMark kind="example" />}
         {url && isWebUrl(url) && (
           <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand">
             abrir

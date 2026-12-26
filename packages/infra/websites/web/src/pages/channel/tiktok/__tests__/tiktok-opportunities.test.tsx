@@ -527,4 +527,32 @@ describe('opportunities chapter: suggestions and tests', () => {
 
     expect(screen.getByText('Os itens com o selo “exemplo” são inventados para mostrar a tela.')).toBeInTheDocument()
   })
+
+  it('marks an invented inspiration and an invented test inside a real format', () => {
+    renderOpportunities({
+      opportunities: {
+        formats: [makeSuggestion('Vídeo')],
+        tests: [
+          makeTest('Vídeo', {
+            inspiredByIds: ['invented-ad', 'real-ad'],
+            evidence: makeTiktokAnnotationEvidence({ example: true }),
+          }),
+        ],
+      },
+      ads: [
+        makeAdAbout('meeting notes', {
+          id: 'invented-ad',
+          advertiser: 'Invented',
+          evidence: makeTiktokAnnotationEvidence({ example: true }),
+        }),
+        makeAdAbout('meeting notes', { id: 'real-ad', advertiser: 'Real' }),
+      ],
+    })
+
+    const card = within(readCard('Vídeo'))
+    expect(card.getByText('Invented').parentElement).toHaveTextContent('exemplo')
+    expect(card.getByText('Real').parentElement).not.toHaveTextContent('exemplo')
+    expect(card.getByRole('heading', { name: /Teste para fazer/ }).parentElement).toHaveTextContent(/exemplo$/)
+    expect(card.getAllByText('exemplo', { exact: true })).toHaveLength(2)
+  })
 })
