@@ -1,15 +1,16 @@
 import { useState } from 'react'
-import type { XMention } from '@/api/models/x-competitor'
+import type { XCompetitor } from '@/api/models/x'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { rankXMentions, X_VISIBLE_MENTIONS } from '@/pages/x/utils/x-mentions'
 
 type XMentionListProps = {
-  mentions: XMention[]
+  competitor: XCompetitor
 }
 
-export function XMentionList({ mentions }: XMentionListProps) {
+export function XMentionList({ competitor }: XMentionListProps) {
+  const { mentions } = competitor
   const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
   const ranked = rankXMentions(mentions)
@@ -24,7 +25,7 @@ export function XMentionList({ mentions }: XMentionListProps) {
     <>
       <ul aria-label="Menções" className="grid items-start gap-3 md:grid-cols-2">
         {(isExpanded ? ranked : ranked.slice(0, X_VISIBLE_MENTIONS)).map((mention) => (
-          <XMentionCard key={mention.url} mention={mention} />
+          <XMentionCard key={mention.url} mention={mention} competitor={competitor} />
         ))}
       </ul>
       {!isExpanded && hidden.length > 0 && (

@@ -146,7 +146,9 @@ describe('o que dizem fora da conta no X', () => {
     await user.click(card.getByText('Posts, sinais e limite'))
     await user.click(card.getByRole('button', { name: /Mencao 1/ }))
 
-    expect(screen.getByText('Mencao 1', { selector: 'p' }).closest('li')).toHaveFocus()
+    const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
+
+    expect(chapter.getByText('Mencao 1', { selector: 'p' }).closest('li')).toHaveFocus()
   })
 
   it('diz que ninguém citou a marca, com as buscas à vista', async () => {

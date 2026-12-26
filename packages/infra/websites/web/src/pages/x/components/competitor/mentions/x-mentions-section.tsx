@@ -27,7 +27,7 @@ export function XMentionsSection({ competitor }: XMentionsSectionProps) {
       {hasMentions && (
         <>
           <XMentionSummary competitorName={name} mentions={mentions} />
-          <XMentionList mentions={mentions} />
+          <XMentionList competitor={competitor} />
           {searches.length > 0 && (
             <div className="rounded-2 bg-card shadow-1">
               <XDetails summary={`Buscas feitas (${searches.length})`}>

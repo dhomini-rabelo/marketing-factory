@@ -1,13 +1,61 @@
-import { type XCompetitor, XStageStatus } from '@/api/models/x'
-import { XCompanyGroup } from '@/pages/x/components/chapters/x-company-group'
+import { useState } from 'react'
+import { XStageStatus, type XCompetitor } from '@/api/models/x'
+import { XMentionCompanyState } from '@/pages/x/components/chapters/mentions/x-mention-company-state'
+import { XMentionFilters } from '@/pages/x/components/chapters/mentions/x-mention-filters'
+import { XMentionGroups } from '@/pages/x/components/chapters/mentions/x-mention-groups'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
-import { XMentionsSection } from '@/pages/x/components/competitor/mentions/x-mentions-section'
+import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
+import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
+import {
+  filterXMentionEntries,
+  listXMentionEntries,
+  listXMentionTopics,
+  sortXMentionEntries,
+  X_EMPTY_MENTION_SELECTION,
+  XMentionOrder,
+  type XMentionEntry,
+  type XMentionSelection,
+} from '@/pages/x/utils/x-mention-groups'
 
 type XMentionsBlocksProps = {
   competitors: XCompetitor[]
 }
 
 export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
+  const { indicators, areIndicatorsFailed } = useXRound()
+  const { focusTarget, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const [selection, setSelection] = useState(X_EMPTY_MENTION_SELECTION)
+  const [order, setOrder] = useState(XMentionOrder.NEWEST)
+  const [handledRequest, setHandledRequest] = useState(0)
+  const [dismissedRequest, setDismissedRequest] = useState(0)
+  const entries = listXMentionEntries(competitors, indicators)
+  const filtered = filterXMentionEntries(entries, selection)
+  const isFocused = (entry: XMentionEntry) =>
+    focusRequest !== dismissedRequest &&
+    buildXPostFocusKey(entry.mention.url) === focusKey &&
+    (!focusTarget?.companyName || focusTarget.companyName === entry.competitor.name)
+
+  if (handledRequest !== focusRequest) {
+    setHandledRequest(focusRequest)
+
+    if (entries.some((entry) => isFocused(entry) && !filtered.includes(entry))) {
+      setSelection(X_EMPTY_MENTION_SELECTION)
+    }
+  }
+
+  function changeSelection(next: XMentionSelection) {
+    setDismissedRequest(focusRequest)
+    setSelection(next)
+  }
+
+  function changeOrder(next: XMentionOrder) {
+    setDismissedRequest(focusRequest)
+    setOrder(next)
+  }
+
   if (competitors.length === 0) {
     return (
       <XPartState
@@ -20,9 +68,47 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
     )
   }
 
-  return competitors.map((competitor) => (
-    <XCompanyGroup key={competitor.name} name={competitor.name}>
-      <XMentionsSection competitor={competitor} />
-    </XCompanyGroup>
-  ))
+  const total = entries.length
+  const counter =
+    filtered.length === total
+      ? `${total} ${total === 1 ? 'menção lida' : 'menções lidas'}`
+      : `${filtered.length} de ${total} menções`
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
+      {competitors.map((competitor) => (
+        <XMentionCompanyState key={competitor.name} competitor={competitor} />
+      ))}
+      {total > 0 && (
+        <>
+          <XMentionFilters
+            companies={competitors.map((competitor) => competitor.name)}
+            topics={listXMentionTopics(entries)}
+            selection={selection}
+            order={order}
+            onSelectionChange={changeSelection}
+            onOrderChange={changeOrder}
+          />
+          <p aria-live="polite" className="text-[13px] text-ink-2">
+            {counter}
+          </p>
+          {!indicators && !areIndicatorsFailed ? (
+            <p className="text-[13px] text-ink-2">Carregando os grupos…</p>
+          ) : (
+            <XMentionGroups
+              competitors={competitors.filter(
+                (competitor) => !selection.company || competitor.name === selection.company,
+              )}
+              entries={sortXMentionEntries(filtered, order)}
+              selectedTopic={selection.topic}
+              isFiltered={Object.values(selection).some(Boolean)}
+              showsCompany={competitors.length > 1}
+              isFocusActive={focusRequest !== dismissedRequest}
+              isFocused={isFocused}
+            />
+          )}
+        </>
+      )}
+    </div>
+  )
 }
