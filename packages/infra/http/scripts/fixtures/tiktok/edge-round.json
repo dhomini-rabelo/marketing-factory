@@ -169,6 +169,10 @@
   ],
   "notCollected": [
     {
+      "item": "Formato: carrossel",
+      "reason": "o Creative Center não mostra este formato"
+    },
+    {
       "item": "Biblioteca Comercial",
       "reason": "o Brasil não aparece nesta ferramenta"
     },
@@ -204,11 +208,6 @@
         "opened": true
       },
       {
-        "url": "https://example.com/bordas/regra",
-        "competitor": null,
-        "opened": true
-      },
-      {
         "url": "https://example.com/bordas/frase",
         "competitor": null,
         "opened": true
@@ -240,6 +239,11 @@
       },
       {
         "url": "https://example.com/bordas/tldv-precos",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-precos-antigos",
         "competitor": "tl;dv",
         "opened": true
       },
@@ -465,21 +469,7 @@
     "explanation": "São 3 conclusões porque a evidência desta rodada não sustenta mais: poucas páginas e poucos itens."
   },
   "market": {
-    "opening": {
-      "question": "Capítulo de apoio ao TikTok: quem usa, qual o tamanho e o que existe no lugar?",
-      "answers": {
-        "brazil": "Não achei número do mercado no Brasil.",
-        "abroad": "Duas estimativas do mundo discordam."
-      },
-      "certainty": "baixa",
-      "certaintyReason": "As duas estimativas divergem e não há número do Brasil.",
-      "unknowns": [
-        {
-          "item": "Tamanho do mercado no Brasil: não achado nas páginas abertas",
-          "searchedIn": "duas buscas e uma página de relatório"
-        }
-      ]
-    },
+    "opening": null,
     "usage": [
       {
         "dimension": "situação",
@@ -580,9 +570,11 @@
           "sourceName": "Página de exemplo",
           "url": "https://example.com/bordas/regra",
           "publishedAt": null,
-          "readAt": "2026-12-24",
+          "readAt": "2026-11-10",
           "market": "brazil",
-          "warnings": []
+          "warnings": [
+            "reaproveitado"
+          ]
         }
       }
     ]
@@ -738,11 +730,23 @@
           {
             "origin": "web",
             "kind": "fact",
-            "statement": "Exemplo: a página mostra um plano grátis e um pago por pessoa.",
+            "statement": "Exemplo: a página de preços mostra um plano grátis e um pago por 10 dólares por pessoa ao mês.",
             "translation": null,
             "sourceName": "Página de exemplo",
             "url": "https://example.com/bordas/tldv-precos",
-            "publishedAt": null,
+            "publishedAt": "2026-11-20",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          },
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: outra página mostra o mesmo plano pago por 18 dólares por pessoa ao mês.",
+            "translation": null,
+            "sourceName": "Outra página de exemplo",
+            "url": "https://example.com/bordas/tldv-precos-antigos",
+            "publishedAt": "2025-08-05",
             "readAt": "2026-12-24",
             "market": "abroad",
             "warnings": []

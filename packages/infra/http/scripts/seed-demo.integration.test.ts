@@ -579,6 +579,23 @@ describe('seed-demo script', () => {
         expect(data.summary.explanation).toBeTruthy()
       })
 
+      it('saves in the edge cases round a missing format, a chapter without opening, disagreeing prices and reused evidence', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        expect(data.notCollected).toContainEqual({
+          item: 'Formato: carrossel',
+          reason: 'o Creative Center não mostra este formato',
+        })
+        expect(data.market.opening).toBeNull()
+        const prices = data.competitors.sheets.find((sheet) => sheet.name === 'tl;dv')?.prices
+        expect(prices?.map((price) => price.publishedAt)).toEqual(['2026-11-20', '2025-08-05'])
+        expect(data.market.rules.map((rule) => rule.evidence)).toEqual([
+          expect.objectContaining({ readAt: '2026-11-10', warnings: [TiktokEvidenceWarning.REUSED] }),
+        ])
+      })
+
       it.each([
         [['--aprovada', '--tiktok', '--tiktok-parcial'], 'Use só uma variação de TikTok por vez'],
         [['--tiktok'], '--tiktok só vale junto com --coleta e --aprovada'],
