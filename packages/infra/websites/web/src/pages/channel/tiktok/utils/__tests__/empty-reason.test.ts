@@ -86,7 +86,9 @@ describe('explainEmpty', () => {
     expect(explainEmpty(round, { part: CollectedPart.THEMES, market: TiktokMarket.ABROAD })).toBe(
       'não coletado: o país não pôde ser escolhido',
     )
-    expect(explainEmpty(base, { part: CollectedPart.THEMES, market: TiktokMarket.ABROAD })).toBe(NOTHING_FOUND)
+    expect(explainEmpty(base, { part: CollectedPart.THEMES, market: TiktokMarket.ABROAD })).toBe(
+      'não coletado: nenhuma consulta do roteiro cobre os temas do exterior',
+    )
   })
 
   it.each([

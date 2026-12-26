@@ -15,6 +15,7 @@ export type EmptyRequest =
   | { part: CollectedPart.COMPETITOR_ADS; competitorName: string }
 
 const NOTHING_FOUND = 'procurado, nada encontrado'
+const NO_THEMES_ABROAD_QUERY = 'nenhuma consulta do roteiro cobre os temas do exterior'
 const NOT_DELIVERED = 'consulta não entregue'
 const COMMERCIAL_LIBRARY_BLOCK = 'B'
 const OTHER_BRAND_QUERY = 23
@@ -76,7 +77,7 @@ function isMissingCreatorProfile(data: TiktokRoundData, request: EmptyRequest, q
 function explainThemesAbroad(data: TiktokRoundData): string {
   const themes = data.content.themes[TiktokMarket.ABROAD]
 
-  return isMissing(themes) ? describeMissing(themes) : NOTHING_FOUND
+  return describeMissing(isMissing(themes) ? themes : { missing: NO_THEMES_ABROAD_QUERY })
 }
 
 export function explainEmpty(data: TiktokRoundData, request: EmptyRequest): string {

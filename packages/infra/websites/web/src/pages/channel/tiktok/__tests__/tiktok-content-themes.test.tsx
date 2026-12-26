@@ -147,7 +147,9 @@ describe('TikTok content chapter, themes and hashtags', () => {
     expect(screen.getByRole('region', { name: 'Hashtags em alta: Exterior' })).toHaveTextContent(
       /não coletado|procurado, nada encontrado/,
     )
-    expect(getPart('Temas')).toHaveTextContent('Exterior: procurado, nada encontrado')
+    expect(getPart('Temas')).toHaveTextContent(
+      'Exterior: não coletado: nenhuma consulta do roteiro cobre os temas do exterior',
+    )
     expect(getPart('Temas')).toHaveTextContent('temas, contagens, buscas e hashtags inventados')
   })
 })
