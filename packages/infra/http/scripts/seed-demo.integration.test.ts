@@ -2,7 +2,12 @@ import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Channel, CompetitorRole, TiktokEvidenceWarning } from '@domain/competitor-analysis'
+import {
+  Channel,
+  CompetitorRole,
+  TiktokEvidenceWarning,
+  TiktokTheme,
+} from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ChannelAnalysisHttp, ChannelSummaryHttp } from '@infra/http/presenters/channel-analysis-presenter'
 import type { CompetitorHttp } from '@infra/http/presenters/competitor-presenter'
@@ -535,7 +540,33 @@ describe('seed-demo script', () => {
         expect(round.data.creators.fromTool).toEqual([])
         expect(round.data.content.ads.filter((ad) => ad.market === 'abroad')).toEqual([])
         expect(round.data.opportunities.creatorsToContact).toEqual([])
-        expect(round.data.opportunities.tests.map((test) => test.inspiredByIds)).toEqual([['ad-2'], ['ad-6']])
+        expect(round.data.opportunities.tests.map((test) => test.inspiredByIds)).toEqual([['ad-6']])
+      })
+
+      it('keeps the partial round without anything taken from the missing queries', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-parcial')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const { content, creators, opportunities } = data
+        const annotatedThemes = content.ads.map((ad) => ad.sheet.theme.text)
+        const citedThemes = [...opportunities.crossReading, ...content.themes.brazil as TiktokTheme[]]
+          .map((row) => row.contentTheme)
+          .filter((theme) => theme !== null)
+        expect(creators).toMatchObject({ foundInBrazil: 0, searchedWords: [] })
+        expect(opportunities.formats.map((format) => format.title)).toEqual(['Demonstração na tela'])
+        expect(opportunities.tests.map((test) => test.formatTitle)).toEqual(['Demonstração na tela'])
+        expect(annotatedThemes).toEqual(expect.arrayContaining(citedThemes))
+        expect(JSON.stringify([content.readings, opportunities])).not.toMatch(/de 20|dos 16|de 16|8 vídeos|dois mercados/)
+        expect(opportunities.crossReading.filter((row) => row.market === 'abroad' && row.contentTheme !== null)).toEqual([])
+      })
+
+      it('saves the cited creators of the demo rounds as examples, not as real sources', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        expect(data.creators.cited.map((creator) => creator.evidence.origin)).toEqual(Array(5).fill('example'))
       })
 
       it('saves the edge cases round with --tiktok-bordas', async () => {

@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { TiktokEvidenceWarning, TiktokMarket, TiktokRoundData } from '@domain/competitor-analysis'
+import {
+  TiktokAd,
+  TiktokEvidence,
+  TiktokEvidenceWarning,
+  TiktokMarket,
+  TiktokRoundData,
+} from '@domain/competitor-analysis'
 import type { DemoChannelAnalysis } from './seed-demo-collection'
 import { subtractDays } from './seed-demo-seo'
 import { sendJson } from './send-json'
@@ -14,6 +20,23 @@ const ROUND_DATE_KEYS = ['collectedAt', 'readAt']
 const PARTIAL_MISSING_QUERY_NUMBERS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 27, 28]
 const TIKTOK_ONE = 'TikTok One'
 const TIKTOK_ONE_MISSING_REASON = 'sem conta de anunciante'
+const PARTIAL_READINGS: TiktokRoundData['content']['readings'] = {
+  [TiktokMarket.BRAZIL]: {
+    suggests:
+      'Os anúncios vistos partem mais da dor do que da tecnologia: 3 dos 12 abrem com uma pergunta sobre ela. O assunto que mais se repete nos anúncios é ata e resumo sem trabalho (7 de 12), e a busca por "ata de reunião" é alta e tem poucos vídeos.',
+    cannotConclude:
+      'Não diz qual formato rende mais: são 12 anúncios, só a demonstração chega a 5 e não há gasto, retenção nem conversão. Não há vídeos de criador nesta rodada. Também não mostra o que os concorrentes postam no próprio perfil.',
+  },
+  [TiktokMarket.ABROAD]: {
+    suggests: 'Sem anúncios nem vídeos anotados fora do Brasil nesta rodada: não há leitura de conteúdo deste mercado.',
+    cannotConclude: 'Nada sobre o que a categoria faz em vídeo fora do Brasil: não coletado.',
+  },
+}
+const PARTIAL_FORMAT_REASONS: Record<string, string> = {
+  'Demonstração na tela': 'Mostra o produto sem depender de criador.',
+}
+const PARTIAL_OPPORTUNITIES_CERTAINTY_REASON =
+  'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo vem de anúncios de exemplo.'
 
 const INITIAL_ANALYSIS: DemoChannelAnalysis = {
   channel: 'tiktok',
@@ -81,15 +104,64 @@ function reuseEvidence(round: TiktokRoundData, previous: TiktokRoundData): Tikto
   return { ...round, summary: { ...round.summary, conclusions: [{ ...conclusion, evidences }, ...otherConclusions] } }
 }
 
-function buildPartialRound(round: TiktokRoundData): TiktokRoundData {
-  const { content, creators, opportunities } = round
-  const ads = content.ads.filter((ad) => ad.market !== TiktokMarket.ABROAD)
+function isFromMissingQuery(evidence: TiktokEvidence): boolean {
+  return evidence.origin === 'annotation' && PARTIAL_MISSING_QUERY_NUMBERS.includes(evidence.queryNumber)
+}
+
+function keepAnnotatedThemes<Row extends { contentTheme: string | null }>(rows: Row[], ads: TiktokAd[]): Row[] {
+  const annotatedThemes = ads.map((ad) => ad.sheet.theme.text)
+
+  return rows.map((row) =>
+    row.contentTheme && annotatedThemes.includes(row.contentTheme) ? row : { ...row, contentTheme: null },
+  )
+}
+
+function buildPartialContent(content: TiktokRoundData['content']): TiktokRoundData['content'] {
+  const ads = content.ads.filter((ad) => !isFromMissingQuery(ad.evidence))
+  const brazilThemes = content.themes[TiktokMarket.BRAZIL]
+
+  return {
+    ...content,
+    ads,
+    themes: {
+      ...content.themes,
+      [TiktokMarket.BRAZIL]: Array.isArray(brazilThemes) ? keepAnnotatedThemes(brazilThemes, ads) : brazilThemes,
+    },
+    readings: PARTIAL_READINGS,
+  }
+}
+
+function buildPartialOpportunities(
+  round: TiktokRoundData,
+  content: TiktokRoundData['content'],
+): TiktokRoundData['opportunities'] {
+  const { opportunities } = round
+  const formats = opportunities.formats
+    .filter((format) => !isFromMissingQuery(format.evidence))
+    .map((format) => ({ ...format, reason: PARTIAL_FORMAT_REASONS[format.title] ?? format.reason }))
+  const formatTitles = new Set(formats.map((format) => format.title))
   const inspirationIds = new Set(
-    [...ads, ...round.competitors.ads, ...content.describedVideos].map((item) => item.id),
+    [...content.ads, ...round.competitors.ads, ...content.describedVideos].map((item) => item.id),
   )
   const tests = opportunities.tests
+    .filter((test) => formatTitles.has(test.formatTitle))
     .map((test) => ({ ...test, inspiredByIds: test.inspiredByIds.filter((id) => inspirationIds.has(id)) }))
     .filter((test) => test.inspiredByIds.length > 0)
+
+  return {
+    ...opportunities,
+    opening: opportunities.opening && { ...opportunities.opening, certaintyReason: PARTIAL_OPPORTUNITIES_CERTAINTY_REASON },
+    crossReading: opportunities.crossReading.map((row) =>
+      keepAnnotatedThemes([row], content.ads.filter((ad) => ad.market === row.market))[0],
+    ),
+    formats,
+    creatorsToContact: [],
+    tests,
+  }
+}
+
+function buildPartialRound(round: TiktokRoundData): TiktokRoundData {
+  const content = buildPartialContent(round.content)
 
   return {
     ...round,
@@ -98,16 +170,9 @@ function buildPartialRound(round: TiktokRoundData): TiktokRoundData {
       ...round.notCollected.filter((entry) => !entry.item.startsWith(TIKTOK_ONE)),
       { item: TIKTOK_ONE, reason: TIKTOK_ONE_MISSING_REASON },
     ],
-    content: { ...content, ads },
-    creators: { ...creators, fromTool: [] },
-    opportunities: {
-      ...opportunities,
-      crossReading: opportunities.crossReading.map((row) =>
-        row.market === TiktokMarket.ABROAD ? { ...row, contentTheme: null } : row,
-      ),
-      creatorsToContact: [],
-      tests,
-    },
+    content,
+    creators: { ...round.creators, fromTool: [], searchedWords: [], foundInBrazil: 0 },
+    opportunities: buildPartialOpportunities(round, content),
   }
 }
 

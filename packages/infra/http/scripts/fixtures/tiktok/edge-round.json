@@ -1488,16 +1488,8 @@
         "page": "lista de criadores de produtividade",
         "note": "Citado sem número",
         "evidence": {
-          "origin": "web",
-          "kind": "fact",
-          "statement": "Exemplo: a lista cita o perfil.",
-          "translation": null,
-          "sourceName": "Página de exemplo",
-          "url": "https://example.com/bordas/lista",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "warnings": []
+          "origin": "example",
+          "statement": "Exemplo: a lista cita o perfil."
         }
       }
     ],

@@ -511,7 +511,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `crossReading[].customers` | afirmação com prova | o que o cliente diz |
 | `crossReading[].promisedBy` | afirmação com prova | quem promete resolver |
 | `crossReading[].criticized` | afirmação com prova | quem é criticado |
-| `crossReading[].contentTheme` | texto ou `null` | tema das fichas que corresponde, ou `null` se nenhum; em mercado sem anotações, `não coletado` |
+| `crossReading[].contentTheme` | texto ou `null` | tema das fichas que corresponde, ou `null` se nenhum ou se o mercado não tem anotações (a tela mostra "não coletado" pela falta de itens) |
 | `crossReading[].suggests` | texto | o que a ligação sugere |
 | `crossReading[].doesNotProve` | texto | o que não prova |
 | `gaps` | lista, até 5 | espaços vazios, no total |

@@ -147,7 +147,7 @@ A rodada tem data, contagem de consultas por bloco, lista do que não foi coleta
 | 6. Criadores | Com quem vale falar, e quanto se paga? | criadores reais da web, com tamanho e data, e à parte os que não têm os dois; até 8 do Brasil e 4 do exterior das anotações, com usuário, país, faixas, tipo, se já fez vídeo patrocinado, motivo e o vídeo assistido; citados na web; quanto se paga |
 | 7. Oportunidades | O que sobra para o Cally? | leitura cruzada, espaços vazios, sugestões e testes, como abaixo |
 
-**Leitura cruzada:** até 8 dores ou desejos, em linhas separadas por mercado. Em cada uma: o que o cliente diz, quem promete resolver, quem é criticado por isso, o tema das fichas a que corresponde, o que a ligação sugere e o que não prova. Link em cada lado. Mercado sem anotações leva "não coletado" na coluna de conteúdo.
+**Leitura cruzada:** até 8 dores ou desejos, em linhas separadas por mercado. Em cada uma: o que o cliente diz, quem promete resolver, quem é criticado por isso, o tema das fichas a que corresponde, o que a ligação sugere e o que não prova. Link em cada lado. Em mercado sem anotações, grave `contentTheme: null`: a tela mostra "não coletado".
 
 **Espaços vazios:** até 5, cada um ligado a uma linha da leitura cruzada, dizendo se falta promessa ou conteúdo, onde foi procurado, o que confirmaria e quem pode conferir. Não crie espaço vazio de conteúdo num mercado sem anotações.
 
