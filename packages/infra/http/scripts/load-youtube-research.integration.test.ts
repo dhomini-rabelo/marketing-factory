@@ -145,6 +145,23 @@ describe('load-youtube-research script', () => {
     expect(research.comments.every((comment) => comment.summary !== '')).toBe(true)
   })
 
+  it('saves a declared channel that was not collected with its numbers as not measured', async () => {
+    const partialPath = join(directory, 'partial-collection.sqlite')
+    copyFileSync(sourcePath, partialPath)
+    const database = new DatabaseSync(partialPath)
+    database.exec(`DELETE FROM v_canais_oficiais WHERE marca = 'otter'`)
+    database.close()
+
+    await load([partialPath, projectId, EXAMPLE_COLLECTION_DIRECTORY])
+    const competitor = (await readResearch()).competitors.find(({ name }) => name === 'Otter.ai')
+
+    expect(competitor).toMatchObject({
+      channelUrl: expect.stringContaining('https://www.youtube.com/channel/'),
+      videosListed: null,
+      videosLast365Days: null,
+    })
+  })
+
   it('keeps the same document when loaded again', async () => {
     await load()
     const first = await readResearch()
@@ -156,11 +173,6 @@ describe('load-youtube-research script', () => {
   it.each([
     ['unknown basis', `UPDATE class_videos SET base = 'audio'`, 'Base desconhecida: audio'],
     ['unknown language', `UPDATE v_r_base SET idioma = 'portugues'`, 'Idioma desconhecido: portugues'],
-    [
-      'declared channel that was not collected',
-      `DELETE FROM v_canais_oficiais WHERE marca = 'otter'`,
-      'Canal do concorrente não coletado: Otter.ai',
-    ],
     ['database without requests', 'DELETE FROM requisicoes', 'sem nenhum pedido registrado'],
   ])('stops without saving on %s', async (problem, statement, message) => {
     await load()

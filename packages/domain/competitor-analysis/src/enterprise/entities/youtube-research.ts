@@ -32,11 +32,11 @@ export type YoutubeCompetitor = {
   name: string
   channelUrl: string | null
   subscribers: number | null
-  videosListed: number
+  videosListed: number | null
   videosReported: number | null
-  videosLast30Days: number
-  videosLast90Days: number
-  videosLast365Days: number
+  videosLast30Days: number | null
+  videosLast90Days: number | null
+  videosLast365Days: number | null
   medianViews: number | null
   maxViews: number | null
   medianDurationSeconds: number | null

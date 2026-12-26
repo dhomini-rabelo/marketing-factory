@@ -22,6 +22,18 @@ const NO_CHANNEL: Omit<ChannelRow, 'brand'> = {
   medianDurationSeconds: null,
 }
 
+const CHANNEL_NOT_COLLECTED: Omit<ChannelRow, 'brand' | 'channelUrl'> = {
+  subscribers: null,
+  videosListed: null,
+  videosReported: null,
+  videosLast30Days: null,
+  videosLast90Days: null,
+  videosLast365Days: null,
+  medianViews: null,
+  maxViews: null,
+  medianDurationSeconds: null,
+}
+
 const NO_MENTIONS: YoutubeCompetitor['mentions'] = {
   videos: 0,
   portuguese: 0,
@@ -68,6 +80,14 @@ function readChannels(source: ResearchSource) {
   return new Map(rows.map(({ brand, ...channel }) => [brand, channel]))
 }
 
+function toChannelUrl(channel: string) {
+  return `https://www.youtube.com/${channel.startsWith('@') ? channel : `channel/${channel}`}`
+}
+
+function describeAbsentChannel(channel: string | null): Omit<ChannelRow, 'brand'> {
+  return channel ? { ...CHANNEL_NOT_COLLECTED, channelUrl: toChannelUrl(channel) } : NO_CHANNEL
+}
+
 export function readCompetitors(
   source: ResearchSource,
   competitors: ProjectCompetitor[],
@@ -76,25 +96,17 @@ export function readCompetitors(
   const mentions = readMentions(source)
   const channels = readChannels(source)
 
-  return competitors.map(({ key, name, channel }) => {
-    const collected = channels.get(key)
-
-    if (channel && !collected) {
-      throw new Error(`Canal do concorrente não coletado: ${name}`)
-    }
-
-    return {
-      name,
-      ...(collected ?? NO_CHANNEL),
-      mentions: mentions.get(key) ?? NO_MENTIONS,
-      videos: (videos.get(key) ?? []).map(({ brand: _brand, ...video }) => ({
-        ...video,
-        durationSeconds: emptyToNull(video.durationSeconds),
-        publishedAt: toDay(video.publishedAt),
-        timesChannelMedian: emptyToNull(video.timesChannelMedian),
-        isOutlier: video.isOutlier === 1,
-        likesPerThousandViews: emptyToNull(video.likesPerThousandViews),
-      })),
-    }
-  })
+  return competitors.map(({ key, name, channel }) => ({
+    name,
+    ...(channels.get(key) ?? describeAbsentChannel(channel)),
+    mentions: mentions.get(key) ?? NO_MENTIONS,
+    videos: (videos.get(key) ?? []).map(({ brand: _brand, ...video }) => ({
+      ...video,
+      durationSeconds: emptyToNull(video.durationSeconds),
+      publishedAt: toDay(video.publishedAt),
+      timesChannelMedian: emptyToNull(video.timesChannelMedian),
+      isOutlier: video.isOutlier === 1,
+      likesPerThousandViews: emptyToNull(video.likesPerThousandViews),
+    })),
+  }))
 }
