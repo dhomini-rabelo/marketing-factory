@@ -45,12 +45,26 @@ describe('parseTiktokRoundBody', () => {
 
   it.each([
     ['a missing enum', ['content', 'ads', 0, 'market'], undefined, 'content.ads[0].market'],
-    ['a missing union', ['content', 'ads', 0, 'likes'], undefined, 'content.ads[0].likes'],
     ['a null text', ['collectedAt'], null, 'collectedAt'],
     ['a blank text', ['summary', 'explanation'], '  ', 'summary.explanation'],
   ])('reports %s as required', (_case, path, value, field) => {
     expect(reject(path, value)).toEqual([
       { field, code: 'REQUIRED', message: `${field} is required` },
+    ])
+  })
+
+  it.each([
+    ['an absent value', ['content', 'ads', 0, 'likes'], undefined, 'content.ads[0].likes'],
+    ['a null value', ['content', 'ads', 0, 'likes'], null, 'content.ads[0].likes'],
+    [
+      'absent themes',
+      ['content', 'themes', TiktokMarket.BRAZIL],
+      undefined,
+      'content.themes.brazil',
+    ],
+  ])('offers the missing shape for %s', (_case, path, value, field) => {
+    expect(reject(path, value)).toEqual([
+      { field, code: 'REQUIRED', message: `${field} is required, send the value or { missing }` },
     ])
   })
 
@@ -94,6 +108,12 @@ describe('parseTiktokRoundBody', () => {
       'creators.real[0].size',
     ],
     [
+      'a confirmed creator without evidence',
+      ['creators', 'real', 0, 'evidence'],
+      null,
+      'creators.real[0].evidence',
+    ],
+    [
       'a missing origin',
       [...competitorAd, 'evidence', 'origin'],
       undefined,
@@ -116,8 +136,44 @@ describe('parseTiktokRoundBody', () => {
     ['a quote translation', [...quote, 'translation']],
     ['the opening of a described video', ['content', 'describedVideos', 0, 'opening']],
     ['the opening of a creator video', ['creators', 'fromTool', 0, 'video', 'opening']],
+    ['the translation of an opening', ['content', 'describedVideos', 0, 'openingTranslation']],
   ])('limits %s to 200 characters', (_case, path) => {
+    expect(reject(path, 'a'.repeat(200))).toEqual([])
     expect(reject(path, 'a'.repeat(201))).toMatchObject([{ code: 'TOO_LONG' }])
+  })
+
+  it('accepts a creator not confirmed without evidence', () => {
+    const [creator] = buildTiktokRoundBody().creators.real
+    const unconfirmed = { ...creator, confirmed: false, evidence: null }
+
+    expect(reject(['creators', 'real', 0], unconfirmed)).toEqual([])
+  })
+
+  it.each([
+    ['brands seen', ['customers', 'points', 0, 'brandsSeen']],
+    ['creators found in Brazil', ['creators', 'foundInBrazil']],
+  ])('accepts %s only as a whole number from zero', (_case, path) => {
+    expect(reject(path, 0)).toEqual([])
+    expect(reject(path, -1)).toMatchObject([{ code: 'INVALID_FORMAT' }])
+    expect(reject(path, 1.5)).toMatchObject([{ code: 'INVALID_FORMAT' }])
+  })
+
+  it.each([
+    ['a study', ['content', 'studies', 0, 'url'], undefined],
+    ['a web evidence', [...quote, 'url'], undefined],
+    ['a listed page', ['web', 'pages', 0, 'url'], undefined],
+    ['an annotation', [...competitorAd, 'evidence', 'url'], annotation],
+  ])('accepts only http and https links in %s', (_case, path, evidence) => {
+    const body = evidence ? changeBody([...competitorAd, 'evidence'], evidence) : undefined
+    const rejectLink = (link: string) => listRejections(changeBody(path, link, body))
+
+    expect(rejectLink('http://example.com/pagina')).toEqual([])
+    expect(rejectLink('HTTPS://EXAMPLE.COM/pagina')).toEqual([])
+    expect(rejectLink('javascript:alert(1)')).toMatchObject([{ code: 'INVALID_FORMAT' }])
+    expect(rejectLink('ftp://example.com/pagina')).toMatchObject([{ code: 'INVALID_FORMAT' }])
+    expect(rejectLink(`https://example.com/${'a'.repeat(500)}`)).toMatchObject([
+      { code: 'TOO_LONG' },
+    ])
   })
 
   it('accepts a reading at the word limit', () => {
@@ -234,7 +290,13 @@ describe('parseTiktokRoundBody', () => {
 
   it.each([
     ['a wrong type', ['customers', 'vocabulary'], 'texto', 'must be of type array'],
-    ['a union of types', ['content', 'ads', 0, 'likes'], 7, 'must be of type string or object'],
+    ['a wrong value', ['content', 'ads', 0, 'likes'], 7, 'must be of type string or { missing }'],
+    [
+      'wrong themes',
+      ['content', 'themes', TiktokMarket.BRAZIL],
+      7,
+      'must be of type array or { missing }',
+    ],
     ['a broken link', [...quote, 'url'], 'example', 'must be a valid link'],
     ['a date out of shape', ['collectedAt'], '01/12/2026', 'must be a date in YYYY-MM-DD'],
     ['an impossible date', ['collectedAt'], '2026-02-30', 'must be a real date in YYYY-MM-DD'],
@@ -271,6 +333,10 @@ describe('parseTiktokRoundBody', () => {
   it.each([
     ['contact data', ['competitors', 'onTikTok', 0, 'Email'], 'FORBIDDEN_FIELD'],
     ['a customer name', [...quote, 'name'], 'FORBIDDEN_FIELD'],
+    ['an accented key', ['competitors', 'onTikTok', 0, 'Gênero'], 'FORBIDDEN_FIELD'],
+    ['a hyphenated key', ['competitors', 'onTikTok', 0, 'e-mail'], 'FORBIDDEN_FIELD'],
+    ['a hyphenated customer identity', [...quote, 'profile-url'], 'FORBIDDEN_FIELD'],
+    ['an accented key without personal data', ['duração'], 'UNKNOWN_FIELD'],
     ['a name outside customers', ['content', 'ads', 0, 'name'], 'UNKNOWN_FIELD'],
     ['any other field', ['extra'], 'UNKNOWN_FIELD'],
   ])('reports %s as a field to remove', (_case, path, code) => {

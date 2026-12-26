@@ -29,7 +29,6 @@ import {
   TiktokVideoType,
   TiktokYesNo,
 } from '@domain/competitor-analysis'
-import { urlSchema } from '@infra/http/routes/linkedin/linkedin-schemas'
 import { isRealDate } from '@infra/http/routes/seo/seo-schemas'
 
 const MAX_OPENING_LENGTH = 200
@@ -39,6 +38,9 @@ const MAX_SUGGESTIONS = 3
 const MAX_CONCLUSIONS = 7
 const MAX_GAPS = 5
 const MIN_CONCLUSIONS_WITHOUT_EXPLANATION = 5
+const MAX_URL_LENGTH = 500
+
+export const MISSING_SHAPE = '{ missing }'
 
 const requiredTextSchema = z
   .string()
@@ -52,9 +54,13 @@ function isBlank(value: string | null) {
   return !value?.trim()
 }
 
+function addRequiredIssue(context: z.RefinementCtx, field: string) {
+  context.addIssue({ code: 'custom', path: [field], params: { code: 'REQUIRED' } })
+}
+
 function requireText(context: z.RefinementCtx, field: string, value: string | null) {
   if (isBlank(value)) {
-    context.addIssue({ code: 'custom', path: [field], params: { code: 'REQUIRED' } })
+    addRequiredIssue(context, field)
   }
 }
 
@@ -69,7 +75,15 @@ const daySchema = z
 
 const missingSchema = z.object({ missing: requiredTextSchema }).strict()
 
-const valueSchema = z.union([requiredTextSchema, missingSchema])
+function orMissingSchema<Schema extends z.ZodType>(schema: Schema) {
+  return z.union([schema, missingSchema], { error: MISSING_SHAPE })
+}
+
+const valueSchema = orMissingSchema(requiredTextSchema)
+
+const urlSchema = z.url({ protocol: /^https?$/ }).max(MAX_URL_LENGTH)
+
+const countSchema = z.number().int().min(0)
 
 const hypothesisSchema = z
   .object({ kind: z.literal(TiktokStatementKind.HYPOTHESIS), text: requiredTextSchema })
@@ -258,7 +272,7 @@ const customerPointSchema = z
     kind: z.enum(TiktokCustomerPointKind),
     market: z.enum(TiktokMarket),
     summary: requiredTextSchema,
-    brandsSeen: z.number().nullable(),
+    brandsSeen: countSchema.nullable(),
     quotes: z.array(customerQuoteSchema),
   })
   .strict()
@@ -452,7 +466,7 @@ const describedVideoSchema = z
     group: z.enum(TiktokVideoGroup),
     opening: openingSchema.nullable(),
     openingKind: z.enum(TiktokOpeningKind).nullable(),
-    openingTranslation: z.string().optional(),
+    openingTranslation: openingSchema.optional(),
     scene: z.string().nullable(),
     format: requiredTextSchema,
     whoAppears: z.string().nullable(),
@@ -530,7 +544,7 @@ const contentStudySchema = z
   .object({
     ...chapterShape,
     describedVideos: z.array(describedVideoSchema),
-    themes: byMarketSchema(z.union([z.array(themeSchema), missingSchema])),
+    themes: byMarketSchema(orMissingSchema(z.array(themeSchema))),
     ads: z.array(adSchema),
     hashtags: byMarketSchema(z.array(hashtagSchema)),
     studies: z.array(studySchema),
@@ -578,10 +592,16 @@ const realCreatorSchema = z
     evidence: webEvidenceSchema.nullable(),
   })
   .strict()
-  .superRefine(({ confirmed, size, sizeDate }, context) => {
-    if (confirmed) {
-      requireText(context, 'size', size)
-      requireText(context, 'sizeDate', sizeDate)
+  .superRefine(({ confirmed, size, sizeDate, evidence }, context) => {
+    if (!confirmed) {
+      return
+    }
+
+    requireText(context, 'size', size)
+    requireText(context, 'sizeDate', sizeDate)
+
+    if (!evidence) {
+      addRequiredIssue(context, 'evidence')
     }
   })
 
@@ -624,7 +644,7 @@ const creatorsStudySchema = z
     webMentions: z.array(webMentionSchema),
     payments: z.array(creatorPaymentSchema),
     searchedWords: z.array(requiredTextSchema),
-    foundInBrazil: z.number(),
+    foundInBrazil: countSchema,
   })
   .strict()
 

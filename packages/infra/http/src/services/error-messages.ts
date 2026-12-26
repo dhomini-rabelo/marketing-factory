@@ -1,4 +1,8 @@
-import { CompetitorAnalysisErrorCode, TiktokRoundRule } from '@domain/competitor-analysis'
+import {
+  CompetitorAnalysisErrorCode,
+  TiktokEvidenceWarning,
+  TiktokRoundRule,
+} from '@domain/competitor-analysis'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
@@ -40,7 +44,7 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
   [TiktokRoundRule.PAGE_NOT_LISTED]: {
     code: 'RULE_BROKEN',
     describeProblem: ([url]) =>
-      `${url} is not in web.pages, list the page there, or mark the evidence as seen only in search or reused`,
+      `${url} is not an opened page of web.pages, list it there with opened: true, or add "${TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH}" or "${TiktokEvidenceWarning.REUSED}" to the evidence warnings`,
   },
   [TiktokRoundRule.TOO_MANY_ADS]: {
     code: 'TOO_MANY',
@@ -65,7 +69,7 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
   [TiktokRoundRule.STUDY_NOT_OPENED]: {
     code: 'RULE_BROKEN',
     describeProblem: () =>
-      'was not opened in this round, open the page and list it in web.pages, or remove the study',
+      'was not opened in this round, open the page and list it in web.pages with opened: true, send reused: true if the study was read in an earlier round, or remove the study',
   },
   [TiktokRoundRule.CONCLUSION_WITHOUT_SUPPORT]: {
     code: 'RULE_BROKEN',

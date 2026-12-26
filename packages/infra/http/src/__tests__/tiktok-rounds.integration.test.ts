@@ -384,7 +384,11 @@ describe('tiktok round routes', () => {
     { page: 'listed as not opened', path: ['web', 'pages', 2, 'opened'], value: false },
   ])('refuses a study whose page was $page', async ({ path, value }) => {
     await expectRejected(changeBody(path, value), [
-      ['content.studies[0].url', 'RULE_BROKEN', 'was not opened in this round'],
+      [
+        'content.studies[0].url',
+        'RULE_BROKEN',
+        'was not opened in this round, open the page and list it in web.pages with opened: true, send reused: true',
+      ],
     ])
   })
 
@@ -563,7 +567,7 @@ describe('tiktok round routes', () => {
       [
         'customers.blockers[0].url',
         'RULE_BROKEN',
-        `${UNLISTED_URL} is not in web.pages, list the page there`,
+        `${UNLISTED_URL} is not an opened page of web.pages, list it there with opened: true, or add "visto só na busca" or "reaproveitado"`,
       ],
     ])
   })

@@ -2,7 +2,10 @@ import { z } from 'zod'
 import type { TiktokRoundData } from '@domain/competitor-analysis'
 import { formatIssuePath } from '@infra/http/middlewares/error-handler'
 import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
-import { tiktokRoundBodySchema } from '@infra/http/routes/tiktok/tiktok-round-schemas'
+import {
+  MISSING_SHAPE,
+  tiktokRoundBodySchema,
+} from '@infra/http/routes/tiktok/tiktok-round-schemas'
 import type { FieldIssueHttp } from '@infra/http/services/error-messages'
 
 type BodyIssue = z.core.$ZodIssue
@@ -69,7 +72,7 @@ function convertIssue(issue: BodyIssue, parentPath: PropertyKey[], body: unknown
   const value = readValue(body, path)
 
   if (value === undefined || value === null) {
-    return [buildFieldIssue(path, 'REQUIRED', 'is required')]
+    return [buildFieldIssue(path, 'REQUIRED', describeAbsence(issue))]
   }
 
   if (issue.code === 'invalid_union') {
@@ -77,6 +80,14 @@ function convertIssue(issue: BodyIssue, parentPath: PropertyKey[], body: unknown
   }
 
   return [describeValueIssue(issue, path)]
+}
+
+function acceptsMissing(issue: BodyIssue) {
+  return issue.message === MISSING_SHAPE
+}
+
+function describeAbsence(issue: BodyIssue) {
+  return acceptsMissing(issue) ? `is required, send the value or ${MISSING_SHAPE}` : 'is required'
 }
 
 function convertUnionIssue(
@@ -103,9 +114,13 @@ function convertUnionIssue(
     return [describeInvalidOption(path, [...options, '{ other }'])]
   }
 
-  const expectedTypes = unionIssues.flatMap((nested) =>
-    nested.code === 'invalid_type' ? [nested.expected] : [],
-  )
+  const expectedTypes = unionIssues.flatMap((nested) => {
+    if (nested.code !== 'invalid_type') {
+      return []
+    }
+
+    return [nested.expected === 'object' && acceptsMissing(issue) ? MISSING_SHAPE : nested.expected]
+  })
 
   return [buildFieldIssue(path, 'INVALID_FORMAT', `must be of type ${expectedTypes.join(' or ')}`)]
 }
@@ -179,10 +194,17 @@ function describeExtraField(path: PropertyKey[]): FieldIssueHttp {
 }
 
 function isForbiddenField(path: PropertyKey[]) {
-  const key = String(path.at(-1)).toLowerCase()
+  const key = normalizeKey(String(path.at(-1)))
   const isCustomerIdentity = path[0] === CUSTOMERS_CHAPTER && CUSTOMER_IDENTITY_KEYS.includes(key)
 
   return PERSONAL_DATA_KEYS.includes(key) || isCustomerIdentity
+}
+
+function normalizeKey(key: string) {
+  return key
+    .normalize('NFD')
+    .replace(/[\p{Mn}-]/gu, '')
+    .toLowerCase()
 }
 
 function describeInvalidOption(path: PropertyKey[], options: z.core.util.Primitive[]) {
