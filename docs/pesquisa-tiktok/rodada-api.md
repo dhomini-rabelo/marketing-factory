@@ -1,0 +1,554 @@
+# Gravar a rodada do TikTok na API (formato do corpo)
+
+O pedido de análise manda o Claude gravar a rodada no app. Um projeto guarda várias rodadas. Não há senha, e o app precisa estar aberto.
+
+## Rotas
+
+```
+POST {API_URL}/projects/{projectId}/channels/tiktok/rounds
+GET  {API_URL}/projects/{projectId}/channels/tiktok/rounds
+GET  {API_URL}/projects/{projectId}/channels/tiktok/rounds/{roundId}
+PUT  {API_URL}/projects/{projectId}/channels/tiktok/rounds/{roundId}
+Content-Type: application/json
+```
+
+| Rota | Sucesso | O que faz |
+|---|---|---|
+| `POST .../rounds` | `201` `{ "id" }` | cria uma rodada; o corpo é a rodada inteira |
+| `GET .../rounds` | `200` `{ "rounds": [] }` | lista da mais recente para a mais antiga, por `collectedAt` e depois pela criação |
+| `GET .../rounds/{roundId}` | `200` rodada | devolve o resumo, o andamento e o corpo gravado em `data` |
+| `PUT .../rounds/{roundId}` | `200` `{ "id" }` | troca o corpo inteiro e mantém o `id`; envie também o que não mudou |
+
+```bash
+curl -s -X POST {API_URL}/projects/{projectId}/channels/tiktok/rounds \
+  -H 'Content-Type: application/json' -d @rodada.json
+```
+
+Sem o header `Content-Type: application/json` o corpo não é lido, e a resposta diz que os campos faltam.
+
+Cada item de `rounds` traz `id`, `collectedAt`, `createdAt`, `savedAt`, `status` (`complete` ou `partial`), `done` e `total` (33). A rodada aberta traz ainda `missingQueries` (números sem item em `queries`), `blocks` (`block`, `done` e `total` por ferramenta) e `data`. Esses campos de andamento são calculados na leitura: **não os envie**.
+
+- `partial` quer dizer que falta ao menos uma consulta de 1 a 33 em `queries`. Uma rodada parcial é gravada normalmente.
+- Uma consulta com `status: "notSeen"` não conta como faltante nem entra em `done`.
+- Blocos por número: TikTok One de 1 a 16, Biblioteca Comercial de 17 a 23, Creative Center de 24 a 29, Creator Search Insights de 30 a 33.
+
+## Respostas de erro
+
+| Status | `error.code` | Quando | O que fazer |
+|---|---|---|---|
+| `400` | `TIKTOK_ROUND_REJECTED` | o corpo quebra o formato ou uma regra; nada foi gravado | corrija cada item de `error.fields` e envie de novo |
+| `400` | `INVALID_JSON` | o corpo não é JSON válido | corrija o arquivo |
+| `404` | `PROJECT_NOT_FOUND` | o projeto não existe | confira o `projectId` |
+| `404` | `TIKTOK_ROUND_NOT_FOUND` | a rodada não existe ou é de outro projeto | liste as rodadas e use um `id` de lá |
+| `413` | `PAYLOAD_TOO_LARGE` | corpo acima de 5 MB; nada foi gravado | encurte os textos e reenvie o documento inteiro, sem dividir |
+
+A recusa da rodada tem este formato:
+
+```json
+{
+  "error": {
+    "code": "TIKTOK_ROUND_REJECTED",
+    "message": "Invalid fields: creators.real[2].bio",
+    "fields": [
+      {
+        "field": "creators.real[2].bio",
+        "code": "FORBIDDEN_FIELD",
+        "message": "creators.real[2].bio must not be stored, remove it and tell the user what was removed"
+      }
+    ]
+  }
+}
+```
+
+A API confere em duas etapas: primeiro o formato e, só quando ele passa, as regras que cruzam itens. Uma segunda lista de erros pode vir depois da primeira correção.
+
+### Códigos de cada campo recusado
+
+| `fields[].code` | Quando |
+|---|---|
+| `REQUIRED` | campo ausente, texto obrigatório em branco, `null` onde não é aceito ou lista que exige item e veio vazia |
+| `TOO_LONG` | texto ou link acima do limite; `readings` acima de 400 palavras |
+| `INVALID_OPTION` | valor fora da lista; a mensagem lista as opções |
+| `INVALID_FORMAT` | tipo errado, link ou data inválidos, número fora da faixa |
+| `FORBIDDEN_FIELD` | campo extra de contato, bio ou demografia, ou nome, foto ou perfil de cliente; retire e avise o usuário |
+| `UNKNOWN_FIELD` | qualquer outro campo extra |
+| `TOO_MANY` | acima da quantidade permitida |
+| `RULE_BROKEN` | regra que cruza itens |
+
+**Campo extra é recusado**, em qualquer nível. É o contrário da análise do LinkedIn, que o descarta.
+
+`FORBIDDEN_FIELD` vale, em qualquer lugar, para os campos extras `bio`, `email`, `phone`, `telefone`, `whatsapp`, `contact`, `contato`, `demographics`, `demografia`, `age`, `idade`, `gender` e `genero`. Dentro de `customers` vale também para `name`, `nome`, `author`, `autor`, `photo`, `foto`, `avatar`, `profile`, `profileUrl` e `perfil`. Maiúscula, acento e hífen não mudam o resultado.
+
+## Regras que cruzam itens
+
+| `code` | Trecho da `message` | Regra |
+|---|---|---|
+| `RULE_BROKEN` | `repeats query` | um item por número em `queries` |
+| `RULE_BROKEN` | `repeats the id` | `id` único em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, `creators.fromTool[].video`, `opportunities.crossReading`, `opportunities.gaps` |
+| `TOO_MANY` | `web pages per round` | até 110 URLs diferentes em `web.pages` |
+| `TOO_MANY` | `web pages about` | até 9 URLs diferentes por concorrente em `web.pages` |
+| `TOO_MANY` | `web searches per round` | até 84 itens em `web.searches` |
+| `RULE_BROKEN` | `is not an opened page of web.pages` | toda evidência `web` tem a URL em `web.pages` com `opened: true`, salvo com o aviso `visto só na busca` ou `reaproveitado` |
+| `TOO_MANY` | `ads for the market` | até 12 itens em `content.ads` por mercado |
+| `TOO_MANY` | `ads of` | até 3 itens em `competitors.ads` por `advertiser` |
+| `TOO_MANY` | `creators for the market` | em `creators.fromTool`, até **8 criadores do Brasil** e **4 do exterior** |
+| `TOO_MANY` | `cross reading rows` | até 8 linhas em `opportunities.crossReading` por mercado |
+| `RULE_BROKEN` | `cannot confirm a size` | criador com `confirmed: true` não pode ter evidência com o aviso `visto só na busca` |
+| `RULE_BROKEN` | `was not opened in this round` | a `url` de cada estudo está em `web.pages` com `opened: true`, ou o estudo vem com `reused: true` |
+| `RULE_BROKEN` | `supporting sources` | cada conclusão tem ao menos 2 fontes diferentes: URL de evidência `web` sem `visto só na busca`, ou número de consulta de anotação com `example: false`. Duas evidências da mesma página ou consulta valem 1 |
+| `RULE_BROKEN` | `is an example` | conclusão não aceita evidência `example` nem anotação com `example: true` |
+| `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe |
+| `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
+
+Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
+
+## Como ler as tabelas de campos
+
+**Todo campo precisa aparecer**, mesmo vazio: lista sem item vai como `[]`, e campo que aceita `null` vai como `null`. A única exceção é `openingTranslation`.
+
+| Tipo | O que enviar |
+|---|---|
+| texto | string que não seja vazia nem só espaços |
+| texto livre | string, pode ser vazia (`""`) |
+| texto ou `null` | string ou `null` |
+| valor ou ausência | texto, ou `{ "missing": "motivo da falta" }` |
+| opção ou outro | uma das opções da lista, ou `{ "other": "texto" }` |
+| data | `AAAA-MM-DD`, data que existe |
+| link | URL `http` ou `https`, até 500 caracteres |
+
+**Mercado** é `brazil` ou `abroad`. Onde o campo é "por mercado", envie um objeto com as duas chaves, `brazil` e `abroad`.
+
+## Evidências
+
+Há três tipos, escolhidos por `origin`. Onde a tabela diz **evidência web**, só a primeira serve. Onde diz **evidência**, servem as três.
+
+`kind` é `fact` (o que o usuário anotou ou a página afirma) ou `hypothesis` (leitura sua).
+
+### Evidência web
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `origin` | texto fixo | `web` |
+| `kind` | opção | `fact`, `hypothesis` |
+| `statement` | texto | a frase ou o número |
+| `translation` | texto ou `null` | tradução curta, se a frase está em outro idioma |
+| `sourceName` | texto | nome da fonte |
+| `url` | link | página da fonte |
+| `publishedAt` | texto ou `null` | data de publicação; `null` sem data |
+| `readAt` | data | dia da leitura |
+| `market` | opção | `brazil`, `abroad`, `unstated` (não informado) |
+| `warnings` | lista de opções | `fonte interessada`, `visto só na busca`, `frase não conferida`, `reaproveitado`; `[]` sem aviso |
+
+Os avisos são conferidos letra por letra. Página não aberta leva `visto só na busca`.
+
+### Evidência de anotação
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `origin` | texto fixo | `annotation` |
+| `kind` | opção | `fact`, `hypothesis` |
+| `tool` | texto | ferramenta, ex.: `TikTok One` |
+| `queryNumber` | inteiro de 1 a 33 | consulta do roteiro |
+| `collectedAt` | data | dia em que o usuário viu |
+| `url` | link ou `null` | link anotado |
+| `example` | booleano | **sempre `false` numa rodada real** |
+
+Criador citado por uma página é evidência `web`, nunca anotação.
+
+### Evidência de exemplo
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `origin` | texto fixo | `example` |
+| `statement` | texto | frase inventada para demonstração; não use numa rodada real |
+
+## Peças que se repetem
+
+### Abertura de capítulo (`opening`)
+
+Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto ou `null`.
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `question` | texto | a pergunta do capítulo |
+| `answers` | por mercado | um texto para `brazil` e um para `abroad` |
+| `certainty` | opção | `alta`, `média`, `baixa` |
+| `certaintyReason` | texto | o motivo da certeza |
+| `unknowns` | lista | itens com `item` e `searchedIn`, os dois texto: o que não se sabe e onde foi procurado |
+
+### Afirmação com prova
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `text` | texto | a afirmação |
+| `evidences` | lista de evidência web | as provas |
+
+### Ficha (`sheet`)
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `onScreenText` | texto livre, até 200 | texto na tela, copiado |
+| `about` | texto | do que fala |
+| `theme` | objeto | `{ "kind": "hypothesis", "text": "..." }`; só hipótese |
+| `pain` | objeto | mesmo formato de `theme` |
+| `promise` | objeto | mesmo formato de `theme` |
+| `mediaFormat` | opção ou outro | `vídeo`, `carrossel`, `imagem`, `não dá para saber` |
+| `videoType` | opção, outro ou `null` | `demonstração`, `UGC`, `pessoa falando`, `encenação`, `tutorial`, `não dá para saber`; `null` se não é vídeo |
+| `tone` | opção ou outro | `informal`, `neutro`, `formal`, `não dá para saber` |
+| `humor` | opção | `sim`, `não`, `não dá para saber` |
+| `speaker` | opção ou outro | `criador`, `pessoa da empresa`, `ator`, `só a tela`, `não dá para saber` |
+| `productEarly` | opção | `sim`, `não`, `não dá para saber` |
+
+**Chamada** (`callToAction`) é opção ou outro: `testar grátis`, `saber mais`, `baixar`, `cadastrar`, `seguir para mais`, `comentar`, `sem chamada`, `não dá para saber`.
+
+## Corpo da rodada
+
+### Raiz, consultas e leitura da web
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `collectedAt` | data | data da rodada |
+| `queries` | lista | uma por consulta entregue |
+| `queries[].number` | inteiro de 1 a 33 | número do roteiro |
+| `queries[].status` | opção | `done`, `notSeen` |
+| `queries[].reason` | texto ou `null` | obrigatório (texto) com `notSeen` |
+| `notCollected` | lista | o que não foi coletado |
+| `notCollected[].item` | texto | o que faltou |
+| `notCollected[].reason` | texto | por quê |
+| `web` | objeto | páginas, buscas e o que ficou de fora |
+| `web.pages` | lista | toda página tentada, aberta ou não |
+| `web.pages[].url` | link | endereço |
+| `web.pages[].competitor` | texto ou `null` | concorrente de que a página trata |
+| `web.pages[].opened` | booleano | `true` só se a página abriu |
+| `web.searches` | lista, até 84 | buscas feitas |
+| `web.searches[].text` | texto | o que foi buscado |
+| `web.searches[].competitor` | texto ou `null` | concorrente buscado |
+| `web.notSearched` | lista | itens com `item` e `reason`, os dois texto |
+| `summary` | objeto | resumo |
+| `market` | objeto | capítulo 1 |
+| `customers` | objeto | capítulo 2 |
+| `competitors` | objeto | capítulo 3 |
+| `channel` | objeto | capítulo 4 |
+| `content` | objeto | capítulo 5 |
+| `creators` | objeto | capítulo 6 |
+| `opportunities` | objeto | capítulo 7 |
+
+### `summary`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `conclusions` | lista, até 7 | no total, somando os mercados |
+| `conclusions[].id` | texto | único nas conclusões |
+| `conclusions[].text` | texto | a conclusão |
+| `conclusions[].markets` | lista de mercado | `brazil`, `abroad` |
+| `conclusions[].certainty` | opção | `alta`, `média`, `baixa` |
+| `conclusions[].evidences` | lista de evidência | cada uma leva também `chapterId` |
+| `conclusions[].evidences[].chapterId` | opção | `resumo`, `mercado`, `clientes`, `concorrentes`, `canal`, `conteudo`, `criadores`, `oportunidades` |
+| `explanation` | texto ou `null` | obrigatório (texto) com menos de 5 conclusões |
+
+### `market`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `usage` | lista | quem usa |
+| `usage[].dimension` | opção | `situação`, `setor`, `regime de trabalho`, `porte de quem avalia` |
+| `usage[].label` | texto | o grupo |
+| `usage[].evidences` | lista de evidência web | |
+| `sizes` | lista | estimativas de tamanho |
+| `sizes[].scope` | texto | o que a estimativa inclui |
+| `sizes[].year` | texto | ano |
+| `sizes[].value` | texto | valor |
+| `sizes[].projection` | texto | projeção |
+| `sizes[].growth` | texto | crescimento |
+| `sizes[].evidence` | evidência web | |
+| `alternatives` | lista | o que já usam no lugar |
+| `alternatives[].name` | texto | produto |
+| `alternatives[].feature` | texto | o recurso |
+| `alternatives[].plan` | texto | plano |
+| `alternatives[].portuguese` | texto | situação em português |
+| `alternatives[].limit` | texto | limite |
+| `alternatives[].evidences` | lista de evidência web | |
+| `rules` | lista | regras do Brasil |
+| `rules[].subject` | opção | `gravação de reunião`, `publicidade com criador` |
+| `rules[].point` | texto | o ponto da regra |
+| `rules[].origin` | opção | `lei`, `guia oficial`, `leitura de outra pessoa` |
+| `rules[].evidence` | evidência web | |
+
+### `customers`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `points` | lista | desejos, queixas e trocas |
+| `points[].kind` | opção | `desejo`, `queixa`, `motivo de troca` |
+| `points[].market` | mercado | |
+| `points[].summary` | texto | o ponto em uma frase |
+| `points[].brandsSeen` | inteiro a partir de 0 ou `null` | em quantas marcas foi visto |
+| `points[].quotes` | lista | evidência web, com os limites abaixo |
+| `points[].quotes[].statement` | texto, até 200 | frase literal do cliente |
+| `points[].quotes[].translation` | texto ou `null`, até 200 | tradução |
+| `points[].quotes[].product` | texto | produto de que o cliente fala |
+| `vocabulary` | lista | expressões usadas |
+| `vocabulary[].expression` | texto | a expressão |
+| `vocabulary[].market` | mercado | |
+| `vocabulary[].usedBy` | opção | `cliente`, `imprensa e marcas` |
+| `vocabulary[].reveals` | texto | o que revela |
+| `vocabulary[].evidence` | evidência web | |
+| `blockers` | lista de evidência web | o que impede a adoção |
+
+### `competitors`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `sheets` | lista | ficha de cada concorrente |
+| `sheets[].name` | texto | concorrente |
+| `sheets[].summary.promise` | texto | promessa |
+| `sheets[].summary.portuguese` | texto | atendimento em português |
+| `sheets[].summary.price` | texto | preço |
+| `sheets[].priceNote` | texto ou `null` | ressalva do preço |
+| `sheets[].certainty` | texto | certeza da ficha, com o motivo |
+| `sheets[].unknown` | texto | o que não se sabe |
+| `sheets[].promise` | lista de evidência web | |
+| `sheets[].audience` | lista de evidência web | |
+| `sheets[].portuguese` | lista de evidência web | |
+| `sheets[].prices` | lista de evidência web | |
+| `sheets[].proofs` | lista de evidência web | |
+| `sheets[].praises` | lista de evidência web | |
+| `sheets[].complaints` | lista de evidência web | |
+| `sheets[].acquisition` | lista de evidência web | |
+| `onTikTok` | lista | situação de cada marca no TikTok |
+| `onTikTok[].brand` | texto | marca |
+| `onTikTok[].status` | opção | `caso publicado`, `só vaga`, `não achado` |
+| `onTikTok[].address` | valor ou ausência | endereço do perfil da marca |
+| `onTikTok[].whatItDoes` | texto ou `null` | o que faz lá |
+| `onTikTok[].numbers` | texto ou `null` | números |
+| `onTikTok[].declaredBy` | texto ou `null` | obrigatório (texto) quando `numbers` vem preenchido |
+| `onTikTok[].searchedIn` | texto | onde foi procurado |
+| `onTikTok[].evidences` | lista de evidência web | |
+| `ads` | lista, até 3 por `advertiser` | anúncios da Biblioteca |
+| `ads[].id` | texto | único na lista |
+| `ads[].advertiser` | texto | anunciante |
+| `ads[].opening` | texto livre, até 200 | abertura copiada |
+| `ads[].callToAction` | chamada | |
+| `ads[].sheet` | ficha | |
+| `ads[].evidence` | evidência | |
+| `promises` | lista | quadro de promessas |
+| `promises[].promise` | texto | a promessa |
+| `promises[].reach` | opção | `todos`, `vários`, `só um`, `nenhum` |
+| `promises[].brands` | lista de texto | quem promete |
+| `promises[].evidences` | lista de evidência web | |
+| `brazil` | lista | atendimento ao Brasil |
+| `brazil[].name` | texto | concorrente |
+| `brazil[].site` | afirmação com prova | site em português |
+| `brazil[].priceInReais` | afirmação com prova | preço em reais |
+| `brazil[].transcription` | afirmação com prova | transcrição em português |
+| `brazil[].support` | afirmação com prova | suporte |
+| `brazil[].brazilianCustomer` | afirmação com prova | cliente brasileiro |
+| `criticisms` | lista | críticas repetidas |
+| `criticisms[].criticism` | texto | a crítica |
+| `criticisms[].strength` | texto | o peso da crítica |
+| `criticisms[].brands` | lista de texto | marcas criticadas |
+| `criticisms[].evidences` | lista de evidência web | |
+
+### `channel`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `reach` | lista | alcance, idade e busca |
+| `reach[].topic` | opção | `alcance`, `idade`, `busca` |
+| `reach[].market` | mercado | |
+| `reach[].title` | texto | título do fato |
+| `reach[].evidence` | evidência web | |
+| `trending` | lista | assuntos em alta |
+| `trending[].subject` | texto | assunto |
+| `trending[].market` | mercado | |
+| `trending[].measured` | texto | o que foi medido |
+| `trending[].evidence` | evidência web | |
+| `cases` | lista | casos de software |
+| `cases[].company` | texto | empresa |
+| `cases[].measured` | texto | o que foi medido |
+| `cases[].forBusinesses` | texto | se vende para empresas |
+| `cases[].toldBy` | texto | quem conta o caso |
+| `cases[].evidence` | evidência web | |
+| `measures` | lista | o que os estudos medem |
+| `measures[].topic` | opção | `frequência`, `duração`, `horário`, `primeiros segundos`, `disputa` |
+| `measures[].finding` | texto | o achado |
+| `measures[].sample` | texto ou `null` | amostra |
+| `measures[].measuredBy` | texto | quem mediu |
+| `measures[].doesNotProve` | texto | o que não prova |
+| `measures[].evidence` | evidência web | |
+
+### `content`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `describedVideos` | lista | vídeos descritos por terceiros |
+| `describedVideos[].id` | texto | único na lista |
+| `describedVideos[].account` | texto ou `null` | conta |
+| `describedVideos[].brand` | texto ou `null` | marca |
+| `describedVideos[].market` | opção | `brazil`, `abroad`, `unstated` |
+| `describedVideos[].group` | opção | `trabalho`, `ferramentas de IA`, `estudo`, `vetado` |
+| `describedVideos[].opening` | texto ou `null`, até 200 | abertura |
+| `describedVideos[].openingKind` | opção ou `null` | `fala`, `texto na tela`, `legenda`, `só a cena` |
+| `describedVideos[].openingTranslation` | texto livre, até 200, opcional | omita a chave quando não houver; `null` é recusado |
+| `describedVideos[].scene` | texto ou `null` | cena |
+| `describedVideos[].format` | texto | formato |
+| `describedVideos[].whoAppears` | texto ou `null` | quem aparece |
+| `describedVideos[].duration` | texto ou `null` | duração |
+| `describedVideos[].numbers` | texto ou `null` | números |
+| `describedVideos[].declaredBy` | texto ou `null` | obrigatório (texto) quando `numbers` vem preenchido |
+| `describedVideos[].paid` | `sim` ou `null` | publicidade paga |
+| `describedVideos[].banned` | objeto ou `null` | veto ou exposição |
+| `describedVideos[].banned.by` | texto | quem decidiu |
+| `describedVideos[].banned.reason` | texto | motivo |
+| `describedVideos[].banned.country` | texto | país |
+| `describedVideos[].evidence` | evidência web | |
+| `themes` | por mercado | em cada um, uma lista de temas ou `{ "missing": "motivo" }` |
+| `themes.{mercado}[].term` | texto | termo buscado |
+| `themes.{mercado}[].popularity` | valor ou ausência | popularidade |
+| `themes.{mercado}[].lowSupply` | booleano | muita busca e poucos vídeos |
+| `themes.{mercado}[].contentTheme` | texto ou `null` | tema das fichas em que aparece |
+| `themes.{mercado}[].evidence` | evidência | |
+| `ads` | lista, até 12 por mercado | anúncios anotados |
+| `ads[].id` | texto | único na lista |
+| `ads[].market` | mercado | |
+| `ads[].advertiser` | texto | anunciante |
+| `ads[].opening` | texto livre, até 200 | abertura copiada |
+| `ads[].callToAction` | chamada | |
+| `ads[].likes` | valor ou ausência | curtidas |
+| `ads[].clickRank` | valor ou ausência | faixa de CTR, como texto |
+| `ads[].sheet` | ficha | |
+| `ads[].evidence` | evidência | |
+| `hashtags` | por mercado | uma lista em cada |
+| `hashtags.{mercado}[].tag` | texto | a hashtag |
+| `hashtags.{mercado}[].note` | texto | nota; sem nada a dizer, `sem nota` |
+| `hashtags.{mercado}[].evidence` | evidência | |
+| `studies` | lista | estudos de formato; só entra estudo cuja página foi aberta e lida |
+| `studies[].measured` | texto | o que mediu |
+| `studies[].numbers` | texto | os números |
+| `studies[].sample` | texto | amostra |
+| `studies[].country` | texto | país |
+| `studies[].period` | texto | período |
+| `studies[].sourceName` | texto | fonte |
+| `studies[].url` | link | página do estudo; também conta em `web.pages` |
+| `studies[].sellsRelated` | texto | se quem publica vende algo ligado |
+| `studies[].readAt` | data | dia da leitura |
+| `studies[].reused` | booleano | `true` se veio de rodada anterior; dispensa a página aberta nesta. Mantenha o `readAt` original |
+| `studies[].offline` | booleano | `true` se a página de um estudo reaproveitado saiu do ar |
+| `studyWarnings` | lista de texto | ressalvas sobre os estudos |
+| `readings` | por mercado | um objeto em cada |
+| `readings.{mercado}.suggests` | texto | o que a rodada sugere |
+| `readings.{mercado}.cannotConclude` | texto | o que não permite concluir; junto com `suggests`, até 400 palavras |
+
+### `creators`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `fromTool` | lista, até 8 do Brasil e 4 do exterior | criadores das anotações |
+| `fromTool[].handle` | texto | nome de usuário |
+| `fromTool[].market` | mercado | |
+| `fromTool[].country` | texto | país |
+| `fromTool[].followers` | valor ou ausência | faixa de seguidores |
+| `fromTool[].views` | valor ou ausência | faixa de visualizações |
+| `fromTool[].type` | texto | tipo de criador |
+| `fromTool[].sponsored` | valor ou ausência | se já fez vídeo patrocinado |
+| `fromTool[].reason` | texto | por que falar com ele |
+| `fromTool[].video.id` | texto | único entre os vídeos de criador |
+| `fromTool[].video.opening` | texto livre, até 200 | abertura do vídeo assistido |
+| `fromTool[].video.callToAction` | chamada | |
+| `fromTool[].video.views` | valor ou ausência | visualizações do vídeo |
+| `fromTool[].video.sheet` | ficha | |
+| `fromTool[].video.evidence` | evidência | |
+| `fromTool[].evidence` | evidência | |
+| `real` | lista | criadores reais lidos na web |
+| `real[].handle` | texto | nome de usuário |
+| `real[].market` | mercado | |
+| `real[].niche` | texto ou `null` | o que faz |
+| `real[].size` | texto ou `null` | tamanho no TikTok; obrigatório (texto) se `confirmed` |
+| `real[].sizeDate` | texto ou `null` | data do tamanho; obrigatório (texto) se `confirmed` |
+| `real[].brands` | texto ou `null` | marcas com que já trabalhou |
+| `real[].missing` | lista de texto | o que falta saber |
+| `real[].confirmed` | booleano | `true` só com tamanho, data e página aberta |
+| `real[].evidence` | evidência web ou `null` | obrigatória se `confirmed` |
+| `cited` | lista | criadores citados |
+| `cited[].handle` | texto | nome de usuário |
+| `cited[].market` | mercado | |
+| `cited[].page` | texto | onde foi citado |
+| `cited[].note` | texto | nota |
+| `cited[].evidence` | evidência | |
+| `webMentions` | lista | nomes citados na web |
+| `webMentions[].name` | texto | nome |
+| `webMentions[].market` | mercado | |
+| `webMentions[].note` | texto | nota |
+| `webMentions[].evidence` | evidência web | |
+| `payments` | lista | quanto se paga |
+| `payments[].payer` | texto | quem paga |
+| `payments[].network` | texto | rede |
+| `payments[].value` | texto | valor |
+| `payments[].rule` | texto | condição |
+| `payments[].market` | mercado | |
+| `payments[].evidence` | evidência web | |
+| `searchedWords` | lista de texto | palavras buscadas no TikTok One |
+| `foundInBrazil` | inteiro a partir de 0 | criadores encontrados no Brasil |
+
+### `opportunities`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `opening` | abertura ou `null` | |
+| `crossReading` | lista, até 8 por mercado | leitura cruzada |
+| `crossReading[].id` | texto | único na lista |
+| `crossReading[].pain` | texto | dor ou desejo |
+| `crossReading[].market` | mercado | |
+| `crossReading[].customers` | afirmação com prova | o que o cliente diz |
+| `crossReading[].promisedBy` | afirmação com prova | quem promete resolver |
+| `crossReading[].criticized` | afirmação com prova | quem é criticado |
+| `crossReading[].contentTheme` | texto ou `null` | tema das fichas que corresponde, ou `null` se nenhum; em mercado sem anotações, `não coletado` |
+| `crossReading[].suggests` | texto | o que a ligação sugere |
+| `crossReading[].doesNotProve` | texto | o que não prova |
+| `gaps` | lista, até 5 | espaços vazios, no total |
+| `gaps[].id` | texto | único na lista |
+| `gaps[].crossReadingId` | texto | `id` de uma linha de `crossReading` |
+| `gaps[].title` | texto | o espaço |
+| `gaps[].pain` | texto | dor |
+| `gaps[].missing` | opção | `promessa`, `conteúdo` |
+| `gaps[].searchedIn` | texto | onde foi procurado |
+| `gaps[].wouldConfirm` | texto | o que confirmaria |
+| `gaps[].whoCanCheck` | texto | quem pode conferir |
+| `formats` | lista, até 3 | formatos para testar |
+| `creatorsToContact` | lista, até 3 | criadores para procurar; mesmos campos de `formats` |
+| `formats[].title` | texto | a sugestão |
+| `formats[].reason` | texto | motivo |
+| `formats[].proof` | texto | a prova, em uma frase |
+| `formats[].conclusionId` | texto | `id` de uma conclusão do resumo |
+| `formats[].evidence` | evidência | |
+| `tests` | lista, até 3 | testes na conta |
+| `tests[].title` | texto | o teste |
+| `tests[].format` | texto | formato |
+| `tests[].theme` | texto | tema |
+| `tests[].tone` | opção ou outro | os mesmos de `tone` na ficha |
+| `tests[].openingExample` | texto | abertura de exemplo |
+| `tests[].inspiredByIds` | lista com ao menos 1 texto | `id` de `content.ads`, `competitors.ads`, `creators.fromTool[].video` ou `content.describedVideos` |
+| `tests[].publications` | inteiro a partir de 1 | quantas publicações |
+| `tests[].metric` | texto | número a comparar |
+| `tests[].unknown` | texto | o que ainda não se sabe |
+| `tests[].from.type` | opção | `pain` (linha de `crossReading`) ou `gap` (item de `gaps`) |
+| `tests[].from.id` | texto | `id` do item apontado por `type` |
+| `tests[].accountHistory` | texto ou `null` | o que o histórico da conta mostra |
+| `tests[].evidence` | evidência | |
+
+Como `inspiredByIds` junta quatro listas, não repita um `id` entre elas.
+
+O pedido de análise traz limites de conteúdo além dos desta página, como o de hashtags e o de expressões. A API não os confere.
+
+## Exemplo
+
+O corpo de exemplo é o arquivo [`packages/infra/http/scripts/fixtures/tiktok/edge-round.json`](../../packages/infra/http/scripts/fixtures/tiktok/edge-round.json). O teste `packages/infra/http/scripts/seed-demo.integration.test.ts` o grava pela API.
+
+**Os dados dele são fictícios.** Use o arquivo só para ver o formato. Não copie frase, link, nome, número nem consulta para uma rodada real.
