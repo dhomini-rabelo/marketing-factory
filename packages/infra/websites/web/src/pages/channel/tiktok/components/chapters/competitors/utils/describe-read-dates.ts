@@ -6,7 +6,6 @@ export function describeReadDates(rows: TiktokBrazilRow[]): string | null {
     .flatMap(({ site, priceInReais, transcription, support, brazilianCustomer }) =>
       [site, priceInReais, transcription, support, brazilianCustomer].flatMap((claim) => claim.evidences),
     )
-    .filter((evidence) => !evidence.example)
     .map((evidence) => evidence.readAt)
     .sort()
   const first = dates.at(0)
