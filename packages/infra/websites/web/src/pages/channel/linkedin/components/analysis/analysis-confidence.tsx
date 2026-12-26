@@ -10,10 +10,12 @@ export function AnalysisConfidenceView({ confidence }: { confidence: AnalysisCon
     <div className="grid gap-2.5">
       {rows.length > 0 && <AnalysisTable columns={COLUMNS} rows={rows} />}
       {confidence.nullFields && (
-        <p className="whitespace-pre-line text-[12.5px] text-ink-2">{confidence.nullFields}</p>
+        <p data-confianca="campos-nulos" className="whitespace-pre-line rounded-3 bg-card p-3.5 text-[12.5px] text-ink-2 shadow-1">
+          {confidence.nullFields}
+        </p>
       )}
       {confidence.divergences.length > 0 && (
-        <div className="grid gap-1 text-[12.5px]">
+        <div data-confianca="divergencias" className="grid gap-1 rounded-3 bg-card p-3.5 text-[12.5px] shadow-1">
           <p className="font-bold">Divergências</p>
           <ul className="grid list-disc gap-0.5 pl-5">
             {confidence.divergences.map((divergence) => (

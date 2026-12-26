@@ -965,6 +965,12 @@ test.describe('linkedin channel page analysis section', () => {
     for (const title of ['Recomendação', 'Confiança e limites', 'O que falta coletar']) {
       await expect(analysis.getByRole('heading', { name: title, level: 3 })).toBeVisible()
     }
+    const missingCard = analysis.locator('[data-falta="1"]')
+    await expect(analysis.locator('[data-falta]')).toHaveCount(1)
+    await expect(missingCard).toContainText('Impressões')
+    await expect(missingCard).toContainText('Não aparecem na página pública.')
+    await expect(missingCard).toContainText('Responde: Alcance real')
+    await expect(missingCard).toHaveCSS('box-shadow', /rgba?\(.+\)/)
     await expect(stateNotice(page, 'parcial')).toHaveCount(0)
     await expect(stateNotice(page, 'desatualizada')).toHaveCount(0)
     await captureAnalysisProof(page, 'r35-analise-completa')
