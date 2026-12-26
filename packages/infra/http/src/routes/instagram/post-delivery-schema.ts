@@ -33,7 +33,7 @@ const speechSegmentSchema = z.strictObject({
 const topicSchema = z.strictObject({
   topic: z.enum(InstagramTopic),
   confirmed: z.boolean(),
-  reason: nameSchema,
+  reason: z.string().trim().min(1),
   origin: z.enum(InstagramTopicOrigin),
   source: nameSchema,
 })

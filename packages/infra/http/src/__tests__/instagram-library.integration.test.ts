@@ -58,7 +58,11 @@ describe('instagram library routes', () => {
       target,
       FIRST_CODE,
       makeFullPost(FIRST_CODE, {
-        topics: [makePostTopic(), makePostTopic({ topic: 'transcription' })],
+        topics: [
+          makePostTopic(),
+          makePostTopic({ topic: 'transcription' }),
+          makePostTopic({ topic: 'sales', confirmed: false, reason: 'does not mention sales' }),
+        ],
       }),
     )
     await sendPost(
@@ -178,6 +182,26 @@ describe('instagram library routes', () => {
     expect(reread.body.publicPageViews).toEqual({ value: 5000, readAt: LATER_READ, reason: null })
     expect(reread.body.videoTabViews).toEqual(tabViews)
     expect(reread.body.timesNormal).toBe(timesNormal)
+  })
+
+  it('marks a video that is older than the next one of the tab as pinned', async () => {
+    const target = await openInstagramTarget(app)
+    const records = [REAL_CODE, videoTab[0].code].map((code, index) =>
+      makeLinkRecord(code, {
+        origin: 'video-tab',
+        source: ACCOUNT,
+        position: index + 1,
+        videoTabViews: VIDEO_TAB_VIEWS,
+      }),
+    )
+
+    await sendSessionBlock(target, makeSessionBlock(1, { records }))
+    await sendPost(target, REAL_CODE, makeFullPost(REAL_CODE, { account: ACCOUNT }))
+    const library = await readLibrary(target)
+    const detail = await readPost(target, REAL_CODE)
+
+    expect(library.body.posts[0].timesNormalMark).toBe('pinned')
+    expect(detail.body.timesNormalMark).toBe('pinned')
   })
 
   it('answers not found for a post that was not saved', async () => {

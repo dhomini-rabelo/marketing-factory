@@ -128,6 +128,26 @@ describe('instagram post refusals', () => {
     expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
   })
 
+  it.each([
+    [
+      'a reason for a field that is not measured',
+      { notMeasured: { 'facts.folowers': 'hidden' } },
+      'notMeasured.facts.folowers',
+    ],
+    [
+      'the same topic twice',
+      { topics: [makePostTopic(), makePostTopic({ confirmed: false })] },
+      'topics[1].topic',
+    ],
+    ['a topic reason of spaces', { topics: [makePostTopic({ reason: '   ' })] }, 'topics[0].reason'],
+  ])('refuses %s and saves nothing', async (_label, overrides, field) => {
+    const refused = await sendPost<ErrorBody>(target, CODE, makeFullPost(CODE, overrides))
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toEqual([field])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
   it('refuses a link of another post', async () => {
     const refused = await sendPost<ErrorBody>(target, CODE, makeFullPost('DY5X72kxE-4'))
 

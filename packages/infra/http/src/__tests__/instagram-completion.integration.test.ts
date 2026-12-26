@@ -64,7 +64,7 @@ describe('instagram collection completion', () => {
     const reread = await sendPost(target, FIRST_CODE, {
       ...post,
       readAt: '2026-12-27T10:00:00.000Z',
-      facts: { ...post.facts, likes: 60000 },
+      facts: { ...post.facts, likes: 60000, comments: null },
     })
 
     expect(completed.status).toBe(200)
@@ -86,6 +86,8 @@ describe('instagram collection completion', () => {
       caption: post.facts.caption,
       likes: 60000,
       likesReadAt: '2026-12-27T10:00:00.000Z',
+      comments: post.facts.comments,
+      commentsReadAt: post.readAt,
     })
     expect(reread.body.readAt).toBe(post.readAt)
     expect(reread.body.topics).toHaveLength(2)

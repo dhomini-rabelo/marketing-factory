@@ -198,6 +198,37 @@ describe('SaveInstagramPostUseCase', () => {
     expect(postRepository.states).toEqual([])
   })
 
+  it.each(['likes', 'facts.folowers'])(
+    'refuses a reason given for %s, which is not a measured field',
+    async (field) => {
+      const issues = await refusedIssues(delivery({ notMeasured: { [field]: 'hidden' } }))
+
+      expect(issues).toEqual([
+        { field: `notMeasured.${field}`, code: FieldErrorCode.INVALID_OPTION },
+      ])
+      expect(postRepository.states).toEqual([])
+    },
+  )
+
+  it('drops the speech reason of a post from another account', async () => {
+    const { post } = await save(delivery({ notMeasured: { 'facts.speech': 'no file' } }))
+
+    expect(post.notMeasured).toEqual({})
+    expect(postRepository.states[0]?.post.notMeasured).toEqual({})
+  })
+
+  it.each([true, false])(
+    'refuses the same topic twice in a delivery, the second confirmed %s',
+    async (confirmed) => {
+      const issues = await refusedIssues(delivery({ topics: [topic(), topic({ confirmed })] }))
+
+      expect(issues).toEqual([
+        { field: 'topics[1].topic', code: CompetitorAnalysisErrorCode.DUPLICATED_NAME },
+      ])
+      expect(postRepository.states).toEqual([])
+    },
+  )
+
   it('saves a post without account when the reason is given', async () => {
     const { post } = await save(
       delivery({ account: null, notMeasured: { account: 'the page does not show it' } }),
@@ -388,10 +419,11 @@ describe('SaveInstagramPostUseCase', () => {
 
     const issues = await refusedIssues(withoutTopic)
     registerCompetitorAccount()
-    const { topics } = await save(withoutTopic)
+    const { post, topics } = await save(withoutTopic)
 
     expect(issues).toEqual([{ field: 'topics', code: FieldErrorCode.REQUIRED }])
     expect(topics).toEqual([])
+    expect(post.notMeasured).toEqual({ 'facts.speech': 'the video has no speech' })
   })
 
   it('marks a post as unavailable without erasing what was read', async () => {

@@ -70,6 +70,10 @@ function calculateViewsPerFollower(facts: InstagramPostFacts): ViewsPerFollower 
     return missingViewsPerFollower(InstagramViewsPerFollowerReason.FOLLOWERS_NOT_MEASURED)
   }
 
+  if (followers === 0) {
+    return missingViewsPerFollower(InstagramViewsPerFollowerReason.FOLLOWERS_IS_ZERO)
+  }
+
   return { viewsPerFollower: publicPageViews / followers, viewsPerFollowerReason: null }
 }
 
@@ -98,7 +102,13 @@ function calculateTimesNormal({ tab, index }: TabVideo, posts: InstagramPost[]):
     return missingTimesNormal(InstagramTimesNormalReason.FEWER_THAN_FIVE_OTHER_VIDEOS)
   }
 
-  return { timesNormal: views / calculateMedian(otherViews), timesNormalReason: null }
+  const normal = calculateMedian(otherViews)
+
+  if (normal === 0) {
+    return missingTimesNormal(InstagramTimesNormalReason.NORMAL_IS_ZERO)
+  }
+
+  return { timesNormal: views / normal, timesNormalReason: null }
 }
 
 function missingTimesNormal(reason: InstagramTimesNormalReason): TimesNormal {

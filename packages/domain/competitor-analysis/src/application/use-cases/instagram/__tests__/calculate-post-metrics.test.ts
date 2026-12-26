@@ -76,6 +76,13 @@ describe('calculatePostMetrics', () => {
     expect(metrics.timesNormalMark).toBeNull()
   })
 
+  it('reads the tab in the order of the positions, not of the links received', () => {
+    const metrics = calculate(tab(TAB).reverse())
+
+    expect(metrics.timesNormal).toBeCloseTo(REAL_VIDEO_TAB_VIEWS / NORMAL_VIEWS)
+    expect(metrics.timesNormalMark).toBeNull()
+  })
+
   it('keeps times normal when only the public page number changes', () => {
     const links = tab(TAB)
 
@@ -93,6 +100,7 @@ describe('calculatePostMetrics', () => {
       { publicPageViews: null, followers: null },
       InstagramViewsPerFollowerReason.PUBLIC_PAGE_VIEWS_NOT_MEASURED,
     ],
+    [{ followers: 0 }, InstagramViewsPerFollowerReason.FOLLOWERS_IS_ZERO],
   ])('explains why views per follower is missing with %o', (facts, reason) => {
     const metrics = calculate(tab(TAB), post(facts))
 
@@ -113,6 +121,11 @@ describe('calculatePostMetrics', () => {
       'there are only four other videos',
       tab([...EARLIER_VIDEOS, REAL_VIDEO, LATER_VIDEOS[0]]),
       'FEWER_THAN_FIVE_OTHER_VIDEOS',
+    ],
+    [
+      'the other videos have no views',
+      tab(TAB.map((entry) => (entry === REAL_VIDEO ? entry : { ...entry, videoTabViews: 0 }))),
+      'NORMAL_IS_ZERO',
     ],
   ] as const)('does not use the public number when %s', (_, links, reason) => {
     const metrics = calculate(links)

@@ -120,7 +120,12 @@ describe('GetInstagramCollectionUseCase', () => {
     const complete = makeInstagramPost({ collectionId, code: 'DYSBr1NpfhY' })
     const partial = makeInstagramPost({ collectionId, notMeasured: { 'facts.likes': 'hidden' } })
     const offTopic = makeInstagramPost({ collectionId, notMeasured: { 'facts.likes': 'hidden' } })
+    const withoutTopic = makeInstagramPost({
+      collectionId,
+      notMeasured: { 'facts.speech': 'no file' },
+    })
     postRepository.states.push(
+      { post: withoutTopic, topics: [] },
       { post: complete, topics: [makeInstagramPostTopic()] },
       { post: partial, topics: [makeInstagramPostTopic()] },
       { post: offTopic, topics: [makeInstagramPostTopic({ confirmed: false })] },
@@ -131,6 +136,6 @@ describe('GetInstagramCollectionUseCase', () => {
       collectionId: 'latest',
     })
 
-    expect(progress.posts).toEqual({ total: 2, discarded: 1, partial: 1, awaitingRead: 1 })
+    expect(progress.posts).toEqual({ total: 3, discarded: 1, partial: 2, awaitingRead: 1 })
   })
 })

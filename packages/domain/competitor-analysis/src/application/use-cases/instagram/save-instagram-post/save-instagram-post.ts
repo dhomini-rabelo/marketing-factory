@@ -7,12 +7,16 @@ import { resolveInstagramCollection } from '@domain/competitor-analysis/applicat
 import { buildInstagramPost } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/build-instagram-post'
 import type { InstagramPostDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
 import {
+  dropUnexpectedReasons,
   mergeInstagramPost,
   mergeInstagramPostTopics,
 } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/merge-instagram-post'
 import { readPostCode } from '@domain/competitor-analysis/application/utils/read-post-code'
 import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
-import { validateInstagramPost } from '@domain/competitor-analysis/application/validation/instagram-post'
+import {
+  checkRepeatedTopics,
+  validateInstagramPost,
+} from '@domain/competitor-analysis/application/validation/instagram-post'
 
 interface Payload {
   projectId: string
@@ -41,16 +45,17 @@ export class SaveInstagramPostUseCase implements UseCase<Payload, Response> {
       collectionId: payload.collectionId,
     })
 
-    this.checkLink(payload)
+    this.checkDelivery(payload)
 
     return this.saveDelivery(collection.id, payload)
   }
 
-  private checkLink({ code, delivery }: Payload): void {
+  private checkDelivery({ code, delivery }: Payload): void {
     const isSamePost = readPostCode(delivery.link)?.code === code
 
     validateFieldIssues([
       isSamePost ? null : { field: 'link', code: CompetitorAnalysisErrorCode.INVALID_URL },
+      ...checkRepeatedTopics(delivery.topics ?? []),
     ])
   }
 
@@ -60,13 +65,14 @@ export class SaveInstagramPostUseCase implements UseCase<Payload, Response> {
   ): Promise<Response> {
     const stored = await this.repos.instagramPost.findPost({ collectionId, code })
     const delivered = buildInstagramPost({ collectionId, code, delivery })
-    const state = this.mergeState(stored, delivered, delivery)
+    const merged = this.mergeState(stored, delivered, delivery)
+    const isCompetitorAccount = await this.isCompetitorAccount(collectionId, merged.post.account)
+    const state = {
+      ...merged,
+      post: dropUnexpectedReasons({ post: merged.post, isCompetitorAccount }),
+    }
 
-    validateInstagramPost({
-      ...state,
-      delivered,
-      isCompetitorAccount: await this.isCompetitorAccount(collectionId, state.post.account),
-    })
+    validateInstagramPost({ ...state, delivered, isCompetitorAccount })
     await this.repos.instagramPost.savePost(state)
 
     return { ...state, wasCreated: !stored }

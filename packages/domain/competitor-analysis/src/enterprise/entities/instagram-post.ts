@@ -31,11 +31,13 @@ export enum InstagramTimesNormalReason {
   NOT_IN_VIDEO_TAB = 'not-in-video-tab',
   VIDEO_TAB_VIEWS_NOT_MEASURED = 'video-tab-views-not-measured',
   FEWER_THAN_FIVE_OTHER_VIDEOS = 'fewer-than-5-other-videos',
+  NORMAL_IS_ZERO = 'normal-is-zero',
 }
 
 export enum InstagramViewsPerFollowerReason {
   PUBLIC_PAGE_VIEWS_NOT_MEASURED = 'public-page-views-not-measured',
   FOLLOWERS_NOT_MEASURED = 'followers-not-measured',
+  FOLLOWERS_IS_ZERO = 'followers-is-zero',
 }
 
 export interface InstagramSpeechSegment {

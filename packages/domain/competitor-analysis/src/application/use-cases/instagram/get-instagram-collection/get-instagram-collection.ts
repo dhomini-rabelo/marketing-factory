@@ -1,4 +1,5 @@
 import { UseCase, createID } from '@domain/base'
+import type { InstagramPostState } from '@domain/competitor-analysis/application/repositories/instagram-post'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
 import {
   InstagramCollectionUsage,
@@ -63,7 +64,7 @@ export class GetInstagramCollectionUseCase implements UseCase<
     collection: InstagramCollection,
   ): Promise<InstagramCollectionProgress['posts']> {
     const states = await this.repos.instagramPost.listPosts(collection.id)
-    const libraryStates = states.filter(hasConfirmedTopic)
+    const keptStates = states.filter((state) => !this.isDiscarded(state))
     const selected = selectPostsToRead({
       links: await this.repos.instagramSession.listLinks(collection.id),
       profiles: await this.repos.instagramSession.listProfiles(collection.id),
@@ -73,10 +74,14 @@ export class GetInstagramCollectionUseCase implements UseCase<
     const savedCodes = new Set(states.map(({ post }) => post.code))
 
     return {
-      total: libraryStates.length,
-      discarded: states.length - libraryStates.length,
-      partial: libraryStates.filter(({ post }) => Object.keys(post.notMeasured).length > 0).length,
+      total: keptStates.length,
+      discarded: states.length - keptStates.length,
+      partial: keptStates.filter(({ post }) => Object.keys(post.notMeasured).length > 0).length,
       awaitingRead: selected.filter(({ code }) => !savedCodes.has(code)).length,
     }
+  }
+
+  private isDiscarded(state: InstagramPostState): boolean {
+    return state.topics.length > 0 && !hasConfirmedTopic(state)
   }
 }
