@@ -11905,11 +11905,11 @@
           "url": null,
           "example": false
         },
-        "conclusionId": "c-3"
+        "conclusionId": "c-4"
       },
       {
         "title": "Demonstração na tela",
-        "reason": "Mostra o produto sem depender de criador e aparece nos dois mercados.",
+        "reason": "Mostra o produto sem depender de criador e aparece nos dois mercados. Como visualização sozinha não traz cliente, quem assiste precisa ver o que o produto faz.",
         "proof": "6 de 12 anúncios do Brasil são demonstração",
         "evidence": {
           "origin": "annotation",
@@ -11920,19 +11920,19 @@
           "url": "https://example.com/anuncios/6",
           "example": true
         },
-        "conclusionId": "c-3"
+        "conclusionId": "c-2"
       },
       {
-        "title": "Carrossel",
-        "reason": "Os únicos carrosséis vistos são anúncios do exterior, como \"Stop typing while your client is talking.\" No Brasil foi procurado e nada foi encontrado, então é uma aposta a testar.",
-        "proof": "2 de 12 anúncios do exterior são carrossel, um entre os 18% e outro entre os 29% com mais cliques",
+        "title": "Esquete de escritório",
+        "reason": "É o que a tl;dv faz na própria conta: cena de escritório com pouco produto. Dá para gravar no celular, com quem trabalha na empresa.",
+        "proof": "6 dos 22 vídeos descritos são esquetes da tl;dv",
         "evidence": {
           "origin": "annotation",
           "kind": "hypothesis",
-          "tool": "Creative Center",
-          "queryNumber": 27,
+          "tool": "TikTok One",
+          "queryNumber": 12,
           "collectedAt": "2026-12-20",
-          "url": "https://example.com/anuncios/8",
+          "url": null,
           "example": true
         },
         "conclusionId": "c-3"
@@ -11967,7 +11967,7 @@
           "url": null,
           "example": false
         },
-        "conclusionId": "c-4"
+        "conclusionId": "c-1"
       },
       {
         "title": "@gui.estagio.ex",
@@ -11982,7 +11982,7 @@
           "url": null,
           "example": false
         },
-        "conclusionId": "c-5"
+        "conclusionId": "c-3"
       }
     ],
     "tests": [
@@ -12049,28 +12049,29 @@
         "tone": "informal",
         "publications": 3,
         "metric": "7 dias depois de cada publicação: a mediana de visualizações e as interações (curtidas, comentários e compartilhamentos) divididas pelas visualizações",
-        "title": "Carrossel",
-        "formatTitle": "Carrossel",
-        "format": "carrossel",
-        "openingExample": "5 coisas que somem quando ninguém faz a ata.",
+        "title": "Esquete de escritório",
+        "formatTitle": "Esquete de escritório",
+        "format": "vídeo, esquete",
+        "openingExample": "Quem ficou de fazer a ata? (silêncio na sala)",
         "inspiredByIds": [
-          "ad-8"
+          "V1",
+          "video-gui.estagio"
         ],
-        "unknown": "Nenhum carrossel apareceu no Brasil; os 2 vistos são do exterior e falam de outro tema.",
+        "unknown": "Se a esquete funciona para uma marca pouco conhecida.",
         "evidence": {
           "origin": "annotation",
           "kind": "hypothesis",
-          "tool": "Creative Center",
-          "queryNumber": 27,
+          "tool": "TikTok One",
+          "queryNumber": 12,
           "collectedAt": "2026-12-20",
-          "url": "https://example.com/anuncios/8",
+          "url": null,
           "example": true
         },
         "from": {
-          "type": "gap",
-          "id": "gap-1"
+          "type": "pain",
+          "id": "x-4"
         },
-        "accountHistory": "A conta do Cally ainda não publicou \"carrossel\"; não há número próprio para comparar."
+        "accountHistory": "A conta do Cally ainda não publicou \"vídeo, esquete\"; não há número próprio para comparar."
       }
     ]
   }
