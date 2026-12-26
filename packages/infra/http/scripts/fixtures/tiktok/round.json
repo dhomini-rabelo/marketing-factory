@@ -7081,7 +7081,7 @@
         "finding": "Nenhum horário passa do normal por mais de 5%.",
         "sample": "só os cerca de 25% que agendam em hora local, numa base de 11,5 milhões de posts em 9 redes, de agosto a outubro de 2026",
         "measuredBy": "Zernio, que vende ferramenta de publicação",
-        "doesNotProve": "Que o horário não importe para o público do Cally.",
+        "doesNotProve": "Que o horário não importe para o público do seu produto.",
         "evidence": {
           "origin": "web",
           "kind": "fact",
@@ -11052,10 +11052,10 @@
   },
   "opportunities": {
     "opening": {
-      "question": "O que sobra para o Cally?",
+      "question": "O que sobra para o seu produto?",
       "answers": {
         "brazil": "Três assuntos para testar: a transcrição em português posta à prova, anotar sem robô na chamada e o que a lei pede para gravar. São apostas: a dúvida apareceu no que foi lido, mas não contamos os vídeos que já respondem a ela. Sobre o formato do vídeo, não achei caso brasileiro de software.",
-        "abroad": "Entre as queixas lidas estão cobrança, robô que entra sem convite e erro sobre quem falou. A do robô já tem resposta anunciada por um concorrente, a Fathom. No TikTok, ficam duas dúvidas a testar: esquete ou demonstração, e conta da marca ou criadores. Os casos publicados não dizem qual serve ao Cally."
+        "abroad": "Entre as queixas lidas estão cobrança, robô que entra sem convite e erro sobre quem falou. A do robô já tem resposta anunciada por um concorrente, a Fathom. No TikTok, ficam duas dúvidas a testar: esquete ou demonstração, e conta da marca ou criadores. Os casos publicados não dizem qual serve ao seu produto."
       },
       "certainty": "baixa",
       "certaintyReason": "A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo vem de anúncios e vídeos de exemplo.",
@@ -11632,7 +11632,7 @@
           ]
         },
         "contentTheme": null,
-        "suggests": "Antes de prometer atendimento em português, confirmar se o Cally vai oferecer.",
+        "suggests": "Antes de prometer atendimento em português, confirmar se o seu produto vai oferecer.",
         "doesNotProve": "Que o brasileiro se queixe disso: nenhuma frase daqui foi achada."
       },
       {
