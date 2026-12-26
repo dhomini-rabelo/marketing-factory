@@ -1,17 +1,29 @@
-import type { TiktokTestSuggestion } from '@/api/models/tiktok-round-data'
+import { TiktokMarket, type TiktokTestSuggestion } from '@/api/models/tiktok-round-data'
 import { OpportunitiesCreatorsTable } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-creators-table'
 import { OpportunitiesFormatCard } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-format-card'
 import { OpportunitiesTestBlock } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-test-block'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { findInspirations } from '@/pages/channel/tiktok/utils/inspirations'
 
 const MAX_SUGGESTIONS = 3
 
-function describeShortage(count: number, one: string, many: string): string {
-  if (count === 0) return `Nenhum ${one}: a evidência desta rodada não sustenta uma sugestão.`
+type Shortage = {
+  count: number
+  one: string
+  many: string
+  notCollectedReason?: string
+}
 
-  return `Menos de 3 ${many}: a evidência desta rodada não sustenta mais que ${count}.`
+function describeShortage({ count, one, many, notCollectedReason }: Shortage): string {
+  const subject = count === 0 ? `Nenhum ${one}` : `Menos de 3 ${many}`
+
+  if (notCollectedReason) return `${subject}: ${notCollectedReason}.`
+
+  const limit = count === 0 ? 'uma sugestão' : `mais que ${count}`
+
+  return `${subject}: a evidência desta rodada não sustenta ${limit}.`
 }
 
 function describeWarning(tests: TiktokTestSuggestion[]): string {
@@ -34,6 +46,10 @@ export function OpportunitiesSuggestions() {
     tests.flatMap((test) => test.inspiredByIds),
   )
   const evidences = [...formats, ...creatorsToContact, ...tests, ...inspirations].map((item) => item.evidence)
+  const hasBrazilianCreators = round.data.creators.fromTool.some((creator) => creator.market === TiktokMarket.BRAZIL)
+  const creatorsReason = hasBrazilianCreators
+    ? undefined
+    : explainEmpty(round.data, { part: CollectedPart.CREATORS, market: TiktokMarket.BRAZIL })
 
   return (
     <>
@@ -56,7 +72,7 @@ export function OpportunitiesSuggestions() {
       </div>
       {formats.length < MAX_SUGGESTIONS && (
         <p className="text-[12.5px] font-semibold text-attention">
-          {describeShortage(formats.length, 'formato sugerido', 'formatos')}
+          {describeShortage({ count: formats.length, one: 'formato sugerido', many: 'formatos' })}
         </p>
       )}
       {tests.length > 0 && (
@@ -68,7 +84,12 @@ export function OpportunitiesSuggestions() {
       {creatorsToContact.length > 0 && <OpportunitiesCreatorsTable suggestions={creatorsToContact} />}
       {creatorsToContact.length < MAX_SUGGESTIONS && (
         <p className="text-[12.5px] font-semibold text-attention">
-          {describeShortage(creatorsToContact.length, 'criador do Brasil sugerido', 'criadores')}
+          {describeShortage({
+            count: creatorsToContact.length,
+            one: 'criador do Brasil sugerido',
+            many: 'criadores',
+            notCollectedReason: creatorsReason,
+          })}
         </p>
       )}
     </>

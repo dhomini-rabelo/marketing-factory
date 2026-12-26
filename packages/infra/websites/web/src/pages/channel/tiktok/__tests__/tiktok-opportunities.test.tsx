@@ -9,6 +9,7 @@ import {
   TiktokTone,
   TiktokVideoGroup,
   type TiktokAd,
+  type TiktokCreator,
   type TiktokCrossReadingRow,
   type TiktokDescribedVideo,
   type TiktokGap,
@@ -22,6 +23,7 @@ import {
   makeTiktokAd,
   makeTiktokAnnotationEvidence,
   makeTiktokContentSheet,
+  makeTiktokCreator,
   makeTiktokDescribedVideo,
   makeTiktokRoundData,
   makeTiktokWebEvidence,
@@ -80,6 +82,7 @@ type RenderOpportunitiesOptions = {
   ads?: TiktokAd[]
   describedVideos?: TiktokDescribedVideo[]
   openedPages?: TiktokWebResearch['pages']
+  fromTool?: TiktokCreator[]
 }
 
 function renderOpportunities({
@@ -87,6 +90,7 @@ function renderOpportunities({
   ads = [],
   describedVideos = [],
   openedPages,
+  fromTool = [],
 }: RenderOpportunitiesOptions = {}) {
   const base = makeTiktokRoundData()
 
@@ -95,7 +99,7 @@ function renderOpportunities({
       summary: base.summary,
       web: { ...base.web, pages: openedPages ?? base.web.pages },
       content: { ...base.content, ads, describedVideos },
-      creators: { ...base.creators, fromTool: [] },
+      creators: { ...base.creators, fromTool },
       opportunities: {
         ...base.opportunities,
         crossReading: [makeRow()],
@@ -466,6 +470,7 @@ describe('opportunities chapter: suggestions and tests', () => {
   it('says why there are fewer than 3 suggestions', () => {
     renderOpportunities({
       opportunities: { formats: [makeSuggestion('Vídeo')], creatorsToContact: [makeSuggestion('@ana')], tests: [] },
+      fromTool: [makeTiktokCreator()],
     })
 
     expect(
@@ -477,7 +482,10 @@ describe('opportunities chapter: suggestions and tests', () => {
   })
 
   it('explains that no suggestion is sustained by the evidence', () => {
-    renderOpportunities({ opportunities: { formats: [], creatorsToContact: [], tests: [] } })
+    renderOpportunities({
+      opportunities: { formats: [], creatorsToContact: [], tests: [] },
+      fromTool: [makeTiktokCreator()],
+    })
 
     expect(
       screen.getByText('Nenhum formato sugerido: a evidência desta rodada não sustenta uma sugestão.'),
@@ -486,6 +494,23 @@ describe('opportunities chapter: suggestions and tests', () => {
       screen.getByText('Nenhum criador do Brasil sugerido: a evidência desta rodada não sustenta uma sugestão.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('table', { name: 'Criador do Brasil para procurar' })).not.toBeInTheDocument()
+  })
+
+  it('says why the Brazilian creators were not searched instead of blaming the evidence', () => {
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<OpportunitiesSection />, {
+      data: {
+        creators: { ...data.creators, fromTool: [makeTiktokCreator({ market: TiktokMarket.ABROAD })] },
+        opportunities: { ...data.opportunities, creatorsToContact: [] },
+        queries: [],
+        notCollected: [{ item: 'TikTok One', reason: 'sem conta de anunciante' }],
+      },
+    })
+
+    const notice = screen.getByText(/Nenhum criador do Brasil sugerido/)
+    expect(notice).toHaveTextContent('Nenhum criador do Brasil sugerido: não coletado:')
+    expect(notice).not.toHaveTextContent('não sustenta')
   })
 
   it('compares the new videos with each other when the account has no history', () => {
