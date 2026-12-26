@@ -149,14 +149,14 @@ describe('SaveXCategoryUseCase', () => {
     ])
   })
 
-  it('refuses signals of another origin and the eleventh topic of the round', async () => {
+  it('refuses signals of another origin and the sixteenth topic of the round', async () => {
     xRoundRepository.documents.push(
       makeXRoundDocument({
         kind: XRoundDocumentKind.CREATORS,
         roundId: round.id,
         data: {
           ...makeXCreatorsDocument(),
-          signals: Array.from({ length: 10 }, (_, index) =>
+          signals: Array.from({ length: 15 }, (_, index) =>
             makeXSignal({ topic: `topic ${index}` }),
           ),
         },

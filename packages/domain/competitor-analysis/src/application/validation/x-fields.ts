@@ -11,6 +11,7 @@ import { isXDate } from '@domain/competitor-analysis/application/validation/x-ro
 
 export const X_MAX_LENGTH = {
   SIGNAL_ID: 20,
+  SHORT_LINK: 120,
   NAME: 120,
   SHORT_TEXT: 200,
   QUOTE: 280,
@@ -133,8 +134,13 @@ export function checkXOptionalLink(input: {
   return checkXLink({ field: input.field, value: input.value })
 }
 
-export function checkXPostUrl(input: { field: string; value: string }): FieldIssue | null {
-  const lengthIssue = checkTextField({ ...input, maxLength: X_MAX_LENGTH.LINK })
+export function checkXPostUrl(input: {
+  field: string
+  value: string
+  maxLength?: number
+}): FieldIssue | null {
+  const { maxLength = X_MAX_LENGTH.LINK } = input
+  const lengthIssue = checkTextField({ ...input, maxLength })
 
   if (lengthIssue || getXPostNumber(input.value)) {
     return lengthIssue

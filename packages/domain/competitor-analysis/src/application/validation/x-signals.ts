@@ -23,7 +23,7 @@ import {
   XSignalOrigin,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 
-export const X_ROUND_MAX_SIGNAL_TOPICS = 10
+export const X_ROUND_MAX_SIGNAL_TOPICS = 15
 
 export function checkXSignals(input: {
   signals: XInput<XSignal>[]
@@ -87,6 +87,13 @@ function checkSignal(input: {
     originIssue || sourceUrlIssue
       ? null
       : checkXReference({ field: `${field}.sourceUrl`, isKnown: isKnownSource(signal) }),
+    signal.itemUrl === null
+      ? null
+      : checkXPostUrl({
+          field: `${field}.itemUrl`,
+          value: signal.itemUrl,
+          maxLength: X_MAX_LENGTH.SHORT_LINK,
+        }),
     checkXForbidden({
       field: `${field}.brandReplied`,
       isForbidden: signal.brandReplied !== null && signal.origin !== XSignalOrigin.REPLY,

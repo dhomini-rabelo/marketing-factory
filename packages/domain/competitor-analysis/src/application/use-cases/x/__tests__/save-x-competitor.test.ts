@@ -23,6 +23,7 @@ import {
   XCoverageStatus,
   XPostSource,
   XProfileStatus,
+  XSearchStatus,
   XSignalOrigin,
   XStageStatus,
   XVideoWatched,
@@ -529,12 +530,76 @@ describe('SaveXCompetitorUseCase', () => {
     ])
   })
 
-  it('limits the topics of the round to ten, not counting the replaced document', async () => {
+  it('accepts a search query of 200 characters and refuses a longer one', async () => {
+    const withQuery = (length: number) => ({
+      status: XCollectionStatus.PARTIAL,
+      mentionSearches: [
+        {
+          query: 'a'.repeat(length),
+          purpose: null,
+          status: XSearchStatus.DONE,
+          resultsRead: 0,
+          valid: 0,
+          start: null,
+          end: null,
+          reachedLimit: null,
+          outcome: null,
+        },
+      ],
+    })
+
+    expect(await listIssues(withQuery(201))).toEqual(['mentionSearches[0].query:TOO_LONG'])
+    await expect(save(makeXCompetitorDocument(withQuery(200)))).resolves.toBeDefined()
+  })
+
+  it('saves the link of a signal item without its author', async () => {
+    const response = await save(
+      makeXCompetitorDocument({
+        status: XCollectionStatus.PARTIAL,
+        posts: [makeXPost()],
+        signals: [
+          makeXSignal({
+            id: 's1',
+            sourceUrl: 'https://x.com/i/status/100',
+            itemUrl: 'https://x.com/someone/status/555?s=20',
+          }),
+        ],
+      }),
+    )
+
+    expect(response.competitor.props.data.signals[0].itemUrl).toBe('https://x.com/i/status/555')
+  })
+
+  it('refuses a signal item link that is not a short post link', async () => {
+    const issues = await listIssues({
+      status: XCollectionStatus.PARTIAL,
+      posts: [makeXPost()],
+      signals: [
+        makeXSignal({
+          id: 's1',
+          sourceUrl: 'https://x.com/i/status/100',
+          itemUrl: 'https://example.com/post',
+        }),
+        makeXSignal({
+          id: 's2',
+          sourceUrl: 'https://x.com/i/status/100',
+          itemUrl: `https://example.com/${'a'.repeat(120)}`,
+        }),
+      ],
+    })
+
+    expect(issues).toEqual([
+      'signals[0].itemUrl:INVALID_POST_URL',
+      'signals[1].itemUrl:TOO_LONG',
+    ])
+  })
+
+  it('limits the topics of the round to fifteen, not counting the replaced document', async () => {
     const makeSignals = (topics: string[]) =>
       topics.map((topic, index) =>
         makeXSignal({ id: `s${index}`, topic, sourceUrl: 'https://x.com/i/status/100' }),
       )
-    const topics = Array.from({ length: 9 }, (_, index) => `topic ${index}`)
+    const topics = Array.from({ length: 14 }, (_, index) => `topic ${index}`)
     const withTopics = (signalTopics: string[]) =>
       makeXCompetitorDocument({
         status: XCollectionStatus.PARTIAL,
@@ -549,7 +614,7 @@ describe('SaveXCompetitorUseCase', () => {
     const response = await save(withTopics([' TOPIC 0 ', 'new topic']))
 
     expect(response.wasCreated).toBe(false)
-    await expect(save(withTopics(['tenth', 'eleventh']))).rejects.toMatchObject({
+    await expect(save(withTopics(['fifteenth', 'sixteenth']))).rejects.toMatchObject({
       fields: [{ field: 'signals[1].topic', code: 'TOO_MANY_ITEMS' }],
     })
   })
