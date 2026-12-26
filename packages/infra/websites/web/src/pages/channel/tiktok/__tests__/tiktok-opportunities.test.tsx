@@ -5,16 +5,23 @@ import {
   TiktokEvidenceMarket,
   TiktokGapMissing,
   TiktokMarket,
+  TiktokTestOrigin,
+  TiktokTone,
+  TiktokVideoGroup,
   type TiktokAd,
   type TiktokCrossReadingRow,
+  type TiktokDescribedVideo,
   type TiktokGap,
   type TiktokOpportunitiesStudy,
+  type TiktokSuggestion,
+  type TiktokTestSuggestion,
 } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
   makeTiktokAd,
   makeTiktokAnnotationEvidence,
   makeTiktokContentSheet,
+  makeTiktokDescribedVideo,
   makeTiktokRoundData,
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
@@ -70,19 +77,25 @@ function makeGap(overrides: Partial<TiktokGap> = {}): TiktokGap {
 type RenderOpportunitiesOptions = {
   opportunities?: Partial<TiktokOpportunitiesStudy>
   ads?: TiktokAd[]
+  describedVideos?: TiktokDescribedVideo[]
 }
 
-function renderOpportunities({ opportunities, ads = [] }: RenderOpportunitiesOptions = {}) {
+function renderOpportunities({ opportunities, ads = [], describedVideos = [] }: RenderOpportunitiesOptions = {}) {
   const base = makeTiktokRoundData()
 
   return renderTiktokRound(<OpportunitiesSection />, {
     data: {
-      content: { ...base.content, ads },
+      summary: base.summary,
+      content: { ...base.content, ads, describedVideos },
       creators: { ...base.creators, fromTool: [] },
       opportunities: {
         ...base.opportunities,
         crossReading: [makeRow()],
         gaps: [],
+        formats: base.opportunities.formats.map((format) => ({
+          ...format,
+          conclusionId: base.summary.conclusions[0].id,
+        })),
         ...opportunities,
       },
     },
@@ -290,5 +303,177 @@ describe('opportunities chapter: empty spaces', () => {
 
     expect(screen.getByRole('heading', { name: 'Espaços vazios' })).toBeInTheDocument()
     expect(screen.getByText('nenhum espaço vazio achado nas páginas abertas')).toBeInTheDocument()
+  })
+})
+
+function makeSuggestion(title: string, overrides: Partial<TiktokSuggestion> = {}): TiktokSuggestion {
+  return {
+    title,
+    reason: `reason of ${title}`,
+    proof: `proof of ${title}`,
+    conclusionId: 'unknown',
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+function makeTest(formatTitle: string, overrides: Partial<TiktokTestSuggestion> = {}): TiktokTestSuggestion {
+  return {
+    title: `test of ${formatTitle}`,
+    formatTitle,
+    format: 'vertical screen recording',
+    theme: 'meeting notes',
+    tone: TiktokTone.INFORMAL,
+    openingExample: 'You left the meeting. What now?',
+    inspiredByIds: [],
+    publications: 3,
+    metric: 'saves',
+    unknown: 'whether it works in Brazil',
+    from: { type: TiktokTestOrigin.PAIN, id: 'row-1' },
+    accountHistory: null,
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+function readCard(title: string) {
+  return screen.getByRole('article', { name: title })
+}
+
+describe('opportunities chapter: suggestions and tests', () => {
+  it('suggests up to 3 formats and 3 creators, each with reason, evidence and the conclusion it came from', () => {
+    const conclusion = makeTiktokRoundData().summary.conclusions[0]
+    const fromConclusion = { conclusionId: conclusion.id }
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<OpportunitiesSection />, {
+      data: {
+        summary: { ...data.summary, conclusions: [{ ...conclusion, text: 'short videos win attention' }] },
+        opportunities: {
+          ...data.opportunities,
+          formats: ['Vídeo', 'Carrossel', 'Imagem'].map((title) => makeSuggestion(title, fromConclusion)),
+          creatorsToContact: ['@ana', '@bia', '@caio'].map((title) => makeSuggestion(title, fromConclusion)),
+          tests: [],
+        },
+      },
+    })
+
+    expect(screen.getByText(/o que testar e quem procurar, pela rodada de/)).toBeInTheDocument()
+    for (const title of ['Vídeo', 'Carrossel', 'Imagem']) {
+      expect(readCard(title)).toHaveTextContent(`reason of ${title}`)
+      expect(readCard(title)).toHaveTextContent(`proof of ${title}`)
+      expect(readCard(title)).toHaveTextContent('visto em')
+      expect(readCard(title)).toHaveTextContent('Saiu de: short videos win attention')
+      expect(readCard(title)).toHaveTextContent('nenhum teste sugerido para este formato')
+    }
+    const creators = within(screen.getByRole('table', { name: 'Criador do Brasil para procurar' }))
+    for (const handle of ['@ana', '@bia', '@caio']) {
+      const row = creators.getByRole('row', { name: new RegExp(handle) })
+      expect(row).toHaveTextContent(`reason of ${handle}`)
+      expect(row).toHaveTextContent(`proof of ${handle}`)
+      expect(row).toHaveTextContent('visto em')
+      expect(row).toHaveTextContent('Saiu de: short videos win attention')
+    }
+    expect(screen.queryByText(/Menos de 3/)).not.toBeInTheDocument()
+  })
+
+  it('describes each test, the pain or empty space it came from and what inspired it', () => {
+    renderOpportunities({
+      opportunities: {
+        formats: [makeSuggestion('Vídeo'), makeSuggestion('Carrossel')],
+        gaps: [makeGap()],
+        tests: [
+          makeTest('Vídeo', { inspiredByIds: ['ad-a'] }),
+          makeTest('Carrossel', { from: { type: TiktokTestOrigin.GAP, id: 'gap-1' } }),
+        ],
+      },
+      ads: [makeAdAbout('meeting notes', { id: 'ad-a', opening: 'nobody wrote it down', advertiser: 'Noter' })],
+    })
+
+    const video = readCard('Vídeo')
+    expect(video).toHaveTextContent('“You left the meeting. What now?”')
+    expect(video).toHaveTextContent('Formatovertical screen recording')
+    expect(video).toHaveTextContent('Temameeting notes')
+    expect(video).toHaveTextContent('Tominformal')
+    expect(video).toHaveTextContent('Publicações3')
+    expect(video).toHaveTextContent('Compararsaves')
+    expect(video).toHaveTextContent('Ainda não se sabewhether it works in Brazil')
+    expect(video).toHaveTextContent('Dorforgetting what was agreed · Brasil')
+    expect(video).toHaveTextContent('“nobody wrote it down”')
+    expect(video).toHaveTextContent('Noter')
+    expect(readCard('Carrossel')).toHaveTextContent('Espaço vazionobody promises the next step')
+    expect(readCard('Carrossel')).toHaveTextContent('nenhum anúncio ou vídeo anotado')
+    expect(screen.getByText(/Com 3 publicações por formato/)).toHaveTextContent('não é prova')
+  })
+
+  it('keeps a test that names no suggested format', () => {
+    renderOpportunities({ opportunities: { formats: [], tests: [makeTest('Vídeo', { formatTitle: undefined })] } })
+
+    expect(readCard('test of Vídeo')).toHaveTextContent('You left the meeting. What now?')
+  })
+
+  it('says why there are fewer than 3 suggestions', () => {
+    renderOpportunities({
+      opportunities: { formats: [makeSuggestion('Vídeo')], creatorsToContact: [makeSuggestion('@ana')], tests: [] },
+    })
+
+    expect(
+      screen.getByText('Menos de 3 formatos: a evidência desta rodada não sustenta mais que 1.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Menos de 3 criadores: a evidência desta rodada não sustenta mais que 1.'),
+    ).toBeInTheDocument()
+  })
+
+  it('explains that no suggestion is sustained by the evidence', () => {
+    renderOpportunities({ opportunities: { formats: [], creatorsToContact: [], tests: [] } })
+
+    expect(
+      screen.getByText('Nenhum formato sugerido: a evidência desta rodada não sustenta uma sugestão.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('Nenhum criador do Brasil sugerido: a evidência desta rodada não sustenta uma sugestão.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Criador do Brasil para procurar' })).not.toBeInTheDocument()
+  })
+
+  it('compares the new videos with each other when the account has no history', () => {
+    renderOpportunities({
+      opportunities: {
+        formats: [makeSuggestion('Vídeo'), makeSuggestion('Carrossel')],
+        tests: [makeTest('Vídeo'), makeTest('Carrossel', { accountHistory: 'two carousels, few saves' })],
+      },
+    })
+
+    expect(screen.getByText(/compare os vídeos novos entre si/)).toBeInTheDocument()
+    expect(readCard('Vídeo')).toHaveTextContent('Históricosem número próprio da conta')
+    expect(readCard('Carrossel')).toHaveTextContent('Históricotwo carousels, few saves')
+  })
+
+  it('never turns a banned video into the inspiration of a test', () => {
+    renderOpportunities({
+      opportunities: {
+        formats: [makeSuggestion('Vídeo')],
+        tests: [makeTest('Vídeo', { inspiredByIds: ['banned-video', 'allowed-video'] })],
+      },
+      describedVideos: [
+        makeTiktokDescribedVideo({ id: 'banned-video', opening: 'hidden ad', group: TiktokVideoGroup.BANNED }),
+        makeTiktokDescribedVideo({ id: 'allowed-video', opening: 'open demo' }),
+      ],
+    })
+
+    expect(readCard('Vídeo')).toHaveTextContent('“open demo”')
+    expect(screen.queryByText(/hidden ad/)).not.toBeInTheDocument()
+  })
+
+  it('marks the invented items of the part as examples', () => {
+    renderOpportunities({
+      opportunities: {
+        formats: [makeSuggestion('Vídeo', { evidence: makeTiktokAnnotationEvidence({ example: true }) })],
+        tests: [],
+      },
+    })
+
+    expect(screen.getByText('Os itens com o selo “exemplo” são inventados para mostrar a tela.')).toBeInTheDocument()
   })
 })
