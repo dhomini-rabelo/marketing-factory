@@ -56,6 +56,7 @@ function buildMentions({ company, companyIndex, collectedAt, rivals }: Competito
       language: 'pt',
       stance: mention.stance,
       rivals: mention.stance === 'comparison' ? [rivals[index % rivals.length]] : [],
+      speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
       metrics: buildMetrics(likes),
       metricsApproximate: false,
     }

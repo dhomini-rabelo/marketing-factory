@@ -1,9 +1,8 @@
 import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
 import type {
-  XAgendaItem,
-  XAvoidItem,
   XConclusion,
   XGap,
+  XSaturatedItem,
   XSynthesisDocument,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
@@ -22,10 +21,9 @@ type XWithEvidenceInput<Item> = Omit<XInput<Item>, 'evidence'> & {
 
 export type XSynthesisInput = Omit<
   XInput<XSynthesisDocument>,
-  'conclusions' | 'gaps' | 'agenda' | 'avoid'
+  'conclusions' | 'gaps' | 'saturated'
 > & {
   conclusions: XWithEvidenceInput<XConclusion>[]
   gaps: XWithEvidenceInput<XGap>[]
-  agenda: XWithEvidenceInput<XAgendaItem>[]
-  avoid: XWithEvidenceInput<XAvoidItem>[]
+  saturated: XWithEvidenceInput<XSaturatedItem>[]
 }

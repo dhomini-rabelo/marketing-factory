@@ -1,8 +1,10 @@
 import type { XIndicator } from '@domain/competitor-analysis/application/utils/build-x-indicators/x-indicator'
-import { normalizeXHandle } from '@domain/competitor-analysis/application/utils/x-handles'
 import { toXReferenceKey } from '@domain/competitor-analysis/application/utils/x-url'
 import type { XSynthesisReferences } from '@domain/competitor-analysis/application/validation/x-synthesis/x-synthesis-references'
-import type { XCompetitorData } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
+import {
+  XCompetitorData,
+  XSpeakerInterest,
+} from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
   XRoundDocument,
   XRoundDocumentKind,
@@ -18,18 +20,25 @@ export function listXSynthesisReferences(input: {
   const creators = findXRoundDocument(input.documents, XRoundDocumentKind.CREATORS)?.data
   const category = findXRoundDocument(input.documents, XRoundDocumentKind.CATEGORY)?.data
   const competitorDocuments = input.competitors.map((competitor) => competitor.props.data)
-  const posts = competitorDocuments.flatMap((document) => [
-    ...document.posts,
-    ...document.representatives.flatMap((representative) => representative.posts),
-  ])
+  const posts = competitorDocuments.flatMap((document) => document.posts)
+  const personPosts = competitorDocuments.flatMap((document) =>
+    document.representatives.flatMap((representative) => representative.posts),
+  )
+  const categoryPosts = [...(category?.posts ?? []), ...(category?.requests ?? [])]
   const videos = creators?.creators.flatMap((creator) => creator.videos) ?? []
   const mentions = competitorDocuments.flatMap((document) => document.mentions)
 
+  const quotableMentions = mentions.filter(
+    (mention) => mention.speaker?.interest === XSpeakerInterest.NONE_DECLARED,
+  )
+
   return {
     postKeys: toUrlKeys(posts),
+    personPostKeys: toUrlKeys(personPosts),
+    categoryPostKeys: toUrlKeys(categoryPosts),
     videoKeys: toUrlKeys(videos),
     mentionKeys: toUrlKeys(mentions),
-    conversationKeys: toUrlKeys([...mentions, ...(category?.requests ?? [])]),
+    quotableMentionKeys: toUrlKeys(quotableMentions),
     competitorSignalIds: new Map(
       input.competitors.map((competitor) => [
         competitor.props.normalizedName,
@@ -44,9 +53,6 @@ export function listXSynthesisReferences(input: {
       input.indicators
         .filter((indicator) => indicator.value !== null)
         .map((indicator) => indicator.key),
-    ),
-    creatorHandles: new Set(
-      creators?.creators.map((creator) => normalizeXHandle(creator.handle)) ?? [],
     ),
   }
 }

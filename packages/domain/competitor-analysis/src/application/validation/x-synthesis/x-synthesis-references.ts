@@ -2,14 +2,15 @@ import { XSignalDocumentSource } from '@domain/competitor-analysis/enterprise/en
 
 export type XSynthesisReferences = {
   postKeys: Set<string>
+  personPostKeys: Set<string>
+  categoryPostKeys: Set<string>
   videoKeys: Set<string>
   mentionKeys: Set<string>
-  conversationKeys: Set<string>
+  quotableMentionKeys: Set<string>
   competitorSignalIds: Map<string, Set<string>>
   documentSignalIds: Record<
     XSignalDocumentSource.CREATORS | XSignalDocumentSource.CATEGORY,
     Set<string>
   >
   indicatorKeys: Set<string>
-  creatorHandles: Set<string>
 }

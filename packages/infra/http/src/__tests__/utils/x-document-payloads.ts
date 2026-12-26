@@ -319,7 +319,7 @@ export function buildXCategory() {
 export function buildXSynthesis() {
   const evidence = [
     { kind: 'post', url: VIDEO_POST_URL },
-    { kind: 'post', url: REPRESENTATIVE_POST_URL },
+    { kind: 'person_post', url: REPRESENTATIVE_POST_URL },
     { kind: 'video', url: CREATOR_VIDEO_URL },
     { kind: 'mention', url: MENTION_URL },
     { kind: 'signal', source: 'competitor', competitor: 'tl;dv', id: 's1' },
@@ -334,47 +334,35 @@ export function buildXSynthesis() {
     writtenAt: X_COLLECTED_AT,
     conclusions: [
       {
+        chapter: 'posts',
         title: 'Vídeo curto vence',
         support: 'Os vídeos têm mais interações',
-        forUs: 'Gravar demos curtas',
+        certainty: 'medium',
+        certaintyReason: 'Só uma empresa lida',
         limit: 'Amostra pequena',
         evidence,
       },
+      {
+        chapter: 'category',
+        title: 'Pedem indicação',
+        support: 'Há pedido recente',
+        certainty: 'low',
+        certaintyReason: 'Um post só',
+        limit: 'Amostra pequena',
+        evidence: [{ kind: 'category_post', url: REQUEST_URL }],
+      },
     ],
+    publicQuotes: [MENTION_URL],
     promiseGap: 'Ninguém promete português',
     gaps: [
-      { title: 'Português', why: 'Há perguntas', strength: 'strong', evidence: documentSignals },
-    ],
-    agenda: [
       {
-        title: 'Demo em português',
-        format: 'video',
-        durationSeconds: 45,
-        opening: 'demo',
-        successSignal: 'Respostas com pergunta',
+        title: 'Português',
+        why: 'Há perguntas',
+        strength: 'strong',
+        couldBeWrong: 'A busca pode não ter achado a resposta',
         evidence: documentSignals,
       },
     ],
-    scripts: [
-      {
-        agendaIndex: 0,
-        scenes: [0, 1, 2].map((index) => ({
-          startSecond: index * 10,
-          endSecond: (index + 1) * 10,
-          image: 'Tela do produto',
-          line: 'Fala da cena',
-        })),
-        measure: 'Interações em 7 dias',
-        toCheck: ['Suporte a português'],
-      },
-    ],
-    avoid: [{ title: 'Sorteio', reason: 'Atrai quem não compra', evidence: documentSignals }],
-    creatorsToContact: [
-      { handle: CREATOR_HANDLE, reason: 'Fala do tema', approach: 'Responder', caution: null },
-    ],
-    conversations: [
-      { url: REQUEST_URL, reason: 'Pede indicação', draftReply: 'Posso ajudar', caution: null },
-      { url: MENTION_URL, reason: 'Compara', draftReply: 'Obrigado', caution: 'Não vender' },
-    ],
+    saturated: [{ title: 'Sorteio', why: 'Todas fazem', evidence: documentSignals }],
   }
 }

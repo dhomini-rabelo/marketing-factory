@@ -1,7 +1,5 @@
 import { z } from 'zod'
 import {
-  xNumber,
-  xOptionalNumber,
   xOptionalText,
   xText,
   xTextList,
@@ -19,9 +17,11 @@ const evidenceListSchema = z.array(
 )
 
 const conclusionSchema = z.object({
+  chapter: xText,
   title: xText,
   support: xText,
-  forUs: xText,
+  certainty: xText,
+  certaintyReason: xText,
   limit: xText,
   evidence: evidenceListSchema,
 })
@@ -30,39 +30,15 @@ const gapSchema = z.object({
   title: xText,
   why: xText,
   strength: xText,
+  couldBeWrong: xText,
   evidence: evidenceListSchema,
-})
-
-const agendaItemSchema = z.object({
-  title: xText,
-  format: xText,
-  durationSeconds: xOptionalNumber,
-  opening: xText,
-  successSignal: xText,
-  evidence: evidenceListSchema,
-})
-
-const scriptSchema = z.object({
-  agendaIndex: xNumber,
-  scenes: z.array(
-    z.object({ startSecond: xNumber, endSecond: xNumber, image: xText, line: xText }),
-  ),
-  measure: xText,
-  toCheck: xTextList,
 })
 
 export const xSynthesisBodySchema = z.object({
   writtenAt: xText,
   conclusions: z.array(conclusionSchema),
+  publicQuotes: xTextList,
   promiseGap: xOptionalText,
   gaps: z.array(gapSchema),
-  agenda: z.array(agendaItemSchema),
-  scripts: z.array(scriptSchema),
-  avoid: z.array(z.object({ title: xText, reason: xText, evidence: evidenceListSchema })),
-  creatorsToContact: z.array(
-    z.object({ handle: xText, reason: xText, approach: xText, caution: xOptionalText }),
-  ),
-  conversations: z.array(
-    z.object({ url: xText, reason: xText, draftReply: xText, caution: xOptionalText }),
-  ),
+  saturated: z.array(z.object({ title: xText, why: xText, evidence: evidenceListSchema })),
 })

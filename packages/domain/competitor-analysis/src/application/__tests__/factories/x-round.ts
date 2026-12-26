@@ -198,11 +198,8 @@ export function makeXSynthesisDocument(
     conclusions: [],
     promiseGap: null,
     gaps: [],
-    agenda: [],
-    scripts: [],
-    avoid: [],
-    creatorsToContact: [],
-    conversations: [],
+    publicQuotes: [],
+    saturated: [],
     ...overrides,
   }
 }
