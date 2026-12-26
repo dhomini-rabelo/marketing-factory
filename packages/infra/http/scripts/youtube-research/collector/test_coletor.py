@@ -288,6 +288,12 @@ class Selecao(Base):
     def test_palavra_reunion_nao_descarta_titulo_em_ingles(self):
         self.assertEqual(selecionar.idioma_de("The best bread for your family reunion", "", "en"), "en")
 
+    def test_recente_e_um_ano_antes_do_ultimo_pedido(self):
+        db = self.banco()
+        db.executemany("INSERT INTO requisicoes(tipo,chave,em) VALUES('buscas','x',?)",
+                       [("2031-02-01 10:00:00",), ("2030-05-10 10:00:00",)])
+        self.assertEqual(selecionar.recente_desde(db), "2030-02")
+
 
 if __name__ == "__main__":
     unittest.main()
