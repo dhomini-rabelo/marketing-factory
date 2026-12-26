@@ -14,36 +14,37 @@ const positioning = {
 } as XPositioning
 
 async function renderPromises(overrides: Partial<XRound> = {}) {
-  renderXRounds([buildRound({ competitors: [buildCompetitor({ positioning })], ...overrides })])
-  return screen.findByRole('region', { name: 'O que cada um promete' })
+  renderXRounds([buildRound({ competitors: [buildCompetitor({ positioning, profile: { status: XProfileStatus.FOUND } as XCompetitor['profile'] })], ...overrides })])
+  return screen.findByRole('region', { name: 'O que prometem' })
 }
 
-describe('X overview: what each one promises', () => {
-  it('opens with the gap of the synthesis and shows one line for each competitor', async () => {
+describe('X posts: what each one promises', () => {
+  it('opens with the gap of the synthesis and shows one card for each competitor', async () => {
     const synthesis = buildSynthesis({ promiseGap: 'Todos vendem o resumo.' })
     const section = await renderPromises({ synthesis })
+    const card = within(within(section).getByRole('group', { name: 'tl;dv' }))
 
     expect(within(section).getByText('Todos vendem o resumo.')).toBeVisible()
-    expect(within(section).getByText('Leitura do bot')).toBeVisible()
-    expect(within(section).getByText('Resumo pronto')).toBeVisible()
-    expect(within(section).getByText('Times de vendas')).toBeVisible()
-    expect(within(section).getByText('sem prova nos posts lidos', { selector: 'summary *' }))
-    expect(within(section).getByRole('group', { name: 'Fathom' })).toHaveTextContent(
-      'Ainda não coletado',
-    )
+    expect(card.getByText('Leitura do bot')).toBeVisible()
+    expect(card.getByText('Resumo pronto')).toBeVisible()
+    expect(card.getByText('Times de vendas')).toBeVisible()
+    expect(card.getByText('Sem registro: prova, diferença.')).toBeVisible()
   })
 
-  it('opens the posts that prove the three claims', async () => {
+  it('opens the posts that prove a claim and says when a claim has no proof', async () => {
     const section = await renderPromises()
 
-    await userEvent.click(within(section).getByText('Resumo pronto'))
+    const proven = within(section).getByText('Resumo pronto').closest('details') as HTMLElement
+    const unproven = within(section).getByText('Times de vendas').closest('details') as HTMLElement
 
-    const promise = within(section).getByRole('group', { name: 'Promessa: tl;dv' })
-    expect(within(promise).getByRole('list', { name: 'Provas' })).toBeVisible()
-    const audience = within(section).getByRole('group', { name: 'Com quem fala: tl;dv' })
-    expect(audience).toHaveTextContent('O bot não gravou o motivo')
-    const proof = within(section).getByRole('group', { name: 'Como prova: tl;dv' })
-    expect(proof).toHaveTextContent('sem prova nos posts lidos')
+    await userEvent.click(within(section).getByText('Resumo pronto'))
+    expect(within(proven).getByRole('list', { name: 'Provas' })).toBeVisible()
+    expect(within(proven).getByRole('listitem')).toBeVisible()
+    expect(within(proven).queryByText('O bot não gravou o motivo')).not.toBeInTheDocument()
+
+    await userEvent.click(within(section).getByText('Times de vendas'))
+    expect(within(unproven).getByText('O bot não gravou o motivo')).toBeVisible()
+    expect(within(unproven).queryByRole('listitem')).not.toBeInTheDocument()
   })
 
   it('says when a competitor has no account', async () => {
@@ -53,7 +54,7 @@ describe('X overview: what each one promises', () => {
     const section = await renderPromises({ competitors: [competitor] })
 
     expect(within(section).getByRole('group', { name: 'tl;dv' })).toHaveTextContent(
-      'Sem conta encontrada',
+      'Não achamos conta oficial no X.',
     )
   })
 })

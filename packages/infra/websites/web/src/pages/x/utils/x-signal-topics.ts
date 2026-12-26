@@ -15,13 +15,6 @@ type XTopicKeys = {
 
 const COUNT_SUFFIX = '/count'
 
-const ORIGIN_NOUNS: Record<XSignalOrigin, [string, string]> = {
-  [XSignalOrigin.REPLY]: ['resposta', 'respostas'],
-  [XSignalOrigin.MENTION]: ['menção', 'menções'],
-  [XSignalOrigin.CATEGORY]: ['pedido da categoria', 'pedidos da categoria'],
-  [XSignalOrigin.CREATOR_VIDEO]: ['vídeo de criador', 'vídeos de criador'],
-}
-
 export function groupXSignalTopics(signals: XSignal[]): XSignalTopic[] {
   const topics = new Map<string, XSignalTopic>()
 
@@ -61,17 +54,6 @@ export function findXTopicKeys(
 
 export function listXSignalKinds(signals: XSignal[]): string {
   return [...new Set(signals.map((signal) => X_SIGNAL_KIND_LABELS[signal.kind]))].join(', ')
-}
-
-export function describeXSignalOrigins(signals: XSignal[]): string {
-  return Object.values(XSignalOrigin)
-    .flatMap((origin) => {
-      const count = signals.filter((signal) => signal.origin === origin).length
-      const [singular, plural] = ORIGIN_NOUNS[origin]
-
-      return count ? [`${count} ${count === 1 ? singular : plural}`] : []
-    })
-    .join(' · ')
 }
 
 export function countXBrandReplies(signals: XSignal[]): number {

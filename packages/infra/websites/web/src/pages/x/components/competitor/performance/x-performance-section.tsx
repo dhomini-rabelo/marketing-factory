@@ -8,9 +8,10 @@ import { XGroupCut } from '@/pages/x/utils/x-groups'
 
 type XPerformanceSectionProps = {
   competitor: XCompetitor
+  hasYear?: boolean
 }
 
-export function XPerformanceSection({ competitor }: XPerformanceSectionProps) {
+export function XPerformanceSection({ competitor, hasYear = true }: XPerformanceSectionProps) {
   const { state, actions } = useXGroupCut(competitor.name)
 
   return (
@@ -19,7 +20,7 @@ export function XPerformanceSection({ competitor }: XPerformanceSectionProps) {
       <XGroupCutPicker cut={state.cut} onSelect={actions.selectCut} />
       <XGroupTable competitor={competitor} cut={state.cut} />
       {state.cut === XGroupCut.DESTINATION && <XLinkDestination competitor={competitor} />}
-      <XYearQuarters competitor={competitor} />
+      {hasYear && <XYearQuarters competitor={competitor} />}
     </section>
   )
 }

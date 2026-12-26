@@ -89,24 +89,25 @@ describe('o que o público responde no X', () => {
 
     expect(listTopics(element)).toHaveLength(2)
     expect(price).toHaveTextContent('preço')
-    expect(price).toHaveTextContent('Sinais: 3 · 2 respostas · 1 menção')
+    expect(price).toHaveTextContent('Respostas: 2')
+    expect(price).not.toHaveTextContent('menção')
     expect(price).toHaveTextContent('Reclamação')
     expect(price).toHaveTextContent('marca respondeu 1 de 2')
     expect(languages).toHaveTextContent('idiomas')
     expect(languages).toHaveTextContent('não deu para saber se a marca respondeu')
-    expect(element).toHaveTextContent('Total de sinais: 4')
+    expect(element).toHaveTextContent('Total de respostas: 3')
   })
 
   it('põe os assuntos em tabela, com o nome de cada coluna', async () => {
     const { element } = await open()
     const [price] = listTopics(element)
 
-    for (const column of ['Assunto', 'Sinais', 'Uma frase', 'Resposta da marca']) {
+    for (const column of ['Assunto', 'Respostas', 'Uma frase', 'Resposta da marca']) {
       expect(within(element).getByText(column)).toBeInTheDocument()
     }
 
     expect(within(price).getByRole('heading', { level: 4 })).toHaveTextContent(/^preço$/)
-    expect(price).toHaveTextContent('Uma frase: Frase 3')
+    expect(price).toHaveTextContent('Uma frase: Frase 2')
     expect(price).toHaveTextContent('Resposta da marca: marca respondeu 1 de 2')
   })
 
@@ -114,12 +115,13 @@ describe('o que o público responde no X', () => {
     const view = await open()
     const [price, languages] = listTopics(view.element)
 
-    await view.user.click(within(price).getByText('Ver as frases (3)'))
+    await view.user.click(within(price).getByText('Ver as frases (2)'))
 
     const quotes = within(price).getByRole('list', { name: 'Frases sobre preço' })
 
-    expect(quotes.children).toHaveLength(3)
+    expect(quotes.children).toHaveLength(2)
     expect(quotes).toHaveTextContent('Quanto custa?')
+    expect(view.element).not.toHaveTextContent('Frase 3')
     expect(within(quotes).getAllByText('Nosso plano novo')).toHaveLength(2)
     expect(languages).toHaveTextContent('O post respondido não foi gravado')
   })

@@ -1,9 +1,13 @@
 import type { XCompetitor } from '@/api/models/x'
 import { XStage } from '@/api/models/x'
+import { DataTable } from '@/layout/components/research/data-table'
+import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XReason } from '@/pages/x/components/common/x-reason'
-import { XQuarterCard } from '@/pages/x/components/competitor/performance/x-quarter-card'
+import { XQuarterRow } from '@/pages/x/components/competitor/performance/x-quarter-row'
 import { XYearRepeats } from '@/pages/x/components/competitor/performance/x-year-repeats'
+import { useXChapterId } from '@/pages/x/contexts/x-chapter-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { isXOldSample } from '@/pages/x/utils/x-missing-reason'
 import { hasXQuarterPosts, isXYearNotSearched } from '@/pages/x/utils/x-year'
 
@@ -13,6 +17,7 @@ type XYearQuartersProps = {
 
 export function XYearQuarters({ competitor }: XYearQuartersProps) {
   const { round, indicators } = useXRound()
+  const chapterId = useXChapterId()
   const quarters = [...competitor.coverage].sort((first, second) =>
     first.start.localeCompare(second.start),
   )
@@ -25,6 +30,12 @@ export function XYearQuarters({ competitor }: XYearQuartersProps) {
   return (
     <div className="grid gap-2">
       <h4 className="font-bold">O ano em quatro partes</h4>
+      {chapterId !== 'companies' && (
+        <p className="text-ink-2">
+          Publicações por semana:{' '}
+          <XIndicatorValue indicatorKey={buildXCompetitorKey(competitor.name, 'postsPerWeek')} />
+        </p>
+      )}
       {(isNotRead || quarters.length === 0) && (
         <XReason
           field="coverage"
@@ -34,11 +45,17 @@ export function XYearQuarters({ competitor }: XYearQuartersProps) {
       )}
       {!isNotRead && (
         <>
-          <ol aria-label="Trimestres" className="grid items-start gap-3 md:grid-cols-2">
-            {quarters.map((coverage) => (
-              <XQuarterCard key={coverage.quarter} competitor={competitor} coverage={coverage} />
-            ))}
-          </ol>
+          {quarters.length > 0 && (
+            <DataTable
+              label="Trimestres"
+              columns={['Trimestre', 'Busca', 'Mais forte', '']}
+              hasActionColumn
+            >
+              {quarters.map((coverage) => (
+                <XQuarterRow key={coverage.quarter} competitor={competitor} coverage={coverage} />
+              ))}
+            </DataTable>
+          )}
           <XYearRepeats competitorName={competitor.name} />
         </>
       )}

@@ -4,7 +4,6 @@ import {
   X_AUDIENCE_TOPIC_CLASS_NAME,
 } from '@/pages/x/components/overview/x-audience-class-names'
 import { XAudienceRow } from '@/pages/x/components/overview/x-audience-row'
-import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   findXAudienceMaximum,
   type XAudienceColumn,
@@ -17,9 +16,8 @@ type XAudienceMatrixProps = {
 }
 
 export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
-  const { indicators } = useXRound()
-  const maximum = findXAudienceMaximum(rows, columns, indicators?.indicators ?? [])
-  const savedCount = columns.reduce((total, column) => total + (column.signalsCount ?? 0), 0)
+  const maximum = findXAudienceMaximum(rows, columns)
+  const replyCount = columns.reduce((total, column) => total + (column.replies?.length ?? 0), 0)
 
   return (
     <div className="min-w-0 overflow-x-auto rounded-3 bg-card shadow-1">
@@ -41,7 +39,7 @@ export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <XAudienceRow key={row.topic} topic={row.topic} columns={columns} maximum={maximum} />
+            <XAudienceRow key={row.topic} row={row} columns={columns} maximum={maximum} />
           ))}
         </tbody>
         <tfoot>
@@ -51,10 +49,10 @@ export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
             </th>
             {columns.map((column) => (
               <td key={column.name} className={X_AUDIENCE_CELL_CLASS_NAME}>
-                {column.signalsCount ?? <XAudienceNotCollected />}
+                {column.replies?.length ?? <XAudienceNotCollected />}
               </td>
             ))}
-            <td className={X_AUDIENCE_CELL_CLASS_NAME}>{savedCount}</td>
+            <td className={X_AUDIENCE_CELL_CLASS_NAME}>{replyCount}</td>
           </tr>
         </tfoot>
       </table>

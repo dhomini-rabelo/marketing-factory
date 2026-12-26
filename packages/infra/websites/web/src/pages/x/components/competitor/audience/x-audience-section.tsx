@@ -10,6 +10,7 @@ import {
 } from '@/pages/x/components/competitor/x-table-class-names'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
+import { listXOfficialReplies } from '@/pages/x/utils/x-official-replies'
 import { groupXSignalTopics } from '@/pages/x/utils/x-signal-topics'
 
 type XAudienceSectionProps = {
@@ -17,7 +18,8 @@ type XAudienceSectionProps = {
 }
 
 export function XAudienceSection({ competitor }: XAudienceSectionProps) {
-  const { name, signals, posts, limits } = competitor
+  const { name, posts, limits } = competitor
+  const signals = listXOfficialReplies(competitor)
   const stage = competitor.stages[XStage.CONVERSATIONS]
   const topics = groupXSignalTopics(signals)
   const isReasonShown = topics.length === 0 || hasXGap('signals', stage, limits)
@@ -34,7 +36,7 @@ export function XAudienceSection({ competitor }: XAudienceSectionProps) {
               className={cn(X_TABLE_HEADER_CLASS_NAME, X_TOPIC_COLUMNS_CLASS_NAME)}
             >
               <span>Assunto</span>
-              <span>Sinais</span>
+              <span>Respostas</span>
               <span>Uma frase</span>
               <span>Resposta da marca</span>
             </div>
@@ -45,7 +47,7 @@ export function XAudienceSection({ competitor }: XAudienceSectionProps) {
             </ul>
           </div>
           <p className="text-ink-2">
-            Total de sinais: {signals.length} · Taxa geral de resposta da marca:{' '}
+            Total de respostas: {signals.length} · Taxa geral de resposta da marca:{' '}
             <XIndicatorValue
               indicatorKey={buildXCompetitorKey(name, 'signals/replyRate')}
             />

@@ -1,10 +1,11 @@
-import { type XCompetitor, type XRound, XStage, XStageStatus } from '@/api/models/x'
-import type { XIndicator } from '@/api/models/x-indicators'
-import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { type XRound, XStage, XStageStatus } from '@/api/models/x'
+import type { XSignal } from '@/api/models/x-competitor'
+import { listXOfficialReplies } from '@/pages/x/utils/x-official-replies'
+import { normalizeXTopic } from '@/pages/x/utils/x-topics'
 
 export type XAudienceColumn = {
   name: string
-  signalsCount: number | null
+  replies: XSignal[] | null
 }
 
 export type XAudienceRowData = {
@@ -22,34 +23,32 @@ export enum XAudienceTone {
 const STRONG_SHARE = 0.75
 const MEDIUM_SHARE = 0.45
 
-export function buildXAudienceTotalKey(topic: string): string {
-  return `all/${buildTopicCountPath(topic)}`
-}
-
-export function buildXAudienceCellKey(competitorName: string, topic: string): string {
-  return buildXCompetitorKey(competitorName, buildTopicCountPath(topic))
-}
-
 export function listXAudienceColumns(round: XRound): XAudienceColumn[] {
   return round.expectedCompetitors.map(({ name }) => {
     const competitor = round.competitors.find((item) => item.name === name)
+    const replies = competitor ? listXOfficialReplies(competitor) : []
+    const isRead =
+      competitor &&
+      (replies.length > 0 || competitor.stages[XStage.CONVERSATIONS] !== XStageStatus.NOT_STARTED)
 
-    return {
-      name,
-      signalsCount: competitor && hasReadAudience(competitor) ? competitor.signals.length : null,
-    }
+    return { name, replies: isRead ? replies : null }
   })
+}
+
+export function listXTopicReplies(replies: XSignal[], topic: string): XSignal[] {
+  const wanted = normalizeXTopic(topic)
+
+  return replies.filter((signal) => normalizeXTopic(signal.topic) === wanted)
 }
 
 export function listXAudienceRows(
   topics: string[],
-  indicators: XIndicator[],
+  columns: XAudienceColumn[],
 ): XAudienceRowData[] {
+  const replies = columns.flatMap((column) => column.replies ?? [])
+
   return topics
-    .map((topic) => ({
-      topic,
-      total: readValue(indicators, buildXAudienceTotalKey(topic)),
-    }))
+    .map((topic) => ({ topic, total: listXTopicReplies(replies, topic).length }))
     .filter((row) => row.total > 0)
     .sort(
       (first, second) =>
@@ -60,10 +59,9 @@ export function listXAudienceRows(
 export function findXAudienceMaximum(
   rows: XAudienceRowData[],
   columns: XAudienceColumn[],
-  indicators: XIndicator[],
 ): number {
   const values = rows.flatMap(({ topic }) =>
-    columns.map(({ name }) => readValue(indicators, buildXAudienceCellKey(name, topic))),
+    columns.map((column) => listXTopicReplies(column.replies ?? [], topic).length),
   )
 
   return Math.max(0, ...values)
@@ -83,22 +81,6 @@ export function pickXAudienceTone(value: number, maximum: number): XAudienceTone
   return share >= MEDIUM_SHARE ? XAudienceTone.MEDIUM : XAudienceTone.SOFT
 }
 
-export function describeXSignalCount(count: number): string {
-  return `${count} ${count === 1 ? 'sinal' : 'sinais'}`
-}
-
-function buildTopicCountPath(topic: string): string {
-  return `signals/topic/${encodeURIComponent(topic)}/count`
-}
-
-function hasReadAudience({ signals, stages }: XCompetitor): boolean {
-  const wasSkipped = [XStage.CONVERSATIONS, XStage.MENTIONS].every(
-    (stage) => stages[stage] === XStageStatus.NOT_STARTED,
-  )
-
-  return signals.length > 0 || !wasSkipped
-}
-
-function readValue(indicators: XIndicator[], key: string): number {
-  return indicators.find((item) => item.key === key)?.value ?? 0
+export function describeXReplyCount(count: number): string {
+  return `${count} ${count === 1 ? 'resposta' : 'respostas'}`
 }

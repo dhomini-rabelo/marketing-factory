@@ -89,20 +89,21 @@ describe('X overview: what the audience says about each one', () => {
       .map((header) => header.textContent)
 
     expect(labels).toEqual(['Bot na reunião', 'Preço', 'Total'])
-    expect(section).toHaveTextContent('Bot na reunião é o assunto mais frequente: 4 sinais.')
-    expect(section).toHaveTextContent('6 sinais · clique num número para ler as frases')
+    expect(section).toHaveTextContent('Bot na reunião é o assunto mais frequente: 4 respostas.')
+    expect(section).toHaveTextContent('6 respostas · clique num número para ler as frases')
   })
 
-  it('totals each topic and each competitor, keeping the focus target of the proofs', async () => {
-    const section = await renderAudience()
+  it('totals each topic and each competitor, counting only replies, never mentions', async () => {
+    const mention = { ...buildSignal('9', 'Preço'), origin: XSignalOrigin.MENTION }
+    const section = await renderAudience([
+      { ...tldv, signals: [...tldv.signals, mention] },
+      fathom,
+    ])
     await within(section).findByRole('table')
 
     expect(cellsOf(rowOf(section, 'Preço')).at(-1)).toBe('2')
     expect(cellsOf(rowOf(section, 'Total')).slice(0, 2)).toEqual(['3', '3'])
     expect(cellsOf(rowOf(section, 'Total')).at(-1)).toBe('6')
-    expect(
-      section.querySelector('[data-indicator="all/signals/topic/Pre%C3%A7o/count"]'),
-    ).toHaveTextContent('2')
   })
 
   it('opens exactly the phrases counted in the cell, whatever the case of the topic', async () => {
@@ -124,7 +125,7 @@ describe('X overview: what the audience says about each one', () => {
     )
 
     expect(screen.getByRole('dialog', { name: 'Preço · Fathom' })).toHaveTextContent(
-      '3 sinais gravados, nenhum sobre este assunto',
+      'Respostas gravadas: 3, nenhuma sobre este assunto',
     )
   })
 
