@@ -357,6 +357,20 @@ describe('competitors in Brazil', () => {
     expect(screen.getAllByText('seen on the Brazilian page')).toHaveLength(1)
   })
 
+  it('says when the pages were read', () => {
+    renderChapter({ brazil: [brazilRow] })
+
+    expect(screen.getByText(/lido em 24\/12\/2026; o link de cada marca/)).toBeInTheDocument()
+  })
+
+  it('says the span when the pages were read on different days', () => {
+    const earlier = makeTiktokWebEvidence({ url: 'https://acme.com/precos', readAt: '2026-12-20' })
+
+    renderChapter({ brazil: [{ ...brazilRow, priceInReais: { text: 'R$ 50', evidences: [earlier] } }] })
+
+    expect(screen.getByText(/lido entre 20\/12\/2026 e 24\/12\/2026;/)).toBeInTheDocument()
+  })
+
   it('says where it was looked for when one column has no data', async () => {
     renderChapter({ brazil: [{ ...brazilRow, support: { text: '', evidences: [] } }] })
 
