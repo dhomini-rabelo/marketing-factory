@@ -24,6 +24,10 @@ import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-
 import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
 import { saveLinkedinAnalysis } from '@infra/http/routes/linkedin/save-linkedin-analysis'
 import { saveLinkedinCompetitor } from '@infra/http/routes/linkedin/save-linkedin-competitor'
+import { createTiktokRound } from '@infra/http/routes/tiktok/create-tiktok-round'
+import { getTiktokRound } from '@infra/http/routes/tiktok/get-tiktok-round'
+import { listTiktokRounds } from '@infra/http/routes/tiktok/list-tiktok-rounds'
+import { replaceTiktokRound } from '@infra/http/routes/tiktok/replace-tiktok-round'
 import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
@@ -85,6 +89,10 @@ app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetit
 app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
 app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
 app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
+app.post('/projects/:id/channels/tiktok/rounds', createTiktokRound)
+app.get('/projects/:id/channels/tiktok/rounds', listTiktokRounds)
+app.get('/projects/:id/channels/tiktok/rounds/:roundId', getTiktokRound)
+app.put('/projects/:id/channels/tiktok/rounds/:roundId', replaceTiktokRound)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)

@@ -4,7 +4,7 @@ import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
 const BODY_FIELD = 'body'
 const BYTES_PER_MEGABYTE = 1024 * 1024
-const X_DOCUMENT_PATH_SEGMENT = '/channels/x/rounds/'
+const WHOLE_DOCUMENT_PATH_SEGMENTS = ['/channels/x/rounds/', '/channels/tiktok/rounds']
 
 export type FieldIssueHttp = { field: string; code: string; message: string }
 
@@ -34,6 +34,7 @@ export function describeNotFound(code: string, variables?: string[]): string {
     SEARCH_SNAPSHOT_NOT_FOUND: 'Search snapshot not found',
     YOUTUBE_COLLECTION_NOT_FOUND: 'YouTube collection not recorded yet',
     YOUTUBE_RESEARCH_NOT_FOUND: 'YouTube research not collected yet',
+    TIKTOK_ROUND_NOT_FOUND: 'TikTok round not found',
     X_ROUND_NOT_FOUND: 'X round not found',
     X_COMPETITOR_NOT_FOUND: 'Competitor has no data in this X round',
   }
@@ -50,7 +51,7 @@ export function describeHomeMarketMismatch(savedHomeMarket: object): string {
 }
 
 export function describeBodyTooLarge(path: string, limitInMegabytes: number): string {
-  if (path.includes(X_DOCUMENT_PATH_SEGMENT)) {
+  if (WHOLE_DOCUMENT_PATH_SEGMENTS.some((segment) => path.includes(segment))) {
     return `Request body is larger than ${limitInMegabytes} MB: nothing was saved. Shorten the texts as instructed and resend the whole document; do not split it`
   }
 

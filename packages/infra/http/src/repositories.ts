@@ -11,6 +11,7 @@ import {
   SqliteProjectRepository,
   SqliteSearchSnapshotRepository,
   SqliteSeoRoundRepository,
+  SqliteTiktokRoundRepository,
   SqliteXRoundRepository,
   SqliteYoutubeCollectionRepository,
   SqliteYoutubeResearchRepository,
@@ -25,6 +26,7 @@ export const postImageRepository = new SqlitePostImageRepository(database)
 export const channelAnalysisRepository = new SqliteChannelAnalysisRepository(database)
 export const competitorRepository = new SqliteCompetitorRepository(database)
 export const seoRoundRepository = new SqliteSeoRoundRepository(database)
+export const tiktokRoundRepository = new SqliteTiktokRoundRepository(database)
 export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorRepository(database)
 export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)
