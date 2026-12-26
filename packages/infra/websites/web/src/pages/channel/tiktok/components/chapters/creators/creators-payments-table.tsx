@@ -1,9 +1,9 @@
 import type { TiktokCreatorPayment, TiktokMarket } from '@/api/models/tiktok-round-data'
 import { CreatorsMarketCard } from '@/pages/channel/tiktok/components/chapters/creators/creators-market-card'
-import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-evidence'
+import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
@@ -31,7 +31,7 @@ export function CreatorsPaymentsTable({ market, payments }: CreatorsPaymentsTabl
       {payments.length === 0 ? (
         <p className="text-[13px] text-ink-2">{describeWebAbsence(round)}</p>
       ) : (
-        <DataTable label={`Quanto se paga: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
+        <WideTable label={`Quanto se paga: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
           {state.visibleItems.map(({ payer, network, value, rule, evidence }, index) => (
             <ExpandableRow
               key={`${payer}|${network}|${value}|${index}`}
@@ -54,7 +54,7 @@ export function CreatorsPaymentsTable({ market, payments }: CreatorsPaymentsTabl
               </div>
             </ExpandableRow>
           ))}
-        </DataTable>
+        </WideTable>
       )}
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
     </CreatorsMarketCard>

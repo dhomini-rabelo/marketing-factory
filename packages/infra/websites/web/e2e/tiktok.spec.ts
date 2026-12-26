@@ -357,3 +357,17 @@ test('the source of every table row is reachable without scrolling the table', a
     expect(clipped, `${width}px`).toEqual([])
   }
 })
+
+test('the payment rule column stays readable at tablet widths', async ({ page, request }) => {
+  const { projectId } = await createTiktokProjectViaApi(request, 'complete')
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: SCREEN_HEIGHT })
+    await openTiktok(page, projectId)
+    const rule = chapterOf(page, 'Criadores')
+      .getByRole('table', { name: 'Quanto se paga: Exterior' })
+      .getByRole('columnheader', { name: 'Regra' })
+
+    expect((await boxOf(rule)).width, `${width}px`).toBeGreaterThan(200)
+  }
+})
