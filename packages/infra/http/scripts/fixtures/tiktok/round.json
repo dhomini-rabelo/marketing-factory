@@ -8075,7 +8075,7 @@
       {
         "id": "ad-1",
         "market": "brazil",
-        "advertiser": "tl;dv",
+        "advertiser": "Atalho Notas",
         "opening": "Você sai da reunião e não lembra quem ficou de fazer o quê?",
         "callToAction": {
           "other": "Testar grátis"
@@ -8117,7 +8117,7 @@
       {
         "id": "ad-2",
         "market": "brazil",
-        "advertiser": "Fireflies.ai",
+        "advertiser": "Reunio",
         "opening": "Parei de anotar reunião há um mês. Olha o que aconteceu.",
         "callToAction": {
           "other": "Saiba mais"
@@ -8159,7 +8159,7 @@
       {
         "id": "ad-3",
         "market": "brazil",
-        "advertiser": "Fathom",
+        "advertiser": "Minuta Lab",
         "opening": "Três reuniões seguidas e zero ata. Faz isso aqui.",
         "callToAction": {
           "other": "Baixar"
@@ -8201,7 +8201,7 @@
       {
         "id": "ad-4",
         "market": "brazil",
-        "advertiser": "Otter.ai",
+        "advertiser": "Sintetiza.ai",
         "opening": "O resumo chega antes de você fechar a aba.",
         "callToAction": {
           "other": "Testar grátis"
@@ -8247,7 +8247,7 @@
       {
         "id": "ad-5",
         "market": "brazil",
-        "advertiser": "MeetGeek",
+        "advertiser": "Escriba Call",
         "opening": "Seu chefe perguntou o que foi decidido. E agora?",
         "callToAction": {
           "other": "Saiba mais"
@@ -8289,7 +8289,7 @@
       {
         "id": "ad-6",
         "market": "brazil",
-        "advertiser": "tl;dv",
+        "advertiser": "Atalho Notas",
         "opening": "Teste: gravei uma reunião de 1 hora e pedi 5 linhas.",
         "callToAction": {
           "other": "Testar grátis"
@@ -8331,7 +8331,7 @@
       {
         "id": "ad-7",
         "market": "abroad",
-        "advertiser": "Fireflies.ai",
+        "advertiser": "Reunio",
         "opening": "POV: you were on mute and still got the notes.",
         "callToAction": {
           "other": "Sign up"
@@ -8373,7 +8373,7 @@
       {
         "id": "ad-8",
         "market": "abroad",
-        "advertiser": "Otter.ai",
+        "advertiser": "Sintetiza.ai",
         "opening": "Stop typing while your client is talking.",
         "callToAction": {
           "other": "Try free"
@@ -8415,7 +8415,7 @@
       {
         "id": "ad-9",
         "market": "abroad",
-        "advertiser": "Tactiq",
+        "advertiser": "Pautando",
         "opening": "I let an AI sit in my meetings for a week.",
         "callToAction": {
           "other": "Learn more"
@@ -8457,7 +8457,7 @@
       {
         "id": "ad-10",
         "market": "abroad",
-        "advertiser": "tl;dv",
+        "advertiser": "Atalho Notas",
         "opening": "This 1-hour call, in 30 seconds.",
         "callToAction": {
           "other": "Try free"
@@ -8499,7 +8499,7 @@
       {
         "id": "ad-11",
         "market": "abroad",
-        "advertiser": "MeetGeek",
+        "advertiser": "Escriba Call",
         "opening": "Who promised what? Never ask again.",
         "callToAction": {
           "other": "Sign up"
@@ -8545,7 +8545,7 @@
       {
         "id": "ad-12",
         "market": "abroad",
-        "advertiser": "Fathom",
+        "advertiser": "Minuta Lab",
         "opening": "My manager thinks I have a great memory.",
         "callToAction": {
           "other": "Download"
@@ -8587,7 +8587,7 @@
       {
         "id": "ad-13",
         "market": "brazil",
-        "advertiser": "Fireflies.ai",
+        "advertiser": "Reunio",
         "opening": "Ela falou em português. A ata saiu em inglês.",
         "callToAction": {
           "other": "Testar grátis"
@@ -8629,7 +8629,7 @@
       {
         "id": "ad-14",
         "market": "brazil",
-        "advertiser": "Otter.ai",
+        "advertiser": "Sintetiza.ai",
         "opening": "O cliente falou, você digitou, ninguém ouviu.",
         "callToAction": {
           "other": "Saiba mais"
@@ -8671,7 +8671,7 @@
       {
         "id": "ad-15",
         "market": "brazil",
-        "advertiser": "Fathom",
+        "advertiser": "Minuta Lab",
         "opening": "Olha a ata se escrevendo sozinha.",
         "callToAction": {
           "other": "Testar grátis"
@@ -8713,7 +8713,7 @@
       {
         "id": "ad-16",
         "market": "brazil",
-        "advertiser": "MeetGeek",
+        "advertiser": "Escriba Call",
         "opening": "Reunião de uma hora, resumo em um minuto.",
         "callToAction": {
           "other": "Baixar"
@@ -8755,7 +8755,7 @@
       {
         "id": "ad-17",
         "market": "brazil",
-        "advertiser": "tl;dv",
+        "advertiser": "Atalho Notas",
         "opening": "Quem ficou de mandar a proposta?",
         "callToAction": {
           "other": "Saiba mais"
@@ -8797,7 +8797,7 @@
       {
         "id": "ad-18",
         "market": "brazil",
-        "advertiser": "Fireflies.ai",
+        "advertiser": "Reunio",
         "opening": "Usei por uma semana e contei as horas.",
         "callToAction": {
           "other": "Testar grátis"
@@ -8843,7 +8843,7 @@
       {
         "id": "ad-19",
         "market": "abroad",
-        "advertiser": "Tactiq",
+        "advertiser": "Pautando",
         "opening": "Nobody took notes. Again.",
         "callToAction": {
           "other": "Learn more"
@@ -8885,7 +8885,7 @@
       {
         "id": "ad-20",
         "market": "abroad",
-        "advertiser": "Otter.ai",
+        "advertiser": "Sintetiza.ai",
         "opening": "Watch this call turn into a to-do list.",
         "callToAction": {
           "other": "Try free"
@@ -8927,7 +8927,7 @@
       {
         "id": "ad-21",
         "market": "abroad",
-        "advertiser": "MeetGeek",
+        "advertiser": "Escriba Call",
         "opening": "3 things you miss while typing.",
         "callToAction": {
           "other": "Sign up"
@@ -8969,7 +8969,7 @@
       {
         "id": "ad-22",
         "market": "abroad",
-        "advertiser": "Fireflies.ai",
+        "advertiser": "Reunio",
         "opening": "No bot joined this meeting.",
         "callToAction": {
           "other": "Try free"
@@ -9011,7 +9011,7 @@
       {
         "id": "ad-23",
         "market": "abroad",
-        "advertiser": "tl;dv",
+        "advertiser": "Atalho Notas",
         "opening": "I stopped taking notes for 30 days.",
         "callToAction": {
           "other": "Download"
@@ -9053,7 +9053,7 @@
       {
         "id": "ad-24",
         "market": "abroad",
-        "advertiser": "Fathom",
+        "advertiser": "Minuta Lab",
         "opening": "Your notes, before the call ends.",
         "callToAction": {
           "other": "Sign up"
