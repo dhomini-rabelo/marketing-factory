@@ -2,6 +2,7 @@ import type { YoutubeTopicLanguageStats } from '@/api/models/youtube-research-to
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatPerDay } from '@/pages/youtube/utils/topic-video-values'
 
 const MINIMUM_LANGUAGE_SAMPLE = 3
 
@@ -23,7 +24,7 @@ export function TopicLanguageMedian({ stats }: { stats: YoutubeTopicLanguageStat
       <p className="text-[12px] text-ink-3">{formatCount(stats.videos, 'vídeo', 'vídeos')}</p>
       {stats.medianViewsPerDay !== null && (
         <p className="text-[12px] text-ink-3">
-          {formatNumber(Math.round(stats.medianViewsPerDay))} por dia ({stats.medianViewsPerDaySample} com data)
+          {formatPerDay(stats.medianViewsPerDay)} por dia ({stats.medianViewsPerDaySample} com data)
         </p>
       )}
     </>

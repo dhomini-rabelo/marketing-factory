@@ -42,6 +42,28 @@ describe('YouTube topics chapter', () => {
     expect(within(row).getByText(/2,5 vezes o normal/)).toBeInTheDocument()
   })
 
+  it('keeps the decimals of the per day median below ten and rounds it from ten on', () => {
+    const [notes, ...others] = TOPICS.topics
+    const topics = {
+      ...TOPICS,
+      topics: [
+        {
+          ...notes!,
+          languages: [
+            { language: 'pt' as const, videos: 3, medianViews: 40, medianViewsPerDay: 0.315, medianViewsPerDaySample: 3 },
+            { language: 'en' as const, videos: 3, medianViews: 900, medianViewsPerDay: 25.4, medianViewsPerDaySample: 2 },
+          ],
+        },
+        ...others,
+      ],
+    }
+    const { container } = render(<TopicsChapter research={{ ...TOPICS_RESEARCH, topics }} />)
+    const row = within(container.querySelector<HTMLElement>('[data-topic-row="notas"]')!)
+
+    expect(row.getByText('0,32 por dia (3 com data)')).toBeInTheDocument()
+    expect(row.getByText('25 por dia (2 com data)')).toBeInTheDocument()
+  })
+
   it('sorts the table by the header and opens the topic picked by name', async () => {
     const { container, card } = renderChapter()
 
