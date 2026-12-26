@@ -46,6 +46,7 @@ export function buildCompetitor(overrides: Partial<XCompetitor> = {}): XCompetit
     signals: [],
     summary: [],
     themes: [],
+    events: [],
     brandReplySearch: null,
     period: { start: '2025-12-02', end: '2026-12-01' },
     recent: {
