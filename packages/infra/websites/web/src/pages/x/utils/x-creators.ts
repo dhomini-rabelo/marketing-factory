@@ -1,9 +1,11 @@
-import { type XSignal, XSearchStatus } from '@/api/models/x-competitor'
+import { XStageStatus } from '@/api/models/x'
 import type { XIndicator } from '@/api/models/x-indicators'
+import { XCollectionStatus, type XSignal, XSearchStatus } from '@/api/models/x-competitor'
 import {
   type XContentLanguage,
   type XCreator,
   type XCreatorSearch,
+  type XCreatorsDocument,
   type XCreatorType,
   type XCreatorVideo,
   XDisclosure,
@@ -44,6 +46,25 @@ export function findXBestVideo(videos: XCreatorVideo[]): XBestVideo | undefined 
   )
 
   return video && { video, isByBookmarks }
+}
+
+export function listXOpenedVideos(
+  creators: XCreator[],
+): { creator: XCreator; video: XCreatorVideo }[] {
+  const opened = creators.flatMap((creator) =>
+    creator.videos.filter((video) => video.opened).map((video) => ({ creator, video })),
+  )
+  const isByBookmarks = opened.some(({ video }) => video.metrics.bookmarks !== null)
+  const measure = (video: XCreatorVideo) =>
+    (isByBookmarks ? video.metrics.bookmarks : getXVideoInteractions(video)) ?? -1
+
+  return opened.sort((first, second) => measure(second.video) - measure(first.video))
+}
+
+export function toXCreatorsStage(creators: XCreatorsDocument): XStageStatus {
+  return creators.status === XCollectionStatus.COMPLETE
+    ? XStageStatus.DONE
+    : XStageStatus.INTERRUPTED
 }
 
 export function getXVideoInteractions(video: XCreatorVideo): number | null {

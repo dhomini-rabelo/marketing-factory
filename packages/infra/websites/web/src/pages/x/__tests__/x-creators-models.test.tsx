@@ -34,7 +34,7 @@ const creators = buildCreatorsDocument({
   limits: { missing: [{ field: 'approachNotes', reason: 'Poucos tutoriais para descrever' }] },
 } as Parameters<typeof buildCreatorsDocument>[0])
 
-describe('modelos de vídeo', () => {
+describe('como abordam', () => {
   it('lists the models with videos, the most frequent first, with their numbers', () => {
     const indicators = buildIndicators({
       indicators: [buildIndicator('videos', 2), buildIndicator('views', 4100)],
@@ -45,6 +45,7 @@ describe('modelos de vídeo', () => {
     })
     const summaries = [...container.querySelectorAll('summary')]
 
+    expect(screen.getByRole('region', { name: 'Como abordam' })).toBeInTheDocument()
     expect(summaries).toHaveLength(2)
     expect(summaries[0]).toHaveTextContent('AvaliaçãoVídeos: 2Visualizações: 4.100')
     expect(summaries[0]).toHaveTextContent('Salvos: não calculado')

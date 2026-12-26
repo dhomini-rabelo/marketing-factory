@@ -12,7 +12,7 @@ type XCreatorsModelsProps = {
   creators: XCreatorsDocument
 }
 
-const TITLE = 'Modelos de vídeo'
+const TITLE = 'Como abordam'
 
 export function XCreatorsModels({ creators }: XCreatorsModelsProps) {
   const videos = creators.creators.flatMap((creator) => creator.videos)

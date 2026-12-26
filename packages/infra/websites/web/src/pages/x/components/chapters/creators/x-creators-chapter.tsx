@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { XChapter } from '@/pages/x/components/chapters/x-chapter'
+import { XCreatorsInside } from '@/pages/x/components/creators/x-creators-inside'
 import { XCreatorsLearned } from '@/pages/x/components/creators/x-creators-learned'
 import { XCreatorsList } from '@/pages/x/components/creators/x-creators-list'
 import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
@@ -40,6 +41,7 @@ export function XCreatorsChapter({ isWaitingForPilot = false }: XCreatorsChapter
           <XCreatorsLearned creators={round.creators} />
           <XCreatorsMatrix creators={round.creators} selected={filter} onSelect={setFilter} />
           <XCreatorsModels creators={round.creators} />
+          <XCreatorsInside creators={round.creators} />
           <XCreatorsList
             creators={round.creators}
             filter={filter}
