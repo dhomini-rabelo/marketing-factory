@@ -335,3 +335,25 @@ for (const variant of ['complete', 'partial', 'edgeCases'] as const) {
     }
   })
 }
+
+test('the source of every table row is reachable without scrolling the table', async ({ page, request }) => {
+  const { projectId } = await createTiktokProjectViaApi(request, 'complete')
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: SCREEN_HEIGHT })
+    await openTiktok(page, projectId)
+    const sources = page.getByRole('button', { name: /^Fonte d[eo] / })
+    await expect(sources.first()).toBeVisible()
+
+    const clipped = await sources.evaluateAll((buttons) =>
+      buttons
+        .filter((button) => {
+          const table = button.closest('table')
+          const frame = table?.closest('.overflow-x-auto') ?? table?.parentElement
+          return !frame || button.getBoundingClientRect().right > frame.getBoundingClientRect().right
+        })
+        .map((button) => button.getAttribute('aria-label')),
+    )
+    expect(clipped, `${width}px`).toEqual([])
+  }
+})
