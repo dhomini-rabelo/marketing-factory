@@ -53,7 +53,7 @@ export function calculatePostMetrics(input: Input): InstagramPostMetrics {
   }
 }
 
-function readAccountTab({ post, links }: Input): InstagramLink[] {
+export function readAccountTab({ post, links }: Pick<Input, 'post' | 'links'>): InstagramLink[] {
   return links
     .filter((link) => link.origin === InstagramLinkOrigin.VIDEO_TAB && link.source === post.account)
     .sort((left, right) => left.position - right.position)

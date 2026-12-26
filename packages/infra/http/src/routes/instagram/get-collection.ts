@@ -4,6 +4,7 @@ import { HttpStatus } from '@modules/utils'
 import { InstagramCollectionPresenter } from '@infra/http/presenters/instagram-collection-presenter'
 import {
   instagramCollectionRepository,
+  instagramPostRepository,
   instagramSessionRepository,
   projectRepository,
 } from '@infra/http/repositories'
@@ -13,6 +14,7 @@ const getInstagramCollectionUseCase = new GetInstagramCollectionUseCase({
   project: projectRepository,
   instagramCollection: instagramCollectionRepository,
   instagramSession: instagramSessionRepository,
+  instagramPost: instagramPostRepository,
 })
 
 export async function getInstagramCollection(
@@ -27,7 +29,9 @@ export async function getInstagramCollection(
       collectionId: params.collectionId,
     })
 
-    return response.status(HttpStatus.OK).json(InstagramCollectionPresenter.toProgressHttp(progress))
+    return response
+      .status(HttpStatus.OK)
+      .json(InstagramCollectionPresenter.toProgressHttp(progress))
   } catch (error) {
     next(error)
   }

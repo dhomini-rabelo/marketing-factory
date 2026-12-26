@@ -4,6 +4,8 @@ import {
   InstagramCollectionUsage,
   checkInstagramCollection,
 } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
+import { hasConfirmedTopic } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/summarize-topic'
+import { selectPostsToRead } from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/select-posts-to-read'
 import { resolveInstagramCollection } from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
 import {
   InstagramCollection,
@@ -30,7 +32,7 @@ export class GetInstagramCollectionUseCase implements UseCase<
   constructor(
     private readonly repos: Pick<
       CompetitorAnalysisRepos,
-      'project' | 'instagramCollection' | 'instagramSession'
+      'project' | 'instagramCollection' | 'instagramSession' | 'instagramPost'
     >,
   ) {}
 
@@ -53,7 +55,28 @@ export class GetInstagramCollectionUseCase implements UseCase<
       collection,
       status: InstagramCollectionStatus.PARTIAL,
       ...usage,
-      posts: { total: 0, discarded: 0, partial: 0, awaitingRead: 0 },
+      posts: await this.countPosts(collection),
+    }
+  }
+
+  private async countPosts(
+    collection: InstagramCollection,
+  ): Promise<InstagramCollectionProgress['posts']> {
+    const states = await this.repos.instagramPost.listPosts(collection.id)
+    const libraryStates = states.filter(hasConfirmedTopic)
+    const selected = selectPostsToRead({
+      links: await this.repos.instagramSession.listLinks(collection.id),
+      profiles: await this.repos.instagramSession.listProfiles(collection.id),
+      hashtags: await this.repos.instagramSession.listHashtags(collection.id),
+      collectionStartedAt: collection.props.startedAt,
+    })
+    const savedCodes = new Set(states.map(({ post }) => post.code))
+
+    return {
+      total: libraryStates.length,
+      discarded: states.length - libraryStates.length,
+      partial: libraryStates.filter(({ post }) => Object.keys(post.notMeasured).length > 0).length,
+      awaitingRead: selected.filter(({ code }) => !savedCodes.has(code)).length,
     }
   }
 }

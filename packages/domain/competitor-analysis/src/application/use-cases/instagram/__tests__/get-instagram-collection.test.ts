@@ -4,8 +4,15 @@ import {
   makeInstagramSession,
   makeInstagramSessionPage,
 } from '@domain/competitor-analysis/application/__tests__/factories/instagram-session'
+import { makeInstagramHashtag } from '@domain/competitor-analysis/application/__tests__/factories/instagram-hashtag'
+import { makeInstagramLink } from '@domain/competitor-analysis/application/__tests__/factories/instagram-link'
+import {
+  makeInstagramPost,
+  makeInstagramPostTopic,
+} from '@domain/competitor-analysis/application/__tests__/factories/instagram-post'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
 import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
+import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-post'
 import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
 import { GetInstagramCollectionUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
@@ -15,6 +22,7 @@ describe('GetInstagramCollectionUseCase', () => {
   let projectRepository: InMemoryProjectRepository
   let collectionRepository: InMemoryInstagramCollectionRepository
   let sessionRepository: InMemoryInstagramSessionRepository
+  let postRepository: InMemoryInstagramPostRepository
   let project: Project
   let sut: GetInstagramCollectionUseCase
 
@@ -22,12 +30,14 @@ describe('GetInstagramCollectionUseCase', () => {
     projectRepository = new InMemoryProjectRepository()
     collectionRepository = new InMemoryInstagramCollectionRepository()
     sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
+    postRepository = new InMemoryInstagramPostRepository()
     project = makeProject()
     projectRepository.items.push(project)
     sut = new GetInstagramCollectionUseCase({
       project: projectRepository,
       instagramCollection: collectionRepository,
       instagramSession: sessionRepository,
+      instagramPost: postRepository,
     })
   })
 
@@ -49,9 +59,7 @@ describe('GetInstagramCollectionUseCase', () => {
           step: 2,
           status: 'not-started',
           sessions: 0,
-          missing: [
-            { part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' },
-          ],
+          missing: [{ part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }],
         },
       ],
       pages: {
@@ -97,5 +105,32 @@ describe('GetInstagramCollectionUseCase', () => {
     await expect(attempt).rejects.toMatchObject({
       response: { code: 'INSTAGRAM_COLLECTION_NOT_FOUND' },
     })
+  })
+
+  it('counts the library, discarded, partial and awaiting posts of the collection', async () => {
+    const collection = makeInstagramCollection({ projectId: project.id })
+    const collectionId = collection.id
+    collectionRepository.collections.push(collection)
+    sessionRepository.hashtags.push(makeInstagramHashtag({ collectionId, tag: 'meetingnotes' }))
+    sessionRepository.links.push(
+      ...['DYSBr1NpfhY', 'DgFw8w-xrJD'].map((code, index) =>
+        makeInstagramLink({ collectionId, source: 'meetingnotes', code, position: index + 1 }),
+      ),
+    )
+    const complete = makeInstagramPost({ collectionId, code: 'DYSBr1NpfhY' })
+    const partial = makeInstagramPost({ collectionId, notMeasured: { 'facts.likes': 'hidden' } })
+    const offTopic = makeInstagramPost({ collectionId, notMeasured: { 'facts.likes': 'hidden' } })
+    postRepository.states.push(
+      { post: complete, topics: [makeInstagramPostTopic()] },
+      { post: partial, topics: [makeInstagramPostTopic()] },
+      { post: offTopic, topics: [makeInstagramPostTopic({ confirmed: false })] },
+    )
+
+    const progress = await sut.execute({
+      projectId: project.id.toValue(),
+      collectionId: 'latest',
+    })
+
+    expect(progress.posts).toEqual({ total: 2, discarded: 1, partial: 1, awaitingRead: 1 })
   })
 })

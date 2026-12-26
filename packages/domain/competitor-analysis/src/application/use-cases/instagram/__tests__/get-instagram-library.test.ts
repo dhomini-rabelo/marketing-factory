@@ -1,0 +1,155 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createID } from '@domain/base'
+import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
+import { makeInstagramLink } from '@domain/competitor-analysis/application/__tests__/factories/instagram-link'
+import {
+  makeInstagramPost,
+  makeInstagramPostTopic,
+} from '@domain/competitor-analysis/application/__tests__/factories/instagram-post'
+import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
+import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
+import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-post'
+import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
+import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
+import { GetInstagramLibraryUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/get-instagram-library'
+import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
+import { InstagramLinkOrigin } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
+import { InstagramPost } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
+import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
+import { Project } from '@domain/projects'
+
+describe('GetInstagramLibraryUseCase', () => {
+  let sessionRepository: InMemoryInstagramSessionRepository
+  let postRepository: InMemoryInstagramPostRepository
+  let project: Project
+  let collection: InstagramCollection
+  let sut: GetInstagramLibraryUseCase
+
+  beforeEach(() => {
+    const projectRepository = new InMemoryProjectRepository()
+    const collectionRepository = new InMemoryInstagramCollectionRepository()
+    sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
+    postRepository = new InMemoryInstagramPostRepository()
+    project = makeProject()
+    collection = makeInstagramCollection({ projectId: project.id })
+    projectRepository.items.push(project)
+    collectionRepository.collections.push(collection)
+    sut = new GetInstagramLibraryUseCase({
+      project: projectRepository,
+      instagramCollection: collectionRepository,
+      instagramSession: sessionRepository,
+      instagramPost: postRepository,
+    })
+  })
+
+  function savePost(overrides: Partial<InstagramPost>, topics = [makeInstagramPostTopic()]) {
+    const post = makeInstagramPost({ collectionId: collection.id, ...overrides })
+    postRepository.states.push({ post, topics })
+
+    return post
+  }
+
+  function readViews(publicPageViews: number | null) {
+    return { ...makeInstagramPost().facts, publicPageViews }
+  }
+
+  function execute() {
+    return sut.execute({ projectId: project.id.toValue(), collectionId: 'latest' })
+  }
+
+  it('brings the 24 topics even when nothing was read', async () => {
+    const library = await execute()
+
+    expect(library.collectionId).toEqual(collection.id)
+    expect(library.totalPosts).toBe(0)
+    expect(library.posts).toEqual([])
+    expect(library.topicOrder).toEqual(Object.values(InstagramTopic))
+    expect(library.topics.map(({ topic }) => topic)).toEqual(library.topicOrder)
+    expect(library.topicOrder).toHaveLength(24)
+  })
+
+  it('orders by the public page views and leaves the posts not measured at the end', async () => {
+    const notMeasured = savePost({ facts: readViews(null) })
+    const small = savePost({ facts: readViews(10) })
+    const big = savePost({ facts: readViews(1000) })
+
+    const library = await execute()
+
+    expect(library.posts.map(({ post }) => post.code)).toEqual([
+      big.code,
+      small.code,
+      notMeasured.code,
+    ])
+  })
+
+  it('counts a post of two topics once and leaves the off topic post out', async () => {
+    savePost({}, [
+      makeInstagramPostTopic(),
+      makeInstagramPostTopic({ topic: InstagramTopic.SALES }),
+    ])
+    savePost({}, [makeInstagramPostTopic({ confirmed: false })])
+
+    const library = await execute()
+    const meetingNotes = library.topics[0]
+    const sales = library.topics.find(({ topic }) => topic === InstagramTopic.SALES)
+
+    expect(library.totalPosts).toBe(1)
+    expect(library.posts).toHaveLength(1)
+    expect(meetingNotes).toMatchObject({ posts: 1, discarded: 1 })
+    expect(sales).toMatchObject({ posts: 1, discarded: 0 })
+  })
+
+  it('reads the video tab of the post account apart from the public page number', async () => {
+    const post = savePost({ account: 'creator', facts: readViews(3949) })
+    const link = makeInstagramLink({
+      collectionId: collection.id,
+      origin: InstagramLinkOrigin.VIDEO_TAB,
+      source: 'creator',
+      code: post.code,
+      videoTabViews: 34_100_000,
+    })
+    sessionRepository.links.push(link)
+
+    const [described] = (await execute()).posts
+
+    expect(described.post.facts.publicPageViews).toBe(3949)
+    expect(described.videoTabViews).toEqual({
+      value: 34_100_000,
+      readAt: link.readAt,
+      handle: 'creator',
+      reason: null,
+    })
+    expect(described.metrics.timesNormalReason).toBe('fewer-than-5-other-videos')
+  })
+
+  it('tells why the video tab number is missing', async () => {
+    const unread = savePost({ account: 'unread', facts: readViews(3) })
+    const outside = savePost({ account: 'creator', facts: readViews(2) })
+    const unmeasured = savePost({ account: 'creator', facts: readViews(1) })
+    sessionRepository.links.push(
+      makeInstagramLink({
+        collectionId: collection.id,
+        origin: InstagramLinkOrigin.VIDEO_TAB,
+        source: 'creator',
+        code: unmeasured.code,
+        videoTabViewsReason: 'hidden on the tab',
+      }),
+    )
+
+    const library = await execute()
+
+    expect(
+      library.posts.map(({ post, videoTabViews }) => [post.code, videoTabViews.reason]),
+    ).toEqual([
+      [unread.code, 'video-tab-not-read'],
+      [outside.code, 'not-in-video-tab'],
+      [unmeasured.code, 'hidden on the tab'],
+    ])
+  })
+
+  it('refuses a collection that does not exist', async () => {
+    await expect(
+      sut.execute({ projectId: project.id.toValue(), collectionId: createID().toValue() }),
+    ).rejects.toMatchObject({ response: { code: 'INSTAGRAM_COLLECTION_NOT_FOUND' } })
+  })
+})
