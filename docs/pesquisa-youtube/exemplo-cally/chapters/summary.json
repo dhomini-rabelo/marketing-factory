@@ -37,7 +37,7 @@
   "conclusions": [
     {
       "id": "videos-que-renderam-sao-mais-longos",
-      "text": "Em inglês, os vídeos que renderam costumam ser mais longos. Têm 5 minutos ou mais 54 dos 83 que renderam, 33 dos 85 que ficaram no meio e 18 dos 73 que não renderam. Um tutorial do Fathom de 10:57 rendeu; um vídeo de 0:19 sobre o mesmo programa não rendeu. Nas listas de melhores, a duração não separa: as 16 julgadas passam de 5 minutos. Aqui, render é ter mil visualizações ou mais e, além disso, passar de 3 vezes o normal do canal ou de meia visualização por inscrito. A diferença não prova que o tamanho do vídeo seja a causa. Só 285 dos 1.038 vídeos dos temas têm dado para julgar, e a busca favorece vídeo já visto.",
+      "text": "Em inglês, os vídeos que renderam costumam ser mais longos. Têm 5 minutos ou mais 54 dos 83 que renderam, 33 dos 85 que ficaram no meio e 18 dos 73 que não renderam. Sem os vídeos da Bluedot, que vende um anotador e tem 12 dos 83 que renderam, a diferença continua: 46 de 71, 30 de 82 e 18 de 73. Um tutorial do Fathom de 10:57, pago pela marca, rendeu; um vídeo de 0:19 sobre o mesmo programa não rendeu. Nas listas de melhores, a duração não separa: as 16 julgadas passam de 5 minutos. Aqui, render é ter mil visualizações ou mais e, além disso, passar de 3 vezes o normal do canal ou de meia visualização por inscrito. A diferença não prova que o tamanho do vídeo seja a causa. Só 285 dos 1.038 vídeos dos temas têm dado para julgar, e a busca favorece vídeo já visto.",
       "markets": [
         "abroad"
       ],
@@ -53,6 +53,24 @@
           "sourceName": "Amostra desta pesquisa",
           "url": null,
           "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em inglês com 300 segundos ou mais",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Sem os 12 vídeos da Bluedot que renderam e os 3 que ficaram no meio, têm 5 minutos ou mais 46 dos 71 que renderam, 30 dos 82 que ficaram no meio e 18 dos 73 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em inglês com 300 segundos ou mais; sem o canal da Bluedot",
           "publishedAt": null,
           "readAt": "2026-12-26",
           "market": "abroad",
@@ -116,7 +134,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "21.353 visualizações, 0:19 de duração, 0,87 vezes o normal do canal, 0,09 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "21.353 visualizações, 0:19 de duração, 0,87 vez o normal do canal, 0,09 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -200,7 +218,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "26.138 visualizações, 7:01 de duração, 0,99 vezes o normal do canal, 0,04 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "26.138 visualizações, 7:01 de duração, 0,99 vez o normal do canal, 0,04 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -219,7 +237,7 @@
     },
     {
       "id": "primeiros-passos-e-o-tema-que-mais-rendeu",
-      "text": "Ensinar a começar com um programa que anota reuniões é o tema com mais vídeos e com mais vídeos que renderam: 29 de 74 que dá para julgar, em 168. Têm 5 minutos ou mais 22 dos 29 que renderam e 3 dos 18 que não renderam. O programa ensinado quase não separa os grupos, porque Fathom, Otter e Fireflies aparecem nos dois lados. Em português, renderam 6 de 10, e os outros 4 ficaram no meio. O tamanho do canal muda junto com a duração: têm 100 mil inscritos ou mais 1 dos 29 que renderam e 6 dos 18 que não renderam. Por isso não dá para dizer qual dos dois pesa mais.",
+      "text": "Ensinar a começar com um programa que anota reuniões é o tema com mais vídeos e com mais vídeos que renderam: 29 de 74 que dá para julgar, em 168. Têm 5 minutos ou mais 22 dos 29 que renderam e 3 dos 18 que não renderam. O programa ensinado quase não separa os grupos, porque Fathom, Otter e Fireflies aparecem nos dois lados. Em português, renderam 6 de 10, e os outros 4 ficaram no meio. O tamanho do canal também muda entre os grupos: têm 100 mil inscritos ou mais 1 dos 29 que renderam e 6 dos 18 que não renderam. Por isso não dá para dizer qual dos dois pesa mais.",
       "markets": [
         "abroad",
         "home"
@@ -319,7 +337,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "9.447 visualizações, 14:50 de duração, 52,19 vezes o normal do canal, 10,25 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "9.447 visualizações, 14:50 de duração, 52,19 vezes o normal do canal, 10,25 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -337,7 +355,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "6.405 visualizações, 0:23 de duração, 0,38 vezes o normal do canal, 0,02 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "6.405 visualizações, 0:23 de duração, 0,38 vez o normal do canal, 0,02 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -356,7 +374,7 @@
     },
     {
       "id": "gravar-no-meet-rende-quando-resolve-um-aperto",
-      "text": "Gravar no Google Meet sem conta paga rendeu em 5 de 5 vídeos que dá para julgar, 4 deles em português. Cada um mostra ou promete uma saída: usar o PowerPoint, o gravador de tela OBS ou o gravador do Windows, ou gravar sem ser o dono da reunião. Quando o assunto é o botão do próprio Meet, renderam 4 de 7. O mais visto conta também onde o arquivo fica salvo e quem pode gravar, com 192.763 visualizações. Um vídeo em inglês com título genérico teve 1.908 e não rendeu. São poucos casos, e no primeiro tema não há vídeo fraco para comparar. Três dos cinco são de 2021 e 2022 e tiveram mais tempo para juntar visualizações.",
+      "text": "Gravar no Google Meet sem conta paga rendeu em 5 de 5 vídeos que dá para julgar, 4 deles em português. Cada um mostra ou promete uma saída: usar o PowerPoint, o gravador de tela OBS ou o gravador do Windows, ou gravar sem ser o dono da reunião. Este último é da Bluedot, que vende um anotador. Quando o assunto é o botão do próprio Meet, renderam 4 de 7. O mais visto, com 192.763 visualizações, conta também onde o arquivo fica salvo e quem pode gravar. Ele é de um parceiro do Google Cloud que vende suporte. Um vídeo em inglês com título genérico teve 1.908 e não rendeu. São poucos casos, e no primeiro tema não há vídeo fraco para comparar. Três dos cinco são de 2021 e 2022 e tiveram mais tempo para juntar visualizações.",
       "markets": [
         "home",
         "abroad"
@@ -400,7 +418,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "69.823 visualizações, 6:36 de duração, 108,51 vezes o normal do canal, 28,38 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "69.823 visualizações, 6:36 de duração, 108,51 vezes o normal do canal, 28,38 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -418,7 +436,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "45.983 visualizações, 10:42 de duração, 1.277,31 vezes o normal do canal, 3,31 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "45.983 visualizações, 10:42 de duração, 1.277,31 vezes o normal do canal, 3,31 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -436,7 +454,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "35.275 visualizações, 1:09:07 de duração, 979,86 vezes o normal do canal, 2,54 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "35.275 visualizações, 1:09:07 de duração, 979,86 vezes o normal do canal, 2,54 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -472,7 +490,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "10.016 visualizações, 2:07 de duração, 49,1 vezes o normal do canal, 6 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "10.016 visualizações, 2:07 de duração, 49,1 vezes o normal do canal, 6 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -492,7 +510,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -531,7 +549,7 @@
     },
     {
       "id": "notas-no-teams-rendem-com-a-ia-da-microsoft",
-      "text": "Transcrição e notas no Microsoft Teams renderam em 7 de 10 vídeos que dá para julgar. Quatro dos sete mostram as notas do próprio Teams ou o Copilot, a IA da Microsoft. Os dois mais vistos são do mesmo canal, com 206.530 e 171.646 visualizações. Em português, um vídeo de dicas do Copilot teve 46.655. Os outros três ligam ao Teams um programa de fora e tiveram menos público, de 1.591 a 4.399. O assunto não basta: ensinar o Fathom no Teams rendeu em um canal e não rendeu em outros dois. São só dez vídeos, e em português só dois.",
+      "text": "Transcrição e notas no Microsoft Teams renderam em 7 de 10 vídeos que dá para julgar. Quatro dos sete mostram as notas do próprio Teams ou o Copilot, a IA da Microsoft. Os dois mais vistos, com 206.530 e 171.646 visualizações, são do mesmo canal, que vende cursos de Microsoft 365. Em português, um vídeo de dicas do Copilot teve 46.655. Os outros três ligam ao Teams um programa de fora e tiveram de 1.591 a 4.399. O assunto não basta: ensinar o Fathom no Teams rendeu em um canal e não rendeu em outros dois. São só dez vídeos, e em português só dois.",
       "markets": [
         "abroad",
         "home"
@@ -557,7 +575,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "206.530 visualizações, 8:22 de duração, 7,94 vezes o normal do canal, 2,48 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "206.530 visualizações, 8:22 de duração, 7,94 vezes o normal do canal, 2,48 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -575,7 +593,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "171.646 visualizações, 13:13 de duração, 6,6 vezes o normal do canal, 2,06 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "171.646 visualizações, 13:13 de duração, 6,6 vezes o normal do canal, 2,06 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -595,7 +613,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "46.655 visualizações, 5:03 de duração, 527,18 vezes o normal do canal, 9,48 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "46.655 visualizações, 5:03 de duração, 527,18 vezes o normal do canal, 9,48 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -613,7 +631,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "2.070 visualizações, 7:01 de duração, 9,14 vezes o normal do canal, 2,05 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "2.070 visualizações, 7:01 de duração, 9,14 vezes o normal do canal, 2,05 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -631,7 +649,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "4.399 visualizações, 1:40 de duração, 67,68 vezes o normal do canal, 2,15 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "4.399 visualizações, 1:40 de duração, 67,68 vezes o normal do canal, 2,15 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -685,7 +703,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "372 visualizações, 2:40 de duração, 0 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "372 visualizações, 2:40 de duração, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -787,7 +805,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "950 visualizações, 1:32 de duração, 0,95 vezes o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "950 visualizações, 1:32 de duração, 0,95 vez o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -927,7 +945,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "8.514 visualizações, 5:28 de duração, 41,74 vezes o normal do canal, 5,1 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "8.514 visualizações, 5:28 de duração, 41,74 vezes o normal do canal, 5,1 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -966,7 +984,7 @@
     },
     {
       "id": "lista-dos-melhores-divide-ate-o-mesmo-canal",
-      "text": "As listas dos melhores anotadores renderam em 7 de 16 vídeos que dá para julgar, todos em inglês. A promessa de mostrar os melhores aparece nos que renderam e nos que não renderam. No canal Tool Finder, a pergunta sobre qual é o melhor teve 92.972 visualizações e rendeu. Um ranking teve 13.864 e ficou no meio, e uma explicação dos tipos de programa teve 4.096 e não rendeu. Em outro canal, a lista feita depois de testar 25 programas rendeu, com 1.733, e a dos 3 melhores não rendeu, com 105. As datas de publicação também mudam de um vídeo para o outro, e o efeito disso não foi separado.",
+      "text": "As listas dos melhores anotadores renderam em 7 de 16 vídeos que dá para julgar, todos em inglês. A promessa de mostrar os melhores aparece nos que renderam e nos que não renderam. No canal Tool Finder, a pergunta sobre qual é o melhor teve 92.972 visualizações e rendeu. Um ranking teve 13.864 e ficou no meio, e uma explicação dos tipos de programa teve 4.096 e não rendeu. Em outro canal, a lista feita depois de testar 25 programas rendeu, com 1.733, e a dos 3 melhores não rendeu, com 105. Os três vídeos do Tool Finder são, nessa ordem, de agosto de 2024, outubro de 2026 e setembro de 2026, esta última uma data aproximada. O mais antigo teve mais tempo para juntar visualizações, e o efeito disso não foi separado.",
       "markets": [
         "abroad"
       ],
@@ -1011,7 +1029,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "13.864 visualizações, 15:17 de duração, 1,89 vezes o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "text": "13.864 visualizações, 15:17 de duração, 1,89 vez o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1029,7 +1047,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "4.096 visualizações, 5:57 de duração, 0,56 vezes o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "4.096 visualizações, 5:57 de duração, 0,56 vez o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1069,7 +1087,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "105 visualizações, 13:19 de duração, 0,28 vezes o normal do canal, 0,1 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "105 visualizações, 13:19 de duração, 0,28 vez o normal do canal, 0,1 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1116,7 +1134,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "471.920 visualizações, 20:30 de duração, 2,65 vezes o normal do canal, 9,06 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "471.920 visualizações, 20:30 de duração, 2,65 vezes o normal do canal, 9,06 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1134,7 +1152,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "78.257 visualizações, 10:38 de duração, 160,69 vezes o normal do canal, 3,45 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "78.257 visualizações, 10:38 de duração, 160,69 vezes o normal do canal, 3,45 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1188,7 +1206,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "18.692 visualizações, 10:39 de duração, 3,24 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "18.692 visualizações, 10:39 de duração, 3,24 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1272,7 +1290,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "14 visualizações, 1:17 de duração, 0,88 vezes o normal do canal, 0 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "14 visualizações, 1:17 de duração, 0,88 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1292,7 +1310,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "9 visualizações, 1:18 de duração, 0,56 vezes o normal do canal, 0 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "text": "9 visualizações, 1:18 de duração, 0,56 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1312,7 +1330,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "26 visualizações, 1:22 de duração, 1,63 vezes o normal do canal, 0 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "text": "26 visualizações, 1:22 de duração, 1,63 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1333,7 +1351,7 @@
     },
     {
       "id": "em-portugues-faltam-videos-fracos-para-comparar",
-      "text": "Em português, só 42 dos 335 vídeos dos temas têm dado para julgar: 30 renderam, 12 ficaram no meio e nenhum caiu entre os que não renderam. Isso não é taxa de sucesso, porque a busca já traz os vídeos mais vistos. Dos 30 que renderam, 7 ensinam a gravar no Google Meet e 6 ensinam os primeiros passos com um programa que anota reuniões. Têm 5 minutos ou mais 22 dos 30 que renderam e 6 dos 12 que ficaram no meio. Dois temas não têm nenhum vídeo que dê para julgar: fazer ata com um pedido escrito para a IA, com 20 vídeos, e gravar no Microsoft Teams, com 18.",
+      "text": "Em português, só 42 dos 335 vídeos dos temas têm dado para julgar: 30 renderam, 12 ficaram no meio e nenhum caiu entre os que não renderam. Isso não é taxa de sucesso, porque a busca já traz os vídeos mais vistos. Dos 30 que renderam, 8 ensinam a gravar no Google Meet, um deles para videoaula, e 6 ensinam os primeiros passos com um programa que anota reuniões. Têm 5 minutos ou mais 22 dos 30 que renderam e 6 dos 12 que ficaram no meio. Os dois maiores temas sem nenhum vídeo em português para julgar são fazer ata com um pedido escrito para a IA, com 20 vídeos, e gravar no Microsoft Teams, com 18.",
       "markets": [
         "home"
       ],
@@ -1360,13 +1378,13 @@
         {
           "chapterId": "topics",
           "kind": "sample_count",
-          "text": "Dos 30 vídeos em português que renderam, 7 ensinam a gravar no Google Meet e 6 ensinam os primeiros passos.",
+          "text": "Dos 30 vídeos em português que renderam, 8 ensinam a gravar no Google Meet, um deles para videoaula, e 6 ensinam os primeiros passos.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Temas \"Gravar o Google Meet sem conta paga\", \"Gravar o Google Meet com o botão do próprio Meet\", \"Gravar o Google Meet pelo celular\", \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em português",
+          "method": "Temas \"Gravar o Google Meet sem conta paga\", \"Gravar o Google Meet com o botão do próprio Meet\", \"Gravar o Google Meet pelo celular\", \"Gravar aulas e videoaulas em chamada\", \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em português",
           "publishedAt": null,
           "readAt": "2026-12-26",
           "market": "home",
@@ -1432,7 +1450,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1443,6 +1461,24 @@
           "readAt": "2026-12-24",
           "market": "home",
           "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "175.239 visualizações, 4:50 de duração, 10,31 vezes o normal do canal, 0,42 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO, canal Onde eu Clico",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": "Vídeo do tema \"Gravar aulas e videoaulas em chamada\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2020-05-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
           "warnings": [
             "market_from_language"
           ]
@@ -1468,7 +1504,7 @@
         {
           "chapterId": "topics",
           "kind": "video",
-          "text": "1.150 visualizações, 3:04 de duração, 1,25 vezes o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "text": "1.150 visualizações, 3:04 de duração, 1,25 vez o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
@@ -1489,7 +1525,7 @@
     },
     {
       "id": "pouca-comparacao-em-portugues",
-      "text": "Em português, há muita aula e pouca ajuda para escolher. Dos 244 vídeos de comparação, resenha e lista de melhores, só 9 estão em português. Entre os 67 vídeos em português lidos, 49 são tutoriais e 6 são resenha, comparação ou lista. Mas uma lista de programas de transcrição, fora dos vídeos lidos, tem 26.820 visualizações, sem dado para julgar se rendeu. As buscas em inglês não são idênticas às feitas em português, e isso pode aumentar a diferença. A procura por esse assunto não foi medida.",
+      "text": "Em português, há muita aula e pouca ajuda para escolher. Dos 244 vídeos de comparação, resenha e lista de melhores, só 9 estão em português. Entre os 67 vídeos em português lidos, 49 são tutoriais e 6 são resenha, comparação ou lista. Mas uma lista de programas de transcrição, fora dos vídeos lidos, tem 26.820 visualizações na leitura de 26 de dezembro, sem dado para julgar se rendeu. Na leitura de 24 de dezembro eram 26.785, o valor citado em Oportunidades. As buscas em inglês não são idênticas às feitas em português, e isso pode aumentar a diferença. A procura por esse assunto não foi medida.",
       "markets": [
         "home"
       ],
@@ -1553,10 +1589,11 @@
       ]
     },
     {
-      "id": "busca-ensina-brasil",
-      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece entre os cinco primeiros resultados, e mais abaixo eles são raros. Quando uma delas aparece no topo, é pela mão de terceiros.",
+      "id": "busca-em-portugues-ensina-e-em-ingles-vende",
+      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece entre os cinco primeiros resultados, e mais abaixo eles são raros. Quando uma delas aparece no topo, é pela mão de terceiros. A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas nos dois idiomas, e em cada um houve uma que já pedia a melhor opção.",
       "markets": [
-        "home"
+        "home",
+        "abroad"
       ],
       "certainty": "medium",
       "evidences": [
@@ -1613,17 +1650,7 @@
             "market_from_language"
           ],
           "chapterId": "opportunities"
-        }
-      ]
-    },
-    {
-      "id": "busca-vende-exterior",
-      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas às feitas em português, e nos dois idiomas houve uma que já pedia a melhor opção.",
-      "markets": [
-        "abroad"
-      ],
-      "certainty": "medium",
-      "evidences": [
+        },
         {
           "kind": "sample_count",
           "text": "Há sinal comercial em 15 dos 16 vídeos nas buscas em inglês e em 7 dos 27 nas buscas em português.",
@@ -1723,10 +1750,11 @@
       ]
     },
     {
-      "id": "criador-vende-o-proprio-brasil",
-      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum tem a resenha de programas como atividade principal. A maioria dos vídeos não mostra oferta nenhuma.",
+      "id": "ganho-do-criador-muda-com-o-idioma",
+      "text": "O ganho mais visível de quem publica muda com o idioma. Nos vídeos em português, é o próprio negócio, como curso, consultoria ou treinamento, embora a maioria não mostre oferta nenhuma. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum tem a resenha de programas como atividade principal. Em inglês, o ganho mais visível é a comissão, que aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Na amostra, a Fellow, concorrente fora das seis marcas, paga 6 dos 18 vídeos patrocinados. Isso não prova que o vídeo pago renda mais.",
       "markets": [
-        "home"
+        "home",
+        "abroad"
       ],
       "certainty": "medium",
       "evidences": [
@@ -1819,17 +1847,7 @@
             "market_from_language"
           ],
           "chapterId": "creators"
-        }
-      ]
-    },
-    {
-      "id": "comissao-e-publi-exterior",
-      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Na amostra, a Fellow, concorrente fora das seis marcas, paga 6 dos 18 vídeos patrocinados. Isso não prova que o vídeo pago renda mais.",
-      "markets": [
-        "abroad"
-      ],
-      "certainty": "medium",
-      "evidences": [
+        },
         {
           "kind": "sample_count",
           "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
@@ -1888,7 +1906,7 @@
     },
     {
       "id": "canais-das-marcas-exterior",
-      "text": "Os vídeos muito vistos dos canais das marcas quase não recebem curtidas. Dos 18 com 100 mil visualizações ou mais, 14 têm menos de 0,2 curtida por mil visualizações. Isso combina com anúncio, mas nada confirma que houve. Um tutorial da Tactiq sobre gravar no Google Meet é o contraste: 192.758 visualizações e 588 curtidas.",
+      "text": "A maioria dos vídeos muito vistos dos canais das marcas quase não recebe curtidas. Dos 18 com 100 mil visualizações ou mais, 14 têm menos de 0,2 curtida por mil visualizações. Isso combina com anúncio, mas nada confirma que houve. Um tutorial da Tactiq sobre gravar no Google Meet é o contraste: 192.758 visualizações e 588 curtidas.",
       "markets": [
         "abroad"
       ],
