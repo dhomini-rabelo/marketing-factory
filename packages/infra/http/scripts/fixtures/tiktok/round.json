@@ -7206,8 +7206,8 @@
     "opening": {
       "question": "Do que a categoria fala e como?",
       "answers": {
-        "brazil": "Não achei: nenhum dos 36 vídeos descritos abaixo é comprovadamente brasileiro. Eles são de fora ou não têm país informado.",
-        "abroad": "São 36 vídeos contados por páginas de fora do TikTok, não uma amostra; 9 foram vetados por um regulador britânico. Segundo o Muse by Clios, a ClickUp faz uns 10 vídeos por semana, com cena de escritório, e só 1 ou 2 sobre o produto. Ela paga atores; não se sabe se serve a marca pouco conhecida."
+        "brazil": "Não achei: nenhum dos 22 vídeos descritos abaixo é comprovadamente brasileiro. Eles são de fora ou não têm país informado.",
+        "abroad": "São 22 vídeos contados por páginas de fora do TikTok, não uma amostra; 9 foram vetados por um regulador britânico. Segundo o Muse by Clios, a ClickUp faz uns 10 vídeos por semana, com cena de escritório, e só 1 ou 2 sobre o produto. Ela paga atores; não se sabe se serve a marca pouco conhecida."
       },
       "certainty": "baixa",
       "certaintyReason": "Os vídeos reais foram contados por imprensa, blogs, agências, fornecedores e um regulador, e várias dessas fontes vendem algo. Eles não são amostra e não dizem qual formato vence. As partes marcadas como exemplo, mais abaixo, são inventadas.",
@@ -9303,7 +9303,7 @@
       "question": "Com quem vale falar, e quanto se paga?",
       "answers": {
         "brazil": "Com tamanho de TikTok e data, só há 3 criadores, todos de rotina CLT, nenhum de IA ou produtividade. Há nomes de IA com dado faltando. Fora a equipe da própria tl;dv, não achei quem fale de IA de reunião. Não achei preço de TikTok: só uma tabela de Reels, de R$ 300 a 5.000 por vídeo conforme o porte.",
-        "abroad": "Há 18 criadores com tamanho de TikTok e data, de IA e ferramentas (lista de 2026) e de humor de escritório (quase todos com dado de 2023). Das marcas estudadas, só achei preço por post publicado pela tl;dv: US$ 100 a cada 20 mil impressões orgânicas, com teto de US$ 700 ou US$ 200. A Tactiq conta ter pago US$ 1.820 por 22 vídeos, numa campanha de até 2021. Fireflies e MeetGeek publicam comissão de afiliado."
+        "abroad": "Há 12 criadores com tamanho de TikTok e data, de IA e ferramentas (lista de 2026) e de humor de escritório (quase todos com dado de 2023). Das marcas estudadas, só achei preço por post publicado pela tl;dv: US$ 100 a cada 20 mil impressões orgânicas, com teto de US$ 700 ou US$ 200. A Tactiq conta ter pago US$ 1.820 por 22 vídeos, numa campanha de até 2021. Fireflies e MeetGeek publicam comissão de afiliado."
       },
       "certainty": "baixa",
       "certaintyReason": "A regra dos programas é segura, porque é a própria marca que publica. Os nomes de criadores e as faixas de preço vêm, na maioria, de quem vende ferramenta ou serviço, ou só da busca. O tamanho de cada criador é o que a fonte informou na data dela, e a lista não é recomendação de contratação.",
