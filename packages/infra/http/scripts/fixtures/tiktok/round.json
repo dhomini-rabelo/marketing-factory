@@ -11903,7 +11903,7 @@
           "queryNumber": 5,
           "collectedAt": "2026-12-20",
           "url": null,
-          "example": false
+          "example": true
         },
         "conclusionId": "c-4"
       },
@@ -11950,7 +11950,7 @@
           "queryNumber": 7,
           "collectedAt": "2026-12-20",
           "url": null,
-          "example": false
+          "example": true
         },
         "conclusionId": "c-4"
       },
@@ -11965,7 +11965,7 @@
           "queryNumber": 6,
           "collectedAt": "2026-12-20",
           "url": null,
-          "example": false
+          "example": true
         },
         "conclusionId": "c-1"
       },
@@ -11980,7 +11980,7 @@
           "queryNumber": 12,
           "collectedAt": "2026-12-20",
           "url": null,
-          "example": false
+          "example": true
         },
         "conclusionId": "c-3"
       }
@@ -12007,7 +12007,7 @@
           "queryNumber": 5,
           "collectedAt": "2026-12-20",
           "url": null,
-          "example": false
+          "example": true
         },
         "from": {
           "type": "pain",
