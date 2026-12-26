@@ -87,7 +87,8 @@ export function mergeHashtag(
   const { topic, language, status, reason } = delivered
   const isStoredNotOpened = stored.status === InstagramHashtagStatus.NOT_OPENED
   const isDeliveryNotOpened = status === InstagramHashtagStatus.NOT_OPENED
-  const current = isStoredNotOpened ? { ...stored, status, reason } : stored
+  const openingReason = isDeliveryNotOpened ? (reason ?? stored.reason) : reason
+  const current = isStoredNotOpened ? { ...stored, status, reason: openingReason } : stored
   const openingResult = isDeliveryNotOpened ? {} : { status, reason }
 
   return mergeMeasuredFields({

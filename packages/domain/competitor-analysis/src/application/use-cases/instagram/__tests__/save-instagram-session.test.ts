@@ -400,6 +400,21 @@ describe('SaveInstagramSessionUseCase', () => {
       ])
     })
 
+    it('keeps the saved reason when a later delivery did not open the hashtag and gives none', async () => {
+      await save(block([notOpened]))
+
+      await saveInSecondSession(
+        hashtag({ status: InstagramHashtagStatus.NOT_OPENED, reason: null }),
+      )
+
+      expect(sessionRepository.hashtags).toEqual([
+        expect.objectContaining({
+          status: InstagramHashtagStatus.NOT_OPENED,
+          reason: 'no time left',
+        }),
+      ])
+    })
+
     it.each([InstagramHashtagStatus.APPROVED, InstagramHashtagStatus.REJECTED])(
       'keeps a hashtag saved as %s when a later delivery did not open it',
       async (status) => {

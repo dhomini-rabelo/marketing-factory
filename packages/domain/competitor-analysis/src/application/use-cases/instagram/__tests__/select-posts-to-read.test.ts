@@ -93,7 +93,7 @@ describe('selectPostsToRead', () => {
     })
   })
 
-  it('takes the twelve latest posts of six months of a competitor, in any format', () => {
+  it('takes the twelve latest posts of a competitor', () => {
     const old = grid(InstagramLinkOrigin.VIDEO_TAB, 'brand', empty(1), EIGHT_MONTHS_AGO)
     const recent = grid(InstagramLinkOrigin.VIDEO_TAB, 'brand', [
       { format: InstagramFormat.PHOTO },
@@ -108,6 +108,18 @@ describe('selectPostsToRead', () => {
 
     expect(codesOf(selected)).toEqual(codesOf(recent.slice(1).reverse()))
     expect(selected[0].reasons[0].reason).toBe(InstagramSelectionReason.RECENT_OF_COMPETITOR)
+  })
+
+  it('cuts the competitor tab at six months and keeps photos and carousels', () => {
+    const links = grid(InstagramLinkOrigin.VIDEO_TAB, 'brand', [
+      { format: InstagramFormat.PHOTO },
+      { format: InstagramFormat.CAROUSEL },
+      { code: makePostCode(EIGHT_MONTHS_AGO, 999) },
+    ])
+
+    const selected = select(links, ['brand'])
+
+    expect(codesOf(selected).sort()).toEqual(codesOf(links.slice(0, 2)).sort())
   })
 
   it('rotates the tagged videos between the accounts up to forty eight', () => {
