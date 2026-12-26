@@ -37,7 +37,9 @@ describe('YouTube opportunities chapter', () => {
     render(<OpportunitiesChapter research={STUDY_RESEARCH} />)
     const table = screen.getByRole('region', { name: 'Leitura cruzada Brasil' })
 
-    await userEvent.click(within(table).getByRole('button', { name: 'abrir' }))
+    await userEvent.click(within(table).getByRole('button', { name: 'fonte', expanded: false }))
+
+    expect(within(table).getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
 
     const customers = within(table).getByRole('group', { name: 'Cliente diz' })
     expect(within(customers).getByRole('link')).toHaveAttribute('href', 'https://example.com/panorama')

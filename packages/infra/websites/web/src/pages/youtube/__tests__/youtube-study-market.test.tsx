@@ -73,11 +73,11 @@ describe('YouTube market chapter', () => {
 
     expect(brazil.getByText('Panorama de reuniões')).not.toBeVisible()
     await userEvent.click(brazil.getByText('Times gravam reuniões no Brasil'))
-    await userEvent.click(sizes.getByRole('button', { name: 'abrir' }))
+    await userEvent.click(sizes.getByRole('button', { name: 'fonte', expanded: false }))
 
     expect(brazil.getByRole('link', { name: 'Panorama de reuniões' })).toBeVisible()
     expect(brazil.getByRole('link', { name: 'Panorama de reuniões' })).toHaveAttribute('href', 'https://example.com/panorama')
-    expect(sizes.getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(sizes.getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
     expect(sizes.getByRole('link', { name: 'Fathom review after one year' })).toHaveAttribute(
       'href',
       'https://www.youtube.com/watch?v=review-1',

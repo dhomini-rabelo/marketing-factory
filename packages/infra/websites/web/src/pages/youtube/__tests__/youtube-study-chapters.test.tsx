@@ -135,13 +135,14 @@ describe('YouTube study base', () => {
 
     expect(screen.queryByText(PAGE_EVIDENCE.text)).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'abrir' }))
+    await user.click(screen.getByRole('button', { name: 'fonte', expanded: false }))
 
-    expect(screen.getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
     expect(screen.getByText(PAGE_EVIDENCE.text)).toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: 'fechar' }))
+    await user.click(screen.getByRole('button', { name: 'fonte', expanded: true }))
 
+    expect(screen.getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'false')
     expect(screen.queryByText(PAGE_EVIDENCE.text)).not.toBeInTheDocument()
   })
 

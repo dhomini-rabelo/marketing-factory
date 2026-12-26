@@ -99,9 +99,9 @@ describe('YouTube channel chapter', () => {
     render(<ChannelChapter research={STUDY_RESEARCH} />)
     const measures = within(findTable('O que os estudos medem'))
 
-    await userEvent.click(measures.getByRole('button', { name: 'abrir' }))
+    await userEvent.click(measures.getByRole('button', { name: 'fonte', expanded: false }))
 
-    expect(measures.getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(measures.getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
     expect(measures.getByRole('link', { name: 'Fathom review after one year' })).toHaveAttribute(
       'href',
       'https://www.youtube.com/watch?v=review-1',

@@ -37,21 +37,60 @@ describe('pesquisa avançada do YouTube: capítulo Concorrentes', () => {
     const row = findRow('Posição de cada um', /Fathom/)
     expect(within(row).getByText('Fathom promete ata pronta')).toBeInTheDocument()
 
-    await user.click(within(row).getByRole('button', { name: 'abrir' }))
+    await user.click(within(row).getByRole('button', { name: 'detalhe', expanded: false }))
+
+    expect(within(row).getByRole('button', { name: 'detalhe' })).toHaveAttribute('aria-expanded', 'true')
 
     const table = within(screen.getByRole('region', { name: 'Posição de cada um' }))
     expect(table.getByText('Fathom se diferencia pela integração')).toBeInTheDocument()
     expect(table.getAllByRole('link')[0]).toHaveAttribute('href')
   })
 
-  it('mostra promessas, presença no Brasil, outras marcas e números vindos do documento', () => {
+  it('mostra presença no Brasil, outras marcas e números vindos do documento', () => {
     renderChapter()
 
-    expect(findRow('Mapa de promessas', /Ata pronta ao fim da chamada/)).toHaveTextContent('todas')
     expect(findRow('No Brasil', /Otter\.ai/)).toHaveTextContent('Otter.ai tem site em português')
     expect(findRow('Marcas fora dos seis', /MeetGeek/)).toHaveTextContent('aparece em comparativos')
     expect(findRow('Canal oficial', /Fathom/)).toHaveTextContent('215')
     expect(findRow('Vídeos de terceiros que citam a marca', /Fathom/)).toHaveTextContent('61')
+  })
+
+  it('agrupa as promessas por quantas marcas prometem e abre a fonte de cada uma', async () => {
+    const user = renderChapter()
+    const map = within(screen.getByRole('group', { name: 'Mapa de promessas' }))
+    const everyBrand = within(map.getByRole('region', { name: 'Todas prometem' }))
+
+    expect(everyBrand.getByText('Ata pronta ao fim da chamada')).toBeInTheDocument()
+    expect(everyBrand.getByText('Fathom, Otter.ai')).toBeInTheDocument()
+    expect(map.getAllByRole('region')).toHaveLength(1)
+    expect(everyBrand.getByText('Panorama de reuniões')).not.toBeVisible()
+
+    await user.click(everyBrand.getByText('fonte'))
+
+    expect(everyBrand.getByRole('link', { name: 'Panorama de reuniões' })).toBeVisible()
+    expect(everyBrand.getByRole('link', { name: 'Panorama de reuniões' })).toHaveAttribute('href', 'https://example.com/panorama')
+  })
+
+  it('mostra cinco promessas por card e as demais a pedido, sem criar grupo vazio', async () => {
+    const promises = Array.from({ length: 7 }, (_, position) => ({
+      id: `promessa-${position + 1}`,
+      promise: `Promessa ${position + 1}`,
+      reach: 'one' as const,
+      brands: ['Fathom'],
+      evidences: [],
+    }))
+    const competitors = { ...YOUTUBE_CHAPTERS.competitors, promises }
+    const user = renderChapter({ ...STUDY_RESEARCH, chapters: { ...YOUTUBE_CHAPTERS, competitors } })
+    const map = within(screen.getByRole('group', { name: 'Mapa de promessas' }))
+    const oneBrand = within(map.getByRole('region', { name: 'Só uma promete' }))
+
+    expect(map.getAllByRole('region')).toHaveLength(1)
+    expect(oneBrand.getAllByRole('listitem')).toHaveLength(5)
+
+    await user.click(oneBrand.getByRole('button', { name: 'ver mais 2' }))
+
+    expect(oneBrand.getAllByRole('listitem')).toHaveLength(7)
+    expect(oneBrand.getByText('Promessa 7')).toBeInTheDocument()
   })
 
   it('separa as críticas do Brasil e do exterior em suas colunas', () => {

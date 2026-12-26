@@ -53,9 +53,9 @@ describe('YouTube creators chapter', () => {
     const payments = screen.getByRole('region', { name: 'Quanto se paga' })
 
     expect(within(payments).getByText('15% por venda')).toBeInTheDocument()
-    await userEvent.click(within(payments).getByRole('button', { name: 'abrir' }))
+    await userEvent.click(within(payments).getByRole('button', { name: 'fonte', expanded: false }))
 
-    expect(within(payments).getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(payments).getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
     expect(within(payments).getAllByRole('listitem')).toHaveLength(1)
   })
 

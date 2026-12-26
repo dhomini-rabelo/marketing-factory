@@ -42,9 +42,9 @@ describe('YouTube content chapter', () => {
     const themes = screen.getByRole('region', { name: 'Assuntos' })
 
     expect(within(themes).getByText('Gravar sem robô')).toBeInTheDocument()
-    await userEvent.click(within(themes).getByRole('button', { name: 'abrir' }))
+    await userEvent.click(within(themes).getByRole('button', { name: 'fonte', expanded: false }))
 
-    expect(within(themes).getByRole('button', { name: 'fechar' })).toHaveAttribute('aria-expanded', 'true')
+    expect(within(themes).getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
     expect(within(themes).getAllByRole('listitem')).toHaveLength(1)
   })
 

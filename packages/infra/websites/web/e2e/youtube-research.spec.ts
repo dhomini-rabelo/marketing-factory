@@ -168,13 +168,15 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         await page.reload()
         await expect(chapterNav).toBeVisible()
         await expectNoHorizontalOverflow(page)
-        await expect(page.getByRole('button', { name: 'abrir', exact: true })).not.toHaveCount(0)
+        const rowToggle = { name: /^(fonte|detalhe)$/ }
+        await expect(page.getByRole('button', { ...rowToggle, expanded: false })).not.toHaveCount(0)
 
         await openEveryRow(page)
         await findAccordionButton(findChapter(page, CHAPTERS.competitors.label), COMPETITOR_WITH_VIDEOS.name).click()
         await openEveryRow(page)
 
-        await expect(page.getByRole('button', { name: 'abrir', exact: true })).toHaveCount(0)
+        await expect(page.getByRole('button', { ...rowToggle, expanded: false })).toHaveCount(0)
+        await expect(page.getByRole('button', { ...rowToggle, expanded: true })).not.toHaveCount(0)
         await expect(page.locator('[data-secao="aba-concorrente"]')).toBeVisible()
         await expectNoHorizontalOverflow(page)
       })
