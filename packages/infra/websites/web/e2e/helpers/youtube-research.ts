@@ -3,6 +3,7 @@ import { API_URL } from '@e2e/helpers/project-api'
 import type { YoutubeCollection, YoutubeCollectionStatus } from '../../src/api/models/youtube-collection'
 import type { YoutubeCompetitor, YoutubeOfficialVideo, YoutubeResearch } from '../../src/api/models/youtube-research'
 import { STUDY_RESEARCH } from '../../src/pages/youtube/__tests__/utils/chapters-fixture'
+import { TOPICS_RESEARCH } from '../../src/pages/youtube/__tests__/utils/topics-fixture'
 import { BAKERY_RESEARCH, FATHOM, FORNO_DA_VILA, OTTER, PAO_TRIGAL } from '../../src/pages/youtube/__tests__/utils/youtube-research-fixture'
 
 const HTTP_OK = 200
@@ -21,7 +22,7 @@ export const COMPETITOR_WITH_VIDEOS: YoutubeCompetitor = { ...FATHOM, videos: EV
 export const COMPETITOR_WITHOUT_VIDEOS = OTTER
 
 export const YOUTUBE_RESEARCH: YoutubeResearch = {
-  ...STUDY_RESEARCH,
+  ...TOPICS_RESEARCH,
   competitors: [COMPETITOR_WITH_VIDEOS, COMPETITOR_WITHOUT_VIDEOS],
 }
 

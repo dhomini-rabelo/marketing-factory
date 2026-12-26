@@ -31,7 +31,7 @@ const COLLECTION_STEP = 'Passo 1 · Coletar no YouTube'
 const ANALYSIS_STEP = 'Passo 2 · Analisar e gravar'
 
 test.describe('pesquisa avançada do canal YouTube', () => {
-  test('sai do estado vazio e mostra os seis capítulos, as evidências, o concorrente e a lista completa', async ({
+  test('sai do estado vazio e mostra os sete capítulos, os temas, as evidências, o concorrente e a lista completa', async ({
     page,
     request,
   }) => {
@@ -78,12 +78,14 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(bar).toContainText(formatNumber(YOUTUBE_RESEARCH.sample.commentsAnalyzed))
     })
 
-    await test.step('seis capítulos, na ordem, cada um com a pergunta e a resposta para os dois mercados', async () => {
-      const writtenChapters = Object.entries(CHAPTERS).filter(([chapterId]) => chapterId !== 'topics')
-      const labels = writtenChapters.map(([, chapter]) => chapter.label)
+    await test.step('sete capítulos, com Temas logo depois do Resumo e a abertura para os dois mercados', async () => {
+      const labels = Object.values(CHAPTERS).map((chapter) => chapter.label)
       await expect(chapterNav.getByRole('button')).toHaveText(labels)
+      await expect(chapterNav.getByRole('button').nth(1)).toHaveText(CHAPTERS.topics.label)
       await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE, ...labels])
+      await expect(content.getByRole('heading', { level: 2 }).nth(2)).toHaveText(CHAPTERS.topics.label)
 
+      const writtenChapters = Object.entries(CHAPTERS).filter(([chapterId]) => chapterId !== 'topics')
       for (const [chapterId, { label }] of writtenChapters) {
         const { opening } = chapters[chapterId as Exclude<keyof typeof CHAPTERS, 'topics'>]
         const chapter = findChapter(page, label)
@@ -91,6 +93,33 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         await expect(chapter.locator('[data-mercado="home"]')).toContainText(opening.answers.home)
         await expect(chapter.locator('[data-mercado="abroad"]')).toContainText(opening.answers.abroad)
       }
+    })
+
+    await test.step('temas: o quadro abre um tema, com os vídeos e o link do YouTube na lista e na leitura', async () => {
+      const { topics, videos } = YOUTUBE_RESEARCH.topics!
+      const topic = topics.find((candidate) => candidate.reading)!
+      const topicVideos = videos.filter((video) => video.topicId === topic.id)
+      const cited = topicVideos.find((video) => video.id === topic.reading!.videoIds[0])!
+      const listed = topicVideos.find((video) => !topic.reading!.videoIds.includes(video.id))!
+      const chapter = findChapter(page, CHAPTERS.topics.label)
+      const card = chapter.locator(`#tema-${topic.id}`)
+      const table = card.getByRole('table')
+
+      await card.locator('summary').click()
+      await expect(table).toBeHidden()
+
+      await chapter.locator(`[data-topic-row="${topic.id}"]`).getByRole('button', { name: topic.name }).click()
+      await expect(table).toBeInViewport()
+      await expect(table.locator('tr[data-video]')).toHaveCount(topicVideos.length)
+
+      const listLink = table.locator(`tr[data-video="${listed.id}"]`).getByRole('link', { name: listed.title })
+      await expect(listLink).toHaveAttribute('href', `https://www.youtube.com/watch?v=${listed.id}`)
+      await expect(listLink).toHaveAttribute('target', '_blank')
+
+      const reading = card.getByRole('group', { name: `Leitura: ${topic.name}` })
+      const readingLink = reading.getByRole('link', { name: cited.title })
+      await expect(readingLink).toHaveAttribute('href', `https://www.youtube.com/watch?v=${cited.id}`)
+      await expect(readingLink).toHaveAttribute('target', '_blank')
     })
 
     await test.step('atalho: a barra e a abertura levam ao trecho escolhido, e a conclusão diz onde ele está', async () => {
@@ -257,6 +286,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
 
       await expect(collectionStep).toHaveAttribute('data-estado', 'done')
       await expect(analysisStep).toHaveAttribute('data-estado', 'done')
+      await expect(chapterNav.getByRole('button', { name: CHAPTERS.topics.label, exact: true })).toHaveCount(0)
       await expectPromptCopied(page, collectionCopy, promptParts)
       await expectPromptCopied(page, analysisCopy, promptParts)
 
