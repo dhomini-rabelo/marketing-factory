@@ -1,0 +1,33 @@
+import type { TiktokWebResearch } from '@/api/models/tiktok-round-data'
+import { describeAbsence } from '@/pages/channel/tiktok/components/chapters/summary/describe-absence'
+import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
+
+export function WebReading({ web }: { web: TiktokWebResearch }) {
+  return (
+    <section
+      aria-label="O que foi lido na web"
+      className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-6 rounded-3 bg-card p-4 shadow-1"
+    >
+      <div className="grid content-start gap-2">
+        <p className="text-[13px] text-ink-2">
+          <b className="mr-1.5 font-brand text-[28px] font-extrabold text-ink">{web.pages.length}</b>
+          aberturas de página e <b className="text-ink">{web.searches.length}</b> buscas na web
+        </p>
+        <p>
+          <SourceMark kind="web" />
+        </p>
+      </div>
+      <div className="grid content-start gap-1.5 border-l border-line pl-6">
+        <h4 className="text-[13px] font-bold">Não coletado na web</h4>
+        {web.notSearched.length === 0 && <p className="text-[12.5px] text-ink-2">nada ficou sem coletar</p>}
+        <ul className="grid gap-1 text-[12.5px]">
+          {web.notSearched.map(({ item, reason }, index) => (
+            <li key={`${item}-${index}`}>
+              <b>{item}</b>: {describeAbsence(reason)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )
+}

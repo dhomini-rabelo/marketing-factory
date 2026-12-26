@@ -1,0 +1,79 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { TiktokQueryStatus, type TiktokRoundData } from '@/api/models/tiktok-round-data'
+import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import { makeTiktokRoundData } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { SummarySection } from '@/pages/channel/tiktok/components/chapters/summary/summary-section'
+
+function makeData(overrides: Partial<TiktokRoundData> = {}): Partial<TiktokRoundData> {
+  const data = makeTiktokRoundData()
+  const [conclusion] = data.summary.conclusions
+
+  return {
+    summary: {
+      opening: null,
+      conclusions: [{ ...conclusion, text: 'people forget the next step' }],
+      explanation: 'only one conclusion holds',
+    },
+    ...overrides,
+  }
+}
+
+describe('summary chapter', () => {
+  it('lists each conclusion with market and certainty and opens its evidences', async () => {
+    const data = makeData()
+    const statement = data.summary?.conclusions[0].evidences[0].origin === 'web' && data.summary.conclusions[0].evidences[0].statement
+    renderTiktokRound(<SummarySection />, { data })
+
+    const conclusion = screen.getByText('people forget the next step').closest('li') as HTMLElement
+    expect(conclusion).toHaveTextContent('Brasil')
+    expect(conclusion).toHaveTextContent('certeza média')
+    expect(within(conclusion).getByRole('button', { name: 'Mercado' })).toBeInTheDocument()
+    expect(screen.queryByText(statement as string)).not.toBeInTheDocument()
+
+    await userEvent.click(within(conclusion).getByRole('button', { name: /2 evidências/ }))
+
+    expect(screen.getByText(statement as string)).toBeInTheDocument()
+    expect(screen.getByText('only one conclusion holds')).toBeInTheDocument()
+  })
+
+  it('keeps the chapter and explains when there is no conclusion', () => {
+    renderTiktokRound(<SummarySection />, {
+      data: { summary: { opening: null, conclusions: [], explanation: 'not enough evidence' } },
+    })
+
+    expect(screen.getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    expect(screen.getByText('not enough evidence')).toBeInTheDocument()
+  })
+
+  it('tells how much was read on the web and why the rest was not', () => {
+    const { web } = makeTiktokRoundData()
+    const notSearched = [
+      { item: 'forums', reason: 'limite atingido' },
+      { item: 'review page', reason: 'o site bloqueou' },
+    ]
+    renderTiktokRound(<SummarySection />, { data: makeData({ web: { ...web, notSearched } }) })
+
+    const reading = screen.getByRole('region', { name: 'O que foi lido na web' })
+    expect(reading).toHaveTextContent('4aberturas de página e 1 buscas na web')
+    expect(reading).toHaveTextContent('forums: não pesquisado: limite atingido')
+    expect(reading).toHaveTextContent('review page: não coletado: o site bloqueou')
+  })
+
+  it('shows the queries done per block and lists what is missing', () => {
+    const queries = [
+      { number: 1, status: TiktokQueryStatus.DONE, reason: null },
+      { number: 2, status: TiktokQueryStatus.NOT_SEEN, reason: 'the tool did not open' },
+    ]
+    renderTiktokRound(<SummarySection />, {
+      data: makeData({ queries, notCollected: [{ item: 'Formato: carrossel', reason: 'not shown' }] }),
+    })
+
+    const coverage = screen.getByRole('region', { name: 'Quanto foi coletado' })
+    expect(coverage).toHaveTextContent('1 de 33consultas feitas')
+    expect(coverage).toHaveTextContent('Formato: carrossel: não coletado: not shown')
+    expect(coverage).toHaveTextContent('Consulta 2: não coletado: the tool did not open')
+    expect(coverage).toHaveTextContent('Consultas que faltam: 3, 4, 5')
+  })
+})
