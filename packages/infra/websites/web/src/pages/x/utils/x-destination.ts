@@ -46,3 +46,11 @@ export function buildXCompanyDestination(
 ): XDestination {
   return { chapterId: 'companies', companyName, partId }
 }
+
+export function buildXMentionsDestination(companyName: string): XDestination {
+  return { chapterId: 'mentions', companyName, partId: null }
+}
+
+export function buildXPeopleDestination(companyName: string): XDestination {
+  return { chapterId: 'people', companyName, partId: null }
+}

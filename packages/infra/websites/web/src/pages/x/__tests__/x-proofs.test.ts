@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import type { XIndicators } from '@/api/models/x'
-import { XPersonPostAbout } from '@/api/models/x-competitor'
+import { XPersonPostAbout, XSignalOrigin } from '@/api/models/x-competitor'
 import { XEvidenceKind, XSignalDocumentSource } from '@/api/models/x-round-document'
 
 import {
   buildXCompanyDestination,
+  buildXMentionsDestination,
+  buildXPeopleDestination,
   X_CATEGORY_DESTINATION,
   X_CREATORS_DESTINATION,
 } from '../utils/x-destination'
@@ -25,6 +27,8 @@ const signal = {
   quotePt: 'Caro demais',
   language: 'en',
   topic: 'Preço',
+  origin: XSignalOrigin.MENTION,
+  sourceUrl: 'https://x.com/someone/status/900',
 }
 
 const round = buildRound({
@@ -64,8 +68,8 @@ const source = { round, indicators }
 describe('resolveXProof', () => {
   it.each([
     [1, 'Company post', 'Fathom', buildXCompanyDestination('Fathom', 'all-posts')],
-    [2, 'A mention', 'Fathom', buildXCompanyDestination('Fathom', 'mentions')],
-    [3, 'By Ana', 'Fathom', buildXCompanyDestination('Fathom', 'people')],
+    [2, 'A mention', 'Fathom', buildXMentionsDestination('Fathom')],
+    [3, 'By Ana', 'Fathom', buildXPeopleDestination('Fathom')],
     [4, 'A video', '@bia', X_CREATORS_DESTINATION],
     [5, 'A request', 'Categoria', X_CATEGORY_DESTINATION],
   ])('shows where item %i comes from and where to open it', (number, text, owner, destination) => {
@@ -122,6 +126,34 @@ describe('resolveXProof', () => {
       quote: 'Too expensive',
       quotePt: 'Caro demais',
       topic: 'Preço',
+      target: null,
+    })
+  })
+
+  it.each([
+    [XSignalOrigin.REPLY, 1, buildXCompanyDestination('Fathom', 'all-posts')],
+    [XSignalOrigin.MENTION, 2, buildXMentionsDestination('Fathom')],
+    [XSignalOrigin.REPLY, 3, buildXPeopleDestination('Fathom')],
+  ])('takes a %s signal to the post it comes from (%i)', (origin, number, destination) => {
+    const sourceUrl = post(number, '').url
+    const withSource = buildRound({
+      competitors: round.competitors.map((competitor) => ({
+        ...competitor,
+        signals: [{ ...signal, origin, sourceUrl }],
+      })) as never,
+    })
+    const proof = resolveXProof(
+      {
+        kind: XEvidenceKind.SIGNAL,
+        source: XSignalDocumentSource.COMPETITOR,
+        competitor: 'Fathom',
+        id: 's1',
+      },
+      { round: withSource, indicators },
+    )
+
+    expect(proof).toMatchObject({
+      target: { destination, focusKey: buildXPostFocusKey(sourceUrl) },
     })
   })
 

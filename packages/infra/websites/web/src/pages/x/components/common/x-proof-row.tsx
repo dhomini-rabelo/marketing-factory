@@ -23,11 +23,24 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
   }
 
   if (proof.kind === XProofKind.SIGNAL) {
-    return (
-      <XProofButton onClick={() => onOpenSignal(proof.topic)}>
+    const { target, topic } = proof
+    const content = (
+      <>
         <span lang={proof.language ?? undefined}>{proof.quote}</span>
         {proof.quotePt && <span className="block text-ink-2">{proof.quotePt}</span>}
-      </XProofButton>
+      </>
+    )
+
+    if (!target) {
+      return <XProofButton onClick={() => onOpenSignal(topic)}>{content}</XProofButton>
+    }
+
+    const { destination, focusKey } = target
+
+    return destination ? (
+      <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
+    ) : (
+      <span>{content}</span>
     )
   }
 
