@@ -561,12 +561,13 @@ describe('seed-demo script', () => {
         expect(opportunities.crossReading.filter((row) => row.market === 'abroad' && row.contentTheme !== null)).toEqual([])
       })
 
-      it('saves the cited creators of the demo rounds as examples, not as real sources', async () => {
+      it('lists no invented creator among the cited ones of the demo round, only real mentions', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok')
 
         const { data } = await readRound(projectId, rounds[0].id)
 
-        expect(data.creators.cited.map((creator) => creator.evidence.origin)).toEqual(Array(5).fill('example'))
+        expect(data.creators.cited).toEqual([])
+        expect(data.creators.webMentions.map((mention) => mention.evidence.origin)).toEqual(Array(10).fill('web'))
       })
 
       it('saves the edge cases round with --tiktok-bordas', async () => {

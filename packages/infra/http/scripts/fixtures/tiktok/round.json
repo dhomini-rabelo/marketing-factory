@@ -10519,58 +10519,7 @@
         "confirmed": false
       }
     ],
-    "cited": [
-      {
-        "market": "brazil",
-        "handle": "@ana.escritorio.ex",
-        "page": "Lista \"10 perfis de produtividade\" de um portal",
-        "note": "citada por vídeo sobre atas",
-        "evidence": {
-          "origin": "example",
-          "statement": "Exemplo: perfil citado nesta página."
-        }
-      },
-      {
-        "market": "brazil",
-        "handle": "@leo.saas.ex",
-        "page": "Entrevista em newsletter de SaaS",
-        "note": "fala de ferramentas de reunião",
-        "evidence": {
-          "origin": "example",
-          "statement": "Exemplo: perfil citado nesta página."
-        }
-      },
-      {
-        "market": "brazil",
-        "handle": "@carol.consultora.ex",
-        "page": "Notícia sobre criadores de negócios",
-        "note": "não verificado se ainda publica",
-        "evidence": {
-          "origin": "example",
-          "statement": "Exemplo: perfil citado nesta página."
-        }
-      },
-      {
-        "market": "abroad",
-        "handle": "@sam.notetaker.ex",
-        "page": "Artigo \"best AI note takers creators\"",
-        "note": "compara ferramentas da categoria",
-        "evidence": {
-          "origin": "example",
-          "statement": "Exemplo: perfil citado nesta página."
-        }
-      },
-      {
-        "market": "abroad",
-        "handle": "@kim.ops.ex",
-        "page": "Página de parceiros de uma ferramenta",
-        "note": "parceira de concorrente",
-        "evidence": {
-          "origin": "example",
-          "statement": "Exemplo: perfil citado nesta página."
-        }
-      }
-    ],
+    "cited": [],
     "webMentions": [
       {
         "name": "Kananda Eller (“Deusa Cientista”)",
