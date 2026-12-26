@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react'
 import type { TiktokMarket } from '@/api/models/tiktok-round-data'
+import { cn } from '@/layout/utils/styles'
 import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
 
 type MarketPairProps = {
   title: string
+  stacksBelowXl?: boolean
   children: (market: TiktokMarket) => ReactNode
 }
 
-export function MarketPair({ title, children }: MarketPairProps) {
+export function MarketPair({ title, stacksBelowXl, children }: MarketPairProps) {
   return (
     <div className="grid gap-2">
       <h4 className="text-[14px] font-bold">{title}</h4>
-      <div className="grid grid-cols-2 gap-3">
+      <div className={cn('grid grid-cols-2 gap-3', stacksBelowXl && 'max-xl:grid-cols-1')}>
         {MARKETS.map((market) => (
           <section
             key={market}

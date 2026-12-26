@@ -14,7 +14,7 @@ export function CreatorsProfiles() {
     <>
       <ExampleLine evidences={evidences}>perfis e vídeos inventados, para mostrar o formato da tela.</ExampleLine>
       <CreatorsFoundInBrazil />
-      <MarketPair title="Perfis">
+      <MarketPair title="Perfis" stacksBelowXl>
         {(market) => {
           const creators = fromTool.filter((creator) => creator.market === market)
 

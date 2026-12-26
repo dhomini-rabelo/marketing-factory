@@ -371,3 +371,25 @@ test('the payment rule column stays readable at tablet widths', async ({ page, r
     expect((await boxOf(rule)).width, `${width}px`).toBeGreaterThan(200)
   }
 })
+
+test('a profile handle is never broken in the middle', async ({ page, request }) => {
+  const { projectId } = await createTiktokProjectViaApi(request, 'complete')
+
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: SCREEN_HEIGHT })
+    await openTiktok(page, projectId)
+    const handles = chapterOf(page, 'Criadores').getByRole('table', { name: 'Criadores' }).getByText(/^@[\w.]+$/)
+    await expect(handles.first()).toBeVisible()
+
+    const broken = await handles.evaluateAll((elements) =>
+      elements
+        .filter((element) => {
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return range.getClientRects().length > 1
+        })
+        .map((element) => element.textContent),
+    )
+    expect(broken, `${width}px`).toEqual([])
+  }
+})
