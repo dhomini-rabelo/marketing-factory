@@ -11,7 +11,3 @@ export function formatDecimal(value: number): string {
 export function formatPercent(value: number): string {
   return `${formatDecimal(value)}%`
 }
-
-export function formatCalendarDate(date: string): string {
-  return date.split('-').reverse().join('/')
-}

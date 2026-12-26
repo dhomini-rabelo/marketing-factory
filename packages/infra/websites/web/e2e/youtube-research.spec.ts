@@ -7,7 +7,8 @@ import {
   saveYoutubeResearchViaApi,
   YOUTUBE_RESEARCH,
 } from '@e2e/helpers/youtube-research'
-import { formatCalendarDate, formatNumber } from '../src/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '../src/layout/utils/format-calendar-date'
+import { formatNumber } from '../src/pages/search-performance/utils/format-snapshot-values'
 import { COMPETITORS_PARTS } from '../src/pages/youtube/components/chapters/competitors/competitors-parts'
 import { CHAPTERS } from '../src/pages/youtube/utils/chapters'
 

@@ -11,6 +11,7 @@ export type ResearchMarkets = { home: ResearchMarket; abroad: ResearchMarket }
 export type ResearchScope<ChapterId extends string = string> = {
   chapters: Record<ChapterId, ResearchChapterLink>
   markets: ResearchMarkets
+  externalChapterLabels?: Record<string, string>
 }
 
 export function formatMarket({ home, abroad }: ResearchMarkets, key: string) {

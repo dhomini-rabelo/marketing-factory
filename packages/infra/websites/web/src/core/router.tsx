@@ -29,6 +29,7 @@ export const router = createBrowserRouter([
       { path: '/projects/:projectId/channels/youtube/:tab?', element: <YoutubePage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },
       { path: '/projects/:projectId/competitors', element: <ProjectHomePage /> },
+      { path: '/projects/:projectId/pesquisa-avancada', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/search-performance', element: <SearchPerformancePage /> },
     ],
   },

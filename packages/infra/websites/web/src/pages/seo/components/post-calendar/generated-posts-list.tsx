@@ -1,7 +1,7 @@
 import { PostImagesIndicator } from '@/pages/seo/components/post-calendar/post-images-indicator'
 import { PostTextIndicator } from '@/pages/seo/components/post-calendar/post-text-indicator'
 import { usePostContentsData } from '@/pages/seo/hooks/use-post-contents-data'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { buildPostKey } from '@/pages/seo/utils/build-post-key'
 import { sortGeneratedPosts } from '@/pages/seo/utils/sort-generated-posts'
 import { splitPostImages } from '@/pages/seo/utils/split-post-images'

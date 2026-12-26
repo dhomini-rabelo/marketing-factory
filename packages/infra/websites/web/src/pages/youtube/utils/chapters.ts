@@ -1,10 +1,10 @@
 import type { ChapterId } from '@/api/models/youtube-research-chapters'
 import type { ResearchChapterLink } from '@/layout/utils/research/research-scope'
 
-export const CHAPTERS: Record<ChapterId, ResearchChapterLink> = {
+export type ScreenChapterId = Exclude<ChapterId, 'market' | 'customers'>
+
+export const CHAPTERS: Record<ScreenChapterId, ResearchChapterLink> = {
   summary: { anchor: 'resumo', label: 'Resumo' },
-  market: { anchor: 'mercado', label: 'Mercado' },
-  customers: { anchor: 'clientes', label: 'Clientes' },
   competitors: { anchor: 'concorrentes', label: 'Concorrentes' },
   channel: { anchor: 'canal', label: 'Canal' },
   content: { anchor: 'conteudo', label: 'Conteúdo' },

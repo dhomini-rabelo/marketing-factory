@@ -1,6 +1,7 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { BrandStatementsExplorer } from '@/pages/youtube/components/chapters/competitors/brand-statements-explorer'
 import { BrazilTable } from '@/pages/youtube/components/chapters/competitors/brazil-table'
+import { CommentExplorer } from '@/pages/youtube/components/chapters/competitors/comment-explorer'
 import { ChannelNumbersTable } from '@/pages/youtube/components/chapters/competitors/channel-numbers-table'
 import { CompetitorAccordion } from '@/pages/youtube/components/chapters/competitors/competitor-accordion'
 import { COMPETITORS_PARTS } from '@/pages/youtube/components/chapters/competitors/competitors-parts'
@@ -41,6 +42,9 @@ export function CompetitorsChapter({ research }: { research: YoutubeResearch }) 
       <ChapterPart id={COMPETITORS_PARTS.criticisms.id} title={COMPETITORS_PARTS.criticisms.label}>
         <FindingPair findings={criticisms} />
         <BrandStatementsExplorer research={research} />
+      </ChapterPart>
+      <ChapterPart id={COMPETITORS_PARTS.comments.id} title={COMPETITORS_PARTS.comments.label}>
+        <CommentExplorer research={research} />
       </ChapterPart>
       <ChapterPart id={COMPETITORS_PARTS.ownChannel.id} title={COMPETITORS_PARTS.ownChannel.label}>
         <FindingPair findings={chapter.ownChannelUse} />

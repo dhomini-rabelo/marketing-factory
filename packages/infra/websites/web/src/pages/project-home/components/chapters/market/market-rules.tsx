@@ -1,10 +1,14 @@
-import type { MarketChapter } from '@/api/models/youtube-research-chapters'
+import type { MarketOverviewChapter } from '@/api/models/market-research'
 import { EvidenceTable } from '@/layout/components/research/evidence-table'
-import { EVIDENCE_MARKET_LABELS, RULE_ORIGIN_LABELS, RULE_SUBJECT_LABELS } from '@/pages/youtube/utils/study-labels'
+import { useResearchScope } from '@/layout/contexts/research-scope-context'
+import { formatMarket } from '@/layout/utils/research/research-scope'
+import { RULE_ORIGIN_LABELS, RULE_SUBJECT_LABELS } from '@/pages/project-home/utils/market-labels'
 
-const SUBJECTS = ['recording', 'creator_advertising'] as const
+const SUBJECTS = ['product_use', 'advertising'] as const
 
-export function MarketRules({ rules }: { rules: MarketChapter['rules'] }) {
+export function MarketRules({ rules }: { rules: MarketOverviewChapter['rules'] }) {
+  const { markets } = useResearchScope()
+
   return (
     <>
       {SUBJECTS.map((subject) => (
@@ -17,7 +21,7 @@ export function MarketRules({ rules }: { rules: MarketChapter['rules'] }) {
               .filter((rule) => rule.subject === subject)
               .map((rule) => ({
                 id: rule.id,
-                cells: [rule.point, RULE_ORIGIN_LABELS[rule.origin], EVIDENCE_MARKET_LABELS[rule.market]],
+                cells: [rule.point, RULE_ORIGIN_LABELS[rule.origin], formatMarket(markets, rule.market)],
                 evidences: [rule.evidence],
               }))}
           />

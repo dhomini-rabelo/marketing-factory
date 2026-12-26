@@ -1,6 +1,6 @@
 import { NewsBadge } from '@/pages/seo/components/post-calendar/news-badge'
 import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import type { PlannedPost, PostCalendar } from '@/pages/seo/utils/post-calendar-types'
 import { formatGeneratedCount } from '@/pages/seo/utils/format-generated-count'
 

@@ -1,6 +1,7 @@
 import type { YoutubeCommercialSignal, YoutubeCreator, YoutubeTone } from '@/api/models/youtube-research'
 import { cn } from '@/layout/utils/styles'
-import { formatCalendarDate, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { CELL_CLASS, HEAD_CELL_CLASS, NUMBER_CELL_CLASS, NUMBER_HEAD_CELL_CLASS } from '@/pages/seo/utils/table-styles'
 import type { MentionVideo } from '@/pages/youtube/components/competitor/mention-videos'
 import { ExternalLink } from '@/layout/components/common/external-link'

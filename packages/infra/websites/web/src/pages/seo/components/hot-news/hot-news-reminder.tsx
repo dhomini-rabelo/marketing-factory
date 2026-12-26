@@ -1,4 +1,4 @@
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 
 type HotNewsReminderProps = {
   researchedAt: string

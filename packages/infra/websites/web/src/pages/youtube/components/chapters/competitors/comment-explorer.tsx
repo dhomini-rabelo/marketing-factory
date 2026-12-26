@@ -1,8 +1,8 @@
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
-import { CommentDialogButtons } from '@/pages/youtube/components/chapters/customers/comment-dialog-buttons'
+import { CommentDialogButtons } from '@/pages/youtube/components/chapters/competitors/comment-dialog-buttons'
 import { CommentList } from '@/pages/youtube/components/comment-list'
-import { QuestionTopicsTable } from '@/pages/youtube/components/chapters/customers/question-topics-table'
+import { QuestionTopicsTable } from '@/pages/youtube/components/chapters/competitors/question-topics-table'
 
 const VISIBLE_QUESTIONS = 5
 

@@ -1,8 +1,8 @@
-import type { CustomersChapter } from '@/api/models/youtube-research-chapters'
+import type { MarketCustomersChapter } from '@/api/models/market-research'
 import { EvidenceItem } from '@/layout/components/research/evidence-item'
-import { USED_BY_LABELS } from '@/pages/youtube/utils/study-labels'
+import { USED_BY_LABELS } from '@/pages/project-home/utils/market-labels'
 
-export function VocabularyItem({ entry }: { entry: CustomersChapter['vocabulary'][number] }) {
+export function VocabularyItem({ entry }: { entry: MarketCustomersChapter['vocabulary'][number] }) {
   return (
     <li className="border-t border-line first:border-t-0">
       <details className="py-1.5">

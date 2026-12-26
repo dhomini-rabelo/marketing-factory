@@ -1,7 +1,7 @@
-import type { MarketChapter } from '@/api/models/youtube-research-chapters'
+import type { MarketOverviewChapter } from '@/api/models/market-research'
 import { EvidenceTable } from '@/layout/components/research/evidence-table'
 
-export function MarketSizesTable({ sizes }: { sizes: MarketChapter['sizes'] }) {
+export function MarketSizesTable({ sizes }: { sizes: MarketOverviewChapter['sizes'] }) {
   return (
     <EvidenceTable
       label="Tamanho e crescimento"

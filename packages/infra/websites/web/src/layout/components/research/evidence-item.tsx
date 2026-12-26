@@ -3,7 +3,7 @@ import { ExternalLink } from '@/layout/components/common/external-link'
 import { useResearchScope } from '@/layout/contexts/research-scope-context'
 import { EVIDENCE_KIND_LABELS, EVIDENCE_LANGUAGE_LABELS, WARNING_LABELS } from '@/layout/utils/research/research-labels'
 import { formatMarket } from '@/layout/utils/research/research-scope'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 
 export function EvidenceItem({ evidence }: { evidence: ResearchEvidence }) {
   const { markets } = useResearchScope()

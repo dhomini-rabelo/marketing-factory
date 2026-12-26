@@ -1,5 +1,6 @@
 import type { YoutubeCreator } from '@/api/models/youtube-research'
-import { formatCalendarDate, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { ExternalLink } from '@/layout/components/common/external-link'

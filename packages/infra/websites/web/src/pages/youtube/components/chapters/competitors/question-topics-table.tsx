@@ -1,5 +1,5 @@
 import type { YoutubeComment } from '@/api/models/youtube-research'
-import { QuestionTopicRow } from '@/pages/youtube/components/chapters/customers/question-topic-row'
+import { QuestionTopicRow } from '@/pages/youtube/components/chapters/competitors/question-topic-row'
 import { DataTable } from '@/layout/components/research/data-table'
 import { ShowMoreButton } from '@/layout/components/research/show-more-button'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'

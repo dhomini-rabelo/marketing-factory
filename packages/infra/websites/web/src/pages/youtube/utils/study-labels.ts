@@ -1,10 +1,8 @@
 import type {
   CompetitorsChapter,
   ContentChapter,
-  CustomersChapter,
   ChannelChapter,
   EvidenceMarket,
-  MarketChapter,
   OpportunitiesChapter,
   StudyMarket,
 } from '@/api/models/youtube-research-chapters'
@@ -15,24 +13,6 @@ export const STUDY_MARKETS: StudyMarket[] = ['brazil', 'abroad']
 export const MARKET_LABELS: Record<StudyMarket, string> = { brazil: 'Brasil', abroad: 'Exterior' }
 
 export const EVIDENCE_MARKET_LABELS: Record<EvidenceMarket, string> = { ...MARKET_LABELS, unstated: UNSTATED_MARKET_LABEL }
-
-export const RULE_SUBJECT_LABELS: Record<MarketChapter['rules'][number]['subject'], string> = {
-  recording: 'Gravação de reunião',
-  creator_advertising: 'Publicidade com criadores',
-}
-
-export const RULE_ORIGIN_LABELS: Record<MarketChapter['rules'][number]['origin'], string> = {
-  law: 'lei',
-  court: 'decisão judicial',
-  official_guide: 'guia oficial',
-  third_party: 'leitura de terceiro',
-}
-
-export const USED_BY_LABELS: Record<CustomersChapter['vocabulary'][number]['usedBy'], string> = {
-  customer: 'cliente',
-  brand: 'marca',
-  press: 'imprensa',
-}
 
 export const PROMISE_REACH_TITLES: Record<CompetitorsChapter['promises'][number]['reach'], string> = {
   all: 'Todas prometem',

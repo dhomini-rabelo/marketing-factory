@@ -7,6 +7,7 @@ export const COMPETITORS_PARTS = {
   details: { id: 'concorrentes-detalhe', label: 'Cada concorrente em detalhe' },
   brazil: { id: 'concorrentes-brasil', label: 'No Brasil' },
   criticisms: { id: 'concorrentes-criticas', label: 'Críticas que se repetem' },
+  comments: { id: 'concorrentes-comentarios', label: 'Comentários' },
   ownChannel: { id: 'concorrentes-canal', label: 'O que contam do próprio canal' },
   otherBrands: { id: 'concorrentes-outras', label: 'Marcas fora dos seis' },
 } satisfies Record<string, ChapterPartLink>

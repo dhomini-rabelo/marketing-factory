@@ -36,6 +36,9 @@ export const API_ROUTES = {
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
+  marketResearch: {
+    detail: (projectId: string) => `/projects/${projectId}/market-research`,
+  },
   youtube: {
     research: (projectId: string) => `/projects/${projectId}/youtube-research`,
   },

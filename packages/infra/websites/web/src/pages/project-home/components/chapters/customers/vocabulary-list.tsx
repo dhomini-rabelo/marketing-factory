@@ -1,12 +1,12 @@
-import type { CustomersChapter } from '@/api/models/youtube-research-chapters'
-import { VocabularyItem } from '@/pages/youtube/components/chapters/customers/vocabulary-item'
+import type { MarketCustomersChapter } from '@/api/models/market-research'
+import { VocabularyItem } from '@/pages/project-home/components/chapters/customers/vocabulary-item'
 import { ShowMoreButton } from '@/layout/components/research/show-more-button'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
 type VocabularyListProps = {
   heading: string
-  expressions: CustomersChapter['vocabulary']
+  expressions: MarketCustomersChapter['vocabulary']
 }
 
 export function VocabularyList({ heading, expressions }: VocabularyListProps) {

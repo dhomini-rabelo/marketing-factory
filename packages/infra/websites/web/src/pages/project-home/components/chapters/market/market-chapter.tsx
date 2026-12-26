@@ -1,13 +1,13 @@
-import type { YoutubeResearch } from '@/api/models/youtube-research'
-import { MarketAlternativesTable } from '@/pages/youtube/components/chapters/market/market-alternatives-table'
-import { MarketRules } from '@/pages/youtube/components/chapters/market/market-rules'
-import { MarketSizesTable } from '@/pages/youtube/components/chapters/market/market-sizes-table'
+import type { MarketChapterId, MarketOverviewChapter } from '@/api/models/market-research'
 import { ChapterOpening } from '@/layout/components/research/chapter-opening'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ChapterSection } from '@/layout/components/research/chapter-section'
 import { FindingPair } from '@/layout/components/research/finding-pair'
 import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import type { ResearchScope } from '@/layout/utils/research/research-scope'
+import { MarketAlternativesTable } from '@/pages/project-home/components/chapters/market/market-alternatives-table'
+import { MarketRules } from '@/pages/project-home/components/chapters/market/market-rules'
+import { MarketSizesTable } from '@/pages/project-home/components/chapters/market/market-sizes-table'
 
 const MARKET_PARTS = [
   { id: 'mercado-uso', label: 'Quem usa' },
@@ -16,23 +16,26 @@ const MARKET_PARTS = [
   { id: 'mercado-regras', label: 'Regras' },
 ]
 
-export function MarketChapter({ research }: { research: YoutubeResearch }) {
-  const { market } = research.chapters
+type MarketChapterProps = {
+  chapter: MarketOverviewChapter
+  scope: ResearchScope<MarketChapterId>
+}
 
+export function MarketChapter({ chapter, scope }: MarketChapterProps) {
   return (
-    <ChapterSection chapterId="market" scope={YOUTUBE_RESEARCH_SCOPE}>
-      <ChapterOpening opening={market.opening} parts={MARKET_PARTS} />
+    <ChapterSection chapterId="market" scope={scope}>
+      <ChapterOpening opening={chapter.opening} parts={MARKET_PARTS} />
       <ChapterPart id="mercado-uso" title="Quem usa">
-        <FindingPair findings={market.usage} />
+        <FindingPair findings={chapter.usage} />
       </ChapterPart>
       <ChapterPart id="mercado-tamanho" title="Tamanho e crescimento" note={OPEN_ROW_NOTE}>
-        <MarketSizesTable sizes={market.sizes} />
+        <MarketSizesTable sizes={chapter.sizes} />
       </ChapterPart>
       <ChapterPart id="mercado-alternativas" title="No lugar de uma ferramenta" note={OPEN_ROW_NOTE}>
-        <MarketAlternativesTable alternatives={market.alternatives} />
+        <MarketAlternativesTable alternatives={chapter.alternatives} />
       </ChapterPart>
       <ChapterPart id="mercado-regras" title="Regras" note={OPEN_ROW_NOTE}>
-        <MarketRules rules={market.rules} />
+        <MarketRules rules={chapter.rules} />
       </ChapterPart>
     </ChapterSection>
   )

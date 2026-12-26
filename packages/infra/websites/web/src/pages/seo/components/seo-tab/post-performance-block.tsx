@@ -4,7 +4,7 @@ import { NearTopTenList } from '@/pages/search-performance/components/snapshot/n
 import { SnapshotError } from '@/pages/search-performance/components/snapshot/snapshot-error'
 import { SnapshotLoading } from '@/pages/search-performance/components/snapshot/snapshot-loading'
 import { useSelectedSnapshot } from '@/pages/search-performance/hooks/use-selected-snapshot'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { NoSnapshotNotice } from '@/pages/seo/components/seo-tab/no-snapshot-notice'
 import { RecentCompetitorPostsSection } from '@/pages/seo/components/seo-tab/recent-competitor-posts-section'
 import { RefreshPagesAnalysis } from '@/pages/seo/components/seo-tab/refresh-pages-analysis'
