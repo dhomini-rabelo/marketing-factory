@@ -20,7 +20,11 @@ const CONTENT_PARTS: ChapterPartLink[] = [
 
 export function ContentChapter({ research }: { research: YoutubeResearch }) {
   const { content } = research.chapters
-  const parts = content.themes ? CONTENT_PARTS : CONTENT_PARTS.filter((part) => part.id !== 'conteudo-assuntos')
+  const themes = research.topics ? undefined : content.themes
+  const videosTitle = research.topics ? 'Vídeos das marcas' : 'Vídeos lidos'
+  const parts = CONTENT_PARTS.filter((part) => themes || part.id !== 'conteudo-assuntos').map((part) =>
+    part.id === 'conteudo-videos' ? { ...part, label: videosTitle } : part,
+  )
 
   return (
     <ChapterSection chapterId="content" scope={buildYoutubeResearchScope(research.homeMarket)}>
@@ -28,9 +32,9 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
       <ChapterPart id="conteudo-construcao" title="Como são feitos os que rendem">
         <FindingPair findings={content.construction} />
       </ChapterPart>
-      {content.themes && (
+      {themes && (
         <ChapterPart id="conteudo-assuntos" title="Assuntos" note={OPEN_ROW_NOTE}>
-          <ThemesTable themes={content.themes} />
+          <ThemesTable themes={themes} />
         </ChapterPart>
       )}
       <ChapterPart id="conteudo-formatos" title="Formatos">
@@ -43,11 +47,11 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
       </ChapterPart>
       <ChapterPart
         id="conteudo-videos"
-        title="Vídeos lidos"
+        title={videosTitle}
         note="dos concorrentes, só a aba de vídeos de cada canal, sem Shorts nem transmissões · datas aproximadas"
       >
         <OfficialTopVideos competitors={research.competitors} />
-        <VideoExplorer videos={research.videos} />
+        {!research.topics && <VideoExplorer videos={research.videos} />}
       </ChapterPart>
     </ChapterSection>
   )

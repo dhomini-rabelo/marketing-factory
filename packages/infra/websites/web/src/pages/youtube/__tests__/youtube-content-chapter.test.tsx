@@ -3,6 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { TOPICS_RESEARCH } from '@/pages/youtube/__tests__/utils/topics-fixture'
 import { ContentChapter } from '@/pages/youtube/components/chapters/content/content-chapter'
 
 const EMPTY_RESEARCH: YoutubeResearch = {
@@ -62,11 +63,39 @@ describe('YouTube content chapter', () => {
     expect(screen.getByRole('region', { name: 'Tipos de vídeo em português' })).toHaveTextContent('Tutorial')
     expect(screen.getByRole('region', { name: 'Tutoriais por ano de publicação' })).toHaveTextContent('2026')
     const thirdParty = screen.getByRole('group', { name: 'Vídeos de terceiros' })
-    expect(within(thirdParty).getByRole('link', { name: 'Como gravar o Google Meet' })).toHaveAttribute(
-      'href',
-      expect.stringContaining('third-1'),
-    )
-    expect(screen.getByRole('link', { name: 'Fathom and HubSpot webinar' })).toBeInTheDocument()
+    const thirdPartyLink = within(thirdParty).getByRole('link', { name: 'Como gravar o Google Meet' })
+    expect(thirdPartyLink).toHaveAttribute('href', 'https://www.youtube.com/watch?v=third-1')
+    expect(thirdPartyLink).toHaveAttribute('target', '_blank')
+    const officialLink = screen.getByRole('link', { name: 'Fathom and HubSpot webinar' })
+    expect(officialLink).toHaveAttribute('href', 'https://www.youtube.com/watch?v=official-1')
+    expect(officialLink).toHaveAttribute('target', '_blank')
+  })
+
+  it('links the video behind a finding to YouTube in a new tab', async () => {
+    render(<ContentChapter research={STUDY_RESEARCH} />)
+    const [abroad] = findColumns('Exterior')
+
+    await userEvent.click(within(abroad!).getByText(/Tela aparece nos primeiros segundos no exterior/))
+
+    const link = within(abroad!).getByRole('link', { name: /Fathom review after one year/ })
+    expect(link).toHaveAttribute('href', 'https://www.youtube.com/watch?v=review-1')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('leaves the themes and the third party videos to the topics chapter when the research has topics', () => {
+    render(<ContentChapter research={TOPICS_RESEARCH} />)
+
+    expect(screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)).toEqual([
+      'Como são feitos os que rendem',
+      'Formatos',
+      'Vídeos das marcas',
+    ])
+    expect(screen.queryByRole('region', { name: 'Assuntos' })).not.toBeInTheDocument()
+    expect(screen.queryByText('Assuntos')).not.toBeInTheDocument()
+    expect(screen.queryByRole('group', { name: 'Vídeos de terceiros' })).not.toBeInTheDocument()
+    const officialLink = screen.getByRole('link', { name: 'Fathom and HubSpot webinar' })
+    expect(officialLink).toHaveAttribute('href', 'https://www.youtube.com/watch?v=official-1')
+    expect(officialLink).toHaveAttribute('target', '_blank')
   })
 
   it('counts the tutorials by year from the date of the collection, without losing any year', () => {
