@@ -6,6 +6,7 @@ import { ResearchSection } from '@/pages/channel/tiktok/components/research-sect
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { describeDate } from '@/pages/channel/tiktok/utils/round-values'
 
 const SHORTCUTS = [
   { id: 'oportunidades-leitura-cruzada', label: 'Leitura cruzada' },
@@ -30,7 +31,11 @@ export function OpportunitiesSection() {
       <ChapterPart id="oportunidades-espacos" title="Espaços vazios" note="hipóteses para conferir, não conclusões">
         <OpportunitiesGaps />
       </ChapterPart>
-      <ChapterPart id="oportunidades-sugestoes" title="Sugestões e testes">
+      <ChapterPart
+        id="oportunidades-sugestoes"
+        title="Sugestões e testes"
+        note={`o que testar e quem procurar, pela rodada de ${describeDate(round.data.collectedAt)}`}
+      >
         <OpportunitiesSuggestions />
       </ChapterPart>
     </ResearchSection>

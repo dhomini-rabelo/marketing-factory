@@ -19,7 +19,7 @@ export function OpportunitiesGaps() {
   return (
     <>
       <p className="flex items-center gap-2 text-[12px] text-ink-3">
-        <SourceMark kind="web" /> hipóteses tiradas do que foi lido em sites; nada foi conferido no TikTok.
+        <SourceMark kind="web" /> hipóteses, ainda não confirmadas no TikTok.
       </p>
       {gaps.length === 0 && (
         <p className="text-[12.5px] font-semibold text-attention">nenhum espaço vazio achado nas páginas abertas</p>

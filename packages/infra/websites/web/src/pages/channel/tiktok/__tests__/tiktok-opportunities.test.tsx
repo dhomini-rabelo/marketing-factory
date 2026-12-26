@@ -246,7 +246,7 @@ describe('opportunities chapter: empty spaces', () => {
     expect(promise).toHaveTextContent('O que confirmariaa test video')
     expect(promise).toHaveTextContent('Quem pode conferirthe marketing team')
     expect(screen.getByRole('article', { name: 'no video about it' })).toHaveTextContent('falta conteúdo')
-    expect(screen.getByText(/nada foi conferido no TikTok/)).toBeInTheDocument()
+    expect(screen.getByText(/ainda não confirmadas no TikTok/)).toBeInTheDocument()
   })
 
   it('hides the content spaces of a market whose content was not annotated and says so', () => {
