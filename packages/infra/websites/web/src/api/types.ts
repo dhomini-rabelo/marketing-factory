@@ -5,6 +5,7 @@ import type { DocumentSummary } from '@/api/models/document'
 import type { Project } from '@/api/models/project'
 import type { SearchSnapshotSummary } from '@/api/models/search-snapshot'
 import type { SeoRoundSummary } from '@/api/models/seo'
+import type { TiktokRoundSummary } from '@/api/models/tiktok'
 import type { XRoundSummary } from '@/api/models/x'
 
 export type ProjectsResponse = { projects: Project[] }
@@ -18,6 +19,8 @@ export type ChannelsResponse = { channels: ChannelSummary[] }
 export type SeoScoreResponse = { seoScore: SeoScore | null }
 
 export type SeoRoundsResponse = { rounds: SeoRoundSummary[] }
+
+export type TiktokRoundsResponse = { rounds: TiktokRoundSummary[] }
 
 export type SearchSnapshotsResponse = { snapshots: SearchSnapshotSummary[] }
 export type XRoundsResponse = { rounds: XRoundSummary[] }
