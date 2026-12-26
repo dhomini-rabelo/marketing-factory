@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TiktokHypothesis } from '@/api/models/tiktok-round-data'
 import { AdsResult } from '@/pages/channel/tiktok/components/chapters/content/ads-result'
+import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
@@ -28,17 +29,18 @@ export function AdsSheetDetail({ item }: { item: AnnotatedItem }) {
     ['Humor', sheet.humor],
     ['Quem fala', readListed(sheet.speaker)],
     ['Produto nos 3 primeiros segundos', sheet.productEarly],
-    [isAd ? 'Resultado' : 'Visualizações', <AdsResult item={item} />],
+    [isAd ? 'Resultado' : 'Visualizações', <AdsResult item={item} isDetailed />],
   ]
 
   return (
     <div className="grid gap-2 py-1.5">
       <p className="text-[13px] leading-snug">
         <span className="text-ink-3">Abertura: </span>
-        <b>“{item.opening}”</b>
+        <b>{quoteOpening(item.opening)}</b>
       </p>
       <p className="leading-snug">
-        <span className="text-ink-3">Texto na tela: </span>“{sheet.onScreenText}”
+        <span className="text-ink-3">Texto na tela: </span>
+        {sheet.onScreenText ? `“${sheet.onScreenText}”` : 'sem texto na tela'}
       </p>
       <p className="leading-snug">
         <span className="text-ink-3">Do que fala: </span>

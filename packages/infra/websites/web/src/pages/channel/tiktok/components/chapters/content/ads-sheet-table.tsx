@@ -1,5 +1,6 @@
 import { AdsResult } from '@/pages/channel/tiktok/components/chapters/content/ads-result'
 import { AdsSheetDetail } from '@/pages/channel/tiktok/components/chapters/content/ads-sheet-detail'
+import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
@@ -31,7 +32,7 @@ export function AdsSheetTable({ label, resultLabel, items }: AdsSheetTableProps)
             label={`Ficha de ${item.publisher}: ${item.opening}`}
             cells={[
               <>
-                <p className="text-[13px] font-bold leading-snug">“{item.opening}”</p>
+                <p className="text-[13px] font-bold leading-snug">{quoteOpening(item.opening)}</p>
                 <p className="pt-0.5 text-[11.5px] text-ink-3">{item.publisher}</p>
               </>,
               <span className="grid gap-0.5 leading-snug">

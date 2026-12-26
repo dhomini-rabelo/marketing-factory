@@ -19,6 +19,7 @@ import {
   makeTiktokRoundData,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import { AdsVideosSection } from '@/pages/channel/tiktok/components/chapters/content/ads-videos-section'
 import { ContentFormatsParts } from '@/pages/channel/tiktok/components/chapters/content/content-formats-parts'
 
 const COUNTS_TITLE = 'Formatos e tipos vistos nos anúncios e vídeos'
@@ -507,5 +508,30 @@ describe('TikTok content chapter, annotated creator videos', () => {
     renderTiktokRound(<ContentFormatsParts />, { data: makeData({ videos: [makeVideo({ evidence })] }) })
 
     expect(getAdsPart()).toHaveTextContent('inventados, para mostrar o formato da tabela')
+  })
+})
+
+describe('TikTok content chapter, ads and videos tables', () => {
+  it('quotes no empty text and shows in the sheet why a result is missing', async () => {
+    const missing = { missing: 'the tool did not show it' }
+    const ad = makeSheetAd({ onScreenText: '' }, { opening: '', likes: missing, clickRank: missing })
+    const { video: baseVideo } = makeTiktokCreator()
+    const video = makeTiktokCreator({ video: { ...baseVideo, views: { missing: 'the profile hides it' } } })
+    const data = { ...makeTiktokRoundData(), ...makeData({ ads: [ad], videos: [video] }) }
+    renderTiktokRound(<AdsVideosSection data={data} />, { data })
+
+    const ads = screen.getByRole('table', { name: 'Anúncios da categoria' })
+    const videos = screen.getByRole('table', { name: 'Vídeos de criador' })
+    expect(ads).toHaveTextContent('sem abertura anotada')
+    expect(ads).not.toHaveTextContent('“”')
+    expect(ads).not.toHaveTextContent('não coletado: the tool did not show it')
+
+    await userEvent.click(within(ads).getByRole('button', { name: /^Ficha de/ }))
+    await userEvent.click(within(videos).getByRole('button', { name: /^Ficha de/ }))
+
+    expect(ads).toHaveTextContent('Texto na tela: sem texto na tela')
+    expect(ads).not.toHaveTextContent('“”')
+    expect(within(ads).getAllByText('não coletado: the tool did not show it')).toHaveLength(2)
+    expect(within(videos).getByText('não coletado: the profile hides it')).toBeInTheDocument()
   })
 })
