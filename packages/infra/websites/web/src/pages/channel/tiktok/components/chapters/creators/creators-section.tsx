@@ -1,6 +1,45 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { CreatorsMissingList } from '@/pages/channel/tiktok/components/chapters/creators/creators-missing-list'
+import { CreatorsRealTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-real-table'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
+import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
+import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
+import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { MARKETS } from '@/pages/channel/tiktok/utils/markets'
+
+const SHORTCUTS = [
+  { id: 'criadores-reais', label: 'Criadores reais' },
+  { id: 'criadores-faltando', label: 'O que falta confirmar' },
+  { id: 'criadores-pagamentos', label: 'Quanto se paga' },
+  { id: 'criadores-web', label: 'Citados na web' },
+  { id: 'criadores-perfis', label: 'Perfis' },
+  { id: 'criadores-tipos', label: 'Tipos' },
+]
 
 export function CreatorsSection() {
-  return <ResearchSection id={TiktokChapterId.CREATORS} title="Criadores" />
+  const { round } = useTiktokRound()
+  const { opening, real } = round.data.creators
+  const confirmed = real.filter((creator) => creator.confirmed)
+  const unconfirmed = real.filter((creator) => !creator.confirmed)
+
+  return (
+    <ResearchSection id={TiktokChapterId.CREATORS} title="Criadores" note="quem publica, quanto se paga e quem a web cita">
+      <ChapterOpening opening={opening} shortcuts={SHORTCUTS} />
+      <ChapterPart
+        id="criadores-reais"
+        title="Criadores reais"
+        note="Tamanho de TikTok e data confirmados em páginas fora dele. O número é o da data indicada, não o de hoje."
+      >
+        {MARKETS.map((market) => (
+          <CreatorsRealTable key={market} market={market} creators={confirmed.filter((creator) => creator.market === market)} />
+        ))}
+      </ChapterPart>
+      <ChapterPart id="criadores-faltando" title="O que falta confirmar" note="Não entram na lista acima enquanto faltar o que está indicado.">
+        <MarketPair title="Perfis com dado faltando">
+          {(market) => <CreatorsMissingList creators={unconfirmed.filter((creator) => creator.market === market)} />}
+        </MarketPair>
+      </ChapterPart>
+    </ResearchSection>
+  )
 }

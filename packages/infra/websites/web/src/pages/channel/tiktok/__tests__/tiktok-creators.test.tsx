@@ -1,0 +1,152 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { TiktokMarket, type TiktokCreatorsStudy } from '@/api/models/tiktok-round-data'
+import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import {
+  makeTiktokRealCreator,
+  makeTiktokRoundData,
+  makeTiktokWebEvidence,
+} from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { CreatorsSection } from '@/pages/channel/tiktok/components/chapters/creators/creators-section'
+
+function renderCreators(creators: Partial<TiktokCreatorsStudy> = {}) {
+  const data = makeTiktokRoundData()
+
+  return renderTiktokRound(<CreatorsSection />, {
+    data: { creators: { ...data.creators, ...creators } },
+    round: { collectedAt: '2026-12-24' },
+  })
+}
+
+const getPart = (id: string) => document.getElementById(id) as HTMLElement
+
+const getTable = (name: string) => screen.getByRole('table', { name })
+
+const getMarketList = (market: string) => screen.getByRole('region', { name: `Perfis com dado faltando: ${market}` })
+
+describe('TikTok creators chapter', () => {
+  it('keeps the question visible without an opening and links to the parts', () => {
+    renderCreators({
+      opening: null,
+      real: [makeTiktokRealCreator(), makeTiktokRealCreator({ market: TiktokMarket.ABROAD })],
+    })
+
+    const chapter = screen.getByRole('region', { name: 'Criadores' })
+
+    expect(within(chapter).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    expect(within(chapter).getByRole('button', { name: 'Criadores reais' })).toBeInTheDocument()
+    expect(within(chapter).getByRole('button', { name: 'O que falta confirmar' })).toBeInTheDocument()
+  })
+
+  it('lists the confirmed creators of each market with size and date', () => {
+    renderCreators({
+      real: [
+        makeTiktokRealCreator({ handle: '@ana', niche: 'study tips', size: '120 mil', brands: 'Gauth' }),
+        makeTiktokRealCreator({ handle: '@bob', market: TiktokMarket.ABROAD, size: '2 mi', sizeDate: 'julho de 2026' }),
+      ],
+    })
+
+    const brazil = getTable('Criadores reais: Brasil')
+    const abroad = getTable('Criadores reais: Exterior')
+
+    expect(within(brazil).getByText('@ana')).toBeInTheDocument()
+    expect(within(brazil).getByText('study tips')).toBeInTheDocument()
+    expect(within(brazil).getByText('120 mil')).toBeInTheDocument()
+    expect(within(brazil).getByText('data: 20/12/2026')).toBeInTheDocument()
+    expect(within(brazil).getByText('Gauth')).toBeInTheDocument()
+    expect(within(brazil).queryByText('@bob')).not.toBeInTheDocument()
+    expect(within(abroad).getByText('data: julho de 2026')).toBeInTheDocument()
+  })
+
+  it('says what the source does not inform, without estimating it', async () => {
+    renderCreators({
+      real: [makeTiktokRealCreator({ handle: '@ana', size: null, sizeDate: null, evidence: null })],
+    })
+
+    const brazil = getTable('Criadores reais: Brasil')
+
+    expect(within(brazil).getAllByText('não informado')).toHaveLength(2)
+    expect(within(brazil).getByText('tamanho não informado')).toBeInTheDocument()
+    expect(within(brazil).getByText('data não informado')).toBeInTheDocument()
+
+    await userEvent.click(within(brazil).getByRole('button', { name: 'Fonte de @ana' }))
+
+    expect(within(brazil).getByText('Fonte: não informado')).toBeInTheDocument()
+  })
+
+  it('opens the source of a confirmed creator', async () => {
+    renderCreators({
+      real: [makeTiktokRealCreator({ handle: '@ana', evidence: makeTiktokWebEvidence({ statement: 'Ana has 120k' }) })],
+    })
+
+    await userEvent.click(screen.getByRole('button', { name: 'Fonte de @ana' }))
+
+    expect(screen.getByText('Ana has 120k')).toBeInTheDocument()
+  })
+
+  it('keeps apart who is not confirmed and says what is missing', () => {
+    renderCreators({
+      real: [
+        makeTiktokRealCreator({
+          handle: '@carla',
+          confirmed: false,
+          sizeDate: null,
+          missing: ['date of the size', 'network of the number'],
+          evidence: makeTiktokWebEvidence({ sourceName: 'Some list', url: 'https://example.com/list' }),
+        }),
+        makeTiktokRealCreator({
+          handle: '@dan',
+          market: TiktokMarket.ABROAD,
+          confirmed: false,
+          size: null,
+          sizeDate: null,
+          evidence: makeTiktokWebEvidence({ sourceName: 'Printed guide', url: 'page 3' }),
+        }),
+      ],
+    })
+
+    const brazil = getMarketList('Brasil')
+    const abroad = getMarketList('Exterior')
+
+    expect(within(brazil).getByText('@carla')).toBeInTheDocument()
+    expect(within(brazil).getByText('Falta: date of the size; network of the number')).toBeInTheDocument()
+    expect(within(brazil).getByText('data não informado')).toBeInTheDocument()
+    expect(within(brazil).getByRole('link', { name: 'Some list' })).toHaveAttribute('href', 'https://example.com/list')
+    expect(within(abroad).getByText('Falta: não informado')).toBeInTheDocument()
+    expect(within(abroad).getByText('Printed guide')).toBeInTheDocument()
+    expect(within(abroad).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(getPart('criadores-reais')).queryByText('@carla')).not.toBeInTheDocument()
+  })
+
+  it('says when a market has nobody to list', () => {
+    renderCreators({ real: [] })
+
+    expect(within(getPart('criadores-reais')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
+    expect(within(getPart('criadores-faltando')).getAllByText('nenhum perfil com dado faltando')).toHaveLength(2)
+  })
+
+  it('marks a number older than the year before the round', () => {
+    renderCreators({
+      real: [
+        makeTiktokRealCreator({ handle: '@old', sizeDate: '2024-05-02' }),
+        makeTiktokRealCreator({ handle: '@recent', sizeDate: '2025-05-02' }),
+      ],
+    })
+
+    const brazil = getTable('Criadores reais: Brasil')
+
+    expect(within(brazil).getByText('número antigo, de 2024')).toBeInTheDocument()
+    expect(within(brazil).queryByText('número antigo, de 2025')).not.toBeInTheDocument()
+  })
+
+  it('shows five creators until asked for more', async () => {
+    renderCreators({ real: Array.from({ length: 6 }, (_, index) => makeTiktokRealCreator({ handle: `@c${index}` })) })
+
+    expect(screen.queryByText('@c5')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
+
+    expect(screen.getByText('@c5')).toBeInTheDocument()
+  })
+})
