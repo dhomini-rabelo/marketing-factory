@@ -15,6 +15,9 @@ import {
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
+import { OpenList } from '@/pages/channel/tiktok/components/shared/open-list'
+import { OpenTable } from '@/pages/channel/tiktok/components/shared/open-table'
+import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
@@ -173,5 +176,76 @@ describe('MarketPair', () => {
 
     expect(within(screen.getByRole('region', { name: 'Preços: Brasil' })).getByText('itens de brazil')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: 'Preços: Exterior' })).getByText('itens de abroad')).toBeInTheDocument()
+  })
+})
+
+describe('OpenList', () => {
+  const items = Array.from({ length: 6 }, (_, index) => ({
+    id: `claim-${index}`,
+    tag: 'Regra',
+    title: `item ${index + 1}`,
+    note: 'uma fonte',
+    evidences: [{ ...makeTiktokWebEvidence({ statement: `frase ${index + 1}` }), product: 'Produto citado' }],
+  }))
+
+  it('shows five items, the rest on demand, and each with its evidences', async () => {
+    render(<OpenList heading="Queixas" items={items} emptyText="nada" />)
+
+    expect(screen.getByRole('heading', { name: 'Queixas' })).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    expect(screen.getByText('frase 1')).toBeInTheDocument()
+    expect(screen.getAllByText('Produto citado')).toHaveLength(5)
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+  })
+
+  it('writes the empty text instead of disappearing', () => {
+    render(<OpenList heading="Queixas" items={[]} emptyText="não achado nas páginas abertas" />)
+
+    expect(screen.getByRole('heading', { name: 'Queixas' })).toBeInTheDocument()
+    expect(screen.getByText('não achado nas páginas abertas')).toBeInTheDocument()
+  })
+})
+
+describe('OpenTable', () => {
+  const columns = [{ label: 'Plano' }, { label: 'Preço' }]
+
+  it('opens and closes the source of a row', async () => {
+    const rows = [{ id: 'free', cells: ['Grátis', 'R$ 0'], evidences: [makeTiktokWebEvidence({ statement: 'free plan' })] }]
+
+    render(<OpenTable label="Preços" columns={columns} rows={rows} emptyText="nada" />)
+
+    expect(screen.getByRole('columnheader', { name: 'Fonte' })).toBeInTheDocument()
+    expect(screen.queryByText('free plan')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver fonte' }))
+
+    expect(screen.getByText('free plan')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'fechar' }))
+
+    expect(screen.queryByText('free plan')).not.toBeInTheDocument()
+  })
+
+  it('writes the empty text when there is no row', () => {
+    render(<OpenTable label="Preços" columns={columns} rows={[]} emptyText="preço não visto" />)
+
+    expect(screen.getByText('preço não visto')).toBeInTheDocument()
+  })
+})
+
+describe('WideTable', () => {
+  it('draws a labelled table with its columns', () => {
+    render(
+      <WideTable label="Medidas" columns={[{ label: 'Medida' }]}>
+        <tr>
+          <td>usuários</td>
+        </tr>
+      </WideTable>,
+    )
+
+    expect(within(screen.getByRole('table', { name: 'Medidas' })).getByRole('cell', { name: 'usuários' })).toBeInTheDocument()
   })
 })
