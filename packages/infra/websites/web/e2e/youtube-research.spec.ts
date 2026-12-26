@@ -97,8 +97,8 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(commentsTitle).toBeInViewport()
 
       const conclusion = findConclusion(page, chapters.summary.conclusions[0].text)
-      await expect(conclusion.getByText('Mercado, em Início', { exact: true })).toBeVisible()
-      await expect(conclusion.getByRole('button', { name: /Mercado/ })).toHaveCount(0)
+      const [source] = chapters.summary.conclusions[0].evidences
+      await expect(conclusion.getByRole('button', { name: CHAPTERS[source.chapterId].label, exact: true })).toBeVisible()
     })
 
     await test.step('evidência: fechada de início, abre com o trecho e o endereço da fonte', async () => {
