@@ -17,7 +17,7 @@ export type XMissingSituation = {
 const PEOPLE_PENDING_TEXT =
   'A procura por pessoas ainda não começou. Vai mostrar quem fala pela empresa.'
 
-const INCOMPLETE_TEXT = 'ficou incompleto nesta leitura'
+const INCOMPLETE_TEXT = 'leitura incompleta'
 
 const EMPTY_TEXTS: Record<XStageStatus, (what: string) => string> = {
   [XStageStatus.NOT_STARTED]: (what) => `Ainda não lido. Vai mostrar ${what}.`,

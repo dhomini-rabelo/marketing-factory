@@ -133,7 +133,7 @@ describe('x chapter gaps', () => {
     expect(posts).toContain('Posts de tl;dv: Procuramos e não achamos posts')
     expect(posts.join(' ')).not.toMatch(/bio não declara|Veio zero|Ninguém/)
     expect(listItems('overview', round)).toContain(
-      'Parte da coleta de tl;dv: ficou incompleto nesta leitura',
+      'Parte da coleta de tl;dv: leitura incompleta',
     )
     expect(listItems('overview', round).join(' ')).not.toMatch(
       /7477|Etapa people|somethingNew|Ficou de fora/,
@@ -174,15 +174,15 @@ describe('x chapter gaps', () => {
       } as unknown as XRound['category'],
     })
 
-    expect(listItems('category', round)).toContain('Parte da coleta: ficou incompleto nesta leitura')
+    expect(listItems('category', round)).toContain('Parte da coleta: leitura incompleta')
   })
 
   it('names the step missing to answer the chapter', () => {
     const round = buildPartialRound()
 
-    expect(describeXMissingStep('people', round)).toBe('Falta a etapa: quem fala pela empresa.')
-    expect(describeXMissingStep('moments', round)).toBe('Falta a etapa: reputação.')
-    expect(describeXMissingStep('category', round)).toBe('Falta a etapa: categoria.')
+    expect(describeXMissingStep('people', round)).toBe('Ainda falta ler: quem fala pela empresa.')
+    expect(describeXMissingStep('moments', round)).toBe('Ainda falta ler: reputação.')
+    expect(describeXMissingStep('category', round)).toBe('Ainda falta ler: categoria.')
     expect(describeXMissingStep('gaps', round)).toBe('Falta a síntese.')
     expect(describeXMissingStep('mentions', buildRound())).toBe('Falta ler as empresas.')
   })
