@@ -80,11 +80,8 @@ describe('findXIndicatorDestination', () => {
     ['competitor/tl%3Bdv/followers', buildXCompanyDestination('tl;dv')],
     ['competitor/Fathom/postsPerWeek', fathom],
     ['competitor/Fathom/medianViews', fathom],
-    ['competitor/Fathom/year/topInteractions', published],
     ['competitor/Fathom/year/opening/question/quarters', published],
     ['competitor/Fathom/group/duration/short/yield', published],
-    ['competitor/Fathom/people/active', buildXCompanyDestination('Fathom', 'people')],
-    ['competitor/Fathom/mentions/stance/criticism', buildXCompanyDestination('Fathom', 'mentions')],
     ['competitor/Fathom/signals/replyRate', X_POSTS_DESTINATION],
     ['all/group/opening/question/yield', X_POSTS_DESTINATION],
     ['creators/approach/tutorial/views', X_CREATORS_DESTINATION],
@@ -118,6 +115,9 @@ describe('findXIndicatorDestination', () => {
     'category/signals/topic/support/count',
     'creators/signals/topic/support/count',
     'creators/approach/demo/videos',
+    'competitor/Fathom/year/topInteractions',
+    'competitor/Fathom/people/active',
+    'competitor/Fathom/mentions/stance/criticism',
   ])('has nowhere to take %s', (key) => {
     expect(findXIndicatorDestination(key, indicators)).toBeNull()
   })

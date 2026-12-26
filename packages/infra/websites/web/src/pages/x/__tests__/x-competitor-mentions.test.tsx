@@ -137,7 +137,7 @@ describe('o que falam da empresa, no capítulo Empresas do X', () => {
     await user.click(card.getByRole('button', { name: '1 prova' }))
     await user.click(card.getByRole('button', { name: /Mencao 12/ }))
 
-    const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
+    const chapter = within(screen.getByRole('region', { name: 'O que falam' }))
 
     expect(chapter.getByText('Mencao 12', { selector: 'p' }).closest('li')).toHaveFocus()
   })
