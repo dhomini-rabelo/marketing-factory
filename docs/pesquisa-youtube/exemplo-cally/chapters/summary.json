@@ -2,7 +2,7 @@
   "opening": {
     "question": "Quem ocupa o YouTube quando o assunto é anotar reuniões, o que rende e o que falta em português?",
     "answers": {
-      "home": "Quem aparece primeiro na busca em português são criadores que ensinam a tarefa, muitas vezes com um recurso do Google ou da Microsoft. Entre os vídeos que renderam, três dos quatro mais vistos ensinam a gravar no Google Meet. Há pouca comparação e resenha, e os canais das seis marcas quase não publicam no idioma.",
+      "home": "Quem aparece primeiro na busca em português são criadores que ensinam a tarefa, muitas vezes com um recurso do Google ou da Microsoft. Entre os vídeos que renderam, os quatro mais vistos ensinam a gravar no Google Meet. Há pouca comparação e resenha, e os canais das seis marcas quase não publicam no idioma.",
       "abroad": "A busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todos os vídeos lidos entre os primeiros resultados. Os vídeos que renderam ensinam a usar uma ferramenta ou ajudam a escolher uma. Nos canais das marcas, a maioria dos vídeos vistos tem menos de mil visualizações."
     },
     "certainty": "medium",
@@ -226,7 +226,7 @@
     },
     {
       "id": "tarefa-rende-brasil",
-      "text": "Em português, três dos quatro vídeos mais vistos entre os que renderam partem de uma tarefa, gravar no Google Meet, e não da marca de um anotador. Os outros nove dos 12 citam uma marca no título. O sinal é fraco: são poucos vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
+      "text": "Em português, os quatro vídeos mais vistos entre os que renderam partem de uma tarefa, gravar no Google Meet, e não da marca de um anotador. Mas 19 dos 29 que renderam citam uma marca no título. O sinal é fraco: os quatro são de 2020 e 2021, e o tutorial também é o tipo mais comum entre os vídeos com menos de mil visualizações.",
       "markets": [
         "home"
       ],
@@ -234,13 +234,13 @@
       "evidences": [
         {
           "kind": "sample_count",
-          "text": "10 dos 12 vídeos em português que renderam são tutoriais; os outros são um relato de uso e uma comparação.",
+          "text": "23 dos 29 vídeos em português que renderam são tutoriais; os outros são duas resenhas, duas demonstrações, uma comparação e um relato de uso.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito. São todos os que cabem na regra, lidos ou não. O tipo vem da fala nos 12 com transcrição e do título e da descrição nos outros 17",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "home",
@@ -252,13 +252,13 @@
         },
         {
           "kind": "sample_count",
-          "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
+          "text": "Os quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 175.239, 161.955 e 69.823 visualizações.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
+          "method": "Visualizações e títulos dos 29 vídeos em português que renderam",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "home",
@@ -270,13 +270,13 @@
         },
         {
           "kind": "sample_count",
-          "text": "9 dos 12 vídeos em português que renderam citam no título a marca de um programa de anotação.",
+          "text": "19 dos 29 vídeos em português que renderam citam no título a marca de um programa de anotação. Outros 2 citam só o Copilot, da Microsoft.",
           "isLiteral": false,
           "language": "pt",
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Títulos dos 12 vídeos em português que renderam",
+          "method": "Títulos dos 29 vídeos em português que renderam",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "home",
@@ -682,7 +682,7 @@
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; os que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
+          "method": "Só vídeos lidos em trechos. Dos 18 que renderam, 17 são de terceiros, de um total de 55 que cabem na regra, e 1 é de uma empresa que também vende anotador. Regra: 60 dias ou mais e 1.000 visualizações ou mais, acima de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito. Os 14 que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "abroad",

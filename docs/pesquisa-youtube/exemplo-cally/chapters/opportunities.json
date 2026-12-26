@@ -162,17 +162,17 @@
       "pain": "O preço e o fim do período grátis",
       "market": "home",
       "content": {
-        "text": "Entre os vídeos em português que renderam, três dos quatro mais vistos ensinam a gravar o Google Meet sem anotador. Um deles anuncia a gravação como grátis no título.",
+        "text": "Entre os vídeos em português que renderam, os quatro mais vistos ensinam a gravar no Google Meet e não citam anotador no título. Um deles fala em conta gratuita no título. Outro vídeo, menos visto, anuncia a gravação como grátis.",
         "evidences": [
           {
             "kind": "sample_count",
-            "text": "Três dos quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 45.983 e 16.546 visualizações. O outro, com 31.278, apresenta a tl;dv.",
+            "text": "Os quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 175.239, 161.955 e 69.823 visualizações.",
             "isLiteral": false,
             "language": "pt",
             "translation": null,
             "sourceName": "Amostra desta pesquisa",
             "url": null,
-            "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
+            "method": "Visualizações e títulos dos 29 vídeos em português que renderam",
             "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "home",
