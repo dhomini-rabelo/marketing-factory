@@ -6,6 +6,8 @@ import {
   InstagramTarget,
   makeCompetitorProfileRecord,
   makeFullPost,
+  makeHashtagRecord,
+  makeLinkRecord,
   makePostTopic,
   makeSessionBlock,
   openInstagramTarget,
@@ -19,7 +21,7 @@ const CODE = 'DgFw8w-xrJD'
 
 const speech = [{ startSeconds: 0, endSeconds: 3.2, text: 'Stop taking notes' }]
 
-describe('instagram post refusals', () => {
+describe('instagram refusals', () => {
   let app: TestApp
   let target: InstagramTarget
 
@@ -47,6 +49,18 @@ describe('instagram post refusals', () => {
       .prepare(
         `SELECT (SELECT COUNT(*) FROM instagram_posts) AS posts,
                 (SELECT COUNT(*) FROM instagram_post_topics) AS topics`,
+      )
+      .get()
+  }
+
+  function countStoredSessionRows() {
+    return app.database
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM instagram_sessions) AS sessions,
+                (SELECT COUNT(*) FROM instagram_session_pages) AS pages,
+                (SELECT COUNT(*) FROM instagram_hashtags) AS hashtags,
+                (SELECT COUNT(*) FROM instagram_profiles) AS profiles,
+                (SELECT COUNT(*) FROM instagram_links) AS links`,
       )
       .get()
   }
@@ -147,6 +161,32 @@ describe('instagram post refusals', () => {
     expect(readRefusedFields(refused.body)).toEqual([field])
     expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
   })
+
+  it.each([
+    ['records[0].postCount', { ...makeHashtagRecord(), postCount: 1200 }],
+    ['records[0].bio', { type: 'profile', handle: INSTAGRAM_COMPETITOR_HANDLE, bio: 'AI notes' }],
+    ['records[0].videoUrl', makeLinkRecord(CODE, { videoUrl: 'https://cdn.example/video.mp4' })],
+    ['records[0].openedVideo.speech', makeLinkRecord(CODE, { openedVideo: { speech } })],
+  ])(
+    'refuses a session block with the unknown field %s and saves nothing',
+    async (field, record) => {
+      const refused = await sendSessionBlock<ErrorBody>(
+        target,
+        makeSessionBlock(1, { records: [record] }),
+      )
+
+      expect(refused.status).toBe(400)
+      expect(refused.body.error.code).toBe('VALIDATION_ERROR')
+      expect(readRefusedFields(refused.body)).toEqual([field])
+      expect(countStoredSessionRows()).toEqual({
+        sessions: 0,
+        pages: 0,
+        hashtags: 0,
+        profiles: 0,
+        links: 0,
+      })
+    },
+  )
 
   it('refuses a link of another post', async () => {
     const refused = await sendPost<ErrorBody>(target, CODE, makeFullPost('DY5X72kxE-4'))
