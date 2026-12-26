@@ -7,7 +7,11 @@ import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-pos
 import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
 import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
 import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
-import { parseJsonBody, parseXDocumentBody } from '@infra/http/middlewares/parse-json-body'
+import {
+  parseJsonBody,
+  parseTiktokDocumentBody,
+  parseXDocumentBody,
+} from '@infra/http/middlewares/parse-json-body'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
@@ -69,6 +73,12 @@ app.put(
 app.put('/projects/:id/channels/x/rounds/:roundId/creators', parseXDocumentBody, saveXCreators)
 app.put('/projects/:id/channels/x/rounds/:roundId/category', parseXDocumentBody, saveXCategory)
 app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', parseXDocumentBody, saveXSynthesis)
+app.post('/projects/:id/channels/tiktok/rounds', parseTiktokDocumentBody, createTiktokRound)
+app.put(
+  '/projects/:id/channels/tiktok/rounds/:roundId',
+  parseTiktokDocumentBody,
+  replaceTiktokRound,
+)
 app.put('/projects/:id/youtube-research', express.json({ limit: '5mb' }), saveYoutubeResearch)
 app.use(parseJsonBody)
 
@@ -89,10 +99,8 @@ app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetit
 app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
 app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
 app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
-app.post('/projects/:id/channels/tiktok/rounds', createTiktokRound)
 app.get('/projects/:id/channels/tiktok/rounds', listTiktokRounds)
 app.get('/projects/:id/channels/tiktok/rounds/:roundId', getTiktokRound)
-app.put('/projects/:id/channels/tiktok/rounds/:roundId', replaceTiktokRound)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)
