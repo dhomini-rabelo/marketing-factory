@@ -4,6 +4,7 @@ import { buildCategoryDocument } from './category'
 import { X_DEMO_COMPANIES } from './companies'
 import { buildCompetitorDocument } from './competitor'
 import { buildCreatorsDocument } from './creators'
+import { buildPartialCompetitorDocument } from './partial'
 import { addDays, EXAMPLE_NOTE, XPeriod } from './shared'
 import { buildSynthesisDocument, XDemoIndicator } from './synthesis'
 
@@ -72,12 +73,23 @@ async function createRound(apiUrl: string, projectId: string, startedAt: string)
   return { apiUrl, projectId, roundId: id, roundPath, period, collectedAt: startedAt }
 }
 
-async function saveCompetitor({ apiUrl, roundPath, period, collectedAt }: SaveContext, companyIndex: number, strength: number) {
+function buildDocumentFor({ period, collectedAt }: SaveContext, companyIndex: number, strength: number) {
   const company = X_DEMO_COMPANIES[companyIndex]
   const rivals = X_DEMO_COMPANIES.filter((other) => other !== company).map((other) => other.name)
-  const document = buildCompetitorDocument({ company, companyIndex, period, collectedAt, rivals, strength })
 
-  await sendJson(apiUrl, 'PUT', `${roundPath}/competitors/${encodeURIComponent(company.name)}`, document)
+  return buildCompetitorDocument({ company, companyIndex, period, collectedAt, rivals, strength })
+}
+
+function putCompetitor({ apiUrl, roundPath }: SaveContext, companyIndex: number, document: unknown) {
+  const { name } = X_DEMO_COMPANIES[companyIndex]
+
+  return sendJson(apiUrl, 'PUT', `${roundPath}/competitors/${encodeURIComponent(name)}`, document)
+}
+
+async function saveCompetitor(context: SaveContext, companyIndex: number, strength: number) {
+  const document = buildDocumentFor(context, companyIndex, strength)
+
+  await putCompetitor(context, companyIndex, document)
   return document
 }
 
@@ -137,5 +149,13 @@ export async function seedPilotXRound(apiUrl: string, now: Date): Promise<Seeded
   const round = await createRound(apiUrl, projectId, now.toISOString())
 
   await saveCompetitor(round, 0, 1)
+  return { projectId, roundId: round.roundId }
+}
+
+export async function seedPartialXRound(apiUrl: string, now: Date): Promise<SeededXRound> {
+  const projectId = await createDemoProject(apiUrl, 'Exemplo X: coleta parcial (dados fictícios)')
+  const round = await createRound(apiUrl, projectId, now.toISOString())
+
+  await putCompetitor(round, 0, buildPartialCompetitorDocument(buildDocumentFor(round, 0, 1)))
   return { projectId, roundId: round.roundId }
 }
