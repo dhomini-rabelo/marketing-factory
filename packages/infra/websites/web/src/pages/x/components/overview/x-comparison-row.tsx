@@ -9,6 +9,7 @@ import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { describeXAccountGap } from '@/pages/x/utils/x-account-gap'
 import { describeXMainComplaint } from '@/pages/x/utils/x-comparison'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { formatXRecentPeriod } from '@/pages/x/utils/x-recent-period'
 
 type XComparisonRowProps = {
   competitor: XCompetitor
@@ -29,6 +30,7 @@ export function XComparisonRow({ competitor }: XComparisonRowProps) {
         ) : (
           <XComparisonMetric
             indicatorKey={buildXCompetitorKey(competitor.name, 'postsPerWeek')}
+            period={formatXRecentPeriod(competitor)}
           />
         ),
         <XComparisonPeople competitor={competitor} />,

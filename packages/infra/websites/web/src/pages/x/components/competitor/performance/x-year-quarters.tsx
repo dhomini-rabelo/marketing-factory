@@ -1,3 +1,4 @@
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { XStage } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -9,6 +10,7 @@ import { useXChapterId } from '@/pages/x/contexts/x-chapter-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { isXOldSample } from '@/pages/x/utils/x-missing-reason'
+import { formatXRecentPeriod } from '@/pages/x/utils/x-recent-period'
 import { hasXQuarterPosts, isXYearNotSearched } from '@/pages/x/utils/x-year'
 
 type XYearQuartersProps = {
@@ -18,6 +20,7 @@ type XYearQuartersProps = {
 export function XYearQuarters({ competitor }: XYearQuartersProps) {
   const { round, indicators } = useXRound()
   const chapterId = useXChapterId()
+  const period = formatXRecentPeriod(competitor)
   const quarters = [...competitor.coverage].sort((first, second) =>
     first.start.localeCompare(second.start),
   )
@@ -36,6 +39,9 @@ export function XYearQuarters({ competitor }: XYearQuartersProps) {
           <XIndicatorValue indicatorKey={buildXCompetitorKey(competitor.name, 'postsPerWeek')} />
         </p>
       )}
+      {chapterId !== 'companies' && period && (
+        <p className="text-xs text-ink-3">Conta só os posts {period}, sem respostas nem reposts.</p>
+      )}
       {(isNotRead || quarters.length === 0) && (
         <XReason
           field="coverage"
@@ -46,15 +52,17 @@ export function XYearQuarters({ competitor }: XYearQuartersProps) {
       {!isNotRead && (
         <>
           {quarters.length > 0 && (
-            <DataTable
-              label="Trimestres"
-              columns={['Trimestre', 'Busca', 'Mais forte', '']}
-              hasActionColumn
-            >
-              {quarters.map((coverage) => (
-                <XQuarterRow key={coverage.quarter} competitor={competitor} coverage={coverage} />
-              ))}
-            </DataTable>
+            <XTableCard>
+              <DataTable
+                label="Trimestres"
+                columns={['Trimestre', 'Busca', 'Mais forte', '']}
+                hasActionColumn
+              >
+                {quarters.map((coverage) => (
+                  <XQuarterRow key={coverage.quarter} competitor={competitor} coverage={coverage} />
+                ))}
+              </DataTable>
+            </XTableCard>
           )}
           <XYearRepeats competitorName={competitor.name} />
         </>

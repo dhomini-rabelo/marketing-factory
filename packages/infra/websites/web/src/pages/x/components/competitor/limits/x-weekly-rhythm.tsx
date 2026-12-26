@@ -5,6 +5,7 @@ import { XWeekColumn } from '@/pages/x/components/competitor/limits/x-week-colum
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { listXWeeks } from '@/pages/x/utils/x-limits'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
+import { formatXRecentPeriod } from '@/pages/x/utils/x-recent-period'
 
 type XWeeklyRhythmProps = {
   competitor: XCompetitor
@@ -16,6 +17,7 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
   const isRead = stage !== XStageStatus.NOT_STARTED
   const weeks = isRead && recent.isContinuous ? listXWeeks(competitor) : []
   const highest = Math.max(1, ...weeks.map((week) => week.count))
+  const period = formatXRecentPeriod(competitor)
 
   return (
     <div className="grid min-w-0 gap-2">
@@ -33,10 +35,13 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
           />
         </p>
       )}
+      {isRead && recent.isContinuous && period && (
+        <p className="text-xs text-ink-3">Conta só os posts {period}, sem respostas nem reposts.</p>
+      )}
       {weeks.length > 0 && (
         <ul
           aria-label="Posts em cada semana"
-          className="flex flex-row-reverse justify-end gap-1 overflow-x-auto"
+          className="relative flex flex-row-reverse justify-end gap-1 overflow-x-auto"
         >
           {weeks.map((week) => (
             <XWeekColumn key={week.end} week={week} highest={highest} />

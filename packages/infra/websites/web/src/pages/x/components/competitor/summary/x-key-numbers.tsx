@@ -2,6 +2,7 @@ import type { XCompetitor } from '@/api/models/x'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { useIsPreviousXCountApproximate } from '@/pages/x/hooks/use-is-previous-x-count-approximate'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { formatXRecentPeriod } from '@/pages/x/utils/x-recent-period'
 
 type XKeyNumbersProps = {
   competitor: XCompetitor
@@ -18,6 +19,7 @@ const NUMBERS = [
 export function XKeyNumbers({ competitor }: XKeyNumbersProps) {
   const isPreviousApproximate = useIsPreviousXCountApproximate(competitor.name)
   const { countsApproximate } = competitor.profile
+  const period = formatXRecentPeriod(competitor)
 
   return (
     <dl className="grid grid-cols-2 gap-2 md:grid-cols-5">
@@ -34,6 +36,7 @@ export function XKeyNumbers({ competitor }: XKeyNumbersProps) {
               showChange
             />
           </dd>
+          {path === 'postsPerWeek' && period && <dd className="text-xs text-ink-3">{period}</dd>}
         </div>
       ))}
     </dl>

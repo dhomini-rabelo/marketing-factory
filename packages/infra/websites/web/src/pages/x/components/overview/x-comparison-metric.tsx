@@ -4,9 +4,10 @@ import { useXRound } from '@/pages/x/contexts/x-round-context'
 
 type XComparisonMetricProps = {
   indicatorKey: string
+  period?: string | null
 }
 
-export function XComparisonMetric({ indicatorKey }: XComparisonMetricProps) {
+export function XComparisonMetric({ indicatorKey, period }: XComparisonMetricProps) {
   const { indicators } = useXRound()
   const indicator = indicators?.indicators.find((item) => item.key === indicatorKey)
   const showSample =
@@ -19,6 +20,9 @@ export function XComparisonMetric({ indicatorKey }: XComparisonMetricProps) {
     <>
       <XIndicatorValue indicatorKey={indicatorKey} showChange />
       {showSample && <p className="text-xs text-ink-3">{indicator.sample} posts</p>}
+      {period && indicator && indicator.value !== null && (
+        <p className="text-xs text-ink-3">{period}</p>
+      )}
     </>
   )
 }
