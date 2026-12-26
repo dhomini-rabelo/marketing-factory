@@ -15,6 +15,7 @@ import {
   TiktokOpeningKind,
   TiktokPromiseReach,
   TiktokQueryStatus,
+  TIKTOK_QUERY_TOTAL,
   TiktokReachTopic,
   TiktokRoundData,
   TiktokRuleOrigin,
@@ -31,9 +32,33 @@ import {
 import { urlSchema } from '@infra/http/routes/linkedin/linkedin-schemas'
 import { isRealDate } from '@infra/http/routes/seo/seo-schemas'
 
+const MAX_OPENING_LENGTH = 200
+const MAX_QUOTE_LENGTH = 200
+const MAX_READING_WORDS = 400
+const MAX_SUGGESTIONS = 3
+const MIN_CONCLUSIONS_WITHOUT_EXPLANATION = 5
+
 const requiredTextSchema = z
   .string()
-  .refine((value) => value.trim().length > 0, { params: { code: 'REQUIRED' } })
+  .refine((value) => !isBlank(value), { params: { code: 'REQUIRED' } })
+
+const openingSchema = z.string().max(MAX_OPENING_LENGTH)
+
+const quoteTextSchema = z.string().max(MAX_QUOTE_LENGTH)
+
+function isBlank(value: string | null) {
+  return !value?.trim()
+}
+
+function requireText(context: z.RefinementCtx, field: string, value: string | null) {
+  if (isBlank(value)) {
+    context.addIssue({ code: 'custom', path: [field], params: { code: 'REQUIRED' } })
+  }
+}
+
+function countWords(text: string) {
+  return text.split(/\s+/).filter(Boolean).length
+}
 
 const daySchema = z
   .string()
@@ -97,11 +122,16 @@ const webEvidencesSchema = z.array(webEvidenceSchema)
 
 const querySchema = z
   .object({
-    number: z.number(),
+    number: z.number().int().min(1).max(TIKTOK_QUERY_TOTAL),
     status: z.enum(TiktokQueryStatus),
     reason: z.string().nullable(),
   })
   .strict()
+  .superRefine(({ status, reason }, context) => {
+    if (status === TiktokQueryStatus.NOT_SEEN) {
+      requireText(context, 'reason', reason)
+    }
+  })
 
 const notCollectedSchema = z.object({ item: z.string(), reason: z.string() }).strict()
 
@@ -160,6 +190,11 @@ const summarySchema = z
     explanation: z.string().nullable(),
   })
   .strict()
+  .superRefine(({ conclusions, explanation }, context) => {
+    if (conclusions.length < MIN_CONCLUSIONS_WITHOUT_EXPLANATION) {
+      requireText(context, 'explanation', explanation)
+    }
+  })
 
 const usageEntrySchema = z
   .object({
@@ -210,7 +245,11 @@ const marketStudySchema = z
   })
   .strict()
 
-const customerQuoteSchema = webEvidenceSchema.extend({ product: z.string() })
+const customerQuoteSchema = webEvidenceSchema.extend({
+  statement: quoteTextSchema,
+  translation: quoteTextSchema.nullable(),
+  product: z.string(),
+})
 
 const customerPointSchema = z
   .object({
@@ -243,7 +282,7 @@ const customersStudySchema = z
 
 const contentSheetSchema = z
   .object({
-    onScreenText: z.string(),
+    onScreenText: openingSchema,
     about: z.string(),
     theme: hypothesisSchema,
     pain: hypothesisSchema,
@@ -295,12 +334,17 @@ const brandOnTikTokSchema = z
     evidences: webEvidencesSchema,
   })
   .strict()
+  .superRefine(({ numbers, declaredBy }, context) => {
+    if (!isBlank(numbers)) {
+      requireText(context, 'declaredBy', declaredBy)
+    }
+  })
 
 const competitorAdSchema = z
   .object({
     id: z.string(),
     advertiser: z.string(),
-    opening: z.string(),
+    opening: openingSchema,
     callToAction: callToActionSchema,
     sheet: contentSheetSchema,
     evidence: evidenceSchema,
@@ -404,7 +448,7 @@ const describedVideoSchema = z
     brand: z.string().nullable(),
     market: z.enum(TiktokEvidenceMarket),
     group: z.enum(TiktokVideoGroup),
-    opening: z.string().nullable(),
+    opening: openingSchema.nullable(),
     openingKind: z.enum(TiktokOpeningKind).nullable(),
     openingTranslation: z.string().optional(),
     scene: z.string().nullable(),
@@ -421,6 +465,11 @@ const describedVideoSchema = z
     evidence: webEvidenceSchema,
   })
   .strict()
+  .superRefine(({ numbers, declaredBy }, context) => {
+    if (!isBlank(numbers)) {
+      requireText(context, 'declaredBy', declaredBy)
+    }
+  })
 
 const themeSchema = z
   .object({
@@ -437,7 +486,7 @@ const adSchema = z
     id: z.string(),
     market: z.enum(TiktokMarket),
     advertiser: z.string(),
-    opening: z.string(),
+    opening: openingSchema,
     callToAction: callToActionSchema,
     likes: valueSchema,
     clickRank: valueSchema,
@@ -452,12 +501,12 @@ const hashtagSchema = z
 
 const studySchema = z
   .object({
-    measured: z.string(),
+    measured: requiredTextSchema,
     numbers: z.string(),
-    sample: z.string(),
-    country: z.string(),
-    period: z.string(),
-    sourceName: z.string(),
+    sample: requiredTextSchema,
+    country: requiredTextSchema,
+    period: requiredTextSchema,
+    sourceName: requiredTextSchema,
     url: urlSchema,
     sellsRelated: z.string(),
     readAt: daySchema,
@@ -469,6 +518,11 @@ const studySchema = z
 const marketReadingSchema = z
   .object({ suggests: z.string(), cannotConclude: z.string() })
   .strict()
+  .refine(
+    ({ suggests, cannotConclude }) =>
+      countWords(`${suggests} ${cannotConclude}`) <= MAX_READING_WORDS,
+    { params: { code: 'TOO_LONG', limit: MAX_READING_WORDS, unit: 'words' } },
+  )
 
 const contentStudySchema = z
   .object({
@@ -486,7 +540,7 @@ const contentStudySchema = z
 const creatorVideoSchema = z
   .object({
     id: z.string(),
-    opening: z.string(),
+    opening: openingSchema,
     callToAction: callToActionSchema,
     views: valueSchema,
     sheet: contentSheetSchema,
@@ -522,6 +576,12 @@ const realCreatorSchema = z
     evidence: webEvidenceSchema.nullable(),
   })
   .strict()
+  .superRefine(({ confirmed, size, sizeDate }, context) => {
+    if (confirmed) {
+      requireText(context, 'size', size)
+      requireText(context, 'sizeDate', sizeDate)
+    }
+  })
 
 const citedCreatorSchema = z
   .object({
@@ -605,15 +665,15 @@ const suggestionSchema = z
 
 const testSuggestionSchema = z
   .object({
-    title: z.string(),
-    format: z.string(),
-    theme: z.string(),
+    title: requiredTextSchema,
+    format: requiredTextSchema,
+    theme: requiredTextSchema,
     tone: listedSchema(z.enum(TiktokTone)),
-    openingExample: z.string(),
-    inspiredByIds: z.array(z.string()),
-    publications: z.number(),
-    metric: z.string(),
-    unknown: z.string(),
+    openingExample: requiredTextSchema,
+    inspiredByIds: z.array(z.string()).min(1),
+    publications: z.number().int().min(1),
+    metric: requiredTextSchema,
+    unknown: requiredTextSchema,
     from: z.object({ type: z.enum(TiktokTestOrigin), id: z.string() }).strict(),
     accountHistory: z.string().nullable(),
     evidence: evidenceSchema,
@@ -625,9 +685,9 @@ const opportunitiesStudySchema = z
     ...chapterShape,
     crossReading: z.array(crossReadingRowSchema),
     gaps: z.array(gapSchema),
-    formats: z.array(suggestionSchema),
-    creatorsToContact: z.array(suggestionSchema),
-    tests: z.array(testSuggestionSchema),
+    formats: z.array(suggestionSchema).max(MAX_SUGGESTIONS),
+    creatorsToContact: z.array(suggestionSchema).max(MAX_SUGGESTIONS),
+    tests: z.array(testSuggestionSchema).max(MAX_SUGGESTIONS),
   })
   .strict()
 
