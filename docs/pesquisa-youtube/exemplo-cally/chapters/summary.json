@@ -226,7 +226,7 @@
     },
     {
       "id": "tarefa-rende-brasil",
-      "text": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar no Google Meet, e não da marca de um anotador. O sinal é fraco: são 12 vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
+      "text": "Em português, três dos quatro vídeos mais vistos entre os que renderam partem de uma tarefa, gravar no Google Meet, e não da marca de um anotador. Os outros nove dos 12 citam uma marca no título. O sinal é fraco: são poucos vídeos, os dois primeiros são antigos, e o tutorial também é o tipo mais comum entre os que não renderam.",
       "markets": [
         "home"
       ],
@@ -267,12 +267,30 @@
             "market_from_language"
           ],
           "chapterId": "content"
+        },
+        {
+          "kind": "sample_count",
+          "text": "9 dos 12 vídeos em português que renderam citam no título a marca de um programa de anotação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Títulos dos 12 vídeos em português que renderam",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
         }
       ]
     },
     {
       "id": "comentarios-nos-videos",
-      "text": "Nos vídeos em português, mais da metade dos comentários lidos é de quem confere se a ferramenta serve para o seu caso ou travou no uso. A maior queixa é não conseguir gravar, quase toda em tutoriais de 2020 e 2021. A maioria das dúvidas sobre celular, convidado e outro programa fica sem resposta logo abaixo; ela pode estar em outro vídeo.",
+      "text": "Os vídeos em português deixam muita dúvida em aberto. Mais da metade dos comentários lidos traz pergunta ou objeção sobre a ferramenta, ou relato de quem travou no uso. Dos 27 casos sobre celular, convidado e outro programa, só 6 têm resposta logo abaixo; ela pode estar em outro vídeo. Os relatos de quem não conseguiu gravar vêm de quatro tutoriais, a maior parte em três deles, de 2020 e 2021.",
       "markets": [
         "home"
       ],
@@ -286,7 +304,7 @@
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Comentários de quem confere se a ferramenta do vídeo serve para o seu caso. Cada comentário conta em uma só etapa. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "method": "Perguntas e objeções de quem ainda avalia a ferramenta do vídeo. Cada comentário conta em uma só etapa. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "home",
@@ -508,7 +526,7 @@
     },
     {
       "id": "criador-vende-o-proprio-brasil",
-      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. A ferramenta entra como parte do que ele já ensina. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum vive de resenhar programas. A maioria dos vídeos não mostra oferta nenhuma.",
+      "text": "Nos vídeos em português, o ganho mais visível do criador é o próprio negócio, como curso, consultoria ou treinamento. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum tem a resenha de programas como atividade principal. A maioria dos vídeos não mostra oferta nenhuma.",
       "markets": [
         "home"
       ],
@@ -608,7 +626,7 @@
     },
     {
       "id": "busca-vende-exterior",
-      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas às feitas em português, e uma delas já pedia a melhor ferramenta.",
+      "text": "A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas às feitas em português, e nos dois idiomas houve uma que já pedia a melhor opção.",
       "markets": [
         "abroad"
       ],
@@ -678,7 +696,7 @@
     },
     {
       "id": "comissao-e-publi-exterior",
-      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Quem mais patrocina é a Fellow, uma concorrente fora das seis marcas. Isso não prova que o vídeo pago renda mais.",
+      "text": "Em inglês, a comissão é o ganho mais visível e aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Na amostra, a Fellow, concorrente fora das seis marcas, paga 6 dos 18 vídeos patrocinados. Isso não prova que o vídeo pago renda mais.",
       "markets": [
         "abroad"
       ],
@@ -742,7 +760,7 @@
     },
     {
       "id": "youtube-na-compra-exterior",
-      "text": "Há sinal de que o YouTube entra na decisão de quem compra para empresas, mas o peso dele é incerto. Quando o assunto é montar a lista de opções, outra fonte põe sites de avaliação e chats de IA na frente. Nas pesquisas sobre o YouTube, o país não aparece, e a outra fonte é ela mesma um site de avaliação.",
+      "text": "Há sinal de que o YouTube entra na decisão de quem compra para empresas, mas o peso dele é incerto. Quando o assunto é montar a lista de opções, outra fonte destaca sites de avaliação e chats de IA, e não achamos nela um número sobre o YouTube. Nas pesquisas sobre o YouTube, o país não aparece, e a outra fonte é ela mesma um site de avaliação.",
       "markets": [
         "abroad"
       ],

@@ -24,7 +24,7 @@
       "pain": "Não conseguir gravar a reunião",
       "market": "home",
       "content": {
-        "text": "A maior parte da audiência dos tutoriais em português está em vídeos de 2020 a 2022, quase todos sobre gravar no Google Meet.",
+        "text": "Na amostra, a maior parte das visualizações dos tutoriais em português está em vídeos de 2020 a 2022, quase todos sobre gravar no Google Meet.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -45,7 +45,7 @@
           }
         ]
       },
-      "suggests": "Gravar no Google Meet já deu muito público em português, e quem ocupa esse lugar são vídeos antigos.",
+      "suggests": "Gravar no Google Meet já deu muito público em português, e a maior parte dele está em vídeos antigos.",
       "doesNotProve": "Vídeo antigo teve mais tempo para juntar visualizações, e 3 dos 8 somam mais da metade das visualizações dos 49 tutoriais. Um vídeo novo pode não repetir esse resultado."
     },
     {
@@ -208,7 +208,7 @@
       "pain": "Confiar no que o resumo diz",
       "market": "abroad",
       "content": {
-        "text": "Nos vídeos oficiais lidos aparecem recursos e números sem origem. Um teste de terceiro mostra também o que deu errado.",
+        "text": "Nos vídeos oficiais lidos aparecem recursos e números sem origem. Testes de terceiros mostram também o que deu errado, como uma frase que ninguém disse.",
         "evidences": [
           {
             "kind": "video",
@@ -243,6 +243,21 @@
             "warnings": [
               "market_from_language"
             ]
+          },
+          {
+            "kind": "video",
+            "text": "tl;dv still invented one sentence nobody said",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "o tl;dv ainda inventou uma frase que ninguém disse",
+            "sourceName": "Otter vs Fireflies vs tl;dv: Which AI Note Taker Got 22 Names and Numbers Right? (Ronron AI Tools)",
+            "url": "https://www.youtube.com/watch?v=bRhElInkeJE",
+            "method": null,
+            "publishedAt": "2026-12-06",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
           }
         ]
       },
@@ -350,7 +365,7 @@
       "market": "home",
       "missing": "content",
       "proof": {
-        "text": "A maioria dos vídeos em português da amostra é tutorial, e nenhum canal avaliado vive de resenhar programas.",
+        "text": "A maioria dos vídeos em português da amostra é tutorial, e nenhum canal avaliado tem a resenha de programas como atividade principal.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -389,7 +404,7 @@
         ]
       },
       "counterproof": {
-        "text": "Existe comparação em português, com público, e mais do que a amostra lida mostra. Vídeos estrangeiros também aparecem com título traduzido. E quase ninguém compara marcas nos comentários lidos, então a falta pode refletir pouca procura.",
+        "text": "Existem comparação e lista em português com público, e mais do que a amostra lida mostra. Vídeos estrangeiros também aparecem com título traduzido. E quase ninguém compara marcas nos comentários lidos, então a falta pode refletir pouca procura.",
         "evidences": [
           {
             "kind": "video",
@@ -433,7 +448,7 @@
             "translation": null,
             "sourceName": "Amostra desta pesquisa",
             "url": null,
-            "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
             "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "home",
@@ -1154,7 +1169,7 @@
         ]
       },
       "certainty": "medium",
-      "certaintyReason": "A pergunta se repete em vídeos diferentes, e só 6 das 27 marcações têm resposta logo abaixo. A certeza vale para esses comentários, não para todo o YouTube: cada grupo é pequeno e já existem vídeos sobre parte do assunto.",
+      "certaintyReason": "A pergunta se repete em vídeos diferentes, e só 6 dos 27 casos têm resposta logo abaixo. A certeza vale para esses comentários, não para todo o YouTube: cada grupo é pequeno e já existem vídeos sobre parte do assunto.",
       "searchedIn": "235 comentários em 16 vídeos em português",
       "wouldConfirm": "Uma nova leitura das respostas nos mesmos vídeos e buscas em português sobre cada uma dessas dúvidas"
     },
@@ -1298,7 +1313,7 @@
     {
       "id": "ata-formal-exterior",
       "title": "Parte de quem precisa da ata em inglês diz \"meeting minutes\", termo raro nos títulos das marcas",
-      "pain": "Quem procura \"meeting minutes\" (ata) encontra mais títulos de marca que falam em notas.",
+      "pain": "Quem usa o termo \"meeting minutes\" (ata) vê, nos canais das marcas, muito mais títulos que falam em notas.",
       "market": "abroad",
       "missing": "promise",
       "proof": {
@@ -1567,7 +1582,7 @@
       "market": "abroad",
       "missing": "answer",
       "proof": {
-        "text": "O tema está em 2 dos 231 títulos de terceiros em inglês e em 9 dos 707 títulos dos canais oficiais. Nos comentários, uma pessoa recusa por dever legal, e outra não confia na ferramenta para uso da empresa.",
+        "text": "O tema está em 2 dos 231 títulos de terceiros em inglês e em 9 dos 707 títulos dos canais oficiais. Nos comentários, um recusa por dever legal, e outro não confia na ferramenta para uso da empresa.",
         "evidences": [
           {
             "kind": "sample_count",
@@ -1594,7 +1609,7 @@
             "translation": null,
             "sourceName": "Amostra desta pesquisa",
             "url": null,
-            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "method": "Busca de \"privacy\", \"secure\" e \"security\" nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
             "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "abroad",
@@ -1686,7 +1701,7 @@
             "translation": null,
             "sourceName": "Amostra desta pesquisa",
             "url": null,
-            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "method": "Busca de \"privacy\", \"secure\" e \"security\" nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
             "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "abroad",

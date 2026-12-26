@@ -347,7 +347,7 @@
     },
     {
       "id": "duvidas-antes-de-escolher-brasil",
-      "text": "Nos comentários em português, o maior grupo quer saber se a ferramenta serve para o seu caso. Entre as dúvidas que se repetem estão usar no celular, usar como convidado e usar em outro programa de reunião. A maioria dessas perguntas não tem resposta logo abaixo; ela pode estar em outro lugar. São poucos casos de cada dúvida.",
+      "text": "Nos comentários em português, o maior grupo traz pergunta ou objeção sobre a ferramenta. Entre as dúvidas que se repetem estão usar no celular, usar como convidado e usar em outro programa de reunião. São poucos casos de cada dúvida, e quem avalia sem comentar não aparece.",
       "markets": [
         "home"
       ],
@@ -361,7 +361,7 @@
           "translation": null,
           "sourceName": "Amostra desta pesquisa",
           "url": null,
-          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
           "publishedAt": null,
           "readAt": "2026-12-24",
           "market": "home",
@@ -1643,7 +1643,7 @@
             "translation": null,
             "sourceName": "Amostra desta pesquisa",
             "url": null,
-            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "method": "Busca de \"privacy\", \"secure\" e \"security\" nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
             "publishedAt": null,
             "readAt": "2026-12-24",
             "market": "abroad",
