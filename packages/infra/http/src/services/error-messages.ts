@@ -18,6 +18,10 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     code: 'RULE_BROKEN',
     describeProblem: ([number]) => `repeats query ${number}, send one item per query number`,
   },
+  [TiktokRoundRule.DUPLICATED_ID]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([id]) => `repeats the id ${id}, give each item of the list its own id`,
+  },
   [TiktokRoundRule.TOO_MANY_PAGES]: {
     code: 'TOO_MANY',
     describeProblem: ([limit]) =>
@@ -47,6 +51,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     code: 'TOO_MANY',
     describeProblem: ([advertiser, limit]) =>
       `is above the limit of ${limit} ads of ${advertiser}, remove the ads over the limit`,
+  },
+  [TiktokRoundRule.TOO_MANY_CROSS_READING_ROWS]: {
+    code: 'TOO_MANY',
+    describeProblem: ([market, limit]) =>
+      `is above the limit of ${limit} cross reading rows for the market ${market}, remove the rows over the limit`,
   },
   [TiktokRoundRule.TOO_MANY_CREATORS]: {
     code: 'TOO_MANY',

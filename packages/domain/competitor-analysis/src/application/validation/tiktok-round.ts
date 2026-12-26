@@ -19,6 +19,7 @@ const MAX_PAGES_PER_COMPETITOR = 9
 const MAX_SEARCHES = 84
 const MAX_ADS_PER_MARKET = 12
 const MAX_ADS_PER_BRAND = 3
+const MAX_CROSS_READING_ROWS_PER_MARKET = 8
 const MAX_CREATORS_PER_MARKET: Record<TiktokMarket, number> = {
   [TiktokMarket.BRAZIL]: 8,
   [TiktokMarket.ABROAD]: 4,
@@ -27,13 +28,14 @@ const MIN_CONCLUSION_SOURCES = 2
 
 type LocatedWebEvidence = { field: string; evidence: TiktokWebEvidence }
 
-type GroupedItem = { field: string; group: string; label: string }
+type GroupedItem = { field: string; group: string; label: string; maxItems: number }
 
 type Reference = { field: string; id: string; knownIds: Set<string> }
 
 export function validateTiktokRound(data: TiktokRoundData): void {
   const issues = [
     ...checkQueryNumbers(data),
+    ...checkDuplicatedIds(data),
     ...checkPagesLimit(data),
     ...checkCompetitorPagesLimit(data),
     ...checkSearchesLimit(data),
@@ -41,6 +43,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
     ...checkAdsLimit(data),
     ...checkCompetitorAdsLimit(data),
     ...checkCreatorsLimit(data),
+    ...checkCrossReadingLimit(data),
     ...checkOpenedStudies(data),
     ...data.summary.conclusions.flatMap(checkConclusionSupport),
     ...data.summary.conclusions.flatMap(checkConclusionExamples),
@@ -69,6 +72,38 @@ function checkQueryNumbers(data: TiktokRoundData): FieldIssue[] {
   )
 }
 
+function checkDuplicatedIds(data: TiktokRoundData): FieldIssue[] {
+  const citableLists = [
+    { field: 'summary.conclusions', items: data.summary.conclusions },
+    { field: 'content.ads', items: data.content.ads },
+    { field: 'content.describedVideos', items: data.content.describedVideos },
+    { field: 'competitors.ads', items: data.competitors.ads },
+    {
+      field: 'creators.fromTool',
+      items: data.creators.fromTool.map((creator) => creator.video),
+      nestedField: '.video',
+    },
+    { field: 'opportunities.crossReading', items: data.opportunities.crossReading },
+    { field: 'opportunities.gaps', items: data.opportunities.gaps },
+  ]
+
+  return citableLists.flatMap(({ field, items, nestedField = '' }) => {
+    const ids = items.map((item) => item.id)
+
+    return ids.flatMap((id, index) =>
+      ids.indexOf(id) === index
+        ? []
+        : [
+            {
+              field: `${field}[${index}]${nestedField}.id`,
+              code: TiktokRoundRule.DUPLICATED_ID,
+              variables: [id],
+            },
+          ],
+    )
+  })
+}
+
 function checkPagesLimit(data: TiktokRoundData): FieldIssue[] {
   const urls = data.web.pages.map((page) => normalizeUrl(page.url))
   const distinctUrls = [...new Set(urls)]
@@ -89,6 +124,7 @@ function checkCompetitorPagesLimit(data: TiktokRoundData): FieldIssue[] {
             field: `web.pages[${index}]`,
             group: normalizeCompetitorName(page.competitor),
             label: page.competitor,
+            maxItems: MAX_PAGES_PER_COMPETITOR,
             url: normalizeUrl(page.url),
           },
         ],
@@ -103,7 +139,6 @@ function checkCompetitorPagesLimit(data: TiktokRoundData): FieldIssue[] {
   return checkGroupLimit({
     items: distinctPages,
     code: TiktokRoundRule.TOO_MANY_COMPETITOR_PAGES,
-    getMaxItems: () => MAX_PAGES_PER_COMPETITOR,
   })
 }
 
@@ -116,7 +151,7 @@ function checkSearchesLimit(data: TiktokRoundData): FieldIssue[] {
 }
 
 function checkListedPages(data: TiktokRoundData): FieldIssue[] {
-  const listedUrls = new Set(data.web.pages.map((page) => normalizeUrl(page.url)))
+  const openedUrls = listOpenedUrls(data)
   const unlistedWarnings = [
     TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH,
     TiktokEvidenceWarning.REUSED,
@@ -125,7 +160,7 @@ function checkListedPages(data: TiktokRoundData): FieldIssue[] {
   return listWebEvidences(data, '')
     .filter(
       ({ evidence }) =>
-        !listedUrls.has(normalizeUrl(evidence.url)) &&
+        !openedUrls.has(normalizeUrl(evidence.url)) &&
         !evidence.warnings.some((warning) => unlistedWarnings.includes(warning)),
     )
     .map(({ field, evidence }) => ({
@@ -141,9 +176,9 @@ function checkAdsLimit(data: TiktokRoundData): FieldIssue[] {
       field: `content.ads[${index}]`,
       group: ad.market,
       label: ad.market,
+      maxItems: MAX_ADS_PER_MARKET,
     })),
     code: TiktokRoundRule.TOO_MANY_ADS,
-    getMaxItems: () => MAX_ADS_PER_MARKET,
   })
 }
 
@@ -153,9 +188,9 @@ function checkCompetitorAdsLimit(data: TiktokRoundData): FieldIssue[] {
       field: `competitors.ads[${index}]`,
       group: normalizeCompetitorName(ad.advertiser),
       label: ad.advertiser,
+      maxItems: MAX_ADS_PER_BRAND,
     })),
     code: TiktokRoundRule.TOO_MANY_COMPETITOR_ADS,
-    getMaxItems: () => MAX_ADS_PER_BRAND,
   })
 }
 
@@ -165,22 +200,32 @@ function checkCreatorsLimit(data: TiktokRoundData): FieldIssue[] {
       field: `creators.fromTool[${index}]`,
       group: creator.market,
       label: creator.market,
+      maxItems: MAX_CREATORS_PER_MARKET[creator.market],
     })),
     code: TiktokRoundRule.TOO_MANY_CREATORS,
-    getMaxItems: (market) => MAX_CREATORS_PER_MARKET[market as TiktokMarket],
+  })
+}
+
+function checkCrossReadingLimit(data: TiktokRoundData): FieldIssue[] {
+  return checkGroupLimit({
+    items: data.opportunities.crossReading.map((row, index) => ({
+      field: `opportunities.crossReading[${index}]`,
+      group: row.market,
+      label: row.market,
+      maxItems: MAX_CROSS_READING_ROWS_PER_MARKET,
+    })),
+    code: TiktokRoundRule.TOO_MANY_CROSS_READING_ROWS,
   })
 }
 
 function checkGroupLimit(input: {
   items: GroupedItem[]
   code: TiktokRoundRule
-  getMaxItems: (group: string) => number
 }): FieldIssue[] {
   const counts = new Map<string, number>()
 
-  return input.items.flatMap(({ field, group, label }) => {
+  return input.items.flatMap(({ field, group, label, maxItems }) => {
     const count = (counts.get(group) ?? 0) + 1
-    const maxItems = input.getMaxItems(group)
 
     counts.set(group, count)
 
@@ -191,9 +236,7 @@ function checkGroupLimit(input: {
 }
 
 function checkOpenedStudies(data: TiktokRoundData): FieldIssue[] {
-  const openedUrls = new Set(
-    data.web.pages.filter((page) => page.opened).map((page) => normalizeUrl(page.url)),
-  )
+  const openedUrls = listOpenedUrls(data)
 
   return data.content.studies.flatMap((study, index) =>
     study.reused || openedUrls.has(normalizeUrl(study.url))
@@ -205,6 +248,12 @@ function checkOpenedStudies(data: TiktokRoundData): FieldIssue[] {
             variables: [study.url],
           },
         ],
+  )
+}
+
+function listOpenedUrls(data: TiktokRoundData): Set<string> {
+  return new Set(
+    data.web.pages.filter((page) => page.opened).map((page) => normalizeUrl(page.url)),
   )
 }
 
@@ -225,21 +274,15 @@ function checkConclusionSupport(conclusion: TiktokConclusion, index: number): Fi
 }
 
 function listSupportingSources(evidence: TiktokEvidence): string[] {
-  if (isExample(evidence)) {
-    return []
-  }
-
-  if (evidence.origin === 'annotation') {
-    return [`${evidence.tool}#${evidence.queryNumber}`]
-  }
-
   if (evidence.origin === 'web') {
     return evidence.warnings.includes(TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH)
       ? []
       : [normalizeUrl(evidence.url)]
   }
 
-  return []
+  return evidence.origin === 'annotation' && !evidence.example
+    ? [`query#${evidence.queryNumber}`]
+    : []
 }
 
 function checkConclusionExamples(conclusion: TiktokConclusion, index: number): FieldIssue[] {
@@ -364,5 +407,7 @@ function listWebEvidences(value: unknown, field: string): LocatedWebEvidence[] {
 function normalizeUrl(url: string): string {
   const [address] = url.trim().split('#')
 
-  return address.replace(/\/+$/, '')
+  return address
+    .replace(/\/+$/, '')
+    .replace(/^[a-z][a-z\d+.-]*:\/\/[^/?]+/i, (origin) => origin.toLowerCase())
 }

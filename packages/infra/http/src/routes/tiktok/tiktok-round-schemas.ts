@@ -36,6 +36,8 @@ const MAX_OPENING_LENGTH = 200
 const MAX_QUOTE_LENGTH = 200
 const MAX_READING_WORDS = 400
 const MAX_SUGGESTIONS = 3
+const MAX_CONCLUSIONS = 7
+const MAX_GAPS = 5
 const MIN_CONCLUSIONS_WITHOUT_EXPLANATION = 5
 
 const requiredTextSchema = z
@@ -101,7 +103,7 @@ const annotationEvidenceSchema = z
     origin: z.literal('annotation'),
     kind: z.enum(TiktokStatementKind),
     tool: requiredTextSchema,
-    queryNumber: z.number(),
+    queryNumber: z.number().int().min(1).max(TIKTOK_QUERY_TOTAL),
     collectedAt: daySchema,
     url: urlSchema.nullable(),
     example: z.boolean(),
@@ -186,7 +188,7 @@ const conclusionSchema = z
 const summarySchema = z
   .object({
     ...chapterShape,
-    conclusions: z.array(conclusionSchema),
+    conclusions: z.array(conclusionSchema).max(MAX_CONCLUSIONS),
     explanation: z.string().nullable(),
   })
   .strict()
@@ -684,7 +686,7 @@ const opportunitiesStudySchema = z
   .object({
     ...chapterShape,
     crossReading: z.array(crossReadingRowSchema),
-    gaps: z.array(gapSchema),
+    gaps: z.array(gapSchema).max(MAX_GAPS),
     formats: z.array(suggestionSchema).max(MAX_SUGGESTIONS),
     creatorsToContact: z.array(suggestionSchema).max(MAX_SUGGESTIONS),
     tests: z.array(testSuggestionSchema).max(MAX_SUGGESTIONS),

@@ -38,6 +38,10 @@ function makePage(competitor: string | null = null) {
   return { url: makeTiktokUrl(), competitor, opened: true }
 }
 
+function repeatFirst<Item>(items: Item[]) {
+  items.push(structuredClone(items[0]))
+}
+
 function withDistinctPages(count: number): TiktokRoundData {
   const data = makeTiktokRoundData()
   data.web.pages.push(...times(count - data.web.pages.length, () => makePage()))
@@ -81,6 +85,20 @@ function withCreators(market: TiktokMarket) {
   return (count: number): TiktokRoundData => {
     const data = makeTiktokRoundData()
     data.creators.fromTool = times(count, () => makeTiktokCreator({ market }))
+
+    return data
+  }
+}
+
+function withCrossReadingRows(market: TiktokMarket) {
+  return (count: number): TiktokRoundData => {
+    const data = makeTiktokRoundData()
+    const [row] = data.opportunities.crossReading
+    data.opportunities.crossReading = times(count, (position) => ({
+      ...row,
+      id: position === 0 ? row.id : createID().toValue(),
+      market,
+    }))
 
     return data
   }
@@ -186,6 +204,18 @@ describe('CreateTiktokRoundUseCase', () => {
       field: 'creators.fromTool[4]',
       build: withCreators(TiktokMarket.ABROAD),
     },
+    {
+      rule: TiktokRoundRule.TOO_MANY_CROSS_READING_ROWS,
+      limit: 8,
+      field: 'opportunities.crossReading[8]',
+      build: withCrossReadingRows(TiktokMarket.BRAZIL),
+    },
+    {
+      rule: TiktokRoundRule.TOO_MANY_CROSS_READING_ROWS,
+      limit: 8,
+      field: 'opportunities.crossReading[8]',
+      build: withCrossReadingRows(TiktokMarket.ABROAD),
+    },
   ])('accepts $limit items and refuses the next one with $rule', async (limitCase) => {
     await create(limitCase.build(limitCase.limit))
 
@@ -195,12 +225,68 @@ describe('CreateTiktokRoundUseCase', () => {
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 
-  it('counts a page repeated with a trailing slash or a fragment only once', async () => {
+  it('counts the cross reading rows of each market apart', async () => {
+    const data = withCrossReadingRows(TiktokMarket.BRAZIL)(8)
+    data.opportunities.crossReading.push(
+      ...data.opportunities.crossReading.map((row) => ({
+        ...row,
+        id: createID().toValue(),
+        market: TiktokMarket.ABROAD,
+      })),
+    )
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    {
+      field: 'summary.conclusions[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.summary.conclusions),
+    },
+    {
+      field: 'content.ads[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.content.ads),
+    },
+    {
+      field: 'content.describedVideos[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.content.describedVideos),
+    },
+    {
+      field: 'competitors.ads[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.competitors.ads),
+    },
+    {
+      field: 'creators.fromTool[1].video.id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.creators.fromTool),
+    },
+    {
+      field: 'opportunities.crossReading[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.opportunities.crossReading),
+    },
+    {
+      field: 'opportunities.gaps[1].id',
+      repeat: (data: TiktokRoundData) => repeatFirst(data.opportunities.gaps),
+    },
+  ])('refuses a repeated id in $field', async ({ field, repeat }) => {
+    const data = makeTiktokRoundData()
+    repeat(data)
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      { field, code: TiktokRoundRule.DUPLICATED_ID, variables: [expect.any(String)] },
+    ])
+  })
+
+  it('counts a page repeated with a trailing slash, a fragment or capitals in the host only once', async () => {
     const data = withCompetitorPages(9)
     const lastPage = data.web.pages[data.web.pages.length - 1]
     data.web.pages.push(
       { ...lastPage, url: `${lastPage.url}/` },
       { ...lastPage, url: `${lastPage.url}#prices`, competitor: ' otter ' },
+      { ...lastPage, url: lastPage.url.replace('https://example.com', 'HTTPS://Example.COM') },
     )
 
     await create(data)
@@ -233,6 +319,42 @@ describe('CreateTiktokRoundUseCase', () => {
         variables: [evidence.url],
       },
     ])
+  })
+
+  it.each([
+    { situation: 'did not open', listAs: (url: string) => ({ url, opened: false }) },
+    {
+      situation: 'differs in the capitals of the path',
+      listAs: (url: string) => ({ url: url.toUpperCase(), opened: true }),
+    },
+  ])('refuses web evidence whose listed page $situation', async ({ listAs }) => {
+    const data = makeTiktokRoundData()
+    const evidence = makeTiktokWebEvidence()
+    data.customers.blockers.push(evidence)
+    data.web.pages.push({ ...listAs(evidence.url), competitor: null })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'customers.blockers[1].url',
+        code: TiktokRoundRule.PAGE_NOT_LISTED,
+        variables: [evidence.url],
+      },
+    ])
+  })
+
+  it('accepts evidence of a page that did not open when marked as seen only in search', async () => {
+    const data = makeTiktokRoundData()
+    const evidence = makeTiktokWebEvidence({
+      warnings: [TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH],
+    })
+    data.customers.blockers.push(evidence)
+    data.web.pages.push({ url: evidence.url, competitor: null, opened: false })
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 
   it.each([TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH, TiktokEvidenceWarning.REUSED])(
@@ -301,6 +423,13 @@ describe('CreateTiktokRoundUseCase', () => {
 
         return [evidence, { ...evidence }]
       },
+    },
+    {
+      support: 'one query written with two tool names',
+      evidences: () => [
+        makeTiktokAnnotationEvidence({ tool: 'Creative Center' }),
+        makeTiktokAnnotationEvidence({ tool: 'Centro de criação' }),
+      ],
     },
   ])('refuses a conclusion supported by $support', async ({ evidences }) => {
     const fields = await listRejectedFields(withConclusionEvidences(evidences()))

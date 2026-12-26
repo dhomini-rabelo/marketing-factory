@@ -26,6 +26,15 @@ function reject(path: BodyPath, value: unknown) {
 const competitorAd = ['competitors', 'ads', 0]
 const tone = [...competitorAd, 'sheet', 'tone']
 const quote = ['customers', 'points', 0, 'quotes', 0]
+const annotation = {
+  origin: 'annotation',
+  kind: 'fact',
+  tool: 'Creative Center',
+  queryNumber: 1,
+  collectedAt: '2026-12-20',
+  url: null,
+  example: false,
+}
 
 describe('parseTiktokRoundBody', () => {
   it('returns the round data of a valid body', () => {
@@ -168,6 +177,24 @@ describe('parseTiktokRoundBody', () => {
     })
   })
 
+  it.each([
+    ['summary.conclusions', ['summary', 'conclusions'], 7],
+    ['opportunities.gaps', ['opportunities', 'gaps'], 5],
+  ])('accepts %s up to its size and refuses the next item', (field, path, limit) => {
+    const [chapter, list] = path as ['summary', 'conclusions']
+    const [item] = buildTiktokRoundBody()[chapter][list]
+
+    expect(reject(path, Array(limit).fill(item))).toEqual([])
+    expect(reject(path, Array(limit + 1).fill(item))).toEqual([
+      { field, code: 'TOO_MANY', message: `${field} must have at most ${limit} items` },
+    ])
+  })
+
+  it('accepts the first and the last query of the round as the source of an annotation', () => {
+    expect(reject([...competitorAd, 'evidence'], { ...annotation, queryNumber: 1 })).toEqual([])
+    expect(reject([...competitorAd, 'evidence'], { ...annotation, queryNumber: 33 })).toEqual([])
+  })
+
   it('lists the options of an enum', () => {
     const [rejection] = reject(['queries', 0, 'status'], 'skipped')
 
@@ -215,6 +242,24 @@ describe('parseTiktokRoundBody', () => {
     ['a number above the range', ['queries', 0, 'number'], 34, 'must be at most 33'],
     ['a wrong missing reason', ['content', 'ads', 0, 'likes'], { missing: 5 }, 'must be of type string'],
     ['no publication', ['opportunities', 'tests', 0, 'publications'], 0, 'must be at least 1'],
+    [
+      'an annotation of query zero',
+      [...competitorAd, 'evidence'],
+      { ...annotation, queryNumber: 0 },
+      'must be at least 1',
+    ],
+    [
+      'an annotation of a query past the last one',
+      [...competitorAd, 'evidence'],
+      { ...annotation, queryNumber: 34 },
+      'must be at most 33',
+    ],
+    [
+      'an annotation of half a query',
+      [...competitorAd, 'evidence'],
+      { ...annotation, queryNumber: 1.5 },
+      'must be of type int',
+    ],
   ])('reports %s as an invalid format', (_case, path, value, problem) => {
     const rejections = reject(path, value)
 

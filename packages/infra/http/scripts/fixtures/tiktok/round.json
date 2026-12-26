@@ -10526,13 +10526,18 @@
         "page": "Lista \"10 perfis de produtividade\" de um portal",
         "note": "citada por vídeo sobre atas",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "fact",
-          "tool": "Web (Claude)",
-          "queryNumber": 0,
-          "collectedAt": "2026-12-20",
+          "statement": "Exemplo: perfil citado nesta página.",
+          "translation": null,
+          "sourceName": "Lista \"10 perfis de produtividade\" de um portal",
           "url": "https://example.com/portal/perfis",
-          "example": true
+          "publishedAt": null,
+          "readAt": "2026-12-20",
+          "market": "brazil",
+          "warnings": [
+            "visto só na busca"
+          ]
         }
       },
       {
@@ -10541,13 +10546,18 @@
         "page": "Entrevista em newsletter de SaaS",
         "note": "fala de ferramentas de reunião",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "fact",
-          "tool": "Web (Claude)",
-          "queryNumber": 0,
-          "collectedAt": "2026-12-20",
+          "statement": "Exemplo: perfil citado nesta página.",
+          "translation": null,
+          "sourceName": "Entrevista em newsletter de SaaS",
           "url": "https://example.com/newsletter/leo",
-          "example": true
+          "publishedAt": null,
+          "readAt": "2026-12-20",
+          "market": "brazil",
+          "warnings": [
+            "visto só na busca"
+          ]
         }
       },
       {
@@ -10556,13 +10566,18 @@
         "page": "Notícia sobre criadores de negócios",
         "note": "não verificado se ainda publica",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "hypothesis",
-          "tool": "Web (Claude)",
-          "queryNumber": 0,
-          "collectedAt": "2026-12-20",
+          "statement": "Exemplo: perfil citado nesta página.",
+          "translation": null,
+          "sourceName": "Notícia sobre criadores de negócios",
           "url": "https://example.com/noticia/carol",
-          "example": true
+          "publishedAt": null,
+          "readAt": "2026-12-20",
+          "market": "brazil",
+          "warnings": [
+            "visto só na busca"
+          ]
         }
       },
       {
@@ -10571,13 +10586,18 @@
         "page": "Artigo \"best AI note takers creators\"",
         "note": "compara ferramentas da categoria",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "fact",
-          "tool": "Web (Claude)",
-          "queryNumber": 0,
-          "collectedAt": "2026-12-20",
+          "statement": "Exemplo: perfil citado nesta página.",
+          "translation": null,
+          "sourceName": "Artigo \"best AI note takers creators\"",
           "url": "https://example.com/article/sam",
-          "example": true
+          "publishedAt": null,
+          "readAt": "2026-12-20",
+          "market": "abroad",
+          "warnings": [
+            "visto só na busca"
+          ]
         }
       },
       {
@@ -10586,13 +10606,18 @@
         "page": "Página de parceiros de uma ferramenta",
         "note": "parceira de concorrente",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "fact",
-          "tool": "Web (Claude)",
-          "queryNumber": 0,
-          "collectedAt": "2026-12-20",
+          "statement": "Exemplo: perfil citado nesta página.",
+          "translation": null,
+          "sourceName": "Página de parceiros de uma ferramenta",
           "url": "https://example.com/partners/kim",
-          "example": true
+          "publishedAt": null,
+          "readAt": "2026-12-20",
+          "market": "abroad",
+          "warnings": [
+            "visto só na busca"
+          ]
         }
       }
     ],
