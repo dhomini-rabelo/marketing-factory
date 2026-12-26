@@ -21,7 +21,10 @@ export function XPostInside({ competitor, post }: XPostInsideProps) {
       <button
         type="button"
         onClick={() =>
-          goTo(buildXCompanyDestination(competitor.name), buildXPostFocusKey(post.url))
+          goTo(
+            buildXCompanyDestination(competitor.name, 'published'),
+            buildXPostFocusKey(post.url),
+          )
         }
         className="justify-self-start font-semibold text-brand underline"
       >

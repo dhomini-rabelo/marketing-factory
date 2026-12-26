@@ -80,11 +80,15 @@ describe('XCompaniesChapter', () => {
     expect(screen.getByRole('region', { name: 'Todos os posts' })).toBeInTheDocument()
   })
 
-  it('opens the part of a destination and does not focus it again after reopening', async () => {
+  it.each([
+    { state: 'opened', opened: true },
+    { state: 'unopened', opened: false },
+  ])('focuses an $state post in all posts only once after reopening', async ({ opened }) => {
+    const target = buildPost(1, { opened })
     function GoToPost() {
       const { goTo } = useXNavigation()
       const open = () =>
-        goTo(buildXCompanyDestination(NAME, 'all-posts'), buildXPostFocusKey(unopenedPost.url))
+        goTo(buildXCompanyDestination(NAME, 'all-posts'), buildXPostFocusKey(target.url))
 
       return <button onClick={open}>ir ao post</button>
     }
@@ -94,7 +98,7 @@ describe('XCompaniesChapter', () => {
         <GoToPost />
         <XCompaniesChapter />
       </>,
-      round,
+      { ...round, competitors: [buildFoundCompetitor({ posts: [target] })] },
     )
 
     await user.click(screen.getByRole('button', { name: 'ir ao post' }))

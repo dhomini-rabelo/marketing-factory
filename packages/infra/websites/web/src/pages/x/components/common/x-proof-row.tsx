@@ -47,15 +47,21 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
     )
   }
 
+  const { destination, focusKey } = proof
   const isLong = proof.text.length > PREVIEW_LENGTH
-
-  return (
-    <XProofButton onClick={() => goTo(proof.destination, proof.focusKey)}>
+  const content = (
+    <>
       {isLong ? `${proof.text.slice(0, PREVIEW_LENGTH)}…` : proof.text}
       <span className="text-ink-2">
         {' '}
         · {formatXDate(proof.date)} · {proof.owner}
       </span>
-    </XProofButton>
+    </>
+  )
+
+  return destination ? (
+    <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
+  ) : (
+    <span>{content}</span>
   )
 }

@@ -1,4 +1,5 @@
 import type { XIndicators, XRound } from '@/api/models/x'
+import { XPersonPostAbout } from '@/api/models/x-competitor'
 import {
   type XEvidence,
   XEvidenceKind,
@@ -7,9 +8,8 @@ import {
 import { formatXIndicator, X_LOAD_FAILED } from './format-x-number'
 import {
   buildXCompanyDestination,
-  isSameXDestination,
+  X_CATEGORY_DESTINATION,
   X_CREATORS_DESTINATION,
-  X_OVERVIEW_DESTINATION,
   type XDestination,
 } from './x-destination'
 import { buildXIndicatorFocusKey, buildXPostFocusKey, getXPostNumber } from './x-focus-key'
@@ -30,7 +30,7 @@ export type XProofItem = {
   date: string
   owner: string
   url: string
-  destination: XDestination
+  destination: XDestination | null
   focusKey: string
 }
 
@@ -74,7 +74,7 @@ type XSignalEvidence = Extract<XEvidence, { kind: XEvidenceKind.SIGNAL }>
 type XItemGroup = {
   kind: XUrlEvidenceKind
   owner: string
-  destination: XDestination
+  destination: XDestination | null
   items: { url: string; text: string; publishedAt: string }[]
 }
 
@@ -138,11 +138,8 @@ function resolveIndicator(key: string, indicators: XIndicators | undefined): XPr
 function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource): XProof {
   const { url, kind } = evidence
   const reference = toReference(url)
-  const preferred = competitor === undefined ? null : buildXCompanyDestination(competitor)
-  const rankGroup = (group: XItemGroup) => {
-    const isPreferred = preferred !== null && isSameXDestination(group.destination, preferred)
-    return Number(isPreferred) * 2 + Number(group.kind === kind)
-  }
+  const rankGroup = (group: XItemGroup) =>
+    Number(group.owner === competitor) * 2 + Number(group.kind === kind)
   const groups = listItemGroups(round).sort((first, second) => rankGroup(second) - rankGroup(first))
 
   for (const group of groups) {
@@ -173,13 +170,33 @@ function resolveUrl(evidence: XUrlEvidence, { round, competitor }: XProofSource)
 function listItemGroups(round: XRound): XItemGroup[] {
   const competitorGroups = round.competitors.flatMap((competitor) => {
     const owner = competitor.name
-    const destination = buildXCompanyDestination(owner)
     const personPosts = competitor.representatives.flatMap((representative) => representative.posts)
 
     return [
-      { kind: XEvidenceKind.POST as const, owner, destination, items: competitor.posts },
-      { kind: XEvidenceKind.PERSON_POST as const, owner, destination, items: personPosts },
-      { kind: XEvidenceKind.MENTION as const, owner, destination, items: competitor.mentions },
+      {
+        kind: XEvidenceKind.POST as const,
+        owner,
+        destination: buildXCompanyDestination(owner, 'all-posts'),
+        items: competitor.posts,
+      },
+      {
+        kind: XEvidenceKind.PERSON_POST as const,
+        owner,
+        destination: buildXCompanyDestination(owner, 'people'),
+        items: personPosts.filter((post) => post.about !== XPersonPostAbout.OTHER),
+      },
+      {
+        kind: XEvidenceKind.PERSON_POST as const,
+        owner,
+        destination: null,
+        items: personPosts.filter((post) => post.about === XPersonPostAbout.OTHER),
+      },
+      {
+        kind: XEvidenceKind.MENTION as const,
+        owner,
+        destination: buildXCompanyDestination(owner, 'mentions'),
+        items: competitor.mentions,
+      },
     ]
   })
   const creatorGroups = (round.creators?.creators ?? []).map((creator) => ({
@@ -191,13 +208,13 @@ function listItemGroups(round: XRound): XItemGroup[] {
   const categoryRequestGroup = {
     kind: XEvidenceKind.MENTION as const,
     owner: CATEGORY_OWNER,
-    destination: X_OVERVIEW_DESTINATION,
+    destination: X_CATEGORY_DESTINATION,
     items: round.category?.requests ?? [],
   }
   const categoryPostGroup = {
     kind: XEvidenceKind.CATEGORY_POST as const,
     owner: CATEGORY_OWNER,
-    destination: X_OVERVIEW_DESTINATION,
+    destination: X_CATEGORY_DESTINATION,
     items: round.category?.posts ?? [],
   }
 

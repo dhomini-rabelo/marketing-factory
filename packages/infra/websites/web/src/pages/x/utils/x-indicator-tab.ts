@@ -4,7 +4,7 @@ import { decodeXKeyPart } from "./x-indicator-name";
 import {
   buildXCompanyDestination,
   X_CREATORS_DESTINATION,
-  X_OVERVIEW_DESTINATION,
+  X_POSTS_DESTINATION,
   type XDestination,
 } from "./x-destination";
 
@@ -22,66 +22,61 @@ export function findXIndicatorDestination(
     return findCompetitorMeasureDestination(parts, read);
   }
 
-  if (scope === "baseline") {
-    return X_OVERVIEW_DESTINATION;
-  }
-
   if (scope === "creators") {
-    const [family, approach] = parts;
-
-    if (family === "approach") {
-      return read(`creators/approach/${approach}/videos`) > 0
-        ? X_CREATORS_DESTINATION
-        : null;
-    }
-
-    return isShownSignalCount(parts) && read(key) > 0 ? X_CREATORS_DESTINATION : null;
+    return findCreatorsMeasureDestination(parts, read);
   }
 
-  if (parts[0] === "group") {
-    return isShownPooledGroup(parts, read) ? X_OVERVIEW_DESTINATION : null;
-  }
-
-  return isShownSignalCount(parts) && read(key) > 0 ? X_OVERVIEW_DESTINATION : null;
+  return scope === "all" && isShownPooledGroup(parts, read)
+    ? X_POSTS_DESTINATION
+    : null;
 }
 
 function findCompetitorMeasureDestination(
   parts: string[],
   read: ReadValue,
 ): XDestination | null {
-  const [name, ...measure] = parts;
-  const [family, first] = measure;
-  const company = buildXCompanyDestination(decodeXKeyPart(name));
-  const path = measure.join("/");
+  const [name, family, first] = parts;
+  const companyName = decodeXKeyPart(name);
 
-  if (family === "year" && first === "topInteractions") {
-    return X_OVERVIEW_DESTINATION;
+  if (family === "year" || family === "group") {
+    return buildXCompanyDestination(companyName, "published");
+  }
+
+  if (family === "people") {
+    return buildXCompanyDestination(companyName, "people");
   }
 
   if (family === "mentions") {
     const hasMentions = Object.values(XMentionStance).some(
       (stance) => read(`competitor/${name}/mentions/stance/${stance}`) > 0,
     );
-    return hasMentions ? company : null;
+    return hasMentions
+      ? buildXCompanyDestination(companyName, "mentions")
+      : null;
   }
 
-  if (family !== "signals" || first === "replyRate") {
-    return company;
+  if (family === "signals") {
+    return first === "replyRate" ? X_POSTS_DESTINATION : null;
   }
 
-  if (!isShownSignalCount(measure)) {
+  return buildXCompanyDestination(companyName);
+}
+
+function findCreatorsMeasureDestination(
+  [family, approach]: string[],
+  read: ReadValue,
+): XDestination | null {
+  if (family === "signals") {
     return null;
   }
 
-  if (read(`competitor/${name}/${path}`) > 0) {
-    return company;
+  if (family === "approach") {
+    return read(`creators/approach/${approach}/videos`) > 0
+      ? X_CREATORS_DESTINATION
+      : null;
   }
 
-  return read(`all/${path}`) > 0 ? X_OVERVIEW_DESTINATION : null;
-}
-
-function isShownSignalCount([family, subject, , measure]: string[]): boolean {
-  return family === "signals" && subject === "topic" && measure === "count";
+  return X_CREATORS_DESTINATION;
 }
 
 function isShownPooledGroup(

@@ -47,7 +47,7 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   if (handledRequest !== focusRequest) {
     setHandledRequest(focusRequest)
     const isTarget = competitor.posts.some(
-      (post) => !post.opened && buildXPostFocusKey(post.url) === focusKey,
+      (post) => buildXPostFocusKey(post.url) === focusKey,
     )
 
     if (isTarget) {

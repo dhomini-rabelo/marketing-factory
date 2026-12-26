@@ -28,13 +28,21 @@ export const X_CREATORS_DESTINATION: XDestination = {
   partId: null,
 }
 
+export const X_POSTS_DESTINATION: XDestination = {
+  chapterId: 'posts',
+  companyName: null,
+  partId: null,
+}
+
+export const X_CATEGORY_DESTINATION: XDestination = {
+  chapterId: 'category',
+  companyName: null,
+  partId: null,
+}
+
 export function buildXCompanyDestination(
   companyName: string,
   partId: XCompanyPartId | null = null,
 ): XDestination {
   return { chapterId: 'companies', companyName, partId }
-}
-
-export function isSameXDestination(first: XDestination, second: XDestination): boolean {
-  return first.chapterId === second.chapterId && first.companyName === second.companyName
 }

@@ -30,7 +30,7 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
   return (
     <li className={X_TABLE_ROW_CLASS_NAME}>
       <XDetails
-        focusKey={post.opened ? undefined : buildXPostFocusKey(post.url)}
+        focusKey={buildXPostFocusKey(post.url)}
         summary={
           <span
             className={cn(

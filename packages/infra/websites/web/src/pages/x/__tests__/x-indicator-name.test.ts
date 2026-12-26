@@ -4,7 +4,7 @@ import { nameXIndicator } from '../utils/x-indicator-name'
 import {
   buildXCompanyDestination,
   X_CREATORS_DESTINATION,
-  X_OVERVIEW_DESTINATION,
+  X_POSTS_DESTINATION,
 } from '../utils/x-destination'
 import { findXIndicatorDestination } from '../utils/x-indicator-tab'
 import { buildIndicator } from './x-util-fixtures'
@@ -74,26 +74,31 @@ describe('findXIndicatorDestination', () => {
     'creators/approach/demo/videos': 0,
   }).map(([key, value]) => buildIndicator({ key, value }))
   const fathom = buildXCompanyDestination('Fathom')
+  const published = buildXCompanyDestination('Fathom', 'published')
 
   it.each([
     ['competitor/tl%3Bdv/followers', buildXCompanyDestination('tl;dv')],
-    ['competitor/Fathom/year/topInteractions', X_OVERVIEW_DESTINATION],
-    ['competitor/Fathom/year/opening/question/quarters', fathom],
-    ['competitor/Fathom/group/duration/short/yield', fathom],
-    ['competitor/Fathom/signals/replyRate', fathom],
-    ['competitor/Fathom/signals/topic/price/count', X_OVERVIEW_DESTINATION],
-    ['competitor/Fathom/mentions/stance/criticism', fathom],
-    ['all/signals/topic/price/count', X_OVERVIEW_DESTINATION],
-    ['all/group/opening/question/yield', X_OVERVIEW_DESTINATION],
-    ['category/signals/topic/price/count', X_OVERVIEW_DESTINATION],
-    ['creators/signals/topic/price/count', X_CREATORS_DESTINATION],
+    ['competitor/Fathom/postsPerWeek', fathom],
+    ['competitor/Fathom/medianViews', fathom],
+    ['competitor/Fathom/year/topInteractions', published],
+    ['competitor/Fathom/year/opening/question/quarters', published],
+    ['competitor/Fathom/group/duration/short/yield', published],
+    ['competitor/Fathom/people/active', buildXCompanyDestination('Fathom', 'people')],
+    ['competitor/Fathom/mentions/stance/criticism', buildXCompanyDestination('Fathom', 'mentions')],
+    ['competitor/Fathom/signals/replyRate', X_POSTS_DESTINATION],
+    ['all/group/opening/question/yield', X_POSTS_DESTINATION],
     ['creators/approach/tutorial/views', X_CREATORS_DESTINATION],
-    ['baseline/postsPerWeek/low', X_OVERVIEW_DESTINATION],
+    ['creators/volume/videos', X_CREATORS_DESTINATION],
   ])('leads %s to the place that shows the number', (key, destination) => {
     expect(findXIndicatorDestination(key, indicators)).toEqual(destination)
   })
 
   it.each([
+    'competitor/Fathom/signals/topic/price/count',
+    'all/signals/topic/price/count',
+    'category/signals/topic/price/count',
+    'creators/signals/topic/price/count',
+    'baseline/postsPerWeek/low',
     'competitor/Fathom/signals/kind/complaint/count',
     'all/signals/kind/complaint/count',
     'category/signals/kind/complaint/count',

@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest'
 
 import type { XIndicators } from '@/api/models/x'
+import { XPersonPostAbout } from '@/api/models/x-competitor'
 import { XEvidenceKind, XSignalDocumentSource } from '@/api/models/x-round-document'
 
 import {
   buildXCompanyDestination,
+  X_CATEGORY_DESTINATION,
   X_CREATORS_DESTINATION,
-  X_OVERVIEW_DESTINATION,
 } from '../utils/x-destination'
 import { buildXIndicatorFocusKey, buildXPostFocusKey } from '../utils/x-focus-key'
 import { resolveXProof, toXEvidence, XProofKind } from '../utils/x-proofs'
@@ -62,11 +63,11 @@ const source = { round, indicators }
 
 describe('resolveXProof', () => {
   it.each([
-    [1, 'Company post', 'Fathom', buildXCompanyDestination('Fathom')],
-    [2, 'A mention', 'Fathom', buildXCompanyDestination('Fathom')],
-    [3, 'By Ana', 'Fathom', buildXCompanyDestination('Fathom')],
+    [1, 'Company post', 'Fathom', buildXCompanyDestination('Fathom', 'all-posts')],
+    [2, 'A mention', 'Fathom', buildXCompanyDestination('Fathom', 'mentions')],
+    [3, 'By Ana', 'Fathom', buildXCompanyDestination('Fathom', 'people')],
     [4, 'A video', '@bia', X_CREATORS_DESTINATION],
-    [5, 'A request', 'Categoria', X_OVERVIEW_DESTINATION],
+    [5, 'A request', 'Categoria', X_CATEGORY_DESTINATION],
   ])('shows where item %i comes from and where to open it', (number, text, owner, destination) => {
     const [evidence] = toXEvidence([`https://twitter.com/someone/status/${number}`])
     const url = post(number, text).url
@@ -79,6 +80,29 @@ describe('resolveXProof', () => {
       url,
       destination,
       focusKey: buildXPostFocusKey(url),
+    })
+  })
+
+  it('gives no destination to a post of a person about another subject', () => {
+    const offTopic = buildRound({
+      competitors: [
+        buildCompetitor({
+          name: 'Fathom',
+          representatives: [
+            {
+              name: 'Ana',
+              url: null,
+              posts: [{ ...post(6, 'My weekend'), about: XPersonPostAbout.OTHER }],
+            },
+          ],
+        } as never),
+      ],
+    })
+    const [evidence] = toXEvidence([post(6, '').url])
+
+    expect(resolveXProof(evidence, { round: offTopic, indicators: undefined })).toMatchObject({
+      text: 'My weekend',
+      destination: null,
     })
   })
 
