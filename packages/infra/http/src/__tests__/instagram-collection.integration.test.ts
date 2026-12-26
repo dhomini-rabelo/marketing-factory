@@ -169,7 +169,14 @@ describe('instagram collection routes', () => {
       status: 'partial',
       steps: [
         { step: 1, status: 'not-started', sessions: 0, missing: [] },
-        { step: 2, status: 'not-started', sessions: 0, missing: [] },
+        {
+          step: 2,
+          status: 'not-started',
+          sessions: 0,
+          missing: [
+            { part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' },
+          ],
+        },
       ],
       pages: {
         grok: { used: 0, limit: 120 },

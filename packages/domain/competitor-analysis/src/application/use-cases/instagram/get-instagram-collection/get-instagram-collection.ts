@@ -1,11 +1,13 @@
 import { UseCase, createID } from '@domain/base'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
+import {
+  InstagramCollectionUsage,
+  checkInstagramCollection,
+} from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
 import { resolveInstagramCollection } from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
 import {
-  INSTAGRAM_PAGE_LIMITS,
   InstagramCollection,
   InstagramCollectionStatus,
-  InstagramStepStatus,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
 
 interface Payload {
@@ -13,24 +15,11 @@ interface Payload {
   collectionId: string
 }
 
-export type InstagramStepProgress = {
-  step: number
-  status: InstagramStepStatus
-  sessions: number
-  missing: { part: string; reason: string }[]
-}
-
-export type InstagramPageUsage = { used: number; limit: number }
-
 export type InstagramCollectionProgress = {
   collection: InstagramCollection
   status: InstagramCollectionStatus
-  steps: InstagramStepProgress[]
-  pages: {
-    grok: InstagramPageUsage
-    claudeInstagram: InstagramPageUsage
-    external: InstagramPageUsage
-  }
+  steps: InstagramCollectionUsage['steps']
+  pages: InstagramCollectionUsage['pages']
   posts: { total: number; discarded: number; partial: number; awaitingRead: number }
 }
 
@@ -39,7 +28,10 @@ export class GetInstagramCollectionUseCase implements UseCase<
   InstagramCollectionProgress
 > {
   constructor(
-    private readonly repos: Pick<CompetitorAnalysisRepos, 'project' | 'instagramCollection'>,
+    private readonly repos: Pick<
+      CompetitorAnalysisRepos,
+      'project' | 'instagramCollection' | 'instagramSession'
+    >,
   ) {}
 
   async execute(payload: Payload): Promise<InstagramCollectionProgress> {
@@ -52,20 +44,16 @@ export class GetInstagramCollectionUseCase implements UseCase<
       collectionId: payload.collectionId,
     })
 
+    const usage = checkInstagramCollection({
+      sessions: await this.repos.instagramSession.listSessions(collection.id),
+      pages: await this.repos.instagramSession.listPages(collection.id),
+    })
+
     return {
       collection,
       status: InstagramCollectionStatus.PARTIAL,
-      steps: [this.describeNotStartedStep(1), this.describeNotStartedStep(2)],
-      pages: {
-        grok: { used: 0, limit: INSTAGRAM_PAGE_LIMITS.grok },
-        claudeInstagram: { used: 0, limit: INSTAGRAM_PAGE_LIMITS.claudeInstagram },
-        external: { used: 0, limit: INSTAGRAM_PAGE_LIMITS.external },
-      },
+      ...usage,
       posts: { total: 0, discarded: 0, partial: 0, awaitingRead: 0 },
     }
-  }
-
-  private describeNotStartedStep(step: number): InstagramStepProgress {
-    return { step, status: InstagramStepStatus.NOT_STARTED, sessions: 0, missing: [] }
   }
 }

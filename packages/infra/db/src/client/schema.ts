@@ -187,5 +187,60 @@ export function createSchema(database: Database): void {
       opened_by TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS instagram_sessions (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      step INTEGER NOT NULL,
+      number INTEGER NOT NULL,
+      read_at TEXT NOT NULL,
+      latest_read_at TEXT NOT NULL,
+      notice TEXT,
+      missing TEXT NOT NULL,
+      not_measured TEXT NOT NULL,
+      record_count INTEGER NOT NULL,
+      PRIMARY KEY (collection_id, step, number)
+    );
+    CREATE TABLE IF NOT EXISTS instagram_session_pages (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      step INTEGER NOT NULL,
+      session_number INTEGER NOT NULL,
+      page_number INTEGER NOT NULL,
+      url TEXT NOT NULL,
+      place TEXT NOT NULL,
+      PRIMARY KEY (collection_id, step, session_number, page_number)
+    );
+    CREATE TABLE IF NOT EXISTS instagram_profiles (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      handle TEXT NOT NULL,
+      competitor_id TEXT,
+      confirmation_evidence TEXT,
+      language TEXT,
+      followers INTEGER,
+      followers_read_at TEXT,
+      followers_source TEXT,
+      not_measured TEXT NOT NULL,
+      PRIMARY KEY (collection_id, handle)
+    );
+    CREATE TABLE IF NOT EXISTS instagram_hashtags (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      tag TEXT NOT NULL,
+      topic TEXT NOT NULL,
+      language TEXT,
+      status TEXT NOT NULL,
+      reason TEXT,
+      PRIMARY KEY (collection_id, tag)
+    );
+    CREATE TABLE IF NOT EXISTS instagram_links (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      origin TEXT NOT NULL,
+      source TEXT NOT NULL,
+      code TEXT NOT NULL,
+      position INTEGER NOT NULL,
+      format TEXT NOT NULL,
+      video_tab_views INTEGER,
+      video_tab_views_reason TEXT,
+      read_at TEXT NOT NULL,
+      opened_video TEXT,
+      PRIMARY KEY (collection_id, origin, source, code)
+    );
   `)
 }

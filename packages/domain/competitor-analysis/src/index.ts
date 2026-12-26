@@ -49,6 +49,7 @@ export * from '@domain/competitor-analysis/application/use-cases/competitor/list
 export * from '@domain/competitor-analysis/application/use-cases/competitor/mark-competitor'
 export * from '@domain/competitor-analysis/application/use-cases/competitor/save-competitors'
 export * from '@domain/competitor-analysis/application/use-cases/competitor/set-competitors-approval'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-collections'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/open-instagram-collection'
