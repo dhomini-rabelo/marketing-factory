@@ -386,6 +386,25 @@ describe('TikTok content chapter, annotated ads', () => {
     expect(getMarket(ADS_TITLE, 'Exterior')).toHaveTextContent('Nenhum formato se repete entre os 5 anúncios')
   })
 
+  it('counts the ads whose format cannot be known before claiming that none repeats', () => {
+    const unknown = { mediaFormat: TiktokMediaFormat.UNKNOWN, videoType: null }
+    const carousel = { mediaFormat: TiktokMediaFormat.CAROUSEL, videoType: null }
+    const abroad = [undefined, undefined, carousel, unknown, unknown].map((sheet) =>
+      makeSheetAd(sheet, { market: TiktokMarket.ABROAD }),
+    )
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [...makeAds(1), ...makeAds(4, unknown), ...abroad] }),
+    })
+
+    expect(getMarket(ADS_TITLE, 'Brasil')).toHaveTextContent(
+      'Em 4 de 5 anúncios não dá para saber o formato, sem apontar o que mais se repete',
+    )
+    expect(getMarket(ADS_TITLE, 'Brasil')).not.toHaveTextContent('Nenhum formato se repete')
+    expect(getMarket(ADS_TITLE, 'Exterior')).toHaveTextContent(
+      'Formato que mais se repete: vídeo, em 2 de 5 anúncios; em 2 não dá para saber',
+    )
+  })
+
   it('says why Brazil has no ads, without putting European ads in their place', () => {
     const base = makeTiktokRoundData()
     const reason = 'o Brasil não aparece nesta ferramenta'

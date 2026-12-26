@@ -5,12 +5,20 @@ import { tallySheets, type Tally } from '@/pages/channel/tiktok/utils/tally-shee
 function describeRepetition(tally: Tally): string {
   const top = tally.rows[0]?.count ?? 0
 
+  const unknownCount = tally.unknownItems.length
+
+  if (top < 2 && unknownCount > 0) {
+    return `Em ${unknownCount} de ${pluralize(tally.total, 'anúncio')} não dá para saber o formato, sem apontar o que mais se repete`
+  }
+
   if (top < 2) return `Nenhum formato se repete entre os ${pluralize(tally.total, 'anúncio')}`
 
   const tied = tally.rows.filter((row) => row.count === top).map((row) => row.label)
   const suffix = tied.length > 1 ? ' cada' : ''
 
-  return `Formato que mais se repete: ${tied.join(' e ')}, em ${top} de ${pluralize(tally.total, 'anúncio')}${suffix}`
+  const unknownNote = unknownCount > 0 ? `; em ${unknownCount} não dá para saber` : ''
+
+  return `Formato que mais se repete: ${tied.join(' e ')}, em ${top} de ${pluralize(tally.total, 'anúncio')}${suffix}${unknownNote}`
 }
 
 export function AdsRepetition({ ads }: { ads: AnnotatedItem[] }) {
