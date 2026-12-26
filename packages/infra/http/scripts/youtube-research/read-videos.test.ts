@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createResearchSource } from '../fixtures/youtube-research-source'
 import { createBrandBook } from './brand-book'
@@ -20,6 +21,7 @@ describe('readVideos', () => {
     directory = mkdtempSync(join(tmpdir(), 'marketing-factory-videos-'))
     const path = join(directory, 'research.sqlite')
     createResearchSource(path, [{ videoId: VIDEO_ID, position: 1, text: 'quanto custa?', likes: 0 }])
+    addTestimonial(path)
     source = new ResearchSource(path)
   })
 
@@ -28,11 +30,29 @@ describe('readVideos', () => {
     rmSync(directory, { recursive: true, force: true })
   })
 
-  function read(corrections: VideoCorrections) {
+  function addTestimonial(path: string) {
+    const database = new DatabaseSync(path)
+
+    database.exec(`
+      INSERT INTO class_videos VALUES ('video-2', 'metadados', 'relato de um cliente');
+      INSERT INTO v_r_base VALUES ('video-2', 'Depoimento', 'channel-1', 'Canal de exemplo', 10, '2026-05-02', 'pt',
+        'depoimento', 'tldv', 'nenhum_sinal', '', NULL, 'terceiro')`)
+    database.close()
+  }
+
+  function readAll(corrections: VideoCorrections) {
     const brands = createBrandBook(readProjectSettings(EXAMPLE_COLLECTION_DIRECTORY))
 
-    return readVideos(source, createAccentRestorer({}, {}), { curatedSummaries: {}, corrections, brands })[0]
+    return readVideos(source, createAccentRestorer({}, {}), { curatedSummaries: {}, corrections, brands })
   }
+
+  function read(corrections: VideoCorrections) {
+    return readAll(corrections)[0]
+  }
+
+  it('reads a testimonial of a third party as a video of another type', () => {
+    expect(readAll({})[1]).toMatchObject({ id: 'video-2', type: 'other' })
+  })
 
   it('keeps the database classification of a video without correction', () => {
     const video = read({ 'another-video': { commercialSignal: 'own_product' } })

@@ -18,6 +18,7 @@ export const VIDEO_TYPES: Record<string, YoutubeVideoType> = {
   demonstracao: 'demo',
   noticia: 'news',
   institucional: 'institutional',
+  depoimento: 'other',
   caso_de_uso: 'use_case',
   outro: 'other',
 }

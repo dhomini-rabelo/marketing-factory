@@ -41,12 +41,14 @@ export function readVideoTypes(source: ResearchSource, recentSince: string): You
     SELECT tipo AS type, idioma AS language, views, data AS publishedAt, vezes_a_mediana AS timesChannelMedian
     FROM v_r_base WHERE autoria = 'terceiro' AND idioma IN ('pt', 'en')`)
 
-  const stats = [...groupBy(rows, (row) => `${row.type}|${row.language}`).values()].map((group) => {
+  const typed = rows.map((row) => ({ ...row, type: translate(VIDEO_TYPES, row.type) }))
+
+  const stats = [...groupBy(typed, (row) => `${row.type}|${row.language}`).values()].map((group) => {
     const recent = group.filter((row) => (row.publishedAt ?? '') >= recentSince)
     const times = recent.map((row) => row.timesChannelMedian).filter((value) => value !== null)
 
     return {
-      type: translate(VIDEO_TYPES, group[0].type),
+      type: group[0].type,
       language: group[0].language,
       videos: group.length,
       medianViews: median(group.map((row) => row.views)) ?? 0,
