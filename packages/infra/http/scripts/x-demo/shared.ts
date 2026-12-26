@@ -38,6 +38,14 @@ export function buildPostId(group: number, sequence: number): string {
   return `19${String(group).padStart(2, '0')}${String(sequence).padStart(12, '0')}`
 }
 
+export function buildProfilePostUrl(handle: string, postId: string): string {
+  return `https://x.com/${handle}/status/${postId}`
+}
+
+export function toBrand(name: string): string {
+  return name.replace(' (exemplo)', '')
+}
+
 export function buildThirdPartyUrl(postId: string): string {
   return `https://x.com/i/status/${postId}`
 }

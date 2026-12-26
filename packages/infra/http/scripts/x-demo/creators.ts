@@ -120,10 +120,10 @@ export function buildCreatorsDocument(input: CreatorsInput) {
       brandReplied: null,
     })),
     summary: [
-      { claim: 'Lista de ferramentas é o formato com mais reação.', useForUs: 'Entregar um clipe curto que caiba numa lista.' },
-      { claim: 'Poucos vídeos avisam que são publicidade.', useForUs: 'Exigir o aviso no que for pago.' },
-      { claim: 'A conversa sob os vídeos pergunta por português e preço.', useForUs: 'Mostrar as duas respostas no roteiro.' },
-    ].map((item, index) => ({ ...item, evidenceUrls: [openedVideos[index].url] })),
+      'Lista de ferramentas é o formato com mais reação.',
+      'Poucos vídeos avisam que são publicidade.',
+      'A conversa sob os vídeos pergunta por português e preço.',
+    ].map((claim, index) => ({ claim, evidenceUrls: [openedVideos[index].url] })),
     approachNotes: APPROACH_NOTES,
     outOfFilter: ['Vídeo de sorteio que só cita uma das marcas.', 'Vídeo ensinando a crescer no X.'].map((reason, index) => ({
       url: outOfFilterId(index + 1),

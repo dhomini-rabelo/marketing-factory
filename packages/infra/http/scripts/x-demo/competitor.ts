@@ -1,14 +1,24 @@
 import type { XDemoCompany } from './companies'
+import { buildEvents, buildEventIds } from './events'
+import { buildBrandReplySearch, buildMentions, buildMentionSearches, XDemoMention } from './mentions'
+import { buildPersonHandle, buildRepresentatives, XDemoRepresentative } from './people'
 import { buildCompanyPosts, XDemoPost, X_DEMO_THEMES } from './posts'
-import { addDays, buildMetrics, buildPostId, buildThirdPartyUrl, EXAMPLE_NOTE, toDate, XPeriod } from './shared'
+import {
+  addDays,
+  buildPostId,
+  buildThirdPartyUrl,
+  EXAMPLE_NOTE,
+  toBrand,
+  toDate,
+  XPeriod,
+} from './shared'
 
 const RECENT_DAYS = 90
 const RESULTS_READ_BY_QUARTER = 15
 const VALID_BY_QUARTER = 5
-const MENTION_GROUP = 20
-const PERSON_POST_GROUP = 40
-const MENTION_AGE_STEP_DAYS = 47
-const FOUNDER_LIKES_RATIO = 0.6
+const REPLY_ITEM_GROUP = 35
+const FAILED_SEARCH_COMPANY = 2
+const SILENT_COMPANY = 5
 
 const REPLY_SIGNALS = [
   { kind: 'question', topic: 'Idioma português', quote: 'Funciona em reunião em português?', brandReplied: true },
@@ -19,18 +29,24 @@ const REPLY_SIGNALS = [
   { kind: 'question', topic: 'Privacidade e consentimento', quote: 'Onde fica guardada a gravação?', brandReplied: false },
 ]
 
-const MENTIONS = [
-  { stance: 'praise', text: 'Testei hoje e o resumo saiu melhor que o meu.' },
-  { stance: 'criticism', text: 'A transcrição errou metade dos nomes da reunião.' },
-  { stance: 'comparison', text: 'Comparei dois gravadores: um resume melhor, o outro integra melhor.' },
-  { stance: 'neutral', text: 'Entrou um gravador de reunião na call de hoje.' },
-  { stance: 'comparison', text: 'Alguém usa uma alternativa mais barata?' },
-  { stance: 'praise', text: 'Voltei numa decisão de semana passada em dois cliques.' },
+const MENTION_SIGNALS = [
+  { stance: 'criticism', kind: 'complaint', topic: 'Qualidade da transcrição' },
+  { stance: 'comparison', kind: 'request', topic: 'Preço' },
+  { stance: 'praise', kind: 'praise', topic: 'Qualidade da transcrição' },
+  { stance: 'neutral', kind: 'question', topic: 'Privacidade e consentimento' },
 ]
 
-const MENTION_SIGNALS = [
-  { mentionIndex: 1, kind: 'complaint', topic: 'Qualidade da transcrição', quote: 'A transcrição errou metade dos nomes.' },
-  { mentionIndex: 4, kind: 'request', topic: 'Preço', quote: 'Alguém usa uma alternativa mais barata?' },
+const PROMISES = [
+  'Sair da reunião com o resumo pronto',
+  'Nenhuma tarefa esquecida depois da chamada',
+  'Toda conversa com cliente vira registro',
+]
+
+const SUMMARIES = [
+  'O vídeo curto de demonstração puxa mais reação que o anúncio em texto.',
+  'O melhor post do ano tem cinco meses e continua sendo a referência da conta.',
+  'Humor de reunião abre conversa, sem link.',
+  'Preço e idioma aparecem nas respostas.',
 ]
 
 type CompetitorInput = {
@@ -42,30 +58,14 @@ type CompetitorInput = {
   strength: number
 }
 
-function buildMentions({ company, companyIndex, collectedAt, rivals }: CompetitorInput) {
-  const today = toDate(collectedAt)
-
-  return MENTIONS.map((mention, index) => {
-    const likes = Math.round(company.baseLikes / (index + 1)) + 1
-
-    return {
-      url: buildThirdPartyUrl(buildPostId(MENTION_GROUP + companyIndex, index + 1)),
-      publishedAt: addDays(today, -(index + 1) * MENTION_AGE_STEP_DAYS),
-      text: `${company.name}: ${mention.text}`,
-      textPt: null,
-      language: 'pt',
-      stance: mention.stance,
-      rivals: mention.stance === 'comparison' ? [rivals[index % rivals.length]] : [],
-      speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
-      brandResponse: { status: 'none_public', by: null, date: null, url: null, text: null, textPt: null },
-      metrics: buildMetrics(likes),
-      metricsApproximate: false,
-    }
-  })
-}
-
-function buildSignals(companyIndex: number, posts: XDemoPost[], mentions: { url: string; publishedAt: string }[]) {
+function buildSignals(
+  companyIndex: number,
+  posts: XDemoPost[],
+  mentions: XDemoMention[],
+  representatives: XDemoRepresentative[],
+) {
   const openedPosts = posts.filter((post) => post.opened).sort((left, right) => right.metrics.likes - left.metrics.likes)
+  const itemUrl = (sequence: number) => buildThirdPartyUrl(buildPostId(REPLY_ITEM_GROUP + companyIndex, sequence))
   const fromReplies = REPLY_SIGNALS.map((signal, index) => ({
     ...signal,
     id: `c${companyIndex + 1}-r${index + 1}`,
@@ -74,61 +74,43 @@ function buildSignals(companyIndex: number, posts: XDemoPost[], mentions: { url:
     language: 'pt',
     date: openedPosts[index].publishedAt,
     sourceUrl: openedPosts[index].url,
+    itemUrl: itemUrl(index + 1),
   }))
-  const fromMentions = MENTION_SIGNALS.map(({ mentionIndex, ...signal }, index) => ({
-    ...signal,
-    id: `c${companyIndex + 1}-m${index + 1}`,
-    origin: 'mention',
-    quotePt: null,
-    language: 'pt',
-    date: mentions[mentionIndex].publishedAt,
-    sourceUrl: mentions[mentionIndex].url,
-    brandReplied: null,
-  }))
+  const fromMentions = MENTION_SIGNALS.flatMap(({ stance, ...signal }, index) => {
+    const mention = mentions.find((candidate) => candidate.stance === stance)
 
-  return [...fromReplies, ...fromMentions]
-}
-
-function buildRepresentatives({ company, companyIndex, period, collectedAt }: CompetitorInput) {
-  const today = toDate(collectedAt)
-  const slug = company.handle.replace('ex_', '')
-
-  return Array.from({ length: company.representativesCount }, (_, index) => {
-    const handle = `ex_${slug}_p${index + 1}`
-    const evidenceType = ['bio', 'affiliate_badge', 'company_post'][index % 3]
-    const posts = Array.from({ length: 1 + (index % 3) }, (_unused, postIndex) => {
-      const likes = Math.round((company.baseLikes * FOUNDER_LIKES_RATIO * (3 - postIndex)) / (index + 1)) + 2
-
-      return {
-        url: `https://x.com/${handle}/status/${buildPostId(PERSON_POST_GROUP + companyIndex, index * 10 + postIndex + 1)}`,
-        publishedAt: addDays(today, -(20 + index * 9 + postIndex * 70)),
-        text: 'O que aprendemos ouvindo quem passa o dia em reunião.',
-        textTruncated: false,
-        format: 'text',
-        metrics: buildMetrics(likes),
-        metricsApproximate: false,
-        source: 'recent',
-        about: 'product',
-      }
-    })
-
-    return {
-      handle,
-      name: `Pessoa de exemplo ${index + 1}`,
-      url: `https://x.com/${handle}`,
-      role: index === 0 ? 'Fundadora' : 'Marketing',
-      followers: Math.round(company.followers / (index + 3)),
-      followersApproximate: false,
-      mainTopic: index === 0 ? 'Bastidores do produto' : 'Vendas e reuniões',
-      evidenceType,
-      evidence: `Vínculo de exemplo com ${company.name}`,
-      evidenceUrl: evidenceType === 'company_post' ? posts[0].url : null,
-      foundVia: ['read_posts', 'affiliates', 'people_search'][index % 3],
-      roleType: index === 0 ? 'founder' : 'marketing',
-      reading: { start: period.start, end: today, originalsRead: posts.length, reachedLimit: false, isContinuous: true },
-      posts,
-    }
+    if (!mention) return []
+    return [{
+      ...signal,
+      id: `c${companyIndex + 1}-m${index + 1}`,
+      origin: 'mention',
+      quote: mention.textPt ?? mention.text,
+      quotePt: null,
+      language: 'pt',
+      date: mention.publishedAt,
+      sourceUrl: mention.url,
+      itemUrl: null,
+      brandReplied: null,
+    }]
   })
+  const fromPeople = representatives
+    .flatMap((person) => person.posts.filter((post) => post.opened))
+    .slice(0, 2)
+    .map((post, index) => ({
+      id: `c${companyIndex + 1}-p${index + 1}`,
+      kind: 'question',
+      topic: 'Idioma português',
+      quote: 'Vocês vão ter suporte em português também?',
+      origin: 'reply',
+      quotePt: null,
+      language: 'pt',
+      date: post.publishedAt,
+      sourceUrl: post.url,
+      itemUrl: itemUrl(20 + index),
+      brandReplied: null,
+    }))
+
+  return [...fromReplies, ...fromMentions, ...fromPeople]
 }
 
 function buildProfile(company: XDemoCompany, strength: number) {
@@ -150,13 +132,44 @@ function buildProfile(company: XDemoCompany, strength: number) {
   }
 }
 
+function buildLimits(companyIndex: number) {
+  const missing = [{ field: 'metrics.bookmarks', reason: 'Exemplo de limite: nem todo post mostra os salvos.' }]
+
+  if (companyIndex === FAILED_SEARCH_COMPANY) {
+    missing.push({ field: 'mentionSearches', reason: 'Exemplo de limite: a busca de troca de ferramenta não funcionou.' })
+  }
+  return { postsSeen: 280, notes: EXAMPLE_NOTE, missing }
+}
+
+function markFailedSearch<Search extends { purpose: string }>(companyIndex: number, searches: Search[]) {
+  if (companyIndex !== FAILED_SEARCH_COMPANY) return searches
+
+  return searches.map((search) =>
+    search.purpose === 'switch'
+      ? { ...search, resultsRead: 0, valid: 0, reachedLimit: false, outcome: 'operator_failed' }
+      : search,
+  )
+}
+
 export function buildCompetitorDocument(input: CompetitorInput) {
   const { company, companyIndex, period, collectedAt, rivals, strength } = input
   const today = toDate(collectedAt)
   const recentStart = addDays(today, -RECENT_DAYS)
   const posts = buildCompanyPosts({ company, companyIndex, period, today, rivals, strength })
-  const mentions = buildMentions(input)
-  const topPosts = [...posts].sort((left, right) => right.metrics.likes - left.metrics.likes)
+  const representatives = buildRepresentatives({ company, companyIndex, period, today })
+  const mentionsInput = {
+    company,
+    companyIndex,
+    rivals,
+    today,
+    period,
+    eventIds: buildEventIds(companyIndex),
+    replierHandle: representatives.length > 0 ? buildPersonHandle(company, 0) : null,
+  }
+  const mentions = buildMentions(mentionsInput)
+  const topPosts = posts
+    .filter((post) => !post.isReply)
+    .sort((left, right) => right.metrics.likes - left.metrics.likes)
   const claim = (text: string, index: number) => ({ text, evidenceUrls: [topPosts[index].url] })
 
   return {
@@ -180,27 +193,24 @@ export function buildCompetitorDocument(input: CompetitorInput) {
     searchCheck: { status: 'passed', expected: 3, found: 3 },
     themes: X_DEMO_THEMES,
     posts,
-    signals: buildSignals(companyIndex, posts, mentions),
+    signals: buildSignals(companyIndex, posts, mentions, representatives),
     mentions,
-    mentionSearches: [`@${company.handle}`, `"${company.name}" reunião`, `"${company.name}" (vs OR alternativa)`].map(
-      (query) => ({ query, status: 'done', resultsRead: 20, valid: 2 }),
-    ),
-    brandReplySearch: { query: `from:${company.handle} filter:replies`, status: 'done', resultsRead: 15, valid: 0 },
+    mentionSearches: markFailedSearch(companyIndex, buildMentionSearches(mentionsInput)),
+    brandReplySearch: buildBrandReplySearch(mentionsInput),
+    events: companyIndex === SILENT_COMPANY ? [] : buildEvents({ companyIndex, today, posts, mentions, representatives }),
     positioning: {
-      promise: claim('Sair da reunião com o resumo pronto', 0),
+      promise: claim(PROMISES[companyIndex % PROMISES.length], 0),
       audience: claim('Times de vendas e de produto', 1),
       proof: claim('Mostra a tela do resultado em vídeo curto', 2),
-      difference: claim('Fala de privacidade e de integração juntas', 3),
+      difference: claim(`A ${toBrand(company.name)} fala de privacidade e de integração juntas`, 3),
     },
-    summary: [
-      { claim: 'O vídeo curto de demonstração puxa mais reação que o anúncio em texto.', useForUs: 'Abrir pela tela do resultado.' },
-      { claim: 'O melhor post do ano tem cinco meses e continua sendo a referência da conta.', useForUs: 'Repetir o formato a cada trimestre.' },
-      { claim: 'Humor de reunião abre conversa, sem link.', useForUs: 'Alternar humor e demonstração.' },
-      { claim: 'Preço e idioma aparecem nas respostas.', useForUs: 'Responder isso antes de perguntarem.' },
-    ].map((item, index) => ({ ...item, evidenceUrls: [topPosts[index].url] })),
-    representatives: buildRepresentatives(input),
-    representativeSearch: { queries: [`@${company.handle}`, `"${company.name}" founder`], profilesOpened: company.representativesCount + 2 },
-    limits: { postsSeen: 280, notes: EXAMPLE_NOTE, missing: [{ field: 'metrics.bookmarks', reason: 'Exemplo de limite: nem todo post mostra os salvos.' }] },
+    summary: SUMMARIES.map((text, index) => ({ claim: text, evidenceUrls: [topPosts[index].url] })),
+    representatives,
+    representativeSearch: {
+      queries: [`@${company.handle}`, `"${toBrand(company.name)}" founder`, `"${toBrand(company.name)}" CEO`],
+      profilesOpened: company.representativesCount + 2,
+    },
+    limits: buildLimits(companyIndex),
   }
 }
 
