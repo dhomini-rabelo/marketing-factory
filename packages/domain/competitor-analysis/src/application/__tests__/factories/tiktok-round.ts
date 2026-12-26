@@ -16,6 +16,7 @@ import {
   TiktokMarket,
   TiktokMediaFormat,
   TiktokQueryStatus,
+  TiktokRealCreator,
   TiktokRoundData,
   TiktokSpeaker,
   TiktokStatementKind,
@@ -131,6 +132,23 @@ export function makeTiktokCreator(overrides: Partial<TiktokCreator> = {}): Tikto
       evidence: makeTiktokAnnotationEvidence(),
     },
     evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokRealCreator(
+  overrides: Partial<TiktokRealCreator> = {},
+): TiktokRealCreator {
+  return {
+    handle: some.name(),
+    market: some.valueBetween(...Object.values(TiktokMarket)),
+    niche: null,
+    size: some.string(),
+    sizeDate: '2026-12-20',
+    brands: null,
+    missing: [],
+    confirmed: true,
+    evidence: makeTiktokWebEvidence(),
     ...overrides,
   }
 }

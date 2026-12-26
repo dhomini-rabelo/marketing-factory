@@ -66,6 +66,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([market, limit]) =>
       `is above the limit of ${limit} creators for the market ${market}, remove the creators over the limit`,
   },
+  [TiktokRoundRule.CONFIRMED_CREATOR_NOT_OPENED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () =>
+      'was seen only in search and cannot confirm a size, open the page and list it in web.pages with opened: true, or send confirmed: false',
+  },
   [TiktokRoundRule.STUDY_NOT_OPENED]: {
     code: 'RULE_BROKEN',
     describeProblem: () =>

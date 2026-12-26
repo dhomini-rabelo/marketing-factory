@@ -6,6 +6,7 @@ import {
   makeTiktokCompetitorAd,
   makeTiktokCreator,
   makeTiktokDescribedVideo,
+  makeTiktokRealCreator,
   makeTiktokRoundData,
   makeTiktokStudy,
   makeTiktokUrl,
@@ -389,6 +390,52 @@ describe('CreateTiktokRoundUseCase', () => {
         variables: [study.url],
       },
     ])
+  })
+
+  it('refuses a confirmed creator whose source was seen only in search', async () => {
+    const data = makeTiktokRoundData()
+    data.creators.real = [
+      makeTiktokRealCreator({
+        confirmed: true,
+        evidence: makeTiktokWebEvidence({
+          warnings: [TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH],
+        }),
+      }),
+    ]
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'creators.real[0].evidence',
+        code: TiktokRoundRule.CONFIRMED_CREATOR_NOT_OPENED,
+      },
+    ])
+  })
+
+  it.each([
+    {
+      situation: 'not confirmed, seen only in search',
+      confirmed: false,
+      warning: TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH,
+    },
+    {
+      situation: 'confirmed, reused from a previous round',
+      confirmed: true,
+      warning: TiktokEvidenceWarning.REUSED,
+    },
+  ])('accepts a creator $situation', async ({ confirmed, warning }) => {
+    const data = makeTiktokRoundData()
+    data.creators.real = [
+      makeTiktokRealCreator({
+        confirmed,
+        evidence: makeTiktokWebEvidence({ warnings: [warning] }),
+      }),
+    ]
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 
   it('accepts a study reused from a previous round', async () => {

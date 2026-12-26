@@ -44,6 +44,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
     ...checkCompetitorAdsLimit(data),
     ...checkCreatorsLimit(data),
     ...checkCrossReadingLimit(data),
+    ...checkConfirmedCreators(data),
     ...checkOpenedStudies(data),
     ...data.summary.conclusions.flatMap(checkConclusionSupport),
     ...data.summary.conclusions.flatMap(checkConclusionExamples),
@@ -233,6 +234,19 @@ function checkGroupLimit(input: {
       ? [{ field, code: input.code, variables: [label, String(maxItems)] }]
       : []
   })
+}
+
+function checkConfirmedCreators(data: TiktokRoundData): FieldIssue[] {
+  return data.creators.real.flatMap(({ confirmed, evidence }, index) =>
+    confirmed && evidence?.warnings.includes(TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH)
+      ? [
+          {
+            field: `creators.real[${index}].evidence`,
+            code: TiktokRoundRule.CONFIRMED_CREATOR_NOT_OPENED,
+          },
+        ]
+      : [],
+  )
 }
 
 function checkOpenedStudies(data: TiktokRoundData): FieldIssue[] {

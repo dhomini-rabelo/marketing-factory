@@ -75,6 +75,12 @@ describe('parseTiktokRoundBody', () => {
       { missing: '' },
       'content.ads[0].likes.missing',
     ],
+    [
+      'a blank hypothesis',
+      [...competitorAd, 'sheet', 'theme', 'text'],
+      ' ',
+      'competitors.ads[0].sheet.theme.text',
+    ],
     ['a blank other option', tone, { other: ' ' }, 'competitors.ads[0].sheet.tone.other'],
     ['a blank value', ['content', 'ads', 0, 'likes'], '', 'content.ads[0].likes'],
     [
