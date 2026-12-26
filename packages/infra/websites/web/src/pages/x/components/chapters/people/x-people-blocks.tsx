@@ -1,33 +1,60 @@
-import { type XCompetitor, XStageStatus } from '@/api/models/x'
+import type { XCompetitor } from '@/api/models/x'
 import { XProfileStatus } from '@/api/models/x-competitor'
+import { XPeopleAbout } from '@/pages/x/components/chapters/people/x-people-about'
+import { XPeopleAccounts } from '@/pages/x/components/chapters/people/x-people-accounts'
+import { XPeopleCards } from '@/pages/x/components/chapters/people/x-people-cards'
+import { XPeoplePosts } from '@/pages/x/components/chapters/people/x-people-posts'
+import { XPeopleSearches } from '@/pages/x/components/chapters/people/x-people-searches'
+import { XPeopleStatus } from '@/pages/x/components/chapters/people/x-people-status'
+import { XPeopleThemes } from '@/pages/x/components/chapters/people/x-people-themes'
 import { XCompanyGroup } from '@/pages/x/components/chapters/x-company-group'
-import { XPartState } from '@/pages/x/components/common/x-part-state'
-import { XPeopleSection } from '@/pages/x/components/competitor/people/x-people-section'
+import { hasXPeople, wasXPeopleSearchDone } from '@/pages/x/utils/x-people'
 
 type XPeopleBlocksProps = {
   competitors: XCompetitor[]
 }
 
 export function XPeopleBlocks({ competitors }: XPeopleBlocksProps) {
-  const withAccount = competitors.filter(
-    (competitor) => competitor.profile.status === XProfileStatus.FOUND,
+  const listed = competitors.filter(
+    (competitor) =>
+      competitor.profile.status === XProfileStatus.FOUND || hasXPeople(competitor),
+  )
+  const withPeople = listed.filter(hasXPeople)
+  const read = listed.filter(
+    (competitor) => hasXPeople(competitor) || wasXPeopleSearchDone(competitor),
   )
 
-  if (withAccount.length === 0) {
+  if (listed.length === 0) {
     return (
-      <XPartState
-        what="quem fala por cada empresa"
-        stage={XStageStatus.NOT_STARTED}
-        hasData={false}
-      >
-        {null}
-      </XPartState>
+      <p className="text-[13px] text-ink-2">
+        A procura por pessoas ainda não começou. Vai mostrar quem fala por cada empresa.
+      </p>
     )
   }
 
-  return withAccount.map((competitor) => (
-    <XCompanyGroup key={competitor.name} name={competitor.name}>
-      <XPeopleSection competitor={competitor} />
-    </XCompanyGroup>
-  ))
+  if (withPeople.length === 0) {
+    return listed.map((competitor) => (
+      <XCompanyGroup key={competitor.name} name={competitor.name}>
+        <XPeopleStatus competitor={competitor} />
+      </XCompanyGroup>
+    ))
+  }
+
+  return (
+    <>
+      <XPeopleAccounts
+        competitors={withPeople}
+        companies={
+          competitors.length > 1
+            ? { read: read.length, total: competitors.length }
+            : undefined
+        }
+      />
+      <XPeopleCards competitors={withPeople} />
+      <XPeopleThemes competitors={withPeople} />
+      <XPeoplePosts competitors={withPeople} />
+      <XPeopleAbout competitors={withPeople} />
+      <XPeopleSearches competitors={listed} />
+    </>
+  )
 }

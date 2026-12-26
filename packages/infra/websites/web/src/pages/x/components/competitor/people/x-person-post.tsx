@@ -1,29 +1,98 @@
-import type { XRepresentativePost } from '@/api/models/x-competitor'
+import { useId } from 'react'
+import type { XRepresentative, XRepresentativePost, XSignal } from '@/api/models/x-competitor'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XMetricList } from '@/pages/x/components/common/x-metric-list'
 import { XQuote } from '@/pages/x/components/common/x-quote'
+import { XSignalCard } from '@/pages/x/components/common/x-signal-card'
+import { XPersonPostDetail } from '@/pages/x/components/competitor/people/x-person-post-detail'
 import { useXFocusTarget } from '@/pages/x/hooks/use-x-focus-target'
+import { useXPersonProof } from '@/pages/x/hooks/use-x-person-proof'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
+import { formatXCount } from '@/pages/x/utils/format-x-number'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_FORMAT_LABELS } from '@/pages/x/utils/x-labels'
+import { getXInteractions } from '@/pages/x/utils/x-people'
+
+export const X_PERSON_POST_COLUMNS = [
+  'Quem',
+  'Post',
+  'Data',
+  'Formato',
+  'Visualizações',
+  'Interações',
+  'Abrir',
+]
 
 type XPersonPostProps = {
+  person: XRepresentative
   post: XRepresentativePost
+  signals: XSignal[]
 }
 
-export function XPersonPost({ post }: XPersonPostProps) {
-  const { ref } = useXFocusTarget<HTMLLIElement>(buildXPostFocusKey(post.url))
+export function XPersonPost({ person, post, signals }: XPersonPostProps) {
+  const { ref } = useXFocusTarget<HTMLTableRowElement>(buildXPostFocusKey(post.url))
+  const detailId = useId()
+  const {
+    state: { isOpen },
+    actions: { toggleProof },
+  } = useXPersonProof([post])
+  const answers = signals.filter(
+    (signal) => signal.itemUrl === post.url || signal.sourceUrl === post.url,
+  )
 
   return (
-    <li ref={ref} className="grid gap-1.5 border-t border-line pt-2">
-      <p className="text-xs text-ink-2">
-        {X_FORMAT_LABELS[post.format]} · {formatXDate(post.publishedAt)}
-      </p>
-      <XQuote text={post.text} language={null} isTruncated={post.textTruncated} />
-      <XMetricList metrics={post.metrics} isApproximate={post.metricsApproximate} />
-      <p className="text-xs">
-        <XExternalLink href={post.url}>Abrir no X</XExternalLink>
-      </p>
-    </li>
+    <>
+      <tr ref={ref} className="border-t border-line align-top">
+        <td className="py-2 pr-2 font-bold">{person.name}</td>
+        <td className="max-w-[320px] py-2 pr-2">
+          <XQuote text={post.text} language={post.language} isTruncated={post.textTruncated} />
+        </td>
+        <td className="py-2 pr-2">{formatXDate(post.publishedAt)}</td>
+        <td className="py-2 pr-2">{X_FORMAT_LABELS[post.format]}</td>
+        <td className="py-2 pr-2">
+          {formatXCount(post.metrics.views, post.metricsApproximate)}
+        </td>
+        <td className="py-2 pr-2">
+          {formatXCount(getXInteractions(post), post.metricsApproximate)}
+        </td>
+        <td className="py-2 text-right">
+          <button
+            type="button"
+            aria-expanded={isOpen}
+            aria-controls={detailId}
+            aria-label={`Detalhes do post de ${person.name}`}
+            onClick={toggleProof}
+            className="whitespace-nowrap font-bold text-brand"
+          >
+            detalhes
+            <span aria-hidden className="ml-1">
+              {isOpen ? '▾' : '▸'}
+            </span>
+          </button>
+        </td>
+      </tr>
+      <tr id={detailId} hidden={!isOpen}>
+        <td
+          colSpan={X_PERSON_POST_COLUMNS.length}
+          className="border-l-[3px] border-brand bg-code-bg pb-3 pt-1"
+        >
+          <div className="sticky left-0 grid w-[calc(100cqw-3px)] gap-2 px-3 [overflow-wrap:anywhere]">
+            <XPersonPostDetail post={post} />
+            <XMetricList metrics={post.metrics} isApproximate={post.metricsApproximate} />
+            {answers.length > 0 && (
+              <ul aria-label="Respostas guardadas" className="grid gap-2">
+                {answers.map((signal) => (
+                  <XSignalCard key={signal.id} signal={signal} owner={person.name} />
+                ))}
+              </ul>
+            )}
+            {answers.length === 0 && <p>Nenhuma resposta guardada deste post</p>}
+            <p className="text-xs">
+              <XExternalLink href={post.url}>Abrir no X</XExternalLink>
+            </p>
+          </div>
+        </td>
+      </tr>
+    </>
   )
 }
