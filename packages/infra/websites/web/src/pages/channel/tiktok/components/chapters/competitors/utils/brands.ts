@@ -31,17 +31,6 @@ export function describeSearchedPages(pages: TiktokWebPage[], brand: string): st
   return opened.map((page) => page.url).join(', ') || 'nenhuma página aberta para esta marca'
 }
 
-export function describeOpenedPages(pages: TiktokWebPage[]): string {
-  const brands = pages.flatMap((page) => (page.opened && page.competitor ? [page.competitor] : []))
-  const distinct = brands.filter((name, index) => brands.findIndex((other) => isSameBrand(other, name)) === index)
-
-  if (distinct.length === 0) return 'nenhuma página de concorrente foi aberta'
-
-  const groups = distinct.map((brand) => `${brand} (${describeSearchedPages(pages, brand)})`)
-
-  return `${NOT_FOUND_IN_OPENED_PAGES}: ${groups.join(', ')}.`
-}
-
 export function describeEntryAbsence(
   entries: TiktokBrandOnTikTok[],
   round: Pick<TiktokRoundDetails, 'data'>,

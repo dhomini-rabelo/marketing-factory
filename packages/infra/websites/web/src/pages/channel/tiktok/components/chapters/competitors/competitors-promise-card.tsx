@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import type { TiktokPromiseRow } from '@/api/models/tiktok-round-data'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
@@ -8,7 +9,7 @@ import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-ab
 
 type CompetitorsPromiseCardProps = {
   title: string
-  note?: string
+  note?: ReactNode
   promises: TiktokPromiseRow[]
 }
 
@@ -17,7 +18,7 @@ export function CompetitorsPromiseCard({ title, note, promises }: CompetitorsPro
   const { state, actions } = useCappedItems(promises)
 
   return (
-    <section aria-label={title} className="grid content-start gap-1.5 rounded-3 bg-card p-3 shadow-1">
+    <section aria-label={title} className="grid grid-cols-[minmax(0,1fr)] content-start gap-1.5 rounded-3 bg-card p-3 shadow-1">
       <p className="flex items-center gap-2">
         <span className="text-[13.5px] font-bold">{title}</span>
         <SourceMark kind="web" />
@@ -40,7 +41,7 @@ export function CompetitorsPromiseCard({ title, note, promises }: CompetitorsPro
         ))}
       </ul>
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
-      {note && <p className="text-[11.5px] leading-snug text-ink-3">{note}</p>}
+      {note && <div className="wrap-anywhere text-[11.5px] leading-snug text-ink-3">{note}</div>}
     </section>
   )
 }

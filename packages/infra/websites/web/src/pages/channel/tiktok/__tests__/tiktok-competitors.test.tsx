@@ -6,6 +6,7 @@ import {
   TiktokBrandStatus,
   TiktokPromiseReach,
   TiktokQueryStatus,
+  type TiktokCompetitorSheet,
   type TiktokCompetitorsStudy,
 } from '@/api/models/tiktok-round-data'
 import {
@@ -253,6 +254,25 @@ function makePromise(promise: string, reach: TiktokPromiseReach, brands: string[
   return { promise, reach, brands, evidences: [makeTiktokWebEvidence({ statement: `read about ${promise}` })] }
 }
 
+function makeSheet(overrides: Partial<TiktokCompetitorSheet>): TiktokCompetitorSheet {
+  return {
+    name: 'Acme',
+    summary: { promise: 'short notes', portuguese: 'yes', price: '10' },
+    priceNote: null,
+    certainty: 'média',
+    unknown: 'nothing',
+    promise: [],
+    audience: [],
+    portuguese: [],
+    prices: [],
+    proofs: [],
+    praises: [],
+    complaints: [],
+    acquisition: [],
+    ...overrides,
+  }
+}
+
 const openedPage = { url: 'https://acme.com/pricing', competitor: 'Acme', opened: true, readAt: '2026-12-01' }
 
 describe('promise map', () => {
@@ -270,7 +290,7 @@ describe('promise map', () => {
     expect(within(card).getByText('read about promise 1')).toBeVisible()
   })
 
-  it('says which cards are empty and where the missing promises were looked for', () => {
+  it('says which cards are empty and where the missing promises were looked for', async () => {
     renderTiktokRound(<CompetitorsSection />, {
       data: {
         competitors: makeStudy(),
@@ -285,8 +305,27 @@ describe('promise map', () => {
     const only = screen.getByRole('region', { name: 'Só um promete' })
     expect(within(only).getByText('não achado nas páginas abertas')).toBeInTheDocument()
     const none = screen.getByRole('region', { name: 'Não achado em nenhum' })
-    expect(within(none).getByText(/Acme \(https:\/\/acme\.com\/pricing\)/)).toBeInTheDocument()
+    expect(within(none).getByText('não achado nas páginas abertas.')).toBeInTheDocument()
+    expect(within(none).getByText('acme.com (/pricing)')).not.toBeVisible()
+    await userEvent.click(within(none).getByText('ver páginas abertas'))
+    expect(within(none).getByText('acme.com (/pricing)')).toBeVisible()
     expect(within(none).queryByText(/blocked/)).not.toBeInTheDocument()
+  })
+
+  it('groups the opened pages by domain and dates them by what was read on them', () => {
+    const home = { ...openedPage, url: 'https://www.acme.com/' }
+    const read = makeTiktokWebEvidence({ url: openedPage.url, readAt: '2026-12-24' })
+
+    renderTiktokRound(<CompetitorsSection />, {
+      data: {
+        competitors: makeStudy({ sheets: [makeSheet({ prices: [read] })] }),
+        web: { pages: [home, openedPage], searches: [], notSearched: [] },
+      },
+    })
+
+    const none = screen.getByRole('region', { name: 'Não achado em nenhum' })
+    expect(within(none).getByText('acme.com (/, /pricing)')).toBeInTheDocument()
+    expect(within(none).getByText('Lidas em 24/12/2026.')).toBeInTheDocument()
   })
 })
 
@@ -346,7 +385,7 @@ describe('repeated criticisms', () => {
     })
 
     expect(screen.getByText('shared by three')).toBeInTheDocument()
-    expect(screen.getByText('3 marcas: Acme, Beta, Gama')).toBeInTheDocument()
+    expect(screen.getByText('lida sobre 3 marcas: Acme, Beta, Gama')).toBeInTheDocument()
     expect(screen.queryByText(/forte/)).not.toBeInTheDocument()
     expect(screen.queryByText('same brand twice')).not.toBeInTheDocument()
   })
