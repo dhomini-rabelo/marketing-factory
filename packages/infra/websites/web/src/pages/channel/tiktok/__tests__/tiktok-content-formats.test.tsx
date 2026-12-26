@@ -164,3 +164,97 @@ describe('TikTok content chapter, formats', () => {
     expect(document.getElementById('formatos')).toHaveTextContent('inventados, para mostrar o formato da tela')
   })
 })
+
+const RESULTS_TITLE = 'Anúncios desta rodada: só a categoria do seu produto, um a um'
+
+function getResult(opening: string) {
+  return within(getResultList()).getByText(`“${opening}”`).closest('li') as HTMLElement
+}
+
+function getResultList() {
+  return screen.getByRole('heading', { level: 3, name: RESULTS_TITLE }).parentElement as HTMLElement
+}
+
+function getResults(market: 'Brasil' | 'Exterior') {
+  return within(getResultList()).getByRole('region', { name: `${RESULTS_TITLE}: ${market}` })
+}
+
+describe('TikTok content chapter, results ad by ad', () => {
+  it('groups the ads by format and type, each with likes, click range as annotated and link', () => {
+    const evidence = makeTiktokAnnotationEvidence({ url: 'https://example.com/ad' })
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({
+        ads: [
+          makeSheetAd({}, { opening: 'demo ad', clickRank: '23% com mais cliques', evidence }),
+          makeSheetAd(
+            { mediaFormat: TiktokMediaFormat.CAROUSEL, videoType: null },
+            { opening: 'carousel ad', clickRank: 'entre os 40% com mais cliques' },
+          ),
+        ],
+        videos: [makeTiktokCreator()],
+      }),
+    })
+
+    const brazil = getResults('Brasil')
+    expect(within(brazil).getByRole('heading', { level: 4, name: /^vídeo, demonstração/ })).toHaveTextContent('1 anúncio')
+    expect(within(brazil).getByRole('heading', { level: 4, name: /^carrossel/ })).toBeInTheDocument()
+    expect(getResult('demo ad')).toHaveTextContent('curtidas1,2 mil')
+    expect(getResult('demo ad')).toHaveTextContent('cliquesentre os 23% com mais cliques')
+    expect(getResult('carousel ad')).toHaveTextContent('cliquesentre os 40% com mais cliques')
+    expect(getResult('carousel ad')).not.toHaveTextContent('entre os entre os')
+    expect(within(getResult('demo ad')).getByRole('link', { name: 'abrir' })).toHaveAttribute(
+      'href',
+      'https://example.com/ad',
+    )
+    expect(brazil).not.toHaveTextContent('video-of')
+    expect(within(brazil).getAllByRole('listitem')).toHaveLength(2)
+  })
+
+  it('says there is no data for likes or click range that are missing, and keeps the ad', () => {
+    const missing = { missing: 'the tool did not show it' }
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [makeSheetAd({}, { opening: 'bare ad', likes: missing, clickRank: missing })] }),
+    })
+
+    expect(getResult('bare ad')).toHaveTextContent('curtidassem dado')
+    expect(getResult('bare ad')).toHaveTextContent('cliquessem dado')
+    expect(getResult('bare ad').querySelector('dl')).not.toHaveTextContent(/\d/)
+    expect(getRow(getMarket(COUNTS_TITLE, 'Brasil'), 'vídeo')).toHaveTextContent('1 de 1')
+  })
+
+  it('tells there are too few to compare with 4 ads and not with 5, keeping the annotated order', () => {
+    const fewer = ['1', '900', '5', '30'].map((likes) => makeSheetAd({}, { likes, opening: `brazil ${likes}` }))
+    const enough = Array.from({ length: 5 }, () => makeSheetAd({}, { market: TiktokMarket.ABROAD }))
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: [...fewer, ...enough] }) })
+
+    const brazil = getResults('Brasil')
+    expect(within(brazil).getByRole('heading', { level: 4 })).toHaveTextContent('poucos para comparar')
+    expect(within(getResults('Exterior')).getByRole('heading', { level: 4 })).not.toHaveTextContent('poucos')
+    expect(within(brazil).getByText('ver mais 3')).toBeInTheDocument()
+    const openings = within(brazil)
+      .getAllByRole('listitem', { hidden: true })
+      .map((item) => item.querySelector('p')?.textContent)
+    expect(openings).toEqual(['“brazil 1”', '“brazil 900”', '“brazil 5”', '“brazil 30”'])
+  })
+
+  it('still lists an ad whose format nobody could tell', () => {
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({
+        ads: [makeSheetAd({ mediaFormat: TiktokMediaFormat.UNKNOWN, videoType: null }, { opening: 'unclear ad' })],
+      }),
+    })
+
+    const brazil = getResults('Brasil')
+    expect(within(brazil).getByRole('heading', { level: 4 })).toHaveTextContent('não dá para saber')
+    expect(getResult('unclear ad')).toBeInTheDocument()
+  })
+
+  it('says which market had no ad and that nothing here proves a winning format', () => {
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: makeAds(1) }) })
+
+    expect(getResultList()).toHaveTextContent('Exteriorsem dado: nenhum anúncio coletado nesta rodada')
+    expect(document.getElementById('formatos')).toHaveTextContent(
+      'Nem a leitura abaixo nem os estudos publicados acima provam qual formato é melhor para o seu produto.',
+    )
+  })
+})
