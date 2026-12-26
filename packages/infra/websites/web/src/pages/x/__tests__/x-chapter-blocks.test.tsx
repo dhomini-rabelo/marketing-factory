@@ -49,7 +49,7 @@ describe('X chapters', () => {
 
     expect(screen.getByText(/Vai mostrar o que falam de cada empresa/)).toBeInTheDocument()
     expect(screen.getByText(/Vai mostrar os acontecimentos/)).toBeInTheDocument()
-    expect(screen.getByText(/Vai mostrar o que o mercado deixa sem dono/)).toBeInTheDocument()
+    expect(screen.getByText(/Entra com 3 empresas lidas. Hoje há 0./)).toBeInTheDocument()
   })
 
   it('says that the creators wait for the pilot', () => {

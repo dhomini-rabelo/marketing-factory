@@ -8,6 +8,7 @@ import {
   XSearchOutcome,
 } from '@/api/models/x-competitor'
 import type { XChapterId } from './x-chapters'
+import { isXGapsClosed, X_GAPS_MIN_COMPANIES } from '@/pages/x/utils/x-gaps'
 import { X_STAGE_LABELS } from './x-labels'
 import { getXMissingFieldLabel } from './x-limits'
 import { isXPeopleSearchPending } from './x-people'
@@ -278,6 +279,10 @@ export function describeXMissingStep(
     if (stage) {
       return `Falta a etapa: ${X_STAGE_LABELS[stage]}.`
     }
+  }
+
+  if (chapter === 'gaps' && round.synthesis && isXGapsClosed(round)) {
+    return `Falta ler pelo menos ${X_GAPS_MIN_COMPANIES} empresas.`
   }
 
   return round.synthesis

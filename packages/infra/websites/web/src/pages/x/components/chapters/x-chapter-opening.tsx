@@ -7,6 +7,7 @@ import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { listXChapterClaims, type XChapterClaim } from '@/pages/x/utils/x-chapter-claims'
 import { describeXMissingStep, listXChapterGaps } from '@/pages/x/utils/x-chapter-gaps'
 import { type XChapterId, X_CHAPTERS } from '@/pages/x/utils/x-chapters'
+import { isXGapsClosed } from '@/pages/x/utils/x-gaps'
 import { X_CERTAINTY_LABELS } from '@/pages/x/utils/x-labels'
 
 type XChapterOpeningProps = {
@@ -73,8 +74,10 @@ function XClaimAnswers({ claims, note }: { claims: XChapterClaim[]; note: string
 
 export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
   const { round } = useXRound()
-  const conclusions = listConclusions(id, round.synthesis?.conclusions ?? [])
-  const claims = conclusions.length > 0 ? [] : listXChapterClaims(id, round, company)
+  const isClosed = id === 'gaps' && isXGapsClosed(round)
+  const conclusions = isClosed ? [] : listConclusions(id, round.synthesis?.conclusions ?? [])
+  const claims =
+    isClosed || conclusions.length > 0 ? [] : listXChapterClaims(id, round, company)
 
   const describeClaimsNote = () => {
     if (id === 'companies' || id === 'creators') {
