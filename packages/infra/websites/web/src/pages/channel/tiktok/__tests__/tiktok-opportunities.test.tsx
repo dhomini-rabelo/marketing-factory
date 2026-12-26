@@ -288,6 +288,7 @@ describe('opportunities chapter: empty spaces', () => {
     expect(screen.getByText(/ainda não confirmadas no TikTok/).textContent).toBe(
       'hipóteses, ainda não confirmadas no TikTok.',
     )
+    expect(screen.getAllByText(/hipóteses/)).toHaveLength(1)
     expect(promise).toHaveTextContent('fonte real')
     expect(content).not.toHaveTextContent('fonte real')
     expect(content).toHaveTextContent(

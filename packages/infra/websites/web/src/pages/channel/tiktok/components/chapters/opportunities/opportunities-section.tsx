@@ -28,7 +28,7 @@ export function OpportunitiesSection() {
       >
         <OpportunitiesCrossReading />
       </ChapterPart>
-      <ChapterPart id="oportunidades-espacos" title="Espaços vazios" note="hipóteses para conferir, não conclusões">
+      <ChapterPart id="oportunidades-espacos" title="Espaços vazios">
         <OpportunitiesGaps />
       </ChapterPart>
       <ChapterPart
