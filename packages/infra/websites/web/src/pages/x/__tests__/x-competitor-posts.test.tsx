@@ -131,7 +131,7 @@ describe('aba do concorrente: posts por dentro', () => {
   it.each([
     [{ isRepost: true }, 10, 'repost, não se compara'],
     [{}, 3, 'cedo para comparar'],
-    [{}, 30, 'não calculado'],
+    [{}, 30, 'Sem comparação com o normal da conta'],
   ])('explica o múltiplo ausente de %o com %i dias', async (post, ageDays, expected) => {
     const competitor = buildFoundCompetitor({ posts: [buildPost(1, post)] })
     const view = await openXCompetitor(competitor, {

@@ -8,6 +8,7 @@ import {
   formatXPosition,
   formatXVideoDuration,
 } from '@/pages/x/utils/x-posts'
+import { X_NOT_CALCULATED } from '@/pages/x/utils/format-x-number'
 
 type XPostHeadlineProps = {
   post: XPost
@@ -18,6 +19,9 @@ export function XPostHeadline({ post }: XPostHeadlineProps) {
   const indicator = indicators?.posts.find((item) => item.url === post.url)
   const duration = post.videoDurationSeconds
   const format = X_FORMAT_LABELS[post.format]
+  const multiple = describeXMultiple(post, indicators)
+  const title =
+    multiple === X_NOT_CALCULATED ? 'Sem comparação com o normal da conta' : multiple
   const details = [
     duration === null ? format : `${format}, ${formatXVideoDuration(duration)}`,
     post.theme ?? 'sem tema',
@@ -29,7 +33,7 @@ export function XPostHeadline({ post }: XPostHeadlineProps) {
 
   return (
     <div className="grid gap-0.5">
-      <p className="text-base font-bold">{describeXMultiple(post, indicators)}</p>
+      <p className="text-base font-bold">{title}</p>
       <p className="text-[13px] text-ink-2">{details.join(' · ')}</p>
     </div>
   )
