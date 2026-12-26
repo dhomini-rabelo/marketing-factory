@@ -2,6 +2,7 @@ import { TiktokMediaFormat, type TiktokRoundData } from '@/api/models/tiktok-rou
 import { AdsMarketPair } from '@/pages/channel/tiktok/components/chapters/content/ads-market-pair'
 import { FormatsResultGroup } from '@/pages/channel/tiktok/components/chapters/content/formats-result-group'
 import { describeFormat, listAdItems, type AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
+import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { tallyBy } from '@/pages/channel/tiktok/utils/tally-sheets'
 
 function renderGroups(items: AnnotatedItem[]) {
@@ -22,7 +23,7 @@ export function FormatsRoundAds({ data }: { data: TiktokRoundData }) {
     <AdsMarketPair
       title="Anúncios desta rodada: só a categoria do seu produto, um a um"
       itemsOf={(market) => listAdItems(data, market)}
-      emptyText="sem dado: nenhum anúncio coletado nesta rodada"
+      emptyTextOf={(market) => explainEmpty(data, { part: CollectedPart.ADS, market })}
     >
       {renderGroups}
     </AdsMarketPair>

@@ -1,8 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
   TiktokMarket,
   TiktokMediaFormat,
+  TiktokQueryStatus,
   TiktokVideoType,
   type TiktokAd,
   type TiktokCreator,
@@ -252,9 +254,164 @@ describe('TikTok content chapter, results ad by ad', () => {
   it('says which market had no ad and that nothing here proves a winning format', () => {
     renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: makeAds(1) }) })
 
-    expect(getResultList()).toHaveTextContent('Exteriorsem dado: nenhum anúncio coletado nesta rodada')
+    expect(getResultList()).toHaveTextContent('Exteriorprocurado, nada encontrado')
     expect(document.getElementById('formatos')).toHaveTextContent(
       'Nem a leitura abaixo nem os estudos publicados acima provam qual formato é melhor para o seu produto.',
     )
+  })
+})
+
+const ADS_TITLE = 'Anúncios da categoria'
+
+function getAdsPart() {
+  return document.getElementById('anuncios') as HTMLElement
+}
+
+async function openSheet(market: HTMLElement, opening: string) {
+  await userEvent.click(within(market).getByRole('button', { name: new RegExp(`^Ficha de .*: ${opening}$`) }))
+}
+
+function getField(market: HTMLElement, label: string) {
+  return within(market).getByText(label, { selector: 'dt' }).nextElementSibling as HTMLElement
+}
+
+describe('TikTok content chapter, annotated ads', () => {
+  it('lists each market apart with the opening, publisher, format, likes and clicks, and the rest of the 12 on demand', async () => {
+    const ads = Array.from({ length: 12 }, (_, offset) =>
+      makeSheetAd({}, { opening: `brazil ad ${offset + 1}`, advertiser: 'Acme', clickRank: '23% com mais cliques' }),
+    )
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [...ads, makeSheetAd({}, { market: TiktokMarket.ABROAD, opening: 'abroad ad' })] }),
+    })
+
+    const brazil = getMarket(ADS_TITLE, 'Brasil')
+    const [, firstRow] = within(brazil).getAllByRole('row')
+    expect(firstRow).toHaveTextContent('brazil ad 1')
+    expect(firstRow).toHaveTextContent('Acme')
+    expect(firstRow).toHaveTextContent('demonstração')
+    expect(firstRow).toHaveTextContent('informal')
+    expect(firstRow).toHaveTextContent('meeting notes')
+    expect(firstRow).toHaveTextContent('1,2 mil curtidas')
+    expect(firstRow).toHaveTextContent('entre os 23% com mais cliques')
+    expect(brazil).not.toHaveTextContent('brazil ad 6')
+    expect(brazil).not.toHaveTextContent('abroad ad')
+    await userEvent.click(within(brazil).getByRole('button', { name: 'ver mais 7' }))
+    expect(brazil).toHaveTextContent('brazil ad 12')
+    expect(getMarket(ADS_TITLE, 'Exterior')).toHaveTextContent('abroad ad')
+  })
+
+  it('opens the full sheet of an ad with its date and a link that may be gone', async () => {
+    const evidence = makeTiktokAnnotationEvidence({ url: 'https://example.com/ad' })
+    const sheet = { onScreenText: 'words on screen', about: 'what it is about' }
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [makeSheetAd(sheet, { opening: 'open me', evidence })] }),
+    })
+
+    const brazil = getMarket(ADS_TITLE, 'Brasil')
+    await openSheet(brazil, 'open me')
+
+    expect(brazil).toHaveTextContent('Texto na tela: “words on screen”')
+    expect(brazil).toHaveTextContent('what it is about')
+    expect(getField(brazil, 'Tema')).toHaveTextContent('meeting notes')
+    expect(getField(brazil, 'Tema')).toHaveTextContent('Hipótese')
+    expect(getField(brazil, 'Dor')).toHaveTextContent('forgetting what was agreed')
+    expect(getField(brazil, 'Promessa')).toHaveTextContent('automatic summary')
+    expect(getField(brazil, 'Chamada')).toHaveTextContent('testar grátis')
+    expect(getField(brazil, 'Formato')).toHaveTextContent('vídeo')
+    expect(getField(brazil, 'Tipo')).toHaveTextContent('demonstração')
+    expect(getField(brazil, 'Tom')).toHaveTextContent('informal')
+    expect(getField(brazil, 'Humor')).toHaveTextContent('não')
+    expect(getField(brazil, 'Quem fala')).toHaveTextContent('criador')
+    expect(getField(brazil, 'Produto nos 3 primeiros segundos')).toHaveTextContent('sim')
+    expect(getField(brazil, 'Resultado')).toHaveTextContent('1,2 mil curtidas')
+    expect(brazil).toHaveTextContent('visto em')
+    expect(within(brazil).getByRole('link', { name: 'ver anúncio (pode ter saído do ar)' })).toHaveAttribute(
+      'href',
+      'https://example.com/ad',
+    )
+  })
+
+  it('keeps the annotation and the date of an ad with no link', async () => {
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: [makeSheetAd({}, { opening: 'no link' })] }) })
+
+    const brazil = getMarket(ADS_TITLE, 'Brasil')
+    await openSheet(brazil, 'no link')
+
+    expect(brazil).toHaveTextContent('Creative Center · visto em')
+    expect(within(brazil).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('says there is no data for missing likes and clicks', () => {
+    const missing = { missing: 'the tool did not show it' }
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [makeSheetAd({}, { likes: missing, clickRank: missing })] }),
+    })
+
+    const brazil = getMarket(ADS_TITLE, 'Brasil')
+    expect(brazil).toHaveTextContent('curtidas: sem dado')
+    expect(brazil).toHaveTextContent('cliques: sem dado')
+  })
+
+  it('warns about a small sample below 5 ads in the market, without naming the most repeated format', () => {
+    const abroad = [
+      ...Array.from({ length: 3 }, () => makeSheetAd({}, { market: TiktokMarket.ABROAD })),
+      ...Array.from({ length: 2 }, () =>
+        makeSheetAd({ mediaFormat: TiktokMediaFormat.CAROUSEL, videoType: null }, { market: TiktokMarket.ABROAD }),
+      ),
+    ]
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: [...makeAds(4), ...abroad] }) })
+
+    const brazil = getMarket(ADS_TITLE, 'Brasil')
+    expect(brazil).toHaveTextContent('amostra pequena: 4 anúncios')
+    expect(brazil).not.toHaveTextContent('Formato que mais se repete:')
+    expect(getMarket(ADS_TITLE, 'Exterior')).toHaveTextContent('Formato que mais se repete: vídeo, em 3 de 5 anúncios')
+    expect(getMarket(ADS_TITLE, 'Exterior')).not.toHaveTextContent('amostra pequena')
+    expect(getAdsPart()).toHaveTextContent('Anúncio não prova resultado de vídeo comum.')
+  })
+
+  it('names every format tied at the top and says when none repeats', () => {
+    const carousel = { mediaFormat: TiktokMediaFormat.CAROUSEL, videoType: null }
+    const image = { mediaFormat: TiktokMediaFormat.IMAGE, videoType: null }
+    const other = (name: string) => ({ mediaFormat: { other: name }, videoType: null })
+    const abroad = [TiktokMediaFormat.VIDEO, TiktokMediaFormat.CAROUSEL, TiktokMediaFormat.IMAGE]
+      .map((mediaFormat) => makeSheetAd({ mediaFormat }, { market: TiktokMarket.ABROAD }))
+      .concat(['story', 'live'].map((name) => makeSheetAd(other(name), { market: TiktokMarket.ABROAD })))
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: makeData({ ads: [...makeAds(2), ...makeAds(2, carousel), ...makeAds(1, image), ...abroad] }),
+    })
+
+    expect(getMarket(ADS_TITLE, 'Brasil')).toHaveTextContent(
+      'Formato que mais se repete: vídeo e carrossel, em 2 de 5 anúncios cada',
+    )
+    expect(getMarket(ADS_TITLE, 'Exterior')).toHaveTextContent('Nenhum formato se repete entre os 5 anúncios')
+  })
+
+  it('says why Brazil has no ads, without putting European ads in their place', () => {
+    const base = makeTiktokRoundData()
+    const reason = 'o Brasil não aparece nesta ferramenta'
+    renderTiktokRound(<ContentFormatsParts />, {
+      data: {
+        ...makeData({ ads: [makeSheetAd({}, { market: TiktokMarket.ABROAD })] }),
+        queries: base.queries.map((query) =>
+          [24, 25].includes(query.number) ? { ...query, status: TiktokQueryStatus.NOT_SEEN, reason } : query,
+        ),
+        competitors: { ...base.competitors, ads: [makeTiktokCompetitorAd({ opening: 'seen only in Europe' })] },
+      },
+    })
+
+    expect(getAdsPart()).toHaveTextContent(`Brasilnão coletado: ${reason}`)
+    expect(screen.queryByRole('region', { name: `${ADS_TITLE}: Brasil` })).not.toBeInTheDocument()
+    expect(getAdsPart()).not.toHaveTextContent('seen only in Europe')
+  })
+
+  it('tells that the ads were invented only when an item is an example', () => {
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: makeAds(1) }) })
+    expect(getAdsPart()).not.toHaveTextContent('inventados')
+    cleanup()
+
+    const evidence = makeTiktokAnnotationEvidence({ example: true })
+    renderTiktokRound(<ContentFormatsParts />, { data: makeData({ ads: [makeSheetAd({}, { evidence })] }) })
+
+    expect(getAdsPart()).toHaveTextContent('inventados, para mostrar o formato da tabela')
   })
 })

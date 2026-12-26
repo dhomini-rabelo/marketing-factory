@@ -7,11 +7,11 @@ import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
 type AdsMarketPairProps = {
   title: string
   itemsOf: (market: TiktokMarket) => AnnotatedItem[]
-  emptyText: string
+  emptyTextOf: (market: TiktokMarket) => string
   children: (items: AnnotatedItem[], market: TiktokMarket) => ReactNode
 }
 
-export function AdsMarketPair({ title, itemsOf, emptyText, children }: AdsMarketPairProps) {
+export function AdsMarketPair({ title, itemsOf, emptyTextOf, children }: AdsMarketPairProps) {
   const filled = MARKETS.filter((market) => itemsOf(market).length > 0)
   const empty = MARKETS.filter((market) => itemsOf(market).length === 0)
 
@@ -33,7 +33,7 @@ export function AdsMarketPair({ title, itemsOf, emptyText, children }: AdsMarket
       {empty.map((market) => (
         <p key={market} className="flex items-center gap-2 rounded-3 bg-card px-3 py-2 text-[12.5px] shadow-1">
           <AdsMarketTag market={market} />
-          <span className="italic text-attention">{emptyText}</span>
+          <span className="italic text-attention">{emptyTextOf(market)}</span>
         </p>
       ))}
     </div>
