@@ -24,8 +24,10 @@ o que já rodava antes de você continua rodando.
 ## O que fazer
 
 1. Para cada comando, na ordem, rode com o `timeout` do delta e a saída inteira num arquivo:
-   `{pasta-da-run}/r{n}-exec/{id}-{k}.txt` (`k` = número da repetição). Do seu lado, leia só as
-   últimas 30 linhas (`tail -30`) e o código de saída.
+   `{pasta-da-run}/output/r{n}-exec-{id}-{k}.txt` (`k` = número da repetição; `mkdir -p` da
+   pasta antes do primeiro). Do seu lado entram só o código de saída e até ~15 linhas: as falhas
+   pelo filtro que o delta deu, ou `tail -15` sem filtro (`teto-filho.md`, "Saída de comando em
+   arquivo").
 2. Comando que falhou por timeout ou por carga fica com o resultado que deu. Só repita o que o
    delta mandou repetir.
 3. Ao fim de cada comando, anote uma linha no arquivo de entrega.
@@ -37,9 +39,9 @@ o que já rodava antes de você continua rodando.
 `{pasta-da-run}/r{n}-exec.md`, uma linha por execução, sem prosa:
 
 ```text
-E01 k=1 rc=0   12s  r3-exec/E01-1.txt
-E02 k=1 rc=1   90s  r3-exec/E02-1.txt  erro: <primeira linha do erro>
-E02 k=2 rc=124 90s  r3-exec/E02-2.txt  timeout
+E01 k=1 rc=0   12s  output/r3-exec-E01-1.txt
+E02 k=1 rc=1   90s  output/r3-exec-E02-1.txt  erro: <primeira linha do erro>
+E02 k=2 rc=124 90s  output/r3-exec-E02-2.txt  timeout
 E03 NÃO RODOU: <motivo>
 ```
 

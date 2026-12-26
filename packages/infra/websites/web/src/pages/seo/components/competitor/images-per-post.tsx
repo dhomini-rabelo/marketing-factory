@@ -1,4 +1,5 @@
 import { CompetitorEmpty } from '@/pages/seo/components/competitor/competitor-empty'
+import { ImageKindsSummary } from '@/pages/seo/components/competitor/image-kinds-summary'
 import { ItemNumberCell } from '@/pages/seo/components/competitor/item-number-cell'
 import { SampleItemLabel } from '@/pages/seo/components/competitor/sample-item-label'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
@@ -36,12 +37,14 @@ function AltShareCell({ item, limits }: AltShareCellProps) {
 
 type ImagesPerPostProps = {
   items: SeoSampleItem[]
+  profile: unknown
   limits: string
 }
 
-export function ImagesPerPost({ items, limits }: ImagesPerPostProps) {
+export function ImagesPerPost({ items, profile, limits }: ImagesPerPostProps) {
   return (
-    <OverviewSection position={7} title="Imagens por post" note="imagens do texto e % com texto alternativo · logotipo, ícone e avatar ficam de fora">
+    <OverviewSection position={7} title="Imagens por post" note="imagens do texto, % com texto alternativo e tipo de imagem do concorrente · logotipo, ícone e avatar ficam de fora">
+      <ImageKindsSummary profile={profile} limits={limits} />
       {items.length === 0 ? (
         <CompetitorEmpty message="Nenhuma página lida na amostra." limits={limits} />
       ) : (

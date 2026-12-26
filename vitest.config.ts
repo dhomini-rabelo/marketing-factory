@@ -5,6 +5,7 @@ export default defineConfig({
     projects: [
       'packages/domain/competitor-analysis',
       'packages/domain/projects',
+      'packages/domain/search-performance',
       'packages/infra/db',
       'packages/infra/http',
       'packages/infra/websites/web',

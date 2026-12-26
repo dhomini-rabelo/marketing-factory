@@ -7,6 +7,10 @@ export const API_ROUTES = {
     list: (projectId: string) => `/projects/${projectId}/documents`,
     detail: (projectId: string, slug: string) => `/projects/${projectId}/documents/${slug}`,
   },
+  calendarPosts: {
+    list: (projectId: string) => `/projects/${projectId}/calendar/posts`,
+    images: (projectId: string) => `/projects/${projectId}/calendar/post-images`,
+  },
   channels: {
     list: (projectId: string) => `/projects/${projectId}/channels`,
     detail: (projectId: string, channel: string) => `/projects/${projectId}/channels/${channel}`,
@@ -26,9 +30,15 @@ export const API_ROUTES = {
     detail: (projectId: string) => `/projects/${projectId}/channels/linkedin/analysis`,
   },
   seo: {
+    score: (projectId: string) => `/projects/${projectId}/seo-score`,
     rounds: (projectId: string) => `/projects/${projectId}/seo/rounds`,
     round: (projectId: string, roundId: string) => `/projects/${projectId}/seo/rounds/${roundId}`,
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
+  },
+  searchSnapshots: {
+    list: (projectId: string) => `/projects/${projectId}/search-snapshots`,
+    detail: (projectId: string, snapshotId: string) =>
+      `/projects/${projectId}/search-snapshots/${snapshotId}`,
   },
 }

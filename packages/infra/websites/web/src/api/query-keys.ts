@@ -4,9 +4,11 @@ export const QUERY_KEYS = {
   documents: (projectId: string) => ['projects', projectId, 'documents'] as const,
   document: (projectId: string, slug: string) =>
     ['projects', projectId, 'documents', slug] as const,
+  calendarPosts: (projectId: string) => ['projects', projectId, 'calendar', 'posts'] as const,
   channels: (projectId: string) => ['projects', projectId, 'channels'] as const,
   channel: (projectId: string, channel: string) =>
     ['projects', projectId, 'channels', channel] as const,
+  seoScore: (projectId: string) => ['projects', projectId, 'seo-score'] as const,
   competitors: (projectId: string) => ['projects', projectId, 'competitors'] as const,
   linkedinCompetitors: (projectId: string) =>
     ['projects', projectId, 'linkedin-competitors'] as const,
@@ -18,4 +20,7 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'seo', 'rounds', roundId] as const,
   seoCompetitor: (projectId: string, roundId: string, competitorName: string) =>
     ['projects', projectId, 'seo', 'rounds', roundId, 'competitors', competitorName] as const,
+  searchSnapshots: (projectId: string) => ['projects', projectId, 'search-snapshots'] as const,
+  searchSnapshot: (projectId: string, snapshotId: string) =>
+    ['projects', projectId, 'search-snapshots', snapshotId] as const,
 }

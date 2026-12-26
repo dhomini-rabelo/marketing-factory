@@ -20,3 +20,12 @@ Owns:
 Consumes from `projects`:
 - identity: `projectId` on `ChannelAnalysis` and `Competitor`
 - public contract: `ProjectRepository` port, `FieldsValidationError`, `FieldErrorCode`, `FieldIssue`
+
+## search-performance
+
+Owns:
+- `SearchSnapshot` (Search Console snapshot: property, period, totals, queries, pages, indexing)
+
+Consumes from `projects`:
+- identity: `projectId` on `SearchSnapshot`
+- public contract: `ProjectRepository` port, `FieldsValidationError`, `FieldIssue`

@@ -6,6 +6,7 @@ const LIMIT_REASON_PATTERNS = {
   paragraphs: /parágrafo|article|main/i,
   faq: /FAQ|JSON-LD/i,
   images: /imagem|imagens|article|main/i,
+  imageKinds: /tipo de imagem|imageKinds|ver imagem|ver as imagens/i,
   old: /antigo|180 dias/i,
   modifiedAt: /dateModified|modifiedAt/i,
   summary: /resumo|card/i,

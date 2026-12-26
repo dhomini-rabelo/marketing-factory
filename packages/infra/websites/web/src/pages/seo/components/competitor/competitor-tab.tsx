@@ -63,7 +63,7 @@ export function CompetitorTab({ competitor, round }: CompetitorTabProps) {
       <Audiences competitorName={competitor.name} audiences={readAudiences(data.audiences)} examples={readExamples(data.examples)} limits={limits} />
       <TopicExamples groups={groupExamplesByTopic(categories, data.examples)} limits={limits} />
       <CommunicationPerPost items={items} limits={limits} />
-      <ImagesPerPost items={items} limits={limits} />
+      <ImagesPerPost items={items} profile={data.profile} limits={limits} />
       <FaqAndLinks items={items} limits={limits} />
       <AuthorsAndTone profile={data.profile} limits={limits} />
       <SeriesFolders folders={readFolders(data.folders)} />

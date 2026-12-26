@@ -1,7 +1,7 @@
 import { apiFetch } from '@/api/client'
-import type { ChannelAnalysis, ChannelSummary } from '@/api/models/channel-analysis'
+import type { ChannelAnalysis, ChannelSummary, SeoScore } from '@/api/models/channel-analysis'
 import { API_ROUTES } from '@/api/routes'
-import type { ChannelsResponse } from '@/api/types'
+import type { ChannelsResponse, SeoScoreResponse } from '@/api/types'
 
 export async function listChannels(projectId: string): Promise<ChannelSummary[]> {
   const response = await apiFetch<ChannelsResponse>(API_ROUTES.channels.list(projectId))
@@ -10,4 +10,9 @@ export async function listChannels(projectId: string): Promise<ChannelSummary[]>
 
 export function getChannelAnalysis(projectId: string, channel: string): Promise<ChannelAnalysis> {
   return apiFetch<ChannelAnalysis>(API_ROUTES.channels.detail(projectId, channel))
+}
+
+export async function getSeoScore(projectId: string): Promise<SeoScore | null> {
+  const response = await apiFetch<SeoScoreResponse>(API_ROUTES.seo.score(projectId))
+  return response.seoScore
 }

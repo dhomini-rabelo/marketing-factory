@@ -220,6 +220,52 @@ describe('channel routes', () => {
     expect(seoRows).toEqual({ total: 1 })
   })
 
+  describe('seo score', () => {
+    function getSeoScore<Body = { seoScore: { score: number; collectedAt: string } | null }>(
+      targetProjectId = projectId,
+    ) {
+      return sendJson<Body>({
+        baseUrl: app.baseUrl,
+        method: 'GET',
+        path: `/projects/${targetProjectId}/seo-score`,
+      })
+    }
+
+    it('answers the score and the date of the seo row, which stays out of the channel list', async () => {
+      app.database
+        .prepare(
+          `INSERT INTO channel_analyses
+             (id, project_id, channel, score, rationale, best_content_type,
+              best_content_evidence, best_content_basis, collected_at)
+           VALUES ('previous-seo-analysis', ?, 'seo', 9, 'Old SEO note', 'guide', 'Most read', 'fact', '2026-11-19T12:03:35.000Z')`,
+        )
+        .run(projectId)
+
+      const result = await getSeoScore()
+      const list = await listChannels()
+
+      expect(result.status).toBe(200)
+      expect(result.body).toEqual({ seoScore: { score: 9, collectedAt: '2026-11-19T12:03:35.000Z' } })
+      expect(list.body.channels.map((channel) => channel.channel)).toEqual(channelKeys)
+    })
+
+    it('answers 200 with seoScore null when the project has no seo row', async () => {
+      await saveChannel({ channel: 'linkedin' })
+
+      const result = await getSeoScore()
+
+      expect(result.status).toBe(200)
+      expect(result.body).toEqual({ seoScore: null })
+    })
+
+    it('answers 404 PROJECT_NOT_FOUND for an unknown project', async () => {
+      const result = await getSeoScore<ErrorBody>('unknown-project')
+
+      expect(result.status).toBe(404)
+      expect(result.body.error.code).toBe('PROJECT_NOT_FOUND')
+    })
+  })
+
   it('answers 404 ANALYSIS_NOT_FOUND for a valid channel not collected yet', async () => {
     const result = await getChannel<ErrorBody>('tiktok')
 

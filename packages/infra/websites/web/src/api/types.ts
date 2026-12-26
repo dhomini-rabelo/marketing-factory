@@ -1,16 +1,24 @@
-import type { ChannelSummary } from '@/api/models/channel-analysis'
+import type { CalendarPostContent } from '@/api/models/calendar-post'
+import type { ChannelSummary, SeoScore } from '@/api/models/channel-analysis'
 import type { CompetitorApproval } from '@/api/models/competitor'
 import type { DocumentSummary } from '@/api/models/document'
 import type { Project } from '@/api/models/project'
+import type { SearchSnapshotSummary } from '@/api/models/search-snapshot'
 import type { SeoRoundSummary } from '@/api/models/seo'
 
 export type ProjectsResponse = { projects: Project[] }
 
 export type DocumentsResponse = { documents: DocumentSummary[] }
 
+export type CalendarPostsResponse = { posts: CalendarPostContent[] }
+
 export type ChannelsResponse = { channels: ChannelSummary[] }
 
+export type SeoScoreResponse = { seoScore: SeoScore | null }
+
 export type SeoRoundsResponse = { rounds: SeoRoundSummary[] }
+
+export type SearchSnapshotsResponse = { snapshots: SearchSnapshotSummary[] }
 
 export type CompetitorsApprovalResponse = { approval: CompetitorApproval }
 

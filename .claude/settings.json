@@ -70,8 +70,13 @@
     "loop": "off",
     "fewer-permission-prompts": "off",
     "find-skills": "off",
-    "init": "off"
+    "init": "off",
+    "design-com-referencias": "user-invocable-only",
+    "update-config": "user-invocable-only",
+    "code-review": "user-invocable-only"
   },
+  "enabledMcpjsonServers": ["shiplog"],
+  "disableClaudeAiConnectors": true,
   "verbose": true,
   "autoMemoryEnabled": false,
   "hooks": {

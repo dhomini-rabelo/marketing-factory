@@ -1,5 +1,6 @@
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { formatDayMonth, formatDecimal, formatNumber } from '@/pages/seo/utils/format-number'
+import { formatDayMonth } from '@/pages/seo/utils/format-number'
+import { formatDecimal, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { ConfidenceLevel } from '@/pages/seo/utils/overview-confidence'
 import { readProfileNumber, readProfileText } from '@/pages/seo/utils/seo-profile'
 

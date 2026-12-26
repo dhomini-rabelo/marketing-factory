@@ -12,9 +12,38 @@ import type {
   LinkedinCompetitorSummaryHttp,
 } from '@infra/http/presenters/linkedin-competitor-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
+import type { SearchSnapshotHttp, SearchSnapshotSummaryHttp } from '@infra/http/presenters/search-snapshot-presenter'
 import type { SeoRoundHttp, SeoRoundSummaryHttp } from '@infra/http/presenters/seo-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import {
+  DEMO_SEARCH_PROPERTY,
+  LATEST_SNAPSHOT_DAYS_AGO,
+  LATEST_SNAPSHOT_TOTALS,
+  NEAR_TOP_TEN_PAGE_COUNT,
+  NEAR_TOP_TEN_QUERY_COUNT,
+  PREVIOUS_SNAPSHOT_DAYS_AGO,
+  PREVIOUS_SNAPSHOT_TOTALS,
+  daysAgoDate,
+} from './seed-demo-search-snapshot'
+
+const RESET_DATABASE_SQL = [
+  'DELETE FROM linkedin_analyses',
+  'DELETE FROM linkedin_competitors',
+  'DELETE FROM search_snapshot_reasons',
+  'DELETE FROM search_snapshot_pages',
+  'DELETE FROM search_snapshot_queries',
+  'DELETE FROM search_snapshots',
+  'DELETE FROM seo_round_documents',
+  'DELETE FROM seo_round_competitors',
+  'DELETE FROM seo_rounds',
+  'DELETE FROM channel_findings',
+  'DELETE FROM channel_analyses',
+  'DELETE FROM competitors',
+  'DELETE FROM competitor_approvals',
+  'DELETE FROM documents',
+  'DELETE FROM projects',
+].join('; ')
 
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
@@ -95,17 +124,79 @@ describe('seed-demo script', () => {
     await expect(runSeed(['--projects', 'abc'])).rejects.toMatchObject({ code: 1 })
   })
 
-  describe('with --coleta', () => {
+  async function findProjectId(name: string) {
+    const projects = await sendJson<{ projects: ProjectHttp[] }>({ baseUrl: app.baseUrl, method: 'GET', path: '/projects' })
+    return projects.body.projects.find((project) => project.name === name)?.id
+  }
+
+  describe('with --retrato', () => {
     beforeEach(() => {
-      app.database.exec(
-        'DELETE FROM linkedin_competitors; DELETE FROM seo_round_documents; DELETE FROM seo_round_competitors; DELETE FROM seo_rounds; DELETE FROM channel_findings; DELETE FROM channel_analyses; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
-      )
+      app.database.exec(RESET_DATABASE_SQL)
     })
 
-    async function findProjectId(name: string) {
-      const projects = await sendJson<{ projects: ProjectHttp[] }>({ baseUrl: app.baseUrl, method: 'GET', path: '/projects' })
-      return projects.body.projects.find((project) => project.name === name)?.id
+    async function listSnapshots(projectId: string | undefined) {
+      const list = await sendJson<{ snapshots: SearchSnapshotSummaryHttp[] }>({
+        baseUrl: app.baseUrl,
+        method: 'GET',
+        path: `/projects/${projectId}/search-snapshots`,
+      })
+      return list.body.snapshots
     }
+
+    async function readSnapshot(projectId: string | undefined, snapshotId: string) {
+      const snapshot = await sendJson<SearchSnapshotHttp>({
+        baseUrl: app.baseUrl,
+        method: 'GET',
+        path: `/projects/${projectId}/search-snapshots/${snapshotId}`,
+      })
+      return snapshot.body
+    }
+
+    it('saves the latest snapshot with indexing, the near top ten lists and no warning', async () => {
+      const { stdout } = await runSeed(['--retrato', 'Bancada'])
+
+      const projectId = await findProjectId('Bancada')
+      const snapshots = await listSnapshots(projectId)
+      expect(snapshots).toHaveLength(2)
+      expect(snapshots[0]).toMatchObject({ isLatest: true, property: DEMO_SEARCH_PROPERTY, collectedAt: daysAgoDate(LATEST_SNAPSHOT_DAYS_AGO) })
+
+      const latest = await readSnapshot(projectId, snapshots[0].id)
+      expect(latest.totals).toEqual(LATEST_SNAPSHOT_TOTALS)
+      expect(latest.nearTopTen.queries).toHaveLength(NEAR_TOP_TEN_QUERY_COUNT)
+      expect(latest.nearTopTen.pages).toHaveLength(NEAR_TOP_TEN_PAGE_COUNT)
+      expect(latest.indexing).toMatchObject({ indexed: 120, notIndexed: 35 })
+      expect(latest.indexing?.reasons).toHaveLength(4)
+      expect(latest.indexing?.reasons.reduce((total, reason) => total + reason.pages, 0)).toBe(35)
+      expect(latest.warnings).toEqual([])
+      expect(stdout).toContain('/search-performance')
+    })
+
+    it('saves the previous snapshot from thirty days before the latest, without indexing', async () => {
+      await runSeed(['--retrato', 'Bancada'])
+
+      const projectId = await findProjectId('Bancada')
+      const snapshots = await listSnapshots(projectId)
+      expect(snapshots[1]).toMatchObject({ isLatest: false, collectedAt: daysAgoDate(PREVIOUS_SNAPSHOT_DAYS_AGO) })
+
+      const previous = await readSnapshot(projectId, snapshots[1].id)
+      expect(previous.totals).toEqual(PREVIOUS_SNAPSHOT_TOTALS)
+      expect(previous.indexing).toBeNull()
+      expect(previous.warnings).toEqual([])
+    })
+
+    it('rejects a project the seed does not create and a missing name without creating anything', async () => {
+      await expect(runSeed(['--retrato', 'Inexistente'])).rejects.toMatchObject({ code: 1 })
+      await expect(runSeed(['--retrato'])).rejects.toMatchObject({ code: 1 })
+
+      const projects = await sendJson<{ projects: ProjectHttp[] }>({ baseUrl: app.baseUrl, method: 'GET', path: '/projects' })
+      expect(projects.body.projects).toHaveLength(0)
+    })
+  })
+
+  describe('with --coleta', () => {
+    beforeEach(() => {
+      app.database.exec(RESET_DATABASE_SQL)
+    })
 
     it('saves six competitors with one marked and the list waiting for approval', async () => {
       await runSeed(['--coleta', 'Bancada'])

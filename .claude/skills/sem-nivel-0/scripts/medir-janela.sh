@@ -23,7 +23,8 @@
 #   O passo tem que caber DUAS vezes no teto de turns, senão a segunda medição
 #   já nasce do outro lado dele: com TETO_TURNS=50, um passo de 40 mediria em 40
 #   e só de novo em 80. Se você subir TETO_TURNS, suba o PASSO junto.
-# Teto de tempo: TETO_MIN=45 medir-janela.sh <nonce>   (default 0 = desligado)
+# Teto de tempo: TETO_MIN=45 medir-janela.sh <nonce>   (default 0 = desligado; 55 quando o
+#   nonce casado começa com `orq-`, para o sucessor que copiar um comando sem TETO_MIN)
 #   Minutos desde o início do agente, em `min=`; `restam_min=` é o que falta até o teto.
 #   O status vira handoff em `min >= TETO_MIN - MARGEM_MIN` (MARGEM_MIN, default 5), para
 #   sobrar tempo de escrever o handoff ou o `## Parcial`. Uma pausa maior que
@@ -31,8 +32,14 @@
 #   resposta do usuário, por exemplo) e o cache dele já expirou nessa pausa. A última
 #   mensagem com `[mensagem do usuário, verbatim]` ou `[resposta do usuário ao
 #   AskUserQuestion, verbatim]` (evento `user` de texto, nunca `tool_result`) também zera.
-#   Por que 45 na sem-nivel-0: o cache dos orquestradores dura 1h, e nenhuma espera por
-#   um filho deve chegar perto disso. Desligado por padrão para não mudar as outras skills.
+#   Por que 45 no filho e 55 no orquestrador da sem-nivel-0: o cache dos orquestradores dura
+#   1h, e nenhuma espera por um filho de 45 deve chegar perto disso. Desligado por padrão
+#   (fora o `orq-`) para não mudar as outras skills.
+#
+# Registro: toda medição que imprime a linha também anexa
+#   data<TAB>desc<TAB>janela<TAB>turns<TAB>min<TAB>status
+#   em .claude/tmp/orquestracoes/medicoes.tsv (resolvido a partir da pasta deste script, não
+#   do cwd). Falha na escrita é ignorada: o stdout e o exit code não mudam.
 #
 # ---------------------------------------------------------------------------
 # Por que este script foi endurecido (medido no grupo 045)
@@ -133,6 +140,8 @@
 
 set -uo pipefail
 
+MEDICOES_TSV="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/../../../tmp/orquestracoes/medicoes.tsv"
+
 alvo="${1:-}"
 
 if [ -z "$alvo" ]; then
@@ -147,8 +156,8 @@ fi
 
 TETO="${TETO:-140000}" PASSO="${PASSO:-25}" PISO="${PISO:-60}" \
 TETO_TURNS="${TETO_TURNS:-50}" TAXA_MIN="${TAXA_MIN:-400}" MARGEM_TURNS="${MARGEM_TURNS:-5}" \
-TETO_MIN="${TETO_MIN:-0}" MARGEM_MIN="${MARGEM_MIN:-5}" PAUSA_RESET_MIN="${PAUSA_RESET_MIN:-60}" \
-ALVO="$alvo" CWD="$PWD" python3 <<'PY'
+TETO_MIN="${TETO_MIN:-}" MARGEM_MIN="${MARGEM_MIN:-5}" PAUSA_RESET_MIN="${PAUSA_RESET_MIN:-60}" \
+ALVO="$alvo" CWD="$PWD" MEDICOES_TSV="$MEDICOES_TSV" python3 <<'PY'
 import datetime, glob, json, os, sys
 
 teto = int(os.environ["TETO"])
@@ -157,7 +166,7 @@ piso = int(os.environ["PISO"])
 teto_turns = int(os.environ["TETO_TURNS"])
 taxa_min = int(os.environ["TAXA_MIN"])
 margem_turns = max(0, int(os.environ["MARGEM_TURNS"]))
-teto_min = max(0, int(os.environ["TETO_MIN"]))
+teto_min_env = os.environ["TETO_MIN"].strip()  # vazio = não veio; o default sai do desc casado
 margem_min = max(0, int(os.environ["MARGEM_MIN"]))
 pausa_reset_min = max(1, int(os.environ["PAUSA_RESET_MIN"]))
 alvo = os.environ["ALVO"]
@@ -401,6 +410,8 @@ if reset_usuario and (inicio is None or reset_usuario > inicio):
     inicio = reset_usuario
 agora =datetime.datetime.now(datetime.timezone.utc)
 minutos = int((agora - inicio).total_seconds() // 60) if inicio else 0
+# Sem TETO_MIN: 55 no orquestrador (`orq-`), desligado no resto.
+teto_min = max(0, int(teto_min_env)) if teto_min_env else (55 if desc_casada.startswith("orq-") else 0)
 restam_min = max(0, teto_min - minutos) if teto_min else 0
 
 # O valor absoluto sempre manda. A projeção só decide DEPOIS do piso — antes dele a
@@ -423,4 +434,14 @@ print(
     'janela=%d teto=%d pct=%d turns=%d teto_turns=%d taxa=%d proj=%d proxima=%d min=%d teto_min=%d restam_min=%d status=%s fonte=%s desc="%s"'
     % (janela, teto, pct, turns, teto_turns, taxa, proj, proxima, minutos, teto_min, restam_min, status, fonte, desc_casada)
 )
+sys.stdout.flush()
+try:  # registro best-effort (o `|| true` daqui): nada que falhe aqui muda a saída nem o exit code
+    tsv = os.path.normpath(os.environ["MEDICOES_TSV"])
+    os.makedirs(os.path.dirname(tsv), exist_ok=True)
+    with open(tsv, "a") as f:
+        f.write("%s\t%s\t%d\t%d\t%d\t%s\n" % (
+            datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+            desc_casada, janela, turns, minutos, status))
+except Exception:
+    pass
 PY

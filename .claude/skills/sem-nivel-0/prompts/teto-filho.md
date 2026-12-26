@@ -29,7 +29,16 @@ para o `## Parcial`, e a continuação começa com o relógio zerado.
 
 ## Memória da sessão
 
-Com a linha `Memória:` no prompt, leia o arquivo antes do primeiro comando.
+Com a linha `Memória:` no prompt, leia antes do primeiro comando:
+
+- o `## Vigente` inteiro, sempre: autorizações em vigor, incidentes, preferências e regras ditas
+  pelo usuário;
+- do histórico, só as entradas que a linha lista em `ids=` (`grep -n -A2 -E '^- \*\*(U13|F8)\*\*'`
+  no arquivo; entrada maior, `Read` com a faixa dela);
+- sem `ids=`, ou memória sem `## Vigente`: o arquivo inteiro.
+
+A frente toca um assunto que nem o Vigente nem os ids cobrem: `grep -n` do assunto no histórico.
+Na dúvida, leia o histórico inteiro.
 
 - Toda fala do usuário que toca a sua frente vale, mesmo que a tarefa não a repita. Não a amplie.
 - Fala que conflita com a tarefa: siga a fala e diga isso na entrega.
@@ -42,9 +51,30 @@ Com a linha `Memória:` no prompt, leia o arquivo antes do primeiro comando.
 - Leia só o que a tarefa aponta. Não abra `SKILL.md`, método ou plano que ela não manda.
 - Continuação (`-c{k}`) lê o `## Parcial` do antecessor e os arquivos que ele lista; não refaz
   a leitura dele.
+- Documento compartilhado do método (`plano.md`, `spec.md`, `implementacao.md`): leia só a faixa
+  que a tarefa passa. Sem faixa, `grep -n '^## '` e só a seção da sua frente.
+- Código: `grep -n` do símbolo e `Read` com `offset`/`limit` da função ou do bloco, não o arquivo
+  inteiro.
 - Arquivo com mais de ~20k chars: `wc -c` e `grep -n` do título, depois `Read` com
   `offset`/`limit` só da seção. Arquivo já lido não se lê de novo.
 - Arquivo se lê com `Read` e se edita com `Edit`/`Write`; nada de `cat`/`head`/`sed -n` para ler.
+
+## Saída de comando em arquivo
+
+Suíte, build, `tsc`, lint, e2e e todo comando cuja saída pode passar de ~15 linhas gravam a saída
+inteira em `{pasta-da-run}/output/r{n}-{papel}-{rótulo}.txt`. A pasta da run é a da `entrega`;
+`r{n}-{papel}` é o nome da entrega sem `.md`; `{rótulo}` diz o comando (`tsc`, `vitest-call`,
+`e2e-login`). Na conversa entram só o `rc`, a contagem e os nomes das falhas, até ~15 linhas:
+
+```bash
+mkdir -p {pasta-da-run}/output; O={pasta-da-run}/output/r7-impl-tsc.txt
+timeout 600 <comando> > "$O" 2>&1; echo rc=$?; grep -cE 'FAIL|error' "$O"; grep -E 'FAIL|error' "$O" | head -15
+```
+
+Troque o filtro pelo da ferramenta (`FAIL`, `error TS`, `✗`). O detalhe de uma falha sai do
+arquivo por `grep -n` e `Read` com faixa, nunca por `cat` nem `tail` longo. O arquivo fica em
+disco: cite o caminho na entrega, para o revisor e o orquestrador consultarem. Rodou de novo:
+rótulo novo (`tsc-2`).
 
 ## Poucos turns
 
@@ -53,5 +83,5 @@ Cada turn relê a janela inteira.
 - Tool calls independentes no mesmo turn: os `Read`, os `Edit` em arquivos diferentes e o `Bash`
   do gate numa mensagem só. Só a dependência de saída separa turns.
 - Comandos independentes num único `Bash` (`&&` ou `;`), cada um com a saída cortada (`jq` com
-  campos, `head`, `grep -c`). Saída que passa de ~50 linhas vai para arquivo:
-  `cmd > {scratchpad}/saida.txt 2>&1; echo rc=$?; tail -30 {scratchpad}/saida.txt`.
+  campos, `head`, `grep -c`). Saída que pode passar de ~15 linhas vai para `output/` (seção
+  acima).

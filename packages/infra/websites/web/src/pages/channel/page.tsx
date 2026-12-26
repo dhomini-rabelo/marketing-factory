@@ -1,10 +1,17 @@
-import { useParams } from 'react-router'
+import { Navigate, useLocation, useParams } from 'react-router'
+import { Channel } from '@/api/models/channel-analysis'
 import { GenericChannelPage } from '@/pages/channel/generic-channel-page'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
 import { LINKEDIN_CHANNEL } from '@/pages/channel/linkedin/utils/linkedin-channel'
+import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 export function ChannelPage() {
-  const { channel = '' } = useParams()
+  const { projectId = '', channel = '' } = useParams()
+  const { search } = useLocation()
+
+  if (channel === Channel.SITE_PRICING) {
+    return <Navigate replace to={{ pathname: buildSeoPageTabPath(projectId, 'pesquisa-inicial'), search }} />
+  }
 
   return channel === LINKEDIN_CHANNEL ? <LinkedinChannelPage /> : <GenericChannelPage />
 }

@@ -1112,7 +1112,10 @@ Decisões tomadas sem o usuário dizer; ele confirma ou corrige.
 4. Os cinco vereditos são `vai`, `vai menor`, `faça [x] no lugar`, `não vai`, `falta informação`.
 5. O registro de decisão é `decisao.md` na pasta da run, e a spec aprovada é `spec.md`, o nome
    que a `/implementar-e-validar` procura.
-6. Pesquisa externa é parte da análise, não da entrevista, e sempre registra fonte.
+6. Pesquisa externa é parte da análise, não da entrevista, e sempre registra fonte. A pesquisa
+   técnica na web (documentação da versão instalada de uma lib, erro que o código não explica)
+   é do reconhecimento, que registra as fontes em `## Fontes externas`; o planejador só pesquisa
+   o detalhe que nem o código nem essa seção respondem.
 7. A skill é invocada só por pedido explícito (`disable-model-invocation: true`), porque coexiste
    com outras skills de tarefa e a escolha por inferência seria modo de falha.
 8. A ideia principal tem exatamente quatro afirmações (problema, não é, exemplo, confirma?) e

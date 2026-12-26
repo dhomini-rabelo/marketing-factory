@@ -1,11 +1,9 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorRole } from '@/api/models/competitor'
 import { SeoRoundStatus, SeoTool, type SeoRound, type SeoRoundSummary } from '@/api/models/seo'
 import { API_ROUTES } from '@/api/routes'
-import { mockApi } from '@/__tests__/utils/mock-api'
-import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { SeoPage } from '@/pages/seo/page'
+import { renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
 
@@ -43,13 +41,12 @@ function buildRound(overrides: Partial<SeoRound> = {}): SeoRound {
 }
 
 function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary]) {
-  mockApi({
-    [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds } },
-    [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
-  })
-  return renderWithProviders(<SeoPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/seo`,
-    routePath: '/projects/:projectId/channels/seo',
+  return renderSeoTab({
+    tab: 'pesquisa-avancada',
+    routes: {
+      [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds } },
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
+    },
   })
 }
 
@@ -108,7 +105,8 @@ describe('SeoRoundHeader', () => {
   it('lists the main competitors first and the overview tab before them', async () => {
     renderPage(buildRound())
 
-    const tabs = await screen.findAllByRole('button', { pressed: undefined })
+    await screen.findByText('53 páginas lidas')
+    const tabs = within(screen.getByRole('region', { name: 'Pesquisa avançada' })).getAllByRole('button', { pressed: undefined })
     const names = tabs.map((tab) => tab.textContent).filter((text) => ['Visão geral', 'Principal', 'Secundário'].includes(text ?? ''))
 
     expect(names).toEqual(['Visão geral', 'Principal', 'Secundário'])
