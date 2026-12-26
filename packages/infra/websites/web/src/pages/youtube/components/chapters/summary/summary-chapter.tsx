@@ -35,7 +35,7 @@ export function SummaryChapter({ research }: { research: YoutubeResearch }) {
       </ChapterPart>
       <ChapterPart id="coleta" title="O que foi lido">
         <ReadingCoverage reading={summary.reading}>
-          <SampleCounts sample={research.sample} />
+          <SampleCounts sample={research.sample} topics={research.topics} />
         </ReadingCoverage>
       </ChapterPart>
     </ChapterSection>

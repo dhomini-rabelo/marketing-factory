@@ -23,7 +23,9 @@ export function ResearchChapters({ research }: { research: YoutubeResearch }) {
           <span>
             Coletada em <b>{formatCalendarDate(research.collectedAt)}</b>
           </span>
-          <span>· {formatNumber(research.sample.videosRead)} vídeos lidos</span>
+          <span>
+            · {formatNumber(research.sample.videosRead)} {research.topics ? 'vídeos com ficha completa' : 'vídeos lidos'}
+          </span>
           <span>· {formatNumber(research.sample.commentsAnalyzed)} comentários</span>
         </>
       }

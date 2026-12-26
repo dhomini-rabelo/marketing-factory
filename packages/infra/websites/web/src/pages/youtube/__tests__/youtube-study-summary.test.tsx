@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { COMMENT_EVIDENCE, PAGE_EVIDENCE, STUDY_RESEARCH, YOUTUBE_CHAPTERS } from '@/pages/youtube/__tests__/utils/chapters-fixture'
-import { makeTopic, makeTopicVideo, TOPICS } from '@/pages/youtube/__tests__/utils/topics-fixture'
+import { makeSearchResultVideo, makeTopic, makeTopicVideo, TOPICS } from '@/pages/youtube/__tests__/utils/topics-fixture'
 import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
 import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summary-chapter'
 import { CHAPTERS } from '@/pages/youtube/utils/chapters'
@@ -133,6 +133,28 @@ describe('YouTube summary chapter', () => {
 
     expect(screen.getByText('Nenhuma conclusão na pesquisa.')).toBeInTheDocument()
     expect(screen.getByText('Nada ficou registrado como não coletado.')).toBeInTheDocument()
+  })
+
+  it('tells the videos with a full record apart from the ones the topics chapter counts', () => {
+    const videos = [
+      makeTopicVideo('notes-read', { topicId: 'notas' }),
+      makeSearchResultVideo('notes-searched', { topicId: 'notas' }),
+    ]
+    render(<SummaryChapter research={buildResearchWithTopics([{ topic: makeTopic('notas', videos), videos }])} />)
+
+    expect(screen.getByText('vídeos com ficha completa').parentElement).toHaveTextContent('385')
+    expect(screen.getByText('com ficha completa e do assunto, oficiais incluídos')).toBeInTheDocument()
+    expect(screen.queryByText('vídeos do tema')).not.toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Resumo' })).toHaveTextContent(
+      'O capítulo Temas conta 2 vídeos, sem os dos canais oficiais. Desses, 1 só apareceu no resultado da busca, sem a ficha completa.',
+    )
+  })
+
+  it('keeps the usual reading labels when the research has no topics', () => {
+    render(<SummaryChapter research={STUDY_RESEARCH} />)
+
+    expect(screen.getByText('vídeos do tema')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Resumo' })).not.toHaveTextContent('O capítulo Temas conta')
   })
 
   it('opens with what the created content shows when the research has topics', () => {

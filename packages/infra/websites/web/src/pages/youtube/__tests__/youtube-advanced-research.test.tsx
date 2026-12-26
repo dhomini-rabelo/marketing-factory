@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { API_ROUTES } from '@/api/routes'
 import { ADVANCED_PATH, renderYoutubePage } from '@/pages/youtube/__tests__/utils/render-youtube-page'
 import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture'
+import { TOPICS_RESEARCH } from '@/pages/youtube/__tests__/utils/topics-fixture'
 import { YOUTUBE_RESEARCH } from '@/pages/youtube/__tests__/utils/youtube-research-fixture'
 
 const RESEARCH_ROUTE = `GET ${API_ROUTES.youtube.research('p1')}`
@@ -43,5 +44,11 @@ describe('YouTube advanced research', () => {
 
     expect(await screen.findByText('Nenhuma pesquisa do YouTube gravada ainda para este projeto.')).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
+  })
+
+  it('names the videos of the bar as the ones with a full record when the research has topics', async () => {
+    renderYoutubePage(ADVANCED_PATH, { [RESEARCH_ROUTE]: { body: TOPICS_RESEARCH } })
+
+    expect(await screen.findByText('· 385 vídeos com ficha completa')).toBeInTheDocument()
   })
 })
