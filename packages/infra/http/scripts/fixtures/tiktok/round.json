@@ -12013,7 +12013,7 @@
           "type": "pain",
           "id": "x-4"
         },
-        "accountHistory": "A conta do Cally ainda não publicou \"vídeo, pessoa falando\"; não há número próprio para comparar."
+        "accountHistory": null
       },
       {
         "theme": "ata e resumo sem trabalho",
@@ -12042,7 +12042,7 @@
           "type": "pain",
           "id": "x-4"
         },
-        "accountHistory": "A conta do Cally ainda não publicou \"vídeo, demonstração\"; não há número próprio para comparar."
+        "accountHistory": null
       },
       {
         "theme": "ata e resumo sem trabalho",
@@ -12071,7 +12071,7 @@
           "type": "pain",
           "id": "x-4"
         },
-        "accountHistory": "A conta do Cally ainda não publicou \"vídeo, esquete\"; não há número próprio para comparar."
+        "accountHistory": null
       }
     ]
   }
