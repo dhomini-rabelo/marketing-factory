@@ -1,0 +1,45 @@
+import {
+  TiktokCustomerPointKind,
+  type TiktokCustomerPoint,
+} from '@/api/models/tiktok-round-data'
+import { EMPTY_QUOTES_TEXT } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
+import { OpenList, type OpenItem } from '@/pages/channel/tiktok/components/shared/open-list'
+import { countBrandsInQuotes } from '@/pages/channel/tiktok/utils/customer-reach'
+import { MARKET_LABELS, MARKETS } from '@/pages/channel/tiktok/utils/markets'
+
+type CustomersPointsPairProps = {
+  points: TiktokCustomerPoint[]
+  kind: TiktokCustomerPointKind
+  brands: string[]
+}
+
+function describeReach(point: TiktokCustomerPoint, brands: string[]) {
+  if (point.quotes.length === 0) return 'sem frase gravada'
+  if (point.kind === TiktokCustomerPointKind.SWITCH_REASON || brands.length === 0) return undefined
+
+  const seen = countBrandsInQuotes(point, brands)
+
+  return seen === 0 ? `só em produto fora das ${brands.length} marcas` : `visto em ${seen} das ${brands.length} marcas`
+}
+
+export function CustomersPointsPair({ points, kind, brands }: CustomersPointsPairProps) {
+  const toItem = (point: TiktokCustomerPoint, index: number): OpenItem => ({
+    id: `${index}:${point.summary}`,
+    title: point.summary,
+    note: describeReach(point, brands),
+    evidences: point.quotes,
+  })
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      {MARKETS.map((market) => (
+        <OpenList
+          key={market}
+          heading={MARKET_LABELS[market]}
+          emptyText={EMPTY_QUOTES_TEXT[market]}
+          items={points.filter((point) => point.market === market && point.kind === kind).map(toItem)}
+        />
+      ))}
+    </div>
+  )
+}
