@@ -5,10 +5,11 @@ type DataTableProps = {
   label: string
   columns: string[]
   hasActionColumn?: boolean
+  sort?: { columns: string[]; activeColumn: string; onSort: (column: string) => void }
   children: ReactNode
 }
 
-export function DataTable({ label, columns, hasActionColumn = false, children }: DataTableProps) {
+export function DataTable({ label, columns, hasActionColumn = false, sort, children }: DataTableProps) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto [container-type:inline-size]">
       <table className="w-full min-w-[760px] text-left text-[12.5px]">
@@ -18,12 +19,20 @@ export function DataTable({ label, columns, hasActionColumn = false, children }:
               <th
                 key={column}
                 scope="col"
+                aria-sort={sort?.activeColumn === column ? 'descending' : undefined}
                 className={cn(
                   'pb-1.5 pr-2 align-bottom text-[11px] font-bold uppercase text-ink-3',
                   hasActionColumn && position === columns.length - 1 && 'pr-0 text-right',
                 )}
               >
-                {column}
+                {sort?.columns.includes(column) ? (
+                  <button type="button" className="text-left font-bold uppercase text-brand" onClick={() => sort.onSort(column)}>
+                    {column}
+                    {sort.activeColumn === column && <span aria-hidden="true"> ▾</span>}
+                  </button>
+                ) : (
+                  column
+                )}
               </th>
             ))}
           </tr>

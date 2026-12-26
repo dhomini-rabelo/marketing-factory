@@ -79,12 +79,13 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     })
 
     await test.step('seis capítulos, na ordem, cada um com a pergunta e a resposta para os dois mercados', async () => {
-      const labels = Object.values(CHAPTERS).map((chapter) => chapter.label)
+      const writtenChapters = Object.entries(CHAPTERS).filter(([chapterId]) => chapterId !== 'topics')
+      const labels = writtenChapters.map(([, chapter]) => chapter.label)
       await expect(chapterNav.getByRole('button')).toHaveText(labels)
       await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE, ...labels])
 
-      for (const [chapterId, { label }] of Object.entries(CHAPTERS)) {
-        const { opening } = chapters[chapterId as keyof typeof CHAPTERS]
+      for (const [chapterId, { label }] of writtenChapters) {
+        const { opening } = chapters[chapterId as Exclude<keyof typeof CHAPTERS, 'topics'>]
         const chapter = findChapter(page, label)
         await expect(chapter).toContainText(opening.question)
         await expect(chapter.locator('[data-mercado="home"]')).toContainText(opening.answers.home)

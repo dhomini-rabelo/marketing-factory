@@ -9,6 +9,7 @@ import { ContentChapter } from '@/pages/youtube/components/chapters/content/cont
 import { CreatorsChapter } from '@/pages/youtube/components/chapters/creators/creators-chapter'
 import { OpportunitiesChapter } from '@/pages/youtube/components/chapters/opportunities/opportunities-chapter'
 import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summary-chapter'
+import { TopicsChapter } from '@/pages/youtube/components/chapters/topics/topics-chapter'
 import { CHAPTERS } from '@/pages/youtube/utils/chapters'
 
 export function ResearchChapters({ research }: { research: YoutubeResearch }) {
@@ -29,6 +30,7 @@ export function ResearchChapters({ research }: { research: YoutubeResearch }) {
     >
       <YoutubeResearchPromptPanel research={research} />
       <SummaryChapter research={research} />
+      <TopicsChapter research={research} />
       <CompetitorsChapter research={research} />
       <ChannelChapter research={research} />
       <ContentChapter research={research} />
