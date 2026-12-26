@@ -1,15 +1,16 @@
 import { TiktokBrandStatus, type TiktokBrandOnTikTok } from '@/api/models/tiktok-round-data'
+import { describeEntryAbsence } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-evidence'
 import { NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { describeWebAbsence, NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
+import { NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function CompetitorsTiktokRow({ entry }: { entry: TiktokBrandOnTikTok }) {
   const { round } = useTiktokRound()
   const { brand, status, whatItDoes, numbers, declaredBy, searchedIn, evidences } = entry
   const isNotFound = status === TiktokBrandStatus.NOT_FOUND
-  const absence = describeWebAbsence(round, brand)
+  const absence = describeEntryAbsence(round.data.competitors.onTikTok, round, brand)
   const isNotCollected = isNotFound && absence === NO_PAGE_OPENED
 
   return (

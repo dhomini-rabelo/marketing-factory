@@ -135,6 +135,50 @@ describe('competitors on TikTok', () => {
     expect(within(findRow('Concorrentes no TikTok', 'Ghost')).getByText('não coletado')).toBeInTheDocument()
   })
 
+  const recordedNotFound = {
+    ...brandOnTiktok,
+    brand: 'Ghost',
+    status: TiktokBrandStatus.NOT_FOUND,
+    whatItDoes: null,
+    searchedIn: 'job and creator portfolios',
+  }
+  const tables = ['Concorrentes no TikTok', 'Anúncios vistos na Europa']
+
+  it('keeps what the study recorded as not found when no opened page carries the brand name', () => {
+    renderChapter({ onTikTok: [recordedNotFound] }, [makeCompetitor('Ghost')])
+
+    for (const table of tables) {
+      const row = findRow(table, 'Ghost')
+
+      expect(within(row).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+      expect(within(row).queryByText('não coletado: nenhuma página aberta')).not.toBeInTheDocument()
+    }
+    expect(within(findRow('Concorrentes no TikTok', 'Ghost')).getByText('não achado')).toBeInTheDocument()
+  })
+
+  it('says a recorded not found was not collected when no page was opened at all', () => {
+    renderWithoutPages({ onTikTok: [recordedNotFound] }, [makeCompetitor('Ghost')])
+
+    for (const table of tables) {
+      const row = findRow(table, 'Ghost')
+
+      expect(within(row).getByText('não coletado: nenhuma página aberta')).toBeInTheDocument()
+      expect(within(row).queryByText(/não achado/)).not.toBeInTheDocument()
+    }
+    expect(within(findRow('Concorrentes no TikTok', 'Ghost')).getByText('não coletado')).toBeInTheDocument()
+  })
+
+  it('says an unrecorded brand without an opened page was not collected while other pages were read', () => {
+    renderChapter({}, [makeCompetitor('Ghost')])
+
+    for (const table of tables) {
+      const row = findRow(table, 'Ghost')
+
+      expect(within(row).getAllByText('não coletado: nenhuma página aberta').length).toBeGreaterThan(0)
+      expect(within(row).queryByText(/não achado/)).not.toBeInTheDocument()
+    }
+  })
+
   it('says it was not collected when no page was opened and there is no brand', () => {
     renderWithoutPages()
 

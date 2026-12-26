@@ -2,13 +2,16 @@ import { CompetitorRole } from '@/api/models/competitor'
 import { TiktokBrandStatus } from '@/api/models/tiktok-round-data'
 import { CompetitorsAdQuote } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ad-quote'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
-import { findTiktokEntry, isSameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
+import {
+  describeEntryAbsence,
+  findTiktokEntry,
+  isSameBrand,
+} from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { isMissing, isWebUrl, NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
-import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const ROLE_LABELS: Record<CompetitorRole, string> = {
   [CompetitorRole.MAIN]: 'principal',
@@ -57,7 +60,10 @@ export function CompetitorsAdsRow({ brand }: { brand: string }) {
           )}
         </span>,
         <span className="leading-snug">
-          {whatItDoes ?? (status === TiktokBrandStatus.NOT_FOUND ? describeWebAbsence(round, brand) : NOT_INFORMED)}
+          {whatItDoes ??
+            (status === TiktokBrandStatus.NOT_FOUND
+              ? describeEntryAbsence(study.onTikTok, round, brand)
+              : NOT_INFORMED)}
         </span>,
       ]}
     >

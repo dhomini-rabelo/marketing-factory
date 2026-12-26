@@ -42,6 +42,16 @@ export function describeOpenedPages(pages: TiktokWebPage[]): string {
   return `${NOT_FOUND_IN_OPENED_PAGES}: ${groups.join(', ')}.`
 }
 
+export function describeEntryAbsence(
+  entries: TiktokBrandOnTikTok[],
+  round: Pick<TiktokRoundDetails, 'data'>,
+  brand: string,
+): string {
+  const isRecorded = entries.some((entry) => isSameBrand(entry.brand, brand))
+
+  return describeWebAbsence(round, isRecorded ? undefined : brand)
+}
+
 export function findTiktokEntry(
   entries: TiktokBrandOnTikTok[],
   round: Pick<TiktokRoundDetails, 'data'>,
@@ -51,7 +61,7 @@ export function findTiktokEntry(
 
   if (entry) return entry
 
-  const absence = describeWebAbsence(round, brand)
+  const absence = describeEntryAbsence(entries, round, brand)
 
   return {
     brand,
