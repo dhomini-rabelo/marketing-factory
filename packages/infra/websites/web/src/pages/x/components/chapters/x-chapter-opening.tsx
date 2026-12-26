@@ -1,0 +1,107 @@
+import { useState } from 'react'
+import type { XConclusion } from '@/api/models/x-round-document'
+import { ChapterOpeningCard } from '@/layout/components/research/chapter-opening-card'
+import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { XProofList } from '@/pages/x/components/common/x-proof-list'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { listXChapterClaims, type XChapterClaim } from '@/pages/x/utils/x-chapter-claims'
+import { describeXMissingStep, listXChapterGaps } from '@/pages/x/utils/x-chapter-gaps'
+import { type XChapterId, X_CHAPTERS } from '@/pages/x/utils/x-chapters'
+import { X_CERTAINTY_LABELS } from '@/pages/x/utils/x-labels'
+
+type XChapterOpeningProps = {
+  id: XChapterId
+  parts?: ChapterPartLink[]
+  company?: string
+}
+
+const ANSWER_CLASS_NAME = 'grid gap-1 border-l-4 border-brand pl-3 [overflow-wrap:anywhere]'
+
+function listConclusions(id: XChapterId, conclusions: XConclusion[]): XConclusion[] {
+  if (id === 'companies') {
+    return []
+  }
+
+  if (id === 'overview') {
+    return conclusions.slice(0, 1)
+  }
+
+  const chapter: string = id
+  return conclusions.filter((conclusion) => conclusion.chapter === chapter).slice(0, 2)
+}
+
+function XConclusionAnswer({ conclusion }: { conclusion: XConclusion }) {
+  const [areProofsOpen, setAreProofsOpen] = useState(false)
+  const count = conclusion.evidence.length
+
+  return (
+    <div className={ANSWER_CLASS_NAME}>
+      <p className="text-[16px] font-semibold">{conclusion.title}</p>
+      <p className="text-[13px]">{conclusion.support}</p>
+      <p className="text-[12.5px] text-ink-2">
+        Certeza {X_CERTAINTY_LABELS[conclusion.certainty]}. {conclusion.certaintyReason}
+      </p>
+      <p className="text-[12.5px] text-ink-2">Limite: {conclusion.limit}</p>
+      {count > 0 && (
+        <button
+          type="button"
+          aria-expanded={areProofsOpen}
+          className="justify-self-start text-[12.5px] font-semibold text-brand"
+          onClick={() => setAreProofsOpen((isOpen) => !isOpen)}
+        >
+          Ver {count} {count === 1 ? 'prova' : 'provas'}
+        </button>
+      )}
+      {areProofsOpen && <XProofList evidence={conclusion.evidence} />}
+    </div>
+  )
+}
+
+function XClaimAnswers({ claims, note }: { claims: XChapterClaim[]; note: string | null }) {
+  return (
+    <>
+      {claims.map((item, index) => (
+        <div key={index} className={ANSWER_CLASS_NAME}>
+          {item.company !== null && <p className="text-[12px] text-ink-3">{item.company}</p>}
+          <p className="text-[16px] font-semibold">{item.claim}</p>
+        </div>
+      ))}
+      {note !== null && <p className="text-[12.5px] text-ink-3">{note}</p>}
+    </>
+  )
+}
+
+export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
+  const { round } = useXRound()
+  const conclusions = listConclusions(id, round.synthesis?.conclusions ?? [])
+  const claims = conclusions.length > 0 ? [] : listXChapterClaims(id, round, company)
+
+  const describeClaimsNote = () => {
+    if (id === 'companies' || id === 'creators') {
+      return null
+    }
+
+    return round.synthesis
+      ? 'Leitura de cada empresa. A síntese não trouxe conclusão para este capítulo.'
+      : 'Leitura de cada empresa. A conclusão do mercado entra com a síntese.'
+  }
+
+  return (
+    <ChapterOpeningCard
+      question={X_CHAPTERS[id].question}
+      unknowns={listXChapterGaps(id, round, company)}
+      parts={parts}
+    >
+      {conclusions.map((conclusion, index) => (
+        <XConclusionAnswer key={index} conclusion={conclusion} />
+      ))}
+      {claims.length > 0 && <XClaimAnswers claims={claims} note={describeClaimsNote()} />}
+      {conclusions.length === 0 && claims.length === 0 && (
+        <div className={ANSWER_CLASS_NAME}>
+          <p className="text-[16px] font-semibold">Ainda não dá para responder.</p>
+          <p className="text-[12.5px] text-ink-2">{describeXMissingStep(id, round, company)}</p>
+        </div>
+      )}
+    </ChapterOpeningCard>
+  )
+}

@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+import { XMissingReason, XStage, XStageStatus } from '@/api/models/x'
+import {
+  type XMentionSearch,
+  XMentionSearchPurpose,
+  XSearchOutcome,
+  XSearchStatus,
+} from '@/api/models/x-competitor'
+import {
+  describeXMissingStep,
+  findXSearchFailure,
+  listXChapterGaps,
+  XSearchFailure,
+} from '@/pages/x/utils/x-chapter-gaps'
+import type { XChapterId } from '@/pages/x/utils/x-chapters'
+import {
+  buildCompetitor,
+  buildRound,
+  buildStages,
+  listMissing,
+} from '@/pages/x/__tests__/x-util-fixtures'
+
+function search(overrides: Partial<XMentionSearch> = {}): XMentionSearch {
+  return {
+    query: '"@tldview" -from:tldview',
+    status: XSearchStatus.DONE,
+    resultsRead: 20,
+    valid: 12,
+    purpose: null,
+    start: null,
+    end: null,
+    reachedLimit: null,
+    outcome: null,
+    ...overrides,
+  }
+}
+
+const stages = buildStages(XStageStatus.DONE, {
+  [XStage.PEOPLE]: XStageStatus.NOT_STARTED,
+  [XStage.REPUTATION]: XStageStatus.INTERRUPTED,
+})
+
+function buildPartialRound(searches: XMentionSearch[] = [], missing: [string, string][] = []) {
+  const competitor = buildCompetitor({
+    stages,
+    mentionSearches: searches,
+    limits: {
+      postsSeen: 0,
+      notes: 'porta 7477 na máquina',
+      missing: missing.map(([field, reason]) => ({ field, reason })),
+    },
+  })
+
+  return buildRound({
+    competitors: [competitor],
+    missing: {
+      competitors: [
+        { name: 'tl;dv', reason: XMissingReason.PARTIAL, stages },
+        ...listMissing(['Fathom', 'Otter']),
+      ],
+      creators: XMissingReason.NOT_SAVED,
+      category: XMissingReason.NOT_SAVED,
+      synthesis: XMissingReason.NOT_SAVED,
+    },
+  })
+}
+
+const listItems = (chapter: XChapterId, round = buildPartialRound()) =>
+  listXChapterGaps(chapter, round).map((unknown) => unknown.item)
+
+describe('x chapter gaps', () => {
+  it('lists only the stages and documents that affect the chapter', () => {
+    expect(listItems('people')).toEqual([
+      'O que publicam as pessoas de tl;dv: ainda não lido',
+      'Ainda não lidas: Fathom, Otter',
+    ])
+    expect(listItems('mentions')).toEqual([
+      'O que está por trás das menções de tl;dv: leitura interrompida',
+      'Ainda não lidas: Fathom, Otter',
+    ])
+    expect(listItems('category')).toEqual(['Categoria: ainda não lida'])
+    expect(listItems('creators')).toEqual(['Criadores: ainda não lidos'])
+    expect(listItems('gaps')).toEqual([
+      'Ainda não lidas: Fathom, Otter',
+      'A síntese ainda não foi escrita',
+    ])
+  })
+
+  it('names a search without purpose by its text, never leaving a hole', () => {
+    const items = listItems('mentions', buildPartialRound([search({ reachedLimit: true })]))
+
+    expect(items).toContain(
+      'A busca ""@tldview" -from:tldview" de tl;dv tinha mais resultado do que foi lido',
+    )
+    expect(items.join(' ')).not.toMatch(/null|undefined|busca {2}/)
+  })
+
+  it('tells a failed search with posts read apart from one with nothing read', () => {
+    const failed = XSearchOutcome.OPERATOR_FAILED
+    const items = listItems(
+      'mentions',
+      buildPartialRound([
+        search({ outcome: failed, purpose: XMentionSearchPurpose.HANDLE }),
+        search({ outcome: failed, purpose: XMentionSearchPurpose.SWITCH, resultsRead: 0, valid: 0 }),
+      ]),
+    )
+
+    expect(items).toContain('A busca pelo @ de tl;dv não funcionou; usamos uma busca alternativa')
+    expect(items).toContain(
+      'A busca de trocas de tl;dv não funcionou. Não dá para dizer que não existe',
+    )
+    expect(findXSearchFailure([search(), null])).toBeNull()
+    expect(findXSearchFailure([search({ outcome: failed })])).toBe(XSearchFailure.FALLBACK)
+    expect(findXSearchFailure([search({ outcome: failed, resultsRead: 0 })])).toBe(
+      XSearchFailure.FAILED,
+    )
+  })
+
+  it('shows each missing field of the chapter with a readable name and never the collector notes', () => {
+    const round = buildPartialRound(
+      [],
+      [
+        ['positioning.audience', 'A bio não declara público.'],
+        ['posts[pinned].metrics.views', 'Veio zero'],
+        ['representatives', 'Ninguém encontrado.'],
+        ['stages.people', 'Etapa people adiada.'],
+        ['somethingNew', 'Ficou de fora.'],
+      ],
+    )
+    const posts = listItems('posts', round)
+
+    expect(posts).toContain('Posicionamento de tl;dv: A bio não declara público')
+    expect(posts).toContain('Posts de tl;dv: Veio zero')
+    expect(posts.join(' ')).not.toContain('Ninguém encontrado')
+    expect(listItems('people', round)).toContain('Quem fala pela empresa de tl;dv: Ninguém encontrado')
+    expect(listItems('overview', round)).toContain('Parte da coleta de tl;dv: Ficou de fora')
+    expect(listItems('overview', round).join(' ')).not.toMatch(/7477|Etapa people|somethingNew/)
+  })
+
+  it('names the step missing to answer the chapter', () => {
+    const round = buildPartialRound()
+
+    expect(describeXMissingStep('people', round)).toBe('Falta a etapa: quem fala pela empresa.')
+    expect(describeXMissingStep('moments', round)).toBe('Falta a etapa: reputação.')
+    expect(describeXMissingStep('category', round)).toBe('Falta a etapa: categoria.')
+    expect(describeXMissingStep('gaps', round)).toBe('Falta a síntese.')
+    expect(describeXMissingStep('mentions', buildRound())).toBe('Falta ler as empresas.')
+  })
+})

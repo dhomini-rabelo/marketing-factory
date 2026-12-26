@@ -1,5 +1,8 @@
 import { XStage, XTool, XRoundStatus } from '@/api/models/x'
 import {
+  type XBrandResponse,
+  XBrandResponseAuthor,
+  XBrandResponseStatus,
   XCtaType,
   XLinkDestination,
   XLinkPlacement,
@@ -7,14 +10,21 @@ import {
   XOpening,
   XPostFormat,
   XSignalKind,
+  type XSpeaker,
+  XSpeakerInterest,
+  XSpeakerRelation,
+  type XSwitch,
+  XSwitchStatus,
 } from '@/api/models/x-competitor'
 import {
+  XCertainty,
   XContentLanguage,
   XCreatorType,
   XDisclosure,
   XGapStrength,
   XVideoApproach,
 } from '@/api/models/x-round-document'
+import { formatXDate } from './format-x-date'
 
 export const X_STAGE_LABELS: Record<XStage, string> = {
   [XStage.RECENT]: 'posts recentes',
@@ -139,4 +149,51 @@ export const X_GAP_STRENGTH_LABELS: Record<XGapStrength, string> = {
   [XGapStrength.STRONG]: 'forte',
   [XGapStrength.MEDIUM]: 'média',
   [XGapStrength.WEAK]: 'fraca',
+}
+
+export const X_CERTAINTY_LABELS: Record<XCertainty, string> = {
+  [XCertainty.HIGH]: 'alta',
+  [XCertainty.MEDIUM]: 'média',
+  [XCertainty.LOW]: 'baixa',
+}
+
+export const X_INTEREST_LABELS: Record<XSpeakerInterest, string> = {
+  [XSpeakerInterest.AD]: 'publicidade declarada',
+  [XSpeakerInterest.AFFILIATE]: 'link de afiliado',
+  [XSpeakerInterest.VENDOR]: 'vende concorrente ou serviço',
+  [XSpeakerInterest.NONE_DECLARED]: 'não declarou interesse',
+}
+
+export const X_RELATION_LABELS: Record<XSpeakerRelation, string | null> = {
+  [XSpeakerRelation.CUSTOMER]: 'cliente',
+  [XSpeakerRelation.FORMER_CUSTOMER]: 'ex-cliente',
+  [XSpeakerRelation.EVALUATING]: 'está avaliando',
+  [XSpeakerRelation.UNKNOWN]: null,
+}
+
+export function getXInterestLabel(speaker: XSpeaker | null): string {
+  return speaker ? X_INTEREST_LABELS[speaker.interest] : 'interesse não conferido'
+}
+
+export function getXBrandResponseLabel(response: XBrandResponse | null, readAt: string): string {
+  switch (response?.status) {
+    case XBrandResponseStatus.REPLIED:
+      return response.by === XBrandResponseAuthor.PERSON
+        ? 'alguém da empresa respondeu'
+        : 'a marca respondeu'
+    case XBrandResponseStatus.NONE_PUBLIC:
+      return `sem resposta pública até ${formatXDate(readAt)}`
+    case XBrandResponseStatus.UNAVAILABLE:
+      return 'o X não mostrou as respostas'
+    default:
+      return 'resposta não conferida'
+  }
+}
+
+export function getXSwitchLabel({ status, to }: Pick<XSwitch, 'status' | 'to'>): string {
+  if (status === XSwitchStatus.SWITCHED) {
+    return to ? `trocou por ${to}` : 'trocou'
+  }
+
+  return to ? `ameaça trocar por ${to}` : 'ameaça trocar'
 }
