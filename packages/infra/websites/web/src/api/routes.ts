@@ -38,6 +38,8 @@ export const API_ROUTES = {
   },
   tiktok: {
     rounds: (projectId: string) => `/projects/${projectId}/channels/tiktok/rounds`,
+    round: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/tiktok/rounds/${roundId}`,
   },
   marketResearch: {
     detail: (projectId: string) => `/projects/${projectId}/market-research`,
