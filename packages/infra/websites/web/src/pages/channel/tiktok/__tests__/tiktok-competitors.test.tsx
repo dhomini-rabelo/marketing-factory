@@ -166,6 +166,7 @@ describe('promise map', () => {
         web: {
           pages: [openedPage, { ...openedPage, url: 'https://acme.com/blocked', opened: false }],
           searches: [],
+          notSearched: [],
         },
       },
     })
