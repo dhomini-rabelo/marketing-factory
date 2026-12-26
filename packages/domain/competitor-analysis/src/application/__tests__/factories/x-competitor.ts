@@ -151,11 +151,15 @@ export function makeXRepresentative(overrides: Partial<XRepresentative> = {}): X
     reading: {
       start: '2025-12-26',
       end: '2026-12-26',
-      originalsRead: 0,
+      originalsRead: countRecentPosts(overrides.posts ?? []),
       reachedLimit: false,
       isContinuous: true,
     },
     posts: [],
     ...overrides,
   }
+}
+
+function countRecentPosts(posts: XRepresentativePost[]) {
+  return posts.filter((post) => post.source === XPersonPostSource.RECENT).length
 }

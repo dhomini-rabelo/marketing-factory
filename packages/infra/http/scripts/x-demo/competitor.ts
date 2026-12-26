@@ -89,7 +89,7 @@ function buildSignals(companyIndex: number, posts: XDemoPost[], mentions: { url:
   return [...fromReplies, ...fromMentions]
 }
 
-function buildRepresentatives({ company, companyIndex, collectedAt }: CompetitorInput) {
+function buildRepresentatives({ company, companyIndex, period, collectedAt }: CompetitorInput) {
   const today = toDate(collectedAt)
   const slug = company.handle.replace('ex_', '')
 
@@ -107,6 +107,8 @@ function buildRepresentatives({ company, companyIndex, collectedAt }: Competitor
         format: 'text',
         metrics: buildMetrics(likes),
         metricsApproximate: false,
+        source: 'recent',
+        about: 'product',
       }
     })
 
@@ -122,6 +124,8 @@ function buildRepresentatives({ company, companyIndex, collectedAt }: Competitor
       evidence: `Vínculo de exemplo com ${company.name}`,
       evidenceUrl: evidenceType === 'company_post' ? posts[0].url : null,
       foundVia: ['read_posts', 'affiliates', 'people_search'][index % 3],
+      roleType: index === 0 ? 'founder' : 'marketing',
+      reading: { start: period.start, end: today, originalsRead: posts.length, reachedLimit: false, isContinuous: true },
       posts,
     }
   })

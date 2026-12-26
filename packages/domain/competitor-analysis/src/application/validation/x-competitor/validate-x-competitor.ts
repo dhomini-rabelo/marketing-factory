@@ -1,3 +1,4 @@
+import { FieldIssue } from '@domain/projects'
 import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-url'
 import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
 import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
@@ -20,6 +21,7 @@ import {
 import { checkXRepresentatives } from '@domain/competitor-analysis/application/validation/x-competitor/representatives'
 import { checkXLimits } from '@domain/competitor-analysis/application/validation/x-limits'
 import { checkXSignals } from '@domain/competitor-analysis/application/validation/x-signals'
+import { checkXForbidden } from '@domain/competitor-analysis/application/validation/x-fields'
 import { checkXDateTime } from '@domain/competitor-analysis/application/validation/x-round'
 import {
   XCompetitorDocument,
@@ -50,6 +52,7 @@ export function validateXCompetitor(input: {
       maxItems: MAX_SIGNALS,
       isKnownSource: makeSourceMatcher(data),
     }),
+    ...checkPersonSignals(data),
     ...checkXMentions(data),
     ...checkXMentionSearches(data),
     ...checkXEvents(data),
@@ -61,11 +64,39 @@ export function validateXCompetitor(input: {
 
 function makeSourceMatcher(data: XInput<XCompetitorDocument>) {
   const postNumbers = new Set(data.posts.map((post) => getXPostNumber(post.url)))
+  const personPostNumbers = listPersonPostNumbers(data)
   const mentionNumbers = new Set(data.mentions.map((mention) => getXPostNumber(mention.url)))
 
   return (signal: XInput<XSignal>): boolean => {
-    const numbers = signal.origin === XSignalOrigin.REPLY ? postNumbers : mentionNumbers
+    const number = getXPostNumber(signal.sourceUrl)
 
-    return numbers.has(getXPostNumber(signal.sourceUrl))
+    return signal.origin === XSignalOrigin.REPLY
+      ? postNumbers.has(number) || personPostNumbers.has(number)
+      : mentionNumbers.has(number)
   }
+}
+
+function listPersonPostNumbers(data: XInput<XCompetitorDocument>) {
+  return new Set(
+    data.representatives.flatMap((representative) =>
+      representative.posts.map((post) => getXPostNumber(post.url)),
+    ),
+  )
+}
+
+function checkPersonSignals(data: XInput<XCompetitorDocument>): (FieldIssue | null)[] {
+  const postNumbers = new Set(data.posts.map((post) => getXPostNumber(post.url)))
+  const personPostNumbers = listPersonPostNumbers(data)
+
+  return data.signals.map((signal, index) => {
+    const number = getXPostNumber(signal.sourceUrl)
+    const isFromPerson = !postNumbers.has(number) && personPostNumbers.has(number)
+
+    return checkXForbidden({
+      field: `signals[${index}].brandReplied`,
+      isForbidden:
+        signal.origin === XSignalOrigin.REPLY && isFromPerson && signal.brandReplied !== null,
+      options: ['null'],
+    })
+  })
 }

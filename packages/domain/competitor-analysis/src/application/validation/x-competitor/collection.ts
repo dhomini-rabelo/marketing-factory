@@ -132,7 +132,26 @@ export function checkXStages(data: Document): (FieldIssue | null)[] {
       options: [XStageStatus.INTERRUPTED, XStageStatus.NOT_STARTED],
     }),
     ...checkReputationReading(data),
+    ...checkPeopleReading(data),
   ]
+}
+
+function checkPeopleReading(data: Document): (FieldIssue | null)[] {
+  if (data.stages.people !== XStageStatus.DONE) {
+    return []
+  }
+
+  return data.representatives.flatMap((representative, index) => {
+    const field = `representatives[${index}]`
+
+    return [
+      checkXPresent({ field: `${field}.reading`, value: representative.reading }),
+      ...representative.posts.flatMap((post, postIndex) => [
+        checkXPresent({ field: `${field}.posts[${postIndex}].source`, value: post.source }),
+        checkXPresent({ field: `${field}.posts[${postIndex}].about`, value: post.about }),
+      ]),
+    ]
+  })
 }
 
 function checkReputationReading(data: Document): (FieldIssue | null)[] {
