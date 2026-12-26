@@ -1,19 +1,19 @@
-import { describeXCollectTime, X_COLLECT_RISK } from '@/pages/x/utils/x-collect-time'
+import { X_EMPTY_STEPS } from '@/pages/x/utils/x-empty'
 
-type XEmptyStepsProps = {
-  names: string[]
-}
-
-export function XEmptySteps({ names }: XEmptyStepsProps) {
+export function XEmptySteps() {
   return (
-    <div className="mt-4 text-[13px] text-ink-2">
-      <ol className="list-decimal space-y-1 pl-5">
-        <li>Entre no X com a sua conta.</li>
-        <li>Cole o prompt no Grok bot.</li>
-        <li>Volte aqui para ver a rodada.</li>
-      </ol>
-      {names.length > 0 && <p className="mt-3">{describeXCollectTime(names)}</p>}
-      <p className="mt-1">{X_COLLECT_RISK}</p>
-    </div>
+    <ol className="flex flex-wrap items-center gap-x-6 gap-y-2">
+      {X_EMPTY_STEPS.map((step, position) => (
+        <li key={step} className="flex items-center gap-2 text-[13.5px] text-ink-2">
+          <span
+            aria-hidden="true"
+            className="grid size-5 flex-none place-items-center rounded-full bg-brand-deep text-[11px] font-bold text-white"
+          >
+            {position + 1}
+          </span>
+          {step}
+        </li>
+      ))}
+    </ol>
   )
 }

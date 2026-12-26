@@ -69,7 +69,7 @@ test('canal vazio com a lista aprovada copia o prompt que grava na rodada do pro
 
   await openXChannel(page, projectId)
 
-  await expect(page.getByText('Nenhuma coleta do X gravada ainda')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Comece pela pesquisa do X' })).toBeVisible()
   expect(await copyPrompt(page)).toContain(`/projects/${projectId}/channels/x/rounds`)
 })
 

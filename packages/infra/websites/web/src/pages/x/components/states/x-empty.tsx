@@ -1,55 +1,43 @@
-import { Link, useParams } from 'react-router'
-import { LockedPromptCard } from '@/layout/components/common/locked-prompt-card/locked-prompt-card'
-import { PromptCard } from '@/layout/components/common/prompt-card/prompt-card'
-import { chooseXPrompt } from '@/layout/utils/prompts/build-x-prompt'
-import { buildXChoicePrompt } from '@/pages/x/components/header/build-x-choice-prompt'
-import { XDisabledCopyButton } from '@/pages/x/components/header/x-disabled-copy-button'
-import { XListFailure } from '@/pages/x/components/header/x-list-failure'
+import { useParams } from 'react-router'
 import { XEmptyChannel } from '@/pages/x/components/states/x-empty-channel'
-import { XEmptySteps } from '@/pages/x/components/states/x-empty-steps'
+import { XEmptyLocked } from '@/pages/x/components/states/x-empty-locked'
+import { XEmptyPending } from '@/pages/x/components/states/x-empty-pending'
+import { XEmptyReady } from '@/pages/x/components/states/x-empty-ready'
 import { useXCollectAccess, XCollectAccess } from '@/pages/x/hooks/use-x-collect-access'
-
-const CARD_TITLE = 'Coleta do X'
-const CARD_HINT = 'O Grok bot lê o X com a sua conta e grava a rodada aqui, um concorrente por vez.'
+import { X_EMPTY_ID } from '@/pages/x/utils/x-empty'
 
 export function XEmpty() {
   const { projectId = '' } = useParams()
   const { state, actions } = useXCollectAccess(projectId)
   const { access, list } = state
-  const promptText = buildXChoicePrompt(chooseXPrompt([], { startNew: false }), projectId)
-  const card = { step: 1, title: CARD_TITLE, hint: CARD_HINT, promptText }
 
   if (!state.isFetched) {
     return null
   }
 
   return (
-    <div className="mt-6 max-w-2xl">
-      <p className="mb-4 text-ink-2">Nenhuma coleta do X gravada ainda</p>
-      {access === XCollectAccess.LOCKED && (
-        <>
-          <p role="status" className="mb-4 rounded-2 bg-card px-4 py-3 text-sm font-semibold shadow-1">
-            Aprove a lista de concorrentes antes de coletar o X.{' '}
-            <Link to={`/projects/${projectId}/competitors`} className="underline">
-              Ir para Concorrentes
-            </Link>
-          </p>
-          <LockedPromptCard {...card} />
-        </>
-      )}
-      {list && access === XCollectAccess.OPEN && (
-        <>
-          <PromptCard {...card} copyLabel="Copiar prompt" variant="primary" />
-          <XEmptySteps names={list.competitors.map((competitor) => competitor.name)} />
-        </>
-      )}
-      {!list && (
-        <>
-          <XDisabledCopyButton label="Copiar prompt" />
-          {access === XCollectAccess.FAILED && <XListFailure onRetry={actions.retry} />}
-        </>
-      )}
-      <XEmptyChannel />
+    <div className="mt-5">
+      <section aria-labelledby={`${X_EMPTY_ID}-title`} className="grid gap-3">
+        <header className="flex flex-wrap items-baseline gap-x-2.5 border-b-2 border-ink pb-1.5">
+          <h2
+            id={`${X_EMPTY_ID}-title`}
+            className="font-brand text-[22px] font-extrabold leading-tight tracking-[-0.02em]"
+          >
+            Comece pela pesquisa do X
+          </h2>
+          <p className="text-[12.5px] text-ink-3">ainda não há rodada</p>
+        </header>
+        {list && access === XCollectAccess.LOCKED && <XEmptyLocked />}
+        {list && access === XCollectAccess.OPEN && (
+          <XEmptyReady names={list.competitors.map((competitor) => competitor.name)} />
+        )}
+        {!list && (
+          <XEmptyPending isFailed={access === XCollectAccess.FAILED} onRetry={actions.retry} />
+        )}
+      </section>
+      <div className="max-w-2xl">
+        <XEmptyChannel />
+      </div>
     </div>
   )
 }

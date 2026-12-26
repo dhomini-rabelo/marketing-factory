@@ -31,6 +31,15 @@ import {
 
 const PILOT = COMPETITOR_NAMES[0]
 const OTHERS = COMPETITOR_NAMES.slice(1)
+const EMPTY_TITLE = 'Comece pela pesquisa do X'
+const EMPTY_STEPS = [
+  '1Entre no X com a sua conta.',
+  '2Copie o prompt.',
+  '3Cole no Grok bot.',
+  '4Volte aqui para ver a rodada.',
+]
+const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 9 dias, com até 300 posts por dia.`
+const COLLECT_RISK = 'Ir devagar não garante que o X não bloqueie ou suspenda a conta.'
 const WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 
 function buildPilotRound(overrides: Partial<XRound> = {}): XRound {
@@ -117,7 +126,7 @@ describe('XPage without a round', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByText('Nenhuma coleta do X gravada ainda')).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
   })
 
   it('shows the prompt, the steps, the time and the risk when the list is approved', async () => {
@@ -129,22 +138,50 @@ describe('XPage without a round', () => {
     const prompt = await copyWith(user, writeText, 'Copiar prompt')
 
     expect(prompt).toContain(PROJECT_ID)
-    expect(screen.getByText('Nenhuma coleta do X gravada ainda')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(
-      expect.arrayContaining([
-        'Entre no X com a sua conta.',
-        'Cole o prompt no Grok bot.',
-        'Volte aqui para ver a rodada.',
-      ]),
-    )
-    expect(
-      screen.getByText(
-        `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 9 dias, com até 300 posts por dia.`,
-      ),
-    ).toBeInTheDocument()
-    expect(
-      screen.getByText('Ir devagar não garante que o X não bloqueie ou suspenda a conta.'),
-    ).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+    expect(screen.getByText('ainda não há rodada')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(EMPTY_STEPS)
+    expect(screen.getByText(PILOT_TIME)).toBeInTheDocument()
+    expect(screen.getByText(COLLECT_RISK)).toBeInTheDocument()
+  })
+
+  it('keeps the prompt closed until it is asked for and closes it again', async () => {
+    const { user, writeText } = renderXRoutes({
+      [roundsRoute]: { body: { rounds: [] } },
+      [channelRoute]: { status: 404, body: {} },
+    })
+    const prompt = await copyWith(user, writeText, 'Copiar prompt')
+    const open = screen.getByRole('button', { name: '▸ Ver o prompt' })
+    const text = document.querySelector('pre') as HTMLPreElement
+
+    expect(open).toHaveAttribute('aria-expanded', 'false')
+    expect(text).toHaveAttribute('aria-hidden', 'true')
+    expect(text.textContent).toBe(prompt)
+
+    await user.click(open)
+
+    const close = screen.getByRole('button', { name: '▾ Ocultar o prompt' })
+    expect(close).toHaveAttribute('aria-expanded', 'true')
+    expect(text).toHaveAttribute('aria-hidden', 'false')
+
+    await user.click(close)
+
+    expect(text).toHaveAttribute('aria-hidden', 'true')
+  })
+
+  it('opens the prompt to copy by hand when the clipboard refuses', async () => {
+    const { user, writeText } = renderXRoutes({
+      [roundsRoute]: { body: { rounds: [] } },
+      [channelRoute]: { status: 404, body: {} },
+    })
+    writeText.mockRejectedValue(new Error('denied'))
+
+    await user.click(await findEnabledButton('Copiar prompt'))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
+    expect(screen.getByRole('button', { name: '▾ Ocultar o prompt' })).toBeInTheDocument()
+    expect(document.querySelector('pre')).toHaveAttribute('aria-hidden', 'false')
+    expect(document.querySelector('pre')).toHaveTextContent(PROJECT_ID)
   })
 
   it('locks the prompt and links to the competitors while the list is not approved', async () => {
@@ -159,6 +196,9 @@ describe('XPage without a round', () => {
     expect(link).toHaveAttribute('href', `/projects/${PROJECT_ID}/competitors`)
     expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Aprove a lista/ })).toBeDisabled()
+    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(EMPTY_STEPS)
+    expect(screen.queryByRole('button', { name: /Ver o prompt/ })).not.toBeInTheDocument()
+    expect(document.querySelector('pre')).not.toBeInTheDocument()
   })
 
   it('keeps the old synthesis of the channel below the prompt', async () => {
