@@ -91,6 +91,7 @@ export * from '@domain/competitor-analysis/application/utils/build-x-round-summa
 export * from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-indicators'
 export * from '@domain/competitor-analysis/application/utils/build-x-indicators/x-indicator'
 export * from '@domain/competitor-analysis/application/utils/check-x-round'
+export * from '@domain/competitor-analysis/application/utils/get-x-mention-group'
 export * from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 export * from '@domain/competitor-analysis/application/utils/order-x-competitors'
 export * from '@domain/competitor-analysis/application/utils/convert-x-content'

@@ -1,5 +1,7 @@
 import { Entity, ID } from '@domain/base'
 
+export const X_COLLECTION_FORMAT = 2
+
 export enum XTool {
   GROK_BOT = 'grok-bot',
   CLAUDE_CODE = 'claude-code',
