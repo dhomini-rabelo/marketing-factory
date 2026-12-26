@@ -1,0 +1,68 @@
+{
+  "hashtags": [
+    {
+      "pg": 1,
+      "tema": 2,
+      "hashtag": "meetingnotes",
+      "idioma_da_busca": "en"
+    }
+  ],
+  "links": [
+    {
+      "pg": 1,
+      "tema": 2,
+      "codigo": "DgFw8w-xrJD",
+      "link": "https://www.instagram.com/p/DgFw8w-xrJD/",
+      "n": 1,
+      "tipo": "video"
+    },
+    {
+      "pg": 1,
+      "tema": 2,
+      "codigo": "DY5X72kxE-4",
+      "link": "https://www.instagram.com/p/DY5X72kxE-4/",
+      "n": 2,
+      "tipo": "carrossel"
+    }
+  ],
+  "videos": [],
+  "abas": [
+    {
+      "pg": 2,
+      "tema": 2,
+      "autor": "exemplo.criadora",
+      "seguidores": 12000,
+      "idioma": "en"
+    }
+  ],
+  "itens": [
+    {
+      "pg": 2,
+      "tema": 2,
+      "link": "https://www.instagram.com/reel/De9-rsAB-SD/",
+      "n": 1,
+      "autor": "exemplo.criadora",
+      "views_aba_com_login": {
+        "texto": "8 mil",
+        "valor": 8000
+      }
+    }
+  ],
+  "nao_medido": [
+    {
+      "item": "Dex7_dYBDo4_",
+      "motivo": "link ilegível na grade"
+    }
+  ],
+  "nao_entendidas": [],
+  "partes": {
+    "2": {
+      "data_da_leitura": "2026-12-26"
+    }
+  },
+  "fechamento": {
+    "PAGINAS_NA_ORDEM": "1 https://www.instagram.com/explore/tags/meetingnotes/\n2 https://www.instagram.com/exemplo.criadora/reels/",
+    "INICIO_E_FIM": "14:00:00 a 14:20:00 (horário de Brasília, UTC-3)",
+    "TOTAL_DE_REGISTROS": "7"
+  }
+}

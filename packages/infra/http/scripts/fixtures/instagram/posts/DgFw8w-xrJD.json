@@ -1,0 +1,41 @@
+{
+  "codigo": "DgFw8w-xrJD",
+  "link": "https://www.instagram.com/p/DgFw8w-xrJD/",
+  "tema": 2,
+  "tema_confirmado": true,
+  "origem": "hashtag",
+  "hashtag": "meetingnotes",
+  "motivo_escolha": "posição 1 na grade de #meetingnotes",
+  "data": "2026-11-24",
+  "data_origem": "calculada pelo código do link (regra não oficial)",
+  "tipo": "GraphVideo",
+  "conta": "exemplo.autor",
+  "conta_e_marca": false,
+  "seguidores": 41300,
+  "visualizacoes": 95000,
+  "curtidas": 5400,
+  "comentarios": 80,
+  "duracao_s": 42.1,
+  "primeira_frase": "Stop taking notes",
+  "legenda_trecho": "Meeting notes without typing",
+  "hashtags_da_legenda": [
+    "meetingnotes"
+  ],
+  "marcas_citadas": [],
+  "idioma_fala": {
+    "idioma": "en"
+  },
+  "idioma_autor": "en",
+  "fala": [
+    {
+      "ini": 0,
+      "fim": 1,
+      "texto": "Stop taking notes"
+    }
+  ],
+  "lido_em": "2026-12-26T15:40:00-03:00",
+  "leitura_visual": {
+    "feita": false
+  },
+  "nao_medido": {}
+}

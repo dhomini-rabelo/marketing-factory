@@ -25,7 +25,7 @@ const FORMATS_BY_TYPE: Record<string, InstagramFormat> = {
   carrossel: InstagramFormat.CAROUSEL,
 }
 
-type SessionBlock = z.input<typeof instagramSessionBlockSchema>
+export type SessionBlock = z.input<typeof instagramSessionBlockSchema>
 
 type SessionRecord = NonNullable<SessionBlock['records']>[number]
 

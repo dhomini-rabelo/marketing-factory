@@ -115,7 +115,7 @@ export type PostFilesReading = {
 }
 
 export function readPostFiles(folderPath: string): PostFilesReading {
-  const files = listPostFiles(join(folderPath, POSTS_FOLDER))
+  const files = listPostFiles(folderPath)
   const authors = readTabAuthors(folderPath)
   const reading: PostFilesReading = {
     posts: [],
@@ -136,7 +136,9 @@ export function readPostFiles(folderPath: string): PostFilesReading {
   return reading
 }
 
-function listPostFiles(postsPath: string): PostFile[] {
+export function listPostFiles(folderPath: string): PostFile[] {
+  const postsPath = join(folderPath, POSTS_FOLDER)
+
   return readdirSync(postsPath)
     .filter((fileName) => fileName.endsWith(JSON_EXTENSION))
     .sort()
