@@ -9,6 +9,7 @@ import {
   TiktokQueryStatus,
   type TiktokCompetitorSheet,
   type TiktokCompetitorsStudy,
+  TiktokEvidenceWarning,
 } from '@/api/models/tiktok-round-data'
 import {
   makeTiktokAnnotationEvidence,
@@ -403,6 +404,25 @@ describe('repeated criticisms', () => {
     expect(screen.getByText('lida sobre 3 marcas: Acme, Beta, Gama')).toBeInTheDocument()
     expect(screen.queryByText(/forte/)).not.toBeInTheDocument()
     expect(screen.queryByText('same brand twice')).not.toBeInTheDocument()
+  })
+
+  it('says how many sources were seen only in the search', () => {
+    const evidences = [
+      makeTiktokWebEvidence({ warnings: [TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH] }),
+      makeTiktokWebEvidence({ url: 'https://example.com/opened' }),
+    ]
+
+    renderChapter({
+      criticisms: [{ ...criticism, evidences, criticism: 'shared by three', brands: ['Acme', 'Beta', 'Gama'] }],
+    })
+
+    expect(screen.getByText('visto só na busca: 1 de 2 fontes')).toBeInTheDocument()
+  })
+
+  it('says nothing about the search when every source was opened', () => {
+    renderChapter({ criticisms: [{ ...criticism, criticism: 'shared by three', brands: ['Acme', 'Beta', 'Gama'] }] })
+
+    expect(screen.queryByText(/visto só na busca/)).not.toBeInTheDocument()
   })
 
   it('says no criticism was seen in three brands', () => {
