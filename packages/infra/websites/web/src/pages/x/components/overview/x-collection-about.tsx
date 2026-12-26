@@ -1,3 +1,4 @@
+import { XMissingReason } from '@/api/models/x'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XCollectionEntryDetails } from '@/pages/x/components/overview/x-collection-entry'
 import { XOverviewSection } from '@/pages/x/components/overview/x-overview-section'
@@ -7,6 +8,15 @@ import { summarizeXCollection } from '@/pages/x/utils/x-collection'
 
 export function XCollectionAbout() {
   const { round } = useXRound()
+  const unread = round.missing.competitors.filter((item) => !item.stages).map(({ name }) => name)
+  const absent = [
+    unread.length > 0 && `Ainda não lidas: ${unread.join(', ')}`,
+    round.missing.category === XMissingReason.NOT_SAVED && 'Categoria: ainda não lida',
+    round.missing.category === XMissingReason.PARTIAL && 'Categoria: lida só em parte',
+    round.missing.creators === XMissingReason.NOT_SAVED && 'Criadores: ainda não lidos',
+    round.missing.creators === XMissingReason.PARTIAL && 'Criadores: lidos só em parte',
+    round.missing.synthesis && 'A síntese ainda não foi escrita',
+  ].filter(Boolean)
   const { postsSeen, posts, signals, entries } = summarizeXCollection(round)
   const totals = [
     { label: 'posts vistos', value: postsSeen },
@@ -16,7 +26,7 @@ export function XCollectionAbout() {
   ]
 
   return (
-    <XOverviewSection title="Sobre esta coleta">
+    <XOverviewSection title="O que foi lido">
       <dl className="flex flex-wrap gap-x-5 gap-y-1.5">
         {totals.map(({ label, value }) => (
           <div key={label}>
@@ -25,6 +35,13 @@ export function XCollectionAbout() {
           </div>
         ))}
       </dl>
+      {absent.length > 0 && (
+        <ul aria-label="O que não foi lido" className="grid gap-1 text-[13px] text-ink-2">
+          {absent.map((item) => (
+            <li key={String(item)}>{item}</li>
+          ))}
+        </ul>
+      )}
       {entries.length > 0 && (
         <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">
           <XDetails

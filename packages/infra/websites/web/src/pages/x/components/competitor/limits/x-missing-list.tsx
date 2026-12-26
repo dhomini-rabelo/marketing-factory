@@ -1,24 +1,28 @@
-import type { XLimits } from '@/api/models/x-competitor'
-import { XDetails } from '@/pages/x/components/common/x-details'
-import { getXMissingFieldLabel } from '@/pages/x/utils/x-limits'
+import type { XCompetitor } from '@/api/models/x'
+import { XCollectionGap } from '@/pages/x/components/overview/x-collection-gap'
 
 type XMissingListProps = {
-  missing: XLimits['missing']
+  competitor: XCompetitor
 }
 
-export function XMissingList({ missing }: XMissingListProps) {
+export function XMissingList({ competitor }: XMissingListProps) {
+  const { missing } = competitor.limits
+
   return (
     <div className="grid gap-1">
       <h4 className="font-bold">O que faltou</h4>
       {missing.length === 0 && <p className="text-ink-2">Nada faltou</p>}
       {missing.length > 0 && (
-        <div className="rounded-2 bg-card shadow-1">
+        <ul
+          aria-label="O que faltou"
+          className="grid gap-1.5 rounded-2 bg-card px-3.5 py-2.5 shadow-1"
+        >
           {missing.map((item, index) => (
-            <XDetails key={index} summary={getXMissingFieldLabel(item.field)}>
-              <p>{item.reason}</p>
-            </XDetails>
+            <li key={index}>
+              <XCollectionGap field={item.field} competitor={competitor} />
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </div>
   )

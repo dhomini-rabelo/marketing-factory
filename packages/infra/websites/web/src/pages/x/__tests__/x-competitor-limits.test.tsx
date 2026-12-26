@@ -174,19 +174,20 @@ describe('ritmo e limites do concorrente no X', () => {
     expect(section.getByText(text)).toBeTruthy()
   })
 
-  it('lista o que faltou, uma linha por campo, que abre o motivo', async () => {
+  it('lista o que faltou, uma linha por campo, sem o texto do coletor nem chave interna', async () => {
     const missing = [
       { field: 'representatives', reason: 'o X limitou a busca' },
       { field: 'campo novo', reason: 'não apareceu' },
     ]
-    const { section, user } = await open({ limits: { postsSeen: 0, notes: null, missing } })
+    const { section } = await open({ limits: { postsSeen: 0, notes: null, missing } })
 
-    const summary = section.getByText('Quem fala pela empresa')
-    expect(summary.closest('details')?.open).toBe(false)
-    await user.click(summary)
-    expect(summary.closest('details')?.open).toBe(true)
-    expect(summary.closest('details')?.textContent).toContain('o X limitou a busca')
-    expect(section.getByText('campo novo')).toBeTruthy()
+    const list = section.getByRole('list', { name: 'O que faltou' })
+    const lines = within(list).getAllByRole('listitem')
+    expect(lines).toHaveLength(2)
+    expect(lines[0].textContent).toContain('Quem fala pela empresa:')
+    expect(lines[1].textContent).toContain('Parte da coleta:')
+    expect(list.textContent).not.toContain('o X limitou a busca')
+    expect(list.textContent).not.toContain('campo novo')
     expect(section.queryByText('Nada faltou')).toBeNull()
   })
 

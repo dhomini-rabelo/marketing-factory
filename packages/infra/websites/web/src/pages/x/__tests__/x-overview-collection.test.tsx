@@ -12,7 +12,7 @@ import {
 } from '@/pages/x/__tests__/x-util-fixtures'
 import { XCollectionAbout } from '@/pages/x/components/overview/x-collection-about'
 
-const TITLE = 'Sobre esta coleta'
+const TITLE = 'O que foi lido'
 
 const competitor = buildCompetitor({
   collectedAt: '2026-12-10T12:00:00.000Z',
@@ -94,7 +94,7 @@ describe('X overview about this collection', () => {
     })
 
     expect(section.getByRole('list', { name: 'Lacunas: tl;dv', hidden: true })).toHaveTextContent(
-      'Salvos: o X não mostra',
+      'Salvos: Procuramos e não achamos salvos.',
     )
   })
 
@@ -107,10 +107,10 @@ describe('X overview about this collection', () => {
     expect(section.getByText('· lido em 10/12/2026 · posts vistos: 1.200')).toBeInTheDocument()
     expect(section.queryByText('A busca avançada parou de carregar.')).not.toBeInTheDocument()
     expect(section.getByRole('list', { name: 'Lacunas: tl;dv' })).toHaveTextContent(
-      'Menções: Sem tempo para as menções',
+      'Menções: Procuramos e não achamos menções.',
     )
     expect(section.getByRole('list', { name: 'Etapas não terminadas: tl;dv' })).toHaveTextContent(
-      'melhores posts: A leitura parou antes do fim',
+      'melhores posts: leitura interrompida',
     )
   })
 
@@ -118,5 +118,37 @@ describe('X overview about this collection', () => {
     const section = await renderSection({ synthesis: buildSynthesis() })
 
     expect(section.getByText('· escrita em 20/12/2026')).toBeInTheDocument()
+  })
+
+  it.each([
+    [XStageStatus.NOT_STARTED, 'A procura por pessoas ainda não começou.', 'Procuramos'],
+    [XStageStatus.DONE, 'Procuramos e não achamos quem fala pela empresa.', 'ainda não começou'],
+    [XStageStatus.INTERRUPTED, 'Leitura interrompida. Vai mostrar quem fala', 'Procuramos'],
+  ])('says what happened to a %s people search without the collector text', async (status, text, other) => {
+    const section = await renderSection({
+      competitors: [
+        buildCompetitor({
+          stages: buildStages(XStageStatus.DONE, { [XStage.PEOPLE]: status }),
+          limits: {
+            postsSeen: 0,
+            notes: null,
+            missing: [{ field: 'representatives', reason: 'Ninguém encontrado' }],
+          },
+        }),
+      ],
+    })
+
+    const list = section.getByRole('list', { name: 'Lacunas: tl;dv', hidden: true })
+    expect(list).toHaveTextContent(text)
+    expect(list).not.toHaveTextContent(other)
+    expect(list).not.toHaveTextContent('Ninguém encontrado')
+  })
+
+  it('lists the companies and documents that were not read', async () => {
+    const section = await renderSection({ competitors: [competitor] })
+
+    const list = section.getByRole('list', { name: 'O que não foi lido' })
+    expect(list).toHaveTextContent('Ainda não lidas:')
+    expect(list).toHaveTextContent('A síntese ainda não foi escrita')
   })
 })

@@ -15,7 +15,7 @@ export function XLimitsSection({ competitor }: XLimitsSectionProps) {
       <XWeeklyRhythm competitor={competitor} />
       <XCoverageList competitor={competitor} />
       <XSearchCheckLine searchCheck={competitor.searchCheck} />
-      <XMissingList missing={competitor.limits.missing} />
+      <XMissingList competitor={competitor} />
     </section>
   )
 }
