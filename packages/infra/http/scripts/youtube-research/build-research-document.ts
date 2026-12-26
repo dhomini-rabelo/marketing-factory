@@ -15,6 +15,8 @@ import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
 import { readComments, readStatements } from './read-discussion'
 import { readSearches, readSuggestions, readVideoTypes } from './read-market'
+import { readTopicReadings } from './read-topic-readings'
+import { readTopics } from './read-topics'
 import { readVideos } from './read-videos'
 import { ResearchSource } from './research-source'
 import { createAccentRestorer } from './restore-accents'
@@ -55,6 +57,13 @@ export function buildResearchDocument(
   const source = new ResearchSource(databasePath)
   const collectedAt = readCollectedAt(source)
   const suggestions = readSuggestions(source)
+  const curatedSummaries = readVideoSummaries(collectionDirectory)
+  const chaptersDirectory = join(collectionDirectory, 'chapters')
+  const topics = readTopics(source, accents, {
+    referenceDay: collectedAt,
+    curatedSummaries,
+    readings: readTopicReadings(chaptersDirectory),
+  })
 
   const research: YoutubeResearchDocument = {
     collectedAt,
@@ -65,7 +74,7 @@ export function buildResearchDocument(
     },
     competitors: readCompetitors(source, settings.competitors),
     videos: readVideos(source, accents, {
-      curatedSummaries: readVideoSummaries(collectionDirectory),
+      curatedSummaries,
       corrections: readVideoCorrections(collectionDirectory),
       brands,
     }),
@@ -81,7 +90,8 @@ export function buildResearchDocument(
       withoutQuote: readCommentsWithoutQuote(collectionDirectory),
       brands,
     }),
-    chapters: readChapters(join(collectionDirectory, 'chapters')),
+    chapters: readChapters(chaptersDirectory),
+    ...(topics && { topics }),
   }
 
   source.close()
