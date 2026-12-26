@@ -63,10 +63,10 @@ type RenderOptions = {
 }
 
 function CurrentTab() {
-  const { chapterId, companyName } = useXNavigation()
+  const { focusTarget, companyName } = useXNavigation()
   return (
     <output aria-label="Aba atual">
-      {chapterId === 'companies' ? companyName : chapterId}
+      {focusTarget?.chapterId === 'companies' ? companyName : focusTarget?.chapterId}
     </output>
   )
 }

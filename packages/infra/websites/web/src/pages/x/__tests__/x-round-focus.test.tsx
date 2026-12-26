@@ -54,7 +54,7 @@ function TwoChapters() {
 
 function Screen() {
   const { state, actions } = useXRoundId()
-  const { chapterId, goTo } = useXNavigation()
+  const { goTo } = useXNavigation()
 
   return (
     <>
@@ -67,7 +67,6 @@ function Screen() {
       <button type="button" onClick={() => actions.setRoundId(null)}>
         Voltar à última
       </button>
-      <output aria-label="Aba atual">{chapterId}</output>
       <XChapterContext.Provider value="creators">
         <Target key={state.roundId ?? 'latest'} />
       </XChapterContext.Provider>
@@ -76,7 +75,7 @@ function Screen() {
 }
 
 describe('XNavigationProvider on another round', () => {
-  it('keeps the tab and does not focus the last proof again', async () => {
+  it('does not focus the last proof again', async () => {
     const { user } = renderWithProviders(
       <XNavigationProvider>
         <Screen />
@@ -88,7 +87,6 @@ describe('XNavigationProvider on another round', () => {
     await user.click(screen.getByRole('button', { name: 'Trocar de rodada' }))
 
     expect(screen.getByText('Item da prova')).not.toHaveFocus()
-    expect(screen.getByLabelText('Aba atual')).toHaveTextContent(X_CREATORS_DESTINATION.chapterId)
 
     await user.click(screen.getByRole('button', { name: 'Voltar à última' }))
 

@@ -16,7 +16,7 @@ export function XRoundPicker({ rounds }: XRoundPickerProps) {
   return (
     <select
       aria-label="Rodada"
-      className="max-w-full rounded-2 bg-card px-3 py-2 text-sm font-semibold shadow-1"
+      className="max-w-full rounded-2 bg-card px-2 py-1 text-[12.5px] font-semibold shadow-1"
       value={summary.id}
       onChange={(event) => actions.setRoundId(event.target.value)}
     >

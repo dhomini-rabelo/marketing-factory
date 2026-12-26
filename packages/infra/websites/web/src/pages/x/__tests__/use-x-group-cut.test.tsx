@@ -20,14 +20,12 @@ function renderGroupCut() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <XNavigationContext.Provider
       value={{
-        chapterId: 'overview',
         companyName: null,
         focusTarget:
           navigation.focusKey === null
             ? null
             : { ...X_OVERVIEW_DESTINATION, key: navigation.focusKey },
         focusRequest: navigation.focusRequest,
-        openChapter: () => undefined,
         selectCompany: () => undefined,
         goTo: () => undefined,
       }}

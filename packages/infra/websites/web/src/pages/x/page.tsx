@@ -7,7 +7,7 @@ export function XPage() {
 
   return (
     <XNavigationProvider>
-      <div className="px-4 pb-10 pt-5 sm:px-9">
+      <div className="px-6 pb-10 pt-5">
         <nav aria-label="Caminho" className="mb-2 text-[13px] text-ink-3">
           <Link to={`/projects/${projectId}`} className="text-ink-2">
             Projeto

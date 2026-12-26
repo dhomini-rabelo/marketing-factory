@@ -12,9 +12,17 @@ export async function openXCompetitor(
   const view = renderXRounds([buildRound({ competitors: [competitor], ...round })], {
     indicators: buildIndicators(indicators),
   })
-  const tabs = await screen.findByRole('navigation', { name: /concorrentes/ })
-  await view.user.click(within(tabs).getByRole('button', { name: new RegExp(`^${NAME}`) }))
-  const tab = within(screen.getByRole('region', { name: NAME }))
+  const picker = await screen.findByRole('group', { name: 'Empresa' })
+  await view.user.click(within(picker).getByRole('button', { name: new RegExp(`^${NAME}`) }))
+  const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
+
+  for (const part of chapter.queryAllByRole('button', { expanded: false })) {
+    if (part.parentElement?.id.startsWith('x-empresas-')) {
+      await view.user.click(part)
+    }
+  }
+
+  const tab = within(chapter.getByRole('region', { name: NAME }))
   const section = (name: string) => within(tab.getByRole('region', { name }))
 
   return { ...view, tab, section }

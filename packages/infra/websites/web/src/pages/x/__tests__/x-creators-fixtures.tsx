@@ -91,12 +91,10 @@ export function renderXSection(section: ReactElement, options: RenderSectionOpti
     >
       <XNavigationContext.Provider
         value={{
-          chapterId: 'creators',
           companyName: null,
           focusTarget:
             focusKey === null ? null : { ...X_CREATORS_DESTINATION, key: focusKey },
           focusRequest: 0,
-          openChapter: vi.fn(),
           selectCompany: vi.fn(),
           goTo,
         }}

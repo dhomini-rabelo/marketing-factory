@@ -1,7 +1,9 @@
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { XComparisonNumbers } from '@/pages/x/components/overview/x-comparison-numbers'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { describeXAccountGap } from '@/pages/x/utils/x-account-gap'
+import { X_CHAPTERS } from '@/pages/x/utils/x-chapters'
 import type { MouseEvent } from 'react'
 
 type XComparisonRowProps = {
@@ -16,6 +18,7 @@ export function XComparisonRow({ name }: XComparisonRowProps) {
 
   function open() {
     selectCompany(name)
+    scrollToSection(X_CHAPTERS.companies.anchor)
   }
 
   function openFromRow(event: MouseEvent<HTMLTableRowElement>) {

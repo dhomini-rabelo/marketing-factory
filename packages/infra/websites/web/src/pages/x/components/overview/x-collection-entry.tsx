@@ -13,7 +13,7 @@ type XCollectionEntryDetailsProps = {
 export function XCollectionEntryDetails({ entry }: XCollectionEntryDetailsProps) {
   const { label, collectedAt, limits, openStages } = entry
   const missing = limits?.missing ?? []
-  const hasNothingDeclared = !limits?.notes && missing.length === 0 && openStages.length === 0
+  const hasNothingDeclared = missing.length === 0 && openStages.length === 0
 
   return (
     <XDetails
@@ -28,7 +28,6 @@ export function XCollectionEntryDetails({ entry }: XCollectionEntryDetailsProps)
         </span>
       }
     >
-      {limits?.notes && <p>{limits.notes}</p>}
       {missing.length > 0 && (
         <ul aria-label={`Lacunas: ${label}`} className="grid gap-1.5 [overflow-wrap:anywhere]">
           {missing.map((item, index) => (
@@ -47,7 +46,7 @@ export function XCollectionEntryDetails({ entry }: XCollectionEntryDetailsProps)
           ))}
         </ul>
       )}
-      {hasNothingDeclared && <p className="text-ink-2">Sem notas, lacunas ou etapas em aberto</p>}
+      {hasNothingDeclared && <p className="text-ink-2">Sem lacunas ou etapas em aberto</p>}
     </XDetails>
   )
 }

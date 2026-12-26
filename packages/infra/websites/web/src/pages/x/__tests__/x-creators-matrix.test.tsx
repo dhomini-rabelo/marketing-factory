@@ -2,8 +2,8 @@ import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { XSearchStatus } from '@/api/models/x-competitor'
 import { XCreatorType, XDisclosure } from '@/api/models/x-round-document'
+import { XCreatorsChapter } from '@/pages/x/components/chapters/creators/x-creators-chapter'
 import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
-import { XCreatorsTab } from '@/pages/x/components/creators/x-creators-tab'
 import {
   listXCreatorTools,
   matchesXCreatorFilter,
@@ -45,7 +45,7 @@ describe('ferramentas de um criador', () => {
 })
 
 describe('quem fala de quê', () => {
-  it('sums up creators, videos and declared ads at the top of the tab', () => {
+  it('sums up creators, videos and declared ads at the top of the chapter', () => {
     const creators = buildCreatorsDocument({
       creators: [
         buildCreator({
@@ -53,7 +53,7 @@ describe('quem fala de quê', () => {
         }),
       ],
     })
-    renderXSection(<XCreatorsTab />, { round: { creators } })
+    renderXSection(<XCreatorsChapter />, { round: { creators } })
 
     expect(
       screen.getByText('1 criador, 2 vídeos, 1 com publicidade declarada'),
@@ -136,8 +136,8 @@ describe('quem fala de quê', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('keeps the chosen cell pressed inside the tab', async () => {
-    const { user } = renderXSection(<XCreatorsTab />)
+  it('keeps the chosen cell pressed inside the chapter', async () => {
+    const { user } = renderXSection(<XCreatorsChapter />)
 
     await user.click(screen.getByRole('button', { name: 'Ensino, tl;dv: 1' }))
 
