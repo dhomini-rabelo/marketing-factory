@@ -1,36 +1,28 @@
 {
   "opening": {
-    "question": "O que as seis marcas prometem, onde decepcionam e como tratam o Brasil?",
+    "question": "O que as seis marcas publicam nos próprios canais do YouTube, e com que resultado?",
     "answers": {
-      "home": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara quantos clientes tem no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
-      "abroad": "Nota automática e começo grátis viraram o básico, então as marcas disputam o que vem depois da reunião: tarefas, e-mail, vendas e ligação com o ChatGPT e o Claude. As críticas atingem essa promessa, porque nomes, prazos e responsáveis errados passam para o resumo."
+      "home": "Quase nada é feito para quem fala português: dos 707 vídeos vistos nos seis canais, só 2 têm título no idioma, um da Fireflies e um da MeetGeek, e um terceiro é duvidoso. Nas buscas em português pelo nome da marca, só a MeetGeek tem vídeo próprio entre os cinco primeiros resultados.",
+      "abroad": "A maioria dos vídeos tem pouco público: 430 dos 707 vistos ficam abaixo de mil visualizações. Alguns passam de um milhão quase sem curtidas, o que combina com anúncio, mas nada confirma que houve. A Tactiq é a exceção: três dos seus quatro vídeos mais vistos têm cerca de 3 curtidas por mil visualizações."
     },
     "certainty": "medium",
-    "certaintyReason": "Promessas e a maior parte dos preços vêm das próprias marcas, que são fonte interessada. As críticas vêm de vídeos, comentários e avaliações escolhidos: provam que o problema existe, não com que frequência. Em português são poucas falas por marca.",
+    "certaintyReason": "Visualizações e curtidas são públicas, mas não mostram se houve anúncio. O idioma foi visto só pelo título, e os canais da tl;dv e da Fathom foram lidos por amostra. O que as marcas dizem sobre comissão e parceria vem delas mesmas, que são fonte interessada.",
     "unknowns": [
-      {
-        "item": "Com que frequência cada queixa acontece em cada marca",
-        "searchedIn": "avaliações públicas, comentários e vídeos, lidos por amostra"
-      },
-      {
-        "item": "Qual das seis transcreve melhor o português do Brasil",
-        "searchedIn": "páginas das marcas e vídeos lidos, onde não achamos teste das seis em português"
-      },
-      {
-        "item": "Se a Otter transcreve português hoje",
-        "searchedIn": "página de preços, App Store, Google Play e dois vídeos, que se contradizem"
-      },
-      {
-        "item": "Quantos clientes pagantes cada marca tem no Brasil",
-        "searchedIn": "páginas das marcas e buscas na web; só a tl;dv declara um número"
-      },
-      {
-        "item": "O que clientes brasileiros dizem de Fireflies, Fathom e MeetGeek em sites de avaliação",
-        "searchedIn": "lojas de aplicativos e sites de avaliação lidos; o consumidor.gov.br e fóruns não foram consultados"
-      },
       {
         "item": "Que resultado cada marca tem com o próprio canal no YouTube",
         "searchedIn": "páginas de programa das marcas e três buscas na web"
+      },
+      {
+        "item": "Se as marcas pagaram anúncio para os vídeos mais vistos",
+        "searchedIn": "visualizações e curtidas públicas dos vídeos oficiais, que não mostram se houve anúncio"
+      },
+      {
+        "item": "Quanto tempo as pessoas assistem aos vídeos das marcas",
+        "searchedIn": "dados públicos dos vídeos, que não trazem essa informação"
+      },
+      {
+        "item": "O que há no resto dos canais da tl;dv e da Fathom",
+        "searchedIn": "lista de vídeos dos canais, da qual vimos 23 de 985 na tl;dv e 22 de 215 na Fathom"
       }
     ]
   },
