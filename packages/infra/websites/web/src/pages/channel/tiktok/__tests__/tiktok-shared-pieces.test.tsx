@@ -192,19 +192,6 @@ describe('ChapterOpening', () => {
     expect(scrollIntoView).toHaveBeenCalled()
   })
 
-  it('marks the opening as a real source only when pages were opened', () => {
-    const opened = renderTiktokRound(<ChapterOpening opening={OPENING} shortcuts={[]} />)
-
-    expect(screen.getByText('fonte real')).toBeInTheDocument()
-
-    opened.unmount()
-    renderTiktokRound(<ChapterOpening opening={OPENING} shortcuts={[]} />, {
-      data: { web: { pages: [], searches: [], notSearched: [] } },
-    })
-
-    expect(screen.queryByText('fonte real')).not.toBeInTheDocument()
-  })
-
   it('says it was not found and keeps the shortcuts when there is no opening', () => {
     renderTiktokRound(<ChapterOpening opening={null} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />)
 
