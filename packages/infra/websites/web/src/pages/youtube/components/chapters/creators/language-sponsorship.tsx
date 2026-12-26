@@ -1,5 +1,6 @@
 import { formatCount } from '@/pages/seo/utils/format-count'
 import { SponsoredBrandRow } from '@/pages/youtube/components/chapters/creators/sponsored-brand-row'
+import { CardPill } from '@/pages/youtube/components/study/card-pill'
 import { DataTable } from '@/pages/youtube/components/study/data-table'
 import type { LanguagePayers } from '@/pages/youtube/utils/creator-summary'
 import { LANGUAGE_LABELS } from '@/pages/youtube/utils/youtube-labels'
@@ -9,9 +10,10 @@ export function LanguageSponsorship({ language, payers }: LanguagePayers) {
   const videoCount = payers.reduce((total, payer) => total + payer.videos.length, 0)
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2 rounded-3 bg-card p-3 shadow-1">
       <h5 className="text-[12.5px] font-semibold">
-        {label} · {formatCount(videoCount, 'vídeo', 'vídeos')}
+        <CardPill>{label}</CardPill>
+        {` · ${formatCount(videoCount, 'vídeo', 'vídeos')}`}
       </h5>
       <DataTable label={label} columns={['Quem paga', 'Vídeos', 'Onde']}>
         {payers.map(({ brand, videos }) => (

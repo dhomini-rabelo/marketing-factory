@@ -4,6 +4,7 @@ import { cn } from '@/layout/utils/styles'
 type PageTabBarProps = {
   label: string
   tabs: { path: string; label: string }[]
+  className?: string
 }
 
 function getTabClassName({ isActive }: { isActive: boolean }) {
@@ -13,11 +14,11 @@ function getTabClassName({ isActive }: { isActive: boolean }) {
   )
 }
 
-export function PageTabBar({ label, tabs }: PageTabBarProps) {
+export function PageTabBar({ label, tabs, className }: PageTabBarProps) {
   const { search } = useLocation()
 
   return (
-    <nav aria-label={label} className="mx-9 mt-4 flex flex-wrap gap-1.5 border-b border-line">
+    <nav aria-label={label} className={cn('mx-9 mt-4 flex flex-wrap gap-1.5 border-b border-line', className)}>
       {tabs.map((tab) => (
         <NavLink key={tab.path} to={{ pathname: tab.path, search }} end className={getTabClassName}>
           {tab.label}

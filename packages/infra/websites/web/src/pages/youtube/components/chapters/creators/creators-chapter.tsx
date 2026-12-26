@@ -8,6 +8,7 @@ import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
 import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
+import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
 
 const CREATORS_PARTS: ChapterPartLink[] = [
   { id: 'criadores-tipos', label: 'Quem são' },
@@ -30,7 +31,7 @@ export function CreatorsChapter({ research }: { research: YoutubeResearch }) {
         <FindingPair findings={creators.earnings} />
         <Sponsorship videos={research.videos} />
       </ChapterPart>
-      <ChapterPart id="criadores-pagamentos" title="Quanto se paga">
+      <ChapterPart id="criadores-pagamentos" title="Quanto se paga" note={OPEN_ROW_NOTE}>
         <PaymentsTable payments={creators.payments} />
       </ChapterPart>
       <ChapterPart id="criadores-lista" title="Todos os criadores">

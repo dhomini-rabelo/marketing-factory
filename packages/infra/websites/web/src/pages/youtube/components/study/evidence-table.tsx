@@ -25,7 +25,7 @@ export function EvidenceTable({ label, columns, rows }: EvidenceTableProps) {
           {label}: {NOT_FOUND_TEXT}
         </p>
       ) : (
-        <DataTable label={label} columns={[...columns, 'Fonte']}>
+        <DataTable label={label} columns={[...columns, 'Fonte']} hasActionColumn>
           {state.visibleItems.map((row) => (
             <ExpandableRow key={row.id} cells={row.cells}>
               <EvidenceList evidences={row.evidences} />

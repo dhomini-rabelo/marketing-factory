@@ -11,7 +11,7 @@ export function ChapterNav({ children }: { children: ReactNode }) {
   const navRef = useCenteredItem(state.currentId)
 
   return (
-    <div className="sticky top-0 z-20 -mx-9 flex h-12 items-stretch justify-between gap-3 border-b border-line bg-bg px-9 shadow-1 max-xl:h-auto max-xl:flex-col max-xl:gap-0">
+    <div className="sticky top-0 z-20 -mx-6 flex h-12 items-stretch justify-between gap-3 border-b border-line bg-bg px-6 shadow-1 max-xl:h-auto max-xl:flex-col max-xl:gap-0">
       <nav ref={navRef} aria-label="Capítulos da pesquisa" className="relative flex items-stretch max-xl:h-11 max-xl:overflow-x-auto">
         {chapters.map((chapter) => (
           <button

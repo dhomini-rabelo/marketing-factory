@@ -10,9 +10,9 @@ export function ProfileTable({ profiles }: { profiles: CompetitorsChapter['profi
       {profiles.length === 0 ? (
         <p className="text-[12.5px] font-semibold text-attention">Posição de cada um: {NOT_FOUND_TEXT}</p>
       ) : (
-        <DataTable label="Posição de cada um" columns={['Marca', 'Promessa', 'Para quem', 'Preço', 'Detalhe']}>
+        <DataTable label="Posição de cada um" columns={['Marca', 'Promessa', 'Para quem', 'Preço', 'Detalhe']} hasActionColumn>
           {profiles.map((profile) => (
-            <ExpandableRow key={profile.brand} cells={[profile.brand, profile.promise.text, profile.audience.text, profile.pricing.text]}>
+            <ExpandableRow key={profile.brand} actionLabel="detalhe" cells={[profile.brand, profile.promise.text, profile.audience.text, profile.pricing.text]}>
               <ProfileDetail profile={profile} />
             </ExpandableRow>
           ))}

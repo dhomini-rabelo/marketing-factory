@@ -12,7 +12,7 @@ import { ChapterNav } from '@/pages/youtube/components/study/chapter-nav'
 
 export function ResearchChapters({ research }: { research: YoutubeResearch }) {
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-8 break-words [contain:inline-size]">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-5 break-words [contain:inline-size]">
       <ChapterNav>
         <span>
           Coletada em <b>{formatCalendarDate(research.collectedAt)}</b>
@@ -20,14 +20,16 @@ export function ResearchChapters({ research }: { research: YoutubeResearch }) {
         <span>· {formatNumber(research.sample.videosRead)} vídeos lidos</span>
         <span>· {formatNumber(research.sample.commentsAnalyzed)} comentários</span>
       </ChapterNav>
-      <SummaryChapter research={research} />
-      <MarketChapter research={research} />
-      <CustomersChapter research={research} />
-      <CompetitorsChapter research={research} />
-      <ChannelChapter research={research} />
-      <ContentChapter research={research} />
-      <CreatorsChapter research={research} />
-      <OpportunitiesChapter research={research} />
+      <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
+        <SummaryChapter research={research} />
+        <MarketChapter research={research} />
+        <CustomersChapter research={research} />
+        <CompetitorsChapter research={research} />
+        <ChannelChapter research={research} />
+        <ContentChapter research={research} />
+        <CreatorsChapter research={research} />
+        <OpportunitiesChapter research={research} />
+      </div>
     </div>
   )
 }

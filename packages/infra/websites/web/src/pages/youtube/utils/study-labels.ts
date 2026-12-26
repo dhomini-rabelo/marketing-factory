@@ -59,12 +59,14 @@ export const USED_BY_LABELS: Record<CustomersChapter['vocabulary'][number]['used
   press: 'imprensa',
 }
 
-export const PROMISE_REACH_LABELS: Record<CompetitorsChapter['promises'][number]['reach'], string> = {
-  all: 'todas',
-  several: 'várias',
-  one: 'uma só',
-  none: 'nenhuma',
+export const PROMISE_REACH_TITLES: Record<CompetitorsChapter['promises'][number]['reach'], string> = {
+  all: 'Todas prometem',
+  several: 'Várias prometem',
+  one: 'Só uma promete',
+  none: 'Nenhuma promete',
 }
+
+export const OPEN_ROW_NOTE = 'abra a linha para ver as fontes'
 
 export const FOR_BUSINESSES_LABELS: Record<ChannelChapter['cases'][number]['forBusinesses'], string> = {
   yes: 'sim',

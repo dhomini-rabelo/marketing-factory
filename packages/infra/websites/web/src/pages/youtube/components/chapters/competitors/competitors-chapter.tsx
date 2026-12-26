@@ -7,11 +7,12 @@ import { COMPETITORS_PARTS } from '@/pages/youtube/components/chapters/competito
 import { MentionNumbersTable } from '@/pages/youtube/components/chapters/competitors/mention-numbers-table'
 import { OtherBrandsTable } from '@/pages/youtube/components/chapters/competitors/other-brands-table'
 import { ProfileTable } from '@/pages/youtube/components/chapters/competitors/profile-table'
-import { PromisesTable } from '@/pages/youtube/components/chapters/competitors/promises-table'
+import { PromiseMap } from '@/pages/youtube/components/chapters/competitors/promise-map'
 import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening'
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
+import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
 
 export function CompetitorsChapter({ research }: { research: YoutubeResearch }) {
   const chapter = research.chapters.competitors
@@ -20,11 +21,11 @@ export function CompetitorsChapter({ research }: { research: YoutubeResearch }) 
   return (
     <ChapterSection chapterId="competitors">
       <ChapterOpening opening={chapter.opening} parts={Object.values(COMPETITORS_PARTS)} />
-      <ChapterPart id={COMPETITORS_PARTS.positions.id} title={COMPETITORS_PARTS.positions.label}>
+      <ChapterPart id={COMPETITORS_PARTS.positions.id} title={COMPETITORS_PARTS.positions.label} note="abra a linha para ver o detalhe">
         <ProfileTable profiles={chapter.profiles} />
       </ChapterPart>
-      <ChapterPart id={COMPETITORS_PARTS.promises.id} title={COMPETITORS_PARTS.promises.label}>
-        <PromisesTable promises={chapter.promises} />
+      <ChapterPart id={COMPETITORS_PARTS.promises.id} title={COMPETITORS_PARTS.promises.label} note="abra “fonte” para ver de onde vem cada promessa">
+        <PromiseMap promises={chapter.promises} />
       </ChapterPart>
       <ChapterPart id={COMPETITORS_PARTS.numbers.id} title={COMPETITORS_PARTS.numbers.label}>
         <ChannelNumbersTable competitors={research.competitors} />
@@ -33,7 +34,7 @@ export function CompetitorsChapter({ research }: { research: YoutubeResearch }) 
       <ChapterPart id={COMPETITORS_PARTS.details.id} title={COMPETITORS_PARTS.details.label}>
         <CompetitorAccordion research={research} />
       </ChapterPart>
-      <ChapterPart id={COMPETITORS_PARTS.brazil.id} title={COMPETITORS_PARTS.brazil.label}>
+      <ChapterPart id={COMPETITORS_PARTS.brazil.id} title={COMPETITORS_PARTS.brazil.label} note={OPEN_ROW_NOTE}>
         <BrazilTable brands={chapter.brazil} />
       </ChapterPart>
       <ChapterPart id={COMPETITORS_PARTS.criticisms.id} title={COMPETITORS_PARTS.criticisms.label}>
@@ -43,7 +44,7 @@ export function CompetitorsChapter({ research }: { research: YoutubeResearch }) 
       <ChapterPart id={COMPETITORS_PARTS.ownChannel.id} title={COMPETITORS_PARTS.ownChannel.label}>
         <FindingPair findings={chapter.ownChannelUse} />
       </ChapterPart>
-      <ChapterPart id={COMPETITORS_PARTS.otherBrands.id} title={COMPETITORS_PARTS.otherBrands.label}>
+      <ChapterPart id={COMPETITORS_PARTS.otherBrands.id} title={COMPETITORS_PARTS.otherBrands.label} note={OPEN_ROW_NOTE}>
         <OtherBrandsTable brands={chapter.otherBrands} />
       </ChapterPart>
     </ChapterSection>

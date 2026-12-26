@@ -6,6 +6,7 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
+import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
 
 const MARKET_PARTS = [
   { id: 'mercado-uso', label: 'Quem usa' },
@@ -23,13 +24,13 @@ export function MarketChapter({ research }: { research: YoutubeResearch }) {
       <ChapterPart id="mercado-uso" title="Quem usa">
         <FindingPair findings={market.usage} />
       </ChapterPart>
-      <ChapterPart id="mercado-tamanho" title="Tamanho e crescimento">
+      <ChapterPart id="mercado-tamanho" title="Tamanho e crescimento" note={OPEN_ROW_NOTE}>
         <MarketSizesTable sizes={market.sizes} />
       </ChapterPart>
-      <ChapterPart id="mercado-alternativas" title="No lugar de uma ferramenta">
+      <ChapterPart id="mercado-alternativas" title="No lugar de uma ferramenta" note={OPEN_ROW_NOTE}>
         <MarketAlternativesTable alternatives={market.alternatives} />
       </ChapterPart>
-      <ChapterPart id="mercado-regras" title="Regras">
+      <ChapterPart id="mercado-regras" title="Regras" note={OPEN_ROW_NOTE}>
         <MarketRules rules={market.rules} />
       </ChapterPart>
     </ChapterSection>

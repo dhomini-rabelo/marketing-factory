@@ -6,6 +6,7 @@ import { ChapterOpening } from '@/pages/youtube/components/study/chapter-opening
 import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
+import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
 
 const CHANNEL_PARTS = [
   { id: 'canal-peso', label: 'Peso na escolha' },
@@ -23,14 +24,14 @@ export function ChannelChapter({ research }: { research: YoutubeResearch }) {
       <ChapterPart id="canal-peso" title="Peso na escolha">
         <FindingPair findings={channel.influence} />
       </ChapterPart>
-      <ChapterPart id="canal-estudos" title="O que os estudos medem">
+      <ChapterPart id="canal-estudos" title="O que os estudos medem" note={OPEN_ROW_NOTE}>
         <ChannelMeasuresTable measures={channel.measures} />
       </ChapterPart>
       <ChapterPart id="canal-busca" title="Quem ocupa a busca">
         <FindingPair findings={channel.searchOccupation} />
         <SearchExplorer searches={research.searches} suggestions={research.suggestions} />
       </ChapterPart>
-      <ChapterPart id="canal-casos" title="Casos de software">
+      <ChapterPart id="canal-casos" title="Casos de software" note={OPEN_ROW_NOTE}>
         <ChannelCasesTable cases={channel.cases} />
       </ChapterPart>
     </ChapterSection>

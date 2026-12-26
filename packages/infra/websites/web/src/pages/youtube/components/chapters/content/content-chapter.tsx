@@ -8,6 +8,7 @@ import { ChapterPart } from '@/pages/youtube/components/study/chapter-part'
 import { ChapterSection } from '@/pages/youtube/components/study/chapter-section'
 import { FindingPair } from '@/pages/youtube/components/study/finding-pair'
 import type { ChapterPartLink } from '@/pages/youtube/utils/chapters'
+import { OPEN_ROW_NOTE } from '@/pages/youtube/utils/study-labels'
 
 const CONTENT_PARTS: ChapterPartLink[] = [
   { id: 'conteudo-construcao', label: 'Como são feitos os que rendem' },
@@ -25,7 +26,7 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
       <ChapterPart id="conteudo-construcao" title="Como são feitos os que rendem">
         <FindingPair findings={content.construction} />
       </ChapterPart>
-      <ChapterPart id="conteudo-assuntos" title="Assuntos">
+      <ChapterPart id="conteudo-assuntos" title="Assuntos" note={OPEN_ROW_NOTE}>
         <ThemesTable themes={content.themes} />
       </ChapterPart>
       <ChapterPart id="conteudo-formatos" title="Formatos">
