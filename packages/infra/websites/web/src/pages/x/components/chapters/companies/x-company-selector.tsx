@@ -37,7 +37,8 @@ export function XCompanySelector({ round, selected }: XCompanySelectorProps) {
             {situation && (
               <>
                 <span aria-hidden="true" className={cn('size-2 rounded-full', situation.className)} />
-                <span className="sr-only">, {situation.text}</span>
+                <span className="sr-only">,</span>{' '}
+                <span className="text-[12px] font-normal">{situation.text}</span>
               </>
             )}
           </button>

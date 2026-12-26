@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { XConclusion } from '@/api/models/x-round-document'
 import { ChapterOpeningCard } from '@/layout/components/research/chapter-opening-card'
 import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { XDetails } from '@/pages/x/components/common/x-details'
 import { XProofList } from '@/pages/x/components/common/x-proof-list'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { listXChapterClaims, type XChapterClaim } from '@/pages/x/utils/x-chapter-claims'
@@ -9,6 +10,7 @@ import { describeXMissingStep, listXChapterGaps } from '@/pages/x/utils/x-chapte
 import { type XChapterId, X_CHAPTERS } from '@/pages/x/utils/x-chapters'
 import { isXGapsClosed } from '@/pages/x/utils/x-gaps'
 import { X_CERTAINTY_LABELS } from '@/pages/x/utils/x-labels'
+import { toXEvidence } from '@/pages/x/utils/x-proofs'
 
 type XChapterOpeningProps = {
   id: XChapterId
@@ -58,13 +60,27 @@ function XConclusionAnswer({ conclusion }: { conclusion: XConclusion }) {
   )
 }
 
-function XClaimAnswers({ claims, note }: { claims: XChapterClaim[]; note: string | null }) {
+type XClaimAnswersProps = {
+  claims: XChapterClaim[]
+  note: string | null
+  hasProofs: boolean
+}
+
+function XClaimAnswers({ claims, note, hasProofs }: XClaimAnswersProps) {
   return (
     <>
       {claims.map((item, index) => (
         <div key={index} className={ANSWER_CLASS_NAME}>
           {item.company !== null && <p className="text-[12px] text-ink-3">{item.company}</p>}
           <p className="text-[16px] font-semibold">{item.claim}</p>
+          {hasProofs && item.company !== null && item.evidenceUrls.length > 0 && (
+            <XDetails summary="Ver os posts e as frases">
+              <XProofList
+                evidence={toXEvidence(item.evidenceUrls)}
+                competitor={item.company}
+              />
+            </XDetails>
+          )}
         </div>
       ))}
       {note !== null && <p className="text-[12.5px] text-ink-3">{note}</p>}
@@ -98,7 +114,13 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
       {conclusions.map((conclusion, index) => (
         <XConclusionAnswer key={index} conclusion={conclusion} />
       ))}
-      {claims.length > 0 && <XClaimAnswers claims={claims} note={describeClaimsNote()} />}
+      {claims.length > 0 && (
+        <XClaimAnswers
+          claims={claims}
+          note={describeClaimsNote()}
+          hasProofs={id === 'companies'}
+        />
+      )}
       {conclusions.length === 0 && claims.length === 0 && (
         <div className={ANSWER_CLASS_NAME}>
           <p className="text-[16px] font-semibold">Ainda não dá para responder.</p>

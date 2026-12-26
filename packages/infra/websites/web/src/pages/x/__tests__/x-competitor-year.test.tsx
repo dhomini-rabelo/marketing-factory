@@ -13,7 +13,7 @@ import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicator } from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
-const SECTION = 'O que rende e o que não rende'
+const YEAR = 'Ritmo no ano'
 function rowOf(section: ReturnType<typeof within>, range: string) {
   return section.getByRole('row', { name: new RegExp(range) })
 }
@@ -46,7 +46,7 @@ describe('aba do concorrente: o ano em quatro partes', () => {
         buildPostIndicator(5, { quarter: 4, quarterRank: 1, interactions: 500 }),
       ],
     })
-    const performance = section(SECTION)
+    const performance = section(YEAR)
     const table = within(performance.getByRole('region', { name: 'Trimestres' }))
     const [, ...rows] = table.getAllByRole('row')
 
@@ -87,7 +87,7 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       },
     })
     const { section } = await openXCompetitor(competitor)
-    const card = (range: string) => within(rowOf(section(SECTION), range))
+    const card = (range: string) => within(rowOf(section(YEAR), range))
 
     expect(card(RANGES[0]).getByText('Procurado nas duas abas: nenhum post')).toBeInTheDocument()
     expect(card(RANGES[1]).getByText('Não deu para procurar')).toBeInTheDocument()
@@ -103,7 +103,7 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       ),
     })
     const { section } = await openXCompetitor(competitor, {}, { tool: XTool.CLAUDE_CODE })
-    const performance = section(SECTION)
+    const performance = section(YEAR)
 
     const heading = await performance.findByRole('heading', { name: 'O ano em quatro partes' })
     const year = within(heading.parentElement as HTMLElement)
@@ -127,12 +127,12 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       { posts: [buildPostIndicator(1, { quarter: 1, quarterRank: 1, interactions: 9 })] },
       { tool: XTool.CLAUDE_CODE },
     )
-    const card = (range: string) => within(rowOf(section(SECTION), range))
+    const card = (range: string) => within(rowOf(section(YEAR), range))
 
-    expect(rowOf(section(SECTION), RANGES[0])).toHaveTextContent('Interações: 9')
+    expect(rowOf(section(YEAR), RANGES[0])).toHaveTextContent('Interações: 9')
     expect(card(RANGES[0]).queryByText('não fazia parte desta leitura')).not.toBeInTheDocument()
     expect(card(RANGES[1]).getByText('não fazia parte desta leitura')).toBeInTheDocument()
-    expect(section(SECTION).queryByText('Ainda não procurado')).not.toBeInTheDocument()
+    expect(section(YEAR).queryByText('Ainda não procurado')).not.toBeInTheDocument()
   })
 
   it('mostra o que se repete em dois trimestres ou mais', async () => {
@@ -144,7 +144,7 @@ describe('aba do concorrente: o ano em quatro partes', () => {
         buildIndicator({ key: key('theme/Resumos%20de%20IA'), value: 2, sample: 4 }),
       ],
     })
-    const repeats = within(section(SECTION).getByRole('list', { name: 'O que se repete' }))
+    const repeats = within(section(YEAR).getByRole('list', { name: 'O que se repete' }))
     const [first, second, third] = repeats.getAllByRole('listitem')
 
     expect(first).toHaveTextContent('Demonstração aparece entre os 3 mais fortes em 3 de 4')

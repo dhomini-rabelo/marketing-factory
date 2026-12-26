@@ -1,4 +1,4 @@
-import { within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { XStage, XStageStatus } from '@/api/models/x'
 import {
@@ -177,15 +177,15 @@ describe('aba do concorrente: posts por dentro', () => {
       summary: [{ claim: 'Humor rende', evidenceUrls: [postUrl(1)], useForUs: 'Testar humor' }],
     })
     const view = await openXCompetitor(competitor, { posts: indicators })
-    const summary = view.section('Resumo')
+    const opening = within(screen.getByRole('region', { name: 'Empresas' }))
     const allPosts = view.tab.getByRole('region', { name: 'Todos os posts' })
 
     const element = view.tab.getByRole('region', { name: SECTION })
 
     expect(within(element).queryByText('Post numero 1')).toBeNull()
 
-    await view.user.click(summary.getByText('Ver os posts e as frases'))
-    await view.user.click(summary.getByRole('button', { name: /Post numero 1/ }))
+    await view.user.click(opening.getByText('Ver os posts e as frases'))
+    await view.user.click(opening.getByRole('button', { name: /Post numero 1/ }))
 
     const row = within(allPosts)
       .getByText('Post numero 1', { selector: 'summary *' })

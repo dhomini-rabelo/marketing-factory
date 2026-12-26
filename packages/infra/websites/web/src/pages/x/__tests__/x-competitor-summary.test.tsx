@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { XProfileStatus } from '@/api/models/x-competitor'
 import { buildFoundCompetitor, NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
@@ -21,8 +21,9 @@ describe('aba do concorrente: resumo', () => {
     expect(summary.getByRole('link', { name: '@tldv' })).toBeInTheDocument()
     expect(summary.getByText(/selo dourado · Coleta completa/)).toBeInTheDocument()
     expect(summary.getByText(/Recentes: 02\/09\/2026 a 01\/12\/2026/)).toBeInTheDocument()
-    expect(summary.getByText('Vídeo curto rende')).toBeInTheDocument()
-    expect(summary.queryByText(/Gravar trechos/)).not.toBeInTheDocument()
+    const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
+    expect(chapter.getByText('Vídeo curto rende')).toBeInTheDocument()
+    expect(chapter.queryByText(/Gravar trechos/)).not.toBeInTheDocument()
     expect(await summary.findByText('38,5')).toBeInTheDocument()
     expect(summary.getAllByText('não calculado')).toHaveLength(4)
   })
