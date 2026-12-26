@@ -25,6 +25,10 @@ describe('countBrandsInQuotes', () => {
     expect(countBrandsInQuotes(makePoint(['Otter', 'otter', 'Fireflies', 'tl;dv']), BRANDS)).toBe(3)
   })
 
+  it('matches a brand whatever its punctuation and however long the product name is', () => {
+    expect(countBrandsInQuotes(makePoint(['tldv', 'Otter.ai Business', 'Meet Geek']), BRANDS)).toBe(3)
+  })
+
   it('leaves products outside the brand list out', () => {
     const point = makePoint(['Transkriptor (fora das 6)', 'várias ferramentas', ''])
 

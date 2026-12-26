@@ -3,6 +3,10 @@ import { describeAbsence } from '@/pages/channel/tiktok/components/chapters/summ
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 
 export function WebReading({ web }: { web: TiktokWebResearch }) {
+  const openedCount = web.pages.filter((page) => page.opened).length
+  const unopenedCount = web.pages.length - openedCount
+  const searchCount = web.searches.length
+
   return (
     <section
       aria-label="O que foi lido na web"
@@ -10,8 +14,10 @@ export function WebReading({ web }: { web: TiktokWebResearch }) {
     >
       <div className="grid content-start gap-2">
         <p className="text-[13px] text-ink-2">
-          <b className="mr-1.5 font-brand text-[28px] font-extrabold text-ink">{web.pages.length}</b>
-          aberturas de página e <b className="text-ink">{web.searches.length}</b> buscas na web
+          <b className="mr-1.5 font-brand text-[28px] font-extrabold text-ink">{openedCount}</b>{' '}
+          {openedCount === 1 ? 'página lida' : 'páginas lidas'}
+          {unopenedCount > 0 && `, ${unopenedCount} ${unopenedCount === 1 ? 'não abriu' : 'não abriram'}`} e{' '}
+          <b className="text-ink">{searchCount}</b> {searchCount === 1 ? 'busca' : 'buscas'} na web
         </p>
         <p>
           <SourceMark kind="web" />

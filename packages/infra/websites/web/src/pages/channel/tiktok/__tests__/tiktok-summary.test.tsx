@@ -60,11 +60,24 @@ describe('summary chapter', () => {
     renderTiktokRound(<SummarySection />, { data: makeData({ web: { ...web, notSearched } }) })
 
     const reading = screen.getByRole('region', { name: 'O que foi lido na web' })
-    expect(reading).toHaveTextContent('4aberturas de página e 1 buscas na web')
+    expect(reading).toHaveTextContent('4 páginas lidas e 1 busca na web')
     expect(reading).toHaveTextContent('forums: não pesquisado: limite atingido')
     expect(reading).toHaveTextContent('review page: não coletado: o site bloqueou')
     expect(reading).toHaveTextContent('price page: não achado nas páginas abertas')
     expect(reading).not.toHaveTextContent('não coletado: não achado')
+  })
+
+  it('counts apart the pages that did not open', () => {
+    const { web } = makeTiktokRoundData()
+    const pages = [
+      { url: 'https://example.com/read', competitor: null, opened: true },
+      { url: 'https://example.com/blocked', competitor: null, opened: false },
+    ]
+    renderTiktokRound(<SummarySection />, { data: makeData({ web: { ...web, pages, searches: [] } }) })
+
+    expect(screen.getByRole('region', { name: 'O que foi lido na web' })).toHaveTextContent(
+      '1 página lida, 1 não abriu e 0 buscas na web',
+    )
   })
 
   it('shows the queries done per block and lists what is missing', () => {

@@ -62,6 +62,31 @@ describe('market chapter', () => {
     expect(within(brazil).getByText('brazilian consultants use it')).toBeVisible()
   })
 
+  it('shows in each column only the evidence of that market for a use seen in both', async () => {
+    renderMarket({
+      usage: [
+        {
+          dimension: TiktokUsageDimension.SECTOR,
+          label: 'law firms',
+          evidences: [
+            makeTiktokWebEvidence({ statement: 'brazilian lawyers use it' }),
+            makeTiktokWebEvidence({ statement: 'foreign lawyers use it', market: TiktokEvidenceMarket.ABROAD }),
+          ],
+        },
+      ],
+    })
+
+    const brazil = screen.getByRole('heading', { name: 'Brasil' }).parentElement as HTMLElement
+    const abroad = screen.getByRole('heading', { name: 'Exterior e país não informado' }).parentElement as HTMLElement
+    await userEvent.click(within(brazil).getByText('law firms'))
+    await userEvent.click(within(abroad).getByText('law firms'))
+
+    expect(within(brazil).getByText('brazilian lawyers use it')).toBeVisible()
+    expect(brazil).not.toHaveTextContent('foreign lawyers use it')
+    expect(within(abroad).getByText('foreign lawyers use it')).toBeVisible()
+    expect(abroad).not.toHaveTextContent('brazilian lawyers use it')
+  })
+
   it('puts the size estimates side by side with the difference and no average', async () => {
     renderMarket({
       sizes: [

@@ -5,6 +5,8 @@ import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-eviden
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 
+const toBareText = (text: string) => text.replace(/^[\s"'“”‘’]+|[\s"'“”‘’.]+$/g, '').toLowerCase()
+
 type CustomersVocabularyProps = {
   heading: string
   market: TiktokMarket
@@ -26,7 +28,7 @@ export function CustomersVocabulary({ heading, market, expressions }: CustomersV
           <li key={`${index}:${expression}`} className="grid gap-0.5 border-t border-line py-1.5 first:border-t-0">
             <p className="text-[12px]">
               <span className="mr-1.5 text-[11px] font-bold uppercase text-ink-3">{usedBy}</span>
-              {!evidence.statement.includes(expression) && <b className="mr-1.5">“{expression}”</b>}
+              {toBareText(evidence.statement) !== toBareText(expression) && <b className="mr-1.5">“{expression}”</b>}
               <b>Revela:</b> {reveals}
             </p>
             <WebEvidence evidence={evidence} />

@@ -93,6 +93,8 @@ describe('explainEmpty', () => {
     ['Tactiq', 22],
     ['tl;dv', 17],
     ['fireflies.ai', 18],
+    ['Fireflies', 18],
+    ['Otter', 19],
     ['Another brand', 23],
   ])('looks up the commercial library query of %s', (competitorName, queryNumber) => {
     const round = makeRound({ unseen: [queryNumber] })

@@ -291,7 +291,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `points[].quotes` | lista | evidência web, com os limites abaixo |
 | `points[].quotes[].statement` | texto, até 200 | frase literal do cliente |
 | `points[].quotes[].translation` | texto ou `null`, até 200 | tradução |
-| `points[].quotes[].product` | texto | produto de que o cliente fala |
+| `points[].quotes[].product` | texto | produto de que o cliente fala; sendo uma marca com ficha, o nome igual ao da ficha |
 | `vocabulary` | lista | expressões usadas |
 | `vocabulary[].expression` | texto | a expressão |
 | `vocabulary[].market` | mercado | |

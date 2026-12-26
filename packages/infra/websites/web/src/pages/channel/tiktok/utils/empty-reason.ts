@@ -39,7 +39,10 @@ const MARKET_QUERIES: Record<
 
 function findCompetitorQuery(competitorName: string): number {
   const queries = SCRIPT_BLOCKS.find((block) => block.id === COMMERCIAL_LIBRARY_BLOCK)?.queries ?? []
-  const brandQuery = queries.find((query) => query.word.toLowerCase() === competitorName.toLowerCase())
+  const name = competitorName.toLowerCase()
+  const brandQuery = queries.find((query) =>
+    [query.word, query.fallbackWord].some((word) => word?.toLowerCase() === name),
+  )
 
   return brandQuery?.number ?? OTHER_BRAND_QUERY
 }

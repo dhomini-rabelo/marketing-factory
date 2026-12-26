@@ -78,15 +78,18 @@ describe('customers chapter', () => {
     expect(within(desires).getAllByRole('link')[0]).toHaveAttribute('href', expect.stringContaining('https://'))
   })
 
-  it('does not count brands for a reason to switch and says when a point has no quote', () => {
+  it('counts brands for a reason to switch only when one of them is quoted', () => {
+    const kind = TiktokCustomerPointKind.SWITCH_REASON
     renderCustomers({
       points: [
-        makePoint({ kind: TiktokCustomerPointKind.SWITCH_REASON, summary: 'price went up' }),
+        makePoint({ kind, summary: 'price went up' }),
+        makePoint({ kind, market: TiktokMarket.ABROAD, summary: 'left for another', quotes: [makeQuote('Elsewhere')] }),
         makePoint({ summary: 'no words kept', quotes: [] }),
       ],
     })
 
-    expect(getColumn('clientes-trocas', 'Brasil')).not.toHaveTextContent('marcas')
+    expect(getColumn('clientes-trocas', 'Brasil')).toHaveTextContent('price went up · visto em 1 das 3 marcas')
+    expect(getColumn('clientes-trocas', 'Exterior')).not.toHaveTextContent('marcas')
     expect(getColumn('clientes-desejos', 'Brasil')).toHaveTextContent('no words kept · sem frase gravada')
   })
 
@@ -125,7 +128,7 @@ describe('customers chapter', () => {
       market: TiktokMarket.BRAZIL,
       usedBy: TiktokExpressionAuthor.PRESS_AND_BRANDS,
       reveals: `meaning ${index + 1}`,
-      evidence: makeTiktokWebEvidence({ statement: index === 0 ? '"term 1"' : 'a review' }),
+      evidence: makeTiktokWebEvidence({ statement: index === 0 ? '"term 1"' : `a review about term ${index + 1}` }),
     }))
     renderCustomers({ vocabulary })
 
@@ -133,7 +136,7 @@ describe('customers chapter', () => {
     const [first, second] = within(words).getAllByRole('listitem')
     expect(first).toHaveTextContent('imprensa e marcasRevela: meaning 1')
     expect(first.textContent?.match(/term 1/g)).toHaveLength(1)
-    expect(second).toHaveTextContent('term 2')
+    expect(second).toHaveTextContent('“term 2”')
     expect(within(second).getByRole('link')).toBeInTheDocument()
     expect(words).not.toHaveTextContent('term 6')
 
@@ -142,13 +145,29 @@ describe('customers chapter', () => {
     expect(words).toHaveTextContent('term 10')
   })
 
-  it('lists what also blocks adoption apart from customer quotes', () => {
+  it('lists what also blocks adoption apart from customer quotes, Brazil apart from abroad', () => {
     renderCustomers({
-      blockers: [makeTiktokWebEvidence({ statement: 'IT forbids recording bots', sourceName: 'security blog' })],
+      blockers: [
+        makeTiktokWebEvidence({
+          statement: 'IT forbids recording bots',
+          sourceName: 'security blog',
+          market: TiktokEvidenceMarket.ABROAD,
+        }),
+        makeTiktokWebEvidence({ statement: 'consent is required by law', market: TiktokEvidenceMarket.BRAZIL }),
+        makeTiktokWebEvidence({ statement: 'nobody said where', market: TiktokEvidenceMarket.UNSTATED }),
+      ],
     })
 
-    const list = getColumn('clientes-trocas', 'O que também trava a adoção (não é frase de cliente)')
-    expect(list).toHaveTextContent('IT forbids recording bots · security blog')
+    const brazil = getColumn('clientes-trocas', 'Trava a adoção no Brasil (não é frase de cliente)')
+    const elsewhere = getColumn(
+      'clientes-trocas',
+      'Trava a adoção no exterior ou país não informado (não é frase de cliente)',
+    )
+    expect(brazil).toHaveTextContent('consent is required by law')
+    expect(brazil).not.toHaveTextContent('IT forbids recording bots')
+    expect(elsewhere).toHaveTextContent('IT forbids recording bots · security blog')
+    expect(elsewhere).toHaveTextContent('nobody said where')
+    expect(elsewhere).not.toHaveTextContent('consent is required by law')
   })
 
   it('keeps the question, where it was searched and every part when nothing was found', () => {

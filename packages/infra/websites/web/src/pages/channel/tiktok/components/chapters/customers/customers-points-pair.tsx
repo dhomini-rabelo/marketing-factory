@@ -16,9 +16,11 @@ type CustomersPointsPairProps = {
 
 function describeReach(point: TiktokCustomerPoint, brands: string[]) {
   if (point.quotes.length === 0) return 'sem frase gravada'
-  if (point.kind === TiktokCustomerPointKind.SWITCH_REASON || brands.length === 0) return undefined
+  if (brands.length === 0) return undefined
 
   const seen = countBrandsInQuotes(point, brands)
+
+  if (seen === 0 && point.kind === TiktokCustomerPointKind.SWITCH_REASON) return undefined
 
   return seen === 0 ? `só em produto fora das ${brands.length} marcas` : `visto em ${seen} das ${brands.length} marcas`
 }
