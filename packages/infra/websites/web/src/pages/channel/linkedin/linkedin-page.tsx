@@ -12,6 +12,7 @@ import { ChannelNotFound } from '@/pages/channel/components/channel-not-found'
 import { ChannelScore } from '@/pages/channel/components/channel-score'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
 import { AnalysisSection } from '@/pages/channel/linkedin/components/analysis/analysis-section'
+import { AnalysisTopNav } from '@/pages/channel/linkedin/components/analysis/analysis-top-nav'
 import { AspectBlocksWithPosts } from '@/pages/channel/linkedin/components/aspect-blocks-with-posts'
 import { CompetitorsSection } from '@/pages/channel/linkedin/components/competitors-section'
 import { LinkedinNotCollected } from '@/pages/channel/linkedin/components/linkedin-not-collected'
@@ -63,31 +64,36 @@ export function LinkedinChannelPage() {
   const researchStatus = buildResearchStatus(approved, fullRequest.state.competitors)
 
   return (
-    <div className="grid content-start gap-5 px-9 pb-10 pt-7">
-      {statusPanel}
-      <ChannelHeader
-        projectId={projectId}
-        channelName={CHANNEL_NAME}
-        collectedAt={analysis.collectedAt}
-        findingsByAspect={findingsByAspect}
-        titleAddon={<OriginSeal />}
-      />
-      {analysis.partial && <PartialNotice />}
-      <AnalysisSection
-        analysis={analysisRequest}
-        approvedCount={researchStatus.approvedTotal}
-        latestCollectedAt={researchStatus.latestCollectedAt}
-      />
-      <div className="grid grid-cols-2 gap-4">
-        <ChannelScore score={analysis.score} rationale={analysis.rationale} />
-        <BestContent bestContent={analysis.bestContent} />
+    <div className="px-9 pb-10 pt-7">
+      <div className="grid content-start gap-5">
+        {statusPanel}
+        <ChannelHeader
+          projectId={projectId}
+          channelName={CHANNEL_NAME}
+          collectedAt={analysis.collectedAt}
+          findingsByAspect={findingsByAspect}
+          titleAddon={<OriginSeal />}
+        />
+        {analysis.partial && <PartialNotice />}
       </div>
-      <AspectBlocksWithPosts findingsByAspect={findingsByAspect} entries={entries} />
-      {entries.length > 0 ? (
-        <CompetitorsSection entries={entries} hasError={fullRequest.state.hasError} />
-      ) : (
-        <LinkedinPostsNotSaved />
-      )}
+      <AnalysisTopNav analysis={analysisRequest} />
+      <div className="mt-5 grid content-start gap-5">
+        <AnalysisSection
+          analysis={analysisRequest}
+          approvedCount={researchStatus.approvedTotal}
+          latestCollectedAt={researchStatus.latestCollectedAt}
+        />
+        <div className="grid grid-cols-2 gap-4">
+          <ChannelScore score={analysis.score} rationale={analysis.rationale} />
+          <BestContent bestContent={analysis.bestContent} />
+        </div>
+        <AspectBlocksWithPosts findingsByAspect={findingsByAspect} entries={entries} />
+        {entries.length > 0 ? (
+          <CompetitorsSection entries={entries} hasError={fullRequest.state.hasError} />
+        ) : (
+          <LinkedinPostsNotSaved />
+        )}
+      </div>
     </div>
   )
 }

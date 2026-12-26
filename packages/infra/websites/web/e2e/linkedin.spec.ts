@@ -925,6 +925,13 @@ test.describe('linkedin channel page analysis section', () => {
   const stateNotice = (page: Page, state: string) => analysisSection(page).locator(`[data-estado="${state}"]`)
   const ANALYSIS_URL_PATTERN = '**/channels/linkedin/analysis'
 
+  async function captureViewportProof(page: Page, name: string): Promise<void> {
+    const directory = process.env.PROOF_SCREENSHOT_DIR
+    if (!directory) return
+    mkdirSync(directory, { recursive: true })
+    await page.screenshot({ path: `${directory}/${name}.png` })
+  }
+
   async function captureAnalysisProof(page: Page, name: string): Promise<void> {
     const directory = process.env.PROOF_SCREENSHOT_DIR
     if (!directory) return
@@ -1044,5 +1051,43 @@ test.describe('linkedin channel page analysis section', () => {
     await expect(part).not.toBeInViewport()
     await analysis.getByRole('navigation', { name: 'Partes da análise' }).getByRole('button', { name: 'Premissas' }).click()
     await expect(part).toBeInViewport()
+  })
+  test('S61 a barra de navegação fica fixa no topo ao rolar a página e o item ativo muda com a parte', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    await page.setViewportSize({ width: 1440, height: 700 })
+    await openLinkedinPage(page, projectId)
+
+    const bar = page.locator('[data-barra-fixa]')
+    const barItem = (name: string) => bar.getByRole('button', { name, exact: true })
+    const barHeight = (await bar.boundingBox())?.height ?? 0
+    await expect(bar).toBeVisible()
+    await expect(barItem('Resumo')).toHaveAttribute('aria-current', 'true')
+
+    await barItem('Recomendação').click()
+    const recommendation = analysisSection(page).locator('[data-parte="recomendacao"]')
+    await expect(recommendation).toBeInViewport()
+    await expect(barItem('Recomendação')).toHaveAttribute('aria-current', 'true')
+    await expect(barItem('Resumo')).not.toHaveAttribute('aria-current')
+    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
+    await expect
+      .poll(async () => (await recommendation.getByRole('heading', { level: 3 }).boundingBox())?.y ?? 0)
+      .toBeGreaterThanOrEqual(barHeight)
+    await captureViewportProof(page, 'r39-barra-recomendacao')
+
+    await barItem('Premissas').click()
+    await expect(analysisSection(page).locator('[data-parte="premissas"]')).toBeInViewport()
+    await expect(barItem('Premissas')).toHaveAttribute('aria-current', 'true')
+    await expect(barItem('Recomendação')).not.toHaveAttribute('aria-current')
+    await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
+    await captureViewportProof(page, 'r39-barra-premissas')
+  })
+
+  test('S62 sem análise gravada a barra de navegação não aparece', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+
+    await expect(stateNotice(page, 'vazio')).toBeVisible()
+    await expect(page.locator('[data-barra-fixa]')).toHaveCount(0)
   })
 })
