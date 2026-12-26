@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
+  TiktokCertainty,
   TiktokEvidenceMarket,
   TiktokOpeningKind,
   TiktokVideoGroup,
@@ -16,6 +17,7 @@ import {
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { ContentRealParts } from '@/pages/channel/tiktok/components/chapters/content/content-real-parts'
+import { ContentSection } from '@/pages/channel/tiktok/components/chapters/content/content-section'
 
 function makeData(content: Partial<TiktokContentStudy>) {
   return { content: { ...makeTiktokRoundData().content, describedVideos: [], studies: [], studyWarnings: [], ...content } }
@@ -156,5 +158,35 @@ describe('TikTok content chapter, published studies', () => {
     const part = getPart('Formatos: o que estudos publicados mediram')
     expect(within(part).getAllByText(/sem dado para o brasil/i)).toHaveLength(1)
     expect(part).toHaveTextContent('não achado nas páginas abertas')
+  })
+})
+
+describe('TikTok content chapter, opening', () => {
+  it('opens with the question and shortcuts, and shows the real videos before anything else', () => {
+    renderTiktokRound(<ContentSection />, {
+      data: makeData({
+        opening: {
+          question: 'O que funciona em vídeo?',
+          answers: { brazil: 'Resposta do Brasil', abroad: 'Resposta do exterior' },
+          certainty: TiktokCertainty.LOW,
+          certaintyReason: 'Poucas consultas.',
+          unknowns: [],
+        },
+      }),
+    })
+
+    expect(screen.getByText('Resposta do Brasil')).toBeInTheDocument()
+    const shortcuts = within(screen.getByRole('navigation', { name: 'Partes: O que funciona em vídeo?' }))
+    expect(shortcuts.getAllByRole('button').map((button) => button.textContent)).toEqual([
+      'Vídeos reais',
+      'Vídeos vetados',
+      'Leitura curta',
+      'Temas',
+      'Comunicação',
+      'Formatos e resultado',
+      'Anúncios e vídeos',
+    ])
+    const titles = screen.getAllByRole('heading', { level: 3 }).map((heading) => heading.textContent)
+    expect(titles.slice(0, 3)).toEqual(['Vídeos reais', 'Vídeos vetados', 'Formatos: o que estudos publicados mediram'])
   })
 })
