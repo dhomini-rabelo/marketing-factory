@@ -14,7 +14,7 @@ const bakery = {
 
 const FIXED_TERMS = /cally|tl;dv|fireflies|otter|fathom|meetgeek|tactiq|bra[sz]il|\bBRL\b|R\$|\b20\d{2}\b/i
 
-describe.each(['collection'] as const)('buildYoutubeResearchPrompts, %s prompt of a bakery in Portugal', (step) => {
+describe.each(['collection', 'analysis'] as const)('buildYoutubeResearchPrompts, %s prompt of a bakery in Portugal', (step) => {
   const prompt = buildYoutubeResearchPrompts(bakery)[step]
 
   it('carries the project, the approved competitors and the API address', () => {
@@ -57,6 +57,23 @@ describe('buildYoutubeResearchPrompts, collection step', () => {
   })
 })
 
+describe('buildYoutubeResearchPrompts, analysis step', () => {
+  const { analysis } = buildYoutubeResearchPrompts(bakery)
+
+  it('works only on what was collected and loads the research into the given API', () => {
+    expect(analysis).toContain('**Não peça nada novo ao YouTube:**')
+    expect(analysis).not.toContain('coletor.py --pasta')
+    expect(analysis).toContain(
+      `API_URL=${API_URL} pnpm exec tsx scripts/load-youtube-research.ts $P/pesquisa.sqlite padaria-ribeira`,
+    )
+  })
+
+  it('leaves the general market to the Início page', () => {
+    expect(analysis).toContain('pertencem à pesquisa de mercado da página de Início')
+    expect(analysis).not.toContain('market-research/chapters')
+  })
+})
+
 describe('buildYoutubeResearchPrompts', () => {
   it('ignores a trailing slash in the API url', () => {
     expect(buildYoutubeResearchPrompts({ ...bakery, apiUrl: `${API_URL}/` })).toEqual(buildYoutubeResearchPrompts(bakery))
@@ -80,10 +97,10 @@ describe('buildYoutubeResearchPrompts', () => {
   })
 
   it.each(['PROJECT_NAME', 'PROJECT_ID', 'COMPETITORS', 'API_URL'])('throws when a template loses the %s marker', (marker) => {
-    const collection = YOUTUBE_RESEARCH_PROMPT_TEMPLATES.collection.replaceAll(`{{${marker}}}`, '')
+    const analysis = YOUTUBE_RESEARCH_PROMPT_TEMPLATES.analysis.replaceAll(`{{${marker}}}`, '')
 
     expect(() =>
-      buildYoutubeResearchPrompts({ ...bakery, templates: { ...YOUTUBE_RESEARCH_PROMPT_TEMPLATES, collection } }),
+      buildYoutubeResearchPrompts({ ...bakery, templates: { ...YOUTUBE_RESEARCH_PROMPT_TEMPLATES, analysis } }),
     ).toThrow(`falta o marcador ${marker}`)
   })
 

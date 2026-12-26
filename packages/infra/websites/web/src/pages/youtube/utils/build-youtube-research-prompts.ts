@@ -9,7 +9,7 @@ type BuildYoutubeResearchPromptsInput = {
   apiUrl: string
 }
 
-export type YoutubeResearchPrompts = { collection: string }
+export type YoutubeResearchPrompts = { collection: string; analysis: string }
 
 function toSingleLine(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
@@ -33,6 +33,11 @@ export function buildYoutubeResearchPrompts(input: BuildYoutubeResearchPromptsIn
     collection: fillPromptTemplate({
       promptName: 'coleta do YouTube',
       template: input.templates.collection,
+      values,
+    }),
+    analysis: fillPromptTemplate({
+      promptName: 'análise do YouTube',
+      template: input.templates.analysis,
       values,
     }),
   }
