@@ -541,6 +541,22 @@ describe('CreateTiktokRoundUseCase', () => {
     await expect(create(data)).resolves.toBeDefined()
   })
 
+  it('refuses two suggested formats with the same title', async () => {
+    const data = makeTiktokRoundData()
+    const { title } = data.opportunities.formats[0]
+    data.opportunities.formats.push({ ...data.opportunities.formats[0] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'opportunities.formats[1].title',
+        code: TiktokRoundRule.DUPLICATED_FORMAT_TITLE,
+        variables: [title],
+      },
+    ])
+  })
+
   it.each([
     {
       field: 'opportunities.tests[0].inspiredByIds[0]',

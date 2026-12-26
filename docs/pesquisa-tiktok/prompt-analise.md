@@ -189,7 +189,7 @@ O formato completo está em docs/pesquisa-tiktok/rodada-api.md. Leia antes de mo
 - **`confirmed: true`** em criador exige `size`, `sizeDate` e `evidence` de página aberta, sem o aviso "visto só na busca".
 - **`numbers` preenchido** exige `declaredBy`. Consulta `notSeen` exige `reason`.
 - **"Muita busca, poucos vídeos: não mostra"** vai em `lowSupply` como `{ "missing": "a ferramenta não mostra" }`, nunca como `false`.
-- **Teste** exige `formatTitle` igual ao `title` de um item de `formats`, ao menos 1 item em `inspiredByIds`, nenhum deles vídeo vetado, e `publications` inteiro a partir de 1.
+- **Teste** exige `formatTitle` igual ao `title` de um item de `formats`, ao menos 1 item em `inspiredByIds`, nenhum deles vídeo vetado, e `publications` inteiro a partir de 1. Não repita o `title` entre os itens de `formats`.
 
 Se algum item for recusado, diga qual e por quê, corrija o que for seu e grave de novo. O que depender de mim, pergunte sem pedir que eu refaça as consultas.
 

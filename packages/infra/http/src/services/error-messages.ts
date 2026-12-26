@@ -26,6 +26,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     code: 'RULE_BROKEN',
     describeProblem: ([id]) => `repeats the id ${id}, give each item of the list its own id`,
   },
+  [TiktokRoundRule.DUPLICATED_FORMAT_TITLE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([title]) =>
+      `repeats the format title ${title}, give each suggested format its own title`,
+  },
   [TiktokRoundRule.TOO_MANY_PAGES]: {
     code: 'TOO_MANY',
     describeProblem: ([limit]) =>

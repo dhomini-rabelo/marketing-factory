@@ -100,6 +100,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe |
 | `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
 | `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
+| `RULE_BROKEN` | `repeats the format title` | um `title` por item de `opportunities.formats` |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 

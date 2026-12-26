@@ -329,6 +329,18 @@ describe('tiktok round routes', () => {
     ])
   })
 
+  it('refuses two suggested formats with the same title', async () => {
+    const [format] = buildTiktokRoundBody().opportunities.formats
+
+    await expectRejected(changeBody(['opportunities', 'formats', 1], format), [
+      [
+        'opportunities.formats[1].title',
+        'RULE_BROKEN',
+        `repeats the format title ${format.title}, give each suggested format its own title`,
+      ],
+    ])
+  })
+
   it('refuses an unknown field', async () => {
     await expectRejected(changeBody(['content', 'ads', 0, 'shares'], '10'), [
       ['content.ads[0].shares', 'UNKNOWN_FIELD', 'is not a field of this body, remove it'],
@@ -506,7 +518,11 @@ describe('tiktok round routes', () => {
         const body = buildTiktokRoundBody()
         const [item] = body.opportunities[list]
 
-        return changeBody(['opportunities', list], Array(length).fill(item), body)
+        const items = repeat<object>(item, length, (position) =>
+          list === 'formats' && position > 0 ? { title: `format ${position}` } : {},
+        )
+
+        return changeBody(['opportunities', list], items, body)
       }
 
       await expectRejected(buildBody(4), [
