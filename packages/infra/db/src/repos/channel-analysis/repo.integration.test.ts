@@ -183,6 +183,50 @@ describe('SqliteChannelAnalysisRepository', () => {
     expect(seoRows).toEqual({ total: 1 })
   })
 
+  it('reads the score and date of the seo row without turning it into a channel', async () => {
+    temp.database
+      .prepare(
+        `INSERT INTO channel_analyses
+           (id, project_id, channel, score, rationale, best_content_type,
+            best_content_evidence, best_content_basis, collected_at)
+         VALUES (?, ?, 'seo', 9, 'Old SEO note', 'guide', 'Most read', 'fact', '2026-11-19T12:03:35.000Z')`,
+      )
+      .run(createID().toValue(), projectId.toValue())
+
+    const seoScore = await repository.findSeoScore(projectId)
+
+    expect(seoScore).toEqual({ score: 9, collectedAt: new Date('2026-11-19T12:03:35.000Z') })
+    expect(await repository.listCollected(projectId)).toEqual([])
+  })
+
+  it('answers null for the seo score when the project has only other channels', async () => {
+    await repository.replaceForChannel(buildAnalysis({ projectId, channel: Channel.LINKEDIN, score: 6 }))
+
+    expect(await repository.findSeoScore(projectId)).toBeNull()
+  })
+
+  it('does not read the seo score saved for another project', async () => {
+    const other = Project.create({
+      name: 'Other',
+      platform: ProjectPlatform.WEB,
+      phase: ProjectPhase.NO_CUSTOMERS,
+      description: 'Other project',
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    })
+    await new SqliteProjectRepository(temp.database).create(other)
+    temp.database
+      .prepare(
+        `INSERT INTO channel_analyses
+           (id, project_id, channel, score, rationale, best_content_type,
+            best_content_evidence, best_content_basis, collected_at)
+         VALUES (?, ?, 'seo', 9, 'Old SEO note', 'guide', 'Most read', 'fact', '2026-11-19T12:03:35.000Z')`,
+      )
+      .run(createID().toValue(), other.id.toValue())
+
+    expect(await repository.findSeoScore(projectId)).toBeNull()
+  })
+
   it('accepts eight simultaneous writes of different channels from separate connections', async () => {
     const channels = [...CHANNEL_ORDER]
     const repositories = channels.map(() => new SqliteChannelAnalysisRepository(temp.reopen()))

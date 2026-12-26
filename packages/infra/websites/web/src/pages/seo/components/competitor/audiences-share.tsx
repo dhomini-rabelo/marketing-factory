@@ -3,7 +3,7 @@ import { AudienceExamplesDialog } from '@/pages/seo/components/competitor/audien
 import { AudienceRow } from '@/pages/seo/components/competitor/audience-row'
 import { TierChip } from '@/pages/seo/components/competitor/tier-chip'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { formatDecimal } from '@/pages/seo/utils/format-number'
+import { formatDecimal } from '@/pages/search-performance/utils/format-snapshot-values'
 import { MIN_CLASSIFIED_EXAMPLES, hasTierDivergence, type SeoAudience } from '@/pages/seo/utils/seo-audiences'
 import type { SeoExample } from '@/pages/seo/utils/seo-examples'
 

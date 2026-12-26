@@ -1,0 +1,1498 @@
+{
+  "opening": {
+    "question": "Quem são os criadores que falam de ferramentas de reunião e como ganham dinheiro?",
+    "answers": {
+      "home": "São professores, consultores e canais de IA que mostram a ferramenta dentro do que já ensinam ou vendem. O ganho mais visível é o próprio curso ou serviço; a comissão vem depois e a publi quase não aparece.",
+      "abroad": "São resenhistas, canais de tutorial e canais de IA, muitos em ritmo diário. A comissão é o modelo mais comum, e o patrocínio se concentra em canais com audiência, pago sobretudo por marcas que desafiam as líderes."
+    },
+    "certainty": "medium",
+    "certaintyReason": "A leitura cobre 67 vídeos em português e 235 em inglês, mas o tipo foi avaliado em 30 de 59 canais em português e 55 de 160 em inglês. Só entra o interesse que o vídeo deixa ver. Os preços têm certeza baixa: vêm de quem vende ferramenta ou mídia.",
+    "unknowns": [
+      {
+        "item": "Preço em reais de publi em vídeo longo no YouTube",
+        "searchedIn": "buscas na web e guias de preço abertos, que só trazem valores em dólar"
+      },
+      {
+        "item": "Quanto cada criador recebe de fato e se há exclusividade",
+        "searchedIn": "títulos, descrições e falas dos vídeos da amostra"
+      },
+      {
+        "item": "Quantos criadores aderiram aos programas de comissão dos seis concorrentes",
+        "searchedIn": "páginas de parceria das marcas"
+      },
+      {
+        "item": "Prazo da comissão da tl;dv e taxa da Fathom",
+        "searchedIn": "páginas oficiais dos dois programas"
+      },
+      {
+        "item": "Quanto a venda de cursos e consultorias rende a quem publica em português",
+        "searchedIn": "descrições dos vídeos em português"
+      }
+    ]
+  },
+  "types": [
+    {
+      "id": "br-professores-e-escolas",
+      "tag": "quem ensina",
+      "title": "Professores e escolas mostram anotadores de reunião como parte de uma aula de IA ou de produtividade",
+      "reach": "6 canais de educação e 3 de produtividade entre os 30 avaliados",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Só 30 dos 59 canais em português foram avaliados por tipo. Um canal de professor também pode ser consultor ou resenhista em outros vídeos.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Esta aula faz parte do nosso curso completo de IA",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Aula Gratuita: Como gerar anotações em reuniões com IA usando TL;DV e Tactiq | Curso IA na Prática",
+          "url": "https://www.youtube.com/watch?v=U4uFaFJP5PE",
+          "method": null,
+          "publishedAt": "2024-10-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Formação Simplifica: IA, Excel e Power BI do zero ao expert.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV: Reuniões Improdutivas Nunca Mais",
+          "url": "https://www.youtube.com/watch?v=d9qvCmqfV9Y",
+          "method": null,
+          "publishedAt": "2026-02-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 dos 30 canais em português avaliados são de educação e 3 são de produtividade.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal do canal, lido na página e nos vídeos de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "br-consultorias-e-parceiros",
+      "tag": "quem presta serviço",
+      "title": "Consultorias e parceiros de grandes plataformas usam o tutorial como porta de entrada para o serviço",
+      "reach": "4 empresas nos exemplos lidos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O vídeo pode servir também a quem já é cliente. A descrição não mostra quantos espectadores contratam.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Suporte do Google Workspace com especialistas Google Cloud",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Somo parceiros Google e podemos te ajudar",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como ter Anotações Automáticas de Reunião no Google Meet",
+          "url": "https://www.youtube.com/watch?v=proDoaKMgpA",
+          "method": null,
+          "publishedAt": "2025-09-12",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "a gente é parceiro da TLDV",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como usar Pipedrive + TLDV Inteligência Artificial para descobrir o que seu cliente quer",
+          "url": "https://www.youtube.com/watch?v=S3o-anbvpq8",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "A Lean Solutions vende treinamento corporativo, é parceira da Microsoft e publica sobre reuniões no ecossistema da Microsoft.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Automatize Suas Atas de Reunião com IA (Copilot Studio GRATUITO)",
+          "url": "https://www.youtube.com/watch?v=dy0vcpsFbXg",
+          "method": null,
+          "publishedAt": "2026-04-28",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "br-ia-e-automacao",
+      "tag": "IA e automação",
+      "title": "Canais de IA e automação mostram o anotador como uma peça de um fluxo maior",
+      "reach": "8 dos 30 canais avaliados",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O grupo mistura canais pequenos com canais de centenas de milhares de inscritos. O interesse em comum é o assunto, não o tamanho.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "A reunião acontece, o Fathom grava e transcreve, e o Claude estrutura tudo e lança direto no Notion no meu padrão.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como eu documento reuniões no automático com IA (Fathom + Claude + Notion)",
+          "url": "https://www.youtube.com/watch?v=nYZJFSAJgOk",
+          "method": null,
+          "publishedAt": "2026-07-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Masterclass Gratuita 28/05: Como ganhar +R$10.000,00 por projeto de IA sem saber programar!",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!",
+          "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+          "method": null,
+          "publishedAt": "2025-05-17",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 dos 30 canais em português avaliados tratam principalmente de IA e automação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "br-ajuda-para-gravar",
+      "tag": "ajuda prática",
+      "title": "Os vídeos em português mais vistos vêm de quem ensina a gravar uma reunião, não de quem avalia anotadores",
+      "reach": "3 exemplos de 2020 a 2022, com 46 mil a 175 mil visualizações",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "São vídeos antigos, que tiveram anos para somar visualizações. Parte do público queria gravar aula, não reunião de trabalho.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Vídeo de 2020 sobre gravar videoaula no Google Meet, com 175.239 visualizações na coleta. O canal pede apoio em dinheiro ao público.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": "2020-05-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Canal de suporte de informática que ensina a gravar o Meet pelo celular, com 161.955 visualizações na coleta.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Gravar reunião no Meet N no celular",
+          "url": "https://www.youtube.com/watch?v=TffqitJb5Bs",
+          "method": null,
+          "publishedAt": "2020-07-25",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Instituto federal que ensina a gravar o Meet com um programa gratuito, com 45.983 visualizações na coleta.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial: gravar reunião do meet usando o OBS",
+          "url": "https://www.youtube.com/watch?v=aBcQ6KRQj3M",
+          "method": null,
+          "publishedAt": "2022-02-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "br-sem-resenhista",
+      "tag": "o que falta",
+      "title": "O resenhista que vive de comparar programas quase não aparece em português",
+      "reach": "0 de 30 canais avaliados, contra 15 de 55 em inglês",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "A ausência vale para esta amostra. Há comparações avulsas em português, como a de uma escola de negócios, mas não um canal avaliado cujo centro seja resenha de software.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A escola Frons compara tl;dv, Fathom e Tactiq e, na descrição, oferece MBA e pós.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "br-rede-estrangeira",
+      "tag": "rede estrangeira",
+      "title": "Rede de tutoriais de fora também publica versão em português",
+      "reach": "1 canal na amostra",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "É um único caso. Não mostra o tamanho dessa oferta no Brasil.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "O canal em português traz a marca Tutorials by Manizha and Ryan, cujo canal em inglês informa como país os Países Baixos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial Do Otter AI: Como Usar O Otter AI Para Iniciantes (Transcrição Por IA)",
+          "url": "https://www.youtube.com/watch?v=HCXQP1SLzqU",
+          "method": null,
+          "publishedAt": "2026-05-04",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ext-resenhistas",
+      "tag": "resenhistas",
+      "title": "Resenhistas tratam a escolha de software como o próprio assunto do canal",
+      "reach": "15 dos 55 canais avaliados, com 39 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O nome resenhista reúne quem testa em reunião real e quem apenas lê recursos e preços. A amostra não separa os dois em todos os vídeos.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "All comparisons reflect my honest testing of both tools.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Todas as comparações refletem meu teste honesto das duas ferramentas.",
+          "sourceName": "Fellow vs Fireflies AI: Which is the BEST AI Meeting Note Taker in 2026?",
+          "url": "https://www.youtube.com/watch?v=rNBfKY5OQdA",
+          "method": null,
+          "publishedAt": "2026-08-25",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "15 canais em inglês, com 39 vídeos: 16 comparações, 11 resenhas, 7 listas e 5 tutoriais.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo do canal e do vídeo entre 55 canais em inglês avaliados",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-tutoriais-em-volume",
+      "tag": "tutoriais",
+      "title": "Canais de tutorial cobrem muitos programas e tratam cada marca como mais um termo de busca",
+      "reach": "16 dos 55 canais avaliados, com 35 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Publicar sobre muitos assuntos não prova que o conteúdo seja ruim nem que a pessoa não use o programa.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "O canal tinha 7.355 vídeos na coleta. Na amostra, aparece com quatro guias parecidos de Fireflies e Otter.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Master Fireflies AI Full Guide 2026",
+          "url": "https://www.youtube.com/watch?v=oD1sh3sfp0o",
+          "method": null,
+          "publishedAt": "2026-06-30",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "O canal tinha 4.732 vídeos e cerca de 200 inscritos na coleta. Na amostra, aparece com quatro tutoriais curtos de MeetGeek.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How To Search Meeting Notes With AI In MeetGeek (Step-by-step)",
+          "url": "https://www.youtube.com/watch?v=t6ZbTy7NqwA",
+          "method": null,
+          "publishedAt": "2026-10-26",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "16 canais em inglês, com 35 vídeos; 27 são tutoriais.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo do canal e do vídeo entre 55 canais em inglês avaliados",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-ia-para-negocios",
+      "tag": "IA e publi",
+      "title": "Canais de IA em inglês ganham com publi, comissão e cupom ao mostrar ferramentas de reunião",
+      "reach": "9 dos 55 canais avaliados, com 19 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Poucos canais concentram o grupo, e alguns têm audiência muito maior que os demais.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "If you click and make a purchase, I may receive a small commission at no extra cost to you.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Se você clicar e comprar, posso receber uma pequena comissão, sem custo extra para você.",
+          "sourceName": "Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Get 10% off your first year with Fellow",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Ganhe 10% de desconto no primeiro ano com a Fellow",
+          "sourceName": "AI Meeting Note Taker: How to Use AI Notes Without Compliance Risks",
+          "url": "https://www.youtube.com/watch?v=TsIU3aVS4KQ",
+          "method": null,
+          "publishedAt": "2026-09-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "Em 10 dos 19 vídeos desses canais há comissão, cupom ou publi declarada.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Sinais em título, descrição e fala de 19 vídeos de 9 canais em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-tecnologia-e-aparelhos",
+      "tag": "aparelhos",
+      "title": "Canais grandes de tecnologia entram no assunto pelo aparelho que grava, não só pelo programa",
+      "reach": "7 dos 55 canais avaliados, com 8 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "São poucos vídeos, e dois dos mais vistos foram pagos por fabricantes. A audiência é de tecnologia em geral.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "This video is sponsored by Anker. All testing and opinions are my own.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Este vídeo é patrocinado pela Anker. Todos os testes e opiniões são meus.",
+          "sourceName": "Anker soundcore Work Review: The AI Note Taker That Now Writes for You",
+          "url": "https://www.youtube.com/watch?v=942FXSKnUbg",
+          "method": null,
+          "publishedAt": "2026-11-23",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "This is a sponsored video. Links may pay a referral to the channel owner.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Este é um vídeo patrocinado. Os links podem pagar uma indicação ao dono do canal.",
+          "sourceName": "Flowtica Verso Review – The AI Note Taker with Its Own Screen! 259 PPI E Ink® Touchscreen",
+          "url": "https://www.youtube.com/watch?v=vgJsqcBWAmY",
+          "method": null,
+          "publishedAt": "2026-11-26",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ext-ritmo",
+      "tag": "ritmo",
+      "title": "Mais da metade dos canais em inglês avaliados publica em ritmo diário, e isso não vem com mais visualizações por vídeo",
+      "reach": "31 de 55 canais em inglês; 2 de 30 em português",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "A lista lida tem 30 vídeos por canal e datas aproximadas. Vídeo recente teve menos tempo para ser visto, e canais diferentes têm públicos diferentes.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "31 de 55 canais em inglês publicaram ao menos 30 vídeos em 30 dias. Em português foram 2 de 30, e 18 não publicaram nenhum no período.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Datas aproximadas dos 30 vídeos mais recentes de cada canal, sem Shorts nem transmissões ao vivo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "A mediana dos vídeos da amostra é de 604 visualizações nos 31 canais de ritmo diário e de 5.909 nos outros 24.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "75 vídeos dos canais de ritmo diário e 48 dos demais, todos em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-producao-em-serie",
+      "tag": "produção em série",
+      "title": "Parte dos comparativos nasce de roteiro em série ou de IA, sem experiência de uso visível",
+      "reach": "3 exemplos conferidos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Não foi medido quantos canais trabalham assim. Um canal que avisa usar IA pode ainda checar as informações.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Narration uses an AI voice. Research, scripting and editing by AI Hustle Lab.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "A narração usa voz de IA. Pesquisa, roteiro e edição do AI Hustle Lab.",
+          "sourceName": "Fathom vs Otter vs Granola vs tl;dv: AI Notes Compared (2026)",
+          "url": "https://www.youtube.com/watch?v=KiSJBVAyyA8",
+          "method": null,
+          "publishedAt": "2026-10-12",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "[Insert your link if you’re using an affiliate/referral]",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "[Insira seu link se estiver usando um de afiliado ou indicação]",
+          "sourceName": "Tactiq.io Review 2025 | Best AI Chrome Extension for AI Meeting Notes",
+          "url": "https://www.youtube.com/watch?v=d8BMjkB78Dc",
+          "method": null,
+          "publishedAt": "2025-04-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "O canal tinha 3.439 vídeos na coleta e compara de software a produtos do dia a dia. Os comparativos da amostra repetem o roteiro.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Read AI vs Tactiq: Which Is Better for AI Meeting Assistants in 2027?",
+          "url": "https://www.youtube.com/watch?v=WJWpCfiZUSE",
+          "method": null,
+          "publishedAt": "2026-12-23",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    }
+  ],
+  "earnings": [
+    {
+      "id": "br-negocio-proprio",
+      "tag": "negócio próprio",
+      "title": "No Brasil, o ganho mais visível nos vídeos sobre software é o negócio de quem grava: curso, consultoria ou treinamento",
+      "reach": "18 de 67 vídeos em português, de 16 canais",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "A conta inclui só oferta clara na descrição, e a maioria dos vídeos não mostra nenhuma. Não há dado de venda. Dois dos 18 vídeos são de empresas parceiras do Google, para as quais o canal é apoio comercial.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Sabe aquele MBA ou Pós da Frons que você estava de olho?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Quer que a gente monte esse tipo de automação pro seu negócio?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como eu documento reuniões no automático com IA (Fathom + Claude + Notion)",
+          "url": "https://www.youtube.com/watch?v=nYZJFSAJgOk",
+          "method": null,
+          "publishedAt": "2026-07-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Acesse nossos cursos e treinamentos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "ENCONTREI UMA IA PARA FAZER ATA DE REUNIÃO com INTELIGÊNCIA ARTIFICIAL – Simples e Eficiente!",
+          "url": "https://www.youtube.com/watch?v=H02Q8hlvIgc",
+          "method": null,
+          "publishedAt": "2025-04-02",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "br-comissao-e-cupom",
+      "tag": "comissão e cupom",
+      "title": "A comissão existe em português, mas é minoria, e parte dela vem somada a curso, mentoria ou consultoria",
+      "reach": "10 de 67 vídeos em português, de 8 canais",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Um link sem aviso pode ter ficado fora. Nem toda comissão é de anotador: há links de Google, Hotmart e outros programas.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Crie sua conta pelo meu link especial para receber desconto caso faça um upgrade no futuro.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": "2024-10-04",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "A descrição traz um link de indicação da Fireflies e, logo abaixo, comunidade e mentoria do próprio criador.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": "2024-05-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "10 de 67 vídeos têm comissão ou cupom, e 4 desses 10 também oferecem curso, mentoria ou consultoria de quem publicou. Em inglês, comissão ou cupom aparece em 95 de 235.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Título, descrição e fala dos vídeos de terceiros nos dois idiomas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "br-parceria-de-servico",
+      "tag": "parceria",
+      "title": "A única parceria declarada com um dos seis concorrentes em português junta desconto da marca e consultoria de vendas",
+      "reach": "1 canal, 2 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "É um só criador. O vídeo não diz se ele recebe por venda, valor fixo ou outra vantagem.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "a gente é parceiro da TLDV. Ã, ah, você vai ter 35% de desconto, tá?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como usar Pipedrive + TLDV Inteligência Artificial para descobrir o que seu cliente quer",
+          "url": "https://www.youtube.com/watch?v=S3o-anbvpq8",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "desconto exclusivo de 35% para quem assistir ao vídeo!",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV - COMO USAR A MELHOR FERRAMENTA PARA TRASCREVER SUA CALL",
+          "url": "https://www.youtube.com/watch?v=nMJ1E5SoNrY",
+          "method": null,
+          "publishedAt": "2025-03-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "br-aviso-pouco-claro",
+      "tag": "transparência",
+      "title": "Em português, o link que rende comissão quase nunca vem com esse nome na descrição",
+      "reach": "1 de 10 vídeos com comissão ou cupom",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São só 10 vídeos, e o aviso pode estar na fala. Cupom de desconto nem sempre paga comissão.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Só 1 de 10 vídeos com comissão ou cupom diz isso na descrição, com palavras como afiliado, indicação ou comissão. Em inglês são 72 de 95.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Busca por essas palavras nas descrições, sem contar endereços de links",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Crie sua conta no TLDV e experimente",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "IA Gratuita que Grava e Transcreve Suas Chamadas (Reuniões mais Produtivas)",
+          "url": "https://www.youtube.com/watch?v=K6Xn4d29Ph0",
+          "method": null,
+          "publishedAt": "2026-10-17",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Alguns links acima incluem links de afiliados; posso ganhar uma comissão se você usá-los.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial Do Otter AI: Como Usar O Otter AI Para Iniciantes (Transcrição Por IA)",
+          "url": "https://www.youtube.com/watch?v=HCXQP1SLzqU",
+          "method": null,
+          "publishedAt": "2026-05-04",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ext-comissao",
+      "tag": "comissão",
+      "title": "Em inglês, a comissão é o modelo mais visível e aparece desde canais grandes até tutoriais quase sem público",
+      "reach": "95 de 235 vídeos, de 67 canais",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O link pode levar a outro produto citado no vídeo. A comissão visível não mostra se o canal ganha algo relevante com ela.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "I recommend you to use my link below because you will get an extra three months of access to the advanced features for completely free.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Recomendo usar meu link abaixo, porque você ganha três meses extras de acesso aos recursos avançados, de graça.",
+          "sourceName": "Fathom AI Tutorial | 6 EASY Steps To Get Started With Fathom AI",
+          "url": "https://www.youtube.com/watch?v=0z-oqheUGZI",
+          "method": null,
+          "publishedAt": "2025-12-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês; a marca principal é a mais tratada no vídeo, não o destino do link",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-publi-declarada",
+      "tag": "publi",
+      "title": "O patrocínio é mais raro e vai para canais que já têm audiência",
+      "reach": "18 de 235 vídeos, de 13 canais",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "A mediana pode subir porque a marca paga canais maiores, não porque a publi renda mais. Publi sem aviso não entra na conta.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "they paid me to create the video, but not to influence my opinion.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "eles me pagaram para criar o vídeo, mas não para influenciar minha opinião.",
+          "sourceName": "Fireflies.ai Alternatives: Which One Is Worth Paying For?",
+          "url": "https://www.youtube.com/watch?v=eK-1rm0vq4I",
+          "method": null,
+          "publishedAt": "2026-10-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "the partner of this video, Jamie",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o parceiro deste vídeo, a Jamie",
+          "sourceName": "5 Best AI Note Taker Apps for Meetings in 2026",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026-03-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ext-desafiante-paga",
+      "tag": "quem paga",
+      "title": "Quem mais paga publi na amostra é uma marca fora dos seis, que se compara com os líderes",
+      "reach": "Fellow: 6 de 18 vídeos patrocinados, em 5 canais",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "A amostra partiu de buscas pelos concorrentes, o que favorece vídeos de comparação. Não mede o gasto total de cada marca.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "A Fellow patrocina 6 dos 18 vídeos. Em 4 deles a Fireflies também é avaliada, e a Fellow sai elogiada nos 6. Dos seis concorrentes, só Fathom, com 2 vídeos no mesmo canal, e Otter, com 1, aparecem pagando ou em parceria.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "18 vídeos em inglês com patrocínio ou parceria declarada, separados por quem paga",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "This video was sponsored by Fellow.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Este vídeo foi patrocinado pela Fellow.",
+          "sourceName": "Fireflies AI vs Fellow AI - 2026 | Which One Is More Accurate and Smarter?",
+          "url": "https://www.youtube.com/watch?v=-7-egh6UD0Q",
+          "method": null,
+          "publishedAt": "2026-04-09",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Fellow partnered with this video.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "A Fellow fez parceria com este vídeo.",
+          "sourceName": "Fellow vs Fireflies AI: Which is the BEST AI Meeting Note Taker in 2026?",
+          "url": "https://www.youtube.com/watch?v=rNBfKY5OQdA",
+          "method": null,
+          "publishedAt": "2026-08-25",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "I accepted this sponsorship because I have been using Fathom AI personally",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Aceitei este patrocínio porque já uso o Fathom AI pessoalmente",
+          "sourceName": "How to Use Free Fathom AI Note Taker",
+          "url": "https://www.youtube.com/watch?v=5xyCr7kQxjI",
+          "method": null,
+          "publishedAt": "2024-08-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ext-modelos-somados",
+      "tag": "modelos somados",
+      "title": "O mesmo vídeo pode render valor fixo e comissão",
+      "reach": "2 exemplos conferidos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Os exemplos mostram que a soma existe, não com que frequência acontece.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "This video is sponsored by Laxis, and the link above is my partner link, which means I may earn a commission if you sign up through it",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Este vídeo é patrocinado pela Laxis, e o link acima é meu link de parceiro, então posso ganhar comissão se você se cadastrar por ele",
+          "sourceName": "How to Take AI Meeting Notes and Dictate Follow-Ups (Laxis Tutorial)",
+          "url": "https://www.youtube.com/watch?v=YpO7Ni1QiXY",
+          "method": null,
+          "publishedAt": "2026-11-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Some links are affiliate links that help the channel at no cost to you. This video was sponsored by Fellow.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Alguns links são de afiliado e ajudam o canal sem custo para você. Este vídeo foi patrocinado pela Fellow.",
+          "sourceName": "6 Best AI Meeting Transcription Tools of 2026 (Detailed Comparison)",
+          "url": "https://www.youtube.com/watch?v=EVQIB146Jds",
+          "method": null,
+          "publishedAt": "2026-11-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ext-tom",
+      "tag": "efeito no tom",
+      "title": "Onde há dinheiro visível, a marca recebe mais elogios, mas a crítica não some",
+      "reach": "214 menções com interesse e 171 sem",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O tipo de vídeo pode explicar a diferença: tutorial com link tende a elogiar mais. Sem interesse visível também não significa independência.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Com interesse comercial, 93 de 214 menções a marcas são positivas (43%) e 6 são negativas. Sem interesse visível, são 53 de 171 positivas (31%) e 2 negativas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tom de cada menção a marca em vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "payments": [
+    {
+      "id": "tldv-afiliado",
+      "payer": "tl;dv",
+      "network": "Qualquer canal do afiliado; YouTube não é citado",
+      "value": "25% dos pagamentos indicados",
+      "rule": "O prazo da comissão não aparece na página.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "earn 25% of all referred payments",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "ganhe 25% de todos os pagamentos indicados",
+        "sourceName": "tl;dv, programas de parceria",
+        "url": "https://tldv.io/partner-programs/",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "tldv-embaixador",
+      "payer": "tl;dv",
+      "network": "LinkedIn, TikTok, X ou Instagram",
+      "value": "US$ 100 por 20 mil impressões",
+      "rule": "Programa pago por post. A lista de redes não inclui o YouTube.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "LinkedIn, TikTok, X (Twitter) or Instagram",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "LinkedIn, TikTok, X (Twitter) ou Instagram",
+        "sourceName": "tl;dv, programa de embaixadores",
+        "url": "https://tldv.io/ambassador-program/",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "fireflies-afiliado",
+      "payer": "Fireflies",
+      "network": "Anúncios, vídeos ou textos",
+      "value": "Até 30% por 12 meses",
+      "rule": "Aceita influenciador ou afiliado que divulga produtos de forma profissional.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "Influencer or affiliate marketer who professionally promotes products via ads, videos, or written content",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "Influenciador ou afiliado que promove produtos profissionalmente por anúncios, vídeos ou textos",
+        "sourceName": "Fireflies, programa de afiliados",
+        "url": "https://fireflies.ai/affiliate",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "meetgeek-afiliado",
+      "payer": "MeetGeek",
+      "network": "Rede não informada",
+      "value": "30% por 12 meses",
+      "rule": "Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube. A mesma página também fala em ganho vitalício, o que não combina com o prazo de 12 meses.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "30% por 12 meses. Comissão recorrente. Há um programa separado para criadores, sem valor publicado e sem citar YouTube. A mesma página também fala em ganho vitalício, o que não combina com o prazo de 12 meses.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "MeetGeek, programa de parceria",
+        "url": "https://meetgeek.ai/partner",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "fathom-parceiro",
+      "payer": "Fathom",
+      "network": "Indicação de consultores e agências",
+      "value": "Taxa não publicada",
+      "rule": "Paga comissão quando o indicado assina os planos Team ou Business. O prazo de pagamento não aparece.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "The cookies last for 90 days",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "Os cookies duram 90 dias",
+        "sourceName": "Fathom, Growth Partner",
+        "url": "https://www.fathom.ai/program/growth-partner",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "tactiq-indicacao",
+      "payer": "Tactiq",
+      "network": "Convite entre usuários",
+      "value": "5 créditos de reunião e 1 de IA por indicado",
+      "rule": "É crédito no produto. Comissão em dinheiro não foi achada.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "5 créditos de reunião e 1 de IA por indicado. É crédito no produto. Comissão em dinheiro não foi achada.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Tactiq, central de ajuda",
+        "url": "https://help.tactiq.io/en/articles/15472739-how-to-earn-free-meetings-and-ai-credits-with-tactiq-s-invite-a-friend-program",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    },
+    {
+      "id": "otter-nao-confirmado",
+      "payer": "Otter",
+      "network": "Programa de parceiros",
+      "value": "Valor não confirmado",
+      "rule": "A página da marca não traz valor. Sites de terceiros citam de 15% a 60%, e um deles dá a campanha como pausada.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "Valor não confirmado. A página da marca não traz valor. Sites de terceiros citam de 15% a 60%, e um deles dá a campanha como pausada.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "LinkClicky, diretório de afiliados",
+        "url": "https://linkclicky.com/affiliate-program/otter-ai/",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    },
+    {
+      "id": "youtube-shopping-brasil",
+      "payer": "Varejistas, como Mercado Livre e Shopee",
+      "network": "YouTube Shopping",
+      "value": "Comissão por venda; percentual não informado",
+      "rule": "Na regra de novembro de 2025: canal no programa de parcerias, mais de 5.000 inscritos e criador morando no Brasil. O pagamento sai de 60 a 120 dias depois. É programa de varejo, não de assinatura de software.",
+      "market": "home",
+      "evidence": {
+        "kind": "page",
+        "text": "Comissão por venda; percentual não informado. Na regra de novembro de 2025: canal no programa de parcerias, mais de 5.000 inscritos e criador morando no Brasil. O pagamento sai de 60 a 120 dias depois. É programa de varejo, não de assinatura de software.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Blog do YouTube",
+        "url": "https://blog.youtube/intl/pt-br/news-and-events/yt-shopping-afiliados-brasil/",
+        "method": null,
+        "publishedAt": "2025-11-04",
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "publi-software-mil-views",
+      "payer": "Marcas de software para empresas e desenvolvedores",
+      "network": "YouTube, vídeo longo",
+      "value": "US$ 40 a 80 por mil visualizações",
+      "rule": "Para IA e produtividade, a mesma tabela dá US$ 28 a 55. Não informa se usa a contagem anterior ou posterior a 24/08/2026.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 40 a 80 por mil visualizações. Para IA e produtividade, a mesma tabela dá US$ 28 a 55. Não informa se usa a contagem anterior ou posterior a 24/08/2026.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "CreatorsJet, citando a OutlierKit",
+        "url": "https://www.creatorsjet.com/PT-BR/blog/quanto-as-marcas-pagam-por-patrocinios-no-youtube",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "publi-por-inscritos",
+      "payer": "Marcas em geral",
+      "network": "YouTube, inserção no vídeo",
+      "value": "US$ 50 a 500 até 10 mil inscritos; US$ 200 a 1.500 até 50 mil; US$ 1.000 a 10.000 até 500 mil",
+      "rule": "As faixas são largas e não vêm de contratos auditados.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 50 a 500 até 10 mil inscritos; US$ 200 a 1.500 até 50 mil; US$ 1.000 a 10.000 até 500 mil. As faixas são largas e não vêm de contratos auditados.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "CreatorsJet, citando a 1of10",
+        "url": "https://www.creatorsjet.com/PT-BR/blog/quanto-as-marcas-pagam-por-patrocinios-no-youtube",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "publi-por-formato",
+      "payer": "Marcas em geral",
+      "network": "YouTube, por formato",
+      "value": "Vídeo dedicado: 1,3 a 4 vezes o preço da inserção; menção curta: 0,5 a 0,7 vez",
+      "rule": "A base é a inserção de 60 a 90 segundos. Short patrocinado sai de US$ 5 a 15 por mil visualizações.",
+      "market": "unstated",
+      "evidence": {
+        "kind": "page",
+        "text": "Vídeo dedicado: 1,3 a 4 vezes o preço da inserção; menção curta: 0,5 a 0,7 vez. A base é a inserção de 60 a 90 segundos. Short patrocinado sai de US$ 5 a 15 por mil visualizações.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "CreatorsJet",
+        "url": "https://www.creatorsjet.com/PT-BR/blog/quanto-as-marcas-pagam-por-patrocinios-no-youtube",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "unstated",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "publi-por-tamanho-eua",
+      "payer": "Marcas que anunciam pela Agentio",
+      "network": "YouTube, Estados Unidos",
+      "value": "US$ 51 por mil visualizações em canais de até 50 mil por vídeo; US$ 22 acima de 300 mil",
+      "rule": "Dados de 2025, anteriores à mudança na contagem. A fonte também diz que canais menores convertem mais: 2,7% contra 1,8%.",
+      "market": "abroad",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 51 por mil visualizações em canais de até 50 mil por vídeo; US$ 22 acima de 300 mil. Dados de 2025, anteriores à mudança na contagem. A fonte também diz que canais menores convertem mais: 2,7% contra 1,8%.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Agentio, guia de marketing com criadores",
+        "url": "https://static.agentio.com/blog/2026-YouTube-Creator-Marketing-Playbook.pdf",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "publi-recorrente",
+      "payer": "Marcas que gastam mais de US$ 40 mil por mês",
+      "network": "YouTube, Estados Unidos",
+      "value": "Custo por mil visualizações 52% a 55% menor no segundo ano",
+      "rule": "Vale para parceria repetida. A fonte relata conversão 1,9 vez maior na sexta inserção com o mesmo criador. Dados de 2025, da contagem anterior.",
+      "market": "abroad",
+      "evidence": {
+        "kind": "page",
+        "text": "Custo por mil visualizações 52% a 55% menor no segundo ano. Vale para parceria repetida. A fonte relata conversão 1,9 vez maior na sexta inserção com o mesmo criador. Dados de 2025, da contagem anterior.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Agentio, guia de marketing com criadores",
+        "url": "https://static.agentio.com/blog/2026-YouTube-Creator-Marketing-Playbook.pdf",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "mudanca-de-contagem",
+      "payer": "Marcas atendidas por uma agência",
+      "network": "YouTube, Estados Unidos",
+      "value": "De US$ 39,61 para US$ 23,74 por mil visualizações públicas",
+      "rule": "A contagem mudou em 24/08/2026 e o cachê mediano não mudou, em 144 comparações. O custo caiu na conta, não no bolso da marca. Preço de antes não se compara com o de depois.",
+      "market": "abroad",
+      "evidence": {
+        "kind": "page",
+        "text": "De US$ 39,61 para US$ 23,74 por mil visualizações públicas. A contagem mudou em 24/08/2026 e o cachê mediano não mudou, em 144 comparações. O custo caiu na conta, não no bolso da marca. Preço de antes não se compara com o de depois.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Cut.pro, citando a agência Outloud",
+        "url": "https://cut.pro/pt-BR/blog/cpm-publi-youtube-cai-40-views-engajadas-2026",
+        "method": null,
+        "publishedAt": "2026-12-22",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "software-por-mil-views",
+      "payer": "Empresas de software atendidas pela consultoria Hypergrowth",
+      "network": "YouTube",
+      "value": "US$ 20 a 55 por mil visualizações",
+      "rule": "Valor de 2024, anterior à mudança na contagem.",
+      "market": "abroad",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 20 a 55 por mil visualizações. Valor de 2024, anterior à mudança na contagem.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Newsletter sobre a Clerk",
+        "url": "https://newslepear.beehiiv.com/p/86-masterclass-into-youtube-influencers-last-sign-up-step-idea-and-more-learnings-on-great-docs",
+        "method": null,
+        "publishedAt": "2024-10",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    }
+  ]
+}

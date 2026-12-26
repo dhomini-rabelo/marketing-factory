@@ -1,0 +1,101 @@
+{
+  "schema": "linkedin-competitor/1",
+  "collectedAt": "2026-12-06T15:20:00-03:00",
+  "competitor": "Gama Dados",
+  "pageUrl": "https://www.linkedin.com/company/gama-dados-exemplo/",
+  "followers": 3100,
+  "status": "partial",
+  "limits": {
+    "windowDays": 90,
+    "maxPosts": 50,
+    "loggedIn": true,
+    "notes": [
+      "Parada por limite de leitura: só 2 posts lidos antes da pausa de segurança."
+    ]
+  },
+  "posts": [
+    {
+      "publishedAt": "2026-11-28",
+      "format": "document",
+      "text": "Guia rápido de painéis de dados para equipes de marketing.",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 44,
+      "comments": 2,
+      "reposts": 1,
+      "author": "Gama Dados",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000301/",
+      "textTruncated": false
+    },
+    {
+      "publishedAt": "2026-11-10",
+      "format": "poll",
+      "text": "Qual indicador sua equipe mais acompanha por semana?",
+      "links": [],
+      "hashtags": [
+        "#pesquisademercado",
+        "#produto"
+      ],
+      "reactions": 31,
+      "comments": 6,
+      "reposts": 0,
+      "author": "Gama Dados",
+      "isRepost": false,
+      "isPinned": false,
+      "url": "https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000302/",
+      "textTruncated": false
+    }
+  ],
+  "reading": {
+    "format": {
+      "text": "Gama: formato lido da amostra pequena de posts.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topics": {
+      "text": "Gama: temas gerais de pesquisa e mercado.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "frequency": {
+      "text": "Gama: frequência estimada pela amostra, sem trecho que a comprove.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "tone": {
+      "text": "Gama: tom institucional.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "cta": {
+      "text": "Gama: poucos posts pedem uma ação.",
+      "kind": "hypothesis",
+      "url": null
+    },
+    "topPost": {
+      "text": "Gama: post de maior retorno da amostra.",
+      "kind": "hypothesis",
+      "url": null
+    }
+  },
+  "people": {
+    "sample": {
+      "postsRead": 2,
+      "commentsRead": 8,
+      "reactionsListRead": false
+    },
+    "audience": null,
+    "commenters": null,
+    "representatives": []
+  },
+  "newsletter": {
+    "status": "not_seen",
+    "items": [],
+    "note": "A aba de newsletters não carregou nesta leitura."
+  }
+}

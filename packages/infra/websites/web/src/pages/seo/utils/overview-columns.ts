@@ -1,7 +1,11 @@
+import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { formatCount } from '@/pages/seo/utils/format-count'
-import { formatDayMonth, formatDecimal, formatNumber } from '@/pages/seo/utils/format-number'
+import { formatDayMonth } from '@/pages/seo/utils/format-number'
+import { formatDecimal, formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { ConfidenceLevel } from '@/pages/seo/utils/overview-confidence'
 import { readProfileNumber, readProfileText } from '@/pages/seo/utils/seo-profile'
+
+export type MetricCompetitor = Pick<SeoRoundCompetitor, 'name' | 'profile'>
 
 export type CellContent = {
   main: string
@@ -17,7 +21,7 @@ export type OverviewColumn = {
   legendName: string
   metricKey: string
   confidence: ConfidenceLevel
-  best: 'max' | 'min'
+  best: 'max' | 'min' | null
   rule: string
   hasSeparator: boolean
   describe: (profile: unknown, value: number) => CellContent

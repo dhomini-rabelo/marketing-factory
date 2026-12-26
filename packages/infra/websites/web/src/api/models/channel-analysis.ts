@@ -48,6 +48,11 @@ export type ChannelAnalysis = {
   collectedAt: string
 }
 
+export type SeoScore = {
+  score: number
+  collectedAt: string
+}
+
 export type ChannelSummary = {
   channel: Channel
   partial: boolean

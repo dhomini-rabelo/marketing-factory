@@ -1,0 +1,1321 @@
+{
+  "opening": {
+    "question": "Que peso o YouTube tem na escolha de uma ferramenta de trabalho, e quem aparece quando a pessoa procura?",
+    "answers": {
+      "home": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
+      "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 15 dos 16 vídeos lidos têm algum interesse comercial."
+    },
+    "certainty": "medium",
+    "certaintyReason": "O alcance e a ocupação da busca têm boa base. O peso na escolha de software é incerto: os números vêm quase todos de quem vende vídeo, anúncio ou serviço ligado ao assunto, e os casos de empresas não foram auditados.",
+    "unknowns": [
+      {
+        "item": "Quanto o YouTube pesa na escolha de software de trabalho no Brasil",
+        "searchedIn": "buscas na web em português e inglês e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Caso brasileiro de software com número de clientes vindos do YouTube",
+        "searchedIn": "três buscas na web; o único caso brasileiro com número é o da ContaAzul, de anúncio pago em 2015, e mede lembrança da marca"
+      },
+      {
+        "item": "Caso de ferramenta de reunião com resultado medido no YouTube",
+        "searchedIn": "buscas na web por casos de crescimento pelo YouTube"
+      },
+      {
+        "item": "Quanto as seis marcas gastam no YouTube e o que recebem de volta",
+        "searchedIn": "páginas de programas de parceria das marcas e três buscas na web"
+      },
+      {
+        "item": "Uso do YouTube por idade no Brasil",
+        "searchedIn": "material público da Opinion Box, matérias sobre a pesquisa e DataReportal"
+      },
+      {
+        "item": "Quanto o vídeo pesa contra teste grátis, indicação e avaliação",
+        "searchedIn": "relatórios da G2, da Forrester e do Google e buscas na web"
+      },
+      {
+        "item": "Se os vídeos em inglês com título em português têm dublagem automática",
+        "searchedIn": "dados dos vídeos coletados, que não trazem essa informação"
+      }
+    ]
+  },
+  "influence": [
+    {
+      "id": "alcance-brasil",
+      "tag": "alcance",
+      "title": "No Brasil, o YouTube alcança a grande maioria de quem usa internet, e quem já é usuário volta quase todo dia",
+      "reach": "154 milhões de pessoas",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O primeiro número é alcance de anúncio, não uso. O segundo só ouviu quem já usa o YouTube, então não vale para todos os brasileiros. Nenhum dos dois fala de programa de trabalho.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "O alcance de anúncio é de 154 milhões de pessoas: 72% da população e 83,3% dos internautas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "DataReportal, com dados das ferramentas de anúncio do Google",
+          "url": "https://datareportal.com/reports/digital-2027-brazil",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "84% dos usuários abrem o YouTube todo dia e 41% assistem a mais de 5 horas por semana.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Opinion Box, pesquisa com 1.000 usuários do YouTube",
+          "url": "https://blog.opinionbox.com/youtube-no-brasil/",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "brasileiro-vai-aprender",
+      "tag": "uso",
+      "title": "O brasileiro usa o YouTube para aprender e resolver tarefas, inclusive do trabalho, e não só para se distrair",
+      "reach": "1.000 pessoas em 2026 e 1.099 em 2025",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "As respostas não dizem qual tutorial a pessoa procura nem se envolve programa de trabalho. As edições de 2025 e 2026 são pesquisas separadas. O número de 2025 foi lido pela ordem de um gráfico.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Aprender coisas novas: 53%. Tutoriais: 49%. Estudar: 46%. Informação sobre produtos: 45%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Opinion Box, pesquisa com 1.000 usuários do YouTube",
+          "url": "https://blog.opinionbox.com/youtube-no-brasil/",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "40% dizem que usam o YouTube para aprender coisas novas para o trabalho.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Opinion Box, edição de 2025, com 1.099 usuários",
+          "url": "https://blog.opinionbox.com/wp-content/uploads/2025/05/Infografico-Youtube-no-Brasil-2025-Opinion-Box.pdf",
+          "method": null,
+          "publishedAt": "2025-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "video-antes-de-comprar",
+      "tag": "compra em geral",
+      "title": "Ver vídeo antes de comprar é hábito comum no Brasil, mas a pesquisa fala de compras em geral, não de programas",
+      "reach": "1.000 pessoas",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Comprar um celular e assinar uma ferramenta para a empresa são decisões diferentes. Não achamos o mesmo número para software.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "84% procuram vídeos sobre produtos ao avaliar uma compra.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Central do Varejo, sobre a pesquisa da Opinion Box",
+          "url": "https://centraldovarejo.com.br/84-dos-brasileiros-buscam-videos-de-produtos-no-youtube-antes-de-comprar/",
+          "method": null,
+          "publishedAt": "2026-09-19",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "search_only"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "longo-convive-com-shorts",
+      "tag": "formato",
+      "title": "Shorts não tomaram o lugar do vídeo longo no Brasil: a maioria de quem vê Shorts ainda passa mais tempo nos longos",
+      "reach": "1.000 pessoas",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "É o que as pessoas dizem fazer, não tempo medido.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "55% consomem Shorts. Entre eles, 74% passam mais tempo em vídeos longos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Central do Varejo, sobre a pesquisa da Opinion Box",
+          "url": "https://centraldovarejo.com.br/84-dos-brasileiros-buscam-videos-de-produtos-no-youtube-antes-de-comprar/",
+          "method": null,
+          "publishedAt": "2026-09-19",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "idade-estados-unidos",
+      "tag": "idade",
+      "title": "Nos Estados Unidos, o YouTube passa de 90% dos adultos até 49 anos: ele alcança a faixa que está no mercado de trabalho, e não só os jovens",
+      "reach": "5.511 adultos",
+      "market": "abroad",
+      "certainty": "high",
+      "counterpoint": "Usar o YouTube não é usá-lo para escolher ferramenta. Vale só para os Estados Unidos; não achamos o uso por idade no Brasil.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Usam o YouTube 84% dos adultos: 95% entre 18 e 29 anos, 91% entre 30 e 49, 85% entre 50 e 64 e 65% a partir dos 65.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Pew Research Center, pesquisa com 5.511 adultos",
+          "url": "https://www.pewresearch.org/internet/fact-sheet/social-media/",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "comprador-de-tecnologia",
+      "tag": "compra de tecnologia",
+      "title": "Entre quem compra para empresas, o YouTube já entra na decisão e aparece à frente do LinkedIn",
+      "reach": "2 pesquisas",
+      "market": "unstated",
+      "certainty": "medium",
+      "counterpoint": "Da Gartner, lemos só o resumo na busca. A Forrester põe Facebook e Instagram na frente do YouTube e não diz os países nem o que foi comprado. Nenhuma fala de quem assina uma ferramenta sozinho.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "53% dos compradores de TI e alta tecnologia usam o YouTube em decisões de produto e fornecedor, à frente do LinkedIn.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Gartner, resumo de relatório pago",
+          "url": "https://www.gartner.com/en/documents/7424462",
+          "method": null,
+          "publishedAt": "2026-02-10",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [
+            "search_only"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "followed by Instagram and YouTube; LinkedIn is cited next",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "seguido por Instagram e YouTube; o LinkedIn vem depois",
+          "sourceName": "Forrester, sobre as redes usadas por mais de 17 mil compradores de empresas; o Facebook é a primeira",
+          "url": "https://www.forrester.com/blogs/social-media-takes-center-stage-in-b2b-buying-even-in-the-ai-era/",
+          "method": null,
+          "publishedAt": "2026-01-27",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "video-como-apoio",
+      "tag": "papel do vídeo",
+      "title": "O vídeo serve para ver a ferramenta funcionando; o tamanho desse peso só aparece em números de quem vende vídeo ou mídia",
+      "reach": "3 fontes interessadas",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O Google vende anúncio em vídeo e a Wyzowl vende vídeo. As pessoas respondem de memória, e os números não comparam o vídeo com teste grátis ou indicação.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Buyers don’t want glossy, overproduced assets. They want short, clear, and useful content that solves problems and shows functionality.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Compradores não querem peças brilhantes e superproduzidas. Querem conteúdo curto, claro e útil, que resolva problemas e mostre o funcionamento.",
+          "sourceName": "Google e NRG, estudo sobre compra entre empresas",
+          "url": "https://www.nrgmr.com/resources/Google%20B2B%20Buyer%20Journey_October_2025.pdf",
+          "method": null,
+          "publishedAt": "2025-10",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "60% assistem a um tutorial durante a compra e 63% visitam o site da marca. Foram ouvidos 2.063 líderes, em setores que incluem software.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Google e NRG, estudo sobre compra entre empresas",
+          "url": "https://www.nrgmr.com/resources/Google%20B2B%20Buyer%20Journey_October_2025.pdf",
+          "method": null,
+          "publishedAt": "2025-10",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "79% dizem que um vídeo os convenceu a comprar um software ou aplicativo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "OptinMonster, citando a Wyzowl, que produz vídeos",
+          "url": "https://optinmonster.com/video-marketing-statistics-what-you-must-know/",
+          "method": null,
+          "publishedAt": "2023",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "Na edição mais nova, 85% dizem que um vídeo os convenceu a comprar. Foram 266 respostas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Wyzowl",
+          "url": "https://wyzowl.com/sovm-results-2025/",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "outras-fontes-na-frente",
+      "tag": "lista de opções",
+      "title": "Na hora de montar a lista de opções, sites de avaliação e chats de IA aparecem na frente; o YouTube nem é citado nos números que achamos",
+      "reach": "2 relatórios da mesma empresa",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A G2 é um site de avaliação e ganha quando esse canal parece importante. Texto dentro de imagem pode ter escapado da leitura. As duas edições não são comparadas entre si.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Sites de avaliação formam a lista de opções para 38%, e chats de IA para 37%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2, relatório de 2026",
+          "url": "https://www.g2.com/research/2026-buyer-behavior-report",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "O texto do relatório de 2025 não traz as palavras \"video\" nem \"YouTube\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2, relatório de 2025",
+          "url": "https://learn.g2.com/hubfs/G2-2025-Buyer-Behavior-Report-AI-Always-Included.pdf",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "depois-da-compra",
+      "tag": "depois da compra",
+      "title": "O vídeo continua útil depois da assinatura: compradores de empresas recorrem ao Google e ao YouTube para entender o que contrataram, segundo o Google",
+      "reach": "1 estudo do Google",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O número junta Google e YouTube e não separa quanto é de cada um. Quem publica é o dono dos dois.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "83% usaram Google e YouTube para entender o produto comprado.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Google e NRG, estudo sobre compra entre empresas",
+          "url": "https://www.nrgmr.com/resources/Google%20B2B%20Buyer%20Journey_October_2025.pdf",
+          "method": null,
+          "publishedAt": "2025-10",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "video-por-idade-brasil",
+      "tag": "idade",
+      "title": "No Brasil, ver vídeo na internet é mais comum até os 34 anos e cai bastante a partir dos 60",
+      "reach": "usuários de internet no Brasil",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O dado é de vídeo na internet em geral, não só do YouTube.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Assistem a vídeos na internet 86% dos usuários de 16 a 24 anos, 82% de 25 a 34, 70% de 35 a 44, 60% de 45 a 59 e 40% a partir dos 60.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Cetic.br, pesquisa TIC Domicílios 2025",
+          "url": "https://cetic.br/en/tics/domicilios/2025/individuos/C7/",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    }
+  ],
+  "measures": [
+    {
+      "id": "citacoes-ia",
+      "topic": "respostas de IA",
+      "finding": "O YouTube tem peso nas respostas de IA do Google e quase nenhum no ChatGPT: aparecer em uma não garante aparecer na outra.",
+      "sample": "Perguntas em inglês nos Estados Unidos, de agosto a outubro de 2026",
+      "measuredBy": "Profound, que vende serviço de visibilidade em IA",
+      "doesNotProve": "Não mede o Brasil nem se a citação leva alguém a escolher uma ferramenta.",
+      "evidence": {
+        "kind": "page",
+        "text": "O YouTube responde por 8,75% das citações nos resumos de IA do Google e 7,68% no Modo IA. No ChatGPT, tem 0,13% de cobertura e fica na posição 361.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Net Influencer, sobre estudo da Profound",
+        "url": "https://www.netinfluencer.com/youtube-cited-more-than-any-other-domain-by-googles-ai-search-study-finds/",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "citacoes-ia-sem-lider",
+      "topic": "respostas de IA",
+      "finding": "Outro estudo não vê um líder isolado nas citações de IA, o que enfraquece a ideia de que o YouTube domina essas respostas.",
+      "sample": null,
+      "measuredBy": "5W",
+      "doesNotProve": "Lemos só o resumo na busca. Não sabemos quais perguntas e quais ferramentas de IA entraram.",
+      "evidence": {
+        "kind": "page",
+        "text": "O estudo diz que não há um líder isolado nas citações de IA.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "5W",
+        "url": "https://www.5wpr.com/research/youtube-ai-citation-share-report-2026/",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "search_only",
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "formato-citado",
+      "topic": "respostas de IA",
+      "finding": "Quando a IA cita o YouTube, cita quase sempre vídeo longo: Shorts ficam com 5,7%.",
+      "sample": null,
+      "measuredBy": "OtterlyAI, que vende acompanhamento de citações em IA",
+      "doesNotProve": "Não prova que vídeo longo seja mais visto nem que venda mais. Mostra só o que a IA cita.",
+      "evidence": {
+        "kind": "page",
+        "text": "94% of YouTube citations go to long-form videos",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "94% das citações do YouTube vão para vídeos longos",
+        "sourceName": "Digiday, sobre dados da OtterlyAI",
+        "url": "https://digiday.com/marketing/in-graphic-detail-llms-keep-citing-youtube-in-search-results/",
+        "method": null,
+        "publishedAt": "2026-09-23",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "quem-aparece",
+      "topic": "vídeo de produto",
+      "finding": "Em vídeo de produto, o brasileiro prefere ver uma pessoa comum usando ou um técnico explicando; comparativo vem depois.",
+      "sample": "1.000 usuários do YouTube no Brasil",
+      "measuredBy": "Opinion Box",
+      "doesNotProve": "É preferência declarada sobre produtos em geral. Não fala de programa de trabalho nem de compra feita.",
+      "evidence": {
+        "kind": "page",
+        "text": "Pessoas comuns usando o produto: 56%. Técnicos: 55%. Comparativos: 47%.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Central do Varejo, sobre a pesquisa da Opinion Box",
+        "url": "https://centraldovarejo.com.br/84-dos-brasileiros-buscam-videos-de-produtos-no-youtube-antes-de-comprar/",
+        "method": null,
+        "publishedAt": "2026-09-19",
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    },
+    {
+      "id": "anuncio-contaazul",
+      "topic": "anúncio em vídeo",
+      "finding": "Um programa de gestão brasileiro, a ContaAzul, ficou mais lembrado e mais conhecido depois de anúncios curtos no YouTube.",
+      "sample": "1 campanha paga, em 2015",
+      "measuredBy": "Google, que vende o anúncio",
+      "doesNotProve": "É anúncio pago e tem mais de dez anos. Não informa cadastros nem clientes, e não diz nada sobre vídeo publicado sem pagar.",
+      "evidence": {
+        "kind": "page",
+        "text": "A lembrança do anúncio subiu 79,3% e o conhecimento da marca, 38,5%. No segundo vídeo, 41,9% e 26,4%.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Think with Google, caso ContaAzul",
+        "url": "https://www.thinkwithgoogle.com/_qs/documents/1580/youtube-tambem-e-para-b2b_case-studies.pdf",
+        "method": null,
+        "publishedAt": "2015-07",
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "contagem-de-visualizacoes",
+      "topic": "visualizações",
+      "finding": "A conta de visualizações públicas mudou em 24/08/2026: número de antes e de depois dessa data não se compara direto.",
+      "sample": "144 comparações de valor pago a criadores, nos Estados Unidos",
+      "measuredBy": "Agência Outloud, citada pela Cut.pro",
+      "doesNotProve": "Não mostra que o público cresceu ou caiu. A própria Cut.pro diz não ter achado levantamento igual no Brasil.",
+      "evidence": {
+        "kind": "page",
+        "text": "O custo por mil visualizações públicas passou de US$ 39,61 para US$ 23,74 depois de 24/08/2026, enquanto a mudança mediana no valor pago ao criador foi zero.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Cut.pro, com dados da agência Outloud",
+        "url": "https://cut.pro/pt-BR/blog/cpm-publi-youtube-cai-40-views-engajadas-2026",
+        "method": null,
+        "publishedAt": "2026-12-22",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "clique-nao-conta-tudo",
+      "topic": "medição",
+      "finding": "Contar só o clique no link pode esconder parte do efeito do vídeo: uma empresa relata que as pessoas não clicavam.",
+      "sample": "1 empresa",
+      "measuredBy": "Clerk, sobre os próprios vídeos com criadores",
+      "doesNotProve": "É o relato de uma empresa. Não diz quantas pessoas chegaram por outro caminho.",
+      "evidence": {
+        "kind": "page",
+        "text": "People didn't click on links",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "As pessoas não clicavam nos links",
+        "sourceName": "Newslepear, newsletter que ouviu a Clerk",
+        "url": "https://newslepear.beehiiv.com/p/86-masterclass-into-youtube-influencers-last-sign-up-step-idea-and-more-learnings-on-great-docs",
+        "method": null,
+        "publishedAt": "2024-10",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    }
+  ],
+  "searchOccupation": [
+    {
+      "id": "tarefa-ensina-o-que-ja-se-tem",
+      "tag": "busca pela tarefa",
+      "title": "Quem busca em português como gravar ou resumir uma reunião encontra aula de criador, muitas vezes sobre um recurso do Google ou da Microsoft, e nenhum canal oficial das marcas estudadas",
+      "reach": "55 posições em 11 buscas; 27 dos 41 vídeos diferentes foram lidos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "As marcas não estão ausentes: aparecem como ferramenta mostrada por outra pessoa. A busca foi vista em um dia e sem login, e o YouTube muda o resultado para cada pessoa.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Nas 55 posições vistas não há nenhum canal oficial das seis marcas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca; canal comparado com os canais oficiais das seis marcas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Dos 27 vídeos lidos, 22 são tutoriais. O recurso próprio do Google é a ferramenta principal em 9, o Copilot em 3 e uma das seis marcas em 5: Tactiq em 2, tl;dv em 2 e Fireflies em 1.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez; tipo e ferramenta principal definidos pela leitura da transcrição ou da descrição",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "O vídeo ensina a fazer ata com o Tactiq e aparece entre os cinco primeiros em quatro buscas. É assim que a marca chega a essa busca: pela mão de um criador.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Fazer Atas de Reunião Eficazes com IA (Passo a Passo) (Tiago Brasileiro Lira)",
+          "url": "https://www.youtube.com/watch?v=Uo-vPzN_6yk",
+          "method": null,
+          "publishedAt": "2025-09-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Mostra como usar o Copilot nas reuniões do Teams, dentro de um programa que a empresa já usa.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Copilot no Microsoft TEAMS: dicas de PRODUTIVIDADE para otimizar suas reuniões (Lean Solutions)",
+          "url": "https://www.youtube.com/watch?v=y541FhZ9IPc",
+          "method": null,
+          "publishedAt": "2024-08-28",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "ingles-compara-e-vende",
+      "tag": "busca pela tarefa",
+      "title": "Em inglês, a mesma categoria já virou vitrine de compra: há listas de melhores ferramentas, e quase todo vídeo lido tem algum interesse comercial",
+      "reach": "16 vídeos lidos nas buscas em inglês e 27 nas buscas em português",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "As buscas não são idênticas: em inglês, uma delas já pedia a melhor ferramenta. São 16 vídeos, dois deles em português. A falta de aviso em português não prova que não houve pagamento.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há sinal comercial em 15 dos 16 vídeos nas buscas em inglês e em 7 dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos diferentes e coletados entre os cinco primeiros das buscas pela tarefa. Sinal comercial: patrocínio declarado, link de afiliado, cupom ou divulgação do próprio produto ou serviço",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "Listas de ferramentas são 5 dos 16 vídeos nas buscas em inglês e nenhum dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Mesmos vídeos, separados por tipo na leitura",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "This video was sponsored by Fellow.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Este vídeo foi patrocinado pela Fellow.",
+          "sourceName": "6 Best AI Meeting Transcription Tools of 2026 (Detailed Comparison) (Daniel Davidson)",
+          "url": "https://www.youtube.com/watch?v=EVQIB146Jds",
+          "method": null,
+          "publishedAt": "2026-11-24",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Lista de melhores anotadores para quem vai comprar, com links que pagam comissão ao canal.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Meeting Note Taker App 2026 (Watch Before Buying) (OneHourProfessor)",
+          "url": "https://www.youtube.com/watch?v=Euv_QDzEqC0",
+          "method": null,
+          "publishedAt": "2026-09-26",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "marca-no-brasil-so-meetgeek",
+      "tag": "busca pela marca",
+      "title": "Quando a pessoa digita o nome da marca em português, quem ensina é quase sempre um criador: das seis, só a MeetGeek tem vídeo próprio entre os primeiros resultados",
+      "reach": "60 posições em 12 buscas, 50 delas de vídeo",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "As marcas não estão ausentes: o canal de cinco delas aparece como resultado, mas sem um vídeo que responda à busca, exceto na MeetGeek. O título traduzido não prova que o vídeo seja falado em português.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há 8 vídeos de canal oficial em 50 posições de vídeo, todos da MeetGeek, nas buscas pelo nome dela. Nas outras 10 posições, que são canais e listas, também aparecem Fireflies (3), MeetGeek (2), Otter, Fathom e Tactiq (1 cada). A tl;dv não aparece.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados das buscas em português com o nome de uma das seis marcas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Vídeo de primeiros passos da própria marca. Na busca em português, o título aparece traduzido: \"[PT/BR] Como Utilizar a MeetGeek: Primeiros Passos\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use MeetGeek: Getting Started (MeetGeek)",
+          "url": "https://www.youtube.com/watch?v=JAg7vlDjrIg",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Guia do aplicativo da marca. Aparece com título em português na busca em português e com título em inglês na busca em inglês.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "MeetGeek Desktop App: Getting Started (MeetGeek)",
+          "url": "https://www.youtube.com/watch?v=aFo65i_D-T4",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "titulo-em-portugues-video-em-ingles",
+      "tag": "idioma",
+      "title": "Quem procura uma marca em português pode clicar em um título em português e cair em um vídeo de outro idioma",
+      "reach": "12 de 30 vídeos lidos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Não se sabe se esses vídeos têm dublagem automática, o que mudaria a experiência. Nas buscas pela tarefa, os 27 vídeos são em português.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "12 dos 30 vídeos lidos não são em português: 11 estão em inglês e 1 está marcado como espanhol. São 5 nas buscas do Fathom, 3 do Fireflies, 2 do Otter, 1 da tl;dv e 1 do Tactiq.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos diferentes e coletados entre os cinco primeiros das buscas em português com o nome de uma marca, pelo idioma registrado no vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Na busca em português, o título aparece como \"Como usar o aplicativo gratuito Fathom AI Note Taker\". O título original e o idioma registrado são em inglês, e o vídeo é patrocinado pela Fathom.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use Free Fathom AI Note Taker (Moe Lueker)",
+          "url": "https://www.youtube.com/watch?v=5xyCr7kQxjI",
+          "method": null,
+          "publishedAt": "2024-08-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Tutorial do Otter em inglês, com título traduzido, entre os cinco primeiros de \"otter ai como usar\". O canal divulga links que pagam comissão.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter AI Tutorial: How To Use Otter AI For Beginners (AI Transcribe) (Tutorials by Manizha & Ryan)",
+          "url": "https://www.youtube.com/watch?v=yUxlIDKIHhA",
+          "method": null,
+          "publishedAt": "2024-11-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "marca-no-exterior",
+      "tag": "busca pela marca",
+      "title": "No exterior, ter canal próprio não garante a busca pelo próprio nome: a MeetGeek ocupa espaço até na busca por uma rival, a Fathom não aparece e a tl;dv só aparece uma vez, sem vídeo",
+      "reach": "120 posições em 24 buscas, 109 delas de vídeo",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Buscas em inglês não representam um país. A marca ainda pode estar presente por criadores pagos, que esta contagem não separa.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há 20 vídeos de canal oficial em 109 posições de vídeo: MeetGeek 11, Tactiq 6, Fireflies 2 e Otter 1. Nas outras 11 posições, que são canais e listas, aparecem Tactiq, Fireflies e MeetGeek (3 cada) e tl;dv (1). A Fathom não aparece em nenhuma.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados das buscas em inglês com o nome de uma das seis marcas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A comparação feita pela MeetGeek aparece em quarto lugar na busca \"tl;dv review\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "MeetGeek vs tl;dv: Which is the Best AI Notetaker? (MeetGeek)",
+          "url": "https://www.youtube.com/watch?v=afP2oun4JoI",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A demonstração oficial é o primeiro resultado de \"fireflies ai note taker\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More (Fireflies AI)",
+          "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+          "method": null,
+          "publishedAt": "2026-04-06",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "video-antigo-no-topo",
+      "tag": "idade",
+      "title": "Para gravar no Google Meet, um vídeo de 2021 ainda lidera a busca em português: a explicação que a pessoa recebe pode ser anterior às mudanças do produto",
+      "reach": "6 de 27 vídeos lidos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "A maioria dos vídeos lidos é de 2024 em diante. Não verificamos se o passo a passo antigo ainda funciona.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "É o primeiro resultado de \"gravar reunião google meet\", com 192.763 visualizações, e o terceiro da busca em inglês \"record google meet\". O canal é de uma parceira do Google que vende serviços.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais (Conecta Nuvem - Workspace - Google Cloud Partner)",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 dos 27 vídeos lidos são anteriores a 2024.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez, pela data de publicação",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Aula de 2020 para professores, ainda entre os cinco primeiros de \"gravar google meet pelo celular\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO (Onde eu Clico)",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": "2020-05-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "novidade-com-pouca-audiencia",
+      "tag": "vídeos recentes",
+      "title": "Entre os vídeos recentes em português, marcas menores já publicam sobre ata com IA, mas quase ninguém assistiu ainda",
+      "reach": "25 posições",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Vídeo novo teve menos tempo para juntar visualizações, então o número baixo não prova falta de interesse.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Das 25 posições, 7 são de marcas menores da categoria (Grabar 3, Speakwise 2, Caravela Chat 1 e Glogue 1) e nenhuma é das seis marcas estudadas. O vídeo mais visto, que não é de nenhuma delas, tem 1.180 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados das buscas em português limitadas ao último mês ou ao último ano",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Vídeo da marca Grabar sobre ata automática, com 97 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como fazer atas de reunião automaticamente com IA | Grabar (Grabar AI - Oficial)",
+          "url": "https://www.youtube.com/watch?v=uCcTF1IOU7s",
+          "method": null,
+          "publishedAt": "2026-09-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Vídeo da marca Caravela Chat sobre ata com o nome de quem fala, com 40 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Atas de reuniões com IA: transcrição com o nome de quem fala (Caravela Chat)",
+          "url": "https://www.youtube.com/watch?v=7oKeO5VpqTE",
+          "method": null,
+          "publishedAt": "2026-11-23",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Vídeo da marca Speakwise sobre reunião presencial, com 20 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Alternativa ao Read AI para reuniões presenciais (Speakwise - Gravador de Voz com IA)",
+          "url": "https://www.youtube.com/watch?v=QkAa70abCkI",
+          "method": null,
+          "publishedAt": "2026-12-12",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "busca-mistura-aparelho",
+      "tag": "intenção",
+      "title": "Quem busca o \"melhor gravador de reunião\" encontra aparelhos, não programas: a categoria ainda divide o nome com um produto físico",
+      "reach": "2 buscas",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São poucas buscas. O Plaud também resume reunião com IA, então parte dessas pessoas pode querer a mesma coisa.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Os 5 primeiros resultados de \"melhor gravador de reunião\" são sobre aparelhos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura dos cinco primeiros resultados da busca",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A reportagem sobre o aparelho Plaud é o primeiro resultado de \"resumo de reunião com inteligência artificial\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas (InvestNews BR)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": "2025-11-27",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Resenha do Plaud entre os cinco primeiros de \"melhor gravador de reunião\".",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Review sincero sobre o PLAUD: AI para resumo de reuniões (Leandro Barreto)",
+          "url": "https://www.youtube.com/watch?v=ymVKcabxKEk",
+          "method": null,
+          "publishedAt": "2025-05-14",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plataformas-quase-ausentes",
+      "tag": "plataformas",
+      "title": "Google, Microsoft e Zoom quase não aparecem ensinando os próprios recursos nessas buscas; quem explica costuma ser um criador ou um parceiro",
+      "reach": "1 posição",
+      "market": "unstated",
+      "certainty": "medium",
+      "counterpoint": "A contagem olha o nome do canal. As plataformas também ensinam em seus sites de ajuda, fora do YouTube.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Só o canal de ajuda do Google aparece, em uma posição e em inglês. Nenhum canal tem Microsoft ou Zoom no nome.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Nome dos canais entre os cinco primeiros resultados de todas as buscas de vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Um dos vídeos que ensinam a anotação automática do Google Meet é de uma parceira que vende consultoria.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como ter Anotações Automáticas de Reunião no Google Meet (Netrw Tecnologia)",
+          "url": "https://www.youtube.com/watch?v=proDoaKMgpA",
+          "method": null,
+          "publishedAt": "2025-09-12",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "scalelist",
+      "company": "Scalelist, ferramenta de prospecção de clientes",
+      "measured": "Metade dos usuários pagos viria do canal próprio, com vídeos de tela sobre casos de uso, publicados desde novembro de 2023. O mesmo texto também chama essa metade de \"acquisitions\" (aquisições), então a base do número é incerta.",
+      "forBusinesses": "yes",
+      "toldBy": "O fundador, em entrevista. Não auditado.",
+      "evidence": {
+        "kind": "page",
+        "text": "It now brings 50% of our paid users.",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "Hoje ele traz 50% dos nossos usuários pagos.",
+        "sourceName": "Pulse Hero, entrevista com o fundador",
+        "url": "https://pulsehero.substack.com/p/saas-founder-interview-how-youssef",
+        "method": null,
+        "publishedAt": "2025-03",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "arvow",
+      "company": "Arvow, ferramenta de SEO com IA",
+      "measured": "A maioria dos usuários viria do canal do fundador. A empresa declara cerca de 600 clientes e US$ 70 mil de receita por mês, sem dizer quanto disso vem do YouTube.",
+      "forBusinesses": "yes",
+      "toldBy": "O fundador, repassado por uma agência que vende serviço de YouTube. Não auditado.",
+      "evidence": {
+        "kind": "page",
+        "text": "Most of our users come from YouTube",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "A maioria dos nossos usuários vem do YouTube",
+        "sourceName": "SellOnTube, citando o Starter Story",
+        "url": "https://sellontube.com/blog/youtube-marketing-case-studies",
+        "method": null,
+        "publishedAt": "2025-10",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "bulk-mockup",
+      "company": "Bulk Mockup",
+      "measured": "Um tutorial com só 370 visualizações trouxe 3 clientes de US$ 15 por mês: audiência pequena também pode virar venda.",
+      "forBusinesses": "unstated",
+      "toldBy": "Uma agência que vende serviço de YouTube. Não auditado.",
+      "evidence": {
+        "kind": "page",
+        "text": "Um tutorial de 370 visualizações trouxe 3 clientes de US$ 15 por mês.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "SellOnTube",
+        "url": "https://sellontube.com/blog/youtube-marketing-case-studies",
+        "method": null,
+        "publishedAt": "2026-02",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "chatwith",
+      "company": "Chatwith",
+      "measured": "Mais de 500 mil visualizações e cerca de 5 mil usuários novos por mês. O caso não separa quantos vieram do YouTube.",
+      "forBusinesses": "unstated",
+      "toldBy": "Uma agência que vende serviço de YouTube. Não auditado.",
+      "evidence": {
+        "kind": "page",
+        "text": "Mais de 500 mil visualizações por mês e cerca de 5 mil usuários novos por mês.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "SellOnTube",
+        "url": "https://sellontube.com/blog/youtube-marketing-case-studies",
+        "method": null,
+        "publishedAt": "2025-02",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "posthog",
+      "company": "PostHog",
+      "measured": "A empresa diz que vídeo longo com criadores é o canal que mais traz clientes, sem publicar número. Segundo o resumo de uma busca, o canal próprio ficou parado de novembro de 2022 a julho de 2023.",
+      "forBusinesses": "unstated",
+      "toldBy": "A própria empresa, no manual público. Não auditado.",
+      "evidence": {
+        "kind": "page",
+        "text": "Long-form YouTube is still our strongest acquisition channel.",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "O vídeo longo no YouTube ainda é nosso canal mais forte para trazer clientes.",
+        "sourceName": "PostHog, manual público da empresa",
+        "url": "https://posthog.com/handbook/marketing/influencers",
+        "method": null,
+        "publishedAt": "2026",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "approximate_date"
+        ]
+      }
+    },
+    {
+      "id": "notion",
+      "company": "Notion",
+      "measured": "Campanhas com criadores, em 32 integrações, somaram 3,36 milhões de visualizações, sobretudo na Coreia e no Japão. É alcance estimado, não cadastro.",
+      "forBusinesses": "unstated",
+      "toldBy": "CreatorDB, que vende dados de criadores. É estimativa de terceiro.",
+      "evidence": {
+        "kind": "page",
+        "text": "3,36 milhões de visualizações em 32 integrações, com Coreia e Japão como mercados.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "CreatorDB",
+        "url": "https://creatordb.app/ai-saas-influencer-marketing/",
+        "method": null,
+        "publishedAt": "2026-11-19",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": []
+      }
+    },
+    {
+      "id": "get-poppy",
+      "company": "Get Poppy, produto para consumidor",
+      "measured": "Teria chegado a US$ 5 milhões de receita em 18 meses com vídeos pagos de criadores no YouTube.",
+      "forBusinesses": "no",
+      "toldBy": "ChannelCrawler, que vende busca de criadores para publicidade. Não auditado e lido só no resumo da busca.",
+      "evidence": {
+        "kind": "page",
+        "text": "US$ 5 milhões em 18 meses com publicidade de criadores no YouTube.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "ChannelCrawler",
+        "url": "https://channelcrawler.com/insights/two-months-from-running-out-of-cash-to-5m-revenue-through-youtube-creators-sponsorships",
+        "method": null,
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "search_only"
+        ]
+      }
+    }
+  ]
+}

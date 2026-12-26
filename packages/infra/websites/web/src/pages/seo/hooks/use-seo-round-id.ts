@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router'
 
 const ROUND_PARAM = 'round'
-const LATEST_ROUND = 'latest'
+export const LATEST_ROUND = 'latest'
 
 export function useSeoRoundId() {
   const [searchParams, setSearchParams] = useSearchParams()

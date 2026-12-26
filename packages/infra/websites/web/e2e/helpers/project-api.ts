@@ -1,8 +1,9 @@
 import { expect, type APIRequestContext } from '@playwright/test'
 import { uniqueName } from '@e2e/helpers/unique-name'
 import { saveSeoRound } from '../../../../http/scripts/seed-demo-seo'
+import { saveSearchSnapshots } from '../../../../http/scripts/seed-demo-search-snapshot'
 
-export const API_URL = `http://127.0.0.1:${process.env.E2E_API_PORT || '7341'}`
+export const API_URL = process.env.E2E_API_URL ?? `http://127.0.0.1:${process.env.E2E_API_PORT || '7341'}`
 
 const HTTP_OK = 200
 const HTTP_CREATED = 201
@@ -49,6 +50,44 @@ export async function saveDocumentViaApi(
   const response = await request.put(`${API_URL}/projects/${projectId}/documents`, { data: document })
   expect([HTTP_OK, HTTP_CREATED]).toContain(response.status())
   return { wasCreated: response.status() === HTTP_CREATED }
+}
+
+type PostStatusInput = {
+  date: string
+  title: string
+  generated: boolean
+  content?: string
+}
+
+export async function savePostStatusViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  input: PostStatusInput,
+): Promise<void> {
+  const response = await request.patch(`${API_URL}/projects/${projectId}/calendar/post-status`, { data: input })
+  expect(response.status()).toBe(HTTP_OK)
+}
+
+type PostImageInput = {
+  date: string
+  title: string
+  slot: number
+  mimeType: string
+  bytes: Buffer
+}
+
+export async function savePostImageViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  input: PostImageInput,
+): Promise<{ slot: number; mime: string; size: number }> {
+  const query = new URLSearchParams({ date: input.date, title: input.title, slot: String(input.slot) })
+  const response = await request.post(`${API_URL}/projects/${projectId}/calendar/post-images?${query}`, {
+    headers: { 'Content-Type': input.mimeType },
+    data: input.bytes,
+  })
+  expect(response.status()).toBe(HTTP_CREATED)
+  return (await response.json()) as { slot: number; mime: string; size: number }
 }
 
 export type ChannelFindingInput = {
@@ -133,4 +172,8 @@ export async function approveCompetitorsViaApi(request: APIRequestContext, proje
 
 export async function saveSeoRoundViaApi(projectId: string): Promise<void> {
   await saveSeoRound(API_URL, projectId, 'complete')
+}
+
+export async function saveSearchSnapshotsViaApi(projectId: string): Promise<void> {
+  await saveSearchSnapshots(API_URL, projectId)
 }

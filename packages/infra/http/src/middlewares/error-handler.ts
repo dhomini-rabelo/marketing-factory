@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 import { DangerErrors, DomainError } from '@domain/base'
 import {
+  MarketResearchChaptersMissingError,
+  MarketResearchHomeMarketMismatchError,
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
@@ -12,9 +14,14 @@ import {
   describeBodyTooLarge,
   describeFieldIssue,
   describeFieldIssues,
+  describeHomeMarketMismatch,
+  describeMarketResearchChaptersMissing,
   describeNoActiveCompetitors,
   describeNotFound,
 } from '@infra/http/services/error-messages'
+import { ResearchSchemaError } from '@infra/http/routes/research/research-schema-error'
+
+const BYTES_PER_MEGABYTE = 1024 * 1024
 
 export type ErrorBody = {
   error: {
@@ -26,7 +33,7 @@ export type ErrorBody = {
 
 export function errorHandler(
   error: unknown,
-  _request: Request,
+  request: Request,
   response: Response,
   _next: NextFunction,
 ) {
@@ -38,6 +45,28 @@ export function errorHandler(
 
   if (error instanceof ZodError) {
     return sendValidationError(response, listSchemaIssues(error))
+  }
+
+  if (error instanceof ResearchSchemaError) {
+    return sendSchemaError(response, error.schemaError)
+  }
+
+  if (error instanceof MarketResearchChaptersMissingError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_CHAPTERS_MISSING',
+        message: describeMarketResearchChaptersMissing(error.missingChapters),
+      },
+    })
+  }
+
+  if (error instanceof MarketResearchHomeMarketMismatchError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_HOME_MARKET_MISMATCH',
+        message: describeHomeMarketMismatch(error.savedHomeMarket),
+      },
+    })
   }
 
   if (error instanceof DomainError && error.response.errorType === DangerErrors.NOT_FOUND) {
@@ -77,7 +106,7 @@ export function errorHandler(
     return sendError(response, HttpStatus.PAYLOAD_TOO_LARGE, {
       error: {
         code: 'PAYLOAD_TOO_LARGE',
-        message: describeBodyTooLarge(readBodyParserLimit(error)),
+        message: describeBodyTooLarge(request.path, readBodyLimitInMegabytes(error)),
       },
     })
   }
@@ -109,8 +138,35 @@ function sendValidationError(response: Response, issues: FieldIssue[]) {
   })
 }
 
+function sendSchemaError(response: Response, error: ZodError) {
+  const fields = error.issues.flatMap((issue) => {
+    const paths =
+      issue.code === 'unrecognized_keys' ? issue.keys.map((key) => [...issue.path, key]) : [issue.path]
+
+    return paths.map((path) => {
+      const field = formatIssuePath(path)
+
+      return { field, code: issue.code.toUpperCase(), message: `${field}: ${issue.message}` }
+    })
+  })
+
+  return sendError(response, HttpStatus.BAD_REQUEST, {
+    error: {
+      code: 'VALIDATION_ERROR',
+      message: `Invalid fields: ${fields.map(({ field }) => field).join(', ')}`,
+      fields,
+    },
+  })
+}
+
 export function listSchemaIssues(error: ZodError): FieldIssue[] {
-  const fields = new Set(error.issues.map((issue) => formatIssuePath(issue.path)))
+  const fields = new Set(
+    error.issues.flatMap((issue) =>
+      issue.code === 'unrecognized_keys'
+        ? issue.keys.map((key) => formatIssuePath([...issue.path, key]))
+        : [formatIssuePath(issue.path)],
+    ),
+  )
 
   return [...fields].map((field) => ({ field, code: FieldErrorCode.REQUIRED }))
 }
@@ -129,14 +185,14 @@ function formatIssuePath(path: PropertyKey[]): string {
   }, '')
 }
 
+function readBodyLimitInMegabytes(error: unknown): number {
+  const { limit } = error as { limit: number }
+
+  return limit / BYTES_PER_MEGABYTE
+}
+
 function readBodyParserErrorType(error: unknown): string | undefined {
   const hasType = typeof error === 'object' && error !== null && 'type' in error
 
   return hasType ? String(error.type) : undefined
-}
-
-function readBodyParserLimit(error: unknown): number | undefined {
-  const hasLimit = typeof error === 'object' && error !== null && 'limit' in error
-
-  return hasLimit ? Number(error.limit) : undefined
 }

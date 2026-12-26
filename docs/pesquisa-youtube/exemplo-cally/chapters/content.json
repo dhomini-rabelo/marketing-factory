@@ -1,0 +1,1786 @@
+{
+  "opening": {
+    "question": "Como são feitos os vídeos sobre anotação de reunião e o que separa os que rendem dos que ninguém vê?",
+    "answers": {
+      "home": "Em português, os vídeos mais vistos entre os que renderam são tutoriais que resolvem uma tarefa: gravar a reunião no Google Meet. Nos 12 que lemos, parte conversa com quem assiste antes de mostrar o programa. Comparação e resenha ainda são raras, e quase ninguém coloca \"sem robô na chamada\", privacidade ou reunião presencial no título.",
+      "abroad": "Em inglês, rende o tutorial que vai direto ao produto e a lista que mostra um teste de verdade. A comparação entre marcas é comum em 2026, mas boa parte da baixa audiência dela é de vídeo que acabou de sair."
+    },
+    "certainty": "low",
+    "certaintyReason": "A amostra é o que a busca do YouTube devolveu, com 54 vídeos de terceiros lidos em trechos e poucos lidos inteiros. Os mesmos jeitos de abrir e de encerrar aparecem em vídeos que renderam e em vídeos que não renderam.",
+    "unknowns": [
+      {
+        "item": "Quanto do vídeo as pessoas assistem e de onde elas chegam",
+        "searchedIn": "dados públicos dos vídeos coletados, que não trazem retenção nem origem das visitas"
+      },
+      {
+        "item": "Quais vídeos tiveram anúncio pago para ganhar visualizações",
+        "searchedIn": "dados públicos e descrições dos vídeos coletados"
+      },
+      {
+        "item": "Quantas pessoas procuram cada assunto por mês",
+        "searchedIn": "buscas e sugestões do YouTube coletadas, que não mostram volume"
+      },
+      {
+        "item": "O peso da miniatura no resultado",
+        "searchedIn": "dados coletados, que não incluem a análise das imagens"
+      }
+    ]
+  },
+  "construction": [
+    {
+      "id": "tarefa-em-portugues",
+      "tag": "assunto",
+      "title": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, gravar a reunião ou a aula no Google Meet, e não da marca de um programa de anotação",
+      "reach": "29 vídeos que renderam, 12 deles lidos em trechos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "Os quatro mais vistos são de 2020 e 2021 e tiveram anos para juntar visualizações. E 19 dos 29 citam no título a marca de um programa de anotação. Tutorial também é o tipo mais comum entre os que têm 60 dias ou mais e não chegaram a mil visualizações (11 de 19). Outros 12 vídeos com mil visualizações ou mais ficaram fora da conta, porque faltam os dados do canal.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "23 dos 29 vídeos em português que renderam são tutoriais; os outros são duas resenhas, duas demonstrações, uma comparação e um relato de uso.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito. São todos os que cabem na regra, lidos ou não. O tipo vem da fala nos 12 com transcrição e do título e da descrição nos outros 17",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Os quatro mais vistos ensinam a gravar no Google Meet e não citam programa de anotação no título: 192.763, 175.239, 161.955 e 69.823 visualizações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Visualizações e títulos dos 29 vídeos em português que renderam",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A dica de hoje é para você que quer gravar aulas e reuniões no Google Meet grátis",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada)",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": null,
+          "publishedAt": "2026-01-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "O vídeo inteiro ensina a usar a gravação do próprio Google Meet: quem pode gravar, onde fica salvo e como compartilhar. Nenhum programa de anotação é citado.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarefa-ou-compra-em-ingles",
+      "tag": "assunto",
+      "title": "Em inglês, os que rendem atendem a dois momentos: aprender a usar uma marca já escolhida ou decidir qual comprar",
+      "reach": "18 vídeos que renderam, lidos em trechos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Entre os 14 que não renderam também há 5 tutoriais e 3 comparações. O assunto ajuda a entender, mas não explica o resultado sozinho.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Dos 18 que renderam, 12 são tutoriais, 4 são listas e 2 são resenhas. Dos 14 que não renderam, 6 são resenhas, 5 são tutoriais e 3 são comparações.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Só vídeos lidos em trechos. Dos 18 que renderam, 17 são de terceiros, de um total de 55 que cabem na regra, e 1 é de uma empresa que também vende anotador. Regra: 60 dias ou mais e 1.000 visualizações ou mais, acima de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito. Os 14 que não renderam ficam perto ou abaixo do normal do canal e com menos de 0,2 visualização por inscrito",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "In this video, I'm going to show you how to use Tactic on Zoom.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Neste vídeo, vou mostrar como usar a Tactiq no Zoom.",
+          "sourceName": "How To USE Tactiq On Zoom (QUICK & EASY) 2026",
+          "url": "https://www.youtube.com/watch?v=pLTum_J0XoQ",
+          "method": null,
+          "publishedAt": "2025-08-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "which ones I actually think are worth buying",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "quais eu realmente acho que vale a pena comprar",
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordem-tutorial",
+      "tag": "ordem dos assuntos",
+      "title": "O tutorial em inglês segue o caminho de quem nunca abriu o programa: conta, entrada na reunião, notas prontas, compartilhamento e só então o que é pago",
+      "reach": "2 tutoriais lidos inteiros e 10 em trechos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A mesma sequência aparece em tutoriais que não renderam. Só dois dos que renderam foram lidos do começo ao fim.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "A ordem é criar a conta, deixar o robô entrar na reunião, enviar um arquivo, ler as notas, filtrar a transcrição, compartilhar, conhecer o assistente pago e ver celular e preço.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies AI Tutorial: How To Use Fireflies AI For Meeting Notes?",
+          "url": "https://www.youtube.com/watch?v=tCCrg8AwSbs",
+          "method": null,
+          "publishedAt": "2025-01-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A ordem é criar a conta, instalar o aplicativo, ajustar as preferências, entrar em uma chamada, ver o resumo e a transcrição, usar o assistente e, no fim, comparar os planos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fathom AI Tutorial | 6 EASY Steps To Get Started With Fathom AI",
+          "url": "https://www.youtube.com/watch?v=0z-oqheUGZI",
+          "method": null,
+          "publishedAt": "2025-12-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordem-lista",
+      "tag": "ordem dos assuntos",
+      "title": "A lista que rende trata a escolha como uma compra: critério, uso de cada opção, defeito, conta do preço e indicação por perfil",
+      "reach": "2 listas lidas inteiras",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Um teste de cinco programas com estrutura parecida ficou um pouco abaixo de uma visualização por inscrito (0,91), embora tenha ido muito acima do normal do canal.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "We're counting down the six best AI note takers of 2026 using real test results from Wired, Wirecutter, ZDNet, PCWorld, and more.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Vamos fazer a contagem regressiva dos seis melhores anotadores com IA de 2026 usando resultados de testes reais da Wired, Wirecutter, ZDNet, PCWorld e outros.",
+          "sourceName": "6 Best AI Note Takers 2026",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": null,
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A ordem é a pergunta sobre o que comprar, como os aparelhos funcionam, cinco critérios, vencedor, custos, outras opções, privacidade, lei e futuro.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A lista testa cinco programas na mesma reunião, aponta o vencedor e depois mostra preço e cadastro de cada um.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ordem-resenha-fraca",
+      "tag": "ordem dos assuntos",
+      "title": "Quatro das seis resenhas que não renderam seguem o mesmo roteiro: o que é, recursos, preço, vantagens, limites e conclusão, sem o autor contar um uso próprio",
+      "reach": "6 resenhas em inglês que não renderam, com a fala lida inteira",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O roteiro não explica o resultado sozinho: uma resenha do Otter parecida teve 21.519 visualizações em um canal de 28 mil inscritos. E duas das seis passaram de 14 mil; contam como fracas porque os canais são muito grandes.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "95% stay fully focused in calls. Save over 6 hours weekly per person",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "95% ficam totalmente concentrados nas chamadas. Economize mais de 6 horas por semana por pessoa",
+          "sourceName": "Fathom AI Review 2025 | The Best Free AI Meeting Assistant",
+          "url": "https://www.youtube.com/watch?v=5Kyyho4onTI",
+          "method": null,
+          "publishedAt": "2025-10-14",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Tactics's biggest advantage is its realtime AI summaries and task generation",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "A maior vantagem da Tactiq são os resumos com IA e a criação de tarefas em tempo real",
+          "sourceName": "Tactiq 3.0 Review – AI Meeting Notes & Action Items for Teams? (2025)",
+          "url": "https://www.youtube.com/watch?v=Se5TQTUAS_o",
+          "method": null,
+          "publishedAt": "2025-12-18",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A ordem é o que é, recursos, pedido de inscrição, preços, prós e contras e veredito, em pouco mais de dois minutos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter.ai AI Review (2026) – Watch This Before Using!",
+          "url": "https://www.youtube.com/watch?v=y5I-5gSUlhQ",
+          "method": null,
+          "publishedAt": "2025-12-25",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Esta foge do roteiro: não fala de preço nem de limites e faz uma pergunta de teste ao assistente do programa.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "AI Meeting Notes: Automate Notes & Action Items With MeetGeek (Review)",
+          "url": "https://www.youtube.com/watch?v=UdbBxfvSPNM",
+          "method": null,
+          "publishedAt": "2026-10-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "21.519 visualizações com recursos, planos e elogio, sem teste nem defeito.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter.ai AI Review - Watch This Before Using!",
+          "url": "https://www.youtube.com/watch?v=KYXC83BQWdg",
+          "method": null,
+          "publishedAt": "2025-05-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abertura-em-portugues",
+      "tag": "abertura",
+      "title": "Em português, parte dos vídeos que renderam conversa antes de ensinar: mostra um resultado, conta uma dor ou cria curiosidade; outros já começam pelo programa",
+      "reach": "12 dos 29 vídeos que renderam: os que têm transcrição, lidos em trechos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "As falas mostradas são exemplos. Pelo menos três dos 12 lidos abrem direto no programa e também renderam. Dois vídeos com abertura de dor tinham 82 e 90 visualizações, mas estavam no ar havia menos de um mês.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "olha só quero te mostrar uma coisa dá uma olhada nisso aqui",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": "2024-10-04",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Eu nunca mais precisei fazer resumo de nenhuma reunião",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como eu documento reuniões no automático com IA (Fathom + Claude + Notion)",
+          "url": "https://www.youtube.com/watch?v=nYZJFSAJgOk",
+          "method": null,
+          "publishedAt": "2026-07-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "você já saiu de uma reunião extremamente importante e simplesmente esqueceu pontos cruciais",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Uma reunião de uma hora. No fim, alguém pergunta, quem vai fazer a ata?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como fazer ata de reunião com IA (prompt pronto grátis)",
+          "url": "https://www.youtube.com/watch?v=ImZ7YyvD4SI",
+          "method": null,
+          "publishedAt": "2026-11-29",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "abertura-em-ingles",
+      "tag": "abertura",
+      "title": "Em inglês, abrir com um fato concreto aparece em listas que renderam, enquanto a pergunta pronta sobre anotar aparece dos dois lados",
+      "reach": "32 vídeos lidos em trechos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "São exemplos, não uma contagem de todas as aberturas. Um vídeo que não rendeu também abre com uma cena concreta. A entrada direta no produto aparece dos dois lados.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "I got called out on a Slack thread last week.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Chamaram a minha atenção em uma conversa do Slack na semana passada.",
+          "sourceName": "5 Best AI Note Taker Apps for Meetings in 2026",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026-03-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "I've put all five tools into the same Google Meet call",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Coloquei as cinco ferramentas na mesma chamada do Google Meet",
+          "sourceName": "Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "If you're tired of typing notes during busy video calls, you need an AI meeting assistant.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Se você está cansado de digitar anotações em chamadas corridas, precisa de um assistente de reunião com IA.",
+          "sourceName": "Fathom Video Vs. Fireflies.ai Vs. Otter.ai | Which Is Better In 2026?",
+          "url": "https://www.youtube.com/watch?v=pyLg_6vte9Y",
+          "method": null,
+          "publishedAt": "2026-07-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Are you tired of taking notes during meetings?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Você está cansado de fazer anotações nas reuniões?",
+          "sourceName": "Meetgeek Review | Is This the Best AI Meeting Assistant in 2025?",
+          "url": "https://www.youtube.com/watch?v=1HByYHA2ZjI",
+          "method": null,
+          "publishedAt": "2025-10-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Have you ever finished an important meeting and immediately forgotten half of what was discussed",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Você já terminou uma reunião importante e logo esqueceu metade do que foi conversado?",
+          "sourceName": "Tactiq - Best AI Meeting Note Taker In 2026? (Honest Review)",
+          "url": "https://www.youtube.com/watch?v=5VX_FZOaqb0",
+          "method": null,
+          "publishedAt": "2026-05-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "momento-do-produto-portugues",
+      "tag": "momento do produto",
+      "title": "Em português, alguns vídeos que renderam demoram mais de um minuto e meio para dizer o nome do programa, mas metade dos 12 lidos o cita nos primeiros 40 segundos",
+      "reach": "12 dos 29 vídeos que renderam: os que têm transcrição, lidos em trechos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São só dois casos de demora. Sem dados de retenção, não se sabe se ela ajuda ou atrapalha.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "O nome do programa só é dito com cerca de um minuto e meio de vídeo, depois de a tela já ter aparecido.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": "2024-10-04",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Os três nomes comparados aparecem com quase dois minutos, e o veredito só vem depois dos 13 minutos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "momento-do-produto-ingles",
+      "tag": "momento do produto",
+      "title": "Em inglês, a resposta vem cedo: o tutorial cita a marca nos primeiros segundos, e a maior lista revela a escolhida antes dos quatro minutos de um vídeo de vinte",
+      "reach": "4 vídeos lidos inteiros",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A outra lista que rendeu guarda a vencedora para perto do fim, e uma comparação que não rendeu dá o veredito na primeira frase.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "I won't string you along. The one I'm going to keep using is Plaud.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Não vou enrolar você. O que vou continuar usando é o Plaud.",
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "I'm breaking down why Fellow is the best alternative to Fireflies.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Vou explicar por que o Fellow é a melhor alternativa ao Fireflies.",
+          "sourceName": "Fireflies AI vs Fellow AI - 2026 | Which One Is More Accurate and Smarter?",
+          "url": "https://www.youtube.com/watch?v=-7-egh6UD0Q",
+          "method": null,
+          "publishedAt": "2026-04-09",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "A vencedora só aparece perto dos oito minutos, em um vídeo de dez e meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "6 Best AI Note Takers 2026",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": null,
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teste-mostrado",
+      "tag": "demonstração",
+      "title": "Em uma lista que rendeu, o teste mostra também o que deu errado, e não só os recursos",
+      "reach": "1 teste lido inteiro",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O que está na tela não foi visto; a leitura é da fala. Vídeos fracos podem mostrar o programa sem dizer isso.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Otter didn't join automatically, even though the exact same setup worked fine for the others.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O Otter não entrou sozinho, embora a mesma configuração tenha funcionado bem para os outros.",
+          "sourceName": "Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "defeitos-e-custo",
+      "tag": "defeitos e preço",
+      "title": "Nas listas que renderam, o autor aponta defeito até no que prefere, e uma delas soma o gasto de dois anos, o que muda qual opção parece barata",
+      "reach": "2 listas lidas inteiras",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "As duas tratam mais de aparelhos de gravação do que de programas, e as duas têm links que rendem comissão ou sinal comercial.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "the Plaud app is not the most beautiful",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o aplicativo do Plaud não é dos mais bonitos",
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "that best seller can cost you close to $670 over 2 years once you add its unlimited plan",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "esse campeão de vendas pode custar perto de US$ 670 em dois anos quando se soma o plano ilimitado",
+          "sourceName": "6 Best AI Note Takers 2026",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": null,
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interesse-declarado",
+      "tag": "interesse comercial",
+      "title": "Ganhar comissão não impede o vídeo de render, e parte dos autores avisa disso na fala",
+      "reach": "12 dos 18 que renderam têm sinal de interesse comercial",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O sinal vem do texto público do vídeo. Pagamento não declarado não aparece aqui.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há sinal de interesse comercial em 12 dos 18 vídeos que renderam e em 5 dos 14 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura de título, descrição e fala em busca de link de comissão, cupom, patrocínio ou produto próprio",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "you'll find my affiliate links down in the description as well",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "você também encontra meus links de afiliado na descrição",
+          "sourceName": "Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025-07-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "this is not a sponsored video",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "este não é um vídeo patrocinado",
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "There might be some nice discounts there.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Pode haver bons descontos ali.",
+          "sourceName": "Fireflies AI vs Fellow AI - 2026 | Which One Is More Accurate and Smarter?",
+          "url": "https://www.youtube.com/watch?v=-7-egh6UD0Q",
+          "method": null,
+          "publishedAt": "2026-04-09",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consentimento-portugues",
+      "tag": "consentimento",
+      "title": "Em português, o pedido de autorização aparece como um passo da gravação, e não como um tema",
+      "reach": "1 tutorial lido inteiro",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "É um vídeo de 2021 sobre o recurso do próprio Google, que mostra um lembrete na tela.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "vai dar essa notificação para lembrar você de pedir o consentimento de todo mundo",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "consentimento-ingles",
+      "tag": "consentimento",
+      "title": "Em inglês, as listas que renderam falam do constrangimento e do risco legal de gravar os outros",
+      "reach": "2 listas lidas inteiras",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O assunto vem no fim dos dois vídeos. Nada mostra que ele ajudou no resultado.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "the act of getting consent can be super awkward",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "pedir autorização pode ser muito constrangedor",
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "So, simply ask first.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Então, é só perguntar antes.",
+          "sourceName": "6 Best AI Note Takers 2026",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": null,
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marcas-promessa",
+      "tag": "fala das marcas",
+      "title": "As marcas vendem alívio e quase não mostram prova: no lugar de cliente ou teste, aparecem recursos e números sem origem",
+      "reach": "6 vídeos oficiais, um por marca",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "É um vídeo por marca, de anos e formatos diferentes. Fireflies e Tactiq mostram o produto funcionando.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "With Fathom's out-of-this-world AI note-taker, you don't have to imagine.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Com o anotador com IA de outro mundo da Fathom, você não precisa imaginar.",
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "It starts by eliminating 60% of unnecessary ones.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Começa eliminando 60% das reuniões desnecessárias.",
+          "sourceName": "1-min explainer of MeetGeek - Supercharge your meetings ⚡",
+          "url": "https://www.youtube.com/watch?v=efY9sTl8hEI",
+          "method": null,
+          "publishedAt": "2025-05-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "starting with meeting notes and extending to email, Slack, and the tools you use every single day",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "começando pelas notas de reunião e chegando ao e-mail, ao Slack e às ferramentas que você usa todo dia",
+          "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More",
+          "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+          "method": null,
+          "publishedAt": "2026-04-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marcas-chamada",
+      "tag": "chamada final",
+      "title": "As marcas encerram pedindo um teste ou uma instalação, mas nem todas: a Fathom fecha com slogan e a Fireflies só com um desejo",
+      "reach": "6 vídeos oficiais, um por marca",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Botões na tela e comentários fixados não foram vistos. Na descrição, 3 dos 10 vídeos da Fathom com descrição lida pedem cadastro ou teste. O canal dela informa ter 215.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Try Tactiq in your next meeting by downloading the Chrome extension",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Experimente a Tactiq na sua próxima reunião baixando a extensão do Chrome",
+          "sourceName": "Real-time Meeting Transcription with Tactiq Chrome Extension",
+          "url": "https://www.youtube.com/watch?v=cC_JmxdgciI",
+          "method": null,
+          "publishedAt": "2025-12-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Put your meetings on OtterPilot today.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Coloque suas reuniões no OtterPilot hoje.",
+          "sourceName": "OtterPilot™: Your AI Meeting Assistant",
+          "url": "https://www.youtube.com/watch?v=a6bLriHBL20",
+          "method": null,
+          "publishedAt": "2023-05-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "we hope that Fred becomes your number one AI employee",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "esperamos que o Fred se torne seu funcionário de IA número um",
+          "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More",
+          "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+          "method": null,
+          "publishedAt": "2026-04-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "marcas-vistas-sem-reacao",
+      "tag": "alcance das marcas",
+      "title": "Os vídeos de marca mais vistos quase não recebem curtidas, então muita visualização ali não mostra interesse do público",
+      "reach": "18 vídeos oficiais com 100 mil visualizações ou mais, entre 60 lidos (10 por marca)",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O padrão combina com anúncio pago, mas nada nos dados confirma que houve anúncio. A Tactiq foge dele: três dos quatro vídeos dela têm cerca de 3 curtidas por mil visualizações. A leitura não cobre os canais inteiros. Nenhum dos 18 é da tl;dv, da qual vimos 23 dos 985 vídeos; na Fathom, vimos 22 dos 215.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "14 dos 18 vídeos de marca com 100 mil visualizações ou mais têm menos de 0,2 curtida por mil visualizações. Nos 8 vídeos de terceiros desse tamanho, a mediana é de 19,6 por mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Curtidas divididas por visualizações nos vídeos com 100 mil visualizações ou mais e curtidas visíveis",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "1.565.151 visualizações e 24 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "660.765 visualizações e 72 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "OtterPilot™: Your AI Meeting Assistant",
+          "url": "https://www.youtube.com/watch?v=a6bLriHBL20",
+          "method": null,
+          "publishedAt": "2023-05-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "142.409 visualizações e 6 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "1-min explainer of MeetGeek - Supercharge your meetings ⚡",
+          "url": "https://www.youtube.com/watch?v=efY9sTl8hEI",
+          "method": null,
+          "publishedAt": "2025-05-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "144.051 visualizações e 111 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Real-time Meeting Transcription with Tactiq Chrome Extension",
+          "url": "https://www.youtube.com/watch?v=cC_JmxdgciI",
+          "method": null,
+          "publishedAt": "2025-12-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "formats": [
+    {
+      "id": "tutorial-domina-portugues",
+      "tag": "tutorial",
+      "title": "Em português, quase todo o assunto passa pelo tutorial; quem está escolhendo entre programas encontra pouca comparação",
+      "reach": "67 vídeos em português",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "A amostra vem de buscas feitas pela pesquisa. Pode haver comparações em português que essas buscas não trouxeram.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "49 dos 67 vídeos são tutoriais. Resenha, comparação e lista somam 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "2.816 visualizações com uma comparação entre tl;dv, Fathom e Tactiq, uma das duas comparações em português da amostra.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "25.551 visualizações com uma resenha da Fireflies, a mais vista das três resenhas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": "2024-05-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-antigo-portugues",
+      "tag": "tutorial",
+      "title": "A maior parte da audiência dos tutoriais em português está em vídeos de 2020 a 2022, quase todos sobre gravar a reunião no Google Meet, e não sobre anotadores com inteligência artificial",
+      "reach": "49 tutoriais em português",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Vídeo antigo teve mais tempo para juntar visualizações, e a busca tende a mostrar só os antigos que deram certo. São 8 vídeos, e 3 deles somam mais da metade de todas as visualizações.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Os 8 tutoriais de 2020 a 2022 somam 713.462 das 1.021.366 visualizações dos 49 tutoriais, ou 70%. Sete dos 8 ensinam a gravar no Google Meet; o outro ensina a usar a Tactiq.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Soma das visualizações dos 49 tutoriais de terceiros em português, separados pelo ano de publicação; assunto visto no título",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "19 dos 49 tutoriais têm 10 mil visualizações ou mais. Os 8 publicados de 2020 a 2022 estão todos nesse grupo; dos 41 publicados desde 2023, são 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "175.239 visualizações com um tutorial de 2020 sobre gravar videoaula no Google Meet.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": "2020-05-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "161.955 visualizações com um tutorial de 2020 sobre gravar reunião no Meet pelo celular.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Gravar reunião no Meet N no celular",
+          "url": "https://www.youtube.com/watch?v=TffqitJb5Bs",
+          "method": null,
+          "publishedAt": "2020-07-25",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "27.152 visualizações com um tutorial de 2024 sobre criar a ata com inteligência artificial.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como criar uma ATA de reunião utilizando a IA",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": "2024-10-10",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lista-e-comparacao-ingles",
+      "tag": "lista e comparação",
+      "title": "Em inglês, a lista de melhores programas costuma ser mais vista do que a comparação entre marcas, mas os canais que fazem listas também são maiores",
+      "reach": "14 listas e 24 comparações com dois meses ou mais no ar",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "São poucos vídeos, e há comparações muito vistas. O canal do meio tem 39 mil inscritos entre as listas e quase 9 mil entre as comparações, então não dá para separar o efeito do formato do efeito do canal.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Entre as listas, o valor do meio é 13.942 visualizações, e 1 de 14 tem menos de 100. Entre as comparações, o valor do meio é 678, e 8 de 24 têm menos de 100.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Só vídeos com dois meses ou mais no ar (publicados até 24/10/2026). O tipo foi definido na leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "471.920 visualizações com uma lista de aparelhos e programas, a mais vista da amostra nesse formato.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Note Takers — 2026",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "92.972 visualizações com uma lista de dez programas, de 2024.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "AI Meeting Note-Takers? Which One is The Best?",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": null,
+          "publishedAt": "2024-08-08",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "98.247 visualizações com uma comparação entre Fireflies e Otter, de 2024.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies vs. Otter- Which AI Meeting Assistant is Better?",
+          "url": "https://www.youtube.com/watch?v=m6tPBKf1fEY",
+          "method": null,
+          "publishedAt": "2024-01-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparacao-recente-ingles",
+      "tag": "comparação",
+      "title": "A comparação é o formato mais frequente entre os vídeos em inglês que acabaram de sair, e isso explica boa parte da baixa audiência dela",
+      "reach": "42 comparações em inglês",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "A busca pode dar preferência a vídeos novos, o que aumenta o peso dos últimos dois meses na amostra. A idade não explica tudo: 8 das 24 comparações com dois meses ou mais também têm menos de 100 visualizações.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 das 42 comparações saíram nos dois meses antes da coleta. Nesse período, a amostra tem 49 vídeos: 12 tutoriais, 12 resenhas, 5 listas e 2 demonstrações completam o total. Das 22 com menos de 100 visualizações, 14 são desse período.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "7 visualizações com uma comparação entre Fireflies e Tactiq publicada na véspera da coleta.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies.ai vs Tactiq Comparison | AI Meeting Assistants Explained for 2027",
+          "url": "https://www.youtube.com/watch?v=n0R-lezLPwE",
+          "method": null,
+          "publishedAt": "2026-12-23",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "3 visualizações com uma comparação entre Notejoy e MeetGeek, mesmo depois de mais de um ano no ar.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Notejoy vs Meetgeek: Which is Best for You in 2025?",
+          "url": "https://www.youtube.com/watch?v=10-Uz6BIQxc",
+          "method": null,
+          "publishedAt": "2025-06-16",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "24.797 visualizações em um mês com uma comparação entre Krisp e Otter.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Krisp vs. Otter: Which AI Meeting Assistant Wins?",
+          "url": "https://www.youtube.com/watch?v=owQx9QmOjSg",
+          "method": null,
+          "publishedAt": "2026-11-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resenha-ingles",
+      "tag": "resenha",
+      "title": "A resenha em inglês vai aos dois extremos: muitas quase não são vistas, e as duas maiores são de aparelhos, em canais grandes e com interesse comercial declarado",
+      "reach": "63 resenhas em inglês",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Os dois casos maiores tiveram menos de meia visualização por inscrito. O tamanho do canal explica parte do número.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "22 das 63 resenhas têm menos de 100 visualizações, e 14 têm 10 mil ou mais. Das 22, 7 tinham menos de dois meses no ar.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "333.431 visualizações com a resenha de um gravador da Anker, em um canal com 813 mil inscritos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Anker soundcore Work Review: The AI Note Taker That Now Writes for You",
+          "url": "https://www.youtube.com/watch?v=942FXSKnUbg",
+          "method": null,
+          "publishedAt": "2026-11-23",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "213.984 visualizações com a resenha de um gravador da Flowtica, em um canal com 1,48 milhão de inscritos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Flowtica Verso Review – The AI Note Taker with Its Own Screen! 259 PPI E Ink® Touchscreen",
+          "url": "https://www.youtube.com/watch?v=vgJsqcBWAmY",
+          "method": null,
+          "publishedAt": "2026-11-26",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-ingles",
+      "tag": "tutorial",
+      "title": "Em inglês, o tutorial é o formato mais comum e raramente passa em branco, mas poucos ficam muito grandes",
+      "reach": "87 tutoriais em inglês com dois meses ou mais no ar",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Muitos ensinam uma marca conhecida, e a procura pela marca pode explicar o resultado mais do que o formato.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "5 dos 87 tutoriais têm menos de 100 visualizações, contra 15 das 51 resenhas. O valor do meio dos tutoriais é 1.591, e 16 passam de 10 mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Só vídeos com dois meses ou mais no ar (publicados até 24/10/2026). O tipo foi definido na leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "229.497 visualizações com um tutorial do Otter, de 2023, o mais visto em inglês.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How To Use Otter AI To Transcribe Audio - Features and Overview",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2023-06-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "206.530 visualizações com um tutorial sobre notas de reunião no Microsoft Teams.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Automate Meeting Notes in Microsoft Teams with AI!",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025-03-31",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duracao-ingles",
+      "tag": "duração",
+      "title": "Em inglês, os vídeos de mais de seis minutos são mais vistos do que os curtos, em parte porque as listas são longas",
+      "reach": "186 vídeos em inglês com dois meses ou mais no ar",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Duração e formato andam juntos: 10 das 14 listas passam de dez minutos, e 47 dos 87 tutoriais não chegam a três. Não dá para dizer que alongar o vídeo aumenta a audiência.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "O valor do meio é 368 visualizações nos 79 vídeos com menos de três minutos, 1.780 nos 37 de três a seis, 4.138 nos 54 de seis a doze e 8.059 nos 16 mais longos. Sem as listas, as duas últimas faixas caem para 2.417 e 7.834.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Só vídeos com dois meses ou mais no ar (publicados até 24/10/2026). O tipo foi definido na leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "21.353 visualizações com um vídeo de 19 segundos sobre a Fathom, um caso que foge do padrão.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fathom AI Tutorial 2026 | Never Take Meeting Notes Again",
+          "url": "https://www.youtube.com/watch?v=yl5cIK8MhTg",
+          "method": null,
+          "publishedAt": "2026-10-04",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "duracao-portugues",
+      "tag": "duração",
+      "title": "Em português, vídeo mais longo não é sinal de mais audiência: a faixa mais vista é a de três a seis minutos",
+      "reach": "62 vídeos em português com dois meses ou mais no ar",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São poucos vídeos por faixa, e os tutoriais antigos sobre o Google Meet puxam a faixa de três a seis minutos para cima.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "O valor do meio é 543,5 visualizações nos 12 vídeos com menos de três minutos, 9.109 nos 16 de três a seis, 3.325 nos 21 de seis a doze e 5.666 nos 13 mais longos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Só vídeos com dois meses ou mais no ar (publicados até 24/10/2026). O tipo foi definido na leitura de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "192.763 visualizações com um tutorial de cinco minutos e meio sobre gravar no Google Meet, de 2021.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "11.112 visualizações com um tutorial do tl;dv de 21 minutos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV: Reuniões Improdutivas Nunca Mais",
+          "url": "https://www.youtube.com/watch?v=d9qvCmqfV9Y",
+          "method": null,
+          "publishedAt": "2026-02-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ano-ingles",
+      "tag": "ano",
+      "title": "Em inglês, cada ano traz mais vídeos na amostra e menos visualizações por vídeo",
+      "reach": "225 vídeos em inglês de 2024 a 2026",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Os vídeos de 2024 tiveram até dois anos a mais para juntar visualizações, e a busca favorece os antigos que deram certo. A queda por vídeo não está provada.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "São 17 vídeos de 2024, 68 de 2025 e 140 de 2026. O valor do meio cai de 4.622 para 1.085,5 e depois para 370,5 visualizações. Sem os últimos dois meses, o de 2026 sobe para 765.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ano-portugues",
+      "tag": "ano",
+      "title": "Em português, não aparece a mesma corrida de vídeos novos que há em inglês",
+      "reach": "55 vídeos em português de 2024 a 2026",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São poucos vídeos por ano. A amostra mostra o que a busca trouxe, não tudo o que foi publicado.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "São 14 vídeos de 2024, 23 de 2025 e 18 de 2026. O valor do meio é 10.077,5, 2.816 e 591 visualizações. Sem os últimos dois meses, o de 2026 sobe para 842.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "interesse-por-formato",
+      "tag": "interesse comercial",
+      "title": "Em inglês, a lista é o formato com mais sinal de comissão ou patrocínio, e os vídeos de escolha mais vistos têm todos algum interesse comercial",
+      "reach": "223 vídeos em inglês de quatro formatos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O sinal vem do texto público. Ele mostra que há interesse, não que a opinião foi comprada, e um acordo não declarado não aparece. A marca também tende a procurar canais maiores, o que pode explicar parte das visualizações.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Há sinal de interesse comercial em 16 das 19 listas, 32 das 63 resenhas, 19 das 42 comparações e 41 dos 99 tutoriais.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura de título, descrição e fala em busca de link de comissão, cupom, patrocínio ou produto próprio",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "Entre listas, comparações e resenhas, os 10 vídeos mais vistos têm sinal de interesse comercial. No conjunto dos três formatos, são 67 de 124.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Listas, comparações e resenhas de terceiros em inglês, ordenadas por visualizações. Leitura de título, descrição e fala em busca de link de comissão, cupom, patrocínio ou produto próprio",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "78.257 visualizações com uma lista de seis opções que traz links de comissão.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "6 Best AI Note Takers 2026",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": null,
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "58.672 visualizações com uma lista de cinco programas que, na fala, chama a Jamie de parceira do vídeo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "5 Best AI Note Taker Apps for Meetings in 2026",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026-03-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ]
+}

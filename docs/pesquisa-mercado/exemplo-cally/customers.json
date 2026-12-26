@@ -1,0 +1,3529 @@
+{
+  "opening": {
+    "question": "Quem procura uma ferramenta para registrar reuniões, o que quer resolver e o que faz desistir?",
+    "answers": {
+      "home": "Quem comenta quer a reunião ou a aula gravada e, quando responde por ela, a ata pronta. Trava antes da IA, porque a conta não deixa gravar, e depois no preço e no receio de que os outros vejam.",
+      "abroad": "Funcionários, estudantes e assistentes querem participar sem anotar e sair com resumo e tarefas. Param no preço, em falhas, na licença errada e na dúvida sobre onde a conversa fica guardada."
+    },
+    "certainty": "medium",
+    "certaintyReason": "Foram lidos 643 comentários, 235 em vídeos em português e 408 em vídeos em inglês, além de falas em vídeos e avaliações públicas. A pesquisa do YouTube conta 642, um a menos, porque um comentário em português é de um vídeo que só ensina a fazer reunião, cita a gravação de passagem e por isso ficou fora do tema. O idioma não prova o país, a maioria não diz quem é, e poucos vídeos concentram parte dos casos.",
+    "unknowns": [
+      {
+        "item": "Tamanho da empresa, cargo e quem paga pela ferramenta",
+        "searchedIn": "comentários dos vídeos"
+      },
+      {
+        "item": "Quantas pessoas de fato desistiram ou trocaram de ferramenta",
+        "searchedIn": "comentários, falas dos vídeos e avaliações públicas"
+      },
+      {
+        "item": "Se a dificuldade de gravar no Google Meet continua com o mesmo peso hoje",
+        "searchedIn": "comentários em português, que não têm data"
+      },
+      {
+        "item": "O que clientes brasileiros dizem de Fireflies, Fathom e MeetGeek em sites de avaliação",
+        "searchedIn": "lojas de aplicativos e sites de avaliação abertos"
+      }
+    ]
+  },
+  "situations": [
+    {
+      "id": "professor-gravando-aula",
+      "tag": "professor",
+      "title": "Nos comentários em português, quem mais se identifica são professores que precisam entregar a aula gravada",
+      "reach": "16 comentários em 4 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "12 dos 16 casos vêm de um tutorial de maio de 2020, época de aula a distância. Não mostram o público atual de anotador com IA.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "salvando esta humilde professora da rede pública!!",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO\" (2020)",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Eu consigo gravar uma aula e enviar aos alunos?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "16 comentários em 4 vídeos; o vídeo com mais casos tem 12.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pessoa que dá aula. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "responsavel-pela-ata-brasil",
+      "tag": "ata",
+      "title": "Há quem responda pela ata de assembleia ou comitê e procure a ferramenta para isso",
+      "reach": "3 comentários em 3 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São só três pessoas.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Tenho uma assembleia que ja foi realizada e queria fazer a ata a partir da gravação.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como criar uma ATA de reunião utilizando a IA\" (2024)",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "eu pretendo usar para as nossas reuniões de comite",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "3 comentários em 3 vídeos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pessoa que cuida da ata ou da anotação. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "atendimento-e-venda-brasil",
+      "tag": "atendimento e venda",
+      "title": "Quem atende cliente ou vende conta que grava as chamadas, em um caso como prova do combinado",
+      "reach": "2 vídeos com relato em primeira pessoa",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "Os dois autores ganham com o assunto ou com a ferramenta. O primeiro diz que trabalha \"com o Brasil\", então pode morar fora.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "a pessoa me contratou, mas não me conhece. Aí eu tenho a gravação aqui para provar",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar e transcrever reuniões no Google Meet com Gemini",
+          "url": "https://www.youtube.com/watch?v=l9uFUICGEzk&t=229s",
+          "method": null,
+          "publishedAt": "2026-10-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "de inside sales e faz muita reunião durante o dia",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV - COMO USAR A MELHOR FERRAMENTA PARA TRASCREVER SUA CALL",
+          "url": "https://www.youtube.com/watch?v=nMJ1E5SoNrY&t=395s",
+          "method": null,
+          "publishedAt": "2025-03-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sala-presencial-brasil",
+      "tag": "presencial",
+      "title": "Parte das reuniões acontece em uma sala, e a pessoa não sabe se a ferramenta serve",
+      "reach": "8 comentários em 6 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "É pergunta de quem viu um vídeo sobre chamada online, não medida de quantas reuniões são presenciais. No vídeo da primeira pergunta, o autor respondeu que todos podem ficar na mesma sala, desde que cada um tenha um usuário para entrar na chamada.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "todos nós estamos em uma sala apenas, como isso funciona?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "eu queria algo parecido, mas para reuniões ao vivo, não online",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Reunião presencial ou mista. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Não tem problema todos estarem na mesma sala, o importante é cada um ter um usuário para logar no Teams ou no Meet",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "equipe-de-empresa",
+      "tag": "equipe",
+      "title": "Há funcionários que procuram para a equipe toda, e alguns trazem junto as regras da empresa",
+      "reach": "10 comentários em 6 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Os comentários não dizem o tamanho da empresa, o cargo nem quem paga.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "the place I work has grown weary of the notetakers that just automatically join the call",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o lugar onde trabalho se cansou dos anotadores que entram sozinhos na chamada",
+          "sourceName": "Comentário no vídeo \"Which is the BEST AI note taker? Plaud vs Zoom, Otter and more!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=8ulnQBZQ-hU",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "send tasks to staff and provide overview of whether they are done",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "mandar tarefas à equipe e mostrar se foram feitas",
+          "sourceName": "Comentário no vídeo \"5 Best AI Note Taker Apps for Meetings in 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "10 comentários em 6 vídeos; o vídeo com mais casos tem 3.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Equipe ou empresa. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "estudante-exterior",
+      "tag": "estudante",
+      "title": "Estudantes querem acompanhar a aula sem parar para escrever, e alguns dizem que o preço pesa",
+      "reach": "11 comentários em 6 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Parte assiste à aula em sala, onde ferramentas de chamada online não entram.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "I rather just stay so glued to what the teachers say",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "prefiro ficar grudado no que os professores dizem",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "I need one that will take notes while in a lecture hall in college.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Preciso de um que anote no auditório da faculdade.",
+          "sourceName": "Comentário no vídeo \"5 Best AI Note Taker Apps for Meetings in 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 4.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pessoa que assiste a aulas. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "responsavel-pela-ata-exterior",
+      "tag": "ata",
+      "title": "Quem tem a função de anotar, revisar e distribuir vê no anotador um alívio de trabalho",
+      "reach": "7 comentários em 5 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "São sete pessoas.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "I’m a PA and this will save me tonnes of time.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Sou assistente e isto vai me poupar muito tempo.",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "I was a minute taker at work",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Eu fazia as atas no trabalho",
+          "sourceName": "Comentário no vídeo \"Otter AI Notetaker Full Review: Stop Taking Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=NG6uh3z-fY8",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "7 comentários em 5 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pessoa que cuida da ata ou da anotação. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apoio-de-memoria",
+      "tag": "memória",
+      "title": "Para quem esquece ou se distrai com facilidade, o anotador é apoio de memória",
+      "reach": "5 comentários em 4 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Grupo pequeno. Um dos casos é um pedido sobre o som do vídeo, não sobre o anotador.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "I seriously can’t remember anything so it’s so helpful to have when I’m on calls.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Eu não lembro de nada mesmo, então ajuda muito nas chamadas.",
+          "sourceName": "Comentário no vídeo \"Which is the BEST AI note taker? Plaud vs Zoom, Otter and more!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=8ulnQBZQ-hU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "I say a bunch of stuff. I don't necessarily remember what I said",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Eu falo um monte de coisa. Nem sempre lembro o que falei",
+          "sourceName": "Fathom AI Review: The Best AI Meeting Tool for 2025?",
+          "url": "https://www.youtube.com/watch?v=37D3v_D_dhg&t=622s",
+          "method": null,
+          "publishedAt": "2025-04-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 comentários em 4 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Memória, atenção ou deficiência. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sala-mista-exterior",
+      "tag": "presencial",
+      "title": "Quando várias pessoas dividem a sala e um só microfone, a ferramenta pode confundir quem falou",
+      "reach": "3 comentários em 3 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Dois relatam o problema; o terceiro só pergunta como cada ferramenta lida com isso.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "it thinks the one person whose laptop is connected with the zoom is always talking",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "ela acha que quem está com o notebook ligado no Zoom fala o tempo todo",
+          "sourceName": "Comentário no vídeo \"AI Meeting Note-Takers? Which One is The Best?\" (2024)",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "our team are in the same conference room but on a call with a customer",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "nossa equipe fica na mesma sala, em chamada com um cliente",
+          "sourceName": "Comentário no vídeo \"Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting\" (2025)",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "if I'm the only one on the Teams meeting all the tasks are assigned to me!",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "se só eu estou na reunião do Teams, todas as tarefas ficam para mim!",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        }
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "sair-com-a-ata-brasil",
+      "tag": "ata",
+      "title": "Parte do público quer o documento: a ata pronta, não só a gravação",
+      "reach": "10 comentários em 3 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "6 dos 10 pedidos vêm de um vídeo que já tem \"ata\" no título.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "com o áudio de uma assembleia esse sistema faz um resumão para se digitar a Ata?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\" (2023)",
+          "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "fazer ata de reunião de forma manual, isso já já deu, já não serve mais",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Fazer Atas de Reunião Automáticas com IA (Google Meet/Gemini/ChatGPT/Claude)",
+          "url": "https://www.youtube.com/watch?v=HjHMvLPN8Nw&t=196s",
+          "method": null,
+          "publishedAt": "2025-12-18",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "10 comentários em 3 vídeos; o vídeo com mais casos tem 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pedido de ata ou documento. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravacao-pronta-brasil",
+      "tag": "arquivo pronto",
+      "title": "Parte do público já tem o áudio ou o vídeo e quer só a etapa seguinte",
+      "reach": "8 comentários em 4 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "6 dos 8 casos estão em dois vídeos sobre ata.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Consigo fazer uma ATA em um vídeo que já foi gravado?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como criar uma ATA de reunião utilizando a IA\" (2024)",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Ela transcreve reuniões de áudios gravados?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 4 vídeos; o vídeo com mais casos tem 3.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Uso de gravação já existente. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cobrar-a-equipe",
+      "tag": "tarefas",
+      "title": "Para alguns, a reunião registrada serve para distribuir e cobrar tarefas",
+      "reach": "2 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São relatos de quem faz vídeo; nenhum comentário em português pede isso com clareza.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "para mim é mais importante numa reunião ter o plano de ação para que então eu possa cobrar dos profissionais",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4&t=777s",
+          "method": null,
+          "publishedAt": "2025-08-07",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "ela faz a distribuição de tarefas",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar e transcrever reuniões no Google Meet com Gemini",
+          "url": "https://www.youtube.com/watch?v=l9uFUICGEzk&t=229s",
+          "method": null,
+          "publishedAt": "2026-10-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ligar-a-outros-sistemas-brasil",
+      "tag": "integração",
+      "title": "Há quem queira que a transcrição siga sozinha para outro sistema, sem copiar à mão",
+      "reach": "5 comentários em 4 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São poucos casos, e parte vem de quem já monta automações, um público técnico.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "gostaria que a transcrição da chamada fosse analisada por um agente de IA no n8n",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "daí tinha que transcrever aqui pro CRM",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV - COMO USAR A MELHOR FERRAMENTA PARA TRASCREVER SUA CALL",
+          "url": "https://www.youtube.com/watch?v=nMJ1E5SoNrY&t=412s",
+          "method": null,
+          "publishedAt": "2025-03-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 comentários em 4 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Integração ou automação. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "solucao-montada-brasil",
+      "tag": "o que já usa",
+      "title": "Alguns já se resolvem sem anotador completo: gravam ou transcrevem com um app e pedem o texto a uma IA comum",
+      "reach": "6 comentários em 3 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "4 dos 6 casos vêm de um só vídeo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "eu gravei uma reunião com o gravador do celular, exportei o arquivo e pedi pro Gemini resumir",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "envio a transcrição para o GPT e peço a elaboração da ata",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 comentários em 3 vídeos; o vídeo com mais casos tem 4.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Solução que a pessoa já tentou. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "prestar-atencao",
+      "tag": "atenção",
+      "title": "Para alguns, o ganho é participar da conversa em vez de anotar",
+      "reach": "2 comentários de contextos diferentes",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "São poucos os que explicam o motivo; a maioria pergunta direto pelo recurso.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "writing notes in meetings was a pain and a distraction",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "anotar em reuniões era um sofrimento e uma distração",
+          "sourceName": "Comentário no vídeo \"Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting\" (2025)",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "don't sweat the details as much, and can focus more on the core",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "não me preocupo tanto com os detalhes e foco no principal",
+          "sourceName": "Comentário no vídeo \"AI Meeting Note-Takers? Which One is The Best?\" (2024)",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tarefas-com-responsavel",
+      "tag": "tarefas",
+      "title": "Para parte das equipes, resumo não basta: elas querem tarefa com dono e acompanhamento",
+      "reach": "5 comentários em 4 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O pedido pode ter sido puxado pelos vídeos, que mostram esse recurso.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Somebody knows how to link the tasks with an already existent Planner?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Alguém sabe ligar as tarefas a um Planner que já existe?",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "tasks before meetings assigned to each project and team member",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "tarefas antes das reuniões, distribuídas por projeto e por pessoa da equipe",
+          "sourceName": "Comentário no vídeo \"AI Meeting Note-Takers? Which One is The Best?\" (2024)",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 comentários em 4 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tarefas com responsável. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ata-sem-erro",
+      "tag": "ata",
+      "title": "Quem faz a ata ainda revisa o texto, e em reunião de conselho não se aceita erro",
+      "reach": "5 comentários em 5 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Fora do ambiente formal, há quem aceite 95% do que precisa.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "take the minutes of board meetings, where there can't be any mistakes",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "fazer a ata de reuniões de conselho, onde não pode haver erro",
+          "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "I only have to tweak speaker names, edit a few parts of the summary and then distribute to staff",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "só ajusto os nomes de quem falou, edito partes do resumo e envio à equipe",
+          "sourceName": "Comentário no vídeo \"Otter AI Notetaker Full Review: Stop Taking Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=NG6uh3z-fY8",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "5 comentários em 5 vídeos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Pedido de ata ou documento. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "levar-para-outro-lugar",
+      "tag": "integração",
+      "title": "As notas precisam chegar aos sistemas que a equipe já usa",
+      "reach": "7 comentários em 4 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "3 dos 7 casos estão em um tutorial do Teams, e uma pessoa só pergunta para que serve a integração com o CRM.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "I'd love to use this feature to automatically create summary pages in my Confluence",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "eu adoraria usar isso para criar páginas de resumo no meu Confluence",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "can we export all the meeting out from Loop in bulk",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "dá para exportar todas as reuniões do Loop de uma vez",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "7 comentários em 4 vídeos; o vídeo com mais casos tem 3.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Integração ou automação. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ideias-soltas",
+      "tag": "fora da reunião",
+      "title": "Há quem não queira transcrever reunião, e sim guardar ideias e achá-las depois",
+      "reach": "2 comentários em 1 vídeo",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "O segundo comentário divulga o produto de quem escreveu.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "There won't be two different speakers to identify, and they're not meetings.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Não haverá duas pessoas falando, e não são reuniões.",
+          "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "the real problem was organization",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o problema de verdade era a organização",
+          "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        }
+      ]
+    }
+  ],
+  "barriers": [
+    {
+      "id": "nao-consegue-gravar",
+      "tag": "gravação",
+      "title": "A maior queixa em português vem antes da IA: a pessoa segue o tutorial e não consegue gravar",
+      "reach": "33 comentários em 4 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "27 dos 33 casos estão em tutoriais de 2020 e 2021, e os comentários não têm data. O peso do problema hoje é incerto.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Fiz todo o passo a passo como ensinou, porém não apareceu a função",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO\" (2020)",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "só vai conseguir gravar quem paga Google Workspace",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais\" (2021)",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "No Google Workspace, gravar a reunião pede o plano Business Standard ou acima.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Google Workspace",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "33 comentários em 4 vídeos; o vídeo com mais casos tem 14.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preco-brasil",
+      "tag": "preço",
+      "title": "O preço e o limite do plano grátis aparecem como motivo para não seguir",
+      "reach": "15 comentários em 11 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Parte só pergunta quanto custa. Há também quem pague para guardar as gravações por mais tempo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "achei caro para a minha realidade",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Caro! 50 pilas",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\" (2024)",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "você vai ter que pagar o tactic, que é uma coisa que eu não recomendo",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Fazer Atas de Reunião Eficazes com IA (Passo a Passo)",
+          "url": "https://www.youtube.com/watch?v=Uo-vPzN_6yk&t=194s",
+          "method": null,
+          "publishedAt": "2025-09-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "15 comentários em 11 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "discricao-brasil",
+      "tag": "discrição",
+      "title": "Para parte do público, o incômodo é os outros verem que a conversa está sendo registrada",
+      "reach": "7 comentários em 6 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O pedido esbarra no consentimento de quem é gravado. Nenhum comentário em português usa a palavra \"robô\" ou \"bot\".",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "TEM COMO GRAVAR SEM OS DEMAIS VEREM?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Eu gostaria de uma que não desse para o interlocutor ver que está sendo anotado",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "7 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Desejo de que os outros não vejam. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigilo-brasil",
+      "tag": "sigilo",
+      "title": "Há quem descarte o uso na empresa por medo de expor conversa sigilosa",
+      "reach": "4 comentários em 3 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São quatro comentários, e um deles apenas explica qual IA a ferramenta usa.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Entendi que não serve para empresas privadas, pois as reuniões possuem dados sigilosos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como criar uma ATA de reunião utilizando a IA\" (2024)",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "4 comentários em 3 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Privacidade ou segurança. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "portugues-ruim",
+      "tag": "português",
+      "title": "Transcrição errada afasta já no teste, e uma avaliação de loja reclama do português",
+      "reach": "2 comentários e 1 avaliação de loja",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "Há elogio direto ao português de outras ferramentas, então a queixa não vale para a categoria toda.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "acabei de testar, é uma bosta, transcreve errado",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\" (2024)",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "Ele não consegue transcrever reunião em português",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "App Store Brasil, avaliação do Otter",
+          "url": "https://apps.apple.com/br/app/otter-transcreva-notas-de-voz/id1276437113?see-all=reviews",
+          "method": null,
+          "publishedAt": "2025-04-16",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Eu uso o Fathom para reuniões em português, inglês e espanhol e funciona muito bem",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "falha-depois-de-pagar-brasil",
+      "tag": "falha",
+      "title": "Quando a ferramenta para no meio ou deixa de funcionar, a conversa daquela reunião se perde",
+      "reach": "6 comentários em 5 vídeos e 1 avaliação de loja",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São casos isolados, de ferramentas diferentes. A nota média da tl;dv na loja é 4,6.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "as vezes ela grava só 2 minutos e para",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "acabo perdendo o conteúdo daquela reunião",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "Simplesmente depois de contratar o pro tudo parou de funcionar",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Loja do Chrome, avaliação da tl;dv",
+          "url": "https://chromewebstore.google.com/detail/lknmjhcajhfbbglglccadlfdjbaiifig/reviews?hl=pt-BR",
+          "method": null,
+          "publishedAt": "2026-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 comentários em 5 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Falha da ferramenta. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "preco-exterior",
+      "tag": "preço",
+      "title": "Pagar assinatura por mais um serviço é a barreira mais espalhada",
+      "reach": "25 comentários em 13 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Parte só pergunta quanto custa ou qual é o limite. Quem usa muito aceita pagar: um comentário diz que vale cada centavo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "The subscription model for everything was a huge turn off for me.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O modelo de assinatura para tudo me afastou muito.",
+          "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "The price might be a bit steep for personal use, but it's worth every penny.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O preço pode ser meio alto para uso pessoal, mas vale cada centavo.",
+          "sourceName": "Comentário no vídeo \"Which is the BEST AI note taker? Plaud vs Zoom, Otter and more!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=8ulnQBZQ-hU",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "25 comentários em 13 vídeos; o vídeo com mais casos tem 5.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nao-funciona-exterior",
+      "tag": "falha",
+      "title": "A ferramenta não aparece, trava ou capta só uma voz, e isso acontece até com quem pagou",
+      "reach": "24 comentários em 9 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "9 dos 24 casos são de um tutorial do Teams, e parte deles é falta de licença.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "even though i paid for the subscription",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "mesmo eu tendo pago a assinatura",
+          "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "just hear me and didn't hear my pears on the meeting",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "só me ouviu e não ouviu meus colegas na reunião",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "24 comentários em 9 vídeos; o vídeo com mais casos tem 9.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Falha da ferramenta. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "licenca-teams",
+      "tag": "licença",
+      "title": "No Teams, a pessoa paga uma licença e descobre que precisava de outra",
+      "reach": "8 comentários em 1 vídeo",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Os oito casos estão em um único vídeo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Annoyed I paid for co pilot and teams premium licenses now.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Irritado por ter pago as licenças Copilot e Teams Premium.",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 1 vídeo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Licença ou administrador. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "robo-na-chamada",
+      "tag": "robô",
+      "title": "O robô que entra na chamada incomoda, mas não é o principal motivo de troca",
+      "reach": "6 comentários em 5 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Um autor de vídeo vê o robô visível como transparência: todos sabem que há gravação.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Fireflies is not bot-free. Deal breaker!",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O Fireflies não funciona sem robô. Para mim, isso elimina!",
+          "sourceName": "Comentário no vídeo \"Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting\" (2025)",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "the AI note taker has attached itself to my meetings, without invitation",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o anotador de IA se prendeu às minhas reuniões, sem convite",
+          "sourceName": "Product Hunt, avaliação da tl;dv",
+          "url": "https://www.producthunt.com/products/tl-dv/reviews",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "everyone knows it is there",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "todo mundo sabe que ele está ali",
+          "sourceName": "Fathom AI Note Taker Tutorial and Review (2026)",
+          "url": "https://www.youtube.com/watch?v=Ra6GKT7Y-Oo&t=86s",
+          "method": null,
+          "publishedAt": "2026-03-30",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "Em 839 histórias de troca, a qualidade ruim do resultado da IA lidera com 30%. O robô visível não é o motivo principal.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 comentários em 5 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Rejeição ao robô. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sigilo-exterior",
+      "tag": "sigilo",
+      "title": "Profissões com dever de sigilo e empresas param quando não sabem onde a conversa fica guardada",
+      "reach": "9 comentários em 6 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Aparece em 9 de 408 comentários: é forte para poucos e ausente no resto.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "I'm legally bound not to share these files, period.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Sou obrigado por lei a não compartilhar esses arquivos, ponto.",
+          "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "I will never trust this service for company use",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "nunca vou confiar neste serviço para uso da empresa",
+          "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "9 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Privacidade ou segurança. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "troca-de-ferramenta",
+      "tag": "troca",
+      "title": "Quem troca de ferramenta reclama primeiro da qualidade do resultado, depois do atrito e do preço",
+      "reach": "839 histórias de troca",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Nos comentários lidos, relato de troca é raro. As histórias vêm de um site de avaliações.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Qualidade ruim do resultado da IA lidera com 30%; atrito no uso tem 17%; preço e limites, 16%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "kind": "comment",
+          "text": "making up a conversation/meeting notes",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "inventando conversa e notas de reunião",
+          "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "they're very expensive and don't give you the value that Fathom has",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "são muito caros e não entregam o valor que o Fathom tem",
+          "sourceName": "Fathom AI Note Taker - 2025 | Full Tutorial Step By Step",
+          "url": "https://www.youtube.com/watch?v=0-oua6SZVfU&t=10s",
+          "method": null,
+          "publishedAt": "2025-06-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cobranca-e-suporte",
+      "tag": "cobrança",
+      "title": "Cobrança que continua e suporte ausente se repetem nas avaliações negativas",
+      "reach": "3 marcas, em avaliações públicas",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "As queixas foram buscadas entre notas baixas e não medem frequência. Fireflies tem nota 4,6; MeetGeek, 4,1; Tactiq, 3,2.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "They keep subscribing you to services you never ordered and charging for it",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Eles assinam por você serviços que você nunca pediu e cobram",
+          "sourceName": "Trustpilot, avaliação do Fireflies",
+          "url": "https://www.trustpilot.com/review/fireflies.ai",
+          "method": null,
+          "publishedAt": "2026-12",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "they never stop billing you.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "eles nunca param de cobrar.",
+          "sourceName": "Trustpilot, avaliação do Tactiq",
+          "url": "https://www.trustpilot.com/review/tactiq.io",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "the biggest issue is poor customer service and lack of support when things go wrong.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o maior problema é o mau atendimento e a falta de suporte quando algo dá errado.",
+          "sourceName": "Trustpilot, avaliação do MeetGeek",
+          "url": "https://www.trustpilot.com/review/meetgeek.ai",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        }
+      ]
+    }
+  ],
+  "praises": [
+    {
+      "id": "ferramenta-que-resolve-brasil",
+      "tag": "uso real",
+      "title": "Quem já usa elogia porque funciona e poupa trabalho no dia a dia",
+      "reach": "9 comentários em 5 vídeos",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O uso é declarado pela própria pessoa. 5 dos 9 elogios estão em um só vídeo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "O Gemini no Google meet funciona muito bem para isso.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Montei um prompt que ele preenche os meus formulários",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq\" (2025)",
+          "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "Me ajuda muito nos atendimentos.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Loja do Chrome, avaliação do Tactiq",
+          "url": "https://chromewebstore.google.com/detail/fggkaccpbmombhnjkjokndojfgagejfb/reviews?hl=pt-BR",
+          "method": null,
+          "publishedAt": "2026-12-08",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "9 comentários em 5 vídeos; o vídeo com mais casos tem 5.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Elogio de quem usa anotador ou transcritor. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conseguiu-gravar",
+      "tag": "gravação",
+      "title": "Conseguir gravar já é uma vitória celebrada",
+      "reach": "9 comentários em 1 vídeo",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "Todos os casos são de um tutorial de 2020 e elogiam a explicação, não um produto.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Finalmente consegui!!! Obrigada",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como Gravar reunião no Meet N no celular\" (2020)",
+          "url": "https://www.youtube.com/watch?v=TffqitJb5Bs",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "9 comentários em 1 vídeo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Relato de que o tutorial funcionou. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sem-robo-brasil",
+      "tag": "sem robô",
+      "title": "Gravar pelo computador, sem robô na sala, é elogiado",
+      "reach": "1 avaliação de loja",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "É uma única avaliação.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Amei a função de gravar o áudio do sistema direto pelo app de desktop, sem precisar de bot.",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Loja do Chrome, avaliação da tl;dv",
+          "url": "https://chromewebstore.google.com/detail/lknmjhcajhfbbglglccadlfdjbaiifig/reviews?hl=pt-BR",
+          "method": null,
+          "publishedAt": "2026-08",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elogio-premiado",
+      "tag": "elogio com interesse",
+      "title": "Há elogio em português de quem ganhou o plano pago por indicar a ferramenta",
+      "reach": "2 comentários em 1 vídeo",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São dois casos no mesmo vídeo. Não provam que a prática seja comum.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "A dica do refer me deu 01 ano do plano pro de graça",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\" (2024)",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Ganhei 01 ano do plano pro grátis somente indicando pra outros",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\" (2024)",
+          "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "precisao-e-tempo",
+      "tag": "uso real",
+      "title": "Quem usa elogia o trabalho poupado, e alguns destacam a precisão",
+      "reach": "17 comentários em 7 vídeos",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "A precisão também é queixa em 7 comentários. O resultado muda com a ferramenta, o sotaque e o som.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "made things so much easier for me",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "deixou tudo muito mais fácil para mim",
+          "sourceName": "Comentário no vídeo \"Otter AI Notetaker Full Review: Stop Taking Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=NG6uh3z-fY8",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "I thoroughly enjoyed the accuracy of the transcription and summary.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Gostei muito da precisão da transcrição e do resumo.",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "it does probably 95% og what I need. But my needs are very simple",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "faz uns 95% do que preciso. Mas preciso de pouco",
+          "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "page",
+          "text": "the accuracy of Fireflies is the best.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "a precisão do Fireflies é a melhor.",
+          "sourceName": "Trustpilot, avaliação do Fireflies",
+          "url": "https://www.trustpilot.com/review/fireflies.ai",
+          "method": null,
+          "publishedAt": "2026-12",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "unverified_quote"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "17 comentários em 7 vídeos; o vídeo com mais casos tem 5.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Elogio de quem usa anotador ou transcritor. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elogio-sem-uso",
+      "tag": "elogio suspeito",
+      "title": "Parte do entusiasmo em inglês não mostra uso, e há frases quase iguais em vídeos diferentes",
+      "reach": "25 comentários em 7 vídeos",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Não há prova de autoria nem de pagamento, só o padrão.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "finally my notes wont be a mess 😂",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "finalmente minhas notas não serão uma bagunça",
+          "sourceName": "Comentário no vídeo \"How to Automate Meeting Notes in Microsoft Teams with AI!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "finally my meetings won't be a mess 😂",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "finalmente minhas reuniões não serão uma bagunça",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "25 comentários em 7 vídeos; o vídeo com mais casos tem 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Elogio genérico, sem sinal de uso. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "stages": [
+    {
+      "id": "avaliando-brasil",
+      "tag": "avaliando",
+      "title": "O maior grupo confere se a ferramenta do vídeo serve para o seu caso",
+      "reach": "86 de 235 comentários",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "A etapa é uma leitura do texto; quem avalia em silêncio não aparece.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Funciona no teams?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "86 comentários em 15 vídeos; o vídeo com mais casos tem 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "travado-brasil",
+      "tag": "problema de uso",
+      "title": "Muitos já passaram da escolha e travaram no uso",
+      "reach": "46 de 235 comentários",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "33 dos 46 casos são de gente que não conseguiu gravar, em quatro tutoriais.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "o meu não apareceu",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada)\" (2026)",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "46 comentários em 9 vídeos; o vídeo com mais casos tem 16.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparando-brasil",
+      "tag": "comparando",
+      "title": "Quase ninguém compara marcas nos comentários em português",
+      "reach": "4 de 235 comentários",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "A amostra em português quase não tem vídeo de lista ou comparação, onde essa conversa costuma aparecer.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "É melhor que o plaud?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "4 comentários em 4 vídeos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "do-manual-para-a-ferramenta",
+      "tag": "troca",
+      "title": "Nos vídeos brasileiros, a troca contada costuma sair do caderno ou do bloco de notas, não de outra marca",
+      "reach": "2 vídeos",
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "São dois relatos, de autores com interesse. Um terceiro autor já usava o Tactiq e montou um fluxo próprio para preencher o CRM.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "a cada dois meses um caderno grande com 100 folhas",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "TLDV - COMO USAR A MELHOR FERRAMENTA PARA TRASCREVER SUA CALL",
+          "url": "https://www.youtube.com/watch?v=nMJ1E5SoNrY&t=412s",
+          "method": null,
+          "publishedAt": "2025-03-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Antes a gente ficava no bloco de notas ali catando informações",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como eu documento reuniões no automático com IA (Fathom + Claude + Notion)",
+          "url": "https://www.youtube.com/watch?v=nYZJFSAJgOk&t=11s",
+          "method": null,
+          "publishedAt": "2026-07-11",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avaliando-exterior",
+      "tag": "avaliando",
+      "title": "Quase um terço pergunta se a ferramenta mostrada atende a uma condição sua",
+      "reach": "126 de 408 comentários",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Metade dos comentários em inglês não mostra etapa nenhuma.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "How can I use it with Teams meetings?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Como uso com reuniões no Teams?",
+          "sourceName": "Comentário no vídeo \"Introducing AI Meeting Notes\" (2025)",
+          "url": "https://www.youtube.com/watch?v=f4ZYEZO3Sq0",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "126 comentários em 19 vídeos; o vídeo com mais casos tem 20.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparando-exterior",
+      "tag": "comparando",
+      "title": "A comparação entre marcas se concentra em vídeos de lista",
+      "reach": "18 de 408 comentários",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "14 dos 18 casos estão em vídeos de lista, e 7 em um só vídeo.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "How do you think it stacks up against Fireflies in particular?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Como ela se sai contra o Fireflies?",
+          "sourceName": "Comentário no vídeo \"Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting\" (2025)",
+          "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "18 comentários em 6 vídeos; o vídeo com mais casos tem 7.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "procurando-exterior",
+      "tag": "procurando",
+      "title": "Poucos chegam ao comentário sem uma ferramenta em vista, e alguns trazem um caso que o vídeo não cobriu",
+      "reach": "12 de 408 comentários",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "São 12 pessoas; quem procura sem comentar não aparece.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Is there anything on the market yet that can recognise voices and take meeting minutes?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Já existe algo no mercado que reconheça vozes e faça a ata?",
+          "sourceName": "Comentário no vídeo \"5 Best AI Note Taker Apps for Meetings in 2026\" (2026)",
+          "url": "https://www.youtube.com/watch?v=Hg5jMlhfxlY",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "12 comentários em 4 vídeos; o vídeo com mais casos tem 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "celular-pergunta",
+      "tag": "celular",
+      "title": "Dá para usar no celular?",
+      "reach": "11 comentários em 6 vídeos, 2 com resposta",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "5 dos 11 casos estão em um só tutorial. O autor pode ter respondido depois da coleta ou por outro canal.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "da p usar no celular?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "será que dá pra fazer pelo celular?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\" (2023)",
+          "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 5; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "esconder-brasil",
+      "tag": "discrição",
+      "title": "Os outros ficam sabendo que estou gravando?",
+      "reach": "10 comentários em 8 vídeos, 2 com resposta",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "Quando há resposta, ela desagrada: um autor diz que o \"usuário\" da IA sempre aparece na sala.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "se eu fizer a gravação , o organizador e demais participantes conseguem saber?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada)\" (2026)",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "sempre vai aparecer o \"usuário\" da IA na sala",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\" (2024)",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "10 comentários em 8 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre os outros saberem ou verem. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "convidado-pergunta",
+      "tag": "convidado",
+      "title": "Funciona se eu for só convidado?",
+      "reach": "8 comentários em 6 vídeos, 2 com resposta",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "As duas respostas são um não, as duas para a ferramenta do mesmo vídeo. Duas das perguntas são quase iguais e podem ser da mesma pessoa.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "consigo utilizar o app sendo apenas o convidado na reunião",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como criar uma ATA de reunião utilizando a IA\" (2024)",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Essa solicitação para entrar tem que ser com quem criou a reunião?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\" (2025)",
+          "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Não, só o moderador!",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"Como criar uma ATA de reunião utilizando a IA\" (2024)",
+          "url": "https://www.youtube.com/watch?v=SkojSFv1IVU",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 3; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "teams-brasil",
+      "tag": "plataforma",
+      "title": "Funciona no Teams, no Zoom ou em outro programa?",
+      "reach": "8 comentários em 5 vídeos, 2 com resposta",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O autor do vídeo pode ter respondido depois da coleta ou por outro canal.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Funciona no Teams?",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\" (2023)",
+          "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 5 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "plataforma-exterior",
+      "tag": "plataforma",
+      "title": "Funciona no programa de reunião que eu uso?",
+      "reach": "16 comentários em 5 vídeos, 5 com resposta",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "9 dos 16 casos estão no vídeo de lançamento da Notion.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Can I use it with a WhatsApp account?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Posso usar com uma conta do WhatsApp?",
+          "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+          "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "16 comentários em 5 vídeos; o vídeo com mais casos tem 9; 5 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "presencial-pergunta",
+      "tag": "presencial",
+      "title": "Serve para reunião presencial?",
+      "reach": "14 comentários em 7 vídeos, 4 com resposta",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O autor do vídeo pode ter respondido depois da coleta ou por outro canal.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Can you also use Quill for live in person meetings?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Dá para usar o Quill em reuniões presenciais?",
+          "sourceName": "Comentário no vídeo \"Quill Meetings Free AI Notetaker (Most Secure AI Note Taker Review and Tutorial 2025)\" (2025)",
+          "url": "https://www.youtube.com/watch?v=xlerH2GuY7s",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "14 comentários em 7 vídeos; o vídeo com mais casos tem 3; 4 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida ou relato sobre reunião presencial. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "idioma-exterior",
+      "tag": "idioma",
+      "title": "Funciona no meu idioma?",
+      "reach": "13 comentários em 8 vídeos, 6 com resposta",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Quase metade tem resposta, mais do que nas outras dúvidas em inglês desta lista.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Does that work for the Portuguese language?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Funciona em português?",
+          "sourceName": "Comentário no vídeo \"How to Use Free Fathom AI Note Taker\" (2024)",
+          "url": "https://www.youtube.com/watch?v=5xyCr7kQxjI",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "comment",
+          "text": "Is it work in Brazilian Portuguese ?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Funciona em português do Brasil?",
+          "sourceName": "Comentário no vídeo \"Transcribe meetings with Tactiq Chrome Extension\" (2022)",
+          "url": "https://www.youtube.com/watch?v=7_9vuYgh6KU",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "13 comentários em 8 vídeos; o vídeo com mais casos tem 3; 6 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre idioma. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "qual-escolher",
+      "tag": "comparação",
+      "title": "Qual é a melhor, e como fica a marca que o vídeo não citou?",
+      "reach": "11 comentários em 5 vídeos, 2 com resposta",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O autor do vídeo pode ter respondido depois da coleta ou por outro canal.",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "So which one is the best free plan?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Então qual é o melhor plano grátis?",
+          "sourceName": "Comentário no vídeo \"AI Meeting Note-Takers? Which One is The Best?\" (2024)",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": null,
+          "publishedAt": "2024",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 5 vídeos; o vídeo com mais casos tem 4; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida de comparação. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "gravar",
+      "expression": "gravar",
+      "market": "home",
+      "usedBy": "customer",
+      "reveals": "O ponto de partida é ter o registro; a IA vem depois. Os vídeos mais comentados são tutoriais de gravação, o que puxa o termo.",
+      "reach": "80 comentários em 14 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "80 comentários em 14 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo ou suas variações (gravei, gravação), em 235 comentários lidos em 16 vídeos em português.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "ata",
+      "expression": "ata",
+      "market": "home",
+      "usedBy": "customer",
+      "reveals": "Nomeia o documento que a pessoa precisa entregar, como o de uma assembleia.",
+      "reach": "14 comentários em 5 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "14 comentários em 5 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "resumo",
+      "expression": "resumo",
+      "market": "home",
+      "usedBy": "customer",
+      "reveals": "Nomeia o resultado rápido, sem a formalidade da ata.",
+      "reach": "12 comentários em 6 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "12 comentários em 6 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "ia",
+      "expression": "IA",
+      "market": "home",
+      "usedBy": "customer",
+      "reveals": "A ferramenta é chamada de \"IA\", \"app\" ou \"ferramenta\"; \"anotador\" não aparece como nome da categoria.",
+      "reach": "13 comentários em 9 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "13 comentários em 9 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "desconforto",
+      "expression": "desconforto",
+      "market": "home",
+      "usedBy": "press",
+      "reveals": "A imprensa trata os robôs em reunião como problema de etiqueta e privacidade.",
+      "reach": null,
+      "evidence": {
+        "kind": "page",
+        "text": "desconforto, dúvidas sobre privacidade e novos dilemas de etiqueta profissional.",
+        "isLiteral": true,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Olhar Digital",
+        "url": "https://olhardigital.com.br/2025/07/03/pro/reunioes-virtuais-sao-tomadas-por-bots-de-ia-e-isso-preocupa/",
+        "method": null,
+        "publishedAt": "2025-07-03",
+        "readAt": "2026-12-24",
+        "market": "home",
+        "isInterested": false,
+        "warnings": [
+          "unverified_quote"
+        ]
+      }
+    },
+    {
+      "id": "transcribe",
+      "expression": "transcribe",
+      "market": "abroad",
+      "usedBy": "customer",
+      "reveals": "Em inglês, a tarefa já tem nome próprio, separada de gravar.",
+      "reach": "59 comentários em 17 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "59 comentários em 17 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo ou suas variações (transcript, transcription), em 408 comentários lidos em 22 vídeos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "notes",
+      "expression": "notes",
+      "market": "abroad",
+      "usedBy": "customer",
+      "reveals": "A pessoa pensa em anotações, a mesma palavra que as marcas usam.",
+      "reach": "54 comentários em 12 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "54 comentários em 12 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo ou suas variações (note, note-taker), em 408 comentários lidos em 22 vídeos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "meeting-minutes",
+      "expression": "meeting minutes",
+      "market": "abroad",
+      "usedBy": "customer",
+      "reveals": "É o nome do documento formal. Aparece em pedidos de ata e com quem já teve essa função no trabalho.",
+      "reach": "8 comentários em 7 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "8 comentários em 7 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo ou suas variações (minutes of meeting, minute taker), em 408 comentários lidos em 22 vídeos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "bot",
+      "expression": "bot",
+      "market": "abroad",
+      "usedBy": "customer",
+      "reveals": "O robô é assunto de poucos comentários, embora as marcas já o usem na propaganda.",
+      "reach": "5 comentários em 4 vídeos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "5 comentários em 4 vídeos.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Comentários que contêm o termo, em 408 comentários lidos em 22 vídeos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "marca-ai",
+      "expression": "AI",
+      "market": "abroad",
+      "usedBy": "brand",
+      "reveals": "A marca apresenta a tecnologia; o cliente descreve a tarefa.",
+      "reach": "190 de 707 títulos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "190 dos 707 títulos usam o termo.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Títulos de vídeos nos canais oficiais dos concorrentes, quase todos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "marca-notes",
+      "expression": "notes",
+      "market": "abroad",
+      "usedBy": "brand",
+      "reveals": "Aqui marca e cliente em inglês falam a mesma língua.",
+      "reach": "75 de 707 títulos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "75 dos 707 títulos usam o termo.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Títulos com o termo ou suas variações (note, notetaker) nos canais oficiais dos concorrentes, quase todos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "marca-minutes",
+      "expression": "meeting minutes",
+      "market": "abroad",
+      "usedBy": "brand",
+      "reveals": "A palavra de quem responde pela ata quase não aparece nos títulos.",
+      "reach": "4 de 707 títulos",
+      "evidence": {
+        "kind": "sample_count",
+        "text": "4 dos 707 títulos usam o termo.",
+        "isLiteral": false,
+        "language": "pt",
+        "translation": null,
+        "sourceName": "Amostra desta pesquisa",
+        "url": null,
+        "method": "Títulos de vídeos nos canais oficiais dos concorrentes, quase todos em inglês.",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": false,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "marca-bot-free",
+      "expression": "bot-free",
+      "market": "abroad",
+      "usedBy": "brand",
+      "reveals": "Gravar sem robô virou promessa de venda.",
+      "reach": null,
+      "evidence": {
+        "kind": "video",
+        "text": "The same great Fathom you love, now bot-free.",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "O mesmo ótimo Fathom que você ama, agora sem robô.",
+        "sourceName": "Bot-Free AI Notetaking That Is Out Of This World | Fathom AI",
+        "url": "https://www.youtube.com/watch?v=gk9Aafhb08k",
+        "method": null,
+        "publishedAt": "2026-04-17",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    },
+    {
+      "id": "marca-deal-context",
+      "expression": "deal context",
+      "market": "abroad",
+      "usedBy": "brand",
+      "reveals": "A marca fala com quem gere vendas, em termos que os comentários não usam.",
+      "reach": null,
+      "evidence": {
+        "kind": "video",
+        "text": "Your deal context lives across more than one call.",
+        "isLiteral": true,
+        "language": "en",
+        "translation": "O contexto da sua negociação está em mais de uma chamada.",
+        "sourceName": "How to Use Deal View with CRM Integrations in Fathom",
+        "url": "https://www.youtube.com/watch?v=TlVkmW0tWS8",
+        "method": null,
+        "publishedAt": "2026-10-02",
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "isInterested": true,
+        "warnings": [
+          "market_from_language"
+        ]
+      }
+    }
+  ]
+}

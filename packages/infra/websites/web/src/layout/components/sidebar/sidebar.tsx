@@ -1,9 +1,9 @@
 import { useId } from 'react'
 import { useParams } from 'react-router'
-import { CompetitorsSection } from '@/layout/components/sidebar/components/competitors-section/competitors-section'
-import { InitialResearchSection } from '@/layout/components/sidebar/components/initial-research-section/initial-research-section'
+import { HomeItem } from '@/layout/components/sidebar/components/home-item'
 import { Logo } from '@/layout/components/sidebar/components/logo'
 import { ProjectSelect } from '@/layout/components/sidebar/components/project-select/project-select'
+import { SocialNetworksGroup } from '@/layout/components/sidebar/components/social-networks-group/social-networks-group'
 import { useNarrowMenu } from '@/layout/components/sidebar/hooks/use-narrow-menu'
 import { cn } from '@/layout/utils/styles'
 
@@ -38,8 +38,8 @@ export function Sidebar() {
               !isOpen && 'max-[861px]:hidden',
             )}
           >
-            <CompetitorsSection projectId={projectId} />
-            <InitialResearchSection projectId={projectId} />
+            <HomeItem projectId={projectId} />
+            <SocialNetworksGroup projectId={projectId} />
           </nav>
         </>
       )}

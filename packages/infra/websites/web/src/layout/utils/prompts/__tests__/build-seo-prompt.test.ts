@@ -61,6 +61,40 @@ describe('buildSeoPrompt', () => {
     expect(prompt).toContain('divida o documento em dois')
   })
 
+  describe('image kind per competitor', () => {
+    it('asks for imageKinds and imageNote in the competitor texts, with the example and the final check', () => {
+      expect(prompt).toContain('texts.imageKinds')
+      expect(prompt).toContain('texts.imageNote')
+      expect(prompt).toContain('"imageKinds": "captura-da-plataforma, pessoas-em-videochamada"')
+      expect(prompt).toContain('"imageNote":')
+      expect(prompt).toContain('(25) `texts.imageKinds`')
+    })
+
+    it('limits the kinds to the closed list', () => {
+      ;['ambiente-de-trabalho', 'captura-da-plataforma', 'pessoas-em-videochamada', 'ilustracao', 'outro'].forEach((kind) => {
+        expect(prompt).toContain(`\`${kind}\``)
+      })
+      expect(prompt).toContain('só desta lista fechada')
+    })
+
+    it('samples up to 3 images of up to 3 posts, downloaded and opened to be seen', () => {
+      expect(prompt).toContain('até 3 imagens de cada um de até 3 posts')
+      expect(prompt).toContain('no máximo 9 imagens')
+      expect(prompt).toContain('abra o arquivo para ver a imagem')
+    })
+
+    it('forbids classifying without seeing the image and asks for the reason in limits', () => {
+      expect(prompt).toContain('Se você não consegue ver imagem')
+      expect(prompt).toContain('nunca classifique pelo `src`, pelo `alt` ou pelo nome do arquivo')
+      expect(prompt).toContain('diga o motivo em `limits`')
+    })
+
+    it('no longer forbids saying the kind of the image', () => {
+      expect(prompt).not.toContain('Não diga o tipo da imagem')
+      expect(prompt).not.toContain('Não crie chaves novas em `numbers` nem em `texts`.')
+    })
+  })
+
   it('keeps the seo-v4 schema and writes no file as delivery', () => {
     expect(prompt).toContain('"schema": "seo-v4"')
     expect(prompt).not.toContain('SAIDA')

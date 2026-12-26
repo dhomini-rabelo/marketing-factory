@@ -3,6 +3,7 @@ import type {
   ChannelAnalysis,
   ChannelAnalysisProps,
   ChannelSummary,
+  SeoScore,
 } from '@domain/competitor-analysis'
 import { isPartialChannel } from '@domain/competitor-analysis'
 import type { OverWrite } from '@modules/utils'
@@ -13,6 +14,8 @@ export type ChannelAnalysisHttp = OverWrite<
 >
 
 export type ChannelSummaryHttp = Serialize<ChannelSummary>
+
+export type SeoScoreHttp = Serialize<SeoScore>
 
 export class ChannelAnalysisPresenter {
   static toHttp(analysis: ChannelAnalysis): ChannelAnalysisHttp {
@@ -34,6 +37,13 @@ export class ChannelAnalysisPresenter {
       collected: summary.collected,
       score: summary.score,
       collectedAt: summary.collectedAt?.toISOString() ?? null,
+    }
+  }
+
+  static toSeoScoreHttp(seoScore: SeoScore): SeoScoreHttp {
+    return {
+      score: seoScore.score,
+      collectedAt: seoScore.collectedAt.toISOString(),
     }
   }
 }

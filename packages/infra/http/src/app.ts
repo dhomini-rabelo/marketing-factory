@@ -2,8 +2,14 @@ import cors from 'cors'
 import express from 'express'
 import { readEnv } from '@infra/http/config/env'
 import { errorHandler } from '@infra/http/middlewares/error-handler'
+import { getCalendarPostImage } from '@infra/http/routes/calendar/get-post-image'
+import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-posts'
+import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
+import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
+import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
 import { parseJsonBody, parseXDocumentBody } from '@infra/http/middlewares/parse-json-body'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
+import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
 import { saveChannelAnalysis } from '@infra/http/routes/channel/save-channel-analysis'
 import { listCompetitors } from '@infra/http/routes/competitor/list-competitors'
@@ -13,16 +19,30 @@ import { setCompetitorsApproval } from '@infra/http/routes/competitor/set-compet
 import { getDocument } from '@infra/http/routes/document/get-document'
 import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
+import { getLinkedinAnalysis } from '@infra/http/routes/linkedin/get-linkedin-analysis'
+import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-competitor'
+import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
+import { saveLinkedinAnalysis } from '@infra/http/routes/linkedin/save-linkedin-analysis'
+import { saveLinkedinCompetitor } from '@infra/http/routes/linkedin/save-linkedin-competitor'
 import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
 import { updateProject } from '@infra/http/routes/project/update-project'
+import { getMarketResearch } from '@infra/http/routes/market-research/get-market-research'
+import { saveMarketResearchChapter } from '@infra/http/routes/market-research/save-market-research-chapter'
+import { getSearchSnapshot } from '@infra/http/routes/search-snapshot/get-search-snapshot'
+import { listSearchSnapshots } from '@infra/http/routes/search-snapshot/list-search-snapshots'
+import { saveSearchSnapshot } from '@infra/http/routes/search-snapshot/save-search-snapshot'
 import { createSeoRound } from '@infra/http/routes/seo/create-seo-round'
 import { getSeoCompetitor } from '@infra/http/routes/seo/get-seo-competitor'
 import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
 import { listSeoRounds } from '@infra/http/routes/seo/list-seo-rounds'
 import { saveSeoCompetitor } from '@infra/http/routes/seo/save-seo-competitor'
 import { saveSeoDocument } from '@infra/http/routes/seo/save-seo-document'
+import { getYoutubeCollection } from '@infra/http/routes/youtube-research/get-youtube-collection'
+import { saveYoutubeCollection } from '@infra/http/routes/youtube-research/save-youtube-collection'
+import { getYoutubeResearch } from '@infra/http/routes/youtube-research/get-youtube-research'
+import { saveYoutubeResearch } from '@infra/http/routes/youtube-research/save-youtube-research'
 import { createXRound } from '@infra/http/routes/x/create-x-round'
 import { getXCompetitor } from '@infra/http/routes/x/get-x-competitor'
 import { getXIndicators } from '@infra/http/routes/x/get-x-indicators'
@@ -45,7 +65,7 @@ app.put(
 app.put('/projects/:id/channels/x/rounds/:roundId/creators', parseXDocumentBody, saveXCreators)
 app.put('/projects/:id/channels/x/rounds/:roundId/category', parseXDocumentBody, saveXCategory)
 app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', parseXDocumentBody, saveXSynthesis)
-
+app.put('/projects/:id/youtube-research', express.json({ limit: '5mb' }), saveYoutubeResearch)
 app.use(parseJsonBody)
 
 app.post('/projects', createProject)
@@ -55,10 +75,20 @@ app.put('/projects/:id', updateProject)
 app.get('/projects/:id/documents', listDocuments)
 app.get('/projects/:id/documents/:slug', getDocument)
 app.put('/projects/:id/documents', saveDocument)
+app.patch('/projects/:id/calendar/post-status', markCalendarPost)
+app.get('/projects/:id/calendar/posts', listCalendarPosts)
+app.post('/projects/:id/calendar/post-images', readPostImageBody, saveCalendarPostImage)
+app.get('/projects/:id/calendar/post-images', getCalendarPostImage)
 
+app.put('/projects/:id/channels/linkedin/competitors/:name', saveLinkedinCompetitor)
+app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetitor)
+app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
+app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
+app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
 app.get('/projects/:id/channels/:channel', getChannelAnalysis)
+app.get('/projects/:id/seo-score', getSeoScore)
 app.put('/projects/:id/competitors', saveCompetitors)
 app.get('/projects/:id/competitors', listCompetitors)
 app.patch('/projects/:id/competitors/:competitorId', markCompetitor)
@@ -71,6 +101,14 @@ app.put('/projects/:id/seo/rounds/:roundId/competitors/:name', saveSeoCompetitor
 app.get('/projects/:id/seo/rounds/:roundId/competitors/:name', getSeoCompetitor)
 app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
 
+app.post('/projects/:id/search-snapshots', saveSearchSnapshot)
+app.get('/projects/:id/search-snapshots', listSearchSnapshots)
+app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
+app.get('/projects/:id/youtube-research', getYoutubeResearch)
+app.put('/projects/:id/youtube-research/collection', saveYoutubeCollection)
+app.get('/projects/:id/youtube-research/collection', getYoutubeCollection)
+app.put('/projects/:id/market-research/chapters/:chapterId', saveMarketResearchChapter)
+app.get('/projects/:id/market-research', getMarketResearch)
 app.post('/projects/:id/channels/x/rounds', createXRound)
 app.get('/projects/:id/channels/x/rounds', listXRounds)
 app.get('/projects/:id/channels/x/rounds/:roundId', getXRound)

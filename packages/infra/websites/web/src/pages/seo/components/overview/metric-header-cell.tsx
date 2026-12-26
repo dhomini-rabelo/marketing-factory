@@ -8,12 +8,13 @@ type MetricHeaderCellProps = {
   sortDirection: SortDirection | null
   isSortable: boolean
   onSort: () => void
+  confidenceHint?: string
 }
 
 const SORT_ARROWS: Record<SortDirection, string> = { asc: '↑', desc: '↓' }
 const ARIA_SORT: Record<SortDirection, 'ascending' | 'descending'> = { asc: 'ascending', desc: 'descending' }
 
-export function MetricHeaderCell({ column, sortDirection, isSortable, onSort }: MetricHeaderCellProps) {
+export function MetricHeaderCell({ column, sortDirection, isSortable, onSort, confidenceHint }: MetricHeaderCellProps) {
   return (
     <th
       scope="col"
@@ -28,7 +29,7 @@ export function MetricHeaderCell({ column, sortDirection, isSortable, onSort }: 
       ) : (
         column.label
       )}
-      <ConfidenceMark level={column.confidence} />
+      <ConfidenceMark level={column.confidence} hint={confidenceHint} />
     </th>
   )
 }

@@ -1,0 +1,259 @@
+{
+  "project": {
+    "id": "029e49d1-3351-498d-8cbf-7acf51b2024f",
+    "name": "Cally"
+  },
+  "homeMarket": {
+    "name": "Brasil",
+    "language": "pt-BR",
+    "currency": "BRL"
+  },
+  "competitors": [
+    {
+      "key": "tldv",
+      "name": "tl;dv",
+      "channel": "UCFuV24VqM-vydIw1bU4R_9Q",
+      "patterns": {
+        "mention": "\\btl\\s?[;:\\-.]?\\s?dv\\b|\\btlddv\\b|\\btldb\\b|\\btl;d\\b",
+        "strong": "tl\\s?;\\s?dv|\\btldv\\b|tldv\\.io",
+        "extra": "\\btldr\\b|\\btld\\b"
+      }
+    },
+    {
+      "key": "fireflies",
+      "name": "Fireflies.ai",
+      "channel": "UCZHSvxWARx0TRK77t1AbY0A",
+      "patterns": {
+        "mention": "\\bfire[\\s\\-]?fl(?:y|ies|i|yy)\\w*",
+        "strong": "fireflies[. ]ai\\b"
+      }
+    },
+    {
+      "key": "otter",
+      "name": "Otter.ai",
+      "channel": "UCc-hdvsHPLPL3YzM3a9nY5Q",
+      "patterns": {
+        "mention": "\\botter(?:\\.ai|pilot)?\\b",
+        "strong": "otter[. ]ai\\b",
+        "extra": "\\boter\\b|\\bauto ai\\b|\\botters\\b"
+      }
+    },
+    {
+      "key": "fathom",
+      "name": "Fathom",
+      "channel": "UC0QztgHW_Mb-JtyZwIv9zGw",
+      "patterns": {
+        "mention": "\\bfathom\\b",
+        "strong": "fathom\\.video|fathom[. ]ai\\b",
+        "extra": "\\bfat[aouh]{1,2}m\\b|\\bphantom\\b"
+      }
+    },
+    {
+      "key": "meetgeek",
+      "name": "MeetGeek",
+      "channel": "UCxZnYQwk7a1OFDL0DiNUBTg",
+      "patterns": {
+        "mention": "\\bmeet[\\s\\-]?geek\\b",
+        "strong": "\\bmeetgeek\\b",
+        "extra": "\\bmeet gigek\\b"
+      }
+    },
+    {
+      "key": "tactiq",
+      "name": "Tactiq",
+      "channel": "UCuwE53Dx0p0QyOPCDVYsiew",
+      "patterns": {
+        "mention": "\\btactiq\\b|\\btact[\\s\\-]?iq\\b",
+        "strong": "tactiq\\.io",
+        "extra": "\\btactic\\b|\\btactik\\b"
+      }
+    }
+  ],
+  "topic": {
+    "subject": "reuni[aãoõ]|meetings?\\b|google meet|(grav|record)\\w*.{0,30}\\bmeet\\b|note[- ]?tak|meeting minutes|\\bata de\\b|transcri\\w*.{0,30}(call|chamada|zoom|teams)",
+    "tool": "grav|record|transcri|note|\\bata\\b|minutes|\\bai\\b|\\bia\\b|intelig|resum|summar|assist|app\\b|software|tool|ferramenta|how to|como |automat",
+    "context": "meeting|reuni|note|transcri|zoom|google meet|teams\\b|summar|resum|minutes|\\bata\\b|assist|productiv|produtiv|\\bcrm\\b|sales call|claude|chatgpt|zapier|hubspot|notion|salesforce|free vs|pricing|alternativ",
+    "homonym": "fathom events|\\bcover\\b|lyrics|\\bsong\\b|official (music )?video|owl city|sea otter|otters\\b|\\bcute\\b|adventures|\\bai cover\\b|minecraft|fortnite|gameplay|anime"
+  },
+  "searches": {
+    "pt": {
+      "category": [
+        "gravar reunião google meet",
+        "gravar reunião google meet gratuito",
+        "gravar google meet pelo celular",
+        "transcrever reunião google meet",
+        "ia para transcrever reunião",
+        "fazer ata de reunião com ia",
+        "ata de reunião com inteligência artificial",
+        "melhor gravador de reunião",
+        "resumo de reunião com inteligência artificial",
+        "assistente de reunião ia",
+        "gravar reunião no teams e transcrever",
+        "tl;dv como usar",
+        "tl;dv reunião transcrição",
+        "fireflies ai como usar",
+        "fireflies ai reunião transcrição",
+        "otter ai como usar",
+        "otter ai reunião transcrição",
+        "fathom ai como usar",
+        "fathom ai reunião transcrição",
+        "meetgeek como usar",
+        "meetgeek reunião transcrição",
+        "tactiq como usar",
+        "tactiq reunião transcrição"
+      ],
+      "month": [
+        "gravar reunião google meet",
+        "ia para reuniões"
+      ],
+      "year": [
+        "ata de reunião com ia",
+        "transcrever reunião",
+        "anotações de reunião com ia"
+      ],
+      "channels": [
+        "produtividade com inteligência artificial",
+        "ferramentas de ia para trabalho"
+      ],
+      "suggestions": [
+        "gravar reunião",
+        "transcrever reunião",
+        "ata de reunião com ia",
+        "gravar google meet",
+        "tactiq",
+        "fireflies ai"
+      ]
+    },
+    "en": {
+      "category": [
+        "ai meeting note taker",
+        "best ai meeting notetaker",
+        "record google meet",
+        "meeting transcription app",
+        "free ai note taker google meet",
+        "ai meeting notes",
+        "tl;dv note taker",
+        "tl;dv review",
+        "tl;dv tutorial",
+        "tl;dv vs",
+        "fireflies ai note taker",
+        "fireflies ai review",
+        "fireflies ai tutorial",
+        "fireflies ai vs",
+        "otter ai note taker",
+        "otter ai review",
+        "otter ai tutorial",
+        "otter ai vs",
+        "fathom ai note taker",
+        "fathom ai review",
+        "fathom ai tutorial",
+        "fathom ai vs",
+        "meetgeek note taker",
+        "meetgeek review",
+        "meetgeek tutorial",
+        "meetgeek vs",
+        "tactiq note taker",
+        "tactiq review",
+        "tactiq tutorial",
+        "tactiq alternative meeting transcription"
+      ],
+      "month": [
+        "ai meeting note taker",
+        "record google meet"
+      ],
+      "year": [
+        "ai notetaker review"
+      ],
+      "channels": [
+        "ai meeting assistant",
+        "ai productivity tools"
+      ],
+      "suggestions": [
+        "ai meeting note",
+        "record google meet",
+        "meeting transcription",
+        "fathom ai",
+        "otter ai",
+        "tl;dv",
+        "meetgeek",
+        "fireflies ai"
+      ]
+    }
+  },
+  "otherBrands": {
+    "amie": "Amie",
+    "apple voice memos": "Apple Voice Memos",
+    "bee": "Bee",
+    "bluedot": "Bluedot",
+    "bubbles": "Bubbles",
+    "caravela": "Caravela",
+    "chatgpt": "ChatGPT",
+    "claude": "Claude",
+    "colibri": "Colibri",
+    "comu": "Comu",
+    "comulytic": "Comulytic",
+    "craftnote": "CraftNote",
+    "descript": "Descript",
+    "fellow": "Fellow",
+    "ferramenta de captura do windows": "Ferramenta de Captura do Windows",
+    "fieldy": "Fieldy",
+    "flowtica": "Flowtica",
+    "gemini": "Gemini",
+    "gensales": "GenSales",
+    "gong": "Gong",
+    "google nativo": "Google nativo",
+    "grabar": "Grabar",
+    "granola": "Granola",
+    "happyscribe": "HappyScribe",
+    "hedy": "Hedy",
+    "inner ai": "Inner AI",
+    "jamie": "Jamie",
+    "krisp": "Krisp",
+    "laxis": "Laxis",
+    "leexi": "Leexi",
+    "lilys ai": "Lilys AI",
+    "littlebird": "Littlebird",
+    "maxiq": "MaxIQ",
+    "meetergo": "meetergo",
+    "meetily": "Meetily",
+    "mem": "Mem",
+    "microsoft copilot": "Microsoft Copilot",
+    "microsoft teams": "Microsoft Teams",
+    "microsoft word": "Microsoft Word",
+    "minutes ai": "Minutes AI",
+    "mobvoi ticnote": "Mobvoi TicNote",
+    "notebooklm": "NotebookLM",
+    "notejoy": "Notejoy",
+    "notion": "Notion",
+    "notta": "Notta",
+    "obs": "OBS",
+    "onivly": "Onivly",
+    "perplexity": "Perplexity",
+    "pipedrive": "Pipedrive",
+    "plaud": "Plaud",
+    "pocket": "Pocket",
+    "powerpoint": "PowerPoint",
+    "quill": "Quill",
+    "read ai": "Read AI",
+    "rev": "Rev",
+    "runable": "Runable",
+    "samsung notes": "Samsung Notes",
+    "samurai scribe": "Samurai Scribe",
+    "scribbl": "Scribbl",
+    "scrnli": "Scrnli",
+    "secondbrain voicepad": "SecondBrain VoicePad",
+    "sembly": "Sembly",
+    "soundcore": "soundcore",
+    "speakwise": "Speakwise",
+    "supernormal": "Supernormal",
+    "taskade": "Taskade",
+    "ticnote": "TicNote",
+    "transkriptor": "Transkriptor",
+    "turboscribe": "TurboScribe",
+    "typeless": "Typeless",
+    "voibe": "Voibe",
+    "vomo": "VOMO",
+    "whisper": "Whisper",
+    "zoom": "Zoom"
+  }
+}

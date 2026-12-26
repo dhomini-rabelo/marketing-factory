@@ -16,6 +16,7 @@
     "@domain/base": "workspace:*",
     "@domain/competitor-analysis": "workspace:*",
     "@domain/projects": "workspace:*",
+    "@domain/search-performance": "workspace:*",
     "@infra/db": "workspace:*",
     "@modules/utils": "workspace:*",
     "cors": "2.8.6",

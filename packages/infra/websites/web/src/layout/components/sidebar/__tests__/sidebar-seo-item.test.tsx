@@ -1,6 +1,6 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { Channel, type ChannelSummary } from '@/api/models/channel-analysis'
+import { Channel, type ChannelSummary, type SeoScore } from '@/api/models/channel-analysis'
 import { CompetitorApproval, type CompetitorsList } from '@/api/models/competitor'
 import { ProjectPhase, ProjectPlatform, type Project } from '@/api/models/project'
 import { API_ROUTES } from '@/api/routes'
@@ -32,8 +32,17 @@ const channel: ChannelSummary = {
   collectedAt: '2026-03-03T12:00:00.000Z',
 }
 
-function buildRoutes(list: CompetitorsList, channelsReply: MockRoutes[string]): MockRoutes {
+const seoScore: SeoScore = { score: 9, collectedAt: '2026-11-19T12:03:35.000Z' }
+
+const serverError = { status: 500, body: { error: { code: 'internal', message: 'Falhou' } } }
+
+function buildRoutes(
+  list: CompetitorsList,
+  channelsReply: MockRoutes[string],
+  seoScoreReply: MockRoutes[string] = { body: { seoScore: null } },
+): MockRoutes {
   return {
+    [`GET ${API_ROUTES.seo.score(PROJECT_ID)}`]: seoScoreReply,
     [`GET ${API_ROUTES.projects.list}`]: { body: { projects: [project] } },
     [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: { body: list },
     [`GET ${API_ROUTES.channels.list(PROJECT_ID)}`]: channelsReply,
@@ -41,57 +50,86 @@ function buildRoutes(list: CompetitorsList, channelsReply: MockRoutes[string]): 
 }
 
 function renderSidebar(routes: MockRoutes) {
-  mockApi(routes)
-  return renderWithProviders(<Sidebar />, {
+  const api = mockApi(routes)
+  const view = renderWithProviders(<Sidebar />, {
     initialEntry: `/projects/${PROJECT_ID}`,
     routePath: '/projects/:projectId/*',
   })
+  return { ...view, ...api }
 }
 
 describe('Sidebar SEO item', () => {
-  it('shows "SEO e blog" with no score and opens the new screen when clicked', async () => {
-    const { user } = renderSidebar(buildRoutes(approvedList, { body: { channels: [channel] } }))
+  it('shows the circle with the score 9 saved for the seo channel and opens the SEO screen when clicked', async () => {
+    const { user } = renderSidebar(
+      buildRoutes(approvedList, { body: { channels: [channel] } }, { body: { seoScore } }),
+    )
 
-    const item = await screen.findByRole('link', { name: 'SEO e blog' })
+    const item = await screen.findByRole('link', { name: /SEO/ })
+    expect(await within(item).findByText('9')).toBeInTheDocument()
     expect(item).toHaveAttribute('href', SEO_PATH)
     expect(item).not.toHaveAttribute('aria-current')
-    expect(within(item).queryByText(/^\d+$/)).not.toBeInTheDocument()
-    expect(item.textContent).toBe('SEO e blog')
 
     await user.click(item)
 
-    expect(screen.getByRole('link', { name: 'SEO e blog' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: /SEO/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('shows only the text, with no circle and no error, when the project has no seo score', async () => {
+    const { requestsTo } = renderSidebar(buildRoutes(approvedList, { body: { channels: [channel] } }))
+
+    const item = await screen.findByRole('link', { name: 'SEO' })
+    await waitFor(() => expect(requestsTo('GET', API_ROUTES.seo.score(PROJECT_ID))).toHaveLength(1))
+
+    expect(item).toHaveAttribute('href', SEO_PATH)
+    expect(within(item).queryByText(/^[\d–]+$/)).not.toBeInTheDocument()
+    expect(item.textContent).toBe('SEO')
+    expect(screen.queryByText(/Falhou|erro/i)).not.toBeInTheDocument()
+  })
+
+  it('shows only the text when the seo score fails to load', async () => {
+    const { requestsTo } = renderSidebar(
+      buildRoutes(approvedList, { body: { channels: [channel] } }, serverError),
+    )
+
+    const item = await screen.findByRole('link', { name: 'SEO' })
+    await waitFor(() => expect(requestsTo('GET', API_ROUTES.seo.score(PROJECT_ID))).toHaveLength(1))
+
+    expect(item.textContent).toBe('SEO')
+  })
+
+  it('keeps the seo score out of the channel items', async () => {
+    renderSidebar(buildRoutes(approvedList, { body: { channels: [channel] } }, { body: { seoScore } }))
+
+    const item = await screen.findByRole('link', { name: /LinkedIn/ })
+
+    expect(within(item).getByText('8')).toBeInTheDocument()
+    expect(within(item).queryByText('9')).not.toBeInTheDocument()
   })
 
   it('shows the item even when the channels list is empty', async () => {
     renderSidebar(buildRoutes(approvedList, { body: { channels: [] } }))
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
   it('shows the item even when the channels list fails to load', async () => {
-    renderSidebar(
-      buildRoutes(approvedList, {
-        status: 500,
-        body: { error: { code: 'internal', message: 'Falhou' } },
-      }),
-    )
+    renderSidebar(buildRoutes(approvedList, serverError))
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
   it('shows the item while the channels list is still loading', async () => {
     renderSidebar(buildRoutes(approvedList, () => new Promise<never>(() => undefined)))
 
-    expect(await screen.findByRole('link', { name: 'SEO e blog' })).toHaveAttribute('href', SEO_PATH)
+    expect(await screen.findByRole('link', { name: 'SEO' })).toHaveAttribute('href', SEO_PATH)
   })
 
-  it('dims the item together with the channels while the competitors list is pending', async () => {
+  it('does not dim the SEO item while the competitors list is pending', async () => {
     renderSidebar(buildRoutes(pendingList, { body: { channels: [channel] } }))
 
-    const item = await screen.findByRole('link', { name: 'SEO e blog' })
+    const item = await screen.findByRole('link', { name: 'SEO' })
     await screen.findByText(/Libera depois que você aprovar/)
 
-    expect(item.className).toContain('opacity-60')
+    expect(item.className).not.toContain('opacity-60')
   })
 })

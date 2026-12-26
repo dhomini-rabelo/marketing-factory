@@ -1,13 +1,15 @@
 import { useState } from 'react'
-import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { MetricHeaderCell } from '@/pages/seo/components/overview/metric-header-cell'
 import { MetricRow } from '@/pages/seo/components/overview/metric-row'
-import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import type { MetricCompetitor, OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import type { ConfidenceTexts } from '@/pages/seo/utils/overview-confidence'
+import { findColumnMaximums } from '@/pages/seo/utils/column-maximums'
 import { findBestValues, sortByColumn, type SortDirection } from '@/pages/seo/utils/overview-metrics'
 
 type MetricTableProps = {
-  competitors: SeoRoundCompetitor[]
+  competitors: MetricCompetitor[]
   columns: OverviewColumn[]
+  confidenceTexts?: ConfidenceTexts
 }
 
 type SortState = {
@@ -15,11 +17,12 @@ type SortState = {
   direction: SortDirection
 }
 
-export function MetricTable({ competitors, columns }: MetricTableProps) {
+export function MetricTable({ competitors, columns, confidenceTexts }: MetricTableProps) {
   const [sortState, setSortState] = useState<SortState>({ columnId: null, direction: 'asc' })
   const isSortable = competitors.length > 1
   const sortedColumn = columns.find((column) => column.id === sortState.columnId)
   const rows = sortedColumn ? sortByColumn({ competitors, column: sortedColumn, direction: sortState.direction }) : competitors
+  const maximums = findColumnMaximums(competitors, columns)
   const bestValues = isSortable ? findBestValues(competitors, columns) : {}
 
   function handleSort(columnId: string) {
@@ -42,6 +45,7 @@ export function MetricTable({ competitors, columns }: MetricTableProps) {
             <MetricHeaderCell
               key={column.id}
               column={column}
+              confidenceHint={confidenceTexts?.hints[column.confidence]}
               isSortable={isSortable}
               sortDirection={sortState.columnId === column.id ? sortState.direction : null}
               onSort={() => handleSort(column.id)}
@@ -51,7 +55,7 @@ export function MetricTable({ competitors, columns }: MetricTableProps) {
       </thead>
       <tbody>
         {rows.map((competitor) => (
-          <MetricRow key={competitor.name} competitor={competitor} columns={columns} bestValues={bestValues} />
+          <MetricRow key={competitor.name} competitor={competitor} columns={columns} bestValues={bestValues} maximums={maximums} />
         ))}
       </tbody>
     </table>
