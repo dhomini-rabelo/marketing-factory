@@ -170,6 +170,21 @@ class Execucao(Base):
         corpo = registro.corpo(self.pasta)
         self.assertEqual((corpo["status"], corpo["stopReason"]), ("blocked", "HTTP Error 429"))
 
+    def bloqueia_e_nao_retoma(self, *args):
+        self.assertEqual(self.rodar(*args, cliente=Falso(c.Bloqueio("HTTP Error 429"))), 2)
+        self.assertEqual(len(self.cliente.chamadas), 1)
+        self.assertEqual(self.rodar(*args), 2)
+        self.assertEqual(self.cliente.chamadas, [])
+
+    def test_bloqueio_nas_sugestoes(self):
+        self.bloqueia_e_nao_retoma("sugestoes")
+
+    def test_bloqueio_nos_videos(self):
+        self.bloqueia_e_nao_retoma("videos", "a", "b")
+
+    def test_bloqueio_nos_comentarios(self):
+        self.bloqueia_e_nao_retoma("comentarios", "a", "b")
+
     def test_retomada_nao_pede_de_novo_e_erro_comum_nao_repete(self):
         db = self.banco()
         for f in (Falso(), Falso()):
