@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import { Link } from 'react-router'
 import { cn } from '@/layout/utils/styles'
+import { ChannelTitle } from '@/pages/channel/components/channel-title'
 import { formatDate } from '@/pages/project/utils/format-date'
 import type { FindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
 
@@ -29,21 +29,7 @@ export function ChannelHeader({
 
   return (
     <header>
-      {!embedded && (
-        <>
-          <nav aria-label="Caminho" className="mb-2 text-[13px] text-ink-3">
-            <Link to={`/projects/${projectId}`} className="text-ink-2">
-              Projeto
-            </Link>
-            {' / Pesquisa inicial / '}
-            {channelName}
-          </nav>
-          <h1 className="font-brand text-[34px] font-extrabold leading-tight tracking-[-0.025em]">
-            {channelName}
-            {titleAddon}
-          </h1>
-        </>
-      )}
+      {!embedded && <ChannelTitle projectId={projectId} channelName={channelName} titleAddon={titleAddon} />}
       <p className={cn('flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2', !embedded && 'mt-2.5')}>
         <span>Coletado {formatDate(collectedAt)}</span>
         {activeCompetitorsCount > 0 && (

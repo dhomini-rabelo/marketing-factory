@@ -11,18 +11,22 @@ import { ChannelNotFound } from '@/pages/channel/components/channel-not-found'
 import { ChannelScore } from '@/pages/channel/components/channel-score'
 import { FindingsByAspect } from '@/pages/channel/components/findings-by-aspect'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
+import { ANALYSIS_NOT_FOUND_CODE, CHANNEL_NOT_FOUND_CODE } from '@/pages/channel/utils/channel-error-codes'
 import { groupFindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
-
-const CHANNEL_NOT_FOUND_CODE = 'CHANNEL_NOT_FOUND'
-const ANALYSIS_NOT_FOUND_CODE = 'ANALYSIS_NOT_FOUND'
 
 type ChannelAnalysisProps = {
   projectId: string
   channel: string
   embedded?: boolean
+  hideHeader?: boolean
 }
 
-export function ChannelAnalysis({ projectId, channel, embedded = false }: ChannelAnalysisProps) {
+export function ChannelAnalysis({
+  projectId,
+  channel,
+  embedded = false,
+  hideHeader = false,
+}: ChannelAnalysisProps) {
   const channelRequest = useChannelData({ projectId, channel, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const { data: analysis, isLoading, isError, error } = channelRequest.state
@@ -43,13 +47,15 @@ export function ChannelAnalysis({ projectId, channel, embedded = false }: Channe
 
   return (
     <div className="grid content-start gap-5">
-      <ChannelHeader
-        projectId={projectId}
-        channelName={channelName}
-        collectedAt={analysis.collectedAt}
-        findingsByAspect={findingsByAspect}
-        embedded={embedded}
-      />
+      {!hideHeader && (
+        <ChannelHeader
+          projectId={projectId}
+          channelName={channelName}
+          collectedAt={analysis.collectedAt}
+          findingsByAspect={findingsByAspect}
+          embedded={embedded}
+        />
+      )}
       {analysis.partial && <PartialNotice />}
       <div className="grid grid-cols-2 gap-4">
         <ChannelScore score={analysis.score} rationale={analysis.rationale} />
