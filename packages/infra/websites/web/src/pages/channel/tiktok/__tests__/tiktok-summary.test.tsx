@@ -62,9 +62,9 @@ describe('summary chapter', () => {
     const reading = screen.getByRole('region', { name: 'O que foi lido na web' })
     expect(reading).toHaveTextContent('4 páginas lidas e 1 busca na web')
     expect(reading).toHaveTextContent('forums: não pesquisado: limite atingido')
-    expect(reading).toHaveTextContent('review page: não coletado: o site bloqueou')
+    expect(reading).toHaveTextContent('review page: o site bloqueou')
     expect(reading).toHaveTextContent('price page: não achado nas páginas abertas')
-    expect(reading).not.toHaveTextContent('não coletado: não achado')
+    expect(reading).not.toHaveTextContent('não coletado:')
   })
 
   it('does not say nothing was left out when no page was read', () => {
@@ -100,8 +100,9 @@ describe('summary chapter', () => {
 
     const coverage = screen.getByRole('region', { name: 'Quanto foi coletado' })
     expect(coverage).toHaveTextContent('1 de 33consultas feitas')
-    expect(coverage).toHaveTextContent('Formato: carrossel: não coletado: not shown')
-    expect(coverage).toHaveTextContent('Consulta 2: não coletado: the tool did not open')
+    expect(coverage).toHaveTextContent('Formato: carrossel: not shown')
+    expect(coverage).toHaveTextContent('Consulta 2: the tool did not open')
+    expect(coverage).not.toHaveTextContent('não coletado:')
     expect(coverage).toHaveTextContent('Consultas que faltam: 3, 4, 5')
   })
 
