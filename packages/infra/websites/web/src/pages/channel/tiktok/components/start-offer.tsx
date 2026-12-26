@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { CopyButton } from '@/layout/components/common/copy-button/copy-button'
 import { buildResearchScript } from '@/pages/channel/tiktok/utils/build-research-script'
-import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
+import { SCRIPT_BLOCKS, SCRIPT_QUERY_COUNT } from '@/pages/channel/tiktok/utils/script-blocks'
 
 const DELIVERABLES = [
   'Até 3 testes para fazer na sua conta e até 3 criadores do Brasil para procurar, com motivo e evidência',
@@ -13,7 +13,6 @@ const DELIVERABLES = [
 
 export function StartOffer() {
   const textRef = useRef<HTMLPreElement>(null)
-  const total = SCRIPT_BLOCKS.reduce((sum, block) => sum + block.queries.length, 0)
   const text = buildResearchScript()
 
   return (
@@ -28,13 +27,13 @@ export function StartOffer() {
       </div>
       <div className="grid content-start gap-2 text-[13px] text-ink-2">
         <p>
-          <b className="text-ink">{total} consultas</b> feitas por você nas ferramentas do próprio TikTok, em {SCRIPT_BLOCKS.length} blocos.
+          <b className="text-ink">{SCRIPT_QUERY_COUNT} consultas</b> feitas por você nas ferramentas do próprio TikTok, em {SCRIPT_BLOCKS.length} blocos.
         </p>
         <p>Roteiro feito para a categoria de reuniões.</p>
         <p>Pode fazer um bloco por dia e entregar ao Claude só os que terminou. A rodada entra como parcial e pode ser completada depois.</p>
         <p>Se uma consulta não abrir, marque “não consegui ver”, com o motivo, e siga para a próxima.</p>
         <pre ref={textRef} className="sr-only">{text}</pre>
-        <CopyButton textToCopy={text} selectableRef={textRef} label={`Copiar o roteiro inteiro (${total} consultas)`} variant="primary" />
+        <CopyButton textToCopy={text} selectableRef={textRef} label={`Copiar o roteiro inteiro (${SCRIPT_QUERY_COUNT} consultas)`} variant="primary" />
       </div>
     </div>
   )

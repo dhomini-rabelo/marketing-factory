@@ -135,3 +135,5 @@ export const SCRIPT_BLOCKS: ScriptBlock[] = [
     ],
   },
 ]
+
+export const SCRIPT_QUERY_COUNT = SCRIPT_BLOCKS.reduce((sum, block) => sum + block.queries.length, 0)

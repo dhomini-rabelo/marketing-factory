@@ -1,8 +1,6 @@
 import { useState } from 'react'
 import { RoundScriptBlocks } from '@/pages/channel/tiktok/components/round/round-script-blocks'
-import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
-
-const QUERY_COUNT = SCRIPT_BLOCKS.reduce((sum, block) => sum + block.queries.length, 0)
+import { SCRIPT_QUERY_COUNT } from '@/pages/channel/tiktok/utils/script-blocks'
 
 export function RoundScript() {
   const [isOpen, setIsOpen] = useState(false)
@@ -15,7 +13,7 @@ export function RoundScript() {
         className="justify-self-start text-[12.5px] font-semibold text-brand hover:underline"
         onClick={() => setIsOpen(!isOpen)}
       >
-        {isOpen ? '▾' : '▸'} Roteiro das {QUERY_COUNT} consultas
+        {isOpen ? '▾' : '▸'} Roteiro das {SCRIPT_QUERY_COUNT} consultas
       </button>
       {isOpen && <RoundScriptBlocks />}
     </div>
