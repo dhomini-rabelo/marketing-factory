@@ -9,13 +9,13 @@ import { ChapterOpening } from '@/layout/components/research/chapter-opening'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ChapterSection } from '@/layout/components/research/chapter-section'
 import { FindingPair } from '@/layout/components/research/finding-pair'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 export function CompetitorsChapter({ research }: { research: YoutubeResearch }) {
   const chapter = research.chapters.competitors
 
   return (
-    <ChapterSection chapterId="competitors" scope={YOUTUBE_RESEARCH_SCOPE}>
+    <ChapterSection chapterId="competitors" scope={buildYoutubeResearchScope(research.homeMarket)}>
       <ChapterOpening opening={chapter.opening} parts={Object.values(COMPETITORS_PARTS)} />
       <ChapterPart id={COMPETITORS_PARTS.numbers.id} title={COMPETITORS_PARTS.numbers.label}>
         <ChannelNumbersTable competitors={research.competitors} />

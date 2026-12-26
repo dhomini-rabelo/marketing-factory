@@ -1,3 +1,4 @@
+import type { HomeMarket } from '@/api/models/market-research'
 import type { YoutubeResearchChapters } from '@/api/models/youtube-research-chapters'
 
 export type YoutubeLanguage = 'pt' | 'en' | 'other'
@@ -28,7 +29,7 @@ export type YoutubeOfficialVideo = {
 
 export type YoutubeCompetitor = {
   name: string
-  channelUrl: string
+  channelUrl: string | null
   subscribers: number | null
   videosListed: number
   videosReported: number | null
@@ -136,6 +137,7 @@ export type YoutubeComment = {
 
 export type YoutubeResearch = {
   collectedAt: string
+  homeMarket: HomeMarket
   sample: {
     searches: number
     suggestionQueries: number

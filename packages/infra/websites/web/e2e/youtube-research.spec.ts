@@ -73,7 +73,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         const { opening } = chapters[chapterId as keyof typeof CHAPTERS]
         const chapter = findChapter(page, label)
         await expect(chapter).toContainText(opening.question)
-        await expect(chapter.locator('[data-mercado="brazil"]')).toContainText(opening.answers.brazil)
+        await expect(chapter.locator('[data-mercado="home"]')).toContainText(opening.answers.home)
         await expect(chapter.locator('[data-mercado="abroad"]')).toContainText(opening.answers.abroad)
       }
     })

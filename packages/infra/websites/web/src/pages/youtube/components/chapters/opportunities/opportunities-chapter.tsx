@@ -7,7 +7,7 @@ import { ChapterSection } from '@/layout/components/research/chapter-section'
 import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
 import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
 import { buildCrossReadingRows } from '@/pages/youtube/utils/build-cross-reading-rows'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 const OPPORTUNITIES_PARTS: ChapterPartLink[] = [
   { id: 'oportunidades-leitura', label: 'Leitura cruzada' },
@@ -18,7 +18,7 @@ export function OpportunitiesChapter({ research }: { research: YoutubeResearch }
   const { opportunities } = research.chapters
 
   return (
-    <ChapterSection chapterId="opportunities" scope={YOUTUBE_RESEARCH_SCOPE}>
+    <ChapterSection chapterId="opportunities" scope={buildYoutubeResearchScope(research.homeMarket)}>
       <ChapterOpening opening={opportunities.opening} parts={OPPORTUNITIES_PARTS} />
       <ChapterPart id="oportunidades-leitura" title="Leitura cruzada" note={OPEN_ROW_NOTE}>
         <CrossReadingTable rows={buildCrossReadingRows(opportunities.crossReading)} />

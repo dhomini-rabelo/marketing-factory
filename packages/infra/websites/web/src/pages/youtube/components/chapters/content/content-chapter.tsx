@@ -9,7 +9,7 @@ import { ChapterSection } from '@/layout/components/research/chapter-section'
 import { FindingPair } from '@/layout/components/research/finding-pair'
 import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
 import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CONTENT_PARTS: ChapterPartLink[] = [
   { id: 'conteudo-construcao', label: 'Como são feitos os que rendem' },
@@ -22,7 +22,7 @@ export function ContentChapter({ research }: { research: YoutubeResearch }) {
   const { content } = research.chapters
 
   return (
-    <ChapterSection chapterId="content" scope={YOUTUBE_RESEARCH_SCOPE}>
+    <ChapterSection chapterId="content" scope={buildYoutubeResearchScope(research.homeMarket)}>
       <ChapterOpening opening={content.opening} parts={CONTENT_PARTS} />
       <ChapterPart id="conteudo-construcao" title="Como são feitos os que rendem">
         <FindingPair findings={content.construction} />

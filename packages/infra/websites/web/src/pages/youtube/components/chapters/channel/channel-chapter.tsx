@@ -7,7 +7,7 @@ import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ChapterSection } from '@/layout/components/research/chapter-section'
 import { FindingPair } from '@/layout/components/research/finding-pair'
 import { OPEN_ROW_NOTE } from '@/layout/utils/research/research-labels'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 const CHANNEL_PARTS = [
   { id: 'canal-peso', label: 'Peso na escolha' },
@@ -20,7 +20,7 @@ export function ChannelChapter({ research }: { research: YoutubeResearch }) {
   const { channel } = research.chapters
 
   return (
-    <ChapterSection chapterId="channel" scope={YOUTUBE_RESEARCH_SCOPE}>
+    <ChapterSection chapterId="channel" scope={buildYoutubeResearchScope(research.homeMarket)}>
       <ChapterOpening opening={channel.opening} parts={CHANNEL_PARTS} />
       <ChapterPart id="canal-peso" title="Peso na escolha">
         <FindingPair findings={channel.influence} />

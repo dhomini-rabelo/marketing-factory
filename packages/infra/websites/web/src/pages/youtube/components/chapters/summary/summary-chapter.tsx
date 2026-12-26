@@ -5,7 +5,7 @@ import { SampleCounts } from '@/pages/youtube/components/chapters/summary/sample
 import { ChapterOpening } from '@/layout/components/research/chapter-opening'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ChapterSection } from '@/layout/components/research/chapter-section'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 const SUMMARY_PARTS = [
   { id: 'conclusoes', label: 'Conclusões' },
@@ -16,7 +16,7 @@ export function SummaryChapter({ research }: { research: YoutubeResearch }) {
   const { summary } = research.chapters
 
   return (
-    <ChapterSection chapterId="summary" scope={YOUTUBE_RESEARCH_SCOPE}>
+    <ChapterSection chapterId="summary" scope={buildYoutubeResearchScope(research.homeMarket)}>
       <ChapterOpening opening={summary.opening} parts={SUMMARY_PARTS} />
       <ChapterPart id="conclusoes" title="Conclusões" note="cada uma com as evidências que a sustentam">
         <ConclusionList conclusions={summary.conclusions} />

@@ -41,9 +41,9 @@ describe('YouTube opportunities chapter', () => {
 
     expect(within(table).getByRole('button', { name: 'fonte' })).toHaveAttribute('aria-expanded', 'true')
 
-    const customers = within(table).getByRole('group', { name: 'Cliente diz' })
-    expect(within(customers).getByRole('link')).toHaveAttribute('href', 'https://example.com/panorama')
-    expect(within(within(table).getByRole('group', { name: 'Conteúdo' })).queryByRole('link')).not.toBeInTheDocument()
+    const content = within(table).getByRole('group', { name: 'Conteúdo' })
+    expect(within(content).getByRole('link')).toHaveAttribute('href', 'https://example.com/panorama')
+    expect(within(table).queryByRole('group', { name: 'Cliente diz' })).not.toBeInTheDocument()
     expect(table).toHaveTextContent('O que indica: A dor é pouco atendida em vídeo')
     expect(table).toHaveTextContent('O que não prova: Não mede quantas pessoas sentem a dor')
   })

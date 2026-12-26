@@ -1,6 +1,6 @@
 import type { Certainty, ResearchConclusion, ResearchEvidence, ResearchFinding, ResearchOpening, ResearchSpace } from '@/api/models/research'
-export type ChapterId = 'summary' | 'market' | 'customers' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
-export type StudyMarket = 'brazil' | 'abroad'
+export type ChapterId = 'summary' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
+export type StudyMarket = 'home' | 'abroad'
 export type EvidenceMarket = StudyMarket | 'unstated'
 export type { Certainty }
 
@@ -10,46 +10,17 @@ export type Claim = { text: string; evidences: StudyEvidence[] }
 
 export type ChapterOpening = ResearchOpening<StudyMarket>
 
-
 export type Finding = ResearchFinding<StudyMarket>
 
 export type SummaryChapter = {
   opening: ChapterOpening
-  conclusions: ResearchConclusion<StudyMarket, ChapterId>[]
-  reading: { pagesOpened: number; webSearches: number; notCollected: { item: string; reason: string }[] }
-}
-
-export type MarketChapter = {
-  opening: ChapterOpening
-  usage: Finding[]
-  sizes: { id: string; scope: string; baseYear: string; value: string; projection: string | null; growth: string | null; evidence: StudyEvidence }[]
-  alternatives: { id: string; name: string; feature: string; plan: string; portuguese: string; limit: string; evidences: StudyEvidence[] }[]
-  rules: { id: string; subject: 'recording' | 'creator_advertising'; point: string; origin: 'law' | 'court' | 'official_guide' | 'third_party'; market: EvidenceMarket; evidence: StudyEvidence }[]
-}
-
-export type CustomersChapter = {
-  opening: ChapterOpening
-  situations: Finding[]
-  goals: Finding[]
-  barriers: Finding[]
-  praises: Finding[]
-  stages: Finding[]
-  questions: Finding[]
-  vocabulary: { id: string; expression: string; market: StudyMarket; usedBy: 'customer' | 'brand' | 'press'; reveals: string; reach: string | null; evidence: StudyEvidence }[]
+  conclusions: ResearchConclusion<StudyMarket, Exclude<ChapterId, 'summary'>>[]
+  reading: { notCollected: { item: string; reason: string }[] }
 }
 
 export type CompetitorsChapter = {
   opening: ChapterOpening
-  profiles: {
-    brand: string
-    promise: Claim; audience: Claim; highlights: Claim; proof: Claim
-    callToAction: Claim; changes: Claim; difference: Claim; pricing: Claim
-  }[]
-  promises: { id: string; promise: string; reach: 'all' | 'several' | 'one' | 'none'; brands: string[]; evidences: StudyEvidence[] }[]
-  brazil: { brand: string; site: Claim; priceInReais: Claim; transcription: Claim; brazilianCustomer: Claim }[]
-  criticisms: (Finding & { brands: string[] })[]
   ownChannelUse: Finding[]
-  otherBrands: { id: string; name: string; role: string; evidences: StudyEvidence[] }[]
 }
 
 export type ChannelChapter = {
@@ -78,7 +49,7 @@ export type OpportunitiesChapter = {
   opening: ChapterOpening
   crossReading: {
     id: string; pain: string; market: StudyMarket
-    customers: Claim; promisedBy: Claim; criticized: Claim; content: Claim
+    content: Claim
     suggests: string
     doesNotProve: string
   }[]
@@ -86,6 +57,6 @@ export type OpportunitiesChapter = {
 }
 
 export type YoutubeResearchChapters = {
-  summary: SummaryChapter; market: MarketChapter; customers: CustomersChapter; competitors: CompetitorsChapter
-  channel: ChannelChapter; content: ContentChapter; creators: CreatorsChapter; opportunities: OpportunitiesChapter
+  summary: SummaryChapter; competitors: CompetitorsChapter; channel: ChannelChapter
+  content: ContentChapter; creators: CreatorsChapter; opportunities: OpportunitiesChapter
 }

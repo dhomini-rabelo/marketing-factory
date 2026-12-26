@@ -1,16 +1,7 @@
 import type {
   ContentChapter,
   ChannelChapter,
-  EvidenceMarket,
-  StudyMarket,
 } from '@/api/models/youtube-research-chapters'
-import { UNSTATED_MARKET_LABEL } from '@/layout/utils/research/research-labels'
-
-export const STUDY_MARKETS: StudyMarket[] = ['brazil', 'abroad']
-
-export const MARKET_LABELS: Record<StudyMarket, string> = { brazil: 'Brasil', abroad: 'Exterior' }
-
-export const EVIDENCE_MARKET_LABELS: Record<EvidenceMarket, string> = { ...MARKET_LABELS, unstated: UNSTATED_MARKET_LABEL }
 
 export const FOR_BUSINESSES_LABELS: Record<ChannelChapter['cases'][number]['forBusinesses'], string> = {
   yes: 'sim',

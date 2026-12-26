@@ -70,7 +70,7 @@ describe('YouTube summary chapter', () => {
   it('shows the reading numbers from the document', () => {
     render(<SummaryChapter research={STUDY_RESEARCH} />)
 
-    expect(screen.getByRole('region', { name: 'Resumo' })).toHaveTextContent(/27\s*páginas abertas e 24 buscas na web/)
+    expect(screen.getByRole('region', { name: 'Resumo' })).not.toHaveTextContent('páginas abertas e')
     expect(screen.getByText('vídeos lidos').parentElement).toHaveTextContent('385')
     expect(screen.getByText('comentários analisados').parentElement).toHaveTextContent('642')
     expect(screen.getByRole('list', { name: 'Não coletado' })).toHaveTextContent(
@@ -106,16 +106,6 @@ describe('YouTube summary chapter', () => {
     await userEvent.click(within(conclusion!).getByRole('button', { name: CHAPTERS.competitors.label }))
 
     expect(scrolledIds).toEqual([CHAPTERS.competitors.anchor])
-  })
-
-  it('points to Início, without a button, for a chapter that left this screen', () => {
-    render(<SummaryChapter research={STUDY_RESEARCH} />)
-    const [market, customers] = findConclusions()
-
-    expect(within(market!).getByText('Mercado, em Início')).toBeInTheDocument()
-    expect(within(customers!).getByText('Clientes, em Início')).toBeInTheDocument()
-    expect(within(market!).queryByRole('button', { name: /Mercado/ })).not.toBeInTheDocument()
-    expect(within(customers!).queryByRole('button', { name: /Clientes/ })).not.toBeInTheDocument()
   })
 
   it('writes a plain text for each empty list', () => {

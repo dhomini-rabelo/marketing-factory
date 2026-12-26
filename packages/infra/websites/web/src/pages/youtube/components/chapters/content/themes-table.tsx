@@ -1,15 +1,18 @@
 import type { ContentChapter } from '@/api/models/youtube-research-chapters'
 import { EvidenceTable } from '@/layout/components/research/evidence-table'
+import { useResearchScope } from '@/layout/contexts/research-scope-context'
 import { CERTAINTY_LABELS } from '@/layout/utils/research/research-labels'
-import { EVIDENCE_MARKET_LABELS, THEME_DIRECTION_LABELS } from '@/pages/youtube/utils/study-labels'
+import { formatMarket } from '@/layout/utils/research/research-scope'
+import { THEME_DIRECTION_LABELS } from '@/pages/youtube/utils/study-labels'
 
 export function ThemesTable({ themes }: { themes: ContentChapter['themes'] }) {
+  const { markets } = useResearchScope()
   const rows = themes.map((theme) => ({
     id: theme.id,
     cells: [
       theme.theme,
       THEME_DIRECTION_LABELS[theme.direction],
-      EVIDENCE_MARKET_LABELS[theme.market],
+      formatMarket(markets, theme.market),
       theme.reading,
       CERTAINTY_LABELS[theme.certainty],
     ],

@@ -12,7 +12,7 @@ export function CompetitorHeader({ competitor, collectedAt }: CompetitorHeaderPr
   return (
     <div data-secao="cabecalho-concorrente" className="mt-2.5 flex items-center gap-3.5 rounded-3 bg-card px-4 py-2 shadow-1">
       <div className="flex flex-1 flex-wrap gap-x-3 text-xs text-ink-3">
-        <ExternalLink href={competitor.channelUrl}>canal no YouTube</ExternalLink>
+        {competitor.channelUrl !== null && <ExternalLink href={competitor.channelUrl}>canal no YouTube</ExternalLink>}
         <span>
           Coletada em <b className="text-ink-2">{formatSeoDate(collectedAt)}</b>
         </span>

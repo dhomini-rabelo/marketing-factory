@@ -41,6 +41,7 @@ export const OTTER: YoutubeCompetitor = {
 
 export const YOUTUBE_RESEARCH: Omit<YoutubeResearch, 'chapters'> = {
   collectedAt: '2026-12-24',
+  homeMarket: { name: 'Brasil', language: 'pt', currency: 'BRL' },
   sample: {
     searches: 71,
     suggestionQueries: 14,
@@ -144,4 +145,32 @@ export const YOUTUBE_RESEARCH: Omit<YoutubeResearch, 'chapters'> = {
       likes: 2,
     },
   ],
+}
+
+export const PAO_TRIGAL: YoutubeCompetitor = {
+  ...FATHOM,
+  name: 'Pão Trigal',
+  channelUrl: 'https://www.youtube.com/channel/pao-trigal',
+}
+
+export const FORNO_DA_VILA: YoutubeCompetitor = {
+  name: 'Forno da Vila',
+  channelUrl: null,
+  subscribers: null,
+  videosListed: 0,
+  videosReported: null,
+  videosLast30Days: 0,
+  videosLast90Days: 0,
+  videosLast365Days: 0,
+  medianViews: null,
+  maxViews: null,
+  medianDurationSeconds: null,
+  mentions: { videos: 0, portuguese: 0, positive: 0, negative: 0, mixed: 0, neutral: 0, withCriticism: 0 },
+  videos: [],
+}
+
+export const BAKERY_RESEARCH: Omit<YoutubeResearch, 'chapters'> = {
+  ...YOUTUBE_RESEARCH,
+  homeMarket: { name: 'Portugal', language: 'pt', currency: 'EUR' },
+  competitors: [PAO_TRIGAL, FORNO_DA_VILA],
 }

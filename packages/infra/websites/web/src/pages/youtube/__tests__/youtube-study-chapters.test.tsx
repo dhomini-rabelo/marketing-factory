@@ -16,7 +16,7 @@ import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { EvidenceItem } from '@/layout/components/research/evidence-item'
 import { EvidenceTable } from '@/layout/components/research/evidence-table'
 import { ResearchScopeContext } from '@/layout/contexts/research-scope-context'
-import { YOUTUBE_RESEARCH_SCOPE } from '@/pages/youtube/utils/youtube-research-scope'
+import { buildYoutubeResearchScope } from '@/pages/youtube/utils/youtube-research-scope'
 
 const RESEARCH_ROUTE = `GET ${API_ROUTES.youtube.research('p1')}`
 const CHAPTER_NAMES = ['Resumo', 'Concorrentes', 'Canal', 'Conteúdo', 'Criadores', 'Oportunidades']
@@ -26,7 +26,7 @@ function renderStudyPage() {
 }
 
 function YoutubeScope({ children }: { children: ReactNode }) {
-  return <ResearchScopeContext.Provider value={YOUTUBE_RESEARCH_SCOPE}>{children}</ResearchScopeContext.Provider>
+  return <ResearchScopeContext.Provider value={buildYoutubeResearchScope(STUDY_RESEARCH.homeMarket)}>{children}</ResearchScopeContext.Provider>
 }
 
 function renderInYoutubeScope(element: ReactElement) {
@@ -98,16 +98,16 @@ describe('YouTube study base', () => {
     renderInYoutubeScope(
       <>
         <ChapterOpening
-          opening={YOUTUBE_CHAPTERS.market.opening}
+          opening={YOUTUBE_CHAPTERS.channel.opening}
           parts={[
-            { id: 'mercado-uso', label: 'Quem usa' },
-            { id: 'mercado-regras', label: 'Regras' },
+            { id: 'canal-influencia', label: 'Quem usa' },
+            { id: 'canal-medidas', label: 'Regras' },
           ]}
         />
-        <ChapterPart id="mercado-uso" title="Quem usa">
+        <ChapterPart id="canal-influencia" title="Quem usa">
           uso
         </ChapterPart>
-        <ChapterPart id="mercado-regras" title="Regras">
+        <ChapterPart id="canal-medidas" title="Regras">
           regras
         </ChapterPart>
       </>,
@@ -115,13 +115,13 @@ describe('YouTube study base', () => {
 
     await user.click(screen.getByRole('button', { name: 'Regras' }))
 
-    expect(scrolledIds).toEqual(['mercado-regras'])
+    expect(scrolledIds).toEqual(['canal-medidas'])
   })
 
   it('shows five unknowns on the opening until asked for more', async () => {
     const user = userEvent.setup()
     const unknowns = Array.from({ length: 7 }, (_, position) => ({ item: `Lacuna ${position + 1}`, searchedIn: 'páginas abertas' }))
-    renderInYoutubeScope(<ChapterOpening opening={{ ...YOUTUBE_CHAPTERS.market.opening, unknowns }} />)
+    renderInYoutubeScope(<ChapterOpening opening={{ ...YOUTUBE_CHAPTERS.channel.opening, unknowns }} />)
 
     expect(screen.getAllByRole('listitem')).toHaveLength(5)
     expect(screen.queryByText('Lacuna 6.')).not.toBeInTheDocument()

@@ -12,7 +12,8 @@ export function readVideoGroup(competitor: YoutubeCompetitor, group: VideoGroup)
     .sort((first, second) => second.views - first.views)
 }
 
-export function formatCoverage({ videosListed, videosReported }: YoutubeCompetitor): string {
+export function formatCoverage({ channelUrl, videosListed, videosReported }: YoutubeCompetitor): string {
+  if (channelUrl === null) return 'sem canal no YouTube'
   if (videosReported === null) return `${formatNumber(videosListed)} vídeos lidos, total do canal não informado`
   return `${formatNumber(videosListed)} de ${formatNumber(videosReported)} vídeos do canal lidos`
 }

@@ -30,9 +30,19 @@ function readStats(competitor: YoutubeCompetitor): ChannelStat[] {
 }
 
 export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }) {
-  const { videosListed, videosReported } = competitor
+  const { channelUrl, videosListed, videosReported } = competitor
   const isPartial = videosReported !== null && videosListed < videosReported
   const isSmallShare = videosReported !== null && videosListed < videosReported * REPRESENTATIVE_SHARE
+
+  if (channelUrl === null) {
+    return (
+      <DetailSection position={1} title="Números do canal" note="concorrente sem canal">
+        <p className="border-t border-line px-4 py-3 text-[13px] text-ink-2">
+          {competitor.name} não tem canal no YouTube na configuração desta pesquisa, por isso não há números do canal.
+        </p>
+      </DetailSection>
+    )
+  }
 
   return (
     <DetailSection position={1} title="Números do canal" note="canal oficial · o que a coleta leu · os prazos contam os vídeos lidos publicados neles">
