@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { TiktokMarket, TiktokTone } from '@domain/competitor-analysis'
+import { TiktokMarket, TiktokQueryStatus, TiktokTone } from '@domain/competitor-analysis'
 import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
 import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
 import { parseTiktokRoundBody } from '@infra/http/routes/tiktok/parse-tiktok-round-body'
@@ -43,6 +43,78 @@ describe('parseTiktokRoundBody', () => {
     expect(reject(path, value)).toEqual([
       { field, code: 'REQUIRED', message: `${field} is required` },
     ])
+  })
+
+  it.each([
+    [
+      'a blank missing reason',
+      ['content', 'ads', 0, 'likes'],
+      { missing: '' },
+      'content.ads[0].likes.missing',
+    ],
+    ['a blank other option', tone, { other: ' ' }, 'competitors.ads[0].sheet.tone.other'],
+    ['a blank value', ['content', 'ads', 0, 'likes'], '', 'content.ads[0].likes'],
+    [
+      'a blank reason of an item not collected',
+      ['notCollected'],
+      [{ item: 'TikTok One', reason: '' }],
+      'notCollected[0].reason',
+    ],
+    [
+      'a blank quote',
+      [...quote, 'statement'],
+      ' ',
+      'customers.points[0].quotes[0].statement',
+    ],
+    [
+      'a query not seen without reason',
+      ['queries', 0],
+      { number: 1, status: TiktokQueryStatus.NOT_SEEN, reason: null },
+      'queries[0].reason',
+    ],
+    [
+      'numbers of a brand without author',
+      ['competitors', 'onTikTok', 0, 'numbers'],
+      '10 mil seguidores',
+      'competitors.onTikTok[0].declaredBy',
+    ],
+    [
+      'a confirmed creator without size',
+      ['creators', 'real', 0, 'size'],
+      null,
+      'creators.real[0].size',
+    ],
+    [
+      'a missing origin',
+      [...competitorAd, 'evidence', 'origin'],
+      undefined,
+      'competitors.ads[0].evidence.origin',
+    ],
+  ])('reports %s as required', (_case, path, value, field) => {
+    expect(reject(path, value)).toEqual([
+      { field, code: 'REQUIRED', message: `${field} is required` },
+    ])
+  })
+
+  it.each([
+    ['an ad without text on screen', [...competitorAd, 'sheet', 'onScreenText']],
+    ['an ad without speech', [...competitorAd, 'opening']],
+  ])('accepts %s', (_case, path) => {
+    expect(reject(path, '')).toEqual([])
+  })
+
+  it.each([
+    ['a quote translation', [...quote, 'translation']],
+    ['the opening of a described video', ['content', 'describedVideos', 0, 'opening']],
+    ['the opening of a creator video', ['creators', 'fromTool', 0, 'video', 'opening']],
+  ])('limits %s to 200 characters', (_case, path) => {
+    expect(reject(path, 'a'.repeat(201))).toMatchObject([{ code: 'TOO_LONG' }])
+  })
+
+  it('accepts a reading at the word limit', () => {
+    const reading = { suggests: 'um '.repeat(300), cannotConclude: 'dois '.repeat(100) }
+
+    expect(reject(['content', 'readings', TiktokMarket.BRAZIL], reading)).toEqual([])
   })
 
   it('reports an empty list that needs an item as required', () => {
@@ -141,6 +213,8 @@ describe('parseTiktokRoundBody', () => {
     ['an impossible date', ['collectedAt'], '2026-02-30', 'must be a real date in YYYY-MM-DD'],
     ['a number below the range', ['queries', 0, 'number'], 0, 'must be at least 1'],
     ['a number above the range', ['queries', 0, 'number'], 34, 'must be at most 33'],
+    ['a wrong missing reason', ['content', 'ads', 0, 'likes'], { missing: 5 }, 'must be of type string'],
+    ['no publication', ['opportunities', 'tests', 0, 'publications'], 0, 'must be at least 1'],
   ])('reports %s as an invalid format', (_case, path, value, problem) => {
     const rejections = reject(path, value)
 

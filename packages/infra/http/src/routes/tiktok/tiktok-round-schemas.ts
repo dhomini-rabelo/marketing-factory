@@ -65,16 +65,16 @@ const daySchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine(isRealDate)
 
-const missingSchema = z.object({ missing: z.string() }).strict()
+const missingSchema = z.object({ missing: requiredTextSchema }).strict()
 
-const valueSchema = z.union([z.string(), missingSchema])
+const valueSchema = z.union([requiredTextSchema, missingSchema])
 
 const hypothesisSchema = z
-  .object({ kind: z.literal(TiktokStatementKind.HYPOTHESIS), text: z.string() })
+  .object({ kind: z.literal(TiktokStatementKind.HYPOTHESIS), text: requiredTextSchema })
   .strict()
 
 function listedSchema<Schema extends z.ZodType>(optionSchema: Schema) {
-  return z.union([optionSchema, z.object({ other: z.string() }).strict()])
+  return z.union([optionSchema, z.object({ other: requiredTextSchema }).strict()])
 }
 
 function byMarketSchema<Schema extends z.ZodType>(schema: Schema) {
@@ -85,9 +85,9 @@ const webEvidenceSchema = z
   .object({
     origin: z.literal('web'),
     kind: z.enum(TiktokStatementKind),
-    statement: z.string(),
+    statement: requiredTextSchema,
     translation: z.string().nullable(),
-    sourceName: z.string(),
+    sourceName: requiredTextSchema,
     url: urlSchema,
     publishedAt: z.string().nullable(),
     readAt: daySchema,
@@ -100,7 +100,7 @@ const annotationEvidenceSchema = z
   .object({
     origin: z.literal('annotation'),
     kind: z.enum(TiktokStatementKind),
-    tool: z.string(),
+    tool: requiredTextSchema,
     queryNumber: z.number(),
     collectedAt: daySchema,
     url: urlSchema.nullable(),
@@ -109,7 +109,7 @@ const annotationEvidenceSchema = z
   .strict()
 
 const exampleEvidenceSchema = z
-  .object({ origin: z.literal('example'), statement: z.string() })
+  .object({ origin: z.literal('example'), statement: requiredTextSchema })
   .strict()
 
 const evidenceSchema = z.discriminatedUnion('origin', [
@@ -133,14 +133,14 @@ const querySchema = z
     }
   })
 
-const notCollectedSchema = z.object({ item: z.string(), reason: z.string() }).strict()
+const notCollectedSchema = z.object({ item: requiredTextSchema, reason: requiredTextSchema }).strict()
 
 const webPageSchema = z
   .object({ url: urlSchema, competitor: z.string().nullable(), opened: z.boolean() })
   .strict()
 
 const webSearchSchema = z
-  .object({ text: z.string(), competitor: z.string().nullable() })
+  .object({ text: requiredTextSchema, competitor: z.string().nullable() })
   .strict()
 
 const webResearchSchema = z
@@ -153,24 +153,24 @@ const webResearchSchema = z
 
 const chapterOpeningSchema = z
   .object({
-    question: z.string(),
-    answers: byMarketSchema(z.string()),
+    question: requiredTextSchema,
+    answers: byMarketSchema(requiredTextSchema),
     certainty: z.enum(TiktokCertainty),
-    certaintyReason: z.string(),
-    unknowns: z.array(z.object({ item: z.string(), searchedIn: z.string() }).strict()),
+    certaintyReason: requiredTextSchema,
+    unknowns: z.array(z.object({ item: requiredTextSchema, searchedIn: requiredTextSchema }).strict()),
   })
   .strict()
 
 const chapterShape = { opening: chapterOpeningSchema.nullable() }
 
-const claimSchema = z.object({ text: z.string(), evidences: webEvidencesSchema }).strict()
+const claimSchema = z.object({ text: requiredTextSchema, evidences: webEvidencesSchema }).strict()
 
 const chapterIdShape = { chapterId: z.enum(TiktokChapterId) }
 
 const conclusionSchema = z
   .object({
-    id: z.string(),
-    text: z.string(),
+    id: requiredTextSchema,
+    text: requiredTextSchema,
     markets: z.array(z.enum(TiktokMarket)),
     certainty: z.enum(TiktokCertainty),
     evidences: z.array(
@@ -199,29 +199,29 @@ const summarySchema = z
 const usageEntrySchema = z
   .object({
     dimension: z.enum(TiktokUsageDimension),
-    label: z.string(),
+    label: requiredTextSchema,
     evidences: webEvidencesSchema,
   })
   .strict()
 
 const sizeEstimateSchema = z
   .object({
-    scope: z.string(),
-    year: z.string(),
-    value: z.string(),
-    projection: z.string(),
-    growth: z.string(),
+    scope: requiredTextSchema,
+    year: requiredTextSchema,
+    value: requiredTextSchema,
+    projection: requiredTextSchema,
+    growth: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
 
 const alternativeSchema = z
   .object({
-    name: z.string(),
-    feature: z.string(),
-    plan: z.string(),
-    portuguese: z.string(),
-    limit: z.string(),
+    name: requiredTextSchema,
+    feature: requiredTextSchema,
+    plan: requiredTextSchema,
+    portuguese: requiredTextSchema,
+    limit: requiredTextSchema,
     evidences: webEvidencesSchema,
   })
   .strict()
@@ -229,7 +229,7 @@ const alternativeSchema = z
 const ruleSchema = z
   .object({
     subject: z.enum(TiktokRuleSubject),
-    point: z.string(),
+    point: requiredTextSchema,
     origin: z.enum(TiktokRuleOrigin),
     evidence: webEvidenceSchema,
   })
@@ -246,16 +246,16 @@ const marketStudySchema = z
   .strict()
 
 const customerQuoteSchema = webEvidenceSchema.extend({
-  statement: quoteTextSchema,
+  statement: requiredTextSchema.max(MAX_QUOTE_LENGTH),
   translation: quoteTextSchema.nullable(),
-  product: z.string(),
+  product: requiredTextSchema,
 })
 
 const customerPointSchema = z
   .object({
     kind: z.enum(TiktokCustomerPointKind),
     market: z.enum(TiktokMarket),
-    summary: z.string(),
+    summary: requiredTextSchema,
     brandsSeen: z.number().nullable(),
     quotes: z.array(customerQuoteSchema),
   })
@@ -263,10 +263,10 @@ const customerPointSchema = z
 
 const expressionSchema = z
   .object({
-    expression: z.string(),
+    expression: requiredTextSchema,
     market: z.enum(TiktokMarket),
     usedBy: z.enum(TiktokExpressionAuthor),
-    reveals: z.string(),
+    reveals: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
@@ -283,7 +283,7 @@ const customersStudySchema = z
 const contentSheetSchema = z
   .object({
     onScreenText: openingSchema,
-    about: z.string(),
+    about: requiredTextSchema,
     theme: hypothesisSchema,
     pain: hypothesisSchema,
     promise: hypothesisSchema,
@@ -300,7 +300,7 @@ const callToActionSchema = listedSchema(z.enum(TiktokCallToAction))
 
 const competitorSheetSchema = z
   .object({
-    name: z.string(),
+    name: requiredTextSchema,
     summary: z
       .object({
         promise: requiredTextSchema,
@@ -324,13 +324,13 @@ const competitorSheetSchema = z
 
 const brandOnTikTokSchema = z
   .object({
-    brand: z.string(),
+    brand: requiredTextSchema,
     status: z.enum(TiktokBrandStatus),
     address: valueSchema,
     whatItDoes: z.string().nullable(),
     numbers: z.string().nullable(),
     declaredBy: z.string().nullable(),
-    searchedIn: z.string(),
+    searchedIn: requiredTextSchema,
     evidences: webEvidencesSchema,
   })
   .strict()
@@ -342,8 +342,8 @@ const brandOnTikTokSchema = z
 
 const competitorAdSchema = z
   .object({
-    id: z.string(),
-    advertiser: z.string(),
+    id: requiredTextSchema,
+    advertiser: requiredTextSchema,
     opening: openingSchema,
     callToAction: callToActionSchema,
     sheet: contentSheetSchema,
@@ -353,16 +353,16 @@ const competitorAdSchema = z
 
 const promiseRowSchema = z
   .object({
-    promise: z.string(),
+    promise: requiredTextSchema,
     reach: z.enum(TiktokPromiseReach),
-    brands: z.array(z.string()),
+    brands: z.array(requiredTextSchema),
     evidences: webEvidencesSchema,
   })
   .strict()
 
 const brazilRowSchema = z
   .object({
-    name: z.string(),
+    name: requiredTextSchema,
     site: claimSchema,
     priceInReais: claimSchema,
     transcription: claimSchema,
@@ -373,9 +373,9 @@ const brazilRowSchema = z
 
 const criticismSchema = z
   .object({
-    criticism: z.string(),
+    criticism: requiredTextSchema,
     strength: requiredTextSchema,
-    brands: z.array(z.string()),
+    brands: z.array(requiredTextSchema),
     evidences: webEvidencesSchema,
   })
   .strict()
@@ -396,26 +396,26 @@ const reachFactSchema = z
   .object({
     topic: z.enum(TiktokReachTopic),
     market: z.enum(TiktokMarket),
-    title: z.string(),
+    title: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
 
 const trendingTopicSchema = z
   .object({
-    subject: z.string(),
+    subject: requiredTextSchema,
     market: z.enum(TiktokMarket),
-    measured: z.string(),
+    measured: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
 
 const channelCaseSchema = z
   .object({
-    company: z.string(),
-    measured: z.string(),
-    forBusinesses: z.string(),
-    toldBy: z.string(),
+    company: requiredTextSchema,
+    measured: requiredTextSchema,
+    forBusinesses: requiredTextSchema,
+    toldBy: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
@@ -423,10 +423,10 @@ const channelCaseSchema = z
 const measureSchema = z
   .object({
     topic: z.enum(TiktokMeasureTopic),
-    finding: z.string(),
+    finding: requiredTextSchema,
     sample: z.string().nullable(),
-    measuredBy: z.string(),
-    doesNotProve: z.string(),
+    measuredBy: requiredTextSchema,
+    doesNotProve: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
@@ -443,7 +443,7 @@ const channelStudySchema = z
 
 const describedVideoSchema = z
   .object({
-    id: z.string(),
+    id: requiredTextSchema,
     account: z.string().nullable(),
     brand: z.string().nullable(),
     market: z.enum(TiktokEvidenceMarket),
@@ -452,14 +452,14 @@ const describedVideoSchema = z
     openingKind: z.enum(TiktokOpeningKind).nullable(),
     openingTranslation: z.string().optional(),
     scene: z.string().nullable(),
-    format: z.string(),
+    format: requiredTextSchema,
     whoAppears: z.string().nullable(),
     duration: z.string().nullable(),
     numbers: z.string().nullable(),
     declaredBy: z.string().nullable(),
     paid: z.literal(TiktokYesNo.YES).nullable(),
     banned: z
-      .object({ by: z.string(), reason: z.string(), country: z.string() })
+      .object({ by: requiredTextSchema, reason: requiredTextSchema, country: requiredTextSchema })
       .strict()
       .nullable(),
     evidence: webEvidenceSchema,
@@ -473,7 +473,7 @@ const describedVideoSchema = z
 
 const themeSchema = z
   .object({
-    term: z.string(),
+    term: requiredTextSchema,
     popularity: valueSchema,
     lowSupply: z.boolean(),
     contentTheme: z.string().nullable(),
@@ -483,9 +483,9 @@ const themeSchema = z
 
 const adSchema = z
   .object({
-    id: z.string(),
+    id: requiredTextSchema,
     market: z.enum(TiktokMarket),
-    advertiser: z.string(),
+    advertiser: requiredTextSchema,
     opening: openingSchema,
     callToAction: callToActionSchema,
     likes: valueSchema,
@@ -496,19 +496,19 @@ const adSchema = z
   .strict()
 
 const hashtagSchema = z
-  .object({ tag: z.string(), note: z.string(), evidence: evidenceSchema })
+  .object({ tag: requiredTextSchema, note: requiredTextSchema, evidence: evidenceSchema })
   .strict()
 
 const studySchema = z
   .object({
     measured: requiredTextSchema,
-    numbers: z.string(),
+    numbers: requiredTextSchema,
     sample: requiredTextSchema,
     country: requiredTextSchema,
     period: requiredTextSchema,
     sourceName: requiredTextSchema,
     url: urlSchema,
-    sellsRelated: z.string(),
+    sellsRelated: requiredTextSchema,
     readAt: daySchema,
     reused: z.boolean(),
     offline: z.boolean(),
@@ -516,7 +516,7 @@ const studySchema = z
   .strict()
 
 const marketReadingSchema = z
-  .object({ suggests: z.string(), cannotConclude: z.string() })
+  .object({ suggests: requiredTextSchema, cannotConclude: requiredTextSchema })
   .strict()
   .refine(
     ({ suggests, cannotConclude }) =>
@@ -532,14 +532,14 @@ const contentStudySchema = z
     ads: z.array(adSchema),
     hashtags: byMarketSchema(z.array(hashtagSchema)),
     studies: z.array(studySchema),
-    studyWarnings: z.array(z.string()),
+    studyWarnings: z.array(requiredTextSchema),
     readings: byMarketSchema(marketReadingSchema),
   })
   .strict()
 
 const creatorVideoSchema = z
   .object({
-    id: z.string(),
+    id: requiredTextSchema,
     opening: openingSchema,
     callToAction: callToActionSchema,
     views: valueSchema,
@@ -550,14 +550,14 @@ const creatorVideoSchema = z
 
 const creatorSchema = z
   .object({
-    handle: z.string(),
+    handle: requiredTextSchema,
     market: z.enum(TiktokMarket),
-    country: z.string(),
+    country: requiredTextSchema,
     followers: valueSchema,
     views: valueSchema,
-    type: z.string(),
+    type: requiredTextSchema,
     sponsored: valueSchema,
-    reason: z.string(),
+    reason: requiredTextSchema,
     video: creatorVideoSchema,
     evidence: evidenceSchema,
   })
@@ -565,13 +565,13 @@ const creatorSchema = z
 
 const realCreatorSchema = z
   .object({
-    handle: z.string(),
+    handle: requiredTextSchema,
     market: z.enum(TiktokMarket),
     niche: z.string().nullable(),
     size: z.string().nullable(),
     sizeDate: z.string().nullable(),
     brands: z.string().nullable(),
-    missing: z.array(z.string()),
+    missing: z.array(requiredTextSchema),
     confirmed: z.boolean(),
     evidence: webEvidenceSchema.nullable(),
   })
@@ -585,29 +585,29 @@ const realCreatorSchema = z
 
 const citedCreatorSchema = z
   .object({
-    handle: z.string(),
+    handle: requiredTextSchema,
     market: z.enum(TiktokMarket),
-    page: z.string(),
-    note: z.string(),
+    page: requiredTextSchema,
+    note: requiredTextSchema,
     evidence: evidenceSchema,
   })
   .strict()
 
 const webMentionSchema = z
   .object({
-    name: z.string(),
+    name: requiredTextSchema,
     market: z.enum(TiktokMarket),
-    note: z.string(),
+    note: requiredTextSchema,
     evidence: webEvidenceSchema,
   })
   .strict()
 
 const creatorPaymentSchema = z
   .object({
-    payer: z.string(),
-    network: z.string(),
-    value: z.string(),
-    rule: z.string(),
+    payer: requiredTextSchema,
+    network: requiredTextSchema,
+    value: requiredTextSchema,
+    rule: requiredTextSchema,
     market: z.enum(TiktokMarket),
     evidence: webEvidenceSchema,
   })
@@ -621,44 +621,44 @@ const creatorsStudySchema = z
     cited: z.array(citedCreatorSchema),
     webMentions: z.array(webMentionSchema),
     payments: z.array(creatorPaymentSchema),
-    searchedWords: z.array(z.string()),
+    searchedWords: z.array(requiredTextSchema),
     foundInBrazil: z.number(),
   })
   .strict()
 
 const crossReadingRowSchema = z
   .object({
-    id: z.string(),
-    pain: z.string(),
+    id: requiredTextSchema,
+    pain: requiredTextSchema,
     market: z.enum(TiktokMarket),
     customers: claimSchema,
     promisedBy: claimSchema,
     criticized: claimSchema,
     contentTheme: z.string().nullable(),
-    suggests: z.string(),
-    doesNotProve: z.string(),
+    suggests: requiredTextSchema,
+    doesNotProve: requiredTextSchema,
   })
   .strict()
 
 const gapSchema = z
   .object({
-    id: z.string(),
-    crossReadingId: z.string(),
-    title: z.string(),
-    pain: z.string(),
+    id: requiredTextSchema,
+    crossReadingId: requiredTextSchema,
+    title: requiredTextSchema,
+    pain: requiredTextSchema,
     missing: z.enum(TiktokGapMissing),
-    searchedIn: z.string(),
-    wouldConfirm: z.string(),
-    whoCanCheck: z.string(),
+    searchedIn: requiredTextSchema,
+    wouldConfirm: requiredTextSchema,
+    whoCanCheck: requiredTextSchema,
   })
   .strict()
 
 const suggestionSchema = z
   .object({
-    title: z.string(),
-    reason: z.string(),
-    proof: z.string(),
-    conclusionId: z.string(),
+    title: requiredTextSchema,
+    reason: requiredTextSchema,
+    proof: requiredTextSchema,
+    conclusionId: requiredTextSchema,
     evidence: evidenceSchema,
   })
   .strict()
@@ -670,11 +670,11 @@ const testSuggestionSchema = z
     theme: requiredTextSchema,
     tone: listedSchema(z.enum(TiktokTone)),
     openingExample: requiredTextSchema,
-    inspiredByIds: z.array(z.string()).min(1),
+    inspiredByIds: z.array(requiredTextSchema).min(1),
     publications: z.number().int().min(1),
     metric: requiredTextSchema,
     unknown: requiredTextSchema,
-    from: z.object({ type: z.enum(TiktokTestOrigin), id: z.string() }).strict(),
+    from: z.object({ type: z.enum(TiktokTestOrigin), id: requiredTextSchema }).strict(),
     accountHistory: z.string().nullable(),
     evidence: evidenceSchema,
   })
