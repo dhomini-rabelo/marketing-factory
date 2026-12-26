@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { copyFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { copyFileSync, cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -10,8 +10,8 @@ import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-researc
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
-import { readCreatorTexts } from './youtube-research/curated-data'
-import { readChapters } from './youtube-research/read-chapters'
+import { EXAMPLE_COLLECTION_DIRECTORY, readCreatorTexts } from './youtube-research/curated-data'
+import { CURATED_CHAPTERS_DIRECTORY, readChapters } from './youtube-research/read-chapters'
 
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
@@ -49,7 +49,7 @@ describe('load-youtube-research script', () => {
     rmSync(directory, { recursive: true, force: true })
   })
 
-  function load(args = [sourcePath, projectId]) {
+  function load(args = [sourcePath, projectId, EXAMPLE_COLLECTION_DIRECTORY]) {
     return run(TSX_BIN, ['scripts/load-youtube-research.ts', ...args], {
       cwd: PACKAGE_ROOT,
       env: { ...process.env, API_URL: app.baseUrl },
@@ -116,7 +116,7 @@ describe('load-youtube-research script', () => {
     expect(research.creators[1]).toMatchObject({
       channelId: CURATED_CHANNEL_ID,
       niche: 'negócios',
-      commercialNotes: readCreatorTexts()[CURATED_CHANNEL_ID].commercialNotes,
+      commercialNotes: readCreatorTexts(EXAMPLE_COLLECTION_DIRECTORY)[CURATED_CHANNEL_ID].commercialNotes,
     })
   })
 
@@ -154,23 +154,128 @@ describe('load-youtube-research script', () => {
   })
 
   it.each([
-    ['class_videos', 'base', 'audio', 'Base desconhecida: audio'],
-    ['v_r_base', 'idioma', 'xx', 'Idioma desconhecido: xx'],
-    ['v_r_base', 'marca_principal', 'outra:marca_nova', 'Marca desconhecida: marca nova'],
-  ])('stops without saving on an unknown value in %s.%s', async (table, column, value, message) => {
+    ['unknown basis', `UPDATE class_videos SET base = 'audio'`, 'Base desconhecida: audio'],
+    ['unknown language', `UPDATE v_r_base SET idioma = 'portugues'`, 'Idioma desconhecido: portugues'],
+    [
+      'declared channel that was not collected',
+      `DELETE FROM v_canais_oficiais WHERE marca = 'otter'`,
+      'Canal do concorrente não coletado: Otter.ai',
+    ],
+    ['database without requests', 'DELETE FROM requisicoes', 'sem nenhum pedido registrado'],
+  ])('stops without saving on %s', async (problem, statement, message) => {
     await load()
     const saved = await readResearch()
-    const brokenPath = join(directory, `unknown-${column}.sqlite`)
+    const brokenPath = join(directory, `${problem.replaceAll(' ', '-')}.sqlite`)
     copyFileSync(sourcePath, brokenPath)
     const database = new DatabaseSync(brokenPath)
-    database.prepare(`UPDATE ${table} SET ${column} = ?`).run(value)
+    database.exec(statement)
     database.close()
 
-    await expect(load([brokenPath, projectId])).rejects.toMatchObject({ stderr: expect.stringContaining(message) })
+    await expect(load([brokenPath, projectId, EXAMPLE_COLLECTION_DIRECTORY])).rejects.toMatchObject({
+      stderr: expect.stringContaining(message),
+    })
     expect(await readResearch()).toEqual(saved)
   })
 
   it('fails with the usage when the project is missing', async () => {
     await expect(load([sourcePath])).rejects.toMatchObject({ stderr: expect.stringContaining('Uso:') })
+  })
+
+  describe('with another project', () => {
+    let otherDirectory: string
+    let otherProjectId: string
+    let research: YoutubeResearchHttp
+
+    beforeAll(async () => {
+      otherDirectory = mkdtempSync(join(tmpdir(), 'marketing-factory-youtube-other-'))
+      writeCollection(otherDirectory)
+      const project = await sendJson<ProjectHttp>({
+        baseUrl: app.baseUrl,
+        method: 'POST',
+        path: '/projects',
+        body: { name: 'Agenda', platform: 'web', phase: 'no_customers', description: 'Agenda online' },
+      })
+      otherProjectId = project.body.id
+
+      await run(TSX_BIN, ['scripts/load-youtube-research.ts', join(otherDirectory, 'pesquisa.sqlite'), otherProjectId], {
+        cwd: PACKAGE_ROOT,
+        env: { ...process.env, API_URL: app.baseUrl },
+      })
+      const response = await sendJson<YoutubeResearchHttp>({
+        baseUrl: app.baseUrl,
+        method: 'GET',
+        path: `/projects/${otherProjectId}/youtube-research`,
+      })
+      research = response.body
+    })
+
+    afterAll(async () => {
+      rmSync(otherDirectory, { recursive: true, force: true })
+    })
+
+    function writeCollection(folder: string) {
+      writeFileSync(
+        join(folder, 'pesquisa.json'),
+        JSON.stringify({
+          homeMarket: { name: 'Portugal', language: 'pt-PT', currency: 'EUR' },
+          competitors: [
+            { key: 'marcaja', name: 'MarcaJá', channel: '@marcaja' },
+            { key: 'agendix', name: 'Agendix', channel: null },
+          ],
+        }),
+      )
+      cpSync(CURATED_CHAPTERS_DIRECTORY, join(folder, 'chapters'), { recursive: true })
+
+      const path = join(folder, 'pesquisa.sqlite')
+      createResearchSource(path, comments, {
+        brandKeys: ['marcaja', 'agendix'],
+        channelKeys: ['marcaja'],
+        requestedAt: ['2031-03-09 10:00:00', '2031-03-10 08:30:00'],
+      })
+
+      const database = new DatabaseSync(path)
+      database.exec(`UPDATE v_criadores SET pais = 'Portugal'`)
+      database.exec(`UPDATE v_r_base SET data = '2030-01-15', marca_principal = 'outra:google_agenda'`)
+      database.exec(`INSERT INTO v_r_base SELECT 'older', titulo, canal_id, canal, 100, '2029-12-31', idioma, tipo,
+        'agendix', sinal_comercial, sinal_trecho, vezes_a_mediana, autoria FROM v_r_base`)
+      database.exec(`INSERT INTO class_videos VALUES ('older', 'metadados', 'resumo antigo')`)
+      database.close()
+    }
+
+    it('dates the research by the last request of the collection', () => {
+      expect(research.collectedAt).toBe('2031-03-10')
+      expect(research.homeMarket).toEqual({ name: 'Portugal', language: 'pt-PT', currency: 'EUR' })
+    })
+
+    it('counts as recent the year of the collection and the one before', () => {
+      expect(research.videoTypes).toEqual([
+        expect.objectContaining({ videos: 2, recentVideos: 1, recentMedianViews: 900 }),
+      ])
+    })
+
+    it('lists the competitors of the project, including one without a channel', () => {
+      expect(research.competitors.map((competitor) => competitor.name)).toEqual(['MarcaJá', 'Agendix'])
+      expect(research.competitors[1]).toEqual({
+        name: 'Agendix',
+        channelUrl: null,
+        subscribers: null,
+        videosListed: 0,
+        videosReported: null,
+        videosLast30Days: 0,
+        videosLast90Days: 0,
+        videosLast365Days: 0,
+        medianViews: null,
+        maxViews: null,
+        medianDurationSeconds: null,
+        mentions: { videos: 0, portuguese: 0, positive: 0, negative: 0, mixed: 0, neutral: 0, withCriticism: 0 },
+        videos: [],
+      })
+    })
+
+    it('writes the brands of the project and keeps the others as classified', () => {
+      expect(research.videos.map((video) => video.mainBrand)).toEqual(['google agenda', 'Agendix'])
+      expect(research.statements[0].brand).toBe('MarcaJá')
+      expect(research.creators[0].country).toBe('Portugal')
+    })
   })
 })

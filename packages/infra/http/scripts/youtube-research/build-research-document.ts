@@ -1,13 +1,15 @@
+import { join } from 'node:path'
 import type { YoutubeResearchDocument } from '@domain/competitor-analysis'
+import { createBrandBook } from './brand-book'
 import {
   readAccentPhrases,
   readAccents,
   readCommentsWithoutQuote,
   readCreatorTexts,
-  readHomeMarket,
   readVideoCorrections,
   readVideoSummaries,
 } from './curated-data'
+import { readProjectSettings } from './project-settings'
 import { readChapters } from './read-chapters'
 import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
@@ -17,7 +19,19 @@ import { readVideos } from './read-videos'
 import { ResearchSource } from './research-source'
 import { createAccentRestorer } from './restore-accents'
 
-const COLLECTED_AT = '2026-12-24'
+function readCollectedAt(source: ResearchSource) {
+  const [{ day }] = source.rows<{ day: string | null }>('SELECT max(date(em)) AS day FROM requisicoes')
+
+  if (!day) {
+    throw new Error('Banco da coleta sem nenhum pedido registrado')
+  }
+
+  return day
+}
+
+function previousYear(day: string) {
+  return String(Number(day.slice(0, 4)) - 1)
+}
 
 function readSample(source: ResearchSource) {
   return {
@@ -31,30 +45,43 @@ function readSample(source: ResearchSource) {
   }
 }
 
-export function buildResearchDocument(databasePath: string): YoutubeResearchDocument {
+export function buildResearchDocument(
+  databasePath: string,
+  collectionDirectory: string,
+): YoutubeResearchDocument {
+  const settings = readProjectSettings(collectionDirectory)
+  const brands = createBrandBook(settings)
+  const accents = createAccentRestorer(readAccents(collectionDirectory), readAccentPhrases(collectionDirectory))
   const source = new ResearchSource(databasePath)
-  const accents = createAccentRestorer(readAccents(), readAccentPhrases())
+  const collectedAt = readCollectedAt(source)
   const suggestions = readSuggestions(source)
 
   const research: YoutubeResearchDocument = {
-    collectedAt: COLLECTED_AT,
-    homeMarket: readHomeMarket(),
+    collectedAt,
+    homeMarket: settings.homeMarket,
     sample: {
       ...readSample(source),
       suggestionQueries: suggestions.length,
     },
-    competitors: readCompetitors(source),
+    competitors: readCompetitors(source, settings.competitors),
     videos: readVideos(source, accents, {
-      curatedSummaries: readVideoSummaries(),
-      corrections: readVideoCorrections(),
+      curatedSummaries: readVideoSummaries(collectionDirectory),
+      corrections: readVideoCorrections(collectionDirectory),
+      brands,
     }),
-    creators: readCreators(source, accents, readCreatorTexts()),
-    videoTypes: readVideoTypes(source),
-    searches: readSearches(source),
+    creators: readCreators(source, accents, {
+      curatedTexts: readCreatorTexts(collectionDirectory),
+      brands,
+    }),
+    videoTypes: readVideoTypes(source, previousYear(collectedAt)),
+    searches: readSearches(source, brands),
     suggestions,
-    statements: readStatements(source, accents),
-    comments: readComments(source, accents, readCommentsWithoutQuote()),
-    chapters: readChapters(),
+    statements: readStatements(source, accents, brands),
+    comments: readComments(source, accents, {
+      withoutQuote: readCommentsWithoutQuote(collectionDirectory),
+      brands,
+    }),
+    chapters: readChapters(join(collectionDirectory, 'chapters')),
   }
 
   source.close()

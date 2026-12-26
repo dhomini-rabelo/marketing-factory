@@ -1,12 +1,36 @@
 import type { YoutubeCompetitor, YoutubeOfficialVideo } from '@domain/competitor-analysis'
+import type { ProjectCompetitor } from './project-settings'
 import type { ResearchSource } from './research-source'
-import { BRANDS, BrandKey, emptyToNull, groupBy, toDay } from './values'
+import { emptyToNull, groupBy, toDay } from './values'
 
 type OfficialVideoRow = Omit<YoutubeOfficialVideo, 'isOutlier'> & { brand: string; isOutlier: number | null }
 
 type ChannelRow = Omit<YoutubeCompetitor, 'name' | 'mentions' | 'videos'> & { brand: string }
 
 type MentionsRow = YoutubeCompetitor['mentions'] & { brand: string }
+
+const NO_CHANNEL: Omit<ChannelRow, 'brand'> = {
+  channelUrl: null,
+  subscribers: null,
+  videosListed: 0,
+  videosReported: null,
+  videosLast30Days: 0,
+  videosLast90Days: 0,
+  videosLast365Days: 0,
+  medianViews: null,
+  maxViews: null,
+  medianDurationSeconds: null,
+}
+
+const NO_MENTIONS: YoutubeCompetitor['mentions'] = {
+  videos: 0,
+  portuguese: 0,
+  positive: 0,
+  negative: 0,
+  mixed: 0,
+  neutral: 0,
+  withCriticism: 0,
+}
 
 function readOfficialVideos(source: ResearchSource) {
   const rows = source.rows<OfficialVideoRow>(`
@@ -44,24 +68,26 @@ function readChannels(source: ResearchSource) {
   return new Map(rows.map(({ brand, ...channel }) => [brand, channel]))
 }
 
-export function readCompetitors(source: ResearchSource): YoutubeCompetitor[] {
+export function readCompetitors(
+  source: ResearchSource,
+  competitors: ProjectCompetitor[],
+): YoutubeCompetitor[] {
   const videos = readOfficialVideos(source)
   const mentions = readMentions(source)
   const channels = readChannels(source)
 
-  return (Object.keys(BRANDS) as BrandKey[]).map((brand) => {
-    const channel = channels.get(brand)
-    const brandMentions = mentions.get(brand)
+  return competitors.map(({ key, name, channel }) => {
+    const collected = channels.get(key)
 
-    if (!channel || !brandMentions) {
-      throw new Error(`Concorrente sem canal ou sem menções: ${brand}`)
+    if (channel && !collected) {
+      throw new Error(`Canal do concorrente não coletado: ${name}`)
     }
 
     return {
-      name: BRANDS[brand],
-      ...channel,
-      mentions: brandMentions,
-      videos: (videos.get(brand) ?? []).map(({ brand: _brand, ...video }) => ({
+      name,
+      ...(collected ?? NO_CHANNEL),
+      mentions: mentions.get(key) ?? NO_MENTIONS,
+      videos: (videos.get(key) ?? []).map(({ brand: _brand, ...video }) => ({
         ...video,
         durationSeconds: emptyToNull(video.durationSeconds),
         publishedAt: toDay(video.publishedAt),

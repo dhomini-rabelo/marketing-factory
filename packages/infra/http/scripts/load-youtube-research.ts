@@ -1,17 +1,18 @@
+import { dirname, resolve } from 'node:path'
 import { sendJson } from './send-json'
 import { buildResearchDocument } from './youtube-research/build-research-document'
 
 const DEFAULT_API_URL = 'http://127.0.0.1:7341'
-const USAGE = 'Uso: load-youtube-research.ts <pesquisa-youtube.sqlite> <id-do-projeto>'
+const USAGE = 'Uso: load-youtube-research.ts <pesquisa.sqlite> <id-do-projeto> [pasta-da-coleta]'
 
-const [databasePath, projectId] = process.argv.slice(2)
+const [databasePath, projectId, collectionDirectory] = process.argv.slice(2)
 
 if (!databasePath || !projectId) {
   throw new Error(USAGE)
 }
 
 const apiUrl = process.env.API_URL || DEFAULT_API_URL
-const research = buildResearchDocument(databasePath)
+const research = buildResearchDocument(databasePath, resolve(collectionDirectory ?? dirname(databasePath)))
 
 await sendJson(apiUrl, 'PUT', `/projects/${projectId}/youtube-research`, research)
 

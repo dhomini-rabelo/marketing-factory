@@ -1,16 +1,9 @@
 import type { YoutubeCreator } from '@domain/competitor-analysis'
+import type { BrandBook } from './brand-book'
 import type { CreatorTexts } from './curated-data'
 import type { ResearchSource } from './research-source'
 import type { AccentRestorer } from './restore-accents'
-import {
-  COUNTRIES,
-  CREATOR_TYPES,
-  capitalizeSentence,
-  emptyToNull,
-  toDay,
-  toLanguage,
-  translateOptional,
-} from './values'
+import { CREATOR_TYPES, emptyToNull, toCountry, toDay, toLanguage, translateOptional } from './values'
 
 type CreatorRow = Pick<YoutubeCreator, 'channelId' | 'name' | 'url' | 'videosOnTopic' | 'viewsOnTopic'> & {
   language: string | null
@@ -28,7 +21,7 @@ type CreatorRow = Pick<YoutubeCreator, 'channelId' | 'name' | 'url' | 'videosOnT
 export function readCreators(
   source: ResearchSource,
   accents: AccentRestorer,
-  curatedTexts: CreatorTexts,
+  { curatedTexts, brands }: { curatedTexts: CreatorTexts; brands: BrandBook },
 ): YoutubeCreator[] {
   const rows = source.rows<CreatorRow>(`
     SELECT creator.canal_id AS channelId, creator.canal AS name, creator.url, creator.idiomas AS language,
@@ -46,14 +39,14 @@ export function readCreators(
   return rows.map(({ subscribersChecked, ...creator }) => ({
     ...creator,
     language: toLanguage(creator.language),
-    country: translateOptional(COUNTRIES, creator.country),
+    country: toCountry(creator.country),
     subscribers: subscribersChecked === 1 ? emptyToNull(creator.subscribers) : null,
     typicalViews: emptyToNull(creator.typicalViews),
     lastVideoAt: toDay(creator.lastVideoAt),
     type: translateOptional(CREATOR_TYPES, creator.type),
     niche: curatedTexts[creator.channelId]?.niche ?? accents.restoreOptional(creator.niche),
     evidenceUrl: emptyToNull(creator.evidenceUrl),
-    commercialNotes: capitalizeSentence(
+    commercialNotes: brands.capitalizeSentence(
       curatedTexts[creator.channelId]?.commercialNotes ?? accents.restoreOptional(creator.commercialNotes),
     ),
   }))

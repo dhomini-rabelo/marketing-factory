@@ -1,4 +1,5 @@
 import type { YoutubeSearch, YoutubeVideoTypeStats } from '@domain/competitor-analysis'
+import type { BrandBook } from './brand-book'
 import type { ResearchSource } from './research-source'
 import {
   OCCUPANTS,
@@ -6,13 +7,10 @@ import {
   emptyToNull,
   groupBy,
   median,
-  toBrandName,
   toLanguage,
   translate,
   videoIdOf,
 } from './values'
-
-const RECENT_SINCE = '2025'
 
 type TypedVideoRow = {
   type: string
@@ -38,13 +36,13 @@ type SearchRow = {
 
 type SuggestionRow = { term: string; language: string; item: string }
 
-export function readVideoTypes(source: ResearchSource): YoutubeVideoTypeStats[] {
+export function readVideoTypes(source: ResearchSource, recentSince: string): YoutubeVideoTypeStats[] {
   const rows = source.rows<TypedVideoRow>(`
     SELECT tipo AS type, idioma AS language, views, data AS publishedAt, vezes_a_mediana AS timesChannelMedian
     FROM v_r_base WHERE autoria = 'terceiro' AND idioma IN ('pt', 'en')`)
 
   const stats = [...groupBy(rows, (row) => `${row.type}|${row.language}`).values()].map((group) => {
-    const recent = group.filter((row) => (row.publishedAt ?? '') >= RECENT_SINCE)
+    const recent = group.filter((row) => (row.publishedAt ?? '') >= recentSince)
     const times = recent.map((row) => row.timesChannelMedian).filter((value) => value !== null)
 
     return {
@@ -67,7 +65,7 @@ export function readVideoTypes(source: ResearchSource): YoutubeVideoTypeStats[] 
   )
 }
 
-export function readSearches(source: ResearchSource): YoutubeSearch[] {
+export function readSearches(source: ResearchSource, brands: BrandBook): YoutubeSearch[] {
   const rows = source.rows<SearchRow>(`
     SELECT busca_id AS searchId, termo AS term, idioma AS language, filtro AS filter, posicao AS position,
       url, titulo AS title, canal AS channelName, views, ocupante AS occupant, marca_oficial AS officialBrand
@@ -84,7 +82,7 @@ export function readSearches(source: ResearchSource): YoutubeSearch[] {
       channelName: result.channelName,
       views: emptyToNull(result.views),
       occupant: translate(OCCUPANTS, result.occupant),
-      officialBrand: toBrandName(result.officialBrand),
+      officialBrand: brands.toBrandName(result.officialBrand),
     })),
   }))
 }

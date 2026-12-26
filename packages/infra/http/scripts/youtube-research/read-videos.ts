@@ -1,4 +1,5 @@
 import type { YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
+import type { BrandBook } from './brand-book'
 import type { VideoCorrections } from './curated-data'
 import type { ResearchSource } from './research-source'
 import type { AccentRestorer } from './restore-accents'
@@ -9,7 +10,6 @@ import {
   VIDEO_TYPES,
   emptyToNull,
   groupBy,
-  toBrandName,
   toDay,
   toLanguage,
   translate,
@@ -40,7 +40,11 @@ function readTones(source: ResearchSource) {
 export function readVideos(
   source: ResearchSource,
   accents: AccentRestorer,
-  { curatedSummaries, corrections }: { curatedSummaries: Record<string, string>; corrections: VideoCorrections },
+  {
+    curatedSummaries,
+    corrections,
+    brands,
+  }: { curatedSummaries: Record<string, string>; corrections: VideoCorrections; brands: BrandBook },
 ): YoutubeThirdPartyVideo[] {
   const tones = readTones(source)
   const rows = source.rows<VideoRow>(`
@@ -57,14 +61,14 @@ export function readVideos(
     publishedAt: toDay(video.publishedAt),
     language: toLanguage(video.language),
     type: translate(VIDEO_TYPES, video.type),
-    mainBrand: toBrandName(video.mainBrand),
+    mainBrand: brands.toBrandName(video.mainBrand),
     commercialSignal: translate(COMMERCIAL_SIGNALS, video.commercialSignal),
     commercialExcerpt: emptyToNull(video.commercialExcerpt),
     timesChannelMedian: emptyToNull(video.timesChannelMedian),
     basis: translate(BASES, video.basis, 'Base desconhecida'),
     summary: curatedSummaries[video.id] ?? accents.restoreOptional(video.summary),
     brands: (tones.get(video.id) ?? []).map((mention) => ({
-      name: toBrandName(mention.brand) ?? mention.brand,
+      name: brands.toBrandName(mention.brand) ?? mention.brand,
       tone: translate(TONES, mention.tone),
       verdict: accents.restoreOptional(mention.verdict),
     })),

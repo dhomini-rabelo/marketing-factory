@@ -5,6 +5,7 @@ export const CURATED_CHANNEL_ID = 'UCGM7A0ps5KuZ7hZidTv26Pg'
 const BRAND_KEYS = ['tldv', 'fireflies', 'otter', 'fathom', 'meetgeek', 'tactiq']
 
 const TABLES: Record<string, string> = {
+  requisicoes: 'em',
   buscas: 'id',
   sugestoes: 'idioma, termo, posicao, sugestao',
   class_videos: 'video_id, base, resumo',
@@ -29,7 +30,20 @@ const TABLES: Record<string, string> = {
 
 export type FixtureComment = { videoId: string; position: number; text: string; likes: number }
 
-export function createResearchSource(path: string, comments: FixtureComment[]) {
+export type FixtureCollection = { brandKeys: string[]; channelKeys: string[]; requestedAt: string[] }
+
+const EXAMPLE_COLLECTION: FixtureCollection = {
+  brandKeys: BRAND_KEYS,
+  channelKeys: BRAND_KEYS,
+  requestedAt: ['2026-12-23 22:00:00', '2026-12-24 01:00:00'],
+}
+
+export function createResearchSource(
+  path: string,
+  comments: FixtureComment[],
+  { brandKeys, channelKeys, requestedAt }: FixtureCollection = EXAMPLE_COLLECTION,
+) {
+  const [mainBrand] = brandKeys
   const database = new DatabaseSync(path)
 
   for (const [table, columns] of Object.entries(TABLES)) {
@@ -44,15 +58,19 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
 
   const videoId = comments[0].videoId
 
+  for (const moment of requestedAt) {
+    insert('requisicoes', [moment])
+  }
+
   insert('buscas', [1])
   insert('sugestoes', ['pt-BR', 'gravar reuniao', 1, 'gravar reuniao no meet'])
   insert('class_videos', [videoId, 'transcricao', 'Aula pratica de gravacao: elogia e critica'])
   insert('v_r_base', [
     videoId, 'Video sem acentuacao', 'channel-1', 'Canal de exemplo', 900, '2026-05-02T10:00:00', 'pt',
-    'resenha', 'tldv', 'declarado', 'patrocinio da transcricao', 1.5, 'terceiro',
+    'resenha', mainBrand, 'declarado', 'patrocinio da transcricao', 1.5, 'terceiro',
   ])
 
-  for (const brand of BRAND_KEYS) {
+  for (const brand of channelKeys) {
     insert('class_mencoes', [videoId, brand, 'positivo', 'otima opcao'])
     insert('v_r_oficiais_videos', [brand, `official-${brand}`, 'Demo', 10, '', '2026-01-01', null, 1, null])
     insert('v_canais_oficiais', [
@@ -60,7 +78,7 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
     ])
   }
 
-  insert('class_afirmacoes', [videoId, 'tldv', 'critica'])
+  insert('class_afirmacoes', [videoId, mainBrand, 'critica'])
   insert('v_r_criadores', [
     'channel-1', 'Canal de exemplo', 'https://www.youtube.com/channel/channel-1', 'pt', 500, 0, 1, 900,
     '2026-05-02', 'produtividade', 'reunioes', 3, 'audiencia propria', '', 'afiliado da ferramenta',
@@ -76,12 +94,12 @@ export function createResearchSource(path: string, comments: FixtureComment[]) {
     'Canal de exemplo', 900, 'terceiro', '(sem marca)',
   ])
   insert('v_r_afirmacoes_base', [
-    videoId, 'tldv', 'critica', 'outros', 'pt', 'o historico e curto', 'o historico e curto', 'terceiro',
+    videoId, mainBrand, 'critica', 'outros', 'pt', 'o historico e curto', 'o historico e curto', 'terceiro',
   ])
 
   for (const comment of comments) {
     insert('v_r_comentarios_base', [
-      comment.videoId, comment.position, 'tldv', 'pergunta', 'outros', 'pt', 'pergunta se e gratis por mes',
+      comment.videoId, comment.position, mainBrand, 'pergunta', 'outros', 'pt', 'pergunta se e gratis por mes',
       comment.text, comment.likes, 0,
     ])
   }

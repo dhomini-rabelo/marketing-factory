@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { readAccentPhrases, readAccents } from './curated-data'
+import { EXAMPLE_COLLECTION_DIRECTORY, readAccentPhrases, readAccents } from './curated-data'
 import { createAccentRestorer } from './restore-accents'
 
 describe('createAccentRestorer', () => {
-  const accents = createAccentRestorer(readAccents(), readAccentPhrases())
+  const accents = createAccentRestorer(
+    readAccents(EXAMPLE_COLLECTION_DIRECTORY),
+    readAccentPhrases(EXAMPLE_COLLECTION_DIRECTORY),
+  )
 
   it.each([
     ['na Franca ainda nao tem', 'na França ainda não tem'],

@@ -3,7 +3,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createResearchSource } from '../fixtures/youtube-research-source'
-import { readVideoCorrections, VideoCorrections } from './curated-data'
+import { createBrandBook } from './brand-book'
+import { EXAMPLE_COLLECTION_DIRECTORY, readVideoCorrections, VideoCorrections } from './curated-data'
+import { readProjectSettings } from './project-settings'
 import { readVideos } from './read-videos'
 import { ResearchSource } from './research-source'
 import { createAccentRestorer } from './restore-accents'
@@ -27,7 +29,9 @@ describe('readVideos', () => {
   })
 
   function read(corrections: VideoCorrections) {
-    return readVideos(source, createAccentRestorer({}, {}), { curatedSummaries: {}, corrections })[0]
+    const brands = createBrandBook(readProjectSettings(EXAMPLE_COLLECTION_DIRECTORY))
+
+    return readVideos(source, createAccentRestorer({}, {}), { curatedSummaries: {}, corrections, brands })[0]
   }
 
   it('keeps the database classification of a video without correction', () => {
@@ -57,7 +61,7 @@ describe('readVideos', () => {
   })
 
   it('corrects the ten videos of the commercial signal review, each with its proof', () => {
-    const signals = Object.values(readVideoCorrections()).filter(({ commercialSignal }) => commercialSignal)
+    const signals = Object.values(readVideoCorrections(EXAMPLE_COLLECTION_DIRECTORY)).filter(({ commercialSignal }) => commercialSignal)
 
     expect(signals.map(({ commercialSignal }) => commercialSignal).sort()).toEqual([
       ...Array(9).fill('own_product'),

@@ -10,36 +10,6 @@ import type {
   YoutubeVideoType,
 } from '@domain/competitor-analysis'
 
-export const BRANDS = {
-  tldv: 'tl;dv',
-  fireflies: 'Fireflies.ai',
-  otter: 'Otter.ai',
-  fathom: 'Fathom',
-  meetgeek: 'MeetGeek',
-  tactiq: 'Tactiq',
-}
-
-export type BrandKey = keyof typeof BRANDS
-
-const OTHER_BRANDS: Record<string, string> = {
-  amie: 'Amie', 'apple voice memos': 'Apple Voice Memos', bee: 'Bee', bluedot: 'Bluedot', bubbles: 'Bubbles',
-  caravela: 'Caravela', chatgpt: 'ChatGPT', claude: 'Claude', colibri: 'Colibri', comu: 'Comu',
-  comulytic: 'Comulytic', craftnote: 'CraftNote', descript: 'Descript', fellow: 'Fellow',
-  'ferramenta de captura do windows': 'Ferramenta de Captura do Windows', fieldy: 'Fieldy', flowtica: 'Flowtica',
-  gemini: 'Gemini', gensales: 'GenSales', gong: 'Gong', 'google nativo': 'Google nativo', grabar: 'Grabar',
-  granola: 'Granola', happyscribe: 'HappyScribe', hedy: 'Hedy', 'inner ai': 'Inner AI', jamie: 'Jamie',
-  krisp: 'Krisp', laxis: 'Laxis', leexi: 'Leexi', 'lilys ai': 'Lilys AI', littlebird: 'Littlebird', maxiq: 'MaxIQ',
-  meetergo: 'meetergo', meetily: 'Meetily', mem: 'Mem', 'microsoft copilot': 'Microsoft Copilot',
-  'microsoft teams': 'Microsoft Teams', 'microsoft word': 'Microsoft Word', 'minutes ai': 'Minutes AI',
-  'mobvoi ticnote': 'Mobvoi TicNote', notebooklm: 'NotebookLM', notejoy: 'Notejoy', notion: 'Notion', notta: 'Notta',
-  obs: 'OBS', onivly: 'Onivly', perplexity: 'Perplexity', pipedrive: 'Pipedrive', plaud: 'Plaud', pocket: 'Pocket',
-  powerpoint: 'PowerPoint', quill: 'Quill', 'read ai': 'Read AI', rev: 'Rev', runable: 'Runable',
-  'samsung notes': 'Samsung Notes', 'samurai scribe': 'Samurai Scribe', scribbl: 'Scribbl', scrnli: 'Scrnli',
-  'secondbrain voicepad': 'SecondBrain VoicePad', sembly: 'Sembly', soundcore: 'soundcore', speakwise: 'Speakwise',
-  supernormal: 'Supernormal', taskade: 'Taskade', ticnote: 'TicNote', transkriptor: 'Transkriptor',
-  turboscribe: 'TurboScribe', typeless: 'Typeless', voibe: 'Voibe', vomo: 'VOMO', whisper: 'Whisper', zoom: 'Zoom',
-}
-
 export const VIDEO_TYPES: Record<string, YoutubeVideoType> = {
   tutorial: 'tutorial',
   resenha: 'review',
@@ -117,16 +87,7 @@ export const COUNTRIES: Record<string, string> = {
   Canada: 'Canadá',
 }
 
-export const LANGUAGES: Record<string, YoutubeLanguage> = {
-  pt: 'pt',
-  en: 'en',
-  'pt-BR': 'pt',
-  'en-US': 'en',
-  es: 'other',
-  fr: 'other',
-  id: 'other',
-  it: 'other',
-}
+const LANGUAGE_CODE = /^([a-z]{2,3})(-[A-Za-z0-9]+)*$/
 
 export const BASES: Record<string, YoutubeThirdPartyVideo['basis']> = {
   transcricao: 'transcript',
@@ -150,37 +111,25 @@ export function translateOptional<Target>(table: Record<string, Target>, value: 
 }
 
 export function toLanguage(value: string | null): YoutubeLanguage {
-  return value ? translate(LANGUAGES, value, 'Idioma desconhecido') : 'other'
+  if (!value) {
+    return 'other'
+  }
+
+  const code = LANGUAGE_CODE.exec(value)?.[1]
+
+  if (!code) {
+    throw new Error(`Idioma desconhecido: ${value}`)
+  }
+
+  return code === 'pt' || code === 'en' ? code : 'other'
 }
 
-export function toBrandName(value: string | null) {
-  if (!value || value === '(sem marca)') {
+export function toCountry(value: string | null) {
+  if (!value) {
     return null
   }
 
-  const name = value.replace(/^outra:/, '').replace(/_/g, ' ')
-
-  if (Object.hasOwn(BRANDS, name)) {
-    return BRANDS[name as BrandKey]
-  }
-
-  if (!Object.hasOwn(OTHER_BRANDS, name)) {
-    throw new Error(`Marca desconhecida: ${name}`)
-  }
-
-  return OTHER_BRANDS[name]
-}
-
-const LOWERCASE_BRANDS = [...Object.values(BRANDS), ...Object.values(OTHER_BRANDS)].filter(
-  (name) => name[0] === name[0].toLowerCase(),
-)
-
-export function capitalizeSentence(text: string | null) {
-  if (!text || LOWERCASE_BRANDS.some((name) => text.startsWith(name))) {
-    return text
-  }
-
-  return text[0].toUpperCase() + text.slice(1)
+  return Object.hasOwn(COUNTRIES, value) ? COUNTRIES[value] : value
 }
 
 export function toDay(value: string | null) {
