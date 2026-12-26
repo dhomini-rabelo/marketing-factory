@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { youtubeResearchChaptersSchema } from './youtube-research-chapters-schemas'
-import { count, day, language, listOf, longText, shortText, webUrl } from './youtube-research-fields'
+import { count, day, language, listOf, longText, shortText, webUrl } from '../research/research-fields'
 
 const MAXIMUM_COMPETITORS = 20
 const MAXIMUM_COMPETITOR_VIDEOS = 1000

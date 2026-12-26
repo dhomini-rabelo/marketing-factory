@@ -23,7 +23,10 @@ export function describeNotFound(code: string, variables?: string[]): string {
     IMAGE_NOT_FOUND: `No image saved for the post with date ${variables?.[0]} and title "${variables?.[1]}" in slot ${variables?.[2]}`,
     CHANNEL_NOT_FOUND: `Channel not found, use one of: ${variables?.join(', ')}`,
     ANALYSIS_NOT_FOUND: 'Channel analysis not collected yet',
-    COMPETITOR_NOT_FOUND: 'Competitor not found in the project list',
+    COMPETITOR_NOT_FOUND: variables?.length
+      ? `Competitor not found in the project list: ${variables[0]}. Use one of: ${variables[1]}`
+      : 'Competitor not found in the project list',
+    MARKET_RESEARCH_NOT_FOUND: 'Market research not saved yet',
     LINKEDIN_ANALYSIS_NOT_FOUND: 'LinkedIn analysis not saved yet',
     SEO_ROUND_NOT_FOUND: 'SEO round not found',
     SEO_COMPETITOR_NOT_FOUND: 'Competitor has no data in this SEO round',
@@ -32,6 +35,14 @@ export function describeNotFound(code: string, variables?: string[]): string {
   }
 
   return messages[code] ?? 'Resource not found'
+}
+
+export function describeMarketResearchChaptersMissing(missingChapters: string[]): string {
+  return `The summary is saved last, save these chapters first: ${missingChapters.join(', ')}`
+}
+
+export function describeHomeMarketMismatch(savedHomeMarket: object): string {
+  return `homeMarket differs from the chapters already saved, send exactly ${JSON.stringify(savedHomeMarket)}`
 }
 
 export function describeNoActiveCompetitors(): string {

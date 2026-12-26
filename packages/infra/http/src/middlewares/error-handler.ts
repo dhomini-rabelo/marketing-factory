@@ -2,6 +2,8 @@ import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 import { DangerErrors, DomainError } from '@domain/base'
 import {
+  MarketResearchChaptersMissingError,
+  MarketResearchHomeMarketMismatchError,
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
@@ -11,9 +13,12 @@ import { HttpStatus } from '@modules/utils'
 import {
   describeFieldIssue,
   describeFieldIssues,
+  describeHomeMarketMismatch,
+  describeMarketResearchChaptersMissing,
   describeNoActiveCompetitors,
   describeNotFound,
 } from '@infra/http/services/error-messages'
+import { ResearchSchemaError } from '@infra/http/routes/research/research-schema-error'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
@@ -39,6 +44,28 @@ export function errorHandler(
 
   if (error instanceof ZodError) {
     return sendValidationError(response, listSchemaIssues(error))
+  }
+
+  if (error instanceof ResearchSchemaError) {
+    return sendSchemaError(response, error.schemaError)
+  }
+
+  if (error instanceof MarketResearchChaptersMissingError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_CHAPTERS_MISSING',
+        message: describeMarketResearchChaptersMissing(error.missingChapters),
+      },
+    })
+  }
+
+  if (error instanceof MarketResearchHomeMarketMismatchError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_HOME_MARKET_MISMATCH',
+        message: describeHomeMarketMismatch(error.savedHomeMarket),
+      },
+    })
   }
 
   if (error instanceof DomainError && error.response.errorType === DangerErrors.NOT_FOUND) {
@@ -106,6 +133,27 @@ function sendValidationError(response: Response, issues: FieldIssue[]) {
       code: 'VALIDATION_ERROR',
       message: describeFieldIssues(issues),
       fields: issues.map(describeFieldIssue),
+    },
+  })
+}
+
+function sendSchemaError(response: Response, error: ZodError) {
+  const fields = error.issues.flatMap((issue) => {
+    const paths =
+      issue.code === 'unrecognized_keys' ? issue.keys.map((key) => [...issue.path, key]) : [issue.path]
+
+    return paths.map((path) => {
+      const field = formatIssuePath(path)
+
+      return { field, code: issue.code.toUpperCase(), message: `${field}: ${issue.message}` }
+    })
+  })
+
+  return sendError(response, HttpStatus.BAD_REQUEST, {
+    error: {
+      code: 'VALIDATION_ERROR',
+      message: `Invalid fields: ${fields.map(({ field }) => field).join(', ')}`,
+      fields,
     },
   })
 }

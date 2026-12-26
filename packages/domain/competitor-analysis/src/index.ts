@@ -58,3 +58,10 @@ export * from '@domain/competitor-analysis/application/use-cases/seo/save-seo-do
 // @domain/competitor-analysis/application/use-cases/youtube-research
 export * from '@domain/competitor-analysis/application/use-cases/youtube-research/get-youtube-research'
 export * from '@domain/competitor-analysis/application/use-cases/youtube-research/save-youtube-research'
+export * from '@domain/competitor-analysis/enterprise/entities/research'
+export * from '@domain/competitor-analysis/enterprise/entities/market-research'
+export * from '@domain/competitor-analysis/application/repositories/market-research'
+export * from '@domain/competitor-analysis/application/errors/market-research-chapters-missing-error'
+export * from '@domain/competitor-analysis/application/errors/market-research-home-market-mismatch-error'
+export * from '@domain/competitor-analysis/application/use-cases/market-research/get-market-research'
+export * from '@domain/competitor-analysis/application/use-cases/market-research/save-market-research-chapter'

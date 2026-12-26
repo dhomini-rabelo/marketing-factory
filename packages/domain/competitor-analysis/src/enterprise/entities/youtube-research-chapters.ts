@@ -1,48 +1,21 @@
-import type { YoutubeLanguage } from '@domain/competitor-analysis/enterprise/entities/youtube-research'
+import type {
+  Certainty,
+  ResearchClaim,
+  ResearchEvidence,
+  ResearchFinding,
+  ResearchOpening,
+} from '@domain/competitor-analysis/enterprise/entities/research'
 
+export type { Certainty }
 export type ChapterId =
   | 'summary' | 'market' | 'customers' | 'competitors'
   | 'channel' | 'content' | 'creators' | 'opportunities'
 export type StudyMarket = 'brazil' | 'abroad'
 export type EvidenceMarket = StudyMarket | 'unstated'
-export type Certainty = 'high' | 'medium' | 'low'
-
-export type StudyEvidence = {
-  kind: 'video' | 'comment' | 'page' | 'sample_count'
-  text: string
-  isLiteral: boolean
-  language: YoutubeLanguage
-  translation: string | null
-  sourceName: string
-  url: string | null
-  method: string | null
-  publishedAt: string | null
-  readAt: string
-  market: EvidenceMarket
-  isInterested: boolean
-  warnings: ('search_only' | 'unverified_quote' | 'approximate_date' | 'market_from_language')[]
-}
-
-export type Claim = { text: string; evidences: StudyEvidence[] }
-
-export type ChapterOpening = {
-  question: string
-  answers: Record<StudyMarket, string>
-  certainty: Certainty
-  certaintyReason: string
-  unknowns: { item: string; searchedIn: string }[]
-}
-
-export type StudyFinding = {
-  id: string
-  tag: string | null
-  title: string
-  reach: string | null
-  market: EvidenceMarket
-  certainty: Certainty
-  counterpoint: string | null
-  evidences: StudyEvidence[]
-}
+export type StudyEvidence = ResearchEvidence<'brazil'>
+export type Claim = ResearchClaim<'brazil'>
+export type ChapterOpening = ResearchOpening<'brazil'>
+export type StudyFinding = ResearchFinding<'brazil'>
 
 export type SummaryChapter = {
   opening: ChapterOpening

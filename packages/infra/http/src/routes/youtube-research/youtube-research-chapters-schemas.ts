@@ -1,18 +1,27 @@
 import { z } from 'zod'
 import {
+  buildResearchSchemas,
   certainty,
-  chapterEvidence,
-  chapterOpening,
-  claim,
-  evidenceMarket,
-  findingFields,
   identifiedListOf,
-  provenClaim,
-  requiredEvidences,
-  studyEvidence,
+} from '../research/research-evidence-schemas'
+import { count, listOf, longText, shortText } from '../research/research-fields'
+
+const {
   studyMarket,
-} from './youtube-research-evidence-schemas'
-import { count, listOf, longText, shortText } from './youtube-research-fields'
+  evidenceMarket,
+  studyEvidence,
+  chapterEvidence,
+  requiredEvidences,
+  claim,
+  provenClaim,
+  chapterOpening,
+  findingFields,
+} = buildResearchSchemas({
+  homeMarket: 'brazil',
+  chapterIds: [
+    'summary', 'market', 'customers', 'competitors', 'channel', 'content', 'creators', 'opportunities',
+  ],
+})
 
 const findings = identifiedListOf(findingFields)
 const brands = listOf(shortText)

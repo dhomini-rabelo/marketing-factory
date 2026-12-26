@@ -27,6 +27,8 @@ import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
 import { updateProject } from '@infra/http/routes/project/update-project'
+import { getMarketResearch } from '@infra/http/routes/market-research/get-market-research'
+import { saveMarketResearchChapter } from '@infra/http/routes/market-research/save-market-research-chapter'
 import { getSearchSnapshot } from '@infra/http/routes/search-snapshot/get-search-snapshot'
 import { listSearchSnapshots } from '@infra/http/routes/search-snapshot/list-search-snapshots'
 import { saveSearchSnapshot } from '@infra/http/routes/search-snapshot/save-search-snapshot'
@@ -82,5 +84,7 @@ app.post('/projects/:id/search-snapshots', saveSearchSnapshot)
 app.get('/projects/:id/search-snapshots', listSearchSnapshots)
 app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
 app.get('/projects/:id/youtube-research', getYoutubeResearch)
+app.put('/projects/:id/market-research/chapters/:chapterId', saveMarketResearchChapter)
+app.get('/projects/:id/market-research', getMarketResearch)
 
 app.use(errorHandler)

@@ -6,6 +6,7 @@ import {
   SqliteDocumentRepository,
   SqliteLinkedinAnalysisRepository,
   SqliteLinkedinCompetitorRepository,
+  SqliteMarketResearchRepository,
   SqlitePostImageRepository,
   SqliteProjectRepository,
   SqliteSearchSnapshotRepository,
@@ -25,4 +26,5 @@ export const seoRoundRepository = new SqliteSeoRoundRepository(database)
 export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorRepository(database)
 export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)
+export const marketResearchRepository = new SqliteMarketResearchRepository(database)
 export const youtubeResearchRepository = new SqliteYoutubeResearchRepository(database)

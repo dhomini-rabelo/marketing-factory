@@ -185,5 +185,15 @@ export function createSchema(database: Database): void {
       collected_at TEXT NOT NULL,
       data TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS market_research_chapters (
+      id TEXT NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      chapter_id TEXT NOT NULL,
+      researched_at TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      home_market TEXT NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (project_id, chapter_id)
+    );
   `)
 }
