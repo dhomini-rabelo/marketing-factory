@@ -9,5 +9,3 @@ export const MARKET_CHAPTERS: Record<MarketChapterId, ResearchChapterLink> = {
 }
 
 export const MARKET_CHAPTER_ORDER: MarketChapterId[] = ['summary', 'market', 'customers', 'competitors']
-
-export const DISPLAYED_MARKET_CHAPTERS: MarketChapterId[] = ['market', 'customers']

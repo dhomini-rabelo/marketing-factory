@@ -1,5 +1,4 @@
 import type {
-  CompetitorsChapter,
   ContentChapter,
   ChannelChapter,
   EvidenceMarket,
@@ -13,13 +12,6 @@ export const STUDY_MARKETS: StudyMarket[] = ['brazil', 'abroad']
 export const MARKET_LABELS: Record<StudyMarket, string> = { brazil: 'Brasil', abroad: 'Exterior' }
 
 export const EVIDENCE_MARKET_LABELS: Record<EvidenceMarket, string> = { ...MARKET_LABELS, unstated: UNSTATED_MARKET_LABEL }
-
-export const PROMISE_REACH_TITLES: Record<CompetitorsChapter['promises'][number]['reach'], string> = {
-  all: 'Todas prometem',
-  several: 'Várias prometem',
-  one: 'Só uma promete',
-  none: 'Nenhuma promete',
-}
 
 export const FOR_BUSINESSES_LABELS: Record<ChannelChapter['cases'][number]['forBusinesses'], string> = {
   yes: 'sim',

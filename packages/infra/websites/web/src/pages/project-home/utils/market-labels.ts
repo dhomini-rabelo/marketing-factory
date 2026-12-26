@@ -1,4 +1,4 @@
-import type { MarketCustomersChapter, MarketOverviewChapter } from '@/api/models/market-research'
+import type { MarketCompetitorsChapter, MarketCustomersChapter, MarketOverviewChapter } from '@/api/models/market-research'
 
 export const RULE_SUBJECT_LABELS: Record<MarketOverviewChapter['rules'][number]['subject'], string> = {
   product_use: 'Uso do produto',
@@ -16,4 +16,11 @@ export const USED_BY_LABELS: Record<MarketCustomersChapter['vocabulary'][number]
   customer: 'cliente',
   brand: 'marca',
   press: 'imprensa',
+}
+
+export const PROMISE_REACH_TITLES: Record<MarketCompetitorsChapter['promises'][number]['reach'], string> = {
+  all: 'Todas prometem',
+  several: 'Várias prometem',
+  one: 'Só uma promete',
+  none: 'Nenhuma promete',
 }

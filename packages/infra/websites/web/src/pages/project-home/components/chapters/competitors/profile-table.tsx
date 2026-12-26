@@ -1,10 +1,10 @@
-import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
-import { ProfileDetail } from '@/pages/youtube/components/chapters/competitors/profile-detail'
+import type { MarketCompetitorsChapter } from '@/api/models/market-research'
+import { ProfileDetail } from '@/pages/project-home/components/chapters/competitors/profile-detail'
 import { DataTable } from '@/layout/components/research/data-table'
 import { ExpandableRow } from '@/layout/components/research/expandable-row'
 import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
 
-export function ProfileTable({ profiles }: { profiles: CompetitorsChapter['profiles'] }) {
+export function ProfileTable({ profiles }: { profiles: MarketCompetitorsChapter['profiles'] }) {
   return (
     <div className="rounded-3 bg-card p-3 shadow-1">
       {profiles.length === 0 ? (

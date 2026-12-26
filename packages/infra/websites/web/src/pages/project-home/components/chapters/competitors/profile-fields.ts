@@ -1,6 +1,6 @@
-import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
+import type { MarketCompetitorsChapter } from '@/api/models/market-research'
 
-type ProfileField = Exclude<keyof CompetitorsChapter['profiles'][number], 'brand'>
+type ProfileField = Exclude<keyof MarketCompetitorsChapter['profiles'][number], 'brand'>
 
 export const PROFILE_FIELDS: { key: ProfileField; label: string }[] = [
   { key: 'promise', label: 'Promessa' },

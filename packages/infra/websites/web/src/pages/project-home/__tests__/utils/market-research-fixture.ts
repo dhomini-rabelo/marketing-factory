@@ -1,5 +1,7 @@
 import type {
   HomeMarket,
+  MarketClaim,
+  MarketCompetitorsChapter,
   MarketCustomersChapter,
   MarketEvidence,
   MarketFinding,
@@ -149,6 +151,44 @@ export const CUSTOMERS_CHAPTER: MarketCustomersChapter = {
       evidence: ABROAD_EVIDENCE,
     },
   ],
+}
+
+function buildClaim(text: string): MarketClaim {
+  return { text, evidences: [HOME_EVIDENCE] }
+}
+
+export const COMPETITORS_CHAPTER: MarketCompetitorsChapter = {
+  opening: buildOpening('Quem já atende esse cliente?', 'a disputa'),
+  profiles: [
+    {
+      brand: 'AgendaJá',
+      promise: buildClaim('AgendaJá promete agenda cheia'),
+      audience: buildClaim('Clínicas pequenas'),
+      highlights: buildClaim('Lembrete por SMS'),
+      proof: buildClaim('Três depoimentos'),
+      callToAction: buildClaim('Testar grátis'),
+      changes: buildClaim('Passou a cobrar por profissional'),
+      difference: buildClaim('AgendaJá funciona sem aplicativo'),
+      pricing: buildClaim('29 euros por mês'),
+    },
+  ],
+  promises: [
+    { id: 'menos-faltas', promise: 'Menos faltas', reach: 'all', brands: ['AgendaJá'], evidences: [HOME_EVIDENCE] },
+  ],
+  homePresence: [
+    {
+      brand: 'AgendaJá',
+      site: buildClaim('AgendaJá tem site português'),
+      localPrice: buildClaim('Preço publicado em euros'),
+      localLanguage: buildClaim('Não transcreve'),
+      localCustomer: buildClaim('Uma clínica de Braga'),
+    },
+  ],
+  criticisms: [
+    { ...buildFinding('suporte', 'home', 'O suporte demora'), brands: ['AgendaJá'] },
+    { ...buildFinding('cobranca', 'abroad', 'A cobrança surpreende'), brands: ['Calendly'] },
+  ],
+  otherBrands: [{ id: 'doctoralia', name: 'Doctoralia', role: 'aparece em comparativos', evidences: [HOME_EVIDENCE] }],
 }
 
 export const MARKET_RESEARCH: MarketResearch = {

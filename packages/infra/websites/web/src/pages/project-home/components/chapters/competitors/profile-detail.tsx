@@ -1,8 +1,8 @@
-import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
-import { PROFILE_FIELDS } from '@/pages/youtube/components/chapters/competitors/profile-fields'
+import type { MarketCompetitorsChapter } from '@/api/models/market-research'
+import { PROFILE_FIELDS } from '@/pages/project-home/components/chapters/competitors/profile-fields'
 import { EvidenceList } from '@/layout/components/research/evidence-list'
 
-export function ProfileDetail({ profile }: { profile: CompetitorsChapter['profiles'][number] }) {
+export function ProfileDetail({ profile }: { profile: MarketCompetitorsChapter['profiles'][number] }) {
   return (
     <dl className="grid gap-3 pt-1">
       {PROFILE_FIELDS.map((field) => (

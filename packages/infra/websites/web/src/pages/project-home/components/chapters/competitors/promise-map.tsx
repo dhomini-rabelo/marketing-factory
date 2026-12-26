@@ -1,9 +1,9 @@
-import type { CompetitorsChapter } from '@/api/models/youtube-research-chapters'
-import { PromiseCard } from '@/pages/youtube/components/chapters/competitors/promise-card'
+import type { MarketCompetitorsChapter } from '@/api/models/market-research'
+import { PromiseCard } from '@/pages/project-home/components/chapters/competitors/promise-card'
 import { NOT_FOUND_TEXT } from '@/layout/utils/research/research-labels'
-import { PROMISE_REACH_TITLES } from '@/pages/youtube/utils/study-labels'
+import { PROMISE_REACH_TITLES } from '@/pages/project-home/utils/market-labels'
 
-type Promises = CompetitorsChapter['promises']
+type Promises = MarketCompetitorsChapter['promises']
 
 const REACHES: Promises[number]['reach'][] = ['all', 'several', 'one', 'none']
 

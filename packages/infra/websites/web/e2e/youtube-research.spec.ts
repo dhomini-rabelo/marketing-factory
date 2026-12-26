@@ -88,13 +88,13 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         'true',
       )
 
-      const brazilTitle = page.getByRole('heading', { level: 3, name: COMPETITORS_PARTS.brazil.label, exact: true })
-      await expect(brazilTitle).not.toBeInViewport()
+      const commentsTitle = page.getByRole('heading', { level: 3, name: COMPETITORS_PARTS.comments.label, exact: true })
+      await expect(commentsTitle).not.toBeInViewport()
       await findChapter(page, CHAPTERS.competitors.label)
         .getByRole('navigation', { name: `Partes: ${chapters.competitors.opening.question}` })
-        .getByRole('button', { name: COMPETITORS_PARTS.brazil.label, exact: true })
+        .getByRole('button', { name: COMPETITORS_PARTS.comments.label, exact: true })
         .click()
-      await expect(brazilTitle).toBeInViewport()
+      await expect(commentsTitle).toBeInViewport()
 
       const conclusion = findConclusion(page, chapters.summary.conclusions[0].text)
       await expect(conclusion.getByText('Mercado, em Início', { exact: true })).toBeVisible()
@@ -109,7 +109,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(conclusion.getByText(evidence.text)).toBeVisible()
       await expect(conclusion.getByRole('link', { name: evidence.sourceName })).toHaveAttribute('href', evidence.url!)
 
-      const finding = chapters.competitors.criticisms[0]
+      const finding = chapters.competitors.ownChannelUse[0]
       const findingItem = findChapter(page, CHAPTERS.competitors.label)
         .getByRole('listitem')
         .filter({ has: page.getByText(finding.title, { exact: true }) })

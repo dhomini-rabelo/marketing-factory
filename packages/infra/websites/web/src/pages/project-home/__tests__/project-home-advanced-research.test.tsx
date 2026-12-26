@@ -1,12 +1,12 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { CompetitorApproval, type CompetitorsList } from '@/api/models/competitor'
+import { CompetitorApproval, CompetitorRole, type Competitor, type CompetitorsList } from '@/api/models/competitor'
 import type { MarketResearch } from '@/api/models/market-research'
 import { ProjectPhase, ProjectPlatform, type Project } from '@/api/models/project'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { MARKET_RESEARCH } from '@/pages/project-home/__tests__/utils/market-research-fixture'
+import { COMPETITORS_CHAPTER, MARKET_RESEARCH } from '@/pages/project-home/__tests__/utils/market-research-fixture'
 import { ProjectHomePage } from '@/pages/project-home/page'
 
 const PROJECT_ID = 'p1'
@@ -32,11 +32,35 @@ const marketOnly: MarketResearch = {
   chapters: { ...MARKET_RESEARCH.chapters, customers: null },
 }
 
-function renderPage(researchHandler: MockRoutes[string], initialEntry = RESEARCH_PATH) {
+const withCompetitors: MarketResearch = {
+  ...MARKET_RESEARCH,
+  chapters: {
+    ...MARKET_RESEARCH.chapters,
+    competitors: { researchedAt: '2026-12-24', savedAt: '2026-12-24T12:00:00.000Z', data: COMPETITORS_CHAPTER },
+  },
+}
+
+function buildCompetitor(name: string): Competitor {
+  return {
+    id: name.toLowerCase(),
+    name,
+    role: CompetitorRole.MAIN,
+    marketFocus: 'clínicas',
+    services: 'agenda',
+    features: 'lembretes',
+    audience: 'recepção',
+    rationale: 'disputa o mesmo cliente',
+    url: null,
+    incorrect: false,
+    qualifiedAt: '2026-12-01T12:00:00.000Z',
+  }
+}
+
+function renderPage(researchHandler: MockRoutes[string], initialEntry = RESEARCH_PATH, list = competitors) {
   const api = mockApi({
     [`GET ${API_ROUTES.projects.detail(PROJECT_ID)}`]: { body: project },
     [`GET ${API_ROUTES.documents.list(PROJECT_ID)}`]: { body: { documents: [] } },
-    [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: { body: competitors },
+    [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: { body: list },
     [RESEARCH_ROUTE]: researchHandler,
   })
   const view = renderWithProviders(<ProjectHomePage />, { initialEntry, routePath: '/projects/:projectId/*' })
@@ -109,6 +133,18 @@ describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
       'Recepção com o telefone ocupado em Portugal',
     )
     expect(screen.queryByText('Brasil')).not.toBeInTheDocument()
+  })
+
+  it('names the approved competitors that the Concorrentes chapter leaves out', async () => {
+    const approved = {
+      approval: CompetitorApproval.APPROVED,
+      competitors: [buildCompetitor('agendajá'), buildCompetitor('Calendly')],
+    }
+    renderPage({ body: withCompetitors }, RESEARCH_PATH, approved)
+
+    expect(await findChapterButtons()).toEqual(['Mercado', 'Clientes', 'Concorrentes'])
+    expect(await screen.findByText('Concorrentes aprovados que faltam em Concorrentes: Calendly.')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Concorrentes' })).toHaveTextContent('AgendaJá promete agenda cheia')
   })
 
   it('opens from the project data tab and goes back to it', async () => {
