@@ -264,6 +264,23 @@ class Pesquisa(Base):
         self.assertEqual(corpo["status"], "partial")
         self.assertIn("6 buscas", corpo["stopReason"])
 
+    def test_item_que_falhou_nao_deixa_a_coleta_pendente_mas_e_informado(self):
+        class SemUmVideo(Falso):
+            def video(self, vid, idioma, comentarios=False):
+                if comentarios:
+                    raise ValueError("comentários desativados")
+                return super().video(vid, idioma, comentarios)
+
+        coletar(self.pasta, c, selecionar, SemUmVideo())
+        corpo = registro.corpo(self.pasta)
+        self.assertEqual((corpo["status"], corpo["stopReason"]), ("complete", "falharam 2 vídeos com comentários"))
+
+    def test_item_que_falhou_nao_esconde_o_que_nao_foi_tentado(self):
+        self.assertEqual(self.rodar("--teto", "buscas=1", "buscar", cliente=Falso(ValueError("fora do ar"))), 0)
+        corpo = registro.corpo(self.pasta)
+        self.assertEqual(corpo["status"], "partial")
+        self.assertRegex(corpo["stopReason"], r"^faltam 6 buscas.*; falharam 1 buscas$")
+
 
 if __name__ == "__main__":
     unittest.main()
