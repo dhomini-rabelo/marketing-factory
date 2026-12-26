@@ -24,6 +24,11 @@ export function buildYoutubeRoutes(overrides: MockRoutes = {}): MockRoutes {
     [`GET ${API_ROUTES.channels.detail('p1', 'youtube')}`]: { body: YOUTUBE_ANALYSIS },
     [`GET ${API_ROUTES.competitors.list('p1')}`]: { body: { approval: 'approved', competitors: [] } },
     [`GET ${API_ROUTES.youtube.research('p1')}`]: { body: STUDY_RESEARCH },
+    [`GET ${API_ROUTES.youtube.collection('p1')}`]: {
+      status: 404,
+      body: { error: { code: 'YOUTUBE_COLLECTION_NOT_FOUND', message: 'x' } },
+    },
+    [`GET ${API_ROUTES.projects.detail('p1')}`]: { body: { id: 'p1', name: 'Agenda Fácil' } },
     ...overrides,
   }
 }

@@ -22,6 +22,7 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'seo', 'rounds', roundId, 'competitors', competitorName] as const,
   marketResearch: (projectId: string) => ['projects', projectId, 'market-research'] as const,
   youtubeResearch: (projectId: string) => ['projects', projectId, 'youtube-research'] as const,
+  youtubeCollection: (projectId: string) => ['projects', projectId, 'youtube-collection'] as const,
   searchSnapshots: (projectId: string) => ['projects', projectId, 'search-snapshots'] as const,
   searchSnapshot: (projectId: string, snapshotId: string) =>
     ['projects', projectId, 'search-snapshots', snapshotId] as const,

@@ -41,6 +41,7 @@ export const API_ROUTES = {
   },
   youtube: {
     research: (projectId: string) => `/projects/${projectId}/youtube-research`,
+    collection: (projectId: string) => `/projects/${projectId}/youtube-research/collection`,
   },
   searchSnapshots: {
     list: (projectId: string) => `/projects/${projectId}/search-snapshots`,

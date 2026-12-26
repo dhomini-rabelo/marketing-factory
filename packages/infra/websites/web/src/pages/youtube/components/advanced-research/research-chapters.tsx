@@ -2,6 +2,7 @@ import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { ResearchDocument } from '@/layout/components/research/research-document'
 import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
+import { YoutubeResearchPromptPanel } from '@/pages/youtube/components/advanced-research/research-prompts/youtube-research-prompt-panel'
 import { ChannelChapter } from '@/pages/youtube/components/chapters/channel/channel-chapter'
 import { CompetitorsChapter } from '@/pages/youtube/components/chapters/competitors/competitors-chapter'
 import { ContentChapter } from '@/pages/youtube/components/chapters/content/content-chapter'
@@ -24,6 +25,7 @@ export function ResearchChapters({ research }: { research: YoutubeResearch }) {
         </>
       }
     >
+      <YoutubeResearchPromptPanel research={research} />
       <SummaryChapter research={research} />
       <CompetitorsChapter research={research} />
       <ChannelChapter research={research} />
