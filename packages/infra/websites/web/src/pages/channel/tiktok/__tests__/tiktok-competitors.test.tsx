@@ -302,6 +302,14 @@ describe('competitor ads seen in Europe', () => {
     expect(within(row).queryByText('não achado nas páginas abertas')).not.toBeInTheDocument()
   })
 
+  it('says there is no opening written down in an ad without one', () => {
+    renderChapter({ ads: [makeTiktokCompetitorAd({ advertiser: 'Acme', opening: '' })] })
+
+    const row = findRow('Anúncios vistos na Europa', 'Acme')
+
+    expect(within(row).getByText('sem abertura anotada')).toBeInTheDocument()
+  })
+
   it('keeps a competitor without ads or findings and says why', () => {
     renderTiktokRound(<CompetitorsSection />, {
       data: {

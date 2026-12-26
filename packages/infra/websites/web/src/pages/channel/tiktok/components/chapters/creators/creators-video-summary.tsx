@@ -1,4 +1,5 @@
 import type { TiktokCreator } from '@/api/models/tiktok-round-data'
+import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import { describeFormat } from '@/pages/channel/tiktok/utils/annotated-items'
 import { isMissing, isWebUrl, readListed } from '@/pages/channel/tiktok/utils/round-values'
 
@@ -12,7 +13,7 @@ export function CreatorsVideoSummary({ creator }: { creator: TiktokCreator }) {
       <p className="text-[11px] leading-snug text-ink-3">
         {country} · {type}
       </p>
-      <p className="pt-0.5 text-[13px] leading-snug">“{video.opening}”</p>
+      <p className="pt-0.5 text-[13px] leading-snug">{quoteOpening(video.opening)}</p>
       <p className="text-[11px] leading-snug text-ink-2">
         {describeFormat(video)} · {readListed(video.sheet.tone)} · {video.sheet.theme.text} ·{' '}
         {isMissing(video.views) ? (

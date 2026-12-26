@@ -415,6 +415,14 @@ describe('TikTok creators chapter, profiles with a watched video', () => {
     expect(screen.queryByText(/Criadores do Brasil achados/)).not.toBeInTheDocument()
   })
 
+  it('says there is no opening written down instead of quoting nothing', () => {
+    const creator = makeTiktokCreator({ handle: '@mute' })
+
+    renderCreators({ fromTool: [{ ...creator, video: { ...creator.video, opening: '' } }] })
+
+    expect(within(getPart('criadores-perfis')).getByText('sem abertura anotada')).toBeInTheDocument()
+  })
+
   it('counts the types of creator of each market with a watched opening', async () => {
     renderCreators({
       fromTool: [
