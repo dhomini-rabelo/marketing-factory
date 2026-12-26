@@ -3,20 +3,17 @@ import { type XCompetitor, type XRound, XMissingReason, XStage, XStageStatus } f
 import {
   type XBrandReplySearch,
   type XLimits,
-  type XMentionSearch,
   XMentionSearchPurpose,
   XSearchOutcome,
 } from '@/api/models/x-competitor'
 import type { XChapterId } from './x-chapters'
 import { isXGapsClosed, X_GAPS_MIN_COMPANIES } from '@/pages/x/utils/x-gaps'
 import { X_STAGE_LABELS } from './x-labels'
-import { getXMissingFieldLabel } from './x-limits'
+import { describeXMissingSituation } from './x-missing-situation'
 import { isXPeopleSearchPending } from './x-people'
+import { findXSearchFailure, XSearchFailure } from './x-search-failure'
 
-export enum XSearchFailure {
-  FALLBACK = 'fallback',
-  FAILED = 'failed',
-}
+export { findXSearchFailure, XSearchFailure }
 
 const CHAPTER_STAGES: Record<XChapterId, XStage[]> = {
   overview: Object.values(XStage),
@@ -80,25 +77,6 @@ const FIELD_CHAPTERS: Partial<Record<string, XChapterId[]>> = {
   events: ['moments'],
   representatives: ['people'],
   representativeSearch: ['people'],
-}
-
-const EXTRA_FIELD_LABELS: Partial<Record<string, string>> = {
-  events: 'Momentos',
-  brandReplySearch: 'Respostas da marca',
-}
-
-export function findXSearchFailure(
-  searches: (Pick<XMentionSearch, 'outcome' | 'resultsRead'> | null)[],
-): XSearchFailure | null {
-  const failed = searches.filter((search) => search?.outcome === XSearchOutcome.OPERATOR_FAILED)
-
-  if (failed.length === 0) {
-    return null
-  }
-
-  return failed.some((search) => search?.resultsRead === 0)
-    ? XSearchFailure.FAILED
-    : XSearchFailure.FALLBACK
 }
 
 function listStageGaps(chapter: XChapterId, round: XRound, company?: string): string[] {
@@ -166,23 +144,18 @@ function getFieldRoot(field: string): string {
   return field.split(/[.[]/)[0]
 }
 
-function findFieldLabel(field: string): string | null {
-  const label = getXMissingFieldLabel(field)
-  return label === field ? (EXTRA_FIELD_LABELS[field] ?? null) : label
-}
+function describeLimit(field: string, competitor?: XCompetitor): string {
+  const { label, text } = describeXMissingSituation(field, competitor)
+  const owner = competitor ? ` de ${competitor.name}` : ''
 
-function describeLimit(field: string, reason: string, company: string | null): string {
-  const label = findFieldLabel(field) ?? findFieldLabel(getFieldRoot(field)) ?? 'Parte da coleta'
-  const owner = company === null ? '' : ` de ${company}`
-
-  return `${label}${owner}: ${reason.replace(/[.\s]+$/, '')}`
+  return `${label}${owner}: ${text.replace(/\.$/, '')}`
 }
 
 function listCompanyLimits(chapter: XChapterId, competitors: XCompetitor[]): string[] {
   const isEveryField = chapter === 'overview' || chapter === 'companies'
 
   return competitors.flatMap((competitor) => {
-    const { name, limits } = competitor
+    const { limits } = competitor
     const isPeoplePending = isXPeopleSearchPending(competitor)
 
     return limits.missing
@@ -194,12 +167,12 @@ function listCompanyLimits(chapter: XChapterId, competitors: XCompetitor[]): str
 
         return root !== 'stages' && isOfChapter && !isOfPendingSearch
       })
-      .map(({ field, reason }) => describeLimit(field, reason, name))
+      .map(({ field }) => describeLimit(field, competitor))
   })
 }
 
 function listDocumentLimits(limits: XLimits | undefined): string[] {
-  return (limits?.missing ?? []).map(({ field, reason }) => describeLimit(field, reason, null))
+  return (limits?.missing ?? []).map(({ field }) => describeLimit(field))
 }
 
 function listDocumentGaps(chapter: XChapterId, { missing }: XRound): string[] {

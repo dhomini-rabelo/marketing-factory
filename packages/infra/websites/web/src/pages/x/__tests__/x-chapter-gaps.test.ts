@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { XMissingReason, XStage, XStageStatus } from '@/api/models/x'
+import { type XRound, XMissingReason, XStage, XStageStatus } from '@/api/models/x'
 import {
   type XMentionSearch,
   XMentionSearchPurpose,
@@ -116,7 +116,7 @@ describe('x chapter gaps', () => {
     )
   })
 
-  it('shows each missing field of the chapter with a readable name and never the collector notes', () => {
+  it('says the situation of each missing field of the chapter, never the collector text', () => {
     const round = buildPartialRound(
       [],
       [
@@ -129,11 +129,15 @@ describe('x chapter gaps', () => {
     )
     const posts = listItems('posts', round)
 
-    expect(posts).toContain('Posicionamento de tl;dv: A bio não declara público')
-    expect(posts).toContain('Posts de tl;dv: Veio zero')
-    expect(posts.join(' ')).not.toContain('Ninguém encontrado')
-    expect(listItems('overview', round)).toContain('Parte da coleta de tl;dv: Ficou de fora')
-    expect(listItems('overview', round).join(' ')).not.toMatch(/7477|Etapa people|somethingNew/)
+    expect(posts).toContain('Posicionamento de tl;dv: Procuramos e não achamos posicionamento')
+    expect(posts).toContain('Posts de tl;dv: Procuramos e não achamos posts')
+    expect(posts.join(' ')).not.toMatch(/bio não declara|Veio zero|Ninguém/)
+    expect(listItems('overview', round)).toContain(
+      'Parte da coleta de tl;dv: ficou incompleto nesta leitura',
+    )
+    expect(listItems('overview', round).join(' ')).not.toMatch(
+      /7477|Etapa people|somethingNew|Ficou de fora/,
+    )
   })
 
   it('never says nobody was found before the people search starts', () => {
@@ -149,7 +153,7 @@ describe('x chapter gaps', () => {
     expect(listItems('people', round)).toContain('O que publicam as pessoas de tl;dv: ainda não lido')
   })
 
-  it('keeps the recorded reason when the people search ran and found nobody', () => {
+  it('says the people search found nobody when it ran', () => {
     const competitor = buildCompetitor({
       limits: {
         postsSeen: 0,
@@ -159,8 +163,18 @@ describe('x chapter gaps', () => {
     })
 
     expect(listItems('people', buildRound({ competitors: [competitor] }))).toContain(
-      'Quem fala pela empresa de tl;dv: Ninguém encontrado',
+      'Quem fala pela empresa de tl;dv: Procuramos e não achamos quem fala pela empresa',
     )
+  })
+
+  it('keeps a gap of a document without a company visible', () => {
+    const round = buildRound({
+      category: {
+        limits: { postsSeen: 0, notes: null, missing: [{ field: 'xpto', reason: 'porta 7477' }] },
+      } as unknown as XRound['category'],
+    })
+
+    expect(listItems('category', round)).toContain('Parte da coleta: ficou incompleto nesta leitura')
   })
 
   it('names the step missing to answer the chapter', () => {
