@@ -284,5 +284,10 @@ class Pesquisa(Base):
         self.assertRegex(corpo["stopReason"], r"^faltam 6 buscas.*; falharam 1 buscas$")
 
 
+class Selecao(Base):
+    def test_palavra_reunion_nao_descarta_titulo_em_ingles(self):
+        self.assertEqual(selecionar.idioma_de("The best bread for your family reunion", "", "en"), "en")
+
+
 if __name__ == "__main__":
     unittest.main()

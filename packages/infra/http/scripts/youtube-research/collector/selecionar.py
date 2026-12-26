@@ -24,7 +24,7 @@ PT = r"[ãõ]|ção|\b(voc[eê]|n[aã]o|uma|fazer|ferramenta|melhor|seu|sua|em|p
 ES = r"[ñ¿¡]|ción|\b(cómo|los|las|el|una|del|mejor|herramienta|tus)\b"
 EN = r"\b(the|how|to|your|with|for|and|review|best|free|is|you|this)\b"
 OUTRO = (r"[Ѐ-ӿ֐-ۿऀ-๿぀-ヿ一-鿿가-힯]|[ơưđạảấầẩậắằẳặẹẻẽếềểễệ]"
-         r"|\b(kaise|karen|hindi|r[eé]union|comment utiliser|comment |wie |f[uü]r|nas[ıi]l|bagaimana|cara )\b")
+         r"|\b(kaise|karen|hindi|comment utiliser|comment |wie |f[uü]r|nas[ıi]l|bagaimana|cara )\b")
 
 
 def achar(padrao, texto):
