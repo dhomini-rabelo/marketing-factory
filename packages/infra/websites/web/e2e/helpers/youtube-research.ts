@@ -58,7 +58,7 @@ export async function saveYoutubeCollectionViaApi(
     competitors: BAKERY_COMPETITORS.map(({ name, channelUrl }) => ({ name, channelUrl, videos: 0 })),
     counts: { searches: 12, videos: 40, transcripts: 8, channels: 3, commentedVideos: 2 },
   }
-  const response = await request.put(`${API_URL}/projects/${projectId}/youtube-collection`, { data: collection })
+  const response = await request.put(`${API_URL}/projects/${projectId}/youtube-research/collection`, { data: collection })
   expect([HTTP_OK, HTTP_CREATED], await response.text()).toContain(response.status())
 }
 

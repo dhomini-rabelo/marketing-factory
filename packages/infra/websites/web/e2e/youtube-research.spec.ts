@@ -6,7 +6,7 @@ import {
   saveChannelViaApi,
   saveCompetitorsViaApi,
 } from '@e2e/helpers/project-api'
-import { expectPromptCopied, expectResearchLocked, findStep } from '@e2e/helpers/research-panel'
+import { expectPromptCopied, expectResearchLocked, findStep, PROMPT_PANEL_TITLE } from '@e2e/helpers/research-panel'
 import { uniqueName } from '@e2e/helpers/unique-name'
 import {
   BAKERY_COMPETITOR_NAMES,
@@ -64,7 +64,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(advancedTab).toHaveAttribute('aria-current', 'page')
       await expect(content).toContainText('Nenhuma pesquisa do YouTube gravada')
       await expect(chapterNav).toHaveCount(0)
-      await expect(content.getByRole('heading', { level: 2 })).toHaveCount(0)
+      await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE])
     })
 
     await test.step('gravação pela API: a tela passa a mostrar a pesquisa', async () => {
@@ -81,7 +81,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     await test.step('seis capítulos, na ordem, cada um com a pergunta e a resposta para os dois mercados', async () => {
       const labels = Object.values(CHAPTERS).map((chapter) => chapter.label)
       await expect(chapterNav.getByRole('button')).toHaveText(labels)
-      await expect(content.getByRole('heading', { level: 2 })).toHaveText(labels)
+      await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE, ...labels])
 
       for (const [chapterId, { label }] of Object.entries(CHAPTERS)) {
         const { opening } = chapters[chapterId as keyof typeof CHAPTERS]

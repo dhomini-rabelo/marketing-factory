@@ -1,7 +1,9 @@
 import { expect, type Locator, type Page } from '@playwright/test'
 
+export const PROMPT_PANEL_TITLE = 'Status da pesquisa e próximo passo'
+
 export function findResearchPanel(page: Page): Locator {
-  return page.getByRole('region', { name: 'Status da pesquisa e próximo passo', exact: true })
+  return page.getByRole('region', { name: PROMPT_PANEL_TITLE, exact: true })
 }
 
 export function findStep(page: Page, title: string): Locator {
