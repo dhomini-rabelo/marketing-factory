@@ -67,6 +67,15 @@ describe('summary chapter', () => {
     expect(reading).not.toHaveTextContent('não coletado: não achado')
   })
 
+  it('does not say nothing was left out when no page was read', () => {
+    const { web } = makeTiktokRoundData()
+    renderTiktokRound(<SummarySection />, { data: makeData({ web: { ...web, pages: [], notSearched: [] } }) })
+
+    const reading = screen.getByRole('region', { name: 'O que foi lido na web' })
+    expect(reading).toHaveTextContent('não coletado: nenhuma página aberta')
+    expect(reading).not.toHaveTextContent('nada ficou sem coletar')
+  })
+
   it('counts apart the pages that did not open', () => {
     const { web } = makeTiktokRoundData()
     const pages = [

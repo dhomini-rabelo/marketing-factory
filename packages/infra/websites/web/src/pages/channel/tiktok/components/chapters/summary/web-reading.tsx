@@ -1,6 +1,7 @@
 import type { TiktokWebResearch } from '@/api/models/tiktok-round-data'
 import { describeAbsence } from '@/pages/channel/tiktok/components/chapters/summary/describe-absence'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
+import { NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function WebReading({ web }: { web: TiktokWebResearch }) {
   const openedCount = web.pages.filter((page) => page.opened).length
@@ -25,7 +26,10 @@ export function WebReading({ web }: { web: TiktokWebResearch }) {
       </div>
       <div className="grid content-start gap-1.5 border-l border-line pl-6">
         <h4 className="text-[13px] font-bold">Não coletado na web</h4>
-        {web.notSearched.length === 0 && <p className="text-[12.5px] text-ink-2">nada ficou sem coletar</p>}
+        {openedCount === 0 && <p className="text-[12.5px] font-semibold text-attention">{NO_PAGE_OPENED}</p>}
+        {openedCount > 0 && web.notSearched.length === 0 && (
+          <p className="text-[12.5px] text-ink-2">nada ficou sem coletar</p>
+        )}
         <ul className="grid gap-1 text-[12.5px]">
           {web.notSearched.map(({ item, reason }, index) => (
             <li key={`${item}-${index}`}>
