@@ -93,6 +93,30 @@ describe('selectPostsToRead', () => {
     })
   })
 
+  it('takes five videos from each hashtag and three from each creator', () => {
+    const tab = (source: string) =>
+      grid(
+        InstagramLinkOrigin.VIDEO_TAB,
+        source,
+        [400, 300, 200, 100].map((videoTabViews) => ({ videoTabViews })),
+      )
+    const first = grid(InstagramLinkOrigin.HASHTAG, 'ainotes', empty(6))
+    const second = grid(InstagramLinkOrigin.HASHTAG, 'atadereuniao', empty(6))
+    const alpha = tab('alpha')
+    const beta = tab('beta')
+
+    const selected = select([...first, ...second, ...alpha, ...beta])
+
+    expect(codesOf(selected).sort()).toEqual(
+      codesOf([
+        ...first.slice(0, 5),
+        ...second.slice(0, 5),
+        ...alpha.slice(0, 3),
+        ...beta.slice(0, 3),
+      ]).sort(),
+    )
+  })
+
   it('takes the twelve latest posts of a competitor', () => {
     const old = grid(InstagramLinkOrigin.VIDEO_TAB, 'brand', empty(1), EIGHT_MONTHS_AGO)
     const recent = grid(InstagramLinkOrigin.VIDEO_TAB, 'brand', [
