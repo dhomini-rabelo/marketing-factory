@@ -31,9 +31,9 @@ export function CreatorsRealTable({ market, creators }: CreatorsRealTableProps) 
         <p className="text-[13px] text-ink-2">não achado nas páginas abertas</p>
       ) : (
         <WideTable label={`Criadores reais: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
-          {state.visibleItems.map(({ handle, niche, size, sizeDate, brands, evidence }) => (
+          {state.visibleItems.map(({ handle, niche, size, sizeDate, brands, evidence }, index) => (
             <ExpandableRow
-              key={handle}
+              key={`${handle}-${index}`}
               label={`Fonte de ${handle}`}
               actionLabel="fonte"
               cells={[

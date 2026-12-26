@@ -11,8 +11,8 @@ export function CreatorsMissingList({ creators }: { creators: TiktokRealCreator[
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1">
       <ul>
-        {state.visibleItems.map((creator) => (
-          <CreatorsMissingItem key={creator.handle} creator={creator} />
+        {state.visibleItems.map((creator, index) => (
+          <CreatorsMissingItem key={`${creator.handle}-${index}`} creator={creator} />
         ))}
       </ul>
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />

@@ -20,7 +20,7 @@ export function CreatorsFoundInBrazil() {
   return (
     <div className="grid gap-0.5 text-[12.5px] text-ink-2">
       <p className="font-semibold">Criadores do Brasil achados: {foundInBrazil}</p>
-      {searchedWords.length > 0 && <p>Palavras usadas na busca: {searchedWords.join(', ')}</p>}
+      {searchedWords.length > 0 && <p>Palavras usadas nas buscas dos dois mercados: {searchedWords.join(', ')}</p>}
     </div>
   )
 }

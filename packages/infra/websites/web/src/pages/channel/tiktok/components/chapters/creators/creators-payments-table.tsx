@@ -29,9 +29,9 @@ export function CreatorsPaymentsTable({ market, payments }: CreatorsPaymentsTabl
         <p className="text-[13px] text-ink-2">não achado nas páginas abertas</p>
       ) : (
         <DataTable label={`Quanto se paga: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
-          {state.visibleItems.map(({ payer, network, value, rule, evidence }) => (
+          {state.visibleItems.map(({ payer, network, value, rule, evidence }, index) => (
             <ExpandableRow
-              key={`${payer}|${network}|${value}`}
+              key={`${payer}|${network}|${value}|${index}`}
               label={`Fonte de ${payer}`}
               actionLabel="fonte"
               cells={[

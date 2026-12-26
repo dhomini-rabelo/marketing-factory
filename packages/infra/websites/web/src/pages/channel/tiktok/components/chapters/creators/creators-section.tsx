@@ -56,7 +56,7 @@ export function CreatorsSection() {
       <ChapterPart
         id="criadores-web"
         title="Citados em sites e notícias"
-        note="Até 5 por mercado. Só perfis profissionais públicos; o número de seguidores é o que a fonte diz, não conferido no TikTok."
+        note="Só perfis profissionais públicos; o número de seguidores é o que a fonte diz, não conferido no TikTok."
       >
         <CreatorsWebMentions mentions={webMentions} cited={cited} />
       </ChapterPart>

@@ -21,9 +21,9 @@ export function CreatorsVideoTable({ creators }: { creators: TiktokCreator[] }) 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <DataTable label="Criadores" columns={COLUMNS}>
-        {state.visibleItems.map((creator) => (
+        {state.visibleItems.map((creator, index) => (
           <ExpandableRow
-            key={creator.handle}
+            key={`${creator.handle}-${index}`}
             label={`Detalhe de ${creator.handle}`}
             cells={[
               <CreatorsVideoSummary creator={creator} />,

@@ -284,6 +284,8 @@ describe('TikTok creators chapter', () => {
   it('says when the web cites nobody in a market', () => {
     renderCreators()
 
+    expect(screen.queryByText(/Até 5 por mercado/)).not.toBeInTheDocument()
+
     expect(within(getPart('criadores-web')).getAllByText('não achado nas páginas abertas')).toHaveLength(2)
   })
 })
@@ -377,7 +379,7 @@ describe('TikTok creators chapter, profiles with a watched video', () => {
     const part = getPart('criadores-perfis')
 
     expect(within(part).getByText('Criadores do Brasil achados: 3')).toBeInTheDocument()
-    expect(within(part).getByText('Palavras usadas na busca: reunião, meeting notes')).toBeInTheDocument()
+    expect(within(part).getByText('Palavras usadas nas buscas dos dois mercados: reunião, meeting notes')).toBeInTheDocument()
     expect(within(getProfiles('Brasil')).getByText('procurado, nada encontrado')).toBeInTheDocument()
     expect(within(getProfiles('Brasil')).queryByText('@gringo')).not.toBeInTheDocument()
     expect(within(getProfiles('Exterior')).getByText('@gringo')).toBeInTheDocument()
