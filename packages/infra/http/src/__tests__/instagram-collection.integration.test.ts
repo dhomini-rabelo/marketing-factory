@@ -8,6 +8,15 @@ import type {
 } from '@infra/http/presenters/instagram-collection-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
+import {
+  makeCompetitorProfileRecord,
+  makeFullPost,
+  makeHashtagRecord,
+  makeLinkRecord,
+  makeSessionBlock,
+  sendPost,
+  sendSessionBlock,
+} from '@infra/http/__tests__/utils/instagram-client'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 
 const validProject = {
@@ -56,7 +65,7 @@ describe('instagram collection routes', () => {
 
   beforeEach(async () => {
     app.database.exec(
-      'DELETE FROM instagram_collections; DELETE FROM channel_findings; DELETE FROM channel_analyses; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+      'DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_collections; DELETE FROM channel_findings; DELETE FROM channel_analyses; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
     )
 
     const project = await sendJson<ProjectHttp>({
@@ -67,6 +76,13 @@ describe('instagram collection routes', () => {
     })
     projectId = project.body.id
   })
+
+  async function openTargetOfProject() {
+    await approveCompetitors()
+    const collection = await openCollection()
+
+    return { app, projectId, collectionId: collection.body.id }
+  }
 
   async function approveCompetitors() {
     await sendJson({
@@ -122,6 +138,99 @@ describe('instagram collection routes', () => {
       path: `/projects/${projectId}/channels/instagram`,
     })
   }
+
+  it('saves the reading in parts and reads it back complete', async () => {
+    const target = await openTargetOfProject()
+    const code = 'DgFw8w-xrJD'
+    const record = await makeCompetitorProfileRecord(target)
+    const post = makeFullPost(code)
+    const notRead = { 'facts.followers': 'the public page did not show it' }
+
+    await sendSessionBlock(target, makeSessionBlock(1, { records: [record, makeHashtagRecord()] }))
+    await sendSessionBlock(target, makeSessionBlock(2, { records: [makeLinkRecord(code)] }))
+    const first = await sendPost(target, code, {
+      ...post,
+      facts: { ...post.facts, followers: null, caption: null },
+      claudeReading: undefined,
+      notMeasured: {
+        ...notRead,
+        'facts.caption': 'not read yet',
+        'claudeReading.openingType': 'not classified yet',
+        'claudeReading.opening': 'not watched yet',
+        'claudeReading.structure': 'not watched yet',
+        'claudeReading.whyItWorked': 'not watched yet',
+        'claudeReading.comparedWith': 'not watched yet',
+      },
+    })
+    const second = await sendPost(target, code, {
+      ...post,
+      facts: { caption: post.facts.caption, followers: null },
+      notMeasured: notRead,
+    })
+    const progress = await getCollection(target.collectionId)
+
+    expect(first.status).toBe(201)
+    expect(first.body.facts.caption).toBeNull()
+    expect(first.body.notMeasured['facts.caption']).toBe('not read yet')
+    expect(second.status).toBe(200)
+    expect(second.body).toEqual({
+      code,
+      link: post.link,
+      account: post.account,
+      accountType: post.accountType,
+      language: post.language,
+      publishedAt: post.publishedAt,
+      publishedAtSource: post.publishedAtSource,
+      format: post.format,
+      readAt: post.readAt,
+      unavailableSince: null,
+      topics: post.topics,
+      facts: {
+        ...post.facts,
+        followers: null,
+        speech: null,
+        likesReadAt: post.readAt,
+        commentsReadAt: post.readAt,
+      },
+      claudeReading: post.claudeReading,
+      notMeasured: notRead,
+    })
+    expect(progress.body.steps[0].sessions).toBe(2)
+  })
+
+  it('refuses a value left out without the reason and saves nothing', async () => {
+    const target = await openTargetOfProject()
+    const code = 'DgFw8w-xrJD'
+    const post = makeFullPost(code)
+
+    const refused = await sendPost<ErrorBody>(target, code, {
+      ...post,
+      facts: { ...post.facts, followers: null, caption: undefined },
+      notMeasured: { 'facts.likes': 'hidden' },
+    })
+    const stored = app.database.prepare('SELECT COUNT(*) AS posts FROM instagram_posts').get()
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.code).toBe('VALIDATION_ERROR')
+    expect(refused.body.error.fields).toEqual([
+      {
+        field: 'facts.followers',
+        code: 'NOT_MEASURED_WITHOUT_REASON',
+        message: 'facts.followers is empty, give the reason in notMeasured',
+      },
+      {
+        field: 'facts.caption',
+        code: 'NOT_MEASURED_WITHOUT_REASON',
+        message: 'facts.caption is empty, give the reason in notMeasured',
+      },
+      {
+        field: 'facts.likes',
+        code: 'REASON_FOR_MEASURED_FIELD',
+        message: 'facts.likes has a value, remove its reason from notMeasured',
+      },
+    ])
+    expect(stored).toEqual({ posts: 0 })
+  })
 
   it('keeps two dated collections and leaves the channel analysis as it was', async () => {
     await approveCompetitors()

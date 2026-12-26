@@ -3,6 +3,7 @@ import { FieldErrorCode, FieldIssue } from '@domain/projects'
 import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
 const BODY_FIELD = 'body'
+const SPEECH_FIELD = 'facts.speech'
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
 export type FieldIssueHttp = { field: string; code: string; message: string }
@@ -61,6 +62,10 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} has an invalid option, use one of: ${issue.variables.join(', ')}`
   }
 
+  if (issue.code === FieldErrorCode.INVALID_OPTION && issue.field === SPEECH_FIELD) {
+    return `${issue.field} is only kept for posts of the competitor accounts, send the post without it`
+  }
+
   if (issue.code === FieldErrorCode.INVALID_OPTION) {
     return `${issue.field} has an invalid option`
   }
@@ -79,6 +84,14 @@ function buildFieldMessage(issue: FieldIssue): string {
 
   if (issue.code === CompetitorAnalysisErrorCode.DUPLICATED_NAME) {
     return `${issue.field} is duplicated in the list`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON) {
+    return `${issue.field} is empty, give the reason in notMeasured`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.REASON_FOR_MEASURED_FIELD) {
+    return `${issue.field} has a value, remove its reason from notMeasured`
   }
 
   if (issue.code === FieldErrorCode.INVALID_TITLE) {

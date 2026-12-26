@@ -1,4 +1,4 @@
-import { createID } from "@domain/base";
+import { createID } from '@domain/base'
 import {
   InstagramAccountType,
   InstagramClaudeReading,
@@ -10,51 +10,51 @@ import {
   InstagramPublishedAtSource,
   InstagramTopic,
   InstagramTopicOrigin,
-} from "@domain/competitor-analysis";
-import { toEnumMember } from "@infra/db/repos/_base/enum-member";
+} from '@domain/competitor-analysis'
+import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
 export type InstagramPostRecord = {
-  collectionId: string;
-  code: string;
-  link: string;
-  account: string | null;
-  publishedAt: string;
-  publishedAtSource: string;
-  format: string;
-  language: string | null;
-  readAt: string;
-  unavailableSince: string | null;
-  data: string;
-  notMeasured: string;
-};
+  collectionId: string
+  code: string
+  link: string
+  account: string | null
+  publishedAt: string
+  publishedAtSource: string
+  format: string
+  language: string | null
+  readAt: string
+  unavailableSince: string | null
+  data: string
+  notMeasured: string
+}
 
 export type InstagramPostTopicRecord = {
-  collectionId: string;
-  code: string;
-  topic: string;
-  confirmed: number;
-  reason: string;
-  origin: string;
-  source: string;
-};
+  collectionId: string
+  code: string
+  topic: string
+  confirmed: number
+  reason: string
+  origin: string
+  source: string
+}
 
 type StoredPostData = {
-  accountType: string | null;
-  facts: InstagramPostFacts;
-  claudeReading: InstagramClaudeReading;
-  followersReadAt: string | null;
-  publicPageViewsReadAt: string | null;
-  likesReadAt: string | null;
-  commentsReadAt: string | null;
-};
+  accountType: string | null
+  facts: InstagramPostFacts
+  claudeReading: InstagramClaudeReading
+  followersReadAt: string | null
+  publicPageViewsReadAt: string | null
+  likesReadAt: string | null
+  commentsReadAt: string | null
+}
 
 function toDate(value: string | null): Date | null {
-  return value === null ? null : new Date(value);
+  return value === null ? null : new Date(value)
 }
 
 export class InstagramPostMapper {
   static toDomain(record: InstagramPostRecord): InstagramPost {
-    const data = JSON.parse(record.data) as StoredPostData;
+    const data = JSON.parse(record.data) as StoredPostData
 
     return {
       collectionId: createID(record.collectionId),
@@ -62,18 +62,10 @@ export class InstagramPostMapper {
       link: record.link,
       account: record.account,
       accountType:
-        data.accountType === null
-          ? null
-          : toEnumMember(InstagramAccountType, data.accountType),
-      language:
-        record.language === null
-          ? null
-          : toEnumMember(InstagramLanguage, record.language),
+        data.accountType === null ? null : toEnumMember(InstagramAccountType, data.accountType),
+      language: record.language === null ? null : toEnumMember(InstagramLanguage, record.language),
       publishedAt: new Date(record.publishedAt),
-      publishedAtSource: toEnumMember(
-        InstagramPublishedAtSource,
-        record.publishedAtSource,
-      ),
+      publishedAtSource: toEnumMember(InstagramPublishedAtSource, record.publishedAtSource),
       format: toEnumMember(InstagramFormat, record.format),
       readAt: new Date(record.readAt),
       unavailableSince: toDate(record.unavailableSince),
@@ -84,7 +76,7 @@ export class InstagramPostMapper {
       likesReadAt: toDate(data.likesReadAt),
       commentsReadAt: toDate(data.commentsReadAt),
       notMeasured: JSON.parse(record.notMeasured) as Record<string, string>,
-    };
+    }
   }
 
   static toPersistence(post: InstagramPost): InstagramPostRecord {
@@ -109,7 +101,7 @@ export class InstagramPostMapper {
         commentsReadAt: post.commentsReadAt,
       }),
       notMeasured: JSON.stringify(post.notMeasured),
-    };
+    }
   }
 }
 
@@ -123,7 +115,7 @@ export class InstagramPostTopicMapper {
       reason: record.reason,
       origin: toEnumMember(InstagramTopicOrigin, record.origin),
       source: record.source,
-    };
+    }
   }
 
   static toPersistence(topic: InstagramPostTopic): InstagramPostTopicRecord {
@@ -131,6 +123,6 @@ export class InstagramPostTopicMapper {
       ...topic,
       collectionId: topic.collectionId.toValue(),
       confirmed: topic.confirmed ? 1 : 0,
-    };
+    }
   }
 }

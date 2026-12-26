@@ -1,14 +1,18 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import {
+  makeFullPost,
   makeHashtagRecord,
   makeLinkRecord,
   makePage,
+  makePostTopic,
   makeSessionBlock,
   openInstagramTarget,
   readCollectedLinks,
   readProgress,
   resetInstagramData,
+  sendPost,
   sendSessionBlock,
 } from '@infra/http/__tests__/utils/instagram-client'
 
@@ -35,6 +39,56 @@ describe('instagram collection completion', () => {
 
   beforeEach(() => {
     resetInstagramData(app)
+  })
+
+  it('completes a saved post and refuses to change what was already read', async () => {
+    const target = await openInstagramTarget(app)
+    const post = makeFullPost(FIRST_CODE)
+    const firstPost = {
+      ...post,
+      facts: { ...post.facts, ending: null },
+      notMeasured: { 'facts.ending': 'the video was not watched to the end' },
+    }
+
+    await sendPost(target, FIRST_CODE, firstPost)
+    const completed = await sendPost(target, FIRST_CODE, {
+      ...post,
+      topics: [post.topics[0], makePostTopic({ topic: 'transcription' })],
+    })
+    const changed = await sendPost<ErrorBody>(target, FIRST_CODE, {
+      ...post,
+      readAt: '2026-12-27T10:00:00.000Z',
+      account: 'another_account',
+      facts: { ...post.facts, caption: 'Another caption', likes: 60000 },
+    })
+    const reread = await sendPost(target, FIRST_CODE, {
+      ...post,
+      readAt: '2026-12-27T10:00:00.000Z',
+      facts: { ...post.facts, likes: 60000 },
+    })
+
+    expect(completed.status).toBe(200)
+    expect(completed.body.facts.ending).toBe(post.facts.ending)
+    expect(completed.body.notMeasured).toEqual({})
+    expect(completed.body.topics.map((topic) => topic.topic)).toEqual([
+      'ai-meeting-notes',
+      'transcription',
+    ])
+    expect(changed.status).toBe(409)
+    expect(changed.body.error.code).toBe('INSTAGRAM_PART_ALREADY_SAVED')
+    expect(changed.body.error.fields?.map((field) => field.field)).toEqual([
+      'account',
+      'facts.caption',
+    ])
+    expect(reread.status).toBe(200)
+    expect(reread.body.account).toBe(post.account)
+    expect(reread.body.facts).toMatchObject({
+      caption: post.facts.caption,
+      likes: 60000,
+      likesReadAt: '2026-12-27T10:00:00.000Z',
+    })
+    expect(reread.body.readAt).toBe(post.readAt)
+    expect(reread.body.topics).toHaveLength(2)
   })
 
   it('stays partial with the saved batches when the 120 pages run out', async () => {

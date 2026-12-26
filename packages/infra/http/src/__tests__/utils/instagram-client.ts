@@ -1,6 +1,7 @@
 import type { InstagramCollectionHttp } from '@infra/http/presenters/instagram-collection-presenter'
 import type { InstagramCollectionProgressHttp } from '@infra/http/presenters/instagram-collection-presenter'
 import type { InstagramCollectedLinksHttp } from '@infra/http/presenters/instagram-links-presenter'
+import type { InstagramPostHttp } from '@infra/http/presenters/instagram-post-presenter'
 import type { InstagramSessionHttp } from '@infra/http/presenters/instagram-session-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { TestApp } from '@infra/http/__tests__/utils/create-test-app'
@@ -35,7 +36,7 @@ export type InstagramTarget = {
 
 export function resetInstagramData(app: TestApp) {
   app.database.exec(
-    'DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+    'DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
   )
 }
 
@@ -151,5 +152,85 @@ export function readCollectedLinks(target: InstagramTarget) {
     baseUrl: target.app.baseUrl,
     method: 'GET',
     path: `${collectionPath(target)}/links`,
+  })
+}
+
+export const INSTAGRAM_COMPETITOR_HANDLE = 'otter.ai'
+
+export async function makeCompetitorProfileRecord(target: InstagramTarget) {
+  const competitors = await sendJson<{ competitors: { id: string }[] }>({
+    baseUrl: target.app.baseUrl,
+    method: 'GET',
+    path: `/projects/${target.projectId}/competitors`,
+  })
+
+  return {
+    type: 'profile',
+    handle: INSTAGRAM_COMPETITOR_HANDLE,
+    competitorId: competitors.body.competitors[0].id,
+    confirmationEvidence: 'https://otter.example',
+    language: 'en',
+  }
+}
+
+export function makeFullPost(code: string, overrides: Record<string, unknown> = {}) {
+  return {
+    link: `https://www.instagram.com/reel/${code}/`,
+    readAt: '2026-12-26T16:10:00.000Z',
+    account: 'alex_prompter',
+    accountType: 'creator',
+    language: 'en',
+    publishedAt: '2026-11-24T00:00:00.000Z',
+    publishedAtSource: 'link-code',
+    format: 'video',
+    topics: [makePostTopic()],
+    facts: {
+      followers: 1200,
+      publicPageViews: 954000,
+      likes: 54300,
+      comments: 8115,
+      durationSeconds: 42.1,
+      firstSentence: 'Stop taking notes',
+      caption: 'Meeting notes without typing',
+      captionHashtags: ['meetingnotes'],
+      mentionedBrands: [],
+      screenText: 'AI notes',
+      whatHappens: 'Shows the tool',
+      ending: 'Asks to follow',
+      speechLanguage: 'en',
+    },
+    claudeReading: {
+      openingType: 'command',
+      opening: 'Stop taking notes',
+      structure: 'problem and demo',
+      whyItWorked: 'clear promise',
+      comparedWith: 'other videos of the account',
+    },
+    notMeasured: {},
+    ...overrides,
+  }
+}
+
+export function makePostTopic(overrides: Record<string, unknown> = {}) {
+  return {
+    topic: 'ai-meeting-notes',
+    confirmed: true,
+    reason: 'position 3 in the grid',
+    origin: 'hashtag',
+    source: 'meetingnotes',
+    ...overrides,
+  }
+}
+
+export function sendPost<Body = InstagramPostHttp>(
+  target: InstagramTarget,
+  code: string,
+  post: object,
+) {
+  return sendJson<Body>({
+    baseUrl: target.app.baseUrl,
+    method: 'PUT',
+    path: `${collectionPath(target)}/posts/${code}`,
+    body: post,
   })
 }

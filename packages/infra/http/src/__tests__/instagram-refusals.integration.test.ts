@@ -1,0 +1,148 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import type { ErrorBody } from '@infra/http/middlewares/error-handler'
+import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
+import {
+  INSTAGRAM_COMPETITOR_HANDLE,
+  InstagramTarget,
+  makeCompetitorProfileRecord,
+  makeFullPost,
+  makePostTopic,
+  makeSessionBlock,
+  openInstagramTarget,
+  resetInstagramData,
+  sendPost,
+  sendSessionBlock,
+} from '@infra/http/__tests__/utils/instagram-client'
+import type { InstagramPostHttp } from '@infra/http/presenters/instagram-post-presenter'
+
+const CODE = 'DgFw8w-xrJD'
+
+const speech = [{ startSeconds: 0, endSeconds: 3.2, text: 'Stop taking notes' }]
+
+describe('instagram post refusals', () => {
+  let app: TestApp
+  let target: InstagramTarget
+
+  beforeAll(async () => {
+    app = await createTestApp()
+  })
+
+  afterAll(async () => {
+    await app.dispose()
+  })
+
+  beforeEach(async () => {
+    resetInstagramData(app)
+    target = await openInstagramTarget(app)
+  })
+
+  async function saveCompetitorProfile() {
+    const record = await makeCompetitorProfileRecord(target)
+
+    await sendSessionBlock(target, makeSessionBlock(1, { records: [record] }))
+  }
+
+  function countStoredRows() {
+    return app.database
+      .prepare(
+        `SELECT (SELECT COUNT(*) FROM instagram_posts) AS posts,
+                (SELECT COUNT(*) FROM instagram_post_topics) AS topics`,
+      )
+      .get()
+  }
+
+  function readRefusedFields(body: ErrorBody) {
+    return body.error.fields?.map((field) => field.field)
+  }
+
+  it.each([
+    ['videoFile', { videoFile: 'video.mp4' }],
+    ['videoUrl', { videoUrl: 'https://cdn.example/video.mp4' }],
+    ['facts.videoUrl', { facts: { videoUrl: 'https://cdn.example/video.mp4' } }],
+    ['facts.coverImage', { facts: { coverImage: 'https://cdn.example/cover.jpg' } }],
+    ['followersReadAt', { followersReadAt: '2026-12-26T16:10:00.000Z' }],
+    ['facts.publicPageViewsReadAt', { facts: { publicPageViewsReadAt: '2026-12-26' } }],
+    ['likesReadAt', { likesReadAt: '2026-12-26T16:10:00.000Z' }],
+    ['commentsReadAt', { commentsReadAt: '2026-12-26T16:10:00.000Z' }],
+  ])('refuses the unknown field %s and saves nothing', async (field, overrides) => {
+    const refused = await sendPost<ErrorBody>(target, CODE, makeFullPost(CODE, overrides))
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.code).toBe('VALIDATION_ERROR')
+    expect(readRefusedFields(refused.body)).toContain(field)
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
+  it('refuses the speech of a creator and saves nothing', async () => {
+    await saveCompetitorProfile()
+    const post = makeFullPost(CODE)
+
+    const refused = await sendPost<ErrorBody>(target, CODE, {
+      ...post,
+      facts: { ...post.facts, speech },
+    })
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.fields).toEqual([
+      {
+        field: 'facts.speech',
+        code: 'INVALID_OPTION',
+        message:
+          'facts.speech is only kept for posts of the competitor accounts, send the post without it',
+      },
+    ])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
+  it('keeps the speech of a competitor account, even without a topic', async () => {
+    await saveCompetitorProfile()
+    const post = makeFullPost(CODE, {
+      account: INSTAGRAM_COMPETITOR_HANDLE,
+      accountType: 'brand',
+      topics: [],
+    })
+
+    const saved = await sendPost(target, CODE, {
+      ...post,
+      facts: { ...post.facts, speech },
+    })
+
+    expect(saved.status).toBe(201)
+    expect(saved.body.facts.speech).toEqual(speech)
+    expect(saved.body.topics).toEqual([])
+  })
+
+  it.each([
+    ['null', null],
+    ['missing', undefined],
+    ['a text', 'yes'],
+  ])('refuses a topic whose confirmation is %s and saves nothing', async (_label, confirmed) => {
+    const refused = await sendPost<ErrorBody>(
+      target,
+      CODE,
+      makeFullPost(CODE, { topics: [makePostTopic({ confirmed })] }),
+    )
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toEqual(['topics[0].confirmed'])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
+  it('refuses a link of another post', async () => {
+    const refused = await sendPost<ErrorBody>(target, CODE, makeFullPost('DY5X72kxE-4'))
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toEqual(['link'])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
+  it('answers 404 for a collection that does not exist', async () => {
+    const refused = await sendPost<InstagramPostHttp>(
+      { ...target, collectionId: 'missing' },
+      CODE,
+      makeFullPost(CODE),
+    )
+
+    expect(refused.status).toBe(404)
+  })
+})

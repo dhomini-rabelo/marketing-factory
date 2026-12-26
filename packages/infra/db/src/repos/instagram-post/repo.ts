@@ -1,26 +1,26 @@
-import type { Database } from "better-sqlite3";
-import { ID } from "@domain/base";
+import type { Database } from 'better-sqlite3'
+import { ID } from '@domain/base'
 import {
   InstagramPostKey,
   InstagramPostRepository,
   InstagramPostState,
-} from "@domain/competitor-analysis";
+} from '@domain/competitor-analysis'
 import {
   InstagramPostMapper,
   InstagramPostRecord,
   InstagramPostTopicMapper,
   InstagramPostTopicRecord,
-} from "@infra/db/repos/instagram-post/mapper";
+} from '@infra/db/repos/instagram-post/mapper'
 
 const POST_COLUMNS = `
   collection_id AS collectionId, code, link, account, published_at AS publishedAt,
   published_at_source AS publishedAtSource, format, language, read_at AS readAt,
   unavailable_since AS unavailableSince, data, not_measured AS notMeasured
-`;
+`
 
 const TOPIC_COLUMNS = `
   collection_id AS collectionId, code, topic, confirmed, reason, origin, source
-`;
+`
 
 const UPSERT_POST = `
   INSERT INTO instagram_posts
@@ -34,33 +34,31 @@ const UPSERT_POST = `
     language = excluded.language, read_at = excluded.read_at,
     unavailable_since = excluded.unavailable_since, data = excluded.data,
     not_measured = excluded.not_measured
-`;
+`
 
 const DELETE_TOPICS = `
   DELETE FROM instagram_post_topics WHERE collection_id = ? AND code = ?
-`;
+`
 
 const INSERT_TOPIC = `
   INSERT INTO instagram_post_topics
     (collection_id, code, topic, confirmed, reason, origin, source)
   VALUES (@collectionId, @code, @topic, @confirmed, @reason, @origin, @source)
-`;
+`
 
 export class SqliteInstagramPostRepository extends InstagramPostRepository {
   constructor(private readonly database: Database) {
-    super();
+    super()
   }
 
   async findPost(key: InstagramPostKey): Promise<InstagramPostState | null> {
-    const collectionId = key.collectionId.toValue();
+    const collectionId = key.collectionId.toValue()
     const record = this.database
-      .prepare(
-        `SELECT ${POST_COLUMNS} FROM instagram_posts WHERE collection_id = ? AND code = ?`,
-      )
-      .get(collectionId, key.code) as InstagramPostRecord | undefined;
+      .prepare(`SELECT ${POST_COLUMNS} FROM instagram_posts WHERE collection_id = ? AND code = ?`)
+      .get(collectionId, key.code) as InstagramPostRecord | undefined
 
     if (!record) {
-      return null;
+      return null
     }
 
     const topicRecords = this.database
@@ -68,49 +66,41 @@ export class SqliteInstagramPostRepository extends InstagramPostRepository {
         `SELECT ${TOPIC_COLUMNS} FROM instagram_post_topics
          WHERE collection_id = ? AND code = ? ORDER BY rowid`,
       )
-      .all(collectionId, key.code) as InstagramPostTopicRecord[];
+      .all(collectionId, key.code) as InstagramPostTopicRecord[]
 
-    return this.toState(record, topicRecords);
+    return this.toState(record, topicRecords)
   }
 
   async listPosts(collectionId: ID): Promise<InstagramPostState[]> {
     const records = this.database
-      .prepare(
-        `SELECT ${POST_COLUMNS} FROM instagram_posts WHERE collection_id = ? ORDER BY rowid`,
-      )
-      .all(collectionId.toValue()) as InstagramPostRecord[];
+      .prepare(`SELECT ${POST_COLUMNS} FROM instagram_posts WHERE collection_id = ? ORDER BY rowid`)
+      .all(collectionId.toValue()) as InstagramPostRecord[]
     const topicRecords = this.database
       .prepare(
         `SELECT ${TOPIC_COLUMNS} FROM instagram_post_topics WHERE collection_id = ?
          ORDER BY rowid`,
       )
-      .all(collectionId.toValue()) as InstagramPostTopicRecord[];
+      .all(collectionId.toValue()) as InstagramPostTopicRecord[]
 
     return records.map((record) =>
       this.toState(
         record,
         topicRecords.filter((topic) => topic.code === record.code),
       ),
-    );
+    )
   }
 
   async savePost({ post, topics }: InstagramPostState): Promise<void> {
     const save = this.database.transaction(() => {
-      this.database
-        .prepare(UPSERT_POST)
-        .run(InstagramPostMapper.toPersistence(post));
-      this.database
-        .prepare(DELETE_TOPICS)
-        .run(post.collectionId.toValue(), post.code);
+      this.database.prepare(UPSERT_POST).run(InstagramPostMapper.toPersistence(post))
+      this.database.prepare(DELETE_TOPICS).run(post.collectionId.toValue(), post.code)
 
-      const insertTopic = this.database.prepare(INSERT_TOPIC);
+      const insertTopic = this.database.prepare(INSERT_TOPIC)
 
-      topics.forEach((topic) =>
-        insertTopic.run(InstagramPostTopicMapper.toPersistence(topic)),
-      );
-    });
+      topics.forEach((topic) => insertTopic.run(InstagramPostTopicMapper.toPersistence(topic)))
+    })
 
-    save.immediate();
+    save.immediate()
   }
 
   private toState(
@@ -119,9 +109,7 @@ export class SqliteInstagramPostRepository extends InstagramPostRepository {
   ): InstagramPostState {
     return {
       post: InstagramPostMapper.toDomain(record),
-      topics: topicRecords.map((topic) =>
-        InstagramPostTopicMapper.toDomain(topic),
-      ),
-    };
+      topics: topicRecords.map((topic) => InstagramPostTopicMapper.toDomain(topic)),
+    }
   }
 }
