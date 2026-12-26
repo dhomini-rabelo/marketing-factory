@@ -4,7 +4,12 @@ import { ModalDialog } from '@/layout/components/common/modal-dialog'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { OfficialVideoList } from '@/pages/youtube/components/chapters/content/official-video-list'
-import { formatCoverage, readVideoGroup, type VideoGroup } from '@/pages/youtube/utils/competitor-videos'
+import {
+  CHANNEL_NOT_COLLECTED_VIDEOS,
+  formatCoverage,
+  readVideoGroup,
+  type VideoGroup,
+} from '@/pages/youtube/utils/competitor-videos'
 
 const MAX_CARD_VIDEOS = 3
 
@@ -31,7 +36,9 @@ export function OfficialVideoCard({ group, competitor }: OfficialVideoCardProps)
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const texts = CARD_TEXTS[group]
   const videos = readVideoGroup(competitor, group)
-  const headline = group === 'outliers' ? videos.length : competitor.medianViews
+  const isNotCollected = competitor.videosListed === null
+  const outlierCount = isNotCollected ? null : videos.length
+  const headline = group === 'outliers' ? outlierCount : competitor.medianViews
 
   return (
     <article data-competitor={competitor.name} className="grid min-w-0 content-start gap-2.5 rounded-2 border border-line p-3">
@@ -48,7 +55,7 @@ export function OfficialVideoCard({ group, competitor }: OfficialVideoCardProps)
         <small className="text-[11.5px] text-ink-3">{formatCoverage(competitor)}</small>
       </header>
       {videos.length === 0 ? (
-        <p className="text-[13px] text-ink-3">{texts.empty}</p>
+        <p className="text-[13px] text-ink-3">{isNotCollected ? CHANNEL_NOT_COLLECTED_VIDEOS : texts.empty}</p>
       ) : (
         <OfficialVideoList videos={videos.slice(0, MAX_CARD_VIDEOS)} />
       )}

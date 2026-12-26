@@ -1,8 +1,10 @@
 import type { YoutubeCompetitor } from '@/api/models/youtube-research'
 import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
 import type { MetricCompetitor } from '@/pages/seo/utils/overview-columns'
+import { CHANNEL_NOT_COLLECTED } from '@/pages/youtube/utils/competitor-videos'
 
 function describeVideosRead(competitor: YoutubeCompetitor): string {
+  if (competitor.videosListed === null) return CHANNEL_NOT_COLLECTED
   const read = `${formatNumber(competitor.videosListed)} vídeos lidos`
   const reported = competitor.videosReported
   return reported === null ? read : `${read} de ${formatNumber(reported)} do canal`

@@ -31,8 +31,8 @@ function readStats(competitor: YoutubeCompetitor): ChannelStat[] {
 
 export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }) {
   const { channelUrl, videosListed, videosReported } = competitor
-  const isPartial = videosReported !== null && videosListed < videosReported
-  const isSmallShare = videosReported !== null && videosListed < videosReported * REPRESENTATIVE_SHARE
+  const isPartial = videosListed !== null && videosReported !== null && videosListed < videosReported
+  const isSmallShare = isPartial && videosListed < videosReported * REPRESENTATIVE_SHARE
 
   if (channelUrl === null) {
     return (
@@ -65,7 +65,11 @@ export function ChannelNumbers({ competitor }: { competitor: YoutubeCompetitor }
               : 'O ritmo e os números calculados valem só para os vídeos lidos.'}
           </p>
         )}
-        <p>A coleta leu só a aba de vídeos, sem Shorts nem transmissões ao vivo. As datas são aproximadas.</p>
+        <p>
+          {videosListed === null
+            ? 'Canal não coletado: a coleta não leu os vídeos deste canal.'
+            : 'A coleta leu só a aba de vídeos, sem Shorts nem transmissões ao vivo. As datas são aproximadas.'}
+        </p>
       </div>
     </DetailSection>
   )
