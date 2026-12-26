@@ -97,6 +97,12 @@ function readRecords(
   })
 }
 
+function highestViews(known: number | null, found: number | null) {
+  const measured = [known, found].filter((views) => views !== null)
+
+  return measured.length > 0 ? Math.max(...measured) : null
+}
+
 function readSearchResults(source: ResearchSource) {
   const rows = source.rows<SearchRow>(`
     SELECT video_id AS id, titulo AS title, canal AS channelName, canal_id AS channelId, views,
@@ -115,7 +121,7 @@ function readSearchResults(source: ResearchSource) {
 
   for (const row of rows) {
     const known = merged.get(row.id)
-    const views = Math.max(known?.views ?? 0, row.views ?? 0) || null
+    const views = highestViews(known?.views ?? null, row.views)
 
     merged.set(row.id, {
       id: row.id,
