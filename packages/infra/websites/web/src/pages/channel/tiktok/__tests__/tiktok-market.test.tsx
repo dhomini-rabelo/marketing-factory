@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   TiktokCertainty,
   TiktokEvidenceMarket,
@@ -85,6 +85,33 @@ describe('market chapter', () => {
     expect(brazil).not.toHaveTextContent('foreign lawyers use it')
     expect(within(abroad).getByText('foreign lawyers use it')).toBeVisible()
     expect(abroad).not.toHaveTextContent('brazilian lawyers use it')
+  })
+
+  it('keeps repeated alternatives, rules and uses as separate lines', () => {
+    const logError = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    const evidences = [makeTiktokWebEvidence()]
+    const alternative = {
+      name: 'notebook',
+      feature: 'notes by hand',
+      plan: 'free',
+      portuguese: 'yes',
+      limit: 'none',
+      evidences,
+    }
+    const rule = {
+      subject: Object.values(TiktokRuleSubject)[0],
+      point: 'say it is an ad',
+      origin: Object.values(TiktokRuleOrigin)[0],
+      evidence: evidences[0],
+    }
+    const use = { dimension: Object.values(TiktokUsageDimension)[0], label: 'law firms', evidences }
+
+    renderMarket({ alternatives: [alternative, alternative], rules: [rule, rule], usage: [use, use] })
+
+    expect(screen.getAllByText('notes by hand')).toHaveLength(2)
+    expect(screen.getAllByText('say it is an ad')).toHaveLength(2)
+    expect(logError).not.toHaveBeenCalled()
+    logError.mockRestore()
   })
 
   it('puts the size estimates side by side with the difference and no average', async () => {

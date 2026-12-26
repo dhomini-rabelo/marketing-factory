@@ -9,8 +9,8 @@ const isElsewhere = (evidence: TiktokWebEvidence) => !isBrazil(evidence)
 
 function toItems(usage: TiktokUsageEntry[], belongs: (evidence: TiktokWebEvidence) => boolean): OpenItem[] {
   return usage
-    .map(({ dimension, label, evidences }) => ({
-      id: `${dimension}:${label}`,
+    .map(({ dimension, label, evidences }, position) => ({
+      id: `${dimension}:${label}:${position}`,
       tag: dimension,
       title: label,
       evidences: evidences.filter(belongs),

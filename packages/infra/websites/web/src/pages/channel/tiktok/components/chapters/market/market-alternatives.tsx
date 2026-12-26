@@ -18,8 +18,8 @@ export function MarketAlternatives({ alternatives }: { alternatives: TiktokAlter
     <OpenTable
       label="Alternativas"
       columns={COLUMNS}
-      rows={alternatives.map((alternative) => ({
-        id: alternative.name,
+      rows={alternatives.map((alternative, position) => ({
+        id: `${alternative.name}:${position}`,
         cells: [
           alternative.name,
           alternative.feature,
