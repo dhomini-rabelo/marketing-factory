@@ -111,6 +111,7 @@ describe('TikTok content chapter, themes and hashtags', () => {
     expect(found).toHaveTextContent('atas2 de 3 (2 anúncios, 0 vídeos)')
     expect(absent).toHaveTextContent('buscado, mas não apareceu nos anúncios e vídeos anotados')
     expect(absent).not.toHaveTextContent('muita busca')
+    expect(absent).toHaveTextContent('sem essa marca')
     expect(screen.queryByRole('table', { name: 'Temas buscados: Exterior' })).not.toBeInTheDocument()
     expect(getPart('Temas')).toHaveTextContent('Exterior: não coletado: the tool does not let you pick the country')
   })

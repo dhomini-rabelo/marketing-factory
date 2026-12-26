@@ -43,7 +43,7 @@ export function ContentSearchedThemes() {
             <DataTable label={`Temas buscados: ${MARKET_LABELS[market]}`} columns={COLUMNS}>
               {crossed.map((searched, index) => (
                 <ContentSearchedThemeRow
-                  key={searched.theme.term}
+                  key={`${searched.theme.term}-${index}`}
                   searched={searched}
                   total={tally.total}
                   exampleIndex={crossed.slice(0, index).filter(({ match }) => match === searched.match).length}

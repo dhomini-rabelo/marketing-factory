@@ -9,6 +9,7 @@ import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-con
 const SHORTCUTS = [
   { id: 'conteudo-videos', label: 'Vídeos reais' },
   { id: 'conteudo-vetados', label: 'Vídeos vetados' },
+  { id: 'conteudo-estudos', label: 'Estudos' },
   { id: 'leitura', label: 'Leitura curta' },
   { id: 'temas', label: 'Temas' },
   { id: 'comunicacao', label: 'Comunicação' },

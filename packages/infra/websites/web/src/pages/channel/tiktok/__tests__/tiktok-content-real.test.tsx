@@ -180,6 +180,7 @@ describe('TikTok content chapter, opening', () => {
     expect(shortcuts.getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Vídeos reais',
       'Vídeos vetados',
+      'Estudos',
       'Leitura curta',
       'Temas',
       'Comunicação',

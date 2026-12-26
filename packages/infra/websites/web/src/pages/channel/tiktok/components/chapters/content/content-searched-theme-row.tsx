@@ -30,7 +30,7 @@ export function ContentSearchedThemeRow({ searched, total, exampleIndex }: Conte
         {isMissing(lowSupply) ? (
           <span className="italic text-attention">{describeMissing(lowSupply)}</span>
         ) : (
-          lowSupply && 'muita busca, poucos vídeos'
+          lowSupply ? 'muita busca, poucos vídeos' : 'sem essa marca'
         )}
       </td>
       <td className="py-1.5">

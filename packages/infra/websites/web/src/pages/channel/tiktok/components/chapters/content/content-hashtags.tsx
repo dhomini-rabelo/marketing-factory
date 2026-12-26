@@ -17,8 +17,8 @@ export function ContentHashtags({ market }: { market: TiktokMarket }) {
 
   return (
     <ul className="grid content-start gap-2">
-      {hashtags.map((hashtag) => (
-        <li key={hashtag.tag} className="grid gap-0.5 border-b border-line pb-2 text-[13px] last:border-b-0">
+      {hashtags.map((hashtag, index) => (
+        <li key={`${hashtag.tag}-${index}`} className="grid gap-0.5 border-b border-line pb-2 text-[13px] last:border-b-0">
           <p>
             <b className="mr-2 font-mono">{hashtag.tag}</b>
             <span className="text-ink-2">{hashtag.note}</span>
