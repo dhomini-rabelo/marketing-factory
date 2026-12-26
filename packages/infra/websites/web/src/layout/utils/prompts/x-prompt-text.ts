@@ -203,7 +203,7 @@ Perfil: ache a conta pelo link no site oficial; sem link, pela busca do X. Nome 
    - 10 é teto, não meta. Se houver mais, fundadores e direção primeiro. Ninguém com prova: representatives [] e etapa done.
    - Conferir pistas gasta até 15 posts no total: até 5 perfis descartados, com até 3 posts cada. Reabrir uma menção para ver o autor conta 1 desses 15.
    - Leitura em sequência, em cada pessoa: 10 vistos, em Mais recentes, do mais novo ao mais antigo, sem passar de period.start. Logada: from:{pessoa} -filter:replies until:{hoje − 6 dias}. Direto: from:{pessoa} -is:reply -is:retweet, com início em period.start e fim em {hoje − 6 dias}. Grave todos os originais, com source recent, até os sem relação com a empresa. Repost ou resposta que aparecer conta como visto e não entra.
-   - Em post com about other, grave text "" e textPt null: só data, formato e números.
+   - Em post com about other, grave text "" e textPt, theme, opening, video e whyItWorked null: só data, formato e números.
    - Aprofundamento, depois de ler as 10: escolha as 4 pessoas com mais posts sobre a empresa, o produto ou o mercado; empate, mais interações. Em cada uma, 10 vistos em Destaques. Logada: from:{pessoa} -filter:replies since:{ini} until:{fim+1}. Direto: from:{pessoa} -is:reply -is:retweet. Grave até 6, com source search, os de mais interações, sem about other e sem repetir os já gravados. Depois abra os 2 posts dela com mais interações, sem about other, e leia 4 respostas em cada.
    - Antes de fechar a etapa, escreva themes e uma primeira versão de positioning e summary, e preencha o theme dos posts da empresa e das pessoas.
 
