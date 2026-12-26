@@ -180,7 +180,7 @@ describe('ResearchStatusPanel analysis state', () => {
 
     await screen.findByLabelText('Prompt para o Claude Code')
     expect(analysisStep()).toHaveAttribute('data-analise', 'outdated')
-    expect(analysisStep()).toHaveTextContent('Análise desatualizada')
+    expect(analysisStep()).toHaveTextContent('mais nova que a análise de')
   })
 
   it('does not claim the analysis was not done when its read failed', async () => {

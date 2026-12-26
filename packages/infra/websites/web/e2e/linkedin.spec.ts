@@ -894,7 +894,7 @@ test.describe('linkedin channel page research status panel', () => {
     await openLinkedinPage(page, projectId)
 
     await expect(analysisStep(page)).toHaveAttribute('data-analise', 'outdated')
-    await expect(analysisStep(page)).toContainText('Análise desatualizada')
+    await expect(analysisStep(page)).toContainText('mais nova que a análise de')
     await expect(analysisStep(page)).toContainText('Próximo passo')
     await captureProof(page, 'r36-painel-desatualizada')
   })

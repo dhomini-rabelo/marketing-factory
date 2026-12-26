@@ -12,7 +12,7 @@ export function AnalysisRecommendationView({ recommendation }: { recommendation:
               <FindingMark kind={item.kind} />
               {item.title}
             </p>
-            <p className="whitespace-pre-line text-[13px] leading-snug">{item.text}</p>
+            {item.text && <p className="whitespace-pre-line text-[13px] leading-snug">{item.text}</p>}
             <p className="whitespace-pre-line text-[12px] text-ink-2">
               <b className="text-ink">Evidência:</b> {item.evidence}
             </p>

@@ -50,7 +50,7 @@ describe('buildAnalysisStatus', () => {
 
     expect(status.state).toBe('outdated')
     expect(status.label).toBe(
-      'Análise desatualizada: a coleta de 15/12/2026 é mais nova que a análise de 10/12/2026',
+      'Coleta de 15/12/2026 mais nova que a análise de 10/12/2026',
     )
   })
 })

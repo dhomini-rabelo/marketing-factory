@@ -30,7 +30,7 @@ export function buildAnalysisStatus({ request, latestCollectedAt }: BuildAnalysi
   if (outdated) {
     return {
       state: 'outdated',
-      label: `Análise desatualizada: a coleta de ${formatAnalysisDate(outdated.latestCollectedAt)} é mais nova que a análise de ${formatAnalysisDate(analysis.analyzedAt)}`,
+      label: `Coleta de ${formatAnalysisDate(outdated.latestCollectedAt)} mais nova que a análise de ${formatAnalysisDate(analysis.analyzedAt)}`,
     }
   }
 
