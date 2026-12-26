@@ -432,11 +432,11 @@ describe('quem fala pela empresa no X', () => {
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
 
     const card = within(await screen.findByRole('article', { name: 'Pessoas falam' }))
-    await user.click(card.getByText('Posts, sinais e limite'))
+    await user.click(card.getByRole('button', { name: /^\d+ provas?$/ }))
     await user.click(card.getByRole('button', { name: /Post da pessoa 11/ }))
 
-    const tab = screen.getByRole('region', { name: NAME })
-    const post = within(tab).getByText('Post da pessoa 11', { selector: 'blockquote p' })
+    const chapter = screen.getByRole('region', { name: 'Pessoas' })
+    const post = within(chapter).getByText('Post da pessoa 11', { selector: 'blockquote p' })
     const target = post.closest('tr') as HTMLElement
     const toggle = within(target).getByRole('button', { name: 'Detalhes do post de Pessoa 1' })
     const detail = document.getElementById(toggle.getAttribute('aria-controls') as string)

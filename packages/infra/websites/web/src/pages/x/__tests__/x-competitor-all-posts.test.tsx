@@ -176,7 +176,7 @@ describe('todos os posts do concorrente no X', () => {
     })
     const card = within(await screen.findByRole('article', { name: 'Post fraco' }))
 
-    await user.click(card.getByText('Posts, sinais e limite'))
+    await user.click(card.getByRole('button', { name: /^\d+ provas?$/ }))
     await user.click(card.getByRole('button', { name: /Post numero 1/ }))
 
     const element = screen.getByRole('region', { name: SECTION })

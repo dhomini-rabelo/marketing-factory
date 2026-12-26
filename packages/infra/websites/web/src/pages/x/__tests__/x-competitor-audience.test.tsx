@@ -144,7 +144,7 @@ describe('o que o público responde no X', () => {
     })
     const card = within(await screen.findByRole('article', { name: 'Responde pouco' }))
 
-    await user.click(card.getByText('Posts, sinais e limite'))
+    await user.click(card.getByRole('button', { name: /^\d+ provas?$/ }))
     await user.click(card.getByRole('button', { name: /amostra 2/ }))
 
     expect(screen.getByText('marca respondeu 1 de 2')).toHaveFocus()
