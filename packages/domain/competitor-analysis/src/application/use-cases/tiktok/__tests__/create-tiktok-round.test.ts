@@ -281,6 +281,54 @@ describe('CreateTiktokRoundUseCase', () => {
     ])
   })
 
+  it.each([
+    {
+      field: 'content.describedVideos[1].id',
+      repeat: ({ content }: TiktokRoundData) =>
+        content.describedVideos.push({ ...content.describedVideos[0], id: content.ads[0].id }),
+    },
+    {
+      field: 'competitors.ads[1].id',
+      repeat: ({ content, competitors }: TiktokRoundData) =>
+        competitors.ads.push({ ...competitors.ads[0], id: content.describedVideos[0].id }),
+    },
+    {
+      field: 'creators.fromTool[1].video.id',
+      repeat: ({ competitors, creators }: TiktokRoundData) => {
+        const [creator] = creators.fromTool
+        const video = { ...creator.video, id: competitors.ads[0].id }
+
+        creators.fromTool.push({ ...creator, video })
+      },
+    },
+  ])('refuses an id of another inspiration list in $field', async ({ field, repeat }) => {
+    const data = makeTiktokRoundData()
+    repeat(data)
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field,
+        code: TiktokRoundRule.DUPLICATED_INSPIRATION_ID,
+        variables: [expect.any(String)],
+      },
+    ])
+  })
+
+  it('reports each repetition of an id once, inside a list or across lists', async () => {
+    const data = makeTiktokRoundData()
+    const video = { ...data.content.describedVideos[0], id: data.content.ads[0].id }
+    data.content.describedVideos.push(video, { ...video })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields.map(({ field, code }) => [field, code])).toEqual([
+      ['content.describedVideos[2].id', TiktokRoundRule.DUPLICATED_ID],
+      ['content.describedVideos[1].id', TiktokRoundRule.DUPLICATED_INSPIRATION_ID],
+    ])
+  })
+
   it('counts a page repeated with a trailing slash, a fragment or capitals in the host only once', async () => {
     const data = withCompetitorPages(9)
     const lastPage = data.web.pages[data.web.pages.length - 1]

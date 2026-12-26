@@ -85,6 +85,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 |---|---|---|
 | `RULE_BROKEN` | `repeats query` | um item por número em `queries` |
 | `RULE_BROKEN` | `repeats the id` | `id` único em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, `creators.fromTool[].video`, `opportunities.crossReading`, `opportunities.gaps` |
+| `RULE_BROKEN` | `cannot share an id` | `id` diferente entre `content.ads`, `content.describedVideos`, `competitors.ads` e `creators.fromTool[].video`, as listas que `inspiredByIds` cita |
 | `TOO_MANY` | `web pages per round` | até 110 URLs diferentes em `web.pages` |
 | `TOO_MANY` | `web pages about` | até 9 URLs diferentes por concorrente em `web.pages` |
 | `TOO_MANY` | `web searches per round` | até 84 itens em `web.searches` |

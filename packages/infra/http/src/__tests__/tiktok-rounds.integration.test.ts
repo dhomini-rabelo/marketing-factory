@@ -341,6 +341,18 @@ describe('tiktok round routes', () => {
     ])
   })
 
+  it('refuses the same id in two lists a test can be inspired by', async () => {
+    const [ad] = buildTiktokRoundBody().content.ads
+
+    await expectRejected(changeBody(['competitors', 'ads', 0, 'id'], ad.id), [
+      [
+        'competitors.ads[0].id',
+        'RULE_BROKEN',
+        `repeats the id ${ad.id}, content.ads, content.describedVideos, competitors.ads and creators.fromTool[].video cannot share an id`,
+      ],
+    ])
+  })
+
   it('refuses an unknown field', async () => {
     await expectRejected(changeBody(['content', 'ads', 0, 'shares'], '10'), [
       ['content.ads[0].shares', 'UNKNOWN_FIELD', 'is not a field of this body, remove it'],

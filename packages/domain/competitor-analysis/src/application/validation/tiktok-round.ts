@@ -36,6 +36,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
   const issues = [
     ...checkQueryNumbers(data),
     ...checkDuplicatedIds(data),
+    ...checkInspirationIds(data),
     ...checkPagesLimit(data),
     ...checkCompetitorPagesLimit(data),
     ...checkSearchesLimit(data),
@@ -104,6 +105,40 @@ function checkDuplicatedIds(data: TiktokRoundData): FieldIssue[] {
             },
           ],
     )
+  })
+}
+
+function checkInspirationIds(data: TiktokRoundData): FieldIssue[] {
+  const inspirationLists = [
+    data.content.ads.map(({ id }, index) => ({ id, field: `content.ads[${index}].id` })),
+    data.content.describedVideos.map(({ id }, index) => ({
+      id,
+      field: `content.describedVideos[${index}].id`,
+    })),
+    data.competitors.ads.map(({ id }, index) => ({
+      id,
+      field: `competitors.ads[${index}].id`,
+    })),
+    data.creators.fromTool.map(({ video }, index) => ({
+      id: video.id,
+      field: `creators.fromTool[${index}].video.id`,
+    })),
+  ]
+  const earlierIds = new Set<string>()
+
+  return inspirationLists.flatMap((items) => {
+    const ids = items.map((item) => item.id)
+    const repeated = items.filter(
+      ({ id }, index) => earlierIds.has(id) && ids.indexOf(id) === index,
+    )
+
+    ids.forEach((id) => earlierIds.add(id))
+
+    return repeated.map(({ id, field }) => ({
+      field,
+      code: TiktokRoundRule.DUPLICATED_INSPIRATION_ID,
+      variables: [id],
+    }))
   })
 }
 
