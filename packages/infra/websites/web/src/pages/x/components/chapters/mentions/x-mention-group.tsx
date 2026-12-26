@@ -6,7 +6,7 @@ import {
   type XMentionEntry,
 } from '@/pages/x/utils/x-mention-groups'
 
-type XMentionGroupProps = {
+export type XMentionGroupProps = {
   title: string
   showAllLabel: string
   entries: XMentionEntry[]
@@ -17,6 +17,7 @@ type XMentionGroupProps = {
   isFocused: (entry: XMentionEntry) => boolean
   emptyText?: string
   children?: ReactNode
+  renderCardContent?: (entry: XMentionEntry) => ReactNode
 }
 
 export function XMentionGroupSection({
@@ -30,6 +31,7 @@ export function XMentionGroupSection({
   isFocused,
   emptyText,
   children,
+  renderCardContent,
 }: XMentionGroupProps) {
   const [isExpanded, setIsExpanded] = useState(false)
   const blocks = isByTopic
@@ -71,7 +73,9 @@ export function XMentionGroupSection({
                   competitor={entry.competitor}
                   showsCompany={showsCompany}
                   isFocusTarget={isFocusActive}
-                />
+                >
+                  {renderCardContent?.(entry)}
+                </XMentionCard>
               ))}
             </ul>
           </div>

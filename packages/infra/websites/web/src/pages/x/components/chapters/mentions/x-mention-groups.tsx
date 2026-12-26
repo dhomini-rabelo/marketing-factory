@@ -1,5 +1,7 @@
-import { XMentionGroup, XStage, XStageStatus, type XCompetitor } from '@/api/models/x'
+import { XMentionGroup, type XCompetitor } from '@/api/models/x'
+import { XMentionComparisons } from '@/pages/x/components/chapters/mentions/x-mention-comparisons'
 import { XMentionGroupSection } from '@/pages/x/components/chapters/mentions/x-mention-group'
+import { XMentionSwitches } from '@/pages/x/components/chapters/mentions/x-mention-switches'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   isXSwitchUnchecked,
@@ -90,10 +92,8 @@ export function XMentionGroups({
     )
   }
 
-  const read = competitors.filter((competitor) => competitor.mentions.length > 0)
-  const unchecked = read.filter((competitor) => isXSwitchUnchecked(competitor, indicators))
-  const isInterrupted = read.some(
-    (competitor) => competitor.stages[XStage.REPUTATION] === XStageStatus.INTERRUPTED,
+  const unchecked = competitors.filter(
+    (competitor) => competitor.mentions.length > 0 && isXSwitchUnchecked(competitor, indicators),
   )
 
   return GROUPS.map(({ id, title, showAll, isByTopic = false }) => {
@@ -105,33 +105,27 @@ export function XMentionGroups({
       return null
     }
 
-    const names = unchecked.map((competitor) => competitor.name).join(', ')
+    const section = { ...common, title, showAllLabel: showAll(items.length), entries: items }
+
+    if (isSwitches) {
+      return <XMentionSwitches key={id} {...section} unchecked={unchecked} />
+    }
+
+    if (id === XMentionGroup.COMPARISONS) {
+      return <XMentionComparisons key={id} {...section} />
+    }
 
     return (
       <XMentionGroupSection
-        {...common}
+        {...section}
         key={id}
-        title={title}
-        showAllLabel={showAll(items.length)}
-        entries={items}
         isByTopic={isByTopic}
         emptyText={
           isComplaints
             ? `Nenhuma queixa ${isFiltered ? 'com estes filtros' : 'nas menções lidas'}.`
             : undefined
         }
-      >
-        {isSwitches && unchecked.length > 0 && (
-          <p className="text-[13px] text-ink-2">
-            {items.length === 0 && !showsCompany
-              ? 'Ainda não conferido'
-              : `Ainda não conferido: ${names}`}
-          </p>
-        )}
-        {isSwitches && items.length > 0 && isInterrupted && (
-          <p className="text-[12px] text-ink-3">leitura interrompida</p>
-        )}
-      </XMentionGroupSection>
+      />
     )
   })
 }
