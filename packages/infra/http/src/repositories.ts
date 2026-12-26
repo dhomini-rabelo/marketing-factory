@@ -5,6 +5,7 @@ import {
   SqliteCompetitorRepository,
   SqliteDocumentRepository,
   SqliteInstagramCollectionRepository,
+  SqliteInstagramPostRepository,
   SqliteInstagramSessionRepository,
   SqliteLinkedinAnalysisRepository,
   SqliteLinkedinCompetitorRepository,
@@ -26,5 +27,6 @@ export const seoRoundRepository = new SqliteSeoRoundRepository(database)
 export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorRepository(database)
 export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
 export const instagramCollectionRepository = new SqliteInstagramCollectionRepository(database)
+export const instagramPostRepository = new SqliteInstagramPostRepository(database)
 export const instagramSessionRepository = new SqliteInstagramSessionRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)

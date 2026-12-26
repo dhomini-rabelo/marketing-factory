@@ -242,5 +242,31 @@ export function createSchema(database: Database): void {
       opened_video TEXT,
       PRIMARY KEY (collection_id, origin, source, code)
     );
+    CREATE TABLE IF NOT EXISTS instagram_posts (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      code TEXT NOT NULL,
+      link TEXT NOT NULL,
+      account TEXT,
+      published_at TEXT NOT NULL,
+      published_at_source TEXT NOT NULL,
+      format TEXT NOT NULL,
+      language TEXT,
+      read_at TEXT NOT NULL,
+      unavailable_since TEXT,
+      data TEXT NOT NULL,
+      not_measured TEXT NOT NULL,
+      PRIMARY KEY (collection_id, code)
+    );
+    CREATE TABLE IF NOT EXISTS instagram_post_topics (
+      collection_id TEXT NOT NULL,
+      code TEXT NOT NULL,
+      topic TEXT NOT NULL,
+      confirmed INTEGER NOT NULL,
+      reason TEXT NOT NULL,
+      origin TEXT NOT NULL,
+      source TEXT NOT NULL,
+      PRIMARY KEY (collection_id, code, topic),
+      FOREIGN KEY (collection_id, code) REFERENCES instagram_posts(collection_id, code)
+    );
   `)
 }
