@@ -1,4 +1,4 @@
-import type { TiktokWebEvidence } from '@/api/models/tiktok-round-data'
+import { TiktokEvidenceWarning, TiktokStatementKind, type TiktokWebEvidence } from '@/api/models/tiktok-round-data'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { EVIDENCE_MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
@@ -6,6 +6,8 @@ import { describeDate, isWebUrl } from '@/pages/channel/tiktok/utils/round-value
 
 export function WebEvidence({ evidence }: { evidence: TiktokWebEvidence }) {
   const { kind, statement, translation, sourceName, url, publishedAt, readAt, market, warnings } = evidence
+  const isUncheckedFact =
+    kind === TiktokStatementKind.FACT && warnings.includes(TiktokEvidenceWarning.UNCHECKED_QUOTE)
 
   return (
     <div className="grid gap-1">
@@ -13,7 +15,7 @@ export function WebEvidence({ evidence }: { evidence: TiktokWebEvidence }) {
       {translation && <p className="text-[12px] leading-snug text-ink-2">Tradução: {translation}</p>}
       <p className="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[11px] text-ink-3">
         <SourceMark kind="web" />
-        <KindChip kind={kind} />
+        {!isUncheckedFact && <KindChip kind={kind} />}
         {isWebUrl(url) ? (
           <a href={url} target="_blank" rel="noopener noreferrer" className="font-semibold text-brand">
             {sourceName}

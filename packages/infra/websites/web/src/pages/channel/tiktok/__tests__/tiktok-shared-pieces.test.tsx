@@ -67,6 +67,18 @@ describe('EvidenceView', () => {
     expect(container).toHaveTextContent('reaproveitado')
   })
 
+  it('does not mark as fact a quote that was not checked', () => {
+    const evidence = makeTiktokWebEvidence({
+      kind: TiktokStatementKind.FACT,
+      warnings: [TiktokEvidenceWarning.UNCHECKED_QUOTE],
+    })
+
+    const { container } = render(<EvidenceView evidence={evidence} />)
+
+    expect(container).toHaveTextContent('frase não conferida')
+    expect(screen.queryByText('Fato')).not.toBeInTheDocument()
+  })
+
   it('says "sem data" and does not link an address that is not from the web', () => {
     const evidence = makeTiktokWebEvidence({
       sourceName: 'Fonte',
