@@ -202,7 +202,9 @@ def preparar(pasta, padroes):
     por_id = {v['video_id']: v for v in videos}
     blocos, total, mantidos = [], 0, 0
     for (vid,) in con.execute('select distinct video_id from comentarios order by 1').fetchall():
-        v = por_id[vid]
+        v = por_id.get(vid)
+        if not v:  # comentários pedidos por id, sem os metadados do vídeo
+            continue
         linhas = []
         for c in con.execute('select * from comentarios where video_id=? order by coalesce(likes,0) desc, n', (vid,)):
             total += 1

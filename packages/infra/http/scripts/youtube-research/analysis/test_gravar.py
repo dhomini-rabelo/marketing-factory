@@ -113,6 +113,20 @@ class ProjetoQualquerTest(unittest.TestCase):
             self.assertEqual(con.execute('select marca from v_r_mencoes').fetchone()[0], 'padaria z')
             self.assertEqual(con.execute('select adequacao_projeto from v_r_criadores').fetchone()[0], 2)
 
+    def test_comentario_de_video_sem_metadados_nao_derruba_os_lotes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            origem = Path(tmp) / 'origem.json'
+            origem.write_text(json.dumps(PADARIA), encoding='utf-8')
+            with mock.patch.object(coletor, 'TRAVA', Path(tmp) / 'trava'), mock.patch('sys.stdout', new_callable=io.StringIO):
+                pasta = gerar_plano.criar(origem, '2030-05-10', Path(tmp) / 'coletas')[0]
+                coletar(pasta, coletor, selecionar)
+                with sqlite3.connect(pasta / 'pesquisa.sqlite') as con:
+                    con.execute("insert into comentarios values('semvideo001', 1, 'quanto custa?', 0, 0, 0, null)")
+                self.assertEqual(preparar_lotes.main(['--pasta', str(pasta)]), 0)
+            lotes = ''.join(a.read_text(encoding='utf-8') for a in (pasta / 'lotes').glob('comentarios-*.md'))
+            self.assertIn('vid00000001', lotes)
+            self.assertNotIn('semvideo001', lotes)
+
 
 if __name__ == '__main__':
     unittest.main()
