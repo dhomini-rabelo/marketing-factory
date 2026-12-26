@@ -20,7 +20,7 @@ export function YoutubePage() {
     <div className="grid content-start">
       <PageTitle channelName="YouTube" className={cn(isAdvancedTab && 'px-6')} />
       <PageTabBar label="Abas do YouTube" tabs={tabs} className={cn(isAdvancedTab && 'mx-6')} />
-      <main className={cn('grid content-start gap-9 px-9 pb-12 pt-6', isAdvancedTab && 'px-6 pt-4')}>
+      <main className={cn('grid content-start gap-9 pb-12', isAdvancedTab ? 'px-6 pt-4' : 'px-9 pt-6')}>
         {isAdvancedTab ? (
           <AdvancedResearch projectId={projectId} />
         ) : (

@@ -181,6 +181,9 @@ test.describe('pesquisa avançada do canal YouTube', () => {
         await page.reload()
         await expect(chapterNav).toBeVisible()
         await expectNoHorizontalOverflow(page)
+        const chapterBar = await chapterNav.locator('..').boundingBox()
+        const content = await page.getByRole('main').getByRole('main').boundingBox()
+        expect([chapterBar!.x, chapterBar!.width]).toEqual([content!.x, content!.width])
         const rowToggle = { name: /^(fonte|detalhe)$/ }
         await expect(page.getByRole('button', { ...rowToggle, expanded: false })).not.toHaveCount(0)
 
