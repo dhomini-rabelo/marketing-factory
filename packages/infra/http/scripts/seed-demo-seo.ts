@@ -130,7 +130,7 @@ function listCollectedNames(variant: SeoVariant): string[] {
   return variant === 'partial' ? names.slice(0, PARTIAL_COLLECTED_COUNT) : names
 }
 
-function subtractDays(date: string, days: number): string {
+export function subtractDays(date: string, days: number): string {
   const shifted = new Date(Date.parse(date) - days * MILLISECONDS_PER_DAY)
 
   return shifted.toISOString().slice(0, DATE_LENGTH)

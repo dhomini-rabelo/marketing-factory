@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { Channel, CompetitorRole } from '@domain/competitor-analysis'
+import { Channel, CompetitorRole, TiktokEvidenceWarning } from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ChannelAnalysisHttp, ChannelSummaryHttp } from '@infra/http/presenters/channel-analysis-presenter'
 import type { CompetitorHttp } from '@infra/http/presenters/competitor-presenter'
@@ -14,6 +14,7 @@ import type {
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { SearchSnapshotHttp, SearchSnapshotSummaryHttp } from '@infra/http/presenters/search-snapshot-presenter'
 import type { SeoRoundHttp, SeoRoundSummaryHttp } from '@infra/http/presenters/seo-round-presenter'
+import type { TiktokRoundHttp, TiktokRoundSummaryHttp } from '@infra/http/presenters/tiktok-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import {
@@ -28,6 +29,7 @@ import {
 } from './seed-demo-search-snapshot'
 
 const RESET_DATABASE_SQL = [
+  'DELETE FROM tiktok_rounds',
   'DELETE FROM linkedin_analyses',
   'DELETE FROM linkedin_competitors',
   'DELETE FROM search_snapshot_reasons',
@@ -454,6 +456,108 @@ describe('seed-demo script', () => {
         await expect(runSeed(['--coleta', 'Bancada', '--aprovada', '--seo-parcial', '--seo-rodadas'])).rejects.toMatchObject({ code: 1 })
         await expect(runSeed(['--coleta', 'Bancada', '--seo'])).rejects.toMatchObject({ code: 1 })
         await expect(runSeed(['--seo'])).rejects.toMatchObject({ code: 1 })
+      })
+    })
+
+    describe('with the tiktok flags', () => {
+      const COMPETITOR_NAMES = ['tl;dv', 'Fireflies.ai', 'Otter.ai', 'Fathom', 'MeetGeek', 'Tactiq']
+      const BODY_LIMIT_BYTES = 1_048_576
+
+      async function seedTiktok(flag: string) {
+        await runSeed(['--coleta', 'Bancada', '--aprovada', flag])
+        const projectId = await findProjectId('Bancada')
+        const list = await sendJson<{ rounds: TiktokRoundSummaryHttp[] }>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/channels/tiktok/rounds`,
+        })
+        return { projectId, rounds: list.body.rounds }
+      }
+
+      async function readRound(projectId: string | undefined, roundId: string) {
+        const round = await sendJson<TiktokRoundHttp>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/channels/tiktok/rounds/${roundId}`,
+        })
+        return round.body
+      }
+
+      it('saves the complete round, the six competitors and the first research with --tiktok', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok')
+
+        expect(rounds).toHaveLength(1)
+        const round = await readRound(projectId, rounds[0].id)
+        expect(round).toMatchObject({ status: 'complete', missingQueries: [] })
+        const { content, creators } = round.data
+        expect(content.ads.filter((ad) => ad.market === 'brazil')).toHaveLength(12)
+        expect(content.ads.filter((ad) => ad.market === 'abroad')).toHaveLength(12)
+        expect(creators.fromTool.filter((creator) => creator.market === 'brazil')).toHaveLength(8)
+        expect(Buffer.byteLength(JSON.stringify(round.data))).toBeLessThan(BODY_LIMIT_BYTES)
+
+        const competitors = await sendJson<{ competitors: CompetitorHttp[] }>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/competitors`,
+        })
+        expect(competitors.body.competitors.map((competitor) => competitor.name)).toEqual(COMPETITOR_NAMES)
+        expect(competitors.body.competitors.some((competitor) => competitor.incorrect)).toBe(false)
+
+        const channel = await sendJson<ChannelAnalysisHttp>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/channels/tiktok`,
+        })
+        expect(channel.body).toMatchObject({ channel: 'tiktok', score: 4 })
+      })
+
+      it('saves a round from fourteen days earlier and reuses its evidence with --tiktok-rodadas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-rodadas')
+
+        expect(rounds.map((round) => round.collectedAt)).toEqual(['2026-12-20', '2026-12-06'])
+        const newest = await readRound(projectId, rounds[0].id)
+        const previous = await readRound(projectId, rounds[1].id)
+        expect(previous.data.summary.conclusions).toHaveLength(5)
+        expect(newest.data.summary.conclusions).toHaveLength(6)
+        const reused = newest.data.summary.conclusions[0].evidences.filter(
+          (evidence) => evidence.origin === 'web' && evidence.warnings.includes(TiktokEvidenceWarning.REUSED),
+        )
+        expect(reused).toEqual([expect.objectContaining({ readAt: '2026-12-10' })])
+      })
+
+      it('saves a partial round without the TikTok One with --tiktok-parcial', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-parcial')
+
+        const round = await readRound(projectId, rounds[0].id)
+        expect(round.status).toBe('partial')
+        expect(round.missingQueries).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 27, 28])
+        expect(round.data.notCollected).toContainEqual({ item: 'TikTok One', reason: 'sem conta de anunciante' })
+        expect(round.data.creators.fromTool).toEqual([])
+        expect(round.data.content.ads.filter((ad) => ad.market === 'abroad')).toEqual([])
+        expect(round.data.opportunities.creatorsToContact).toEqual([])
+        expect(round.data.opportunities.tests.map((test) => test.inspiredByIds)).toEqual([['ad-2'], ['ad-6']])
+      })
+
+      it('saves the edge cases round with --tiktok-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+        const annotatedItems = [...data.content.ads, ...data.creators.fromTool]
+        expect(annotatedItems.filter((item) => item.market === 'brazil')).toHaveLength(4)
+        expect(data.summary.conclusions).toHaveLength(3)
+        expect(data.summary.explanation).toBeTruthy()
+      })
+
+      it.each([
+        [['--aprovada', '--tiktok', '--tiktok-parcial'], 'Use só uma variação de TikTok por vez'],
+        [['--tiktok'], '--tiktok só vale junto com --coleta e --aprovada'],
+        [['--aprovada', '--tiktok', '--seo'], 'Use --seo, --linkedin-posts ou --tiktok, um por vez'],
+        [['--aprovada', '--tiktok', '--linkedin-posts'], 'Use --seo, --linkedin-posts ou --tiktok, um por vez'],
+      ])('rejects %j', async (flags, message) => {
+        await expect(runSeed(['--coleta', 'Bancada', ...flags])).rejects.toMatchObject({
+          code: 1,
+          stderr: expect.stringContaining(message),
+        })
       })
     })
   })
