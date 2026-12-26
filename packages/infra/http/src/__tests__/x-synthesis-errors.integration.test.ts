@@ -73,7 +73,7 @@ describe('x synthesis errors', () => {
       ...competitor,
       mentions: competitor.mentions.map((mention) => ({
         ...mention,
-        speaker: { ...mention.speaker, interest: 'affiliate' },
+        speaker: { ...mention.speaker, interest: 'affiliate', evidence: 'Usa link de afiliado' },
       })),
     })
 

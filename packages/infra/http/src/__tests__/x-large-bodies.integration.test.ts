@@ -68,6 +68,17 @@ function buildLargeMentions() {
     rivals: ['Otter.ai'],
     metrics: { views: 100, likes: 1, replies: 0, reposts: 0, bookmarks: 0 },
     metricsApproximate: false,
+    speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
+    switch: null,
+    brandResponse: {
+      status: 'none_public',
+      by: null,
+      date: null,
+      url: null,
+      text: null,
+      textPt: null,
+    },
+    eventId: null,
   }))
 }
 

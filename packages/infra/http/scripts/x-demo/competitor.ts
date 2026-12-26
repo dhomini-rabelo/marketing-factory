@@ -57,6 +57,7 @@ function buildMentions({ company, companyIndex, collectedAt, rivals }: Competito
       stance: mention.stance,
       rivals: mention.stance === 'comparison' ? [rivals[index % rivals.length]] : [],
       speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
+      brandResponse: { status: 'none_public', by: null, date: null, url: null, text: null, textPt: null },
       metrics: buildMetrics(likes),
       metricsApproximate: false,
     }
@@ -180,6 +181,7 @@ export function buildCompetitorDocument(input: CompetitorInput) {
     mentionSearches: [`@${company.handle}`, `"${company.name}" reunião`, `"${company.name}" (vs OR alternativa)`].map(
       (query) => ({ query, status: 'done', resultsRead: 20, valid: 2 }),
     ),
+    brandReplySearch: { query: `from:${company.handle} filter:replies`, status: 'done', resultsRead: 15, valid: 0 },
     positioning: {
       promise: claim('Sair da reunião com o resumo pronto', 0),
       audience: claim('Times de vendas e de produto', 1),

@@ -18,9 +18,19 @@ import { InMemoryProjectRepository } from '@domain/competitor-analysis/applicati
 import { InMemoryXRoundRepository } from '@domain/competitor-analysis/application/__tests__/repositories/x-round'
 import { SaveXCompetitorUseCase } from '@domain/competitor-analysis/application/use-cases/x/save-x-competitor/save-x-competitor'
 import {
+  XBrandResponse,
+  XBrandResponseAuthor,
+  XBrandResponseStatus,
   XCollectionStatus,
   XCompetitorDocument,
   XCoverageStatus,
+  XEvent,
+  XEventKind,
+  XMentionSearch,
+  XSearchOutcome,
+  XSpeakerInterest,
+  XSpeakerRelation,
+  XSwitchStatus,
   XPostSource,
   XProfileStatus,
   XSearchStatus,
@@ -254,9 +264,10 @@ describe('SaveXCompetitorUseCase', () => {
         inside: XStageStatus.NOT_STARTED,
         conversations: XStageStatus.NOT_STARTED,
         mentions: XStageStatus.DONE,
-        reputation: XStageStatus.NOT_STARTED,
+        reputation: XStageStatus.DONE,
         people: XStageStatus.NOT_STARTED,
       },
+      brandReplySearch: null,
       recent: { ...base.recent, start: null, end: null },
       coverage: base.coverage.map((quarter) => ({
         ...quarter,
@@ -266,7 +277,7 @@ describe('SaveXCompetitorUseCase', () => {
     })
   }
 
-  it('accepts a brand without account after reading only the mentions', async () => {
+  it('accepts a brand without account after reading the mentions and the reputation', async () => {
     const response = await save(
       makeDocumentWithoutAccount({
         mentions: [makeXMention()],
@@ -292,6 +303,20 @@ describe('SaveXCompetitorUseCase', () => {
     })
 
     const issues = await listIssues(document)
+
+    expect(issues).toEqual(['status:INVALID_OPTION'])
+  })
+
+  it('refuses a complete collection without account that did not read the reputation', async () => {
+    const mentions = [makeXMention()]
+    const { stages } = makeDocumentWithoutAccount({ mentions })
+
+    const issues = await listIssues(
+      makeDocumentWithoutAccount({
+        mentions,
+        stages: { ...stages, reputation: XStageStatus.INTERRUPTED },
+      }),
+    )
 
     expect(issues).toEqual(['status:INVALID_OPTION'])
   })
@@ -337,7 +362,10 @@ describe('SaveXCompetitorUseCase', () => {
       brandReplySearch: _brandReplySearch,
       events: _events,
       ...base
-    } = makeXCompetitorDocument({ status: XCollectionStatus.PARTIAL })
+    } = makeXCompetitorDocument({
+      status: XCollectionStatus.PARTIAL,
+      stages: { ...makeXCompetitorDocument().stages, reputation: XStageStatus.INTERRUPTED },
+    })
 
     const response = await save(base as XCompetitorDocument)
 
@@ -617,5 +645,437 @@ describe('SaveXCompetitorUseCase', () => {
     await expect(save(withTopics(['fifteenth', 'sixteenth']))).rejects.toMatchObject({
       fields: [{ field: 'signals[1].topic', code: 'TOO_MANY_ITEMS' }],
     })
+  })
+})
+
+describe('SaveXCompetitorUseCase reputation and moments', () => {
+  const eventUrl = 'https://x.com/acme/status/100'
+
+  function partial(overrides: Partial<XCompetitorDocument>): Partial<XCompetitorDocument> {
+    return { status: XCollectionStatus.PARTIAL, ...overrides }
+  }
+
+  function withoutReputation(status: XStageStatus) {
+    const base = makeXCompetitorDocument()
+
+    return { ...base.stages, reputation: status }
+  }
+
+  function makeEvent(overrides: Partial<XEvent> = {}): XEvent {
+    return {
+      id: 'data-aug',
+      kind: XEventKind.INCIDENT,
+      date: '2026-08-11',
+      title: 'Data problem reported',
+      evidenceUrls: [eventUrl],
+      ...overrides,
+    }
+  }
+
+  function makeMentionSearch(overrides: Partial<XMentionSearch> = {}): XMentionSearch {
+    return {
+      query: 'acme',
+      status: XSearchStatus.DONE,
+      resultsRead: 0,
+      valid: 0,
+      purpose: null,
+      start: null,
+      end: null,
+      reachedLimit: null,
+      outcome: null,
+      ...overrides,
+    }
+  }
+
+  async function accept(overrides: Partial<XCompetitorDocument>) {
+    const response = await save(makeXCompetitorDocument(partial(overrides)))
+
+    return response.competitor.props.data
+  }
+
+  it('requires the reputation reading of every mention and post once the stage is done', async () => {
+    const unchecked = {
+      mentions: [makeXMention({ speaker: null, brandResponse: null })],
+      posts: [makeXPost({ isReply: null })],
+      brandReplySearch: null,
+    }
+
+    expect(await listIssues(partial(unchecked))).toEqual([
+      'mentions[0].speaker:REQUIRED',
+      'mentions[0].brandResponse:REQUIRED',
+      'posts[0].isReply:REQUIRED',
+      'brandReplySearch:REQUIRED',
+    ])
+    await expect(
+      accept({ ...unchecked, stages: withoutReputation(XStageStatus.INTERRUPTED) }),
+    ).resolves.toBeDefined()
+  })
+
+  it('refuses a speaker, a switch and a moment reference out of the rules', async () => {
+    const issues = await listIssues(
+      partial({
+        mentions: [
+          makeXMention({
+            speaker: { interest: 'fan' as never, relation: 'friend' as never, evidence: null },
+            switch: {
+              from: ' ',
+              to: 'a'.repeat(121),
+              reason: 'a'.repeat(161),
+              status: 'left' as never,
+            },
+            eventId: 'unknown',
+          }),
+          makeXMention({
+            speaker: {
+              interest: XSpeakerInterest.AFFILIATE,
+              relation: XSpeakerRelation.CUSTOMER,
+              evidence: 'a'.repeat(161),
+            },
+          }),
+        ],
+      }),
+    )
+
+    expect(issues).toEqual([
+      'mentions[1].url:DUPLICATED_POST',
+      'mentions[0].speaker.interest:INVALID_OPTION',
+      'mentions[0].speaker.relation:INVALID_OPTION',
+      'mentions[0].speaker.evidence:REQUIRED',
+      'mentions[0].switch.from:REQUIRED',
+      'mentions[0].switch.to:TOO_LONG',
+      'mentions[0].switch.reason:TOO_LONG',
+      'mentions[0].switch.status:INVALID_OPTION',
+      'mentions[0].eventId:UNKNOWN_REFERENCE',
+      'mentions[1].speaker.evidence:TOO_LONG',
+    ])
+  })
+
+  it('asks who answered, when and where only for a public answer of the brand', async () => {
+    const answer = (url: string, brandResponse: Partial<XBrandResponse>) =>
+      makeXMention({
+        url,
+        brandResponse: {
+          status: XBrandResponseStatus.NONE_PUBLIC,
+          by: null,
+          date: null,
+          url: null,
+          text: null,
+          textPt: null,
+          ...brandResponse,
+        },
+      })
+
+    const issues = await listIssues(
+      partial({
+        mentions: [
+          answer('https://x.com/i/status/1', { status: XBrandResponseStatus.REPLIED }),
+          answer('https://x.com/i/status/2', {
+            status: XBrandResponseStatus.NOT_CHECKED,
+            by: XBrandResponseAuthor.COMPANY,
+            date: '2026-11-21',
+            url: 'https://x.com/acme/status/900',
+            text: 'Sorry',
+            textPt: 'Desculpe',
+          }),
+          answer('https://x.com/i/status/3', {
+            status: XBrandResponseStatus.REPLIED,
+            by: 'bot' as never,
+            date: 'yesterday',
+            url: `https://x.com/acme/status/${'9'.repeat(100)}`,
+            text: 'a'.repeat(281),
+            textPt: 'a'.repeat(281),
+          }),
+          answer('https://x.com/i/status/4', { status: 'maybe' as never }),
+        ],
+      }),
+    )
+
+    expect(issues).toEqual([
+      'mentions[0].brandResponse.by:REQUIRED',
+      'mentions[0].brandResponse.date:REQUIRED',
+      'mentions[0].brandResponse.url:REQUIRED',
+      'mentions[1].brandResponse.by:INVALID_OPTION',
+      'mentions[1].brandResponse.date:INVALID_OPTION',
+      'mentions[1].brandResponse.url:INVALID_OPTION',
+      'mentions[1].brandResponse.text:INVALID_OPTION',
+      'mentions[1].brandResponse.textPt:INVALID_OPTION',
+      'mentions[2].brandResponse.by:INVALID_OPTION',
+      'mentions[2].brandResponse.date:INVALID_DATE',
+      'mentions[2].brandResponse.url:TOO_LONG',
+      'mentions[2].brandResponse.text:TOO_LONG',
+      'mentions[2].brandResponse.textPt:TOO_LONG',
+      'mentions[3].brandResponse.status:INVALID_OPTION',
+    ])
+  })
+
+  it('refuses moments that are repeated, out of the period or without a proof', async () => {
+    const issues = await listIssues(
+      partial({
+        posts: [makeXPost()],
+        events: [
+          makeEvent(),
+          makeEvent({
+            kind: 'party' as never,
+            date: '2025-01-01',
+            title: 'a'.repeat(161),
+            evidenceUrls: [],
+          }),
+          makeEvent({
+            id: 'a'.repeat(21),
+            date: 'August',
+            evidenceUrls: [
+              'https://x.com/acme',
+              `https://x.com/acme/status/${'9'.repeat(100)}`,
+            ],
+          }),
+        ],
+      }),
+    )
+
+    expect(issues).toEqual([
+      'events[1].id:DUPLICATED_NAME',
+      'events[1].kind:INVALID_OPTION',
+      'events[1].date:INVALID_DATE',
+      'events[1].title:TOO_LONG',
+      'events[1].evidenceUrls:REQUIRED',
+      'events[2].id:TOO_LONG',
+      'events[2].date:INVALID_DATE',
+      'events[2].evidenceUrls[0]:UNKNOWN_REFERENCE',
+      'events[2].evidenceUrls[1]:TOO_LONG',
+    ])
+  })
+
+  it('saves a switch, a public answer and a moment proven by a mention', async () => {
+    const mention = makeXMention({
+      speaker: {
+        interest: XSpeakerInterest.NONE_DECLARED,
+        relation: XSpeakerRelation.CUSTOMER,
+        evidence: 'I pay for the team plan',
+      },
+      switch: { from: 'Acme', to: 'Other', reason: null, status: XSwitchStatus.THREATENS },
+      brandResponse: {
+        status: XBrandResponseStatus.REPLIED,
+        by: XBrandResponseAuthor.COMPANY,
+        date: '2026-11-21',
+        url: 'https://x.com/acme/status/900',
+        text: null,
+        textPt: null,
+      },
+      eventId: 'data-aug',
+    })
+    const events = [makeEvent({ evidenceUrls: ['https://x.com/i/status/200'] })]
+
+    const saved = await accept({ mentions: [mention], events })
+
+    expect(saved.mentions).toEqual([mention])
+    expect(saved.events).toEqual(events)
+  })
+
+  it('refuses a search with a half period, an unknown purpose or an unexplained failure', async () => {
+    const issues = await listIssues(
+      partial({
+        mentionSearches: [
+          makeMentionSearch({ purpose: 'gossip' as never, start: '2026-01-01' }),
+          makeMentionSearch({ start: '2026-07-01', end: '2026-01-01' }),
+          makeMentionSearch({ end: '2026-07-01', outcome: 'broken' as never }),
+          makeMentionSearch({ outcome: XSearchOutcome.OPERATOR_FAILED }),
+        ],
+      }),
+    )
+
+    expect(issues).toEqual([
+      'mentionSearches[0].end:REQUIRED',
+      'mentionSearches[0].purpose:INVALID_OPTION',
+      'mentionSearches[1].end:INVALID_DATE',
+      'mentionSearches[2].start:REQUIRED',
+      'mentionSearches[2].outcome:INVALID_OPTION',
+      'limits.missing:REQUIRED',
+    ])
+  })
+
+  it('accepts a failed operator with its reason written down', async () => {
+    await expect(
+      accept({
+        mentionSearches: [makeMentionSearch({ outcome: XSearchOutcome.OPERATOR_FAILED })],
+        limits: {
+          postsSeen: 0,
+          notes: null,
+          missing: [{ field: 'mentionSearches', reason: 'OR returned nothing' }],
+        },
+      }),
+    ).resolves.toBeDefined()
+  })
+
+  it('takes a recent reading of ninety days', async () => {
+    const base = makeXCompetitorDocument()
+
+    const saved = await accept({
+      recent: { ...base.recent, start: '2026-09-27', end: '2026-12-26' },
+      posts: [makeXPost({ source: XPostSource.RECENT, publishedAt: '2026-09-27' })],
+    })
+
+    expect(saved.posts).toHaveLength(1)
+  })
+
+  const numbers = (length: number) => Array.from({ length }, (_, index) => index + 1)
+  const mentionsOf = (count: number) =>
+    numbers(count).map((index) => makeXMention({ url: `https://x.com/i/status/${index}` }))
+  const text = (length: number) => 'a'.repeat(length)
+  const link = (length: number) => eventUrl.replace(/100$/, '').padEnd(length, '9')
+  const switchWith = (change: { from?: string; to?: string; reason?: string }) => ({
+    mentions: [
+      makeXMention({
+        switch: {
+          from: 'Acme',
+          to: null,
+          reason: null,
+          status: XSwitchStatus.THREATENS,
+          ...change,
+        },
+      }),
+    ],
+  })
+  const answerWith = (answer: { url?: string; text?: string; textPt?: string }) => ({
+    mentions: [
+      makeXMention({
+        brandResponse: {
+          status: XBrandResponseStatus.REPLIED,
+          by: XBrandResponseAuthor.COMPANY,
+          date: '2026-11-21',
+          url: 'https://x.com/acme/status/900',
+          text: null,
+          textPt: null,
+          ...answer,
+        },
+      }),
+    ],
+  })
+
+  it.each([
+    {
+      name: 'mentions',
+      limit: 150,
+      issue: 'mentions:TOO_MANY_ITEMS',
+      build: (size: number) => ({ mentions: mentionsOf(size) }),
+    },
+    {
+      name: 'mention searches',
+      limit: 8,
+      issue: 'mentionSearches:TOO_MANY_ITEMS',
+      build: (size: number) => ({
+        mentionSearches: numbers(size).map(() => makeMentionSearch()),
+      }),
+    },
+    {
+      name: 'signals',
+      limit: 222,
+      issue: 'signals:TOO_MANY_ITEMS',
+      build: (size: number) => ({
+        posts: [makeXPost()],
+        signals: numbers(size).map((index) =>
+          makeXSignal({ id: `s${index}`, topic: 'Price', sourceUrl: eventUrl }),
+        ),
+      }),
+    },
+    {
+      name: 'moments',
+      limit: 12,
+      issue: 'events:TOO_MANY_ITEMS',
+      build: (size: number) => ({
+        posts: [makeXPost()],
+        events: numbers(size).map((index) => makeEvent({ id: `e${index}` })),
+      }),
+    },
+    {
+      name: 'proofs of a moment',
+      limit: 6,
+      issue: 'events[0].evidenceUrls:TOO_MANY_ITEMS',
+      build: (size: number) => ({
+        posts: [makeXPost()],
+        events: [makeEvent({ evidenceUrls: numbers(size).map(() => eventUrl) })],
+      }),
+    },
+    {
+      name: 'moment id',
+      limit: 20,
+      issue: 'events[0].id:TOO_LONG',
+      build: (size: number) => ({
+        posts: [makeXPost()],
+        events: [makeEvent({ id: text(size) })],
+      }),
+    },
+    {
+      name: 'speaker evidence',
+      limit: 160,
+      issue: 'mentions[0].speaker.evidence:TOO_LONG',
+      build: (size: number) => ({
+        mentions: [
+          makeXMention({
+            speaker: {
+              interest: XSpeakerInterest.AFFILIATE,
+              relation: XSpeakerRelation.CUSTOMER,
+              evidence: text(size),
+            },
+          }),
+        ],
+      }),
+    },
+    {
+      name: 'switch origin',
+      limit: 120,
+      issue: 'mentions[0].switch.from:TOO_LONG',
+      build: (size: number) => switchWith({ from: text(size) }),
+    },
+    {
+      name: 'switch destination',
+      limit: 120,
+      issue: 'mentions[0].switch.to:TOO_LONG',
+      build: (size: number) => switchWith({ to: text(size) }),
+    },
+    {
+      name: 'switch reason',
+      limit: 160,
+      issue: 'mentions[0].switch.reason:TOO_LONG',
+      build: (size: number) => switchWith({ reason: text(size) }),
+    },
+    {
+      name: 'brand answer text',
+      limit: 280,
+      issue: 'mentions[0].brandResponse.text:TOO_LONG',
+      build: (size: number) => answerWith({ text: text(size) }),
+    },
+    {
+      name: 'brand answer translation',
+      limit: 280,
+      issue: 'mentions[0].brandResponse.textPt:TOO_LONG',
+      build: (size: number) => answerWith({ textPt: text(size) }),
+    },
+    {
+      name: 'brand answer link',
+      limit: 120,
+      issue: 'mentions[0].brandResponse.url:TOO_LONG',
+      build: (size: number) => answerWith({ url: link(size) }),
+    },
+    {
+      name: 'moment title',
+      limit: 160,
+      issue: 'events[0].title:TOO_LONG',
+      build: (size: number) => ({
+        posts: [makeXPost()],
+        events: [makeEvent({ title: text(size) })],
+      }),
+    },
+    {
+      name: 'moment proof link',
+      limit: 120,
+      issue: 'events[0].evidenceUrls[0]:TOO_LONG',
+      build: (size: number) => ({
+        posts: [makeXPost({ url: link(size) })],
+        events: [makeEvent({ evidenceUrls: [link(size)] })],
+      }),
+    },
+  ])('accepts $name up to $limit and refuses one more', async ({ limit, issue, build }) => {
+    expect(await listIssues(partial(build(limit + 1)))).toContain(issue)
+    await expect(accept(build(limit))).resolves.toBeDefined()
   })
 })

@@ -127,6 +127,7 @@ export function buildCompanyPosts(input: CompanyPostsInput) {
       mentionedCompetitors: template.theme === 'Integrações' && rank % 4 === 0 ? [rivals[0]] : [],
       isPinned: plan.source === 'pinned',
       isRepost: false,
+      isReply: false,
       metrics: buildMetrics(plan.likes),
       metricsApproximate: isApproximate(plan.likes),
       opened,

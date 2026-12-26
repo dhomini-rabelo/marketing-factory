@@ -7,10 +7,12 @@ import {
   checkXReadings,
   checkXStages,
 } from '@domain/competitor-analysis/application/validation/x-competitor/collection'
+import { checkXEvents } from '@domain/competitor-analysis/application/validation/x-competitor/events'
+import { checkXNarrative } from '@domain/competitor-analysis/application/validation/x-competitor/findings'
 import {
+  checkXMentionSearches,
   checkXMentions,
-  checkXNarrative,
-} from '@domain/competitor-analysis/application/validation/x-competitor/findings'
+} from '@domain/competitor-analysis/application/validation/x-competitor/mentions'
 import {
   checkXPosts,
   checkXThemes,
@@ -25,7 +27,7 @@ import {
   XSignalOrigin,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 
-const MAX_SIGNALS = 132
+const MAX_SIGNALS = 222
 
 export function validateXCompetitor(input: {
   data: XInput<XCompetitorDocument>
@@ -49,6 +51,8 @@ export function validateXCompetitor(input: {
       isKnownSource: makeSourceMatcher(data),
     }),
     ...checkXMentions(data),
+    ...checkXMentionSearches(data),
+    ...checkXEvents(data),
     ...checkXNarrative(data),
     ...checkXRepresentatives(data),
     ...checkXLimits(data.limits),
