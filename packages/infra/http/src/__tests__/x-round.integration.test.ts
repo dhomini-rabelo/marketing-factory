@@ -18,6 +18,7 @@ import {
 } from '@infra/http/__tests__/utils/x-api'
 import {
   MEDIAN_KEY,
+  MENTION_URL,
   VIDEO_POST_URL,
   buildXCategory,
   buildXCreators,
@@ -25,6 +26,7 @@ import {
   buildXSynthesis,
   toStoredXDocument,
 } from '@infra/http/__tests__/utils/x-document-payloads'
+import { buildXPostUrl } from '@infra/http/__tests__/utils/x-payloads'
 import { saveXCompetitors, saveXDocuments } from '@infra/http/__tests__/utils/x-save'
 
 describe('x complete round', () => {
@@ -135,6 +137,59 @@ describe('x complete round', () => {
     expect(list.body.rounds).toEqual([
       expect.objectContaining({ id: round.id, status: 'complete' }),
     ])
+  })
+
+  it('keeps events, reputation and people through the whole round', async () => {
+    await saveCompetitors()
+    const filled = buildXFilledCompetitor((await readRound()).period)
+    const document = {
+      ...filled,
+      mentions: [
+        {
+          ...filled.mentions[0],
+          eventId: 'launch',
+          brandResponse: {
+            status: 'replied',
+            by: 'company',
+            date: '2026-11-03',
+            url: buildXPostUrl('tldview', '600'),
+            text: 'Welcome aboard',
+            textPt: 'Boas-vindas',
+          },
+        },
+      ],
+      brandReplySearch: {
+        ...filled.brandReplySearch,
+        resultsRead: 4,
+        valid: 1,
+        outcome: 'found',
+      },
+      events: [
+        {
+          id: 'launch',
+          kind: 'launch',
+          date: '2026-11-02',
+          title: 'Lançamento do resumo automático',
+          evidenceUrls: [VIDEO_POST_URL, MENTION_URL],
+        },
+      ],
+    }
+    const path = buildXCompetitorPath(round.path, 'tl;dv')
+
+    expect((await put(path, document)).status).toBe(200)
+    await put(`${round.path}/creators`, buildXCreators())
+    await put(`${round.path}/category`, buildXCategory())
+    await put(`${round.path}/synthesis`, buildXSynthesis())
+
+    const sent = toStoredXDocument(document)
+    const competitor = (await get<XCompetitorHttp>(path)).body
+
+    expect(competitor.stages).toMatchObject({ reputation: 'done', people: 'done' })
+    expect(competitor.events).toEqual(sent.events)
+    expect(competitor.mentions).toEqual(sent.mentions)
+    expect(competitor.brandReplySearch).toEqual(sent.brandReplySearch)
+    expect(competitor.representatives).toEqual(sent.representatives)
+    expect(await readRound()).toMatchObject({ status: 'complete', staleSynthesis: false })
   })
 
   it('answers 200 when creators, category and synthesis are saved again', async () => {
