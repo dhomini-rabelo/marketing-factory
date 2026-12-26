@@ -1,5 +1,12 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { TiktokEvidenceWarning } from '@domain/competitor-analysis'
+import {
+  TiktokChapterId,
+  TiktokCompetitorAd,
+  TiktokEvidenceWarning,
+  TiktokMarket,
+  TiktokVideoGroup,
+  TiktokWebPage,
+} from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type {
@@ -8,7 +15,7 @@ import type {
 } from '@infra/http/presenters/tiktok-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
-import { changeBody } from '@infra/http/__tests__/utils/change-body'
+import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
 import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
 
 const MEGABYTE = 1024 * 1024
@@ -19,6 +26,59 @@ type ExpectedRejection = [field: string, code: string, reason: string]
 const TONE_PATH = ['content', 'ads', 0, 'sheet', 'tone']
 const TONE_FIELD = 'content.ads[0].sheet.tone'
 const TONE_OPTIONS = 'must be one of: informal, neutro, formal, não dá para saber, { other }'
+
+const UNLISTED_URL = 'https://example.com/unlisted'
+const QUOTE_PATH = ['customers', 'points', 0, 'quotes', 0]
+const QUOTE_FIELD = 'customers.points[0].quotes[0]'
+
+function repeat<Item>(item: Item, length: number, change: (position: number) => Partial<Item>) {
+  return Array.from({ length }, (_, position) => ({ ...item, ...change(position) }))
+}
+
+function buildBodyWithPages(length: number, competitor: string | null) {
+  const body = buildTiktokRoundBody()
+  const extraPage: TiktokWebPage = { url: UNLISTED_URL, competitor, opened: true }
+
+  body.web.pages.push(
+    ...repeat(extraPage, length, (position) => ({
+      url: `https://example.com/page-${position}`,
+      opened: position % 2 === 0,
+    })),
+  )
+
+  return body
+}
+
+function buildBodyWithAds(marketAds: number, competitorAds: number) {
+  const body = buildTiktokRoundBody()
+  const [ad] = body.content.ads
+  const [competitorAd] = body.competitors.ads
+
+  body.content.ads = repeat(ad, marketAds, (position) => ({ id: `ad-${position + 1}` }))
+  body.competitors.ads = repeat<TiktokCompetitorAd>(competitorAd, competitorAds, (position) => ({
+    id: `competitor-ad-${position + 1}`,
+  }))
+
+  return body
+}
+
+function buildBodyWithCreators(brazil: number, abroad: number) {
+  const body = buildTiktokRoundBody()
+  const [creator] = body.creators.fromTool
+  const buildCreators = (market: TiktokMarket, length: number) =>
+    repeat(creator, length, (position) => ({
+      market,
+      handle: `${market}.${position}`,
+      video: { ...creator.video, id: `${market}-video-${position}` },
+    }))
+
+  body.creators.fromTool = [
+    ...buildCreators(TiktokMarket.BRAZIL, brazil),
+    ...buildCreators(TiktokMarket.ABROAD, abroad),
+  ]
+
+  return body
+}
 
 const validProject = {
   name: 'Demo',
@@ -275,6 +335,165 @@ describe('tiktok round routes', () => {
     expect(read.body.data).toEqual(body)
   })
 
+  it('refuses contact, bio and demographics of a creator and never returns them', async () => {
+    const body = buildTiktokRoundBody()
+    const [creator] = body.creators.fromTool
+    const personalData = { email: 'a@example.com', bio: 'Mãe de dois', demographics: '25 a 34' }
+    const removal = 'must not be stored, remove it and tell the user what was removed'
+    body.creators.fromTool = [{ ...creator, ...personalData }]
+
+    await expectRejected(
+      body,
+      Object.keys(personalData).map((key) => [
+        `creators.fromTool[0].${key}`,
+        'FORBIDDEN_FIELD',
+        removal,
+      ]),
+    )
+
+    body.creators.fromTool = [creator]
+    const created = await createRound(body)
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(JSON.stringify(read.body.data)).not.toMatch(/"(email|bio|demographics)":/)
+  })
+
+  it('refuses the ninth creator from Brazil and the fifth from abroad', async () => {
+    await expectRejected(buildBodyWithCreators(9, 5), [
+      ['creators.fromTool[8]', 'TOO_MANY', 'is above the limit of 8 creators for the market brazil'],
+      ['creators.fromTool[13]', 'TOO_MANY', 'is above the limit of 4 creators for the market abroad'],
+    ])
+
+    const created = await createRound(buildBodyWithCreators(8, 4))
+
+    expect(created.status).toBe(201)
+  })
+
+  it.each(['measured', 'sample', 'sourceName', 'url', 'period', 'country'])(
+    'refuses a study without %s',
+    async (field) => {
+      await expectRejected(changeBody(['content', 'studies', 0, field], undefined), [
+        [`content.studies[0].${field}`, 'REQUIRED', 'is required'],
+      ])
+    },
+  )
+
+  it.each([
+    { page: 'not listed', path: ['content', 'studies', 0, 'url'], value: UNLISTED_URL },
+    { page: 'listed as not opened', path: ['web', 'pages', 2, 'opened'], value: false },
+  ])('refuses a study whose page was $page', async ({ path, value }) => {
+    await expectRejected(changeBody(path, value), [
+      ['content.studies[0].url', 'RULE_BROKEN', 'was not opened in this round'],
+    ])
+  })
+
+  it.each([false, true])('accepts a reused study with offline %s', async (offline) => {
+    const body = buildTiktokRoundBody()
+    const [study] = body.content.studies
+    body.content.studies = [{ ...study, url: UNLISTED_URL, reused: true, offline }]
+
+    const created = await createRound(body)
+
+    expect(created.status).toBe(201)
+  })
+
+  it('keeps theme, pain and promise of an ad as hypotheses', async () => {
+    const sheetPath = ['content', 'ads', 0, 'sheet']
+    const fields = ['theme', 'pain', 'promise']
+    const facts = fields.reduce<unknown>(
+      (body, field) => changeBody([...sheetPath, field, 'kind'], 'fact', body),
+      buildTiktokRoundBody(),
+    )
+
+    await expectRejected(
+      facts,
+      fields.map((field) => [
+        `content.ads[0].sheet.${field}.kind`,
+        'INVALID_OPTION',
+        'must be one of: hypothesis',
+      ]),
+    )
+
+    const created = await createRound()
+    const read = await readRound(created.body.id)
+
+    expect(read.body.data.content.ads[0].sheet).toMatchObject({
+      theme: { kind: 'hypothesis' },
+      pain: { kind: 'hypothesis' },
+      promise: { kind: 'hypothesis' },
+    })
+  })
+
+  it.each<{ path: BodyPath; field: string }>([
+    { path: ['content', 'ads', 0, 'opening'], field: 'content.ads[0].opening' },
+    {
+      path: ['content', 'ads', 0, 'sheet', 'onScreenText'],
+      field: 'content.ads[0].sheet.onScreenText',
+    },
+  ])('accepts 200 characters and refuses 201 in $field', async ({ path, field }) => {
+    await expectRejected(changeBody(path, 'a'.repeat(201)), [
+      [field, 'TOO_LONG', 'must have at most 200 characters'],
+    ])
+
+    const created = await createRound(changeBody(path, 'a'.repeat(200)))
+
+    expect(created.status).toBe(201)
+  })
+
+  it.each([
+    { field: 'title', value: undefined },
+    { field: 'format', value: undefined },
+    { field: 'theme', value: undefined },
+    { field: 'tone', value: undefined },
+    { field: 'openingExample', value: undefined },
+    { field: 'inspiredByIds', value: undefined },
+    { field: 'inspiredByIds', value: [] },
+    { field: 'publications', value: undefined },
+    { field: 'metric', value: undefined },
+    { field: 'unknown', value: undefined },
+    { field: 'from', value: undefined },
+    { field: 'evidence', value: undefined },
+  ])('refuses a suggested test with $field as $value', async ({ field, value }) => {
+    await expectRejected(changeBody(['opportunities', 'tests', 0, field], value), [
+      [`opportunities.tests[0].${field}`, 'REQUIRED', 'is required'],
+    ])
+  })
+
+  it('accepts a complete suggested test of an account without history', async () => {
+    const created = await createRound()
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.opportunities.tests[0].accountHistory).toBeNull()
+  })
+
+  it.each(['tests', 'formats', 'creatorsToContact'] as const)(
+    'refuses a fourth item in the suggested %s',
+    async (list) => {
+      const buildBody = (length: number) => {
+        const body = buildTiktokRoundBody()
+        const [item] = body.opportunities[list]
+
+        return changeBody(['opportunities', list], Array(length).fill(item), body)
+      }
+
+      await expectRejected(buildBody(4), [
+        [`opportunities.${list}`, 'TOO_MANY', 'must have at most 3 items'],
+      ])
+
+      const created = await createRound(buildBody(3))
+
+      expect(created.status).toBe(201)
+    },
+  )
+
+  it.each(['url', 'readAt', 'market'])('refuses an evidence without %s', async (field) => {
+    await expectRejected(changeBody(['customers', 'blockers', 0, field], undefined), [
+      [`customers.blockers[0].${field}`, 'REQUIRED', 'is required'],
+    ])
+  })
+
   it.each([
     { support: 'a single evidence', evidenceCount: 1, warnings: [], sources: 1 },
     {
@@ -297,6 +516,192 @@ describe('tiktok round routes', () => {
         'RULE_BROKEN',
         `has ${sources} supporting sources, use at least 2 different pages or queries`,
       ],
+    ])
+  })
+
+  it('refuses the name of a customer in a quote', async () => {
+    await expectRejected(changeBody([...QUOTE_PATH, 'name'], 'Maria'), [
+      [`${QUOTE_FIELD}.name`, 'FORBIDDEN_FIELD', 'must not be stored'],
+    ])
+  })
+
+  it('refuses a quote of 201 characters', async () => {
+    await expectRejected(changeBody([...QUOTE_PATH, 'statement'], 'a'.repeat(201)), [
+      [`${QUOTE_FIELD}.statement`, 'TOO_LONG', 'must have at most 200 characters'],
+    ])
+  })
+
+  it('accepts 110 web pages, one cited in two chapters, and refuses the 111th', async () => {
+    await expectRejected(buildBodyWithPages(107, null), [
+      ['web.pages[110]', 'TOO_MANY', 'is above the limit of 110 web pages per round'],
+    ])
+
+    const body = buildBodyWithPages(106, null)
+    body.web.pages.push({ ...body.web.pages[0] })
+    const citedInTwoChapters = [
+      body.competitors.onTikTok[0].evidences[0].url,
+      body.opportunities.crossReading[0].customers.evidences[0].url,
+    ]
+    const created = await createRound(body)
+
+    expect(new Set(citedInTwoChapters)).toEqual(new Set([body.web.pages[0].url]))
+    expect(created.status).toBe(201)
+  })
+
+  it('refuses the tenth page about a competitor, counting the pages not opened', async () => {
+    await expectRejected(buildBodyWithPages(10, 'tl;dv'), [
+      ['web.pages[13]', 'TOO_MANY', 'is above the limit of 9 web pages about tl;dv'],
+    ])
+
+    const created = await createRound(buildBodyWithPages(9, 'tl;dv'))
+
+    expect(created.status).toBe(201)
+  })
+
+  it('refuses a cited page that is not listed', async () => {
+    await expectRejected(changeBody(['customers', 'blockers', 0, 'url'], UNLISTED_URL), [
+      [
+        'customers.blockers[0].url',
+        'RULE_BROKEN',
+        `${UNLISTED_URL} is not in web.pages, list the page there`,
+      ],
+    ])
+  })
+
+  it('keeps the original reading date of an evidence reused from an earlier round', async () => {
+    await createRound()
+    const body = buildTiktokRoundBody({ collectedAt: '2026-12-15' })
+    const [blocker] = body.customers.blockers
+    body.customers.blockers = [
+      {
+        ...blocker,
+        url: UNLISTED_URL,
+        readAt: '2026-11-01',
+        warnings: [TiktokEvidenceWarning.REUSED],
+      },
+    ]
+
+    const second = await createRound(body)
+    const read = await readRound(second.body.id)
+
+    expect(second.status).toBe(201)
+    expect(read.body.data.customers.blockers[0]).toMatchObject({
+      readAt: '2026-11-01',
+      warnings: ['reaproveitado'],
+    })
+  })
+
+  it('refuses the thirteenth ad of a market and the fourth ad of a competitor', async () => {
+    await expectRejected(buildBodyWithAds(13, 3), [
+      ['content.ads[12]', 'TOO_MANY', 'is above the limit of 12 ads for the market brazil'],
+    ])
+    await expectRejected(buildBodyWithAds(12, 4), [
+      ['competitors.ads[3]', 'TOO_MANY', 'is above the limit of 3 ads of tl;dv'],
+    ])
+
+    const created = await createRound(buildBodyWithAds(12, 3))
+
+    expect(created.status).toBe(201)
+  })
+
+  it.each<{ flaw: string; path: BodyPath; value: unknown; field: string }>([
+    {
+      flaw: 'without a link',
+      path: ['content', 'describedVideos', 0, 'evidence', 'url'],
+      value: undefined,
+      field: 'content.describedVideos[0].evidence.url',
+    },
+    {
+      flaw: 'with numbers nobody declared',
+      path: ['content', 'describedVideos', 0, 'numbers'],
+      value: '10 mil visualizações',
+      field: 'content.describedVideos[0].declaredBy',
+    },
+  ])('refuses a described video $flaw', async ({ path, value, field }) => {
+    await expectRejected(changeBody(path, value), [[field, 'REQUIRED', 'is required']])
+  })
+
+  it('requires the size date only of a confirmed creator', async () => {
+    const undated = changeBody(['creators', 'real', 0, 'sizeDate'], null)
+
+    await expectRejected(undated, [['creators.real[0].sizeDate', 'REQUIRED', 'is required']])
+
+    const created = await createRound(
+      changeBody(['creators', 'real', 0, 'confirmed'], false, undated),
+    )
+
+    expect(created.status).toBe(201)
+  })
+
+  it.each([
+    { example: 'an example evidence', evidence: { origin: 'example', statement: 'Ilustração' } },
+    {
+      example: 'an annotation marked as example',
+      evidence: {
+        origin: 'annotation',
+        kind: 'fact',
+        tool: 'Creative Center',
+        queryNumber: 2,
+        collectedAt: '2026-12-01',
+        url: null,
+        example: true,
+      },
+    },
+  ])('refuses a conclusion with $example', async ({ evidence }) => {
+    const body = changeBody(['summary', 'conclusions', 0, 'evidences', 2], {
+      ...evidence,
+      chapterId: TiktokChapterId.MARKET,
+    })
+
+    await expectRejected(body, [
+      ['summary.conclusions[0].evidences[2]', 'RULE_BROKEN', 'is an example'],
+    ])
+  })
+
+  it.each([
+    { mark: 'in the vetoed group', field: 'group', value: TiktokVideoGroup.BANNED },
+    {
+      mark: 'carrying a veto',
+      field: 'banned',
+      value: { by: 'TikTok', reason: 'Propaganda enganosa', country: 'Brasil' },
+    },
+  ])('refuses a test inspired by a video $mark', async ({ field, value }) => {
+    const vetoed = changeBody(['content', 'describedVideos', 0, field], value)
+    const inspiration = ['opportunities', 'tests', 0, 'inspiredByIds']
+
+    await expectRejected(changeBody(inspiration, ['video-1'], vetoed), [
+      [
+        'opportunities.tests[0].inspiredByIds[0]',
+        'RULE_BROKEN',
+        'points to the vetoed video video-1',
+      ],
+    ])
+  })
+
+  it.each<{ path: BodyPath; field: string }>([
+    {
+      path: ['opportunities', 'tests', 0, 'inspiredByIds', 0],
+      field: 'opportunities.tests[0].inspiredByIds[0]',
+    },
+    {
+      path: ['opportunities', 'formats', 0, 'conclusionId'],
+      field: 'opportunities.formats[0].conclusionId',
+    },
+    {
+      path: ['opportunities', 'creatorsToContact', 0, 'conclusionId'],
+      field: 'opportunities.creatorsToContact[0].conclusionId',
+    },
+    {
+      path: ['opportunities', 'gaps', 0, 'crossReadingId'],
+      field: 'opportunities.gaps[0].crossReadingId',
+    },
+    {
+      path: ['opportunities', 'tests', 0, 'from', 'id'],
+      field: 'opportunities.tests[0].from.id',
+    },
+  ])('refuses an id that does not exist in $field', async ({ path, field }) => {
+    await expectRejected(changeBody(path, 'missing-id'), [
+      [field, 'RULE_BROKEN', 'points to missing-id, which does not exist in this round'],
     ])
   })
 })
