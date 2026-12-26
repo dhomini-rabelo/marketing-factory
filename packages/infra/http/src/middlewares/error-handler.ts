@@ -171,7 +171,7 @@ export function listSchemaIssues(error: ZodError): FieldIssue[] {
   return [...fields].map((field) => ({ field, code: FieldErrorCode.REQUIRED }))
 }
 
-function formatIssuePath(path: PropertyKey[]): string {
+export function formatIssuePath(path: PropertyKey[]): string {
   if (path.length === 0) {
     return 'body'
   }
