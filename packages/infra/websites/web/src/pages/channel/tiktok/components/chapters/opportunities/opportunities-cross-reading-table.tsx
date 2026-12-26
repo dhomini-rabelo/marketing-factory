@@ -1,6 +1,6 @@
 import { TiktokEvidenceMarket, TiktokMarket, type TiktokCrossReadingRow } from '@/api/models/tiktok-round-data'
 import { OpportunitiesClaimBlock } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-claim-block'
-import { EMPTY_QUOTES_TEXT } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
+import { describeEmptyQuotes } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
 import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
@@ -22,12 +22,12 @@ const COLUMNS = [
   { label: '', width: 36 },
 ]
 
-function readCustomerVoice({ market, customers }: TiktokCrossReadingRow) {
+function readCustomerVoice({ market, customers }: TiktokCrossReadingRow, emptyQuotes: string) {
   if (market !== TiktokMarket.BRAZIL) return customers
 
   const evidences = customers.evidences.filter((evidence) => evidence.market === TiktokEvidenceMarket.BRAZIL)
 
-  return evidences.length > 0 ? { text: customers.text, evidences } : { text: EMPTY_QUOTES_TEXT[market], evidences }
+  return evidences.length > 0 ? { text: customers.text, evidences } : { text: emptyQuotes, evidences }
 }
 
 export function OpportunitiesCrossReadingTable({ market }: { market: TiktokMarket }) {
@@ -46,7 +46,7 @@ export function OpportunitiesCrossReadingTable({ market }: { market: TiktokMarke
       </p>
       <DataTable label={`Leitura cruzada ${MARKET_LABELS[market]}`} columns={COLUMNS}>
         {state.visibleItems.map((row) => {
-          const customers = readCustomerVoice(row)
+          const customers = readCustomerVoice(row, describeEmptyQuotes(round, market))
 
           return (
             <ExpandableRow

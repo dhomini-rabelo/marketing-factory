@@ -201,6 +201,18 @@ describe('opportunities chapter: cross reading', () => {
     expect(brazil.queryByText('i forget')).not.toBeInTheDocument()
   })
 
+  it('says nothing was collected for the Brazilian quotes when no page was opened', () => {
+    renderOpportunities({
+      openedPages: [],
+      opportunities: { crossReading: [makeRow({ customers: { text: 'people abroad forget', evidences: [] } })] },
+    })
+
+    const brazil = readMarket('Brasil')
+
+    expect(brazil.getByText('não coletado: nenhuma página aberta')).toBeInTheDocument()
+    expect(brazil.queryByText('sem frase brasileira achada')).not.toBeInTheDocument()
+  })
+
   it('reaches all 8 rows of a market', async () => {
     renderOpportunities({
       opportunities: {
