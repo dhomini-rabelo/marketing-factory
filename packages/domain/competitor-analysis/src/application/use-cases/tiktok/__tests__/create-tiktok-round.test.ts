@@ -1,0 +1,435 @@
+import { createID } from '@domain/base'
+import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
+import {
+  makeTiktokAd,
+  makeTiktokAnnotationEvidence,
+  makeTiktokCompetitorAd,
+  makeTiktokCreator,
+  makeTiktokDescribedVideo,
+  makeTiktokRoundData,
+  makeTiktokStudy,
+  makeTiktokUrl,
+  makeTiktokWebEvidence,
+} from '@domain/competitor-analysis/application/__tests__/factories/tiktok-round'
+import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
+import { InMemoryTiktokRoundRepository } from '@domain/competitor-analysis/application/__tests__/repositories/tiktok-round'
+import {
+  TiktokRoundRejectedError,
+  TiktokRoundRule,
+} from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
+import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis/application/use-cases/tiktok/create-tiktok-round'
+import {
+  TiktokChapterId,
+  TiktokEvidence,
+  TiktokEvidenceWarning,
+  TiktokMarket,
+  TiktokRoundData,
+  TiktokTestOrigin,
+  TiktokVideoGroup,
+} from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
+import { Project } from '@domain/projects'
+import { beforeEach, describe, expect, it } from 'vitest'
+
+function times<Item>(count: number, make: (position: number) => Item): Item[] {
+  return Array.from({ length: count }, (_, position) => make(position))
+}
+
+function makePage(competitor: string | null = null) {
+  return { url: makeTiktokUrl(), competitor, opened: true }
+}
+
+function withDistinctPages(count: number): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  data.web.pages.push(...times(count - data.web.pages.length, () => makePage()))
+
+  return data
+}
+
+function withCompetitorPages(count: number): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  data.web.pages.push(...times(count, () => makePage('Otter')))
+
+  return data
+}
+
+function withSearches(count: number): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  data.web.searches = times(count, () => ({ text: 'meeting notes', competitor: null }))
+
+  return data
+}
+
+function withAds(count: number): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  const [ad] = data.content.ads
+  data.content.ads = [
+    { ...ad, market: TiktokMarket.BRAZIL },
+    ...times(count - 1, () => makeTiktokAd({ market: TiktokMarket.BRAZIL })),
+  ]
+
+  return data
+}
+
+function withCompetitorAds(count: number): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  data.competitors.ads = times(count, () => makeTiktokCompetitorAd({ advertiser: 'Otter' }))
+
+  return data
+}
+
+function withCreators(market: TiktokMarket) {
+  return (count: number): TiktokRoundData => {
+    const data = makeTiktokRoundData()
+    data.creators.fromTool = times(count, () => makeTiktokCreator({ market }))
+
+    return data
+  }
+}
+
+function withConclusionEvidences(evidences: TiktokEvidence[]): TiktokRoundData {
+  const data = makeTiktokRoundData()
+  data.summary.conclusions[0].evidences = evidences.map((evidence) => ({
+    ...evidence,
+    chapterId: TiktokChapterId.MARKET,
+  }))
+  data.web.pages.push(
+    ...evidences.flatMap((evidence) =>
+      evidence.origin === 'web' ? [{ url: evidence.url, competitor: null, opened: true }] : [],
+    ),
+  )
+
+  return data
+}
+
+describe('CreateTiktokRoundUseCase', () => {
+  let projectRepository: InMemoryProjectRepository
+  let tiktokRoundRepository: InMemoryTiktokRoundRepository
+  let project: Project
+  let sut: CreateTiktokRoundUseCase
+
+  beforeEach(() => {
+    projectRepository = new InMemoryProjectRepository()
+    tiktokRoundRepository = new InMemoryTiktokRoundRepository()
+    project = makeProject()
+    projectRepository.items.push(project)
+    sut = new CreateTiktokRoundUseCase({
+      project: projectRepository,
+      tiktokRound: tiktokRoundRepository,
+    })
+  })
+
+  function create(data: TiktokRoundData) {
+    return sut.execute({ projectId: project.id.toValue(), data })
+  }
+
+  async function listRejectedFields(data: TiktokRoundData) {
+    const error: unknown = await create(data).catch((reason: unknown) => reason)
+
+    expect(error).toBeInstanceOf(TiktokRoundRejectedError)
+
+    return (error as TiktokRoundRejectedError).fields
+  }
+
+  it('stores the round of the project with one date for creation and saving', async () => {
+    const data = makeTiktokRoundData()
+
+    const round = await create(data)
+
+    expect(tiktokRoundRepository.rounds).toEqual([round])
+    expect(round.props.projectId.isEqual(project.id)).toBe(true)
+    expect(round.props.data).toEqual(data)
+    expect(round.props.savedAt).toEqual(round.props.createdAt)
+  })
+
+  it('refuses a project that does not exist', async () => {
+    const promise = sut.execute({ projectId: createID().toValue(), data: makeTiktokRoundData() })
+
+    await expect(promise).rejects.toMatchObject({ response: { code: 'PROJECT_NOT_FOUND' } })
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    {
+      rule: TiktokRoundRule.TOO_MANY_PAGES,
+      limit: 110,
+      field: 'web.pages[110]',
+      build: withDistinctPages,
+    },
+    {
+      rule: TiktokRoundRule.TOO_MANY_COMPETITOR_PAGES,
+      limit: 9,
+      field: 'web.pages[13]',
+      build: withCompetitorPages,
+    },
+    {
+      rule: TiktokRoundRule.TOO_MANY_SEARCHES,
+      limit: 84,
+      field: 'web.searches[84]',
+      build: withSearches,
+    },
+    { rule: TiktokRoundRule.TOO_MANY_ADS, limit: 12, field: 'content.ads[12]', build: withAds },
+    {
+      rule: TiktokRoundRule.TOO_MANY_COMPETITOR_ADS,
+      limit: 3,
+      field: 'competitors.ads[3]',
+      build: withCompetitorAds,
+    },
+    {
+      rule: TiktokRoundRule.TOO_MANY_CREATORS,
+      limit: 8,
+      field: 'creators.fromTool[8]',
+      build: withCreators(TiktokMarket.BRAZIL),
+    },
+    {
+      rule: TiktokRoundRule.TOO_MANY_CREATORS,
+      limit: 4,
+      field: 'creators.fromTool[4]',
+      build: withCreators(TiktokMarket.ABROAD),
+    },
+  ])('accepts $limit items and refuses the next one with $rule', async (limitCase) => {
+    await create(limitCase.build(limitCase.limit))
+
+    const fields = await listRejectedFields(limitCase.build(limitCase.limit + 1))
+
+    expect(fields).toEqual([expect.objectContaining({ field: limitCase.field, code: limitCase.rule })])
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('counts a page repeated with a trailing slash or a fragment only once', async () => {
+    const data = withCompetitorPages(9)
+    const lastPage = data.web.pages[data.web.pages.length - 1]
+    data.web.pages.push(
+      { ...lastPage, url: `${lastPage.url}/` },
+      { ...lastPage, url: `${lastPage.url}#prices`, competitor: ' otter ' },
+    )
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('refuses a repeated query number', async () => {
+    const data = makeTiktokRoundData()
+    data.queries.push({ ...data.queries[0] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      { field: 'queries[33].number', code: TiktokRoundRule.DUPLICATED_QUERY, variables: ['1'] },
+    ])
+  })
+
+  it('refuses web evidence whose page is not listed', async () => {
+    const data = makeTiktokRoundData()
+    const evidence = makeTiktokWebEvidence()
+    data.customers.blockers.push(evidence)
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'customers.blockers[1].url',
+        code: TiktokRoundRule.PAGE_NOT_LISTED,
+        variables: [evidence.url],
+      },
+    ])
+  })
+
+  it.each([TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH, TiktokEvidenceWarning.REUSED])(
+    'accepts unlisted evidence marked as %s and keeps its reading date',
+    async (warning) => {
+      const data = makeTiktokRoundData()
+      data.customers.blockers.push(
+        makeTiktokWebEvidence({ warnings: [warning], readAt: '2025-03-10' }),
+      )
+
+      const round = await create(data)
+
+      expect(round.props.data.customers.blockers[1].readAt).toBe('2025-03-10')
+    },
+  )
+
+  it.each([
+    { situation: 'is not listed', pages: [] },
+    { situation: 'did not open', pages: [{ competitor: null, opened: false }] },
+  ])('refuses a new study whose page $situation', async ({ pages }) => {
+    const data = makeTiktokRoundData()
+    const study = makeTiktokStudy({ offline: true })
+    data.content.studies.push(study)
+    data.web.pages.push(...pages.map((page) => ({ ...page, url: study.url })))
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'content.studies[1].url',
+        code: TiktokRoundRule.STUDY_NOT_OPENED,
+        variables: [study.url],
+      },
+    ])
+  })
+
+  it('accepts a study reused from a previous round', async () => {
+    const data = makeTiktokRoundData()
+    data.content.studies.push(makeTiktokStudy({ reused: true, offline: true }))
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    {
+      support: 'the same page twice',
+      evidences: () => {
+        const evidence = makeTiktokWebEvidence()
+
+        return [evidence, { ...evidence, url: `${evidence.url}/` }]
+      },
+    },
+    {
+      support: 'a source seen only in search',
+      evidences: () => [
+        makeTiktokWebEvidence(),
+        makeTiktokWebEvidence({ warnings: [TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH] }),
+      ],
+    },
+    {
+      support: 'the same query of a tool twice',
+      evidences: () => {
+        const evidence = makeTiktokAnnotationEvidence()
+
+        return [evidence, { ...evidence }]
+      },
+    },
+  ])('refuses a conclusion supported by $support', async ({ evidences }) => {
+    const fields = await listRejectedFields(withConclusionEvidences(evidences()))
+
+    expect(fields).toEqual([
+      {
+        field: 'summary.conclusions[0].evidences',
+        code: TiktokRoundRule.CONCLUSION_WITHOUT_SUPPORT,
+        variables: ['1', '2'],
+      },
+    ])
+  })
+
+  it('accepts a conclusion supported by two queries of a tool', async () => {
+    const evidence = makeTiktokAnnotationEvidence()
+
+    await create(withConclusionEvidences([evidence, { ...evidence, queryNumber: 2 }]))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    { example: 'an example without link', evidence: { origin: 'example' as const, statement: 'x' } },
+    { example: 'an example annotation', evidence: makeTiktokAnnotationEvidence({ example: true }) },
+  ])('refuses a conclusion that uses $example', async ({ evidence }) => {
+    const data = withConclusionEvidences([
+      makeTiktokWebEvidence(),
+      makeTiktokWebEvidence(),
+      evidence,
+    ])
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'summary.conclusions[0].evidences[2]',
+        code: TiktokRoundRule.CONCLUSION_WITH_EXAMPLE,
+      },
+    ])
+  })
+
+  it.each([
+    {
+      field: 'opportunities.tests[0].inspiredByIds[0]',
+      breakReference: (data: TiktokRoundData) => {
+        data.opportunities.tests[0].inspiredByIds = ['missing']
+      },
+    },
+    {
+      field: 'opportunities.tests[0].from.id',
+      breakReference: (data: TiktokRoundData) => {
+        data.opportunities.tests[0].from.id = 'missing'
+      },
+    },
+    {
+      field: 'opportunities.formats[0].conclusionId',
+      breakReference: (data: TiktokRoundData) => {
+        data.opportunities.formats[0].conclusionId = 'missing'
+      },
+    },
+    {
+      field: 'opportunities.creatorsToContact[0].conclusionId',
+      breakReference: (data: TiktokRoundData) => {
+        data.opportunities.creatorsToContact[0].conclusionId = 'missing'
+      },
+    },
+    {
+      field: 'opportunities.gaps[0].crossReadingId',
+      breakReference: (data: TiktokRoundData) => {
+        data.opportunities.gaps[0].crossReadingId = 'missing'
+      },
+    },
+  ])('refuses the unknown reference in $field', async ({ field, breakReference }) => {
+    const data = makeTiktokRoundData()
+    breakReference(data)
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      { field, code: TiktokRoundRule.UNKNOWN_REFERENCE, variables: ['missing'] },
+    ])
+  })
+
+  it('accepts a test inspired by competitor ads, creator videos and described videos', async () => {
+    const data = makeTiktokRoundData()
+    data.opportunities.tests[0].inspiredByIds = [
+      data.competitors.ads[0].id,
+      data.creators.fromTool[0].video.id,
+      data.content.describedVideos[0].id,
+    ]
+    data.opportunities.tests[0].from = { type: TiktokTestOrigin.GAP, id: data.opportunities.gaps[0].id }
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    { ban: 'in the banned group', overrides: { group: TiktokVideoGroup.BANNED } },
+    { ban: 'with a ban', overrides: { banned: { by: 'ASA', reason: 'ad', country: 'UK' } } },
+  ])('refuses a test inspired by a video $ban', async ({ overrides }) => {
+    const data = makeTiktokRoundData()
+    const video = makeTiktokDescribedVideo(overrides)
+    data.content.describedVideos.push(video)
+    data.web.pages.push({ url: video.evidence.url, competitor: null, opened: true })
+    data.opportunities.tests[0].inspiredByIds = [video.id]
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'opportunities.tests[0].inspiredByIds[0]',
+        code: TiktokRoundRule.BANNED_INSPIRATION,
+        variables: [video.id],
+      },
+    ])
+  })
+
+  it('reports the problems of different rules at once and stores nothing', async () => {
+    const data = makeTiktokRoundData()
+    data.queries.push({ ...data.queries[0] })
+    data.opportunities.gaps[0].crossReadingId = 'missing'
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields.map((issue) => issue.code)).toEqual([
+      TiktokRoundRule.DUPLICATED_QUERY,
+      TiktokRoundRule.UNKNOWN_REFERENCE,
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+})
