@@ -34,7 +34,7 @@ export function CompetitorsCriticisms() {
             <p className="flex flex-wrap items-center gap-x-2 text-[13.5px]">
               <b>{criticism}</b>
               <span className="text-[12px] text-ink-2">
-                {brands.length} marcas: {brands.join(', ')}
+                lida sobre {brands.length} marcas: {brands.join(', ')}
               </span>
               <SourceMark kind="web" />
             </p>

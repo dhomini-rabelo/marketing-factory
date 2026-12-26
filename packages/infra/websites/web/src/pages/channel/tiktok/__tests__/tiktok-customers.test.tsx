@@ -64,9 +64,9 @@ describe('customers chapter', () => {
     })
 
     const desires = getColumn('clientes-desejos', 'Brasil')
-    expect(desires).toHaveTextContent('notes without typing · visto em 2 das 3 marcas')
+    expect(desires).toHaveTextContent('notes without typing · frases de 2 das 3 marcas')
     expect(getColumn('clientes-queixas', 'Exterior')).toHaveTextContent(
-      'the bot joins uninvited · só em produto fora das 3 marcas',
+      'the bot joins uninvited · frases só de produto fora das 3 marcas',
     )
 
     await userEvent.click(within(desires).getByText('notes without typing'))
@@ -88,7 +88,7 @@ describe('customers chapter', () => {
       ],
     })
 
-    expect(getColumn('clientes-trocas', 'Brasil')).toHaveTextContent('price went up · visto em 1 das 3 marcas')
+    expect(getColumn('clientes-trocas', 'Brasil')).toHaveTextContent('price went up · frases de 1 das 3 marcas')
     expect(getColumn('clientes-trocas', 'Exterior')).not.toHaveTextContent('marcas')
     expect(getColumn('clientes-desejos', 'Brasil')).toHaveTextContent('no words kept · sem frase gravada')
   })

@@ -22,7 +22,9 @@ function describeReach(point: TiktokCustomerPoint, brands: string[]) {
 
   if (seen === 0 && point.kind === TiktokCustomerPointKind.SWITCH_REASON) return undefined
 
-  return seen === 0 ? `só em produto fora das ${brands.length} marcas` : `visto em ${seen} das ${brands.length} marcas`
+  return seen === 0
+    ? `frases só de produto fora das ${brands.length} marcas`
+    : `frases de ${seen} das ${brands.length} marcas`
 }
 
 export function CustomersPointsPair({ points, kind, brands }: CustomersPointsPairProps) {
