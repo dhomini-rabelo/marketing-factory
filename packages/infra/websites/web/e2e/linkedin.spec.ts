@@ -867,6 +867,57 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(copyAnalysisButton(page)).toBeVisible()
     await captureProof(page, 'r34-600-empilhado')
   })
+
+  test('S58 o painel mostra a análise "não feita", "feita em" depois do PUT e "desatualizada" quando a coleta é mais nova', async ({
+    page,
+    request,
+  }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openLinkedinPage(page, projectId)
+
+    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'not-done')
+    await expect(analysisStep(page)).toContainText('Análise: não feita')
+    await expect(analysisStep(page)).toContainText('Próximo passo')
+    await captureProof(page, 'r36-painel-nao-feita')
+
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    await openLinkedinPage(page, projectId)
+
+    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'done')
+    await expect(analysisStep(page)).toContainText('Análise feita em 10/12/2026')
+    await expect(analysisStep(page)).toContainText('Prompt do Claude Code, para refazer a análise')
+    await expect(analysisStep(page)).not.toContainText('Próximo passo')
+    await captureProof(page, 'r36-painel-feita')
+
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody({ collectedAt: '2026-11-01' }))
+    await openLinkedinPage(page, projectId)
+
+    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'outdated')
+    await expect(analysisStep(page)).toContainText('Análise desatualizada')
+    await expect(analysisStep(page)).toContainText('Próximo passo')
+    await captureProof(page, 'r36-painel-desatualizada')
+  })
+
+  test('S59 o prompt do passo 2 manda gravar a análise por PUT na API do projeto', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+    await openPrompt(analysisStep(page))
+
+    await expect(promptBox(page)).toContainText(`PUT ${API_URL}/projects/${projectId}/channels/linkedin/analysis`)
+    await expect(promptBox(page)).toContainText('docs/pesquisa-linkedin/analise-api.md')
+  })
+
+  test('S60 o texto do passo 2 e o prompt não dizem que o app não sabe se a análise foi feita', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+    await openPrompt(analysisStep(page))
+
+    await expect(analysisStep(page)).toContainText('O prompt manda gravar a análise neste app')
+    await expect(analysisStep(page)).not.toContainText('não sabe')
+    await expect(promptBox(page)).not.toContainText('não sabe')
+    await expect(panel(page)).not.toContainText('O app não sabe')
+  })
 })
 
 test.describe('linkedin channel page analysis section', () => {
