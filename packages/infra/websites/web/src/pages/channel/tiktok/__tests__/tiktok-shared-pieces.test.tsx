@@ -1,10 +1,20 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { TiktokEvidenceMarket, TiktokEvidenceWarning, TiktokStatementKind } from '@/api/models/tiktok-round-data'
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import {
+  TiktokCertainty,
+  TiktokEvidenceMarket,
+  TiktokEvidenceWarning,
+  TiktokStatementKind,
+  type TiktokChapterOpening,
+} from '@/api/models/tiktok-round-data'
 import {
   makeTiktokAnnotationEvidence,
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
+import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
@@ -108,5 +118,60 @@ describe('ValueText', () => {
     expect(screen.getByText('12 mil')).toBeInTheDocument()
     expect(screen.getByText('não coletado: a página não traz')).toBeInTheDocument()
     expect(screen.getByText('sem dado')).toHaveAttribute('title', 'não coletado: o site bloqueou')
+  })
+})
+
+const OPENING: TiktokChapterOpening = {
+  question: 'Qual é o tamanho do mercado?',
+  answers: { brazil: 'Resposta do Brasil', abroad: 'Resposta do exterior' },
+  certainty: TiktokCertainty.MEDIUM,
+  certaintyReason: 'Uma fonte aberta sem interesse.',
+  unknowns: Array.from({ length: 6 }, (_, index) => ({ item: `lacuna ${index + 1}`, searchedIn: 'site oficial' })),
+}
+
+describe('ChapterOpening', () => {
+  it('opens with question, both markets, certainty, unknowns and shortcuts that scroll', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+
+    render(
+      <>
+        <ChapterOpening opening={OPENING} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />
+        <ChapterPart id="mercado-uso" title="Uso" note="quem usa">
+          conteúdo
+        </ChapterPart>
+      </>,
+    )
+
+    expect(screen.getByText('Qual é o tamanho do mercado?')).toBeInTheDocument()
+    expect(screen.getByText('Resposta do Brasil')).toBeInTheDocument()
+    expect(screen.getByText('Resposta do exterior')).toBeInTheDocument()
+    expect(screen.getByText('Certeza média.')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(6)
+    expect(screen.getByRole('button', { name: 'mostrar menos' })).toBeInTheDocument()
+
+    await userEvent.click(within(screen.getByRole('navigation')).getByRole('button', { name: 'Uso' }))
+
+    expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('says it was not found and keeps the shortcuts when there is no opening', () => {
+    render(<ChapterOpening opening={null} shortcuts={[{ id: 'mercado-uso', label: 'Uso' }]} />)
+
+    expect(screen.getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Uso' })).toBeInTheDocument()
+  })
+})
+
+describe('MarketPair', () => {
+  it('draws Brazil and abroad apart', () => {
+    render(<MarketPair title="Preços">{(market) => <span>itens de {market}</span>}</MarketPair>)
+
+    expect(within(screen.getByRole('region', { name: 'Preços: Brasil' })).getByText('itens de brazil')).toBeInTheDocument()
+    expect(within(screen.getByRole('region', { name: 'Preços: Exterior' })).getByText('itens de abroad')).toBeInTheDocument()
   })
 })
