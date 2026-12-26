@@ -1,53 +1,47 @@
+import { ChapterPart } from '@/layout/components/research/chapter-part'
+import { DataTable } from '@/layout/components/research/data-table'
 import { XComparisonPosts } from '@/pages/x/components/overview/x-comparison-posts'
 import { XComparisonRow } from '@/pages/x/components/overview/x-comparison-row'
-import { XOverviewSection } from '@/pages/x/components/overview/x-overview-section'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 
+const TITLE = 'As empresas lado a lado'
+
 const COLUMNS = [
-  'Concorrente',
-  'Seguidores',
-  'Posts/semana',
-  'Mediana de interações',
-  'Mediana de views',
-  'Abertura que mais rende',
-  'Queixa ou dúvida principal',
-  'Melhor post em 12 meses',
+  'Empresa',
+  'Posts por semana',
+  'Pessoas ativas',
+  'Menções',
+  'Principal queixa',
+  'Resposta pública',
+  'Detalhe',
 ]
 
 export function XComparison() {
   const { round, indicators } = useXRound()
-  const note = [
-    indicators?.previousRoundId && 'entre parênteses, a mudança desde a rodada anterior',
-    'clique na linha para abrir o concorrente',
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  const unread = round.missing.competitors.filter((item) => !item.stages).map(({ name }) => name)
+  const note = indicators?.previousRoundId
+    ? 'entre parênteses, a mudança desde a rodada anterior'
+    : undefined
 
   return (
-    <XOverviewSection title="Comparação" note={note}>
-      <div className="min-w-0 overflow-x-auto rounded-3 bg-card shadow-1">
-        <table className="w-full border-collapse text-[13px] max-sm:block">
-          <thead className="max-sm:sr-only">
-            <tr>
-              {COLUMNS.map((column) => (
-                <th
-                  key={column}
-                  scope="col"
-                  className="px-3 py-2 text-left align-bottom text-xs font-semibold text-ink-3"
-                >
-                  {column}
-                </th>
+    <section aria-label={TITLE}>
+      <ChapterPart id="x-visao-empresas" title={TITLE} note={note}>
+        {round.competitors.length === 0 ? (
+          <p className="text-[13px] text-ink-2">Nenhuma empresa lida ainda.</p>
+        ) : (
+          <div className="min-w-0 rounded-3 bg-card px-4 py-3 shadow-1">
+            <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn>
+              {round.competitors.map((competitor) => (
+                <XComparisonRow key={competitor.name} competitor={competitor} />
               ))}
-            </tr>
-          </thead>
-          <tbody className="max-sm:block">
-            {round.expectedCompetitors.map((competitor) => (
-              <XComparisonRow key={competitor.name} name={competitor.name} />
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <XComparisonPosts />
-    </XOverviewSection>
+            </DataTable>
+          </div>
+        )}
+        {unread.length > 0 && (
+          <p className="text-[13px] text-ink-2">Ainda não lidas: {unread.join(', ')}</p>
+        )}
+        <XComparisonPosts />
+      </ChapterPart>
+    </section>
   )
 }
