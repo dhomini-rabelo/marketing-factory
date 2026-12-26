@@ -65,3 +65,7 @@ export * from '@domain/competitor-analysis/application/errors/market-research-ch
 export * from '@domain/competitor-analysis/application/errors/market-research-home-market-mismatch-error'
 export * from '@domain/competitor-analysis/application/use-cases/market-research/get-market-research'
 export * from '@domain/competitor-analysis/application/use-cases/market-research/save-market-research-chapter'
+export * from '@domain/competitor-analysis/enterprise/entities/youtube-collection'
+export * from '@domain/competitor-analysis/application/repositories/youtube-collection'
+export * from '@domain/competitor-analysis/application/use-cases/youtube-research/get-youtube-collection'
+export * from '@domain/competitor-analysis/application/use-cases/youtube-research/save-youtube-collection'

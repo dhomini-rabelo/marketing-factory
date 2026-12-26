@@ -4,6 +4,7 @@ import type { LinkedinAnalysisRepository } from '@domain/competitor-analysis/app
 import type { LinkedinCompetitorRepository } from '@domain/competitor-analysis/application/repositories/linkedin-competitor'
 import type { MarketResearchRepository } from '@domain/competitor-analysis/application/repositories/market-research'
 import type { SeoRoundRepository } from '@domain/competitor-analysis/application/repositories/seo-round'
+import type { YoutubeCollectionRepository } from '@domain/competitor-analysis/application/repositories/youtube-collection'
 import type { YoutubeResearchRepository } from '@domain/competitor-analysis/application/repositories/youtube-research'
 import type { ProjectRepository } from '@domain/projects'
 
@@ -15,5 +16,6 @@ export type CompetitorAnalysisRepos = {
   linkedinCompetitor: LinkedinCompetitorRepository
   marketResearch: MarketResearchRepository
   seoRound: SeoRoundRepository
+  youtubeCollection: YoutubeCollectionRepository
   youtubeResearch: YoutubeResearchRepository
 }

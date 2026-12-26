@@ -11,6 +11,7 @@ import {
   SqliteProjectRepository,
   SqliteSearchSnapshotRepository,
   SqliteSeoRoundRepository,
+  SqliteYoutubeCollectionRepository,
   SqliteYoutubeResearchRepository,
 } from '@infra/db'
 import { readEnv } from '@infra/http/config/env'
@@ -27,4 +28,5 @@ export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorReposito
 export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)
 export const marketResearchRepository = new SqliteMarketResearchRepository(database)
+export const youtubeCollectionRepository = new SqliteYoutubeCollectionRepository(database)
 export const youtubeResearchRepository = new SqliteYoutubeResearchRepository(database)

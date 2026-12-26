@@ -2,7 +2,7 @@ import { DangerErrors, DomainError, ID, UseCase, createID } from '@domain/base'
 import { MarketResearchChaptersMissingError } from '@domain/competitor-analysis/application/errors/market-research-chapters-missing-error'
 import { MarketResearchHomeMarketMismatchError } from '@domain/competitor-analysis/application/errors/market-research-home-market-mismatch-error'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
-import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
+import { validateKnownCompetitors } from '@domain/competitor-analysis/application/utils/validate-known-competitors'
 import {
   HomeMarket,
   MARKET_CHAPTER_IDS,
@@ -84,16 +84,8 @@ export class SaveMarketResearchChapterUseCase implements UseCase<Payload, Respon
     if (!('homePresence' in data)) return
 
     const competitors = await this.repos.competitor.listByProject(projectId)
-    const knownNames = new Set(competitors.map(({ props }) => normalizeCompetitorName(props.name)))
     const brands = [...data.profiles, ...data.homePresence].map((item) => item.brand)
-    const unknownBrands = [...new Set(brands.filter((brand) => !knownNames.has(normalizeCompetitorName(brand))))]
 
-    if (unknownBrands.length > 0) {
-      throw new DomainError({
-        code: 'COMPETITOR_NOT_FOUND',
-        errorType: DangerErrors.NOT_FOUND,
-        variables: [unknownBrands.join(', '), competitors.map(({ props }) => props.name).join(', ')],
-      })
-    }
+    validateKnownCompetitors(brands, competitors)
   }
 }
