@@ -4,7 +4,7 @@ import {
   certainty,
   identifiedListOf,
 } from '../research/research-evidence-schemas'
-import { count, listOf, longText, shortText } from '../research/research-fields'
+import { listOf, longText, shortText } from '../research/research-fields'
 
 const {
   studyMarket,
@@ -17,14 +17,11 @@ const {
   chapterOpening,
   findingFields,
 } = buildResearchSchemas({
-  homeMarket: 'brazil',
-  chapterIds: [
-    'summary', 'market', 'customers', 'competitors', 'channel', 'content', 'creators', 'opportunities',
-  ],
+  homeMarket: 'home',
+  chapterIds: ['competitors', 'channel', 'content', 'creators', 'opportunities'],
 })
 
 const findings = identifiedListOf(findingFields)
-const brands = listOf(shortText)
 
 const markets = z
   .array(studyMarket)
@@ -44,108 +41,13 @@ const summary = z.strictObject({
     }),
   ),
   reading: z.strictObject({
-    pagesOpened: count,
-    webSearches: count,
     notCollected: listOf(z.strictObject({ item: longText, reason: longText })),
   }),
 })
 
-const market = z.strictObject({
-  opening: chapterOpening,
-  usage: findings,
-  sizes: identifiedListOf(
-    z.strictObject({
-      id: shortText,
-      scope: longText,
-      baseYear: shortText,
-      value: shortText,
-      projection: longText.nullable(),
-      growth: longText.nullable(),
-      evidence: studyEvidence,
-    }),
-  ),
-  alternatives: identifiedListOf(
-    z.strictObject({
-      id: shortText,
-      name: shortText,
-      feature: longText,
-      plan: longText,
-      portuguese: longText,
-      limit: longText,
-      evidences: requiredEvidences,
-    }),
-  ),
-  rules: identifiedListOf(
-    z.strictObject({
-      id: shortText,
-      subject: z.enum(['recording', 'creator_advertising']),
-      point: longText,
-      origin: z.enum(['law', 'court', 'official_guide', 'third_party']),
-      market: evidenceMarket,
-      evidence: studyEvidence,
-    }),
-  ),
-})
-
-const customers = z.strictObject({
-  opening: chapterOpening,
-  situations: findings,
-  goals: findings,
-  barriers: findings,
-  praises: findings,
-  stages: findings,
-  questions: findings,
-  vocabulary: identifiedListOf(
-    z.strictObject({
-      id: shortText,
-      expression: shortText,
-      market: studyMarket,
-      usedBy: z.enum(['customer', 'brand', 'press']),
-      reveals: longText,
-      reach: shortText.nullable(),
-      evidence: studyEvidence,
-    }),
-  ),
-})
-
 const competitors = z.strictObject({
   opening: chapterOpening,
-  profiles: listOf(
-    z.strictObject({
-      brand: shortText,
-      promise: claim,
-      audience: claim,
-      highlights: claim,
-      proof: claim,
-      callToAction: claim,
-      changes: claim,
-      difference: claim,
-      pricing: claim,
-    }),
-  ),
-  promises: identifiedListOf(
-    z.strictObject({
-      id: shortText,
-      promise: longText,
-      reach: z.enum(['all', 'several', 'one', 'none']),
-      brands,
-      evidences: requiredEvidences,
-    }),
-  ),
-  brazil: listOf(
-    z.strictObject({
-      brand: shortText,
-      site: claim,
-      priceInReais: claim,
-      transcription: claim,
-      brazilianCustomer: claim,
-    }),
-  ),
-  criticisms: identifiedListOf(findingFields.extend({ brands })),
   ownChannelUse: findings,
-  otherBrands: identifiedListOf(
-    z.strictObject({ id: shortText, name: shortText, role: longText, evidences: requiredEvidences }),
-  ),
 })
 
 const channel = z.strictObject({
@@ -216,9 +118,6 @@ const opportunities = z.strictObject({
       id: shortText,
       pain: longText,
       market: studyMarket,
-      customers: claim,
-      promisedBy: claim,
-      criticized: claim,
       content: claim,
       suggests: longText,
       doesNotProve: longText,
@@ -243,8 +142,6 @@ const opportunities = z.strictObject({
 
 export const youtubeResearchChapterSchemas = {
   summary,
-  market,
-  customers,
   competitors,
   channel,
   content,

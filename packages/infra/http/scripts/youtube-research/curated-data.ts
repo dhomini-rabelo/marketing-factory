@@ -1,5 +1,10 @@
 import { readFileSync } from 'node:fs'
-import type { YoutubeCreator, YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
+import type { HomeMarket, YoutubeCreator, YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
+
+export const EXAMPLE_COLLECTION_URL = new URL(
+  '../../../../../docs/pesquisa-youtube/exemplo-cally/',
+  import.meta.url,
+)
 
 type CommentKey = { videoId: string; n: number }
 
@@ -11,11 +16,15 @@ export type VideoCorrections = Record<
 >
 
 function readData<Content>(file: string): Content {
-  return JSON.parse(readFileSync(new URL(`./curated/${file}`, import.meta.url), 'utf8')) as Content
+  return JSON.parse(readFileSync(new URL(file, EXAMPLE_COLLECTION_URL), 'utf8')) as Content
 }
 
 export function commentKey(videoId: string, position: number) {
   return `${videoId}:${position}`
+}
+
+export function readHomeMarket() {
+  return readData<{ homeMarket: HomeMarket }>('pesquisa.json').homeMarket
 }
 
 export function readCreatorTexts() {

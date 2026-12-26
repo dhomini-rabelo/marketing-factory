@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { youtubeResearchChaptersSchema } from './youtube-research-chapters-schemas'
-import { count, day, language, listOf, longText, shortText, webUrl } from '../research/research-fields'
+import { count, day, homeMarket, language, listOf, longText, shortText, webUrl } from '../research/research-fields'
 
 const MAXIMUM_COMPETITORS = 20
 const MAXIMUM_COMPETITOR_VIDEOS = 1000
@@ -32,7 +32,7 @@ const officialVideo = z.strictObject({
 
 const competitor = z.strictObject({
   name: shortText,
-  channelUrl: webUrl,
+  channelUrl: webUrl.nullable(),
   subscribers: count.nullable(),
   videosListed: count,
   videosReported: count.nullable(),
@@ -144,6 +144,7 @@ export const youtubeResearchParamsSchema = z.object({ id: z.string() })
 
 export const youtubeResearchBodySchema = z.strictObject({
   collectedAt: day,
+  homeMarket,
   sample: z.strictObject({
     searches: count,
     suggestionQueries: count,

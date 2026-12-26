@@ -1,4 +1,5 @@
 import { Entity, ID } from '@domain/base'
+import type { HomeMarket } from '@domain/competitor-analysis/enterprise/entities/market-research'
 import type { YoutubeResearchChapters } from '@domain/competitor-analysis/enterprise/entities/youtube-research-chapters'
 
 export type YoutubeLanguage = 'pt' | 'en' | 'other'
@@ -29,7 +30,7 @@ export type YoutubeOfficialVideo = {
 
 export type YoutubeCompetitor = {
   name: string
-  channelUrl: string
+  channelUrl: string | null
   subscribers: number | null
   videosListed: number
   videosReported: number | null
@@ -137,6 +138,7 @@ export type YoutubeComment = {
 
 export type YoutubeResearchDocument = {
   collectedAt: string
+  homeMarket: HomeMarket
   sample: {
     searches: number
     suggestionQueries: number

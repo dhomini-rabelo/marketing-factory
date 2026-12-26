@@ -23,7 +23,7 @@ describe('readChapters', () => {
     writeFileSync(join(directory, file), typeof content === 'string' ? content : JSON.stringify(content))
   }
 
-  it('gathers the eight files', () => {
+  it('gathers the six files', () => {
     expect(readChapters(directory)).toEqual(chapters)
   })
 
@@ -38,9 +38,10 @@ describe('readChapters', () => {
   })
 
   it('names the file and the field of an invalid value', () => {
-    write('market.json', { ...chapters.market, usage: [{ ...chapters.market.usage[0], certainty: 'sure' }] })
+    const influence = [{ ...chapters.channel.influence[0], certainty: 'sure' }]
+    write('channel.json', { ...chapters.channel, influence })
 
-    expect(() => readChapters(directory)).toThrow('market.json, campo usage.0.certainty')
+    expect(() => readChapters(directory)).toThrow('channel.json, campo influence.0.certainty')
   })
 
   it('names the file that is not JSON', () => {

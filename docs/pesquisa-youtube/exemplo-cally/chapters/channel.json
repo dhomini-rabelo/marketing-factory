@@ -2,7 +2,7 @@
   "opening": {
     "question": "Que peso o YouTube tem na escolha de uma ferramenta de trabalho, e quem aparece quando a pessoa procura?",
     "answers": {
-      "brazil": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
+      "home": "O YouTube alcança a grande maioria dos internautas e é usado para aprender tarefas, mas não achamos número sobre a escolha de software. Quem procura como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, o recurso do Google ou da Microsoft, e nenhum canal oficial das seis marcas.",
       "abroad": "Há sinal de que o YouTube pesa na compra para empresas, ao lado de sites de avaliação e chats de IA. A busca em inglês já funciona como vitrine: 15 dos 16 vídeos lidos têm algum interesse comercial."
     },
     "certainty": "medium",
@@ -44,7 +44,7 @@
       "tag": "alcance",
       "title": "No Brasil, o YouTube alcança a grande maioria de quem usa internet, e quem já é usuário volta quase todo dia",
       "reach": "154 milhões de pessoas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O primeiro número é alcance de anúncio, não uso. O segundo só ouviu quem já usa o YouTube, então não vale para todos os brasileiros. Nenhum dos dois fala de programa de trabalho.",
       "evidences": [
@@ -59,7 +59,7 @@
           "method": null,
           "publishedAt": "2026",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "approximate_date"
@@ -76,7 +76,7 @@
           "method": null,
           "publishedAt": "2026",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -87,7 +87,7 @@
       "tag": "uso",
       "title": "O brasileiro usa o YouTube para aprender e resolver tarefas, inclusive do trabalho, e não só para se distrair",
       "reach": "1.000 pessoas em 2026 e 1.099 em 2025",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "As respostas não dizem qual tutorial a pessoa procura nem se envolve programa de trabalho. As edições de 2025 e 2026 são pesquisas separadas. O número de 2025 foi lido pela ordem de um gráfico.",
       "evidences": [
@@ -102,7 +102,7 @@
           "method": null,
           "publishedAt": "2026",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -117,7 +117,7 @@
           "method": null,
           "publishedAt": "2025-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -128,7 +128,7 @@
       "tag": "compra em geral",
       "title": "Ver vídeo antes de comprar é hábito comum no Brasil, mas a pesquisa fala de compras em geral, não de programas",
       "reach": "1.000 pessoas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Comprar um celular e assinar uma ferramenta para a empresa são decisões diferentes. Não achamos o mesmo número para software.",
       "evidences": [
@@ -143,7 +143,7 @@
           "method": null,
           "publishedAt": "2026-09-19",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "search_only"
@@ -156,7 +156,7 @@
       "tag": "formato",
       "title": "Shorts não tomaram o lugar do vídeo longo no Brasil: a maioria de quem vê Shorts ainda passa mais tempo nos longos",
       "reach": "1.000 pessoas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "É o que as pessoas dizem fazer, não tempo medido.",
       "evidences": [
@@ -171,7 +171,7 @@
           "method": null,
           "publishedAt": "2026-09-19",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -396,7 +396,7 @@
       "tag": "idade",
       "title": "No Brasil, ver vídeo na internet é mais comum até os 34 anos e cai bastante a partir dos 60",
       "reach": "usuários de internet no Brasil",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O dado é de vídeo na internet em geral, não só do YouTube.",
       "evidences": [
@@ -411,7 +411,7 @@
           "method": null,
           "publishedAt": "2025",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -511,7 +511,7 @@
         "method": null,
         "publishedAt": "2026-09-19",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "search_only"
@@ -536,7 +536,7 @@
         "method": null,
         "publishedAt": "2015-07",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": true,
         "warnings": []
       }
@@ -594,7 +594,7 @@
       "tag": "busca pela tarefa",
       "title": "Quem busca em português como gravar ou resumir uma reunião encontra aula de criador, muitas vezes sobre um recurso do Google ou da Microsoft, e nenhum canal oficial das marcas estudadas",
       "reach": "55 posições em 11 buscas; 27 dos 41 vídeos diferentes foram lidos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "As marcas não estão ausentes: aparecem como ferramenta mostrada por outra pessoa. A busca foi vista em um dia e sem login, e o YouTube muda o resultado para cada pessoa.",
       "evidences": [
@@ -609,7 +609,7 @@
           "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca; canal comparado com os canais oficiais das seis marcas",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -626,7 +626,7 @@
           "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez; tipo e ferramenta principal definidos pela leitura da transcrição ou da descrição",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -643,7 +643,7 @@
           "method": null,
           "publishedAt": "2025-09-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -660,7 +660,7 @@
           "method": null,
           "publishedAt": "2024-08-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -742,7 +742,7 @@
       "tag": "busca pela marca",
       "title": "Quando a pessoa digita o nome da marca em português, quem ensina é quase sempre um criador: das seis, só a MeetGeek tem vídeo próprio entre os primeiros resultados",
       "reach": "60 posições em 12 buscas, 50 delas de vídeo",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "As marcas não estão ausentes: o canal de cinco delas aparece como resultado, mas sem um vídeo que responda à busca, exceto na MeetGeek. O título traduzido não prova que o vídeo seja falado em português.",
       "evidences": [
@@ -757,7 +757,7 @@
           "method": "Cinco primeiros resultados das buscas em português com o nome de uma das seis marcas",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -804,7 +804,7 @@
       "tag": "idioma",
       "title": "Quem procura uma marca em português pode clicar em um título em português e cair em um vídeo de outro idioma",
       "reach": "12 de 30 vídeos lidos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Não se sabe se esses vídeos têm dublagem automática, o que mudaria a experiência. Nas buscas pela tarefa, os 27 vídeos são em português.",
       "evidences": [
@@ -819,7 +819,7 @@
           "method": "Vídeos diferentes e coletados entre os cinco primeiros das buscas em português com o nome de uma marca, pelo idioma registrado no vídeo",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -922,7 +922,7 @@
       "tag": "idade",
       "title": "Para gravar no Google Meet, um vídeo de 2021 ainda lidera a busca em português: a explicação que a pessoa recebe pode ser anterior às mudanças do produto",
       "reach": "6 de 27 vídeos lidos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A maioria dos vídeos lidos é de 2024 em diante. Não verificamos se o passo a passo antigo ainda funciona.",
       "evidences": [
@@ -937,7 +937,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -952,7 +952,7 @@
           "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez, pela data de publicação",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -969,7 +969,7 @@
           "method": null,
           "publishedAt": "2020-05-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -980,7 +980,7 @@
       "tag": "vídeos recentes",
       "title": "Entre os vídeos recentes em português, marcas menores já publicam sobre ata com IA, mas quase ninguém assistiu ainda",
       "reach": "25 posições",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Vídeo novo teve menos tempo para juntar visualizações, então o número baixo não prova falta de interesse.",
       "evidences": [
@@ -995,7 +995,7 @@
           "method": "Cinco primeiros resultados das buscas em português limitadas ao último mês ou ao último ano",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1012,7 +1012,7 @@
           "method": null,
           "publishedAt": "2026-09-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1029,7 +1029,7 @@
           "method": null,
           "publishedAt": "2026-11-23",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1057,7 +1057,7 @@
       "tag": "intenção",
       "title": "Quem busca o \"melhor gravador de reunião\" encontra aparelhos, não programas: a categoria ainda divide o nome com um produto físico",
       "reach": "2 buscas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São poucas buscas. O Plaud também resume reunião com IA, então parte dessas pessoas pode querer a mesma coisa.",
       "evidences": [
@@ -1072,7 +1072,7 @@
           "method": "Leitura dos cinco primeiros resultados da busca",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1089,7 +1089,7 @@
           "method": null,
           "publishedAt": "2025-11-27",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -1104,7 +1104,7 @@
           "method": null,
           "publishedAt": "2025-05-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1147,7 +1147,7 @@
           "method": null,
           "publishedAt": "2025-09-12",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"

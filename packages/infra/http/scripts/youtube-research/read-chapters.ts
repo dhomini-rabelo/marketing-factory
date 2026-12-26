@@ -2,9 +2,10 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { ChapterId, YoutubeResearchChapters } from '@domain/competitor-analysis'
+import { EXAMPLE_COLLECTION_URL } from './curated-data'
 import { youtubeResearchChapterSchemas } from '../../src/routes/youtube-research/youtube-research-chapters-schemas'
 
-export const CURATED_CHAPTERS_DIRECTORY = fileURLToPath(new URL('./curated/chapters', import.meta.url))
+export const CURATED_CHAPTERS_DIRECTORY = fileURLToPath(new URL('chapters/', EXAMPLE_COLLECTION_URL))
 
 export const CHAPTER_IDS = Object.keys(youtubeResearchChapterSchemas) as ChapterId[]
 

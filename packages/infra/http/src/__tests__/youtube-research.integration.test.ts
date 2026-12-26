@@ -101,6 +101,23 @@ describe('youtube research routes', () => {
     expect(found.body).toEqual(document)
   })
 
+  it('accepts a competitor without a channel', async () => {
+    const saved = await save(buildDocument({ competitors: [{ ...competitor, channelUrl: null }] }))
+
+    expect(saved.status).toBe(201)
+    expect((await read()).body.competitors[0].channelUrl).toBeNull()
+  })
+
+  it('answers as if there were no research when the stored one is in the previous format', async () => {
+    await save(buildDocument())
+    app.database.exec(`UPDATE youtube_researches SET data = json_remove(data, '$.homeMarket')`)
+
+    const found = await read<ErrorBody>()
+
+    expect(found.status).toBe(404)
+    expect(found.body.error.code).toBe('YOUTUBE_RESEARCH_NOT_FOUND')
+  })
+
   it('keeps who paid a video', async () => {
     const video = {
       id: 'video-1',
@@ -175,9 +192,11 @@ describe('youtube research routes', () => {
     ['a link that is not http', { competitors: [{ ...competitor, channelUrl: 'ftp://example.test' }] }],
     ['no competitor', { competitors: [] }],
     ['an unknown top level field', { author: 'someone' }],
-    ['an incomplete set of chapters', { chapters: { market: makeYoutubeResearchChapters().market } }],
+    ['an incomplete set of chapters', { chapters: { channel: makeYoutubeResearchChapters().channel } }],
     ['no chapters', { chapters: undefined }],
     ['a field of the previous report', { lead: [] }],
+    ['a chapter that moved to the market research', { chapters: { ...makeYoutubeResearchChapters(), market: {} } }],
+    ['no home market', { homeMarket: undefined }],
   ])('refuses %s with 400', async (_description, change) => {
     const refused = await save<ErrorBody>({ ...buildDocument(), ...change })
 

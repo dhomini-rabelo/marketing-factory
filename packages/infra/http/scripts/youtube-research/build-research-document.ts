@@ -4,6 +4,7 @@ import {
   readAccents,
   readCommentsWithoutQuote,
   readCreatorTexts,
+  readHomeMarket,
   readVideoCorrections,
   readVideoSummaries,
 } from './curated-data'
@@ -37,6 +38,7 @@ export function buildResearchDocument(databasePath: string): YoutubeResearchDocu
 
   const research: YoutubeResearchDocument = {
     collectedAt: COLLECTED_AT,
+    homeMarket: readHomeMarket(),
     sample: {
       ...readSample(source),
       suggestionQueries: suggestions.length,

@@ -1,0 +1,1887 @@
+{
+  "opening": {
+    "question": "Como funciona o mercado de ferramentas que anotam reuniões, e o que muda entre o Brasil e o exterior?",
+    "answers": {
+      "home": "Nos comentários, a maior queixa é não conseguir gravar a reunião, e a maioria desses casos está em tutoriais de 2020 e 2021. No YouTube, quem busca em português encontra muito mais aula de como fazer do que comparação entre ferramentas. Entre as seis marcas estudadas, só uma mostrou preço em real, e nenhuma página lida oferece atendimento no idioma.",
+      "abroad": "As seis marcas prometem a nota pronta, e quatro delas já vendem o que vem depois da reunião. Quem troca de ferramenta, porém, reclama primeiro da qualidade do resultado. No YouTube, a busca em inglês já funciona como vitrine, com listas de ferramentas e interesse comercial em quase todos os vídeos lidos entre os primeiros resultados."
+    },
+    "certainty": "medium",
+    "certaintyReason": "As conclusões cruzam páginas públicas, vídeos, comentários e avaliações, e a maioria tem certeza média. A amostra do YouTube vem do que a busca mostrou, o idioma não prova o país, e parte dos números é de empresas interessadas no assunto.",
+    "unknowns": [
+      {
+        "item": "Tamanho do mercado no Brasil, em reais ou em número de usuários",
+        "searchedIn": "buscas na web em português e inglês e relatórios de quatro consultorias"
+      },
+      {
+        "item": "Quem aprova e quem paga a ferramenta dentro da empresa",
+        "searchedIn": "buscas na web e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Quanto o YouTube pesa na escolha de software de trabalho no Brasil",
+        "searchedIn": "buscas na web em português e inglês e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Qual das seis marcas transcreve melhor o português do Brasil",
+        "searchedIn": "páginas das marcas e vídeos lidos, onde não achamos teste das seis em português"
+      },
+      {
+        "item": "Com que frequência cada queixa acontece em cada marca",
+        "searchedIn": "avaliações públicas, comentários e vídeos, lidos por amostra"
+      }
+    ]
+  },
+  "conclusions": [
+    {
+      "id": "recurso-nativo-brasil",
+      "text": "Nas empresas brasileiras, uma ferramenta separada disputa com o que já vem na videochamada. O Teams é o mais usado, segundo uma única pesquisa, e o Google Meet anota em português para assinantes, conforme notícia de 2025.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Teams 48%, Zoom 28% e Google Meet 22% nas empresas brasileiras.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Forbes Brasil, sobre pesquisa da FGV",
+          "url": "https://forbes.com.br/forbes-tech/2025/06/copilot-da-microsoft-desbanca-chatgpt-no-brasil-em-calls-teams-lidera/",
+          "method": null,
+          "publishedAt": "2025-06-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "O Anota pra Mim já está disponível em português para assinantes do Google AI Pro",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Canaltech",
+          "url": "https://canaltech.com.br/apps/google-meet-recebe-anotacoes-de-reunioes-com-ia-em-portugues/",
+          "method": null,
+          "publishedAt": "2025-06-10",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "recurso-nativo-exterior",
+      "text": "O recurso que já vem na videochamada nem sempre basta: tem limite mensal no Zoom grátis e pede licença ou plano específico no Teams e no Google Meet. As páginas não separam as condições por país, e elas mudam com frequência.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "within three meetings every month",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "dentro de três reuniões por mês",
+          "sourceName": "TechCrunch, sobre o assistente de IA do Zoom no plano grátis",
+          "url": "https://techcrunch.com/2025/12/15/zoom-brings-its-ai-assistant-to-the-web-with-access-to-free-users/",
+          "method": null,
+          "publishedAt": "2025-12-15",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "You must assign a Teams Premium license or Microsoft Copilot license to your users.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "É preciso atribuir aos usuários uma licença do Teams Premium ou do Microsoft Copilot.",
+          "sourceName": "Microsoft Learn",
+          "url": "https://learn.microsoft.com/en-us/microsoftteams/intelligent-recap-calls-meetings",
+          "method": null,
+          "publishedAt": "2026-12-02",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "Gravar e transcrever aparecem nos planos Business Standard e Business Plus; o Business Starter não inclui.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Ajuda do Google Workspace, comparação de planos",
+          "url": "https://knowledge.workspace.google.com/admin/meet/compare-meet-features-across-google-workspace-editions?hl=pt",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "tamanho-exterior",
+      "text": "As consultorias concordam que o mercado cresce, mas não sobre quanto ele vale nem sobre o ritmo. O tamanho serve como sinal de direção, não como medida: as contas divergem, e quem calcula também vende o relatório.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "US$ 3,5 bilhões em 2025 e US$ 21,5 bilhões em 2033. A casa vende o relatório.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Grand View Research",
+          "url": "https://www.grandviewresearch.com/industry-analysis/ai-meeting-assistant-market-report",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "US$ 3,67 bilhões em 2024 e US$ 72,17 bilhões em 2034. É mais de três vezes a projeção da Grand View para 2033, com ponto de partida parecido.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Market.us",
+          "url": "https://market.us/report/ai-meeting-assistant-market/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "US$ 3,05 bilhões em 2024 e US$ 5,06 bilhões em 2031. É o crescimento mais lento das quatro estimativas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Global Info Research",
+          "url": "https://www.marketresearch.com/GlobalInfoResearch-v4117/Global-AI-Notetaker-Company-Regions-42393246",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        }
+      ]
+    },
+    {
+      "id": "trava-antes-da-ia-brasil",
+      "text": "Nos comentários em português, a maior queixa vem antes da inteligência artificial: a pessoa não consegue gravar. Depois aparecem o preço e o receio de que os outros vejam. A maioria dos casos de gravação está em tutoriais de 2020 e 2021, então o peso de hoje é incerto.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "comment",
+          "text": "Fiz todo o passo a passo como ensinou, porém não apareceu a função",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Comentário no vídeo \"COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO\" (2020)",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "33 comentários em 4 vídeos; o vídeo com mais casos tem 14.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "15 comentários em 11 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "sample_count",
+          "text": "7 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Desejo de que os outros não vejam. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "customers"
+        }
+      ]
+    },
+    {
+      "id": "qualidade-na-troca-exterior",
+      "text": "No exterior, quem troca de ferramenta reclama primeiro da qualidade do resultado, e não do preço nem do robô na chamada. Testes de criadores mostram o tipo de erro: tarefa dada à pessoa errada e frase que ninguém disse. As histórias de troca vêm de um só site de avaliações.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Qualidade ruim do resultado da IA lidera com 30%; atrito no uso tem 17%; preço e limites, 16%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "page",
+          "text": "Em 839 histórias de troca, a qualidade ruim do resultado da IA lidera com 30%. O robô visível não é o motivo principal.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2 Learn",
+          "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+          "method": null,
+          "publishedAt": "2026-12-17",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "customers"
+        },
+        {
+          "kind": "video",
+          "text": "So why did tl;dv give the job to Michael?",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Então por que o tl;dv deu a tarefa ao Michael?",
+          "sourceName": "Otter vs tl;dv: Who Got the Meeting Action Items Right? (ZeroManual)",
+          "url": "https://www.youtube.com/watch?v=ogZoKGebB5M",
+          "method": null,
+          "publishedAt": "2026-12-13",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "tl;dv still invented one sentence nobody said",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "o tl;dv ainda inventou uma frase que ninguém disse",
+          "sourceName": "Otter vs Fireflies vs tl;dv: Which AI Note Taker Got 22 Names and Numbers Right? (Ronron AI Tools)",
+          "url": "https://www.youtube.com/watch?v=bRhElInkeJE",
+          "method": null,
+          "publishedAt": "2026-12-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "promessa-igual-exterior",
+      "text": "As seis marcas prometem a nota pronta sem esforço, então essa promessa já não separa uma da outra. Quatro delas levam a disputa para o que vem depois: tarefa, e-mail e registro de venda. São frases das próprias marcas, não prova de resultado.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "The AI note taker that captures every conversation and turns it into the work that should follow.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "O anotador de IA que registra cada conversa e a transforma no trabalho que vem depois.",
+          "sourceName": "tl;dv, página inicial",
+          "url": "https://tldv.io/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "starting with meeting notes",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "começando pelas notas de reunião",
+          "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More",
+          "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+          "method": null,
+          "publishedAt": "2026-04-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "automate your entire meeting process from start to finish",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "automatizar todo o processo da sua reunião, do começo ao fim",
+          "sourceName": "OtterPilot™: Your AI Meeting Assistant",
+          "url": "https://www.youtube.com/watch?v=a6bLriHBL20",
+          "method": null,
+          "publishedAt": "2023-05-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "never having to take meeting notes ever again",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "nunca mais precisar tomar notas de reunião",
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "page",
+          "text": "Your #1 AI Meeting Assistant. From notes to what happens next.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Seu assistente de reuniões com IA número um. Das notas ao que acontece depois.",
+          "sourceName": "MeetGeek, página inicial",
+          "url": "https://meetgeek.ai/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "page",
+          "text": "Focus on the meeting, let AI handle the notes.",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Concentre-se na reunião e deixe as notas com a IA.",
+          "sourceName": "Tactiq, página inicial",
+          "url": "https://tactiq.io/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "tracks next steps, drafts follow-up emails, automates repetitive workflows",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "acompanha próximos passos, escreve e-mails de retorno e automatiza fluxos repetitivos",
+          "sourceName": "Fireflies AI: Work Evolved",
+          "url": "https://www.youtube.com/watch?v=xysN6yiGk4Q",
+          "method": null,
+          "publishedAt": "2026-05-28",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "pushes call notes to Salesforce and HubSpot",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "envia as notas da ligação para o Salesforce e o HubSpot",
+          "sourceName": "OtterPilot for Sales",
+          "url": "https://www.youtube.com/watch?v=gHqs77p6wLk",
+          "method": null,
+          "publishedAt": "2023-09-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "atendimento-pela-metade-brasil",
+      "text": "Já existe procura no Brasil, mas o que as marcas mostram ao país é incompleto. A tl;dv declarou em 2025 que ele era seu principal mercado, afirmação da própria empresa. Nas páginas lidas, só a Tactiq mostrou preço em real, e nenhuma oferece atendimento em português. Ele pode existir sem ser anunciado, e a ajuda da Otter e a da Fireflies não foram lidas.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "o mercado brasileiro já é o principal para a empresa, seguido por Japão e Estados Unidos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Startups",
+          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
+          "method": null,
+          "publishedAt": "2025-03-17",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "market"
+        },
+        {
+          "kind": "page",
+          "text": "Plano anual, por mês: Pro R$ 26,17; Team R$ 66,42; Business R$ 122,58.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tactiq, planos",
+          "url": "https://tactiq.io/buy",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhuma oferta de atendimento em português nas páginas lidas de tl;dv, Fathom, MeetGeek e Tactiq.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura de páginas de idioma, ajuda e site de 4 das 6 marcas; a ajuda da Otter não abriu e a da Fireflies foi vista só em resultado de busca",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    }
+  ],
+  "crossReading": [
+    {
+      "id": "gravar-brasil",
+      "pain": "Não conseguir gravar a reunião",
+      "market": "home",
+      "customers": {
+        "text": "É a maior queixa nos comentários em português: a opção de gravar não aparece ou não faz parte da conta.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "Fiz todo o passo a passo como ensinou, porém não apareceu a função",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO\" (2020)",
+            "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "33 comentários em 4 vídeos; o vídeo com mais casos tem 14.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "As marcas prometem a nota pronta e um começo grátis. O limite muda de uma para outra.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "never having to take meeting notes ever again",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "nunca mais precisar tomar notas de reunião",
+            "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+            "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+            "method": null,
+            "publishedAt": "2026-04-15",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Grátis: gravação e transcrição ilimitadas, com IA limitada.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Fathom, preços",
+            "url": "https://fathom.ai/pricing",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "10 transcripts / mo",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "10 transcrições por mês",
+            "sourceName": "Tactiq, planos",
+            "url": "https://tactiq.io/buy",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "criticized": {
+        "text": "Também nas ferramentas das marcas há queixa de gravação que para no meio ou nem começa.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "as vezes ela grava só 2 minutos e para",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Essa IA Transcreve Suas Reuniões e Cria Relatórios Sozinha! (Tactiq AI + ChatGPT na Prática)\", vídeo de 2025",
+            "url": "https://www.youtube.com/watch?v=ckv3rAOeCrc",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "no meet não aparece nada e não grava",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\", vídeo de 2025",
+            "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "suggests": "Para parte do público, a disputa começa antes da inteligência artificial: a pessoa ainda tenta ter o registro.",
+      "doesNotProve": "A maioria dos casos está em tutoriais de 2020 e 2021, e os comentários não têm data. Não prova que o problema tenha hoje o mesmo peso."
+    },
+    {
+      "id": "ata-brasil",
+      "pain": "Entregar a ata pronta",
+      "market": "home",
+      "customers": {
+        "text": "Parte do público pede o documento, e não só a gravação.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "com o áudio de uma assembleia esse sistema faz um resumão para se digitar a Ata?",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\" (2023)",
+            "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "10 comentários em 3 vídeos; o vídeo com mais casos tem 6.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Pedido de ata ou documento. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "As marcas prometem a nota sem esforço; nas frases lidas, a palavra é nota, não ata formal.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "The AI note taker that captures every conversation and turns it into the work that should follow.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "O anotador de IA que registra cada conversa e a transforma no trabalho que vem depois.",
+            "sourceName": "tl;dv, página inicial",
+            "url": "https://tldv.io/",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Focus on the meeting, let AI handle the notes.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Concentre-se na reunião e deixe as notas com a IA.",
+            "sourceName": "Tactiq, página inicial",
+            "url": "https://tactiq.io/",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "criticized": {
+        "text": "Em português, a queixa é de erro em nomes e na transcrição, e a ata depende dos dois.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "ele teve algumas confusões com os nomes próprios",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq (Frons Educação)",
+            "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+            "method": null,
+            "publishedAt": "2025-08-07",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "video",
+            "text": "ele pode não ter tanta precisão na transcrição",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Curso de IA - Aula 4 - Tactiq - Transcrição e análise de reuniões (LEPP-Saúde LEPP-Saúde)",
+            "url": "https://www.youtube.com/watch?v=MGQXISx4K5k",
+            "method": null,
+            "publishedAt": "2025-11-14",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "suggests": "A procura pela ata já encontra bastante vídeo. O assunto em si não é um espaço vazio; a dúvida que resta é se o documento sai certo.",
+      "doesNotProve": "Mais da metade dos pedidos vem de um vídeo que já tem \"ata\" no título. Não mostra o peso da ata fora dele."
+    },
+    {
+      "id": "discricao-brasil",
+      "pain": "Os outros verem que a conversa é gravada",
+      "market": "home",
+      "customers": {
+        "text": "Há quem queira gravar sem que os demais percebam e quem pergunte se eles ficam sabendo.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "TEM COMO GRAVAR SEM OS DEMAIS VEREM?",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\" (2025)",
+            "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "7 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Desejo de que os outros não vejam. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "10 comentários em 8 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Dúvida sobre os outros saberem ou verem. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "Fathom, MeetGeek e Fireflies anunciam gravação sem robô, em vídeos com título em inglês.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "The same great Fathom you love, now bot-free.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "A mesma Fathom de que você gosta, agora sem robô.",
+            "sourceName": "Bot-Free AI Notetaking That Is Out Of This World | Fathom AI",
+            "url": "https://www.youtube.com/watch?v=gk9Aafhb08k",
+            "method": null,
+            "publishedAt": "2026-04-17",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "without inviting a bot",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "sem convidar um robô",
+            "sourceName": "MeetGeek Desktop App: Record Meetings Without Bots",
+            "url": "https://www.youtube.com/watch?v=EP_sQvy9sqw",
+            "method": null,
+            "publishedAt": "2026-03-03",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Grave reuniões sem robô: aplicativo de computador e extensão do Chrome da Fireflies",
+            "sourceName": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+            "url": "https://www.youtube.com/watch?v=7HkGX04TfiI",
+            "method": null,
+            "publishedAt": "2026",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": [
+              "approximate_date"
+            ]
+          }
+        ]
+      },
+      "criticized": {
+        "text": "O robô à vista incomoda, segundo um comentário e uma reportagem em português.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "eu sempre preciso permitir acesso de um IA na sala? eu não queria que ele mostrasse",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV\", vídeo de 2024",
+            "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "desconforto, dúvidas sobre privacidade e novos dilemas de etiqueta profissional.",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Olhar Digital",
+            "url": "https://olhardigital.com.br/2025/07/03/pro/reunioes-virtuais-sao-tomadas-por-bots-de-ia-e-isso-preocupa/",
+            "method": null,
+            "publishedAt": "2025-07-03",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "unverified_quote"
+            ]
+          }
+        ]
+      },
+      "suggests": "A promessa das marcas aparece em inglês, e o incômodo também existe em português. Os dois pouco se encontram nos vídeos em português da amostra.",
+      "doesNotProve": "Não prova que gravar sem robô resolva o incômodo: parte das pessoas quer esconder a gravação, o que esbarra no direito de quem é gravado."
+    },
+    {
+      "id": "preco-brasil",
+      "pain": "O preço e o fim do período grátis",
+      "market": "home",
+      "customers": {
+        "text": "O preço e o limite do plano grátis aparecem como motivo para não seguir.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "achei caro para a minha realidade",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário no vídeo \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\" (2025)",
+            "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "15 comentários em 11 vídeos; o vídeo com mais casos tem 2.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "Todas deixam começar sem pagar. Só a Tactiq mostrou preço em real nas páginas lidas.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "These limits are for the lifetime of the account, they do not renew monthly.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Esses limites valem para toda a vida da conta e não se renovam por mês.",
+            "sourceName": "tl;dv, central de ajuda",
+            "url": "https://support.tldv.io/en/articles/8919450-what-are-the-limits-of-the-free-plan",
+            "method": null,
+            "publishedAt": "2025-11-24",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "10 transcripts / mo",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "10 transcrições por mês",
+            "sourceName": "Tactiq, planos",
+            "url": "https://tactiq.io/buy",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Plano anual, por mês: Pro R$ 26,17; Team R$ 66,42; Business R$ 122,58.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Tactiq, planos",
+            "url": "https://tactiq.io/buy",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "criticized": {
+        "text": "Em português, há quem ache caro e quem se surpreenda com o fim do acesso grátis.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "Caro! 50 pilas",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\", vídeo de 2024",
+            "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "O meu parece que expirou, porque estava no gratuito.",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!\", vídeo de 2025",
+            "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "suggests": "A comparação de preço no Brasil pode ser com o que a pessoa já tem de graça, e não só com outra marca.",
+      "doesNotProve": "Parte dos comentários só pergunta quanto custa. Não mostra quanto a pessoa aceitaria pagar nem se o preço em real mudaria a decisão."
+    },
+    {
+      "id": "resumo-certo-exterior",
+      "pain": "Confiar no que o resumo diz",
+      "market": "abroad",
+      "customers": {
+        "text": "A qualidade ruim do resultado lidera os motivos de troca, e quem faz ata formal ainda revisa o texto.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "Qualidade ruim do resultado da IA lidera com 30%; atrito no uso tem 17%; preço e limites, 16%.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "G2 Learn",
+            "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+            "method": null,
+            "publishedAt": "2026-12-17",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": []
+          },
+          {
+            "kind": "comment",
+            "text": "take the minutes of board meetings, where there can't be any mistakes",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "fazer a ata de reuniões de conselho, onde não pode haver erro",
+            "sourceName": "Comentário no vídeo \"Best AI Note Takers — 2026\" (2026)",
+            "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+            "method": null,
+            "publishedAt": "2026",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "I only have to tweak speaker names, edit a few parts of the summary and then distribute to staff",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "só ajusto os nomes de quem falou, edito partes do resumo e envio à equipe",
+            "sourceName": "Comentário no vídeo \"Otter AI Notetaker Full Review: Stop Taking Meeting Notes\" (2025)",
+            "url": "https://www.youtube.com/watch?v=NG6uh3z-fY8",
+            "method": null,
+            "publishedAt": "2025",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language",
+              "approximate_date"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "tl;dv, Fireflies, Otter e MeetGeek prometem transformar a conversa em tarefa, e-mail ou registro.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "The AI note taker that captures every conversation and turns it into the work that should follow.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "O anotador de IA que registra cada conversa e a transforma no trabalho que vem depois.",
+            "sourceName": "tl;dv, página inicial",
+            "url": "https://tldv.io/",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "tracks next steps, drafts follow-up emails, automates repetitive workflows",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "acompanha próximos passos, escreve e-mails de retorno e automatiza fluxos repetitivos",
+            "sourceName": "Fireflies AI: Work Evolved",
+            "url": "https://www.youtube.com/watch?v=xysN6yiGk4Q",
+            "method": null,
+            "publishedAt": "2026-05-28",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Your #1 AI Meeting Assistant. From notes to what happens next.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Seu assistente de reuniões com IA número um. Das notas ao que acontece depois.",
+            "sourceName": "MeetGeek, página inicial",
+            "url": "https://meetgeek.ai/",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "criticized": {
+        "text": "Testes mostram tarefa dada à pessoa errada, nome que some e frase inventada.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "So why did tl;dv give the job to Michael?",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Então por que o tl;dv deu a tarefa ao Michael?",
+            "sourceName": "Otter vs tl;dv: Who Got the Meeting Action Items Right? (ZeroManual)",
+            "url": "https://www.youtube.com/watch?v=ogZoKGebB5M",
+            "method": null,
+            "publishedAt": "2026-12-13",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "Otter kept the deadline but left out the name.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "O Otter manteve o prazo, mas deixou o nome de fora.",
+            "sourceName": "Otter vs tl;dv: Who Got the Meeting Action Items Right? (ZeroManual)",
+            "url": "https://www.youtube.com/watch?v=ogZoKGebB5M",
+            "method": null,
+            "publishedAt": "2026-12-13",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "tl;dv still invented one sentence nobody said",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "o tl;dv ainda inventou uma frase que ninguém disse",
+            "sourceName": "Otter vs Fireflies vs tl;dv: Which AI Note Taker Got 22 Names and Numbers Right? (Ronron AI Tools)",
+            "url": "https://www.youtube.com/watch?v=bRhElInkeJE",
+            "method": null,
+            "publishedAt": "2026-12-06",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "suggests": "A promessa andou para o que vem depois da nota, enquanto a desconfiança continua na própria nota.",
+      "doesNotProve": "Os testes são poucos e com reuniões escolhidas pelos autores. Não medem com que frequência cada marca erra."
+    },
+    {
+      "id": "robo-exterior",
+      "pain": "O robô que entra na chamada",
+      "market": "abroad",
+      "customers": {
+        "text": "O robô incomoda, mas em poucos comentários, e não é o principal motivo de troca.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "Fireflies is not bot-free. Deal breaker!",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "O Fireflies não funciona sem robô. Para mim, isso elimina!",
+            "sourceName": "Comentário no vídeo \"Best AI Note-Taking App – I Tested 5 Tools in a Real Meeting\" (2025)",
+            "url": "https://www.youtube.com/watch?v=72-OFdErsBE",
+            "method": null,
+            "publishedAt": "2025",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "Em 839 histórias de troca, a qualidade ruim do resultado da IA lidera com 30%. O robô visível não é o motivo principal.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "G2 Learn",
+            "url": "https://learn.g2.com/switching-ai-meeting-assistants",
+            "method": null,
+            "publishedAt": "2026-12-17",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": []
+          },
+          {
+            "kind": "sample_count",
+            "text": "6 comentários em 5 vídeos; o vídeo com mais casos tem 2.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Rejeição ao robô. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "Fathom, MeetGeek e Fireflies já fazem da gravação sem robô um assunto de vídeo.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "The same great Fathom you love, now bot-free.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "A mesma Fathom de que você gosta, agora sem robô.",
+            "sourceName": "Bot-Free AI Notetaking That Is Out Of This World | Fathom AI",
+            "url": "https://www.youtube.com/watch?v=gk9Aafhb08k",
+            "method": null,
+            "publishedAt": "2026-04-17",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "without inviting a bot",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "sem convidar um robô",
+            "sourceName": "MeetGeek Desktop App: Record Meetings Without Bots",
+            "url": "https://www.youtube.com/watch?v=EP_sQvy9sqw",
+            "method": null,
+            "publishedAt": "2026-03-03",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Grave reuniões sem robô: aplicativo de computador e extensão do Chrome da Fireflies",
+            "sourceName": "Record meetings without a bot: Fireflies desktop app and Chrome extension",
+            "url": "https://www.youtube.com/watch?v=7HkGX04TfiI",
+            "method": null,
+            "publishedAt": "2026",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": [
+              "approximate_date"
+            ]
+          }
+        ]
+      },
+      "criticized": {
+        "text": "A queixa é do robô que entra sem convite e chama outras pessoas.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "the AI note taker has attached itself to my meetings, without invitation",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "o anotador de IA se prendeu às minhas reuniões, sem convite",
+            "sourceName": "Product Hunt, avaliação da tl;dv",
+            "url": "https://www.producthunt.com/products/tl-dv/reviews",
+            "method": null,
+            "publishedAt": "2025",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "unverified_quote",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "they start spamming with invitations without clear permission from your side.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "eles começam a disparar convites sem permissão clara da sua parte.",
+            "sourceName": "Trustpilot, avaliação do Otter",
+            "url": "https://www.trustpilot.com/review/otter.ai",
+            "method": null,
+            "publishedAt": "2026-12",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "unverified_quote"
+            ]
+          }
+        ]
+      },
+      "suggests": "Lá fora, essa dor já tem promessa e já é argumento de venda. Não é um espaço vazio.",
+      "doesNotProve": "Poucos comentários não provam que o incômodo seja pequeno: quem é gravado por outra pessoa pode nem comentar."
+    },
+    {
+      "id": "sigilo-exterior",
+      "pain": "Saber onde a conversa fica guardada",
+      "market": "abroad",
+      "customers": {
+        "text": "Profissões com dever de sigilo e empresas param diante dessa dúvida.",
+        "evidences": [
+          {
+            "kind": "comment",
+            "text": "I'm legally bound not to share these files, period.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "Sou obrigado por lei a não compartilhar esses arquivos, ponto.",
+            "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+            "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+            "method": null,
+            "publishedAt": "2024",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "I will never trust this service for company use",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "nunca vou confiar neste serviço para uso da empresa",
+            "sourceName": "Comentário no vídeo \"How To Use Otter AI To Transcribe Audio - Features and Overview\" (2023)",
+            "url": "https://www.youtube.com/watch?v=SyqipCxv0EY",
+            "method": null,
+            "publishedAt": "2025",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "sample_count",
+            "text": "9 comentários em 6 vídeos; o vídeo com mais casos tem 2.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Privacidade ou segurança. Contagem feita por leitura, em 408 comentários lidos em 22 vídeos em inglês. Um comentário pode entrar em mais de um grupo.",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "promisedBy": {
+        "text": "Segurança e privacidade não formam uma promessa própria entre as que comparamos, mas as marcas tratam do assunto: a tl;dv o destaca, a Fireflies mostra selo de segurança, e três canais oficiais têm vídeos sobre ele.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "on four things: languages, consent, privacy and video",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "em quatro pontos: idiomas, consentimento, privacidade e vídeo",
+            "sourceName": "Best AI Note Takers for Google Meet (2026): 6 Tools Compared",
+            "url": "https://www.youtube.com/watch?v=k6p29eBc43s",
+            "method": null,
+            "publishedAt": "2026-12-04",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "video",
+            "text": "SOC 2 Type 2 certified",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "certificada em SOC 2 Tipo 2",
+            "sourceName": "Fireflies AI Full Product Demo 2026: Automate Meeting Notes, Transcription & More",
+            "url": "https://www.youtube.com/watch?v=uZuFXgNfZmI",
+            "method": null,
+            "publishedAt": "2026-04-06",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "sample_count",
+            "text": "9 dos 707 títulos falam em privacidade ou segurança: 6 da Fireflies, 2 da MeetGeek e 1 da Otter. Sete deles têm menos de mil visualizações.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Busca de \"privacy\" e \"secure\" ou variações nos títulos de vídeos dos canais oficiais das seis marcas; os vídeos não foram lidos",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "criticized": {
+        "text": "A desconfiança já virou processo contra a Otter nos Estados Unidos, que segue sem condenação.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "Em 13 de agosto de 2026, a Justiça dos Estados Unidos deixou seguir as principais alegações de privacidade contra a Otter.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "UC Today",
+            "url": "https://uctoday.com/productivity-automation/otter-ai-fails-to-dismiss-core-privacy-claims-in-u-s-court/",
+            "method": null,
+            "publishedAt": "2026-08",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "search_only",
+              "approximate_date"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "A ação coletiva 5:25-cv-06911 trata de escuta sem consentimento, pela lei da Califórnia e pela lei federal. Outras alegações foram rejeitadas.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Mealey's",
+            "url": "https://www.mealeys.com/mealeys/articles/2517873",
+            "method": null,
+            "publishedAt": "2026-08",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": false,
+            "warnings": [
+              "search_only",
+              "approximate_date"
+            ]
+          }
+        ]
+      },
+      "suggests": "A dúvida pesa para quem tem dever de sigilo e é rara no resto da amostra. As marcas já falam do assunto em vídeos próprios, a maioria pouco vista.",
+      "doesNotProve": "Não mostra quantas empresas barram essas ferramentas nem se os vídeos e as páginas de segurança das marcas já convencem."
+    }
+  ],
+  "spaces": [
+    {
+      "id": "portugues-sem-prova",
+      "title": "As marcas anunciam português, mas quase não achamos teste que mostre se ele sai certo",
+      "pain": "A pessoa pode só descobrir a qualidade no próprio teste.",
+      "market": "home",
+      "missing": "answer",
+      "proof": {
+        "text": "Há marcas que citam o idioma pelo nome, e há queixa de erro e de reunião não transcrita.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "transcribes and summarizes in English, Spanish, French, German, Italian, Dutch, or Portuguese",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "transcreve e resume em inglês, espanhol, francês, alemão, italiano, holandês ou português",
+            "sourceName": "Fathom, idiomas",
+            "url": "https://www.fathom.ai/features/language-support",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Portuguese (Brazil)",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "português (Brasil)",
+            "sourceName": "Tactiq, idiomas",
+            "url": "https://help.tactiq.io/en/articles/8627989-what-languages-does-tactiq-support",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Ele não consegue transcrever reunião em português",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "App Store Brasil, avaliação do Otter",
+            "url": "https://apps.apple.com/br/app/otter-transcreva-notas-de-voz/id1276437113?see-all=reviews",
+            "method": null,
+            "publishedAt": "2025-04-16",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "unverified_quote"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "transcreve errado",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Minha IA Favorita para Notas de Reuniões e Aulas AO VIVO | Fireflies AI\", vídeo de 2024",
+            "url": "https://www.youtube.com/watch?v=LBFtMwhKfYU",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "video",
+            "text": "ele teve algumas confusões com os nomes próprios",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq (Frons Educação)",
+            "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+            "method": null,
+            "publishedAt": "2025-08-07",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "counterproof": {
+        "text": "Um criador testou três ferramentas em português e viu a tl;dv perto de 100%, em uma nota que ele mesmo chama de subjetiva. Há elogio direto ao português da Fathom e da Transkriptor, e a MeetGeek diz ter melhorado o reconhecimento do idioma.",
+        "evidences": [
+          {
+            "kind": "video",
+            "text": "teve uma precisão muito próxima de 100% da fidelidade",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Testei ASSISTENTES DE REUNIÃO por IA! - Comparativo tl;dv vs Fathom vs Tactiq (Frons Educação)",
+            "url": "https://www.youtube.com/watch?v=UBB_I_Xcej4",
+            "method": null,
+            "publishedAt": "2025-08-07",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "Eu uso o Fathom para reuniões em português, inglês e espanhol e funciona muito bem",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas\", vídeo de 2025",
+            "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "transcrever o português muito bem!",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "App Store Brasil, avaliação da Transkriptor",
+            "url": "https://apps.apple.com/br/app/id1610386353?see-all=reviews",
+            "method": null,
+            "publishedAt": "2023",
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "unverified_quote"
+            ]
+          },
+          {
+            "kind": "page",
+            "text": "picks up the spoken language more reliably, especially Portuguese, Spanish, and Italian.",
+            "isLiteral": true,
+            "language": "en",
+            "translation": "reconhece com mais segurança o idioma falado, em especial português, espanhol e italiano.",
+            "sourceName": "MeetGeek, novidades de setembro de 2026",
+            "url": "https://support.meetgeek.ai/en/articles/17152661-product-updates-september-2026",
+            "method": null,
+            "publishedAt": "2026-09-29",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "certainty": "low",
+      "certaintyReason": "São uma ou duas falas por marca, e a qualidade do português não foi testada nesta pesquisa.",
+      "searchedIn": "Páginas de idioma das marcas, comentários, avaliações e vídeos em português",
+      "wouldConfirm": "Um teste das ferramentas com a mesma reunião em português do Brasil"
+    },
+    {
+      "id": "atendimento-em-portugues",
+      "title": "Nenhuma página lida das marcas oferece atendimento em português",
+      "pain": "Quem tem problema ou quer comprar pode não ter com quem falar no próprio idioma.",
+      "market": "home",
+      "missing": "promise",
+      "proof": {
+        "text": "A oferta não apareceu nas páginas lidas, e dois usuários contam demora ou falta de resposta da tl;dv.",
+        "evidences": [
+          {
+            "kind": "sample_count",
+            "text": "Nenhuma oferta de atendimento em português nas páginas lidas de tl;dv, Fathom, MeetGeek e Tactiq.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Amostra desta pesquisa",
+            "url": null,
+            "method": "Leitura de páginas de idioma, ajuda e site de 4 das 6 marcas; a ajuda da Otter não abriu e a da Fireflies foi vista só em resultado de busca",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "O resultado de busca informa atendimento só em inglês.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Fireflies, idiomas",
+            "url": "https://guide.fireflies.ai/articles/2973706448-learn-about-fireflies-supported-languages",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "isInterested": true,
+            "warnings": [
+              "search_only"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "somente contatando o pessoal de vendas, que nao responde",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\", vídeo de 2023",
+            "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          },
+          {
+            "kind": "comment",
+            "text": "nós tivemos bastante dificuldade em contatar eles também, responderam depois de um mês",
+            "isLiteral": true,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Comentário em \"(Módulo 5) Aula 03 - Atas de reunião com IA (TL;DV)\", vídeo de 2023",
+            "url": "https://www.youtube.com/watch?v=g_ziCsVBar8",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": false,
+            "warnings": [
+              "market_from_language"
+            ]
+          }
+        ]
+      },
+      "counterproof": {
+        "text": "tl;dv, Tactiq e MeetGeek têm site em português, então parte da experiência já está no idioma. Atendimento em português pode existir sem ser anunciado.",
+        "evidences": [
+          {
+            "kind": "page",
+            "text": "Site em português do Brasil.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "tl;dv, site em português",
+            "url": "https://tldv.io/pt-br/",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Site em português, com páginas por uso.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "Tactiq, site em português",
+            "url": "https://tactiq.io/pt-br",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          },
+          {
+            "kind": "page",
+            "text": "Página para o Brasil com trechos em português de Portugal e em inglês.",
+            "isLiteral": false,
+            "language": "pt",
+            "translation": null,
+            "sourceName": "MeetGeek, site em português",
+            "url": "https://meetgeek.ai/pt-br",
+            "method": null,
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "home",
+            "isInterested": true,
+            "warnings": []
+          }
+        ]
+      },
+      "certainty": "low",
+      "certaintyReason": "A leitura cobriu páginas de quatro marcas; na Otter a ajuda não abriu, e na Fireflies vimos só o resumo da busca. As queixas são de duas pessoas, no mesmo vídeo. Elas falam de demora, não do idioma.",
+      "searchedIn": "Páginas de idioma, ajuda e site das marcas; comentários em português",
+      "wouldConfirm": "Um contato com o atendimento de cada marca em português"
+    }
+  ],
+  "reading": {
+    "pagesOpened": 68,
+    "webSearches": 59,
+    "note": "Os totais incluem páginas lidas e buscas feitas para a pesquisa do YouTube.",
+    "notCollected": [
+      {
+        "item": "Texto de parte das páginas",
+        "reason": "o total conta cada tentativa de abrir uma página sobre o mercado; ao menos dez falharam ou vieram sem texto legível"
+      },
+      {
+        "item": "Uso das ferramentas na prática",
+        "reason": "os produtos não foram testados; a qualidade vem de vídeos, comentários e avaliações"
+      },
+      {
+        "item": "Queixas de brasileiros no consumidor.gov.br e em fóruns",
+        "reason": "não foram consultados"
+      }
+    ]
+  }
+}

@@ -18,15 +18,15 @@ function readIssuePaths(change: Change = () => undefined) {
 }
 
 function withEvidence(overrides: Partial<StudyEvidence>): Change {
-  return (chapters) => (chapters.market.usage = [makeFinding({ evidences: [makeStudyEvidence(overrides)] })])
+  return (chapters) => (chapters.channel.influence = [makeFinding({ evidences: [makeStudyEvidence(overrides)] })])
 }
 
-const EVIDENCE = 'market.usage.0.evidences.0'
+const EVIDENCE = 'channel.influence.0.evidences.0'
 
 const sampleCount: Partial<StudyEvidence> = { kind: 'sample_count', url: null, method: '12 de 40 vídeos' }
 
 describe('youtubeResearchChaptersSchema', () => {
-  it('accepts the eight chapters and gives them back unchanged', () => {
+  it('accepts the six chapters and gives them back unchanged', () => {
     const chapters = makeYoutubeResearchChapters()
 
     expect(youtubeResearchChaptersSchema.parse(chapters)).toEqual(chapters)
@@ -65,44 +65,58 @@ describe('youtubeResearchChaptersSchema', () => {
   })
 
   it.each<[string, Change, string]>([
-    ['a finding', (chapters) => (chapters.market.usage[0].evidences = []), 'market.usage.0.evidences'],
+    ['a finding', (chapters) => (chapters.channel.influence[0].evidences = []), 'channel.influence.0.evidences'],
     ['a conclusion', (chapters) => (chapters.summary.conclusions[0].evidences = []), 'summary.conclusions.0.evidences'],
-    ['an alternative', (chapters) => (chapters.market.alternatives[0].evidences = []), 'market.alternatives.0.evidences'],
-    ['a promise', (chapters) => (chapters.competitors.promises[0].evidences = []), 'competitors.promises.0.evidences'],
     ['a theme', (chapters) => (chapters.content.themes[0].evidences = []), 'content.themes.0.evidences'],
-    ['another brand', (chapters) => (chapters.competitors.otherBrands[0].evidences = []), 'competitors.otherBrands.0.evidences'],
     ['the proof of a space', (chapters) => (chapters.opportunities.spaces[0].proof.evidences = []), 'opportunities.spaces.0.proof.evidences'],
   ])('refuses %s without evidence', (_description, change, path) => {
     expect(readIssuePaths(change)).toEqual([path])
   })
 
   it('accepts a claim and a counterproof without evidence', () => {
-    const paths = readIssuePaths((chapters) => (chapters.competitors.profiles[0].promise.evidences = []))
+    const paths = readIssuePaths((chapters) => (chapters.opportunities.spaces[0].counterproof.evidences = []))
 
     expect(paths).toEqual([])
   })
 
-  it('refuses a repeated id in a list', () => {
-    const paths = readIssuePaths((chapters) => (chapters.market.usage = [makeFinding(), makeFinding()]))
+  it.each<[string, Change, string]>([
+    ['the market chapter', (chapters) => Object.assign(chapters, { market: {} }), ''],
+    ['the customers chapter', (chapters) => Object.assign(chapters, { customers: {} }), ''],
+    ['the competitor profiles', (chapters) => Object.assign(chapters.competitors, { profiles: [] }), 'competitors'],
+    ['the totals of pages and searches', (chapters) => Object.assign(chapters.summary.reading, { pagesOpened: 1 }), 'summary.reading'],
+  ])('refuses %s, which moved to the market research', (_description, change, path) => {
+    expect(readIssuePaths(change)).toEqual([path])
+  })
 
-    expect(paths).toEqual(['market.usage.1.id'])
+  it('refuses a conclusion evidence that points to a market chapter', () => {
+    const paths = readIssuePaths((chapters) =>
+      Object.assign(chapters.summary.conclusions[0].evidences[0], { chapterId: 'market' }),
+    )
+
+    expect(paths).toEqual(['summary.conclusions.0.evidences.0.chapterId'])
+  })
+
+  it('refuses a repeated id in a list', () => {
+    const paths = readIssuePaths((chapters) => (chapters.channel.influence = [makeFinding(), makeFinding()]))
+
+    expect(paths).toEqual(['channel.influence.1.id'])
   })
 
   it('accepts the same id in two lists', () => {
-    const paths = readIssuePaths((chapters) => (chapters.customers.goals = [makeFinding()]))
+    const paths = readIssuePaths((chapters) => (chapters.content.construction = [makeFinding({ id: chapters.channel.influence[0].id })]))
 
     expect(paths).toEqual([])
   })
 
   it('accepts a conclusion about both markets', () => {
-    const paths = readIssuePaths((chapters) => (chapters.summary.conclusions[0].markets = ['brazil', 'abroad']))
+    const paths = readIssuePaths((chapters) => (chapters.summary.conclusions[0].markets = ['home', 'abroad']))
 
     expect(paths).toEqual([])
   })
 
-  it.each<[string, ('brazil' | 'abroad')[]]>([
+  it.each<[string, ('home' | 'abroad')[]]>([
     ['no market', []],
-    ['a repeated market', ['brazil', 'brazil']],
+    ['a repeated market', ['home', 'home']],
   ])('refuses a conclusion with %s', (_description, markets) => {
     const paths = readIssuePaths((chapters) => (chapters.summary.conclusions[0].markets = markets))
 
@@ -110,10 +124,10 @@ describe('youtubeResearchChaptersSchema', () => {
   })
 
   it.each<[string, Change]>([
-    ['the chapter envelope', (chapters) => Object.assign(chapters.market, { author: 'someone' })],
-    ['an evidence', (chapters) => Object.assign(chapters.market.usage[0].evidences[0], { author: 'someone' })],
+    ['the chapter envelope', (chapters) => Object.assign(chapters.channel, { author: 'someone' })],
+    ['an evidence', (chapters) => Object.assign(chapters.channel.influence[0].evidences[0], { author: 'someone' })],
     ['a conclusion evidence', (chapters) => Object.assign(chapters.summary.conclusions[0].evidences[0], { author: 'someone' })],
-    ['a criticism', (chapters) => Object.assign(chapters.competitors.criticisms[0], { author: 'someone' })],
+    ['a finding of the own channel', (chapters) => Object.assign(chapters.competitors.ownChannelUse[0], { author: 'someone' })],
   ])('refuses an unknown field in %s', (_description, change) => {
     expect(readIssuePaths(change)).toHaveLength(1)
   })

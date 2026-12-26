@@ -2,7 +2,7 @@
   "opening": {
     "question": "Quem são os criadores que falam de ferramentas de reunião e como ganham dinheiro?",
     "answers": {
-      "brazil": "São professores, consultores e canais de IA que mostram a ferramenta dentro do que já ensinam ou vendem. O ganho mais visível é o próprio curso ou serviço; a comissão vem depois e a publi quase não aparece.",
+      "home": "São professores, consultores e canais de IA que mostram a ferramenta dentro do que já ensinam ou vendem. O ganho mais visível é o próprio curso ou serviço; a comissão vem depois e a publi quase não aparece.",
       "abroad": "São resenhistas, canais de tutorial e canais de IA, muitos em ritmo diário. A comissão é o modelo mais comum, e o patrocínio se concentra em canais com audiência, pago sobretudo por marcas que desafiam as líderes."
     },
     "certainty": "medium",
@@ -36,7 +36,7 @@
       "tag": "quem ensina",
       "title": "Professores e escolas mostram anotadores de reunião como parte de uma aula de IA ou de produtividade",
       "reach": "6 canais de educação e 3 de produtividade entre os 30 avaliados",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Só 30 dos 59 canais em português foram avaliados por tipo. Um canal de professor também pode ser consultor ou resenhista em outros vídeos.",
       "evidences": [
@@ -51,7 +51,7 @@
           "method": null,
           "publishedAt": "2024-10-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -66,7 +66,7 @@
           "method": null,
           "publishedAt": "2026-02-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -81,7 +81,7 @@
           "method": "Tipo principal do canal, lido na página e nos vídeos de 30 dos 59 canais em português da amostra",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -94,7 +94,7 @@
       "tag": "quem presta serviço",
       "title": "Consultorias e parceiros de grandes plataformas usam o tutorial como porta de entrada para o serviço",
       "reach": "4 empresas nos exemplos lidos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O vídeo pode servir também a quem já é cliente. A descrição não mostra quantos espectadores contratam.",
       "evidences": [
@@ -109,7 +109,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -124,7 +124,7 @@
           "method": null,
           "publishedAt": "2025-09-12",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -141,7 +141,7 @@
           "method": null,
           "publishedAt": "2025-07-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -156,7 +156,7 @@
           "method": null,
           "publishedAt": "2026-04-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -167,7 +167,7 @@
       "tag": "IA e automação",
       "title": "Canais de IA e automação mostram o anotador como uma peça de um fluxo maior",
       "reach": "8 dos 30 canais avaliados",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O grupo mistura canais pequenos com canais de centenas de milhares de inscritos. O interesse em comum é o assunto, não o tamanho.",
       "evidences": [
@@ -182,7 +182,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -197,7 +197,7 @@
           "method": null,
           "publishedAt": "2025-05-17",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -212,7 +212,7 @@
           "method": "Tipo principal de 30 dos 59 canais em português da amostra",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -225,7 +225,7 @@
       "tag": "ajuda prática",
       "title": "Os vídeos em português mais vistos vêm de quem ensina a gravar uma reunião, não de quem avalia anotadores",
       "reach": "3 exemplos de 2020 a 2022, com 46 mil a 175 mil visualizações",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "São vídeos antigos, que tiveram anos para somar visualizações. Parte do público queria gravar aula, não reunião de trabalho.",
       "evidences": [
@@ -240,7 +240,7 @@
           "method": null,
           "publishedAt": "2020-05-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -255,7 +255,7 @@
           "method": null,
           "publishedAt": "2020-07-25",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -272,7 +272,7 @@
           "method": null,
           "publishedAt": "2022-02-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -283,7 +283,7 @@
       "tag": "o que falta",
       "title": "O resenhista que vive de comparar programas quase não aparece em português",
       "reach": "0 de 30 canais avaliados, contra 15 de 55 em inglês",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A ausência vale para esta amostra. Há comparações avulsas em português, como a de uma escola de negócios, mas não um canal avaliado cujo centro seja resenha de software.",
       "evidences": [
@@ -298,7 +298,7 @@
           "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -315,7 +315,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -326,7 +326,7 @@
       "tag": "rede estrangeira",
       "title": "Rede de tutoriais de fora também publica versão em português",
       "reach": "1 canal na amostra",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "É um único caso. Não mostra o tamanho dessa oferta no Brasil.",
       "evidences": [
@@ -659,7 +659,7 @@
       "tag": "negócio próprio",
       "title": "No Brasil, o ganho mais visível nos vídeos sobre software é o negócio de quem grava: curso, consultoria ou treinamento",
       "reach": "18 de 67 vídeos em português, de 16 canais",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A conta inclui só oferta clara na descrição, e a maioria dos vídeos não mostra nenhuma. Não há dado de venda. Dois dos 18 vídeos são de empresas parceiras do Google, para as quais o canal é apoio comercial.",
       "evidences": [
@@ -674,7 +674,7 @@
           "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -691,7 +691,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -706,7 +706,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -721,7 +721,7 @@
           "method": null,
           "publishedAt": "2025-04-02",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -734,7 +734,7 @@
       "tag": "comissão e cupom",
       "title": "A comissão existe em português, mas é minoria, e parte dela vem somada a curso, mentoria ou consultoria",
       "reach": "10 de 67 vídeos em português, de 8 canais",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Um link sem aviso pode ter ficado fora. Nem toda comissão é de anotador: há links de Google, Hotmart e outros programas.",
       "evidences": [
@@ -749,7 +749,7 @@
           "method": null,
           "publishedAt": "2024-10-04",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -764,7 +764,7 @@
           "method": null,
           "publishedAt": "2024-05-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -779,7 +779,7 @@
           "method": "Título, descrição e fala dos vídeos de terceiros nos dois idiomas",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -792,7 +792,7 @@
       "tag": "parceria",
       "title": "A única parceria declarada com um dos seis concorrentes em português junta desconto da marca e consultoria de vendas",
       "reach": "1 canal, 2 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "É um só criador. O vídeo não diz se ele recebe por venda, valor fixo ou outra vantagem.",
       "evidences": [
@@ -807,7 +807,7 @@
           "method": null,
           "publishedAt": "2025-07-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -822,7 +822,7 @@
           "method": null,
           "publishedAt": "2025-03-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -833,7 +833,7 @@
       "tag": "transparência",
       "title": "Em português, o link que rende comissão quase nunca vem com esse nome na descrição",
       "reach": "1 de 10 vídeos com comissão ou cupom",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São só 10 vídeos, e o aviso pode estar na fala. Cupom de desconto nem sempre paga comissão.",
       "evidences": [
@@ -848,7 +848,7 @@
           "method": "Busca por essas palavras nas descrições, sem contar endereços de links",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -865,7 +865,7 @@
           "method": null,
           "publishedAt": "2026-10-17",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -1310,7 +1310,7 @@
       "network": "YouTube Shopping",
       "value": "Comissão por venda; percentual não informado",
       "rule": "Na regra de novembro de 2025: canal no programa de parcerias, mais de 5.000 inscritos e criador morando no Brasil. O pagamento sai de 60 a 120 dias depois. É programa de varejo, não de assinatura de software.",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "Comissão por venda; percentual não informado. Na regra de novembro de 2025: canal no programa de parcerias, mais de 5.000 inscritos e criador morando no Brasil. O pagamento sai de 60 a 120 dias depois. É programa de varejo, não de assinatura de software.",
@@ -1322,7 +1322,7 @@
         "method": null,
         "publishedAt": "2025-11-04",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": true,
         "warnings": []
       }

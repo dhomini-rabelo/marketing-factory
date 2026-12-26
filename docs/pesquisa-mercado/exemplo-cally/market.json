@@ -2,7 +2,7 @@
   "opening": {
     "question": "Que mercado é este e com o que uma ferramenta de anotar reuniões disputa espaço?",
     "answers": {
-      "brazil": "Nas empresas brasileiras, o Teams é mais usado que o Zoom e o Google Meet, e uma das marcas estudadas já declarou, em 2025, que o Brasil é seu maior mercado. Não achamos o tamanho do mercado em reais nem quem aprova a compra.",
+      "home": "Nas empresas brasileiras, o Teams é mais usado que o Zoom e o Google Meet, e uma das marcas estudadas já declarou, em 2025, que o Brasil é seu maior mercado. Não achamos o tamanho do mercado em reais nem quem aprova a compra.",
       "abroad": "As consultorias concordam que o mercado cresce, mas discordam muito sobre o tamanho. Uma ferramenta separada disputa com o recurso que já vem na videochamada, que tem limite ou pede plano pago."
     },
     "certainty": "medium",
@@ -40,7 +40,7 @@
       "tag": "plataforma",
       "title": "Nas empresas brasileiras, o Teams lidera e o Google Meet é o terceiro: uma ferramenta presa a uma só plataforma deixa parte do mercado de fora",
       "reach": "1 pesquisa com empresas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A matéria não informa a amostra. A pesquisa ouviu empresas, então não mede autônomos nem contas pessoais.",
       "evidences": [
@@ -55,7 +55,7 @@
           "method": null,
           "publishedAt": "2025-06-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -66,7 +66,7 @@
       "tag": "demanda",
       "title": "Já existe demanda no Brasil: em 2025, a tl;dv declarou o país como seu principal mercado, com mais de 5 mil clientes",
       "reach": "1 marca de 6",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Quem conta é a própria empresa, em março de 2025, e a frase vale para uma marca só. A matéria não separa quem paga de quem usa o grátis.",
       "evidences": [
@@ -81,7 +81,7 @@
           "method": null,
           "publishedAt": "2025-03-17",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -96,7 +96,7 @@
           "method": null,
           "publishedAt": "2025-03-17",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -107,7 +107,7 @@
       "tag": "recurso nativo",
       "title": "O Google passou a anotar reuniões em português, mas para quem assina: o concorrente que já está dentro da chamada também fala a língua do cliente brasileiro",
       "reach": "1 notícia e 2 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A notícia é de 2025 e as condições podem ter mudado. Um dos vídeos é de parceira do Google, que vende o plano.",
       "evidences": [
@@ -122,7 +122,7 @@
           "method": null,
           "publishedAt": "2025-06-10",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -137,7 +137,7 @@
           "method": null,
           "publishedAt": "2025-09-12",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -154,7 +154,7 @@
           "method": null,
           "publishedAt": "2026-10-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -167,7 +167,7 @@
       "tag": "custo zero",
       "title": "Há uma saída gratuita e manual ensinada em português: gravar a tela, sem contratar ferramenta de reunião",
       "reach": "2 vídeos em português",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Os vídeos falam com professores, servidores e consultores. Não medem quantas pessoas fazem isso nem provam que elas conhecem as ferramentas pagas. Um deles divulga cupom de um plano pago do Google.",
       "evidences": [
@@ -182,7 +182,7 @@
           "method": null,
           "publishedAt": "2022-02-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -197,7 +197,7 @@
           "method": null,
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -417,7 +417,7 @@
           "method": null,
           "publishedAt": "2026-11-16",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -608,7 +608,7 @@
       "name": "Google Meet: gravar e transcrever",
       "feature": "Grava a chamada e gera a transcrição dentro da própria plataforma.",
       "plan": "Business Standard e Business Plus",
-      "portuguese": "A página lida não informa os idiomas da transcrição.",
+      "localLanguage": "A página lida não informa os idiomas da transcrição.",
       "limit": "O Business Starter não inclui. A conta pessoal gratuita não foi esclarecida.",
       "evidences": [
         {
@@ -633,7 +633,7 @@
       "name": "Google Meet: Anota pra Mim",
       "feature": "Escreve as anotações da reunião com IA.",
       "plan": "Google AI Pro, Google AI Ultra e pacotes do Google Workspace com IA",
-      "portuguese": "Sim, desde junho de 2025.",
+      "localLanguage": "Sim, desde junho de 2025.",
       "limit": "Pede assinatura. Na tabela oficial, a linha de anotações automáticas apareceu marcada só no Business Plus, o que não combina bem com a notícia; a leitura da tabela é incerta.",
       "evidences": [
         {
@@ -647,7 +647,7 @@
           "method": null,
           "publishedAt": "2025-06-10",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -673,7 +673,7 @@
       "name": "Zoom: assistente de IA",
       "feature": "Usa a IA do Zoom nas reuniões.",
       "plan": "Grátis com limite; adicional pago de US$ 10",
-      "portuguese": "Não informado na matéria lida.",
+      "localLanguage": "Não informado na matéria lida.",
       "limit": "No plano grátis, vale para três reuniões por mês.",
       "evidences": [
         {
@@ -698,7 +698,7 @@
       "name": "Microsoft Teams: resumo inteligente",
       "feature": "Gera o resumo da reunião depois da chamada.",
       "plan": "Teams Premium ou Microsoft Copilot",
-      "portuguese": "Não registrado na leitura da página.",
+      "localLanguage": "Não registrado na leitura da página.",
       "limit": "Sem uma dessas licenças, o recurso não fica disponível.",
       "evidences": [
         {
@@ -723,7 +723,7 @@
       "name": "Copilot Studio: agente de ata",
       "feature": "Transforma uma transcrição pronta em ata padronizada.",
       "plan": "O vídeo fala em agente gratuito, com conta do Microsoft 365",
-      "portuguese": "O vídeo é em português; o suporte do produto ao idioma não foi conferido.",
+      "localLanguage": "O vídeo é em português; o suporte do produto ao idioma não foi conferido.",
       "limit": "A pessoa monta o agente e já precisa ter a transcrição.",
       "evidences": [
         {
@@ -737,7 +737,7 @@
           "method": null,
           "publishedAt": "2026-04-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         }
@@ -748,7 +748,7 @@
       "name": "ChatGPT Record",
       "feature": "Grava a conversa e gera anotações dentro do ChatGPT.",
       "plan": "Não registrado na leitura da página",
-      "portuguese": "A própria ajuda diz que funciona melhor em inglês.",
+      "localLanguage": "A própria ajuda diz que funciona melhor em inglês.",
       "limit": "Só no aplicativo de macOS, por até 2 horas.",
       "evidences": [
         {
@@ -773,7 +773,7 @@
       "name": "Gravador de tela (OBS ou o do Windows)",
       "feature": "Grava a tela e o som da reunião, sem depender do plano da plataforma.",
       "plan": "Gratuito, segundo os vídeos",
-      "portuguese": "Os tutoriais são em português. Gravar a tela não gera texto.",
+      "localLanguage": "Os tutoriais são em português. Gravar a tela não gera texto.",
       "limit": "Entrega só o vídeo: sem transcrição, resumo ou tarefas. O OBS pede instalação e configuração.",
       "evidences": [
         {
@@ -787,7 +787,7 @@
           "method": null,
           "publishedAt": "2022-02-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -802,7 +802,7 @@
           "method": null,
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -813,7 +813,7 @@
       "name": "Gravador de bolso com IA (Plaud)",
       "feature": "Aparelho que grava conversas e gera resumos e tarefas.",
       "plan": "Compra do aparelho; o preço não foi registrado",
-      "portuguese": "Há reportagem e resenha em português; a qualidade no idioma não foi medida.",
+      "localLanguage": "Há reportagem e resenha em português; a qualidade no idioma não foi medida.",
       "limit": "É um aparelho a mais. A reportagem o apresenta como saída para encontro presencial e ligação, onde o aplicativo de videochamada não alcança.",
       "evidences": [
         {
@@ -827,7 +827,7 @@
           "method": null,
           "publishedAt": "2025-11-27",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -842,7 +842,7 @@
           "method": null,
           "publishedAt": "2025-05-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -854,10 +854,10 @@
   "rules": [
     {
       "id": "lgpd-dado-pessoal",
-      "subject": "recording",
+      "subject": "product_use",
       "point": "Voz e dados de quem participa da reunião são dados pessoais.",
       "origin": "law",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "O artigo 5º define dado pessoal como informação sobre pessoa identificada ou identificável; a voz de um participante entra nessa definição.",
@@ -869,17 +869,17 @@
         "method": null,
         "publishedAt": "2018",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": []
       }
     },
     {
       "id": "lgpd-bases",
-      "subject": "recording",
+      "subject": "product_use",
       "point": "O consentimento não é o único caminho: contrato e legítimo interesse também estão previstos.",
       "origin": "law",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "O artigo 7º lista as situações em que o tratamento é permitido, entre elas consentimento, contrato e legítimo interesse.",
@@ -891,17 +891,17 @@
         "method": null,
         "publishedAt": "2018",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": []
       }
     },
     {
       "id": "lgpd-informacao",
-      "subject": "recording",
+      "subject": "product_use",
       "point": "Quem participa tem direito a informação clara sobre o uso dos seus dados.",
       "origin": "law",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "O artigo 6º, inciso VI, trata da transparência: informações claras aos titulares.",
@@ -913,17 +913,17 @@
         "method": null,
         "publishedAt": "2018",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": []
       }
     },
     {
       "id": "stf-gravacao",
-      "subject": "recording",
+      "subject": "product_use",
       "point": "Gravação feita por um dos participantes, sem avisar os outros, vale como prova. Isso não dispensa as regras de dados pessoais.",
       "origin": "court",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "Tema 237 do STF: a gravação feita por um dos interlocutores sem conhecimento do outro é aceita como prova.",
@@ -935,7 +935,7 @@
         "method": null,
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "search_only"
@@ -944,7 +944,7 @@
     },
     {
       "id": "processo-otter",
-      "subject": "recording",
+      "subject": "product_use",
       "point": "Nos Estados Unidos, as principais alegações de privacidade contra a Otter seguiram adiante. É etapa do processo, não condenação.",
       "origin": "court",
       "market": "abroad",
@@ -969,10 +969,10 @@
     },
     {
       "id": "cdc-publicidade",
-      "subject": "creator_advertising",
+      "subject": "advertising",
       "point": "O consumidor precisa reconhecer a publicidade na hora, sem esforço. Vale para vídeo pago de criador.",
       "origin": "law",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "fácil e imediatamente",
@@ -984,17 +984,17 @@
         "method": null,
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": []
       }
     },
     {
       "id": "conar-guia",
-      "subject": "creator_advertising",
+      "subject": "advertising",
       "point": "O guia do CONAR para influenciadores está em vigor desde 1º de junho de 2026.",
       "origin": "official_guide",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "Guia de publicidade por influenciadores digitais, em vigor desde 1º de junho de 2026. O texto completo não foi aberto.",
@@ -1006,7 +1006,7 @@
         "method": null,
         "publishedAt": "2026",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "search_only"
@@ -1015,10 +1015,10 @@
     },
     {
       "id": "conar-afiliado",
-      "subject": "creator_advertising",
+      "subject": "advertising",
       "point": "Segundo a imprensa, link de afiliado também conta como publicidade para o CONAR.",
       "origin": "third_party",
-      "market": "brazil",
+      "market": "home",
       "evidence": {
         "kind": "page",
         "text": "A matéria diz que ganhar comissão com link de afiliado já é publicidade para o CONAR.",
@@ -1030,7 +1030,7 @@
         "method": null,
         "publishedAt": "2026-09-23",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "search_only"

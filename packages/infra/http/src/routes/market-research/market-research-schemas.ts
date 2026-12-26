@@ -1,9 +1,7 @@
 import { z } from 'zod'
 import { MARKET_CHAPTER_IDS, MarketChapterId } from '@domain/competitor-analysis'
 import { marketResearchChapterSchemas } from '@infra/http/routes/market-research/market-research-chapters-schemas'
-import { day, shortText } from '@infra/http/routes/research/research-fields'
-
-const homeMarket = z.strictObject({ name: shortText, language: shortText, currency: shortText })
+import { day, homeMarket } from '@infra/http/routes/research/research-fields'
 
 export const marketResearchParamsSchema = z.object({ id: z.string() })
 

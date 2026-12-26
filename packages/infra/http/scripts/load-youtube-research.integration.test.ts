@@ -80,22 +80,19 @@ describe('load-youtube-research script', () => {
     expect(research.suggestions[0].language).toBe('pt')
   })
 
-  it('sends the eight curated chapters', async () => {
+  it('sends the six curated chapters', async () => {
     await load()
 
     expect((await readResearch()).chapters).toEqual(readChapters())
   })
 
-  it('profiles the six competitors and names no other brand in the profiles', async () => {
+  it('sends the home market of the collection and no chapter of the market research', async () => {
     await load()
     const research = await readResearch()
-    const names = research.competitors.map((competitor) => competitor.name)
-    const { profiles, brazil } = research.chapters.competitors
-    const profiled = profiles.map((profile) => profile.brand)
-    const inBrazil = brazil.map((entry) => entry.brand)
 
-    expect([...profiled].sort()).toEqual([...names].sort())
-    expect(inBrazil.filter((brand) => !names.includes(brand))).toEqual([])
+    expect(research.homeMarket).toEqual({ name: 'Brasil', language: 'pt-BR', currency: 'BRL' })
+    expect(Object.keys(research.chapters)).not.toContain('market')
+    expect(Object.keys(research.chapters.competitors).sort()).toEqual(['opening', 'ownChannelUse'])
   })
 
   it('restores accents in the analysis and keeps literal quotes untouched', async () => {

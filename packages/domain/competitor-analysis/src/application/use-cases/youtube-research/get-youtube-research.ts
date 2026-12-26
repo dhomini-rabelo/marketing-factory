@@ -18,7 +18,7 @@ export class GetYoutubeResearchUseCase implements UseCase<Payload, Response> {
 
     const research = await this.repos.youtubeResearch.findByProject(projectId)
 
-    if (!research) {
+    if (!research?.props.document.homeMarket) {
       throw new DomainError({ code: 'YOUTUBE_RESEARCH_NOT_FOUND', errorType: DangerErrors.NOT_FOUND })
     }
 

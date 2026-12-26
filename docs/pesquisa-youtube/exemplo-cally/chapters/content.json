@@ -2,7 +2,7 @@
   "opening": {
     "question": "Como são feitos os vídeos sobre anotação de reunião e o que separa os que rendem dos que ninguém vê?",
     "answers": {
-      "brazil": "Em português, rende mais o tutorial que resolve uma tarefa, como gravar ou fazer a ata, com a tela aberta e alguma apresentação pessoal antes do produto. Comparação e resenha ainda são raras, e quase ninguém coloca \"sem robô na chamada\", privacidade ou reunião presencial no título.",
+      "home": "Em português, rende mais o tutorial que resolve uma tarefa, como gravar ou fazer a ata, com a tela aberta e alguma apresentação pessoal antes do produto. Comparação e resenha ainda são raras, e quase ninguém coloca \"sem robô na chamada\", privacidade ou reunião presencial no título.",
       "abroad": "Em inglês, rende o tutorial que vai direto ao produto e a lista que mostra um teste de verdade. A comparação entre marcas é comum em 2026, mas boa parte da baixa audiência dela é de vídeo que acabou de sair."
     },
     "certainty": "low",
@@ -32,7 +32,7 @@
       "tag": "assunto",
       "title": "Em português, os vídeos mais vistos entre os que renderam partem de uma tarefa, como gravar uma aula ou uma reunião, e não da marca de um programa de anotação",
       "reach": "12 vídeos que renderam, lidos em trechos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Os dois primeiros são de 2021 e 2022 e tiveram anos para juntar visualizações. Os outros 9 dos 12 citam no título a marca de um programa de anotação. Tutorial também é o tipo mais comum entre os que não renderam (6 de 10). Mas 5 desses 10 tinham menos de dois meses no ar.",
       "evidences": [
@@ -47,7 +47,7 @@
           "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito; tipo definido pela leitura de cada vídeo",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -64,7 +64,7 @@
           "method": "Visualizações e títulos dos 12 vídeos em português que renderam",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -81,7 +81,7 @@
           "method": null,
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -98,7 +98,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -376,7 +376,7 @@
       "tag": "abertura",
       "title": "Em português, parte dos vídeos que renderam conversa antes de ensinar: mostra um resultado, conta uma dor ou cria curiosidade; outros já começam pelo programa",
       "reach": "12 vídeos que renderam, lidos em trechos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "As falas mostradas são exemplos. Pelo menos três dos 12 abrem direto no programa e também renderam. Dois vídeos com abertura de dor tinham 82 e 90 visualizações, mas estavam no ar havia menos de um mês.",
       "evidences": [
@@ -391,7 +391,7 @@
           "method": null,
           "publishedAt": "2024-10-04",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -408,7 +408,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -425,7 +425,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -442,7 +442,7 @@
           "method": null,
           "publishedAt": "2026-11-29",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -551,7 +551,7 @@
       "tag": "momento do produto",
       "title": "Em português, alguns vídeos que renderam demoram mais de um minuto e meio para dizer o nome do programa, mas metade o cita nos primeiros 40 segundos",
       "reach": "12 vídeos que renderam, lidos em trechos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São só dois casos de demora. Sem dados de retenção, não se sabe se ela ajuda ou atrapalha.",
       "evidences": [
@@ -566,7 +566,7 @@
           "method": null,
           "publishedAt": "2024-10-04",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -583,7 +583,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -810,7 +810,7 @@
       "tag": "consentimento",
       "title": "Em português, o pedido de autorização aparece como um passo da gravação, e não como um tema",
       "reach": "1 tutorial lido inteiro",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "É um vídeo de 2021 sobre o recurso do próprio Google, que mostra um lembrete na tela.",
       "evidences": [
@@ -825,7 +825,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1104,7 +1104,7 @@
       "id": "gravar-reuniao-portugues",
       "theme": "Gravar a reunião",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "É uma porta de entrada em português: a pessoa quer guardar a aula ou a chamada e nem sempre procura inteligência artificial. São poucos vídeos por ano, então não dá para dizer se cresce ou cai.",
       "certainty": "low",
       "evidences": [
@@ -1119,7 +1119,7 @@
           "method": "Busca de palavras no título, como \"gravar\" e \"grava\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1136,7 +1136,7 @@
           "method": null,
           "publishedAt": "2026-01-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1153,7 +1153,7 @@
           "method": null,
           "publishedAt": "2025-06-27",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1165,7 +1165,7 @@
       "id": "ata-e-resumo-portugues",
       "theme": "Fazer a ata e o resumo",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "É o assunto mais presente nos títulos em português desta amostra. A tarefa vem na frente, às vezes sem citar nenhum programa de anotação. Os vídeos de 2026 têm menos visualizações, mas também tiveram menos tempo no ar.",
       "certainty": "low",
       "evidences": [
@@ -1180,7 +1180,7 @@
           "method": "Busca de palavras no título, como \"ata\", \"resumo\" e \"anotações\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1197,7 +1197,7 @@
           "method": null,
           "publishedAt": "2024-04-02",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1214,7 +1214,7 @@
           "method": null,
           "publishedAt": "2025-12-18",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1226,7 +1226,7 @@
       "id": "ferramentas-que-ja-tem-portugues",
       "theme": "Usar o que já vem no Teams ou no Meet",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "Alguns vídeos em português chegam à ata pelo Copilot ou pelo Gemini, e não por um programa separado. Ali o anotador disputa a mesma tarefa com a ferramenta da própria chamada. Os dois vídeos mais vistos são de 2024, e são só seis títulos.",
       "certainty": "low",
       "evidences": [
@@ -1241,7 +1241,7 @@
           "method": "Busca de palavras no título, como \"Copilot\" e \"Gemini\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1258,7 +1258,7 @@
           "method": null,
           "publishedAt": "2024-08-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1275,7 +1275,7 @@
           "method": null,
           "publishedAt": "2026-04-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1287,7 +1287,7 @@
       "id": "chatgpt-e-claude-portugues",
       "theme": "Juntar a transcrição com ChatGPT ou Claude",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "O anotador aparece como fornecedor do texto, e o assistente de uso geral faz o resumo ou o relatório. Nesses casos, o resumo pronto deixa de ser o que diferencia o programa. São só cinco vídeos.",
       "certainty": "low",
       "evidences": [
@@ -1302,7 +1302,7 @@
           "method": "Busca de palavras no título, como \"ChatGPT\", \"Claude\" e \"MCP\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1319,7 +1319,7 @@
           "method": null,
           "publishedAt": "2025-08-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1336,7 +1336,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1348,7 +1348,7 @@
       "id": "aparelhos-portugues",
       "theme": "Aparelhos que gravam a conversa",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "O aparelho leva o assunto para fora da chamada de vídeo, para a conversa presencial e a ligação. Os dois vídeos achados foram bem vistos, mas dois vídeos não formam tendência.",
       "certainty": "low",
       "evidences": [
@@ -1363,7 +1363,7 @@
           "method": null,
           "publishedAt": "2025-05-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1380,7 +1380,7 @@
           "method": null,
           "publishedAt": "2025-11-27",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1392,7 +1392,7 @@
       "id": "sem-robo-e-privacidade-portugues",
       "theme": "Sem robô na chamada, privacidade e reunião presencial",
       "direction": "unclear",
-      "market": "brazil",
+      "market": "home",
       "reading": "São assuntos quase ausentes nos vídeos lidos em português, enquanto em inglês já aparecem na fala. Eles não faltam no YouTube: as buscas trouxeram cinco títulos em português sobre reunião presencial e dois sobre gravar sem robô, com pouco público, e esses vídeos não entraram nas duas contagens. A ausência também não prova falta de interesse do público.",
       "certainty": "low",
       "evidences": [
@@ -1407,7 +1407,7 @@
           "method": "Busca de palavras no título, como \"sem robô\", \"sem bot\", \"privacidade\", \"LGPD\" e \"presencial\", em 59 vídeos de terceiros em português publicados de 2023 a 2026. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1424,7 +1424,7 @@
           "method": "Busca de expressões como \"sem robô\", \"privacidade\" e \"LGPD\" na fala, em 28 vídeos de terceiros em português com a fala transcrita. Um vídeo pode entrar em mais de um assunto",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1441,7 +1441,7 @@
           "method": "Títulos e visualizações vistos nos resultados das buscas em português; nenhuma busca foi feita só sobre reunião presencial",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1458,7 +1458,7 @@
           "method": "Títulos e visualizações vistos nos resultados das buscas em português, sem contar título traduzido; os vídeos não foram lidos",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1768,7 +1768,7 @@
       "tag": "tutorial",
       "title": "Em português, quase todo o assunto passa pelo tutorial; quem está escolhendo entre programas encontra pouca comparação",
       "reach": "67 vídeos em português",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A amostra vem de buscas feitas pela pesquisa. Pode haver comparações em português que essas buscas não trouxeram.",
       "evidences": [
@@ -1783,7 +1783,7 @@
           "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1800,7 +1800,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1817,7 +1817,7 @@
           "method": null,
           "publishedAt": "2024-05-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -1830,7 +1830,7 @@
       "tag": "tutorial",
       "title": "A maior parte da audiência dos tutoriais em português está em vídeos de 2020 a 2022, quase todos sobre gravar a reunião no Google Meet, e não sobre anotadores com inteligência artificial",
       "reach": "49 tutoriais em português",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Vídeo antigo teve mais tempo para juntar visualizações, e a busca tende a mostrar só os antigos que deram certo. São 8 vídeos, e 3 deles somam mais da metade de todas as visualizações.",
       "evidences": [
@@ -1845,7 +1845,7 @@
           "method": "Soma das visualizações dos 49 tutoriais de terceiros em português, separados pelo ano de publicação; assunto visto no título",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1862,7 +1862,7 @@
           "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1879,7 +1879,7 @@
           "method": null,
           "publishedAt": "2020-05-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1896,7 +1896,7 @@
           "method": null,
           "publishedAt": "2020-07-25",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1913,7 +1913,7 @@
           "method": null,
           "publishedAt": "2024-10-10",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2253,7 +2253,7 @@
       "tag": "duração",
       "title": "Em português, vídeo mais longo não é sinal de mais audiência: a faixa mais vista é a de três a seis minutos",
       "reach": "62 vídeos em português com dois meses ou mais no ar",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São poucos vídeos por faixa, e os tutoriais antigos sobre o Google Meet puxam a faixa de três a seis minutos para cima.",
       "evidences": [
@@ -2268,7 +2268,7 @@
           "method": "Só vídeos com dois meses ou mais no ar (publicados até 24/10/2026). O tipo foi definido na leitura de cada vídeo",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2285,7 +2285,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2302,7 +2302,7 @@
           "method": null,
           "publishedAt": "2026-02-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2343,7 +2343,7 @@
       "tag": "ano",
       "title": "Em português, não aparece a mesma corrida de vídeos novos que há em inglês",
       "reach": "55 vídeos em português de 2024 a 2026",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São poucos vídeos por ano. A amostra mostra o que a busca trouxe, não tudo o que foi publicado.",
       "evidences": [
@@ -2358,7 +2358,7 @@
           "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"

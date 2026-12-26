@@ -2,7 +2,7 @@
   "opening": {
     "question": "O que as seis marcas prometem, onde decepcionam e como tratam o Brasil?",
     "answers": {
-      "brazil": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara quantos clientes tem no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
+      "home": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara quantos clientes tem no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
       "abroad": "Nota automática e começo grátis viraram o básico, então as marcas disputam o que vem depois da reunião: tarefas, e-mail, vendas e ligação com o ChatGPT e o Claude. As críticas atingem essa promessa, porque nomes, prazos e responsáveis errados passam para o resumo."
     },
     "certainty": "medium",
@@ -265,7 +265,7 @@
             "method": null,
             "publishedAt": "2025-03-17",
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           },
@@ -1949,7 +1949,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
@@ -1969,7 +1969,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           },
@@ -1984,7 +1984,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
@@ -2197,7 +2197,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         }
@@ -2226,7 +2226,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -2271,7 +2271,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": []
         },
@@ -2704,7 +2704,7 @@
           "method": "Leitura de páginas de idioma, ajuda e site de 4 das 6 marcas; a ajuda da Otter não abriu e a da Fireflies foi vista só em resultado de busca",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -2728,7 +2728,7 @@
       ]
     }
   ],
-  "brazil": [
+  "homePresence": [
     {
       "brand": "tl;dv",
       "site": {
@@ -2745,7 +2745,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           },
@@ -2766,7 +2766,7 @@
           }
         ]
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Não achado na página de preços: na leitura, os valores estavam em euro.",
         "evidences": [
           {
@@ -2786,7 +2786,7 @@
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "Anuncia mais de 100 idiomas no site em português. A qualidade em português não foi testada.",
         "evidences": [
           {
@@ -2800,13 +2800,13 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "Declarou em 2025 mais de 5 mil clientes no Brasil, que seria seu maior mercado. O número é da empresa.",
         "evidences": [
           {
@@ -2820,7 +2820,7 @@
             "method": null,
             "publishedAt": "2025-03-17",
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           },
@@ -2835,7 +2835,7 @@
             "method": null,
             "publishedAt": "2025-03-17",
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
@@ -2848,7 +2848,7 @@
         "text": "Site em português não achado nas páginas lidas da marca.",
         "evidences": []
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Preço em real não achado. A central de ajuda traz só dólar.",
         "evidences": [
           {
@@ -2868,7 +2868,7 @@
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "Interface e transcrição em português aparecem em resultado de busca, com atendimento só em inglês. A certeza é baixa, porque a página não foi aberta.",
         "evidences": [
           {
@@ -2890,7 +2890,7 @@
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "Empresa cliente no Brasil não achada. Há avaliações em português na loja da Apple, o que mostra uso, não contrato.",
         "evidences": [
           {
@@ -2904,7 +2904,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": false,
             "warnings": []
           }
@@ -2917,7 +2917,7 @@
         "text": "Site em português não achado nas páginas lidas da marca.",
         "evidences": []
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Preço em real não achado. A página de preços traz dólar.",
         "evidences": [
           {
@@ -2937,7 +2937,7 @@
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "As fontes se contradizem. A página de preços cita português do Brasil, mas a resposta da empresa na App Store e a ficha do Google Play citam só inglês, francês e espanhol. Dois vídeos de terceiros de dezembro de 2025 repetem a lista sem português. Alguma dessas fontes pode estar desatualizada.",
         "evidences": [
           {
@@ -2966,7 +2966,7 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": [
               "search_only"
@@ -3021,7 +3021,7 @@
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "Empresa cliente no Brasil não achada nas páginas lidas nem nas buscas.",
         "evidences": []
       }
@@ -3032,7 +3032,7 @@
         "text": "Site em português não achado nas páginas lidas da marca.",
         "evidences": []
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Preço em real não achado. A página de preços traz dólar.",
         "evidences": [
           {
@@ -3052,7 +3052,7 @@
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "Declara transcrever e resumir em português. A página não separa o português do Brasil.",
         "evidences": [
           {
@@ -3072,7 +3072,7 @@
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "Empresa cliente no Brasil não achada nas páginas lidas nem nas buscas.",
         "evidences": []
       }
@@ -3093,13 +3093,13 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
         ]
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Preço em real não achado. A página de preços traz dólar.",
         "evidences": [
           {
@@ -3119,7 +3119,7 @@
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "Anuncia mais de 100 idiomas. Em setembro de 2026 disse ter melhorado justamente o reconhecimento do português, sinal de que ali havia o que corrigir.",
         "evidences": [
           {
@@ -3148,13 +3148,13 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "O site exibe a marca da TOTVS, empresa brasileira. Logotipo mostra uma relação declarada, não o tamanho do uso.",
         "evidences": [
           {
@@ -3191,13 +3191,13 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
         ]
       },
-      "priceInReais": {
+      "localPrice": {
         "text": "Sim, é a única das seis com valor em real na leitura: o Pro sai por R$ 26,17 por mês no plano anual.",
         "evidences": [
           {
@@ -3211,13 +3211,13 @@
             "method": null,
             "publishedAt": null,
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": true,
             "warnings": []
           }
         ]
       },
-      "transcription": {
+      "localLanguage": {
         "text": "Declara português do Brasil em Meet, Teams e Zoom.",
         "evidences": [
           {
@@ -3237,7 +3237,7 @@
           }
         ]
       },
-      "brazilianCustomer": {
+      "localCustomer": {
         "text": "Empresa cliente no Brasil não achada. Há elogio em português na loja do Chrome, o que mostra uso individual.",
         "evidences": [
           {
@@ -3251,7 +3251,7 @@
             "method": null,
             "publishedAt": "2026-12-08",
             "readAt": "2026-12-24",
-            "market": "brazil",
+            "market": "home",
             "isInterested": false,
             "warnings": [
               "market_from_language"
@@ -3407,7 +3407,7 @@
       "tag": "português",
       "title": "Em português, a queixa vai do nome trocado à reunião que não é transcrita",
       "reach": null,
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São uma ou duas falas por marca. Há quem diga que a Fathom \"funciona muito bem\" em português, e outra ferramenta, a Transkriptor, recebe elogio pelo idioma. O problema não é da categoria inteira.",
       "evidences": [
@@ -3422,7 +3422,7 @@
           "method": null,
           "publishedAt": "2025-04-16",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -3439,7 +3439,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -3456,7 +3456,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -3473,7 +3473,7 @@
           "method": null,
           "publishedAt": "2025-11-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -3490,7 +3490,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -3507,7 +3507,7 @@
           "method": null,
           "publishedAt": "2023",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -3790,7 +3790,7 @@
       "tag": "robô",
       "title": "Em português, o robô incomoda por aparecer para os outros na sala",
       "reach": "1 comentário e 1 reportagem",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "O comentário fala da tl;dv; a reportagem fala da categoria. Uma avaliação em português elogia a tl;dv justamente por gravar sem robô no computador.",
       "evidences": [
@@ -3805,7 +3805,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -3822,7 +3822,7 @@
           "method": null,
           "publishedAt": "2025-07-03",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -3839,7 +3839,7 @@
           "method": null,
           "publishedAt": "2026-08",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -3969,7 +3969,7 @@
       "tag": "privacidade",
       "title": "Em português, um comentário desconfia do que a empresa faz com tantas reuniões guardadas",
       "reach": "1 comentário, com 3 curtidas",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "É uma fala só, sobre a Tactiq. Não achamos processo nem denúncia no Brasil, e os sites brasileiros de reclamação não foram consultados.",
       "evidences": [
@@ -3984,7 +3984,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4188,7 +4188,7 @@
       "tag": "preço",
       "title": "Em português, há queixa do preço e surpresa com o fim do acesso grátis",
       "reach": "2 comentários em 2 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São duas falas, sem data. A segunda é uma dúvida de quem achou que o acesso grátis tinha acabado.",
       "evidences": [
@@ -4203,7 +4203,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4220,7 +4220,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4237,7 +4237,7 @@
       "tag": "falha",
       "title": "Em português, a falha relatada é a da gravação que para ou não começa, e a reunião se perde",
       "reach": "3 comentários em 2 vídeos e 1 avaliação",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Não dá para saber se a causa é a ferramenta, a configuração ou o computador. Os comentários não têm data.",
       "evidences": [
@@ -4252,7 +4252,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4269,7 +4269,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4286,7 +4286,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4303,7 +4303,7 @@
           "method": null,
           "publishedAt": "2026-01-28",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -4413,7 +4413,7 @@
       "tag": "atendimento",
       "title": "Em português, dois usuários dizem que a tl;dv demora ou não responde a quem tenta falar com ela",
       "reach": "2 comentários no mesmo vídeo",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São duas pessoas na mesma conversa, sob um vídeo de 2023. O atendimento pode ter mudado.",
       "evidences": [
@@ -4428,7 +4428,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4445,7 +4445,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4532,292 +4532,6 @@
       ]
     }
   ],
-  "ownChannelUse": [
-    {
-      "id": "canal-oficial-sem-portugues",
-      "tag": "idioma",
-      "title": "Os canais oficiais quase não publicam em português",
-      "reach": "2 vídeos com título em português entre os seis canais lidos; um terceiro é duvidoso",
-      "market": "brazil",
-      "certainty": "medium",
-      "counterpoint": "O idioma foi visto só pelo título. Não conferimos a fala de nenhum desses vídeos, e parte dos canais foi lida por amostra: na tl;dv, 23 de 985 vídeos; na Fathom, 22 de 215.",
-      "evidences": [
-        {
-          "kind": "video",
-          "text": "Notetaker de IA para Reuniões: o que a Fireflies faz depois",
-          "isLiteral": true,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Notetaker de IA para Reuniões: o que a Fireflies faz depois",
-          "url": "https://www.youtube.com/watch?v=Vow3giuua44",
-          "method": null,
-          "publishedAt": "2026",
-          "readAt": "2026-12-24",
-          "market": "brazil",
-          "isInterested": true,
-          "warnings": [
-            "market_from_language",
-            "approximate_date"
-          ]
-        },
-        {
-          "kind": "video",
-          "text": "[PT/BR] Como Convidar a MeetGeek Para Suas Reuniões",
-          "isLiteral": true,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "[PT/BR] Como Convidar a MeetGeek Para Suas Reuniões",
-          "url": "https://www.youtube.com/watch?v=R6M2rmdFwog",
-          "method": null,
-          "publishedAt": "2025",
-          "readAt": "2026-12-24",
-          "market": "brazil",
-          "isInterested": true,
-          "warnings": [
-            "market_from_language",
-            "approximate_date"
-          ]
-        },
-        {
-          "kind": "video",
-          "text": "Caso duvidoso: o título está em inglês na lista do canal e aparece em português em parte das buscas.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "How to Use MeetGeek: Getting Started",
-          "url": "https://www.youtube.com/watch?v=JAg7vlDjrIg",
-          "method": null,
-          "publishedAt": "2026",
-          "readAt": "2026-12-24",
-          "market": "unstated",
-          "isInterested": true,
-          "warnings": [
-            "approximate_date"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "influenciadores-no-brasil",
-      "tag": "parcerias",
-      "title": "A tl;dv disse apostar em influenciadores no Brasil, mas não citou o YouTube",
-      "reach": null,
-      "market": "brazil",
-      "certainty": "low",
-      "counterpoint": "É declaração da empresa, de 2025. Não achamos verba, nomes nem resultado.",
-      "evidences": [
-        {
-          "kind": "page",
-          "text": "apostando em parcerias com influenciadores, embaixadores e afiliados",
-          "isLiteral": true,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Startups",
-          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
-          "method": null,
-          "publishedAt": "2025-03-17",
-          "readAt": "2026-12-24",
-          "market": "brazil",
-          "isInterested": true,
-          "warnings": []
-        }
-      ]
-    },
-    {
-      "id": "programa-pago-sem-youtube",
-      "tag": "parcerias",
-      "title": "O programa de embaixadores da tl;dv paga por publicação e deixa o YouTube fora",
-      "reach": "US$ 100 por 20 mil impressões, com teto de US$ 700",
-      "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "Contratos diretos com criadores do YouTube não apareceriam nessa página. A ausência não prova que a marca não pague vídeos.",
-      "evidences": [
-        {
-          "kind": "page",
-          "text": "US$ 100 por 20 mil impressões, com teto de US$ 700 para quem fala só da tl;dv e de US$ 200 para quem fala de várias. O YouTube não está entre as redes citadas.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "tl;dv, programa de embaixadores",
-          "url": "https://tldv.io/ambassador-program/",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        }
-      ]
-    },
-    {
-      "id": "comissao-por-video",
-      "tag": "afiliados",
-      "title": "Para quem publica no YouTube, o pagamento divulgado é comissão por venda, não cachê",
-      "reach": "Fireflies e MeetGeek: 30% por 12 meses; tl;dv: 25%",
-      "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "Programa publicado não mostra quantos aderiram, e contratos diretos não aparecem nessas páginas. A tl;dv não informa o prazo, e a Fathom não informa a taxa.",
-      "evidences": [
-        {
-          "kind": "page",
-          "text": "Até 30% por 12 meses; aceita quem divulga por vídeos.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Fireflies, programa de afiliados",
-          "url": "https://fireflies.ai/affiliate",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "page",
-          "text": "30% recorrente por 12 meses. Há um programa separado para criadores, sem valor publicado e sem citar o YouTube.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "MeetGeek, parcerias",
-          "url": "https://meetgeek.ai/partner",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "page",
-          "text": "earn 25% of all referred payments",
-          "isLiteral": true,
-          "language": "en",
-          "translation": "ganhe 25% de todos os pagamentos indicados",
-          "sourceName": "tl;dv, programas de parceria",
-          "url": "https://tldv.io/partner-programs/",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "page",
-          "text": "The cookies last for 90 days",
-          "isLiteral": true,
-          "language": "en",
-          "translation": "Os cookies duram 90 dias",
-          "sourceName": "Fathom, programa de parceiros",
-          "url": "https://www.fathom.ai/program/growth-partner",
-          "method": null,
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        }
-      ]
-    },
-    {
-      "id": "sem-resultado-publico",
-      "tag": "resultado",
-      "title": "Não achamos nenhuma das seis contando que resultado tem com o YouTube",
-      "reach": "6 marcas procuradas",
-      "market": "abroad",
-      "certainty": "low",
-      "counterpoint": "Não publicar não é o mesmo que não medir. Foram só páginas de programa e três buscas.",
-      "evidences": [
-        {
-          "kind": "sample_count",
-          "text": "Nenhuma entrevista, vaga ou caso de agência sobre YouTube achado para as 6 marcas.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "Amostra desta pesquisa",
-          "url": null,
-          "method": "Leitura das páginas de programa das marcas e 3 buscas na web, por vagas, campanhas e patrocínios",
-          "publishedAt": null,
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": false,
-          "warnings": []
-        }
-      ]
-    },
-    {
-      "id": "alcance-sem-reacao",
-      "tag": "lançamentos",
-      "title": "Os lançamentos mais vistos têm muita visualização e quase nenhuma curtida",
-      "reach": "Fathom: 1.565.151 visualizações e 24 curtidas; Otter: 2.213.563 e 35; MeetGeek: 492.587 e 4",
-      "market": "abroad",
-      "certainty": "medium",
-      "counterpoint": "O padrão combina com anúncio, mas nenhuma marca disse ter pago a exibição desses vídeos.",
-      "evidences": [
-        {
-          "kind": "video",
-          "text": "1.565.151 visualizações e 24 curtidas na leitura.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
-          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
-          "method": null,
-          "publishedAt": "2026-04-15",
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "video",
-          "text": "2.213.563 visualizações e 35 curtidas na leitura.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "OtterPilot for Sales",
-          "url": "https://www.youtube.com/watch?v=gHqs77p6wLk",
-          "method": null,
-          "publishedAt": "2023-09-06",
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "video",
-          "text": "492.587 visualizações e 4 curtidas na leitura.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "MeetGeek Desktop App: Record Meetings Without Bots",
-          "url": "https://www.youtube.com/watch?v=EP_sQvy9sqw",
-          "method": null,
-          "publishedAt": "2026-03-03",
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        },
-        {
-          "kind": "video",
-          "text": "Contraste: tutorial da Tactiq com 192.758 visualizações e 588 curtidas.",
-          "isLiteral": false,
-          "language": "pt",
-          "translation": null,
-          "sourceName": "How to Record a Google Meet in 2023 (Paid or Free)",
-          "url": "https://www.youtube.com/watch?v=Mcm3CDNMnd0",
-          "method": null,
-          "publishedAt": "2022-02-22",
-          "readAt": "2026-12-24",
-          "market": "abroad",
-          "isInterested": true,
-          "warnings": []
-        }
-      ]
-    }
-  ],
   "otherBrands": [
     {
       "id": "granola",
@@ -4880,7 +4594,7 @@
           "method": null,
           "publishedAt": "2026-08-14",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -4986,7 +4700,7 @@
           "method": "Contagem dos vídeos que citam a marca, em 307 vídeos de outros canais sobre o tema. As visualizações são do vídeo inteiro, mesmo quando ele compara várias marcas",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -5001,7 +4715,7 @@
           "method": "Contagem dos comentários lidos que tratam da gravação do próprio Google",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -5016,7 +4730,7 @@
           "method": null,
           "publishedAt": "2021-09-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -5033,7 +4747,7 @@
           "method": null,
           "publishedAt": "2025-09-12",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -5050,7 +4764,7 @@
           "method": null,
           "publishedAt": "2026-10-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -5074,7 +4788,7 @@
           "method": "Contagem dos vídeos que citam a marca, em 307 vídeos de outros canais sobre o tema. As visualizações são do vídeo inteiro, mesmo quando ele compara várias marcas",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": []
         },
@@ -5104,7 +4818,7 @@
           "method": null,
           "publishedAt": "2024-04-02",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -5203,7 +4917,7 @@
           "method": null,
           "publishedAt": "2025-11-27",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -5406,7 +5120,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"

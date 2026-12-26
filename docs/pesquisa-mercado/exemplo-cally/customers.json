@@ -2,7 +2,7 @@
   "opening": {
     "question": "Quem procura uma ferramenta para registrar reuniões, o que quer resolver e o que faz desistir?",
     "answers": {
-      "brazil": "Quem comenta quer a reunião ou a aula gravada e, quando responde por ela, a ata pronta. Trava antes da IA, porque a conta não deixa gravar, e depois no preço e no receio de que os outros vejam.",
+      "home": "Quem comenta quer a reunião ou a aula gravada e, quando responde por ela, a ata pronta. Trava antes da IA, porque a conta não deixa gravar, e depois no preço e no receio de que os outros vejam.",
       "abroad": "Funcionários, estudantes e assistentes querem participar sem anotar e sair com resumo e tarefas. Param no preço, em falhas, na licença errada e na dúvida sobre onde a conversa fica guardada."
     },
     "certainty": "medium",
@@ -32,7 +32,7 @@
       "tag": "professor",
       "title": "Nos comentários em português, quem mais se identifica são professores que precisam entregar a aula gravada",
       "reach": "16 comentários em 4 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "12 dos 16 casos vêm de um tutorial de maio de 2020, época de aula a distância. Não mostram o público atual de anotador com IA.",
       "evidences": [
@@ -47,7 +47,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -64,7 +64,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -81,7 +81,7 @@
           "method": "Pessoa que dá aula. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -94,7 +94,7 @@
       "tag": "ata",
       "title": "Há quem responda pela ata de assembleia ou comitê e procure a ferramenta para isso",
       "reach": "3 comentários em 3 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São só três pessoas.",
       "evidences": [
@@ -109,7 +109,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -126,7 +126,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -143,7 +143,7 @@
           "method": "Pessoa que cuida da ata ou da anotação. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -156,7 +156,7 @@
       "tag": "atendimento e venda",
       "title": "Quem atende cliente ou vende conta que grava as chamadas, em um caso como prova do combinado",
       "reach": "2 vídeos com relato em primeira pessoa",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Os dois autores ganham com o assunto ou com a ferramenta. O primeiro diz que trabalha \"com o Brasil\", então pode morar fora.",
       "evidences": [
@@ -171,7 +171,7 @@
           "method": null,
           "publishedAt": "2026-10-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -188,7 +188,7 @@
           "method": null,
           "publishedAt": "2025-03-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -201,7 +201,7 @@
       "tag": "presencial",
       "title": "Parte das reuniões acontece em uma sala, e a pessoa não sabe se a ferramenta serve",
       "reach": "8 comentários em 6 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "É pergunta de quem viu um vídeo sobre chamada online, não medida de quantas reuniões são presenciais. No vídeo da primeira pergunta, o autor respondeu que todos podem ficar na mesma sala, desde que cada um tenha um usuário para entrar na chamada.",
       "evidences": [
@@ -216,7 +216,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -233,7 +233,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -250,7 +250,7 @@
           "method": "Reunião presencial ou mista. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -267,7 +267,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -602,7 +602,7 @@
       "tag": "ata",
       "title": "Parte do público quer o documento: a ata pronta, não só a gravação",
       "reach": "10 comentários em 3 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "6 dos 10 pedidos vêm de um vídeo que já tem \"ata\" no título.",
       "evidences": [
@@ -617,7 +617,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -634,7 +634,7 @@
           "method": null,
           "publishedAt": "2025-12-18",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -651,7 +651,7 @@
           "method": "Pedido de ata ou documento. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -664,7 +664,7 @@
       "tag": "arquivo pronto",
       "title": "Parte do público já tem o áudio ou o vídeo e quer só a etapa seguinte",
       "reach": "8 comentários em 4 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "6 dos 8 casos estão em dois vídeos sobre ata.",
       "evidences": [
@@ -679,7 +679,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -696,7 +696,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -713,7 +713,7 @@
           "method": "Uso de gravação já existente. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -726,7 +726,7 @@
       "tag": "tarefas",
       "title": "Para alguns, a reunião registrada serve para distribuir e cobrar tarefas",
       "reach": "2 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São relatos de quem faz vídeo; nenhum comentário em português pede isso com clareza.",
       "evidences": [
@@ -741,7 +741,7 @@
           "method": null,
           "publishedAt": "2025-08-07",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -758,7 +758,7 @@
           "method": null,
           "publishedAt": "2026-10-21",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -771,7 +771,7 @@
       "tag": "integração",
       "title": "Há quem queira que a transcrição siga sozinha para outro sistema, sem copiar à mão",
       "reach": "5 comentários em 4 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São poucos casos, e parte vem de quem já monta automações, um público técnico.",
       "evidences": [
@@ -786,7 +786,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -803,7 +803,7 @@
           "method": null,
           "publishedAt": "2025-03-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -820,7 +820,7 @@
           "method": "Integração ou automação. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -833,7 +833,7 @@
       "tag": "o que já usa",
       "title": "Alguns já se resolvem sem anotador completo: gravam ou transcrevem com um app e pedem o texto a uma IA comum",
       "reach": "6 comentários em 3 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "4 dos 6 casos vêm de um só vídeo.",
       "evidences": [
@@ -848,7 +848,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -865,7 +865,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -882,7 +882,7 @@
           "method": "Solução que a pessoa já tentou. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1183,7 +1183,7 @@
       "tag": "gravação",
       "title": "A maior queixa em português vem antes da IA: a pessoa segue o tutorial e não consegue gravar",
       "reach": "33 comentários em 4 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "27 dos 33 casos estão em tutoriais de 2020 e 2021, e os comentários não têm data. O peso do problema hoje é incerto.",
       "evidences": [
@@ -1198,7 +1198,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1215,7 +1215,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1247,7 +1247,7 @@
           "method": "Relato de que a gravação não apareceu, falhou, parou cedo ou não faz parte da conta (28 sobre a opção ou o plano e 5 sobre falha ou duração). Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1260,7 +1260,7 @@
       "tag": "preço",
       "title": "O preço e o limite do plano grátis aparecem como motivo para não seguir",
       "reach": "15 comentários em 11 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Parte só pergunta quanto custa. Há também quem pague para guardar as gravações por mais tempo.",
       "evidences": [
@@ -1275,7 +1275,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1292,7 +1292,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1309,7 +1309,7 @@
           "method": null,
           "publishedAt": "2025-09-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1326,7 +1326,7 @@
           "method": "Preço, assinatura ou limite. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1339,7 +1339,7 @@
       "tag": "discrição",
       "title": "Para parte do público, o incômodo é os outros verem que a conversa está sendo registrada",
       "reach": "7 comentários em 6 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O pedido esbarra no consentimento de quem é gravado. Nenhum comentário em português usa a palavra \"robô\" ou \"bot\".",
       "evidences": [
@@ -1354,7 +1354,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1371,7 +1371,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1388,7 +1388,7 @@
           "method": "Desejo de que os outros não vejam. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1401,7 +1401,7 @@
       "tag": "sigilo",
       "title": "Há quem descarte o uso na empresa por medo de expor conversa sigilosa",
       "reach": "4 comentários em 3 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São quatro comentários, e um deles apenas explica qual IA a ferramenta usa.",
       "evidences": [
@@ -1416,7 +1416,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1433,7 +1433,7 @@
           "method": "Privacidade ou segurança. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1446,7 +1446,7 @@
       "tag": "português",
       "title": "Transcrição errada afasta já no teste, e uma avaliação de loja reclama do português",
       "reach": "2 comentários e 1 avaliação de loja",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Há elogio direto ao português de outras ferramentas, então a queixa não vale para a categoria toda.",
       "evidences": [
@@ -1461,7 +1461,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1478,7 +1478,7 @@
           "method": null,
           "publishedAt": "2025-04-16",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -1495,7 +1495,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1508,7 +1508,7 @@
       "tag": "falha",
       "title": "Quando a ferramenta para no meio ou deixa de funcionar, a conversa daquela reunião se perde",
       "reach": "6 comentários em 5 vídeos e 1 avaliação de loja",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São casos isolados, de ferramentas diferentes. A nota média da tl;dv na loja é 4,6.",
       "evidences": [
@@ -1523,7 +1523,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1540,7 +1540,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -1557,7 +1557,7 @@
           "method": null,
           "publishedAt": "2026-01",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -1574,7 +1574,7 @@
           "method": "Falha da ferramenta. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2046,7 +2046,7 @@
       "tag": "uso real",
       "title": "Quem já usa elogia porque funciona e poupa trabalho no dia a dia",
       "reach": "9 comentários em 5 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O uso é declarado pela própria pessoa. 5 dos 9 elogios estão em um só vídeo.",
       "evidences": [
@@ -2061,7 +2061,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2078,7 +2078,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2095,7 +2095,7 @@
           "method": null,
           "publishedAt": "2026-12-08",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -2112,7 +2112,7 @@
           "method": "Elogio de quem usa anotador ou transcritor. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2125,7 +2125,7 @@
       "tag": "gravação",
       "title": "Conseguir gravar já é uma vitória celebrada",
       "reach": "9 comentários em 1 vídeo",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "Todos os casos são de um tutorial de 2020 e elogiam a explicação, não um produto.",
       "evidences": [
@@ -2140,7 +2140,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2157,7 +2157,7 @@
           "method": "Relato de que o tutorial funcionou. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2170,7 +2170,7 @@
       "tag": "sem robô",
       "title": "Gravar pelo computador, sem robô na sala, é elogiado",
       "reach": "1 avaliação de loja",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "É uma única avaliação.",
       "evidences": [
@@ -2185,7 +2185,7 @@
           "method": null,
           "publishedAt": "2026-08",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "unverified_quote"
@@ -2198,7 +2198,7 @@
       "tag": "elogio com interesse",
       "title": "Há elogio em português de quem ganhou o plano pago por indicar a ferramenta",
       "reach": "2 comentários em 1 vídeo",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São dois casos no mesmo vídeo. Não provam que a prática seja comum.",
       "evidences": [
@@ -2213,7 +2213,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2230,7 +2230,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2408,7 +2408,7 @@
       "tag": "avaliando",
       "title": "O maior grupo confere se a ferramenta do vídeo serve para o seu caso",
       "reach": "86 de 235 comentários",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "A etapa é uma leitura do texto; quem avalia em silêncio não aparece.",
       "evidences": [
@@ -2423,7 +2423,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2440,7 +2440,7 @@
           "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2453,7 +2453,7 @@
       "tag": "problema de uso",
       "title": "Muitos já passaram da escolha e travaram no uso",
       "reach": "46 de 235 comentários",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "33 dos 46 casos são de gente que não conseguiu gravar, em quatro tutoriais.",
       "evidences": [
@@ -2468,7 +2468,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2485,7 +2485,7 @@
           "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2498,7 +2498,7 @@
       "tag": "comparando",
       "title": "Quase ninguém compara marcas nos comentários em português",
       "reach": "4 de 235 comentários",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "A amostra em português quase não tem vídeo de lista ou comparação, onde essa conversa costuma aparecer.",
       "evidences": [
@@ -2513,7 +2513,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2530,7 +2530,7 @@
           "method": "Etapa que o texto do comentário mostra; cada comentário conta em uma só. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2543,7 +2543,7 @@
       "tag": "troca",
       "title": "Nos vídeos brasileiros, a troca contada costuma sair do caderno ou do bloco de notas, não de outra marca",
       "reach": "2 vídeos",
-      "market": "brazil",
+      "market": "home",
       "certainty": "low",
       "counterpoint": "São dois relatos, de autores com interesse. Um terceiro autor já usava o Tactiq e montou um fluxo próprio para preencher o CRM.",
       "evidences": [
@@ -2558,7 +2558,7 @@
           "method": null,
           "publishedAt": "2025-03-26",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2575,7 +2575,7 @@
           "method": null,
           "publishedAt": "2026-07-11",
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": true,
           "warnings": [
             "market_from_language"
@@ -2728,7 +2728,7 @@
       "tag": "celular",
       "title": "Dá para usar no celular?",
       "reach": "11 comentários em 6 vídeos, 2 com resposta",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "5 dos 11 casos estão em um só tutorial. O autor pode ter respondido depois da coleta ou por outro canal.",
       "evidences": [
@@ -2743,7 +2743,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2760,7 +2760,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2777,7 +2777,7 @@
           "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2790,7 +2790,7 @@
       "tag": "discrição",
       "title": "Os outros ficam sabendo que estou gravando?",
       "reach": "10 comentários em 8 vídeos, 2 com resposta",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "Quando há resposta, ela desagrada: um autor diz que o \"usuário\" da IA sempre aparece na sala.",
       "evidences": [
@@ -2805,7 +2805,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2822,7 +2822,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2839,7 +2839,7 @@
           "method": "Dúvida sobre os outros saberem ou verem. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2852,7 +2852,7 @@
       "tag": "convidado",
       "title": "Funciona se eu for só convidado?",
       "reach": "8 comentários em 6 vídeos, 2 com resposta",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "As duas respostas são um não, as duas para a ferramenta do mesmo vídeo. Duas das perguntas são quase iguais e podem ser da mesma pessoa.",
       "evidences": [
@@ -2867,7 +2867,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2884,7 +2884,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2901,7 +2901,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2918,7 +2918,7 @@
           "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2931,7 +2931,7 @@
       "tag": "plataforma",
       "title": "Funciona no Teams, no Zoom ou em outro programa?",
       "reach": "8 comentários em 5 vídeos, 2 com resposta",
-      "market": "brazil",
+      "market": "home",
       "certainty": "medium",
       "counterpoint": "O autor do vídeo pode ter respondido depois da coleta ou por outro canal.",
       "evidences": [
@@ -2946,7 +2946,7 @@
           "method": null,
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -2963,7 +2963,7 @@
           "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
           "publishedAt": null,
           "readAt": "2026-12-24",
-          "market": "brazil",
+          "market": "home",
           "isInterested": false,
           "warnings": [
             "market_from_language"
@@ -3178,7 +3178,7 @@
     {
       "id": "gravar",
       "expression": "gravar",
-      "market": "brazil",
+      "market": "home",
       "usedBy": "customer",
       "reveals": "O ponto de partida é ter o registro; a IA vem depois. Os vídeos mais comentados são tutoriais de gravação, o que puxa o termo.",
       "reach": "80 comentários em 14 vídeos",
@@ -3193,7 +3193,7 @@
         "method": "Comentários que contêm o termo ou suas variações (gravei, gravação), em 235 comentários lidos em 16 vídeos em português.",
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "market_from_language"
@@ -3203,7 +3203,7 @@
     {
       "id": "ata",
       "expression": "ata",
-      "market": "brazil",
+      "market": "home",
       "usedBy": "customer",
       "reveals": "Nomeia o documento que a pessoa precisa entregar, como o de uma assembleia.",
       "reach": "14 comentários em 5 vídeos",
@@ -3218,7 +3218,7 @@
         "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "market_from_language"
@@ -3228,7 +3228,7 @@
     {
       "id": "resumo",
       "expression": "resumo",
-      "market": "brazil",
+      "market": "home",
       "usedBy": "customer",
       "reveals": "Nomeia o resultado rápido, sem a formalidade da ata.",
       "reach": "12 comentários em 6 vídeos",
@@ -3243,7 +3243,7 @@
         "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "market_from_language"
@@ -3253,7 +3253,7 @@
     {
       "id": "ia",
       "expression": "IA",
-      "market": "brazil",
+      "market": "home",
       "usedBy": "customer",
       "reveals": "A ferramenta é chamada de \"IA\", \"app\" ou \"ferramenta\"; \"anotador\" não aparece como nome da categoria.",
       "reach": "13 comentários em 9 vídeos",
@@ -3268,7 +3268,7 @@
         "method": "Comentários que contêm o termo, em 235 comentários lidos em 16 vídeos em português.",
         "publishedAt": null,
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "market_from_language"
@@ -3278,7 +3278,7 @@
     {
       "id": "desconforto",
       "expression": "desconforto",
-      "market": "brazil",
+      "market": "home",
       "usedBy": "press",
       "reveals": "A imprensa trata os robôs em reunião como problema de etiqueta e privacidade.",
       "reach": null,
@@ -3293,7 +3293,7 @@
         "method": null,
         "publishedAt": "2025-07-03",
         "readAt": "2026-12-24",
-        "market": "brazil",
+        "market": "home",
         "isInterested": false,
         "warnings": [
           "unverified_quote"

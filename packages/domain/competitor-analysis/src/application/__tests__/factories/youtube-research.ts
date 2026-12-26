@@ -6,6 +6,7 @@ export function makeYoutubeResearchDocument(
 ): YoutubeResearchDocument {
   return {
     collectedAt: '2026-12-24',
+    homeMarket: { name: 'Brasil', language: 'pt-BR', currency: 'BRL' },
     sample: {
       searches: 1,
       suggestionQueries: 0,

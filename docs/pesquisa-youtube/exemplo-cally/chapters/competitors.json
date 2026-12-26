@@ -1,0 +1,323 @@
+{
+  "opening": {
+    "question": "O que as seis marcas prometem, onde decepcionam e como tratam o Brasil?",
+    "answers": {
+      "home": "O Brasil é atendido pela metade: cinco das seis marcas anunciam transcrição em português, mas só a Tactiq mostra preço em real e nenhuma página lida oferece atendimento no idioma. Só a tl;dv declara quantos clientes tem no país, e as queixas em português falam de erro na transcrição, gravação que para e suporte lento.",
+      "abroad": "Nota automática e começo grátis viraram o básico, então as marcas disputam o que vem depois da reunião: tarefas, e-mail, vendas e ligação com o ChatGPT e o Claude. As críticas atingem essa promessa, porque nomes, prazos e responsáveis errados passam para o resumo."
+    },
+    "certainty": "medium",
+    "certaintyReason": "Promessas e a maior parte dos preços vêm das próprias marcas, que são fonte interessada. As críticas vêm de vídeos, comentários e avaliações escolhidos: provam que o problema existe, não com que frequência. Em português são poucas falas por marca.",
+    "unknowns": [
+      {
+        "item": "Com que frequência cada queixa acontece em cada marca",
+        "searchedIn": "avaliações públicas, comentários e vídeos, lidos por amostra"
+      },
+      {
+        "item": "Qual das seis transcreve melhor o português do Brasil",
+        "searchedIn": "páginas das marcas e vídeos lidos, onde não achamos teste das seis em português"
+      },
+      {
+        "item": "Se a Otter transcreve português hoje",
+        "searchedIn": "página de preços, App Store, Google Play e dois vídeos, que se contradizem"
+      },
+      {
+        "item": "Quantos clientes pagantes cada marca tem no Brasil",
+        "searchedIn": "páginas das marcas e buscas na web; só a tl;dv declara um número"
+      },
+      {
+        "item": "O que clientes brasileiros dizem de Fireflies, Fathom e MeetGeek em sites de avaliação",
+        "searchedIn": "lojas de aplicativos e sites de avaliação lidos; o consumidor.gov.br e fóruns não foram consultados"
+      },
+      {
+        "item": "Que resultado cada marca tem com o próprio canal no YouTube",
+        "searchedIn": "páginas de programa das marcas e três buscas na web"
+      }
+    ]
+  },
+  "ownChannelUse": [
+    {
+      "id": "canal-oficial-sem-portugues",
+      "tag": "idioma",
+      "title": "Os canais oficiais quase não publicam em português",
+      "reach": "2 vídeos com título em português entre os seis canais lidos; um terceiro é duvidoso",
+      "market": "home",
+      "certainty": "medium",
+      "counterpoint": "O idioma foi visto só pelo título. Não conferimos a fala de nenhum desses vídeos, e parte dos canais foi lida por amostra: na tl;dv, 23 de 985 vídeos; na Fathom, 22 de 215.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "Notetaker de IA para Reuniões: o que a Fireflies faz depois",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Notetaker de IA para Reuniões: o que a Fireflies faz depois",
+          "url": "https://www.youtube.com/watch?v=Vow3giuua44",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "[PT/BR] Como Convidar a MeetGeek Para Suas Reuniões",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "[PT/BR] Como Convidar a MeetGeek Para Suas Reuniões",
+          "url": "https://www.youtube.com/watch?v=R6M2rmdFwog",
+          "method": null,
+          "publishedAt": "2025",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language",
+            "approximate_date"
+          ]
+        },
+        {
+          "kind": "video",
+          "text": "Caso duvidoso: o título está em inglês na lista do canal e aparece em português em parte das buscas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use MeetGeek: Getting Started",
+          "url": "https://www.youtube.com/watch?v=JAg7vlDjrIg",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": true,
+          "warnings": [
+            "approximate_date"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "influenciadores-no-brasil",
+      "tag": "parcerias",
+      "title": "A tl;dv disse apostar em influenciadores no Brasil, mas não citou o YouTube",
+      "reach": null,
+      "market": "home",
+      "certainty": "low",
+      "counterpoint": "É declaração da empresa, de 2025. Não achamos verba, nomes nem resultado.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "apostando em parcerias com influenciadores, embaixadores e afiliados",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Startups",
+          "url": "https://startups.com.br/negocios/alema-tldv-chega-ao-brasil-e-mira-expansao-latam/",
+          "method": null,
+          "publishedAt": "2025-03-17",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "programa-pago-sem-youtube",
+      "tag": "parcerias",
+      "title": "O programa de embaixadores da tl;dv paga por publicação e deixa o YouTube fora",
+      "reach": "US$ 100 por 20 mil impressões, com teto de US$ 700",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Contratos diretos com criadores do YouTube não apareceriam nessa página. A ausência não prova que a marca não pague vídeos.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "US$ 100 por 20 mil impressões, com teto de US$ 700 para quem fala só da tl;dv e de US$ 200 para quem fala de várias. O YouTube não está entre as redes citadas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "tl;dv, programa de embaixadores",
+          "url": "https://tldv.io/ambassador-program/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "comissao-por-video",
+      "tag": "afiliados",
+      "title": "Para quem publica no YouTube, o pagamento divulgado é comissão por venda, não cachê",
+      "reach": "Fireflies e MeetGeek: 30% por 12 meses; tl;dv: 25%",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "Programa publicado não mostra quantos aderiram, e contratos diretos não aparecem nessas páginas. A tl;dv não informa o prazo, e a Fathom não informa a taxa.",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "Até 30% por 12 meses; aceita quem divulga por vídeos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies, programa de afiliados",
+          "url": "https://fireflies.ai/affiliate",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "30% recorrente por 12 meses. Há um programa separado para criadores, sem valor publicado e sem citar o YouTube.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "MeetGeek, parcerias",
+          "url": "https://meetgeek.ai/partner",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "earn 25% of all referred payments",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "ganhe 25% de todos os pagamentos indicados",
+          "sourceName": "tl;dv, programas de parceria",
+          "url": "https://tldv.io/partner-programs/",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "page",
+          "text": "The cookies last for 90 days",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "Os cookies duram 90 dias",
+          "sourceName": "Fathom, programa de parceiros",
+          "url": "https://www.fathom.ai/program/growth-partner",
+          "method": null,
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "sem-resultado-publico",
+      "tag": "resultado",
+      "title": "Não achamos nenhuma das seis contando que resultado tem com o YouTube",
+      "reach": "6 marcas procuradas",
+      "market": "abroad",
+      "certainty": "low",
+      "counterpoint": "Não publicar não é o mesmo que não medir. Foram só páginas de programa e três buscas.",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Nenhuma entrevista, vaga ou caso de agência sobre YouTube achado para as 6 marcas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura das páginas de programa das marcas e 3 buscas na web, por vagas, campanhas e patrocínios",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": []
+        }
+      ]
+    },
+    {
+      "id": "alcance-sem-reacao",
+      "tag": "lançamentos",
+      "title": "Os lançamentos mais vistos têm muita visualização e quase nenhuma curtida",
+      "reach": "Fathom: 1.565.151 visualizações e 24 curtidas; Otter: 2.213.563 e 35; MeetGeek: 492.587 e 4",
+      "market": "abroad",
+      "certainty": "medium",
+      "counterpoint": "O padrão combina com anúncio, mas nenhuma marca disse ter pago a exibição desses vídeos.",
+      "evidences": [
+        {
+          "kind": "video",
+          "text": "1.565.151 visualizações e 24 curtidas na leitura.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "2.213.563 visualizações e 35 curtidas na leitura.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "OtterPilot for Sales",
+          "url": "https://www.youtube.com/watch?v=gHqs77p6wLk",
+          "method": null,
+          "publishedAt": "2023-09-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "492.587 visualizações e 4 curtidas na leitura.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "MeetGeek Desktop App: Record Meetings Without Bots",
+          "url": "https://www.youtube.com/watch?v=EP_sQvy9sqw",
+          "method": null,
+          "publishedAt": "2026-03-03",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        },
+        {
+          "kind": "video",
+          "text": "Contraste: tutorial da Tactiq com 192.758 visualizações e 588 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Record a Google Meet in 2023 (Paid or Free)",
+          "url": "https://www.youtube.com/watch?v=Mcm3CDNMnd0",
+          "method": null,
+          "publishedAt": "2022-02-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": []
+        }
+      ]
+    }
+  ]
+}
