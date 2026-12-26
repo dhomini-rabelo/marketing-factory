@@ -90,6 +90,26 @@ describe('SaveMarketResearchChapterUseCase', () => {
     expect(marketResearchRepository.items).toHaveLength(1)
   })
 
+  it('corrects the home market of the only saved chapter', async () => {
+    await save('market', { homeMarket: { ...portugal, currency: 'BRL' } })
+
+    const result = await save('market')
+
+    expect(result.wasCreated).toBe(false)
+    expect(result.chapter.props.homeMarket).toEqual(portugal)
+    expect(marketResearchRepository.items).toHaveLength(1)
+  })
+
+  it('refuses a replacement whose home market differs from the other chapters', async () => {
+    await save('market')
+    await save('customers')
+
+    const saving = save('customers', { homeMarket: { ...portugal, currency: 'BRL' } })
+
+    await expect(saving).rejects.toMatchObject({ savedHomeMarket: portugal })
+    expect(marketResearchRepository.items.map(({ props }) => props.homeMarket)).toEqual([portugal, portugal])
+  })
+
   it('refuses a brand outside the project competitors and names it', async () => {
     const data = structuredClone(chapters.competitors)
     data.homePresence[0].brand = 'Pão Desconhecido'

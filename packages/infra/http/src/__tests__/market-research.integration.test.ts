@@ -169,6 +169,26 @@ describe('market research routes', () => {
     expect(response.body.error.message).toContain(JSON.stringify(portugal))
   })
 
+  it('corrects the home market of the only saved chapter', async () => {
+    await save('market', { homeMarket: { ...portugal, currency: 'BRL' } })
+    const response = await save('market')
+
+    expect(response.status).toBe(200)
+    expect((await read()).body.homeMarket).toEqual(portugal)
+  })
+
+  it('refuses to replace a chapter with a home market that differs from the others', async () => {
+    await save('market')
+    await save('customers')
+    const response = await save<ErrorBody>('customers', {
+      homeMarket: { ...portugal, currency: 'BRL' },
+    })
+
+    expect(response.status).toBe(409)
+    expect(response.body.error.code).toBe('MARKET_RESEARCH_HOME_MARKET_MISMATCH')
+    expect((await read()).body.homeMarket).toEqual(portugal)
+  })
+
   it('refuses a brand outside the competitors naming it and the known ones', async () => {
     const data = structuredClone(chapters.competitors)
     data.profiles[0].brand = 'Pão Desconhecido'

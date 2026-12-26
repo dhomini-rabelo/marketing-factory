@@ -33,7 +33,7 @@ export class SaveMarketResearchChapterUseCase implements UseCase<Payload, Respon
     const savedChapters = await this.repos.marketResearch.listByProject(projectId)
 
     this.assertSummaryComesLast(payload.chapterId, savedChapters)
-    this.assertSameHomeMarket(payload.homeMarket, savedChapters)
+    this.assertSameHomeMarket(payload.chapterId, payload.homeMarket, savedChapters)
     await this.assertKnownBrands(projectId, payload.data)
 
     return this.repos.marketResearch.replaceForChapter(
@@ -59,8 +59,13 @@ export class SaveMarketResearchChapterUseCase implements UseCase<Payload, Respon
     }
   }
 
-  private assertSameHomeMarket(homeMarket: HomeMarket, savedChapters: MarketResearchChapter[]) {
-    const divergent = savedChapters.find(({ props }) => {
+  private assertSameHomeMarket(
+    chapterId: MarketChapterId,
+    homeMarket: HomeMarket,
+    savedChapters: MarketResearchChapter[],
+  ) {
+    const otherChapters = savedChapters.filter(({ props }) => props.chapterId !== chapterId)
+    const divergent = otherChapters.find(({ props }) => {
       const saved = props.homeMarket
 
       return (
