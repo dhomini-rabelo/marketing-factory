@@ -1,5 +1,5 @@
 import type { Certainty, ResearchConclusion, ResearchEvidence, ResearchFinding, ResearchOpening, ResearchSpace } from '@/api/models/research'
-export type ChapterId = 'summary' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
+export type ChapterId = 'summary' | 'topics' | 'competitors' | 'channel' | 'content' | 'creators' | 'opportunities'
 export type StudyMarket = 'home' | 'abroad'
 export type EvidenceMarket = StudyMarket | 'unstated'
 export type { Certainty }

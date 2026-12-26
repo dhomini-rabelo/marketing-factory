@@ -12,9 +12,11 @@ import { SummaryChapter } from '@/pages/youtube/components/chapters/summary/summ
 import { CHAPTERS } from '@/pages/youtube/utils/chapters'
 
 export function ResearchChapters({ research }: { research: YoutubeResearch }) {
+  const chapters = research.topics ? Object.values(CHAPTERS) : Object.values(CHAPTERS).filter((chapter) => chapter !== CHAPTERS.topics)
+
   return (
     <ResearchDocument
-      chapters={Object.values(CHAPTERS)}
+      chapters={chapters}
       barContent={
         <>
           <span>
