@@ -1,5 +1,4 @@
 """Sem rede e sem yt_dlp: tetos, pausa, trava, retomada, bloqueio, anonimização, pesquisa.json, plano e registro."""
-import contextlib
 import copy
 import fcntl
 import io
