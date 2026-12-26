@@ -3,10 +3,8 @@ import { ReplaceTiktokRoundUseCase } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import { TiktokRoundPresenter } from '@infra/http/presenters/tiktok-round-presenter'
 import { projectRepository, tiktokRoundRepository } from '@infra/http/repositories'
-import {
-  tiktokRoundBodySchema,
-  tiktokRoundParamsSchema,
-} from '@infra/http/routes/tiktok/tiktok-round-schemas'
+import { parseTiktokRoundBody } from '@infra/http/routes/tiktok/parse-tiktok-round-body'
+import { tiktokRoundParamsSchema } from '@infra/http/routes/tiktok/tiktok-round-schemas'
 
 const replaceTiktokRoundUseCase = new ReplaceTiktokRoundUseCase({
   project: projectRepository,
@@ -19,7 +17,7 @@ export async function replaceTiktokRound(request: Request, response: Response, n
     const round = await replaceTiktokRoundUseCase.execute({
       projectId: params.id,
       roundId: params.roundId,
-      data: tiktokRoundBodySchema.parse(request.body ?? {}),
+      data: parseTiktokRoundBody(request.body ?? {}),
     })
 
     return response.status(HttpStatus.OK).json(TiktokRoundPresenter.toIdHttp(round))

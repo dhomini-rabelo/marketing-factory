@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { TiktokEvidenceWarning } from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type {
@@ -7,10 +8,17 @@ import type {
 } from '@infra/http/presenters/tiktok-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import { changeBody } from '@infra/http/__tests__/utils/change-body'
 import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
 
 const MEGABYTE = 1024 * 1024
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
+
+type ExpectedRejection = [field: string, code: string, reason: string]
+
+const TONE_PATH = ['content', 'ads', 0, 'sheet', 'tone']
+const TONE_FIELD = 'content.ads[0].sheet.tone'
+const TONE_OPTIONS = 'must be one of: informal, neutro, formal, não dá para saber, { other }'
 
 const validProject = {
   name: 'Demo',
@@ -80,6 +88,30 @@ describe('tiktok round routes', () => {
       method: 'GET',
       path: `/projects/${targetProjectId}/channels/tiktok/rounds`,
     })
+  }
+
+  function expectRejectionAnswer(
+    response: { status: number; body: ErrorBody },
+    rejections: ExpectedRejection[],
+  ) {
+    expect(response.status).toBe(400)
+    expect(response.body.error).toEqual({
+      code: 'TIKTOK_ROUND_REJECTED',
+      message: `Invalid fields: ${rejections.map(([field]) => field).join(', ')}`,
+      fields: rejections.map(([field, code, reason]) => ({
+        field,
+        code,
+        message: expect.stringContaining(`${field} ${reason}`),
+      })),
+    })
+  }
+
+  async function expectRejected(body: unknown, rejections: ExpectedRejection[]) {
+    const refused = await createRound(body)
+    const list = await listRounds()
+
+    expectRejectionAnswer(refused, rejections)
+    expect(list.body.rounds).toEqual([])
   }
 
   it('keeps the previous round whole and lists the newest one first', async () => {
@@ -191,5 +223,80 @@ describe('tiktok round routes', () => {
 
     expect(list.status).toBe(200)
     expect(list.body).toEqual({ rounds: [] })
+  })
+
+  it('refuses a tone outside the list naming the options and accepts the corrected body', async () => {
+    await expectRejected(changeBody(TONE_PATH, 'sarcástico'), [
+      [TONE_FIELD, 'INVALID_OPTION', TONE_OPTIONS],
+    ])
+
+    const corrected = await createRound(changeBody(TONE_PATH, 'formal'))
+
+    expect(corrected.status).toBe(201)
+  })
+
+  it('accepts a listed value written as other', async () => {
+    const created = await createRound(changeBody(TONE_PATH, { other: 'sarcástico' }))
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.content.ads[0].sheet.tone).toEqual({ other: 'sarcástico' })
+  })
+
+  it('refuses an unknown field', async () => {
+    await expectRejected(changeBody(['content', 'ads', 0, 'shares'], '10'), [
+      ['content.ads[0].shares', 'UNKNOWN_FIELD', 'is not a field of this body, remove it'],
+    ])
+  })
+
+  it('refuses a date that does not exist', async () => {
+    await expectRejected(changeBody(['collectedAt'], '2026-02-30'), [
+      ['collectedAt', 'INVALID_FORMAT', 'must be a real date in YYYY-MM-DD'],
+    ])
+  })
+
+  it('returns two shape errors together', async () => {
+    const body = changeBody(['collectedAt'], '2026-02-30')
+
+    await expectRejected(changeBody(TONE_PATH, 'sarcástico', body), [
+      ['collectedAt', 'INVALID_FORMAT', 'must be a real date in YYYY-MM-DD'],
+      [TONE_FIELD, 'INVALID_OPTION', TONE_OPTIONS],
+    ])
+  })
+
+  it('keeps the previous version when a replacement is refused', async () => {
+    const body = buildTiktokRoundBody()
+    const created = await createRound(body)
+
+    const refused = await replaceRound(created.body.id, changeBody(TONE_PATH, 'sarcástico'))
+    const read = await readRound(created.body.id)
+
+    expectRejectionAnswer(refused, [[TONE_FIELD, 'INVALID_OPTION', TONE_OPTIONS]])
+    expect(read.body.data).toEqual(body)
+  })
+
+  it.each([
+    { support: 'a single evidence', evidenceCount: 1, warnings: [], sources: 1 },
+    {
+      support: 'two evidences seen only in search',
+      evidenceCount: 2,
+      warnings: [TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH],
+      sources: 0,
+    },
+  ])('refuses a conclusion backed by $support', async ({ evidenceCount, warnings, sources }) => {
+    const body = buildTiktokRoundBody()
+    const [conclusion] = body.summary.conclusions
+
+    conclusion.evidences = conclusion.evidences
+      .slice(0, evidenceCount)
+      .map((evidence) => ({ ...evidence, warnings }))
+
+    await expectRejected(body, [
+      [
+        'summary.conclusions[0].evidences',
+        'RULE_BROKEN',
+        `has ${sources} supporting sources, use at least 2 different pages or queries`,
+      ],
+    ])
   })
 })

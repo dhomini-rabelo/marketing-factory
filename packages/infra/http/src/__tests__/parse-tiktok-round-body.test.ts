@@ -1,21 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { TiktokMarket, TiktokTone } from '@domain/competitor-analysis'
+import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
 import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
 import { parseTiktokRoundBody } from '@infra/http/routes/tiktok/parse-tiktok-round-body'
 import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
-
-type Path = (string | number)[]
-
-function changeBody(path: Path, value: unknown, body: unknown = buildTiktokRoundBody()) {
-  const changed = structuredClone(body) as Record<string | number, unknown>
-  const parent = path
-    .slice(0, -1)
-    .reduce((node, segment) => node[segment] as Record<string | number, unknown>, changed)
-
-  parent[path[path.length - 1]] = value
-
-  return changed
-}
 
 function listRejections(body: unknown) {
   try {
@@ -31,7 +19,7 @@ function listRejections(body: unknown) {
   return []
 }
 
-function reject(path: Path, value: unknown) {
+function reject(path: BodyPath, value: unknown) {
   return listRejections(changeBody(path, value))
 }
 

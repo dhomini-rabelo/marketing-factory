@@ -3,10 +3,8 @@ import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import { TiktokRoundPresenter } from '@infra/http/presenters/tiktok-round-presenter'
 import { projectRepository, tiktokRoundRepository } from '@infra/http/repositories'
-import {
-  tiktokProjectParamsSchema,
-  tiktokRoundBodySchema,
-} from '@infra/http/routes/tiktok/tiktok-round-schemas'
+import { parseTiktokRoundBody } from '@infra/http/routes/tiktok/parse-tiktok-round-body'
+import { tiktokProjectParamsSchema } from '@infra/http/routes/tiktok/tiktok-round-schemas'
 
 const createTiktokRoundUseCase = new CreateTiktokRoundUseCase({
   project: projectRepository,
@@ -18,7 +16,7 @@ export async function createTiktokRound(request: Request, response: Response, ne
     const params = tiktokProjectParamsSchema.parse(request.params)
     const round = await createTiktokRoundUseCase.execute({
       projectId: params.id,
-      data: tiktokRoundBodySchema.parse(request.body ?? {}),
+      data: parseTiktokRoundBody(request.body ?? {}),
     })
 
     return response.status(HttpStatus.CREATED).json(TiktokRoundPresenter.toIdHttp(round))

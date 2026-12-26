@@ -7,6 +7,7 @@ import {
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
+  TiktokRoundRejectedError,
 } from '@domain/competitor-analysis'
 import { FieldErrorCode, FieldIssue, FieldsValidationError } from '@domain/projects'
 import { HttpStatus } from '@modules/utils'
@@ -18,8 +19,11 @@ import {
   describeMarketResearchChaptersMissing,
   describeNoActiveCompetitors,
   describeNotFound,
+  describeTiktokRuleIssue,
+  FieldIssueHttp,
 } from '@infra/http/services/error-messages'
 import { ResearchSchemaError } from '@infra/http/routes/research/research-schema-error'
+import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
 
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
@@ -41,6 +45,14 @@ export function errorHandler(
 
   if (error instanceof FieldsValidationError) {
     return sendValidationError(response, error.fields)
+  }
+
+  if (error instanceof TiktokRoundBodyError) {
+    return sendTiktokRoundRejection(response, error.fields)
+  }
+
+  if (error instanceof TiktokRoundRejectedError) {
+    return sendTiktokRoundRejection(response, error.fields.map(describeTiktokRuleIssue))
   }
 
   if (error instanceof ZodError) {
@@ -135,6 +147,12 @@ function sendValidationError(response: Response, issues: FieldIssue[]) {
       message: describeFieldIssues(issues),
       fields: issues.map(describeFieldIssue),
     },
+  })
+}
+
+function sendTiktokRoundRejection(response: Response, fields: FieldIssueHttp[]) {
+  return sendError(response, HttpStatus.BAD_REQUEST, {
+    error: { code: 'TIKTOK_ROUND_REJECTED', message: describeFieldIssues(fields), fields },
   })
 }
 

@@ -1,4 +1,4 @@
-import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis'
+import { CompetitorAnalysisErrorCode, TiktokRoundRule } from '@domain/competitor-analysis'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
@@ -8,12 +8,89 @@ const WHOLE_DOCUMENT_PATH_SEGMENTS = ['/channels/x/rounds/', '/channels/tiktok/r
 
 export type FieldIssueHttp = { field: string; code: string; message: string }
 
+type TiktokRuleMessage = {
+  code: 'TOO_MANY' | 'RULE_BROKEN'
+  describeProblem: (variables: string[]) => string
+}
+
+const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
+  [TiktokRoundRule.DUPLICATED_QUERY]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([number]) => `repeats query ${number}, send one item per query number`,
+  },
+  [TiktokRoundRule.TOO_MANY_PAGES]: {
+    code: 'TOO_MANY',
+    describeProblem: ([limit]) =>
+      `is above the limit of ${limit} web pages per round, remove the pages over the limit`,
+  },
+  [TiktokRoundRule.TOO_MANY_COMPETITOR_PAGES]: {
+    code: 'TOO_MANY',
+    describeProblem: ([competitor, limit]) =>
+      `is above the limit of ${limit} web pages about ${competitor}, remove the pages over the limit`,
+  },
+  [TiktokRoundRule.TOO_MANY_SEARCHES]: {
+    code: 'TOO_MANY',
+    describeProblem: ([limit]) =>
+      `is above the limit of ${limit} web searches per round, remove the searches over the limit`,
+  },
+  [TiktokRoundRule.PAGE_NOT_LISTED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([url]) =>
+      `${url} is not in web.pages, list the page there, or mark the evidence as seen only in search or reused`,
+  },
+  [TiktokRoundRule.TOO_MANY_ADS]: {
+    code: 'TOO_MANY',
+    describeProblem: ([market, limit]) =>
+      `is above the limit of ${limit} ads for the market ${market}, remove the ads over the limit`,
+  },
+  [TiktokRoundRule.TOO_MANY_COMPETITOR_ADS]: {
+    code: 'TOO_MANY',
+    describeProblem: ([advertiser, limit]) =>
+      `is above the limit of ${limit} ads of ${advertiser}, remove the ads over the limit`,
+  },
+  [TiktokRoundRule.TOO_MANY_CREATORS]: {
+    code: 'TOO_MANY',
+    describeProblem: ([market, limit]) =>
+      `is above the limit of ${limit} creators for the market ${market}, remove the creators over the limit`,
+  },
+  [TiktokRoundRule.STUDY_NOT_OPENED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () =>
+      'was not opened in this round, open the page and list it in web.pages, or remove the study',
+  },
+  [TiktokRoundRule.CONCLUSION_WITHOUT_SUPPORT]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([sources, minimum]) =>
+      `has ${sources} supporting sources, use at least ${minimum} different pages or queries not seen only in search, or remove the conclusion`,
+  },
+  [TiktokRoundRule.CONCLUSION_WITH_EXAMPLE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () => 'is an example, which never supports a conclusion, remove it',
+  },
+  [TiktokRoundRule.UNKNOWN_REFERENCE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([id]) =>
+      `points to ${id}, which does not exist in this round, use the id of an existing item`,
+  },
+  [TiktokRoundRule.BANNED_INSPIRATION]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([id]) => `points to the vetoed video ${id}, remove it from the inspirations`,
+  },
+}
+
 export function describeFieldIssue(issue: FieldIssue): FieldIssueHttp {
   return { field: issue.field, code: issue.code, message: buildFieldMessage(issue) }
 }
 
 export function describeFieldIssues(issues: FieldIssue[]): string {
   return `Invalid fields: ${issues.map((issue) => issue.field).join(', ')}`
+}
+
+export function describeTiktokRuleIssue(issue: FieldIssue): FieldIssueHttp {
+  const { code, describeProblem } = TIKTOK_RULE_MESSAGES[issue.code as TiktokRoundRule]
+  const message = `${issue.field} ${describeProblem(issue.variables ?? [])}`
+
+  return { field: issue.field, code, message }
 }
 
 export function describeNotFound(code: string, variables?: string[]): string {
