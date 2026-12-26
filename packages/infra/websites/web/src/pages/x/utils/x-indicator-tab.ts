@@ -1,14 +1,27 @@
-import { XMentionStance } from "@/api/models/x-competitor";
+import { XMentionGroup } from "@/api/models/x";
+import { XPersonPostAbout } from "@/api/models/x-competitor";
 import type { XIndicator } from "@/api/models/x-indicators";
 import { decodeXKeyPart } from "./x-indicator-name";
 import {
   buildXCompanyDestination,
+  buildXMentionsDestination,
+  buildXPeopleDestination,
   X_CREATORS_DESTINATION,
   X_POSTS_DESTINATION,
   type XDestination,
 } from "./x-destination";
 
 type ReadValue = (key: string) => number;
+
+const KEY_NUMBERS = [
+  "followers",
+  "postsPerWeek",
+  "medianInteractions",
+  "medianViews",
+  "medianBookmarks",
+];
+const PERSON_METRICS = ["postsPerWeek", "medianViews", "medianInteractions"];
+const PANORAMA_MEASURES = ["group", "interest"];
 
 export function findXIndicatorDestination(
   key: string,
@@ -19,7 +32,7 @@ export function findXIndicatorDestination(
     indicators.find((item) => item.key === target)?.value ?? 0;
 
   if (scope === "competitor") {
-    return findCompetitorMeasureDestination(parts, read);
+    return findCompetitorMeasureDestination(parts, indicators, read);
   }
 
   if (scope === "creators") {
@@ -33,33 +46,92 @@ export function findXIndicatorDestination(
 
 function findCompetitorMeasureDestination(
   parts: string[],
+  indicators: XIndicator[],
   read: ReadValue,
 ): XDestination | null {
-  const [name, family, first] = parts;
+  const [name, family, ...rest] = parts;
   const companyName = decodeXKeyPart(name);
+  const prefix = `competitor/${name}`;
 
-  if (family === "year" || family === "group") {
+  if (family === "group" || (family === "year" && rest[0] !== "topInteractions")) {
     return buildXCompanyDestination(companyName, "published");
   }
 
   if (family === "people") {
-    return buildXCompanyDestination(companyName, "people");
+    return isShownPersonMeasure(prefix, rest, indicators, read)
+      ? buildXPeopleDestination(companyName)
+      : null;
   }
 
   if (family === "mentions") {
-    const hasMentions = Object.values(XMentionStance).some(
-      (stance) => read(`competitor/${name}/mentions/stance/${stance}`) > 0,
-    );
-    return hasMentions
-      ? buildXCompanyDestination(companyName, "mentions")
+    return isShownMentionMeasure(prefix, rest, indicators, read)
+      ? buildXMentionsDestination(companyName)
       : null;
   }
 
   if (family === "signals") {
-    return first === "replyRate" ? X_POSTS_DESTINATION : null;
+    return rest[0] === "replyRate" ? X_POSTS_DESTINATION : null;
   }
 
-  return buildXCompanyDestination(companyName);
+  return KEY_NUMBERS.includes(family) && rest.length === 0
+    ? buildXCompanyDestination(companyName)
+    : null;
+}
+
+function isShownPersonMeasure(
+  prefix: string,
+  [handle, measure, value]: string[],
+  indicators: XIndicator[],
+  read: ReadValue,
+): boolean {
+  const personPrefix = `${prefix}/people/${handle}`;
+
+  if (measure === "about") {
+    return Object.values(XPersonPostAbout).some(
+      (about) => read(`${personPrefix}/about/${about}`) > 0,
+    );
+  }
+
+  if (measure === "versusBrand") {
+    return hasValue(indicators, `${personPrefix}/versusBrand/${value}`);
+  }
+
+  return (
+    PERSON_METRICS.includes(measure) &&
+    indicators.some(
+      (item) =>
+        item.value !== null &&
+        (item.key === `${prefix}/${measure}` ||
+          (item.key.startsWith(`${prefix}/people/`) &&
+            item.key.endsWith(`/${measure}`))),
+    )
+  );
+}
+
+function isShownMentionMeasure(
+  prefix: string,
+  [measure, value]: string[],
+  indicators: XIndicator[],
+  read: ReadValue,
+): boolean {
+  if (!hasValue(indicators, `${prefix}/mentions/${measure}/${value}`)) {
+    return false;
+  }
+
+  if (measure === "replyRate") {
+    return value === "complaints";
+  }
+
+  return (
+    PANORAMA_MEASURES.includes(measure) &&
+    Object.values(XMentionGroup).some(
+      (group) => read(`${prefix}/mentions/group/${group}`) > 0,
+    )
+  );
+}
+
+function hasValue(indicators: XIndicator[], key: string): boolean {
+  return indicators.some((item) => item.key === key && item.value !== null);
 }
 
 function findCreatorsMeasureDestination(
@@ -88,13 +160,14 @@ function isShownTopicCount(parts: string[]): boolean {
 }
 
 function isShownPooledGroup(
-  [, attribute, value]: string[],
+  [, attribute, value, measure]: string[],
   read: ReadValue,
 ): boolean {
   const prefix = `all/group/opening/${value}`;
 
   return (
     attribute === "opening" &&
+    measure !== "medianInteractions" &&
     (read(`${prefix}/posts`) > 0 || read(`${prefix}/bestPresence`) > 0)
   );
 }
