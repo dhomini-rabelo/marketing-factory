@@ -5,22 +5,39 @@ import {
   TiktokCertainty,
   TiktokEvidenceMarket,
   TiktokEvidenceWarning,
+  TiktokMarket,
   TiktokStatementKind,
+  TiktokTone,
   type TiktokChapterOpening,
 } from '@/api/models/tiktok-round-data'
 import {
+  makeTiktokAd,
   makeTiktokAnnotationEvidence,
+  makeTiktokRoundData,
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { listAdItems } from '@/pages/channel/tiktok/utils/annotated-items'
+import { tallyBy } from '@/pages/channel/tiktok/utils/tally-sheets'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { ItemQuote } from '@/pages/channel/tiktok/components/shared/item-quote'
 import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
 import { OpenList } from '@/pages/channel/tiktok/components/shared/open-list'
 import { OpenTable } from '@/pages/channel/tiktok/components/shared/open-table'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
+import { TallyList } from '@/pages/channel/tiktok/components/shared/tally-list'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
+
+function makeItems(publishers: string[]) {
+  const data = makeTiktokRoundData()
+  const ads = publishers.map((advertiser, index) =>
+    makeTiktokAd({ advertiser, opening: `abertura ${index + 1}` }),
+  )
+
+  return listAdItems({ ...data, content: { ...data.content, ads } }, TiktokMarket.BRAZIL)
+}
 
 describe('EvidenceView', () => {
   it('shows a web evidence with source, dates, market, warnings and fact mark', () => {
@@ -247,5 +264,62 @@ describe('WideTable', () => {
     )
 
     expect(within(screen.getByRole('table', { name: 'Medidas' })).getByRole('cell', { name: 'usuários' })).toBeInTheDocument()
+  })
+})
+
+describe('ItemQuote', () => {
+  it('quotes the opening with publisher, format and a link when there is an address', () => {
+    const [item] = makeItems(['@marca'])
+    const evidence = makeTiktokAnnotationEvidence({ url: 'https://ads.tiktok.com/x' })
+
+    render(<ItemQuote item={{ ...item, evidence }} />)
+
+    expect(screen.getByText('“abertura 1”')).toBeInTheDocument()
+    expect(screen.getByText('@marca')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'abrir' })).toHaveAttribute('href', evidence.url)
+  })
+})
+
+describe('TallyList', () => {
+  it('counts the rows with flags, small sample and the quotes of each', () => {
+    const tally = tallyBy(makeItems(['reunião', 'reunião', 'ata']), (item) => item.publisher)
+
+    render(
+      <TallyList
+        title="Temas"
+        tally={tally}
+        options={{ flagsSeenOnce: true, quotes: 2, labels: { ata: 'Ata automática' } }}
+      />,
+    )
+
+    expect(screen.getByRole('heading', { name: 'Temas' })).toBeInTheDocument()
+    expect(screen.getByText('amostra pequena')).toBeInTheDocument()
+    expect(screen.getByText('2 de 3 (2 anúncios, 0 vídeos)')).toBeInTheDocument()
+    expect(screen.getByText('Ata automática')).toBeInTheDocument()
+    expect(screen.getByText('visto uma vez')).toBeInTheDocument()
+    expect(screen.getByText('ver mais 1 frase')).toBeInTheDocument()
+    expect(screen.queryByText('poucos para comparar')).not.toBeInTheDocument()
+  })
+
+  it('keeps the other rows behind "ver mais" and counts unknown and absent apart', () => {
+    const values = ['a', 'b', 'c', TiktokTone.UNKNOWN, '']
+    const items = makeItems(values)
+    const tally = tallyBy(items, (item) => item.publisher)
+
+    render(<TallyList tally={tally} options={{ visibleRows: 2, flagsTooFew: true }} />)
+
+    expect(screen.getByText('ver mais 1')).toBeInTheDocument()
+    expect(screen.getAllByText('poucos para comparar')).toHaveLength(3)
+    expect(screen.getByText('não dá para saber', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.getByText('1 de 5, contado à parte')).toBeInTheDocument()
+    expect(screen.getByText('sem texto na tela')).toBeInTheDocument()
+    expect(screen.queryByText('amostra pequena')).not.toBeInTheDocument()
+  })
+
+  it('says there is no data when nothing was annotated', () => {
+    render(<TallyList tally={tallyBy([], () => null)} />)
+
+    expect(screen.getByText('sem dado: nada anotado neste mercado')).toBeInTheDocument()
+    expect(screen.queryByText('amostra pequena')).not.toBeInTheDocument()
   })
 })
