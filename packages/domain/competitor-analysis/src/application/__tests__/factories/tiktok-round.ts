@@ -1,0 +1,335 @@
+import { createID } from '@domain/base'
+import { some } from '@domain/competitor-analysis/application/__tests__/utils/some'
+import { TiktokRound, TiktokRoundProps } from '@domain/competitor-analysis/enterprise/entities/tiktok-round'
+import {
+  TiktokAd,
+  TiktokAnnotationEvidence,
+  TiktokCallToAction,
+  TiktokCertainty,
+  TiktokChapterId,
+  TiktokCompetitorAd,
+  TiktokContentSheet,
+  TiktokCreator,
+  TiktokDescribedVideo,
+  TiktokEvidenceMarket,
+  TiktokGapMissing,
+  TiktokMarket,
+  TiktokMediaFormat,
+  TiktokQueryStatus,
+  TiktokRoundData,
+  TiktokSpeaker,
+  TiktokStatementKind,
+  TiktokStudy,
+  TiktokTestOrigin,
+  TiktokTone,
+  TiktokVideoGroup,
+  TiktokVideoType,
+  TiktokWebEvidence,
+  TiktokYesNo,
+} from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
+
+const QUERY_TOTAL = 33
+
+export function makeTiktokUrl(): string {
+  return `https://example.com/${some.string()}`
+}
+
+export function makeTiktokWebEvidence(
+  overrides: Partial<TiktokWebEvidence> = {},
+): TiktokWebEvidence {
+  return {
+    origin: 'web',
+    kind: some.valueBetween(...Object.values(TiktokStatementKind)),
+    statement: some.string(),
+    translation: null,
+    sourceName: some.name(),
+    url: makeTiktokUrl(),
+    publishedAt: null,
+    readAt: '2026-12-24',
+    market: some.valueBetween(...Object.values(TiktokEvidenceMarket)),
+    warnings: [],
+    ...overrides,
+  }
+}
+
+export function makeTiktokAnnotationEvidence(
+  overrides: Partial<TiktokAnnotationEvidence> = {},
+): TiktokAnnotationEvidence {
+  return {
+    origin: 'annotation',
+    kind: some.valueBetween(...Object.values(TiktokStatementKind)),
+    tool: some.name(),
+    queryNumber: 1,
+    collectedAt: '2026-12-20',
+    url: null,
+    example: false,
+    ...overrides,
+  }
+}
+
+export function makeTiktokContentSheet(): TiktokContentSheet {
+  return {
+    onScreenText: some.string(),
+    about: some.string(),
+    theme: { kind: TiktokStatementKind.HYPOTHESIS, text: some.string() },
+    pain: { kind: TiktokStatementKind.HYPOTHESIS, text: some.string() },
+    promise: { kind: TiktokStatementKind.HYPOTHESIS, text: some.string() },
+    mediaFormat: some.valueBetween(...Object.values(TiktokMediaFormat)),
+    videoType: some.valueBetween(...Object.values(TiktokVideoType)),
+    tone: some.valueBetween(...Object.values(TiktokTone)),
+    humor: some.valueBetween(...Object.values(TiktokYesNo)),
+    speaker: some.valueBetween(...Object.values(TiktokSpeaker)),
+    productEarly: some.valueBetween(...Object.values(TiktokYesNo)),
+  }
+}
+
+export function makeTiktokAd(overrides: Partial<TiktokAd> = {}): TiktokAd {
+  return {
+    id: some.string(),
+    market: some.valueBetween(...Object.values(TiktokMarket)),
+    advertiser: some.name(),
+    opening: some.string(),
+    callToAction: some.valueBetween(...Object.values(TiktokCallToAction)),
+    likes: some.string(),
+    clickRank: { missing: some.string() },
+    sheet: makeTiktokContentSheet(),
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokCompetitorAd(
+  overrides: Partial<TiktokCompetitorAd> = {},
+): TiktokCompetitorAd {
+  return {
+    id: some.string(),
+    advertiser: some.name(),
+    opening: some.string(),
+    callToAction: some.valueBetween(...Object.values(TiktokCallToAction)),
+    sheet: makeTiktokContentSheet(),
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokCreator(overrides: Partial<TiktokCreator> = {}): TiktokCreator {
+  return {
+    handle: some.name(),
+    market: some.valueBetween(...Object.values(TiktokMarket)),
+    country: some.string(),
+    followers: some.string(),
+    views: some.string(),
+    type: some.string(),
+    sponsored: some.string(),
+    reason: some.string(),
+    video: {
+      id: some.string(),
+      opening: some.string(),
+      callToAction: some.valueBetween(...Object.values(TiktokCallToAction)),
+      views: some.string(),
+      sheet: makeTiktokContentSheet(),
+      evidence: makeTiktokAnnotationEvidence(),
+    },
+    evidence: makeTiktokAnnotationEvidence(),
+    ...overrides,
+  }
+}
+
+export function makeTiktokDescribedVideo(
+  overrides: Partial<TiktokDescribedVideo> = {},
+): TiktokDescribedVideo {
+  return {
+    id: some.string(),
+    account: some.name(),
+    brand: null,
+    market: some.valueBetween(...Object.values(TiktokEvidenceMarket)),
+    group: some.valueBetween(
+      TiktokVideoGroup.WORK,
+      TiktokVideoGroup.AI_TOOLS,
+      TiktokVideoGroup.STUDY,
+    ),
+    opening: some.string(),
+    openingKind: null,
+    scene: null,
+    format: some.string(),
+    whoAppears: null,
+    duration: null,
+    numbers: null,
+    declaredBy: null,
+    paid: null,
+    banned: null,
+    evidence: makeTiktokWebEvidence({ warnings: [] }),
+    ...overrides,
+  }
+}
+
+export function makeTiktokStudy(overrides: Partial<TiktokStudy> = {}): TiktokStudy {
+  return {
+    measured: some.string(),
+    numbers: some.string(),
+    sample: some.string(),
+    country: some.string(),
+    period: some.string(),
+    sourceName: some.name(),
+    url: makeTiktokUrl(),
+    sellsRelated: some.string(),
+    readAt: '2026-12-24',
+    reused: false,
+    offline: false,
+    ...overrides,
+  }
+}
+
+export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
+  const conclusionId = some.string()
+  const crossReadingId = some.string()
+  const firstSource = makeTiktokWebEvidence()
+  const secondSource = makeTiktokWebEvidence()
+  const study = makeTiktokStudy()
+  const ad = makeTiktokAd()
+  const video = makeTiktokDescribedVideo()
+  const claim = () => ({ text: some.string(), evidences: [firstSource] })
+
+  return {
+    collectedAt: '2026-12-24',
+    queries: Array.from({ length: QUERY_TOTAL }, (_, offset) => ({
+      number: offset + 1,
+      status: TiktokQueryStatus.DONE,
+      reason: null,
+    })),
+    notCollected: [],
+    web: {
+      pages: [firstSource.url, secondSource.url, study.url, video.evidence.url].map((url) => ({
+        url,
+        competitor: null,
+        opened: true,
+      })),
+      searches: [{ text: some.string(), competitor: null }],
+      notSearched: [],
+    },
+    summary: {
+      opening: null,
+      conclusions: [
+        {
+          id: conclusionId,
+          text: some.string(),
+          markets: [some.valueBetween(...Object.values(TiktokMarket))],
+          certainty: some.valueBetween(...Object.values(TiktokCertainty)),
+          evidences: [
+            { ...firstSource, chapterId: TiktokChapterId.MARKET },
+            { ...secondSource, chapterId: TiktokChapterId.CUSTOMERS },
+          ],
+        },
+      ],
+      explanation: some.string(),
+    },
+    market: { opening: null, usage: [], sizes: [], alternatives: [], rules: [] },
+    customers: { opening: null, points: [], vocabulary: [], blockers: [firstSource] },
+    competitors: {
+      opening: null,
+      sheets: [],
+      onTikTok: [],
+      ads: [makeTiktokCompetitorAd()],
+      promises: [],
+      brazil: [],
+      criticisms: [],
+    },
+    channel: { opening: null, reach: [], trending: [], cases: [], measures: [] },
+    content: {
+      opening: null,
+      describedVideos: [video],
+      themes: { brazil: { missing: some.string() }, abroad: [] },
+      ads: [ad],
+      hashtags: { brazil: [], abroad: [] },
+      studies: [study],
+      studyWarnings: [],
+      readings: {
+        brazil: { suggests: some.string(), cannotConclude: some.string() },
+        abroad: { suggests: some.string(), cannotConclude: some.string() },
+      },
+    },
+    creators: {
+      opening: null,
+      fromTool: [makeTiktokCreator()],
+      real: [],
+      cited: [],
+      webMentions: [],
+      payments: [],
+      searchedWords: [some.string()],
+      foundInBrazil: 0,
+    },
+    opportunities: {
+      opening: null,
+      crossReading: [
+        {
+          id: crossReadingId,
+          pain: some.string(),
+          market: some.valueBetween(...Object.values(TiktokMarket)),
+          customers: claim(),
+          promisedBy: claim(),
+          criticized: claim(),
+          contentTheme: null,
+          suggests: some.string(),
+          doesNotProve: some.string(),
+        },
+      ],
+      gaps: [
+        {
+          id: some.string(),
+          crossReadingId,
+          title: some.string(),
+          pain: some.string(),
+          missing: some.valueBetween(...Object.values(TiktokGapMissing)),
+          searchedIn: some.string(),
+          wouldConfirm: some.string(),
+          whoCanCheck: some.string(),
+        },
+      ],
+      formats: [
+        {
+          title: some.string(),
+          reason: some.string(),
+          proof: some.string(),
+          conclusionId,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+      creatorsToContact: [
+        {
+          title: some.string(),
+          reason: some.string(),
+          proof: some.string(),
+          conclusionId,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+      tests: [
+        {
+          title: some.string(),
+          format: some.string(),
+          theme: some.string(),
+          tone: some.valueBetween(...Object.values(TiktokTone)),
+          openingExample: some.string(),
+          inspiredByIds: [ad.id],
+          publications: 3,
+          metric: some.string(),
+          unknown: some.string(),
+          from: { type: TiktokTestOrigin.PAIN, id: crossReadingId },
+          accountHistory: null,
+          evidence: makeTiktokAnnotationEvidence(),
+        },
+      ],
+    },
+    ...overrides,
+  }
+}
+
+export function makeTiktokRound(overrides: Partial<TiktokRoundProps> = {}): TiktokRound {
+  return TiktokRound.create({
+    projectId: createID(),
+    data: makeTiktokRoundData(),
+    createdAt: new Date(),
+    savedAt: new Date(),
+    ...overrides,
+  })
+}
