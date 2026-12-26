@@ -76,5 +76,9 @@ describe('TiktokCopyPrompt', () => {
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(getText()?.textContent).toBe(PROMPT)
+
+    await user.click(screen.getByRole('button', { name: 'fechar' }))
+
+    expect(getText()).toBeNull()
   })
 })

@@ -20,12 +20,21 @@ export function TiktokCopyPrompt() {
         onCopyFailed={() => setIsPromptVisible(true)}
       />
       {isPromptVisible && (
-        <pre
-          ref={promptRef}
-          className="absolute right-0 z-10 mt-2 max-h-64 w-[min(480px,90vw)] overflow-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs text-code-text shadow-2"
-        >
-          {promptText}
-        </pre>
+        <div className="absolute right-0 z-10 mt-2 grid w-[min(480px,90vw)] gap-1 rounded-1 bg-card p-1.5 shadow-2">
+          <button
+            type="button"
+            className="justify-self-end text-xs font-semibold text-brand"
+            onClick={() => setIsPromptVisible(false)}
+          >
+            fechar
+          </button>
+          <pre
+            ref={promptRef}
+            className="max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs text-code-text"
+          >
+            {promptText}
+          </pre>
+        </div>
       )}
     </div>
   )
