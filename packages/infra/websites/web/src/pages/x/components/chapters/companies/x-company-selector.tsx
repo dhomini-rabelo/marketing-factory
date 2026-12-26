@@ -16,7 +16,7 @@ export function XCompanySelector({ round, selected }: XCompanySelectorProps) {
   const { selectCompany } = useXNavigation()
 
   return (
-    <div role="group" aria-label="Empresa" className="flex gap-1.5 overflow-x-auto py-1">
+    <div role="group" aria-label="Empresa" className="relative flex gap-1.5 overflow-x-auto py-1">
       {round.expectedCompetitors.map(({ name }) => {
         const reason = round.missing.competitors.find((item) => item.name === name)?.reason
         const situation = reason ? SITUATIONS[reason] : null
