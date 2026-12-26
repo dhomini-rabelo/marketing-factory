@@ -61,6 +61,11 @@ class Tetos(Base):
         self.assertEqual(self.rodar("--teto", "videos=300", "status"), 0)
         self.assertEqual(self.banco().execute("SELECT teto FROM contadores WHERE tipo='videos'").fetchone()[0], 3)
 
+    def test_lista_de_videos_por_canal_tem_limite(self):
+        for valor, codigo in (("0", 1), ("301", 1), ("x", 1), ("300", 0)):
+            with self.subTest(valor=valor):
+                self.assertEqual(self.rodar("canais", "@um", "--maximo", valor), codigo)
+
     def test_banco_editado_volta_ao_maximo(self):
         db = self.banco()
         db.execute("UPDATE contadores SET teto=9999")

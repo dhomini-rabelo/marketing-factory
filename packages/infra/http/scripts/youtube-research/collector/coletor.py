@@ -25,6 +25,7 @@ import projeto
 TRAVA = Path.home() / ".cache" / "youtube-research-coletor.lock"
 
 TETOS = {"buscas": 100, "videos": 400, "transcricoes": 150, "canais": 100, "comentarios": 40}
+MAXIMO_POR_CANAL = 300  # vídeos listados de um canal
 FILTROS = {"": "", "mes": "EgQIBBAB", "ano": "EgQIBRAB", "canais": "EgIQAg%3D%3D"}
 RE_BLOQUEIO = re.compile(
     r"HTTP Error (403|429)|Too Many Requests|not a bot|captcha|rate.?limit|unusual traffic|/sorry/", re.I)
@@ -410,7 +411,7 @@ def itens_videos(db):
 
 def itens_canais(db, cfg):
     """Canais dos concorrentes (lista longa) e depois os da seleção; o já coletado não é pedido de novo."""
-    oficiais = [(i["channel"], 300) for i in cfg["competitors"] if i["channel"]]
+    oficiais = [(i["channel"], MAXIMO_POR_CANAL) for i in cfg["competitors"] if i["channel"]]
     return oficiais + [(c, 30) for c, in db.execute("SELECT chave FROM selecao WHERE tipo='canal' AND oficial=0 ORDER BY ordem")]
 
 
@@ -425,6 +426,12 @@ def reducao(texto):
     return tipo, int(valor)
 
 
+def maximo_por_canal(texto):
+    if not texto.isdigit() or not 1 <= int(texto) <= MAXIMO_POR_CANAL:
+        raise argparse.ArgumentTypeError(f"use de 1 a {MAXIMO_POR_CANAL}")
+    return int(texto)
+
+
 def argumentos():
     p = argparse.ArgumentParser()
     p.add_argument("--pasta", required=True, help="pasta da coleta, com pesquisa.json")
@@ -435,7 +442,7 @@ def argumentos():
         sub.add_parser(nome)
     c = sub.add_parser("canais")
     c.add_argument("chaves", nargs="*", help="UC... ou @handle; sem argumento usa pesquisa.json e a seleção")
-    c.add_argument("--maximo", type=int, default=30)
+    c.add_argument("--maximo", type=maximo_por_canal, default=30)
     v = sub.add_parser("videos")
     v.add_argument("ids", nargs="*", help="sem argumento usa a seleção")
     v.add_argument("--transcrever", action="store_true")
