@@ -3,6 +3,7 @@ import { XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XMentionCompanyState } from '@/pages/x/components/chapters/mentions/x-mention-company-state'
 import { XMentionFilters } from '@/pages/x/components/chapters/mentions/x-mention-filters'
 import { XMentionGroups } from '@/pages/x/components/chapters/mentions/x-mention-groups'
+import { XMentionPanorama } from '@/pages/x/components/chapters/mentions/x-mention-panorama'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -79,6 +80,7 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
       {competitors.map((competitor) => (
         <XMentionCompanyState key={competitor.name} competitor={competitor} />
       ))}
+      <XMentionPanorama competitors={competitors} entries={entries} />
       {total > 0 && (
         <>
           <XMentionFilters
