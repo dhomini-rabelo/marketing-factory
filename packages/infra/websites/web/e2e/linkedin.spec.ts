@@ -12,6 +12,7 @@ import {
   type LinkedinScenario,
 } from '@e2e/helpers/linkedin-fixtures'
 import { API_URL, createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
+import { openSeoTab } from '@e2e/helpers/seo-tabs'
 
 const POST_URL_PREFIX = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000'
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
@@ -331,7 +332,8 @@ test.describe('linkedin channel page', () => {
     const projectId = await createLinkedinProject(request, 'full')
 
     await page.goto(`/projects/${projectId}/channels/seo`)
-    await expect(page.getByRole('heading', { name: 'SEO e blog', level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+    await openSeoTab(page, 'Pesquisa avançada')
     await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
     await expect(page.getByText(SEAL_TEXT)).toHaveCount(0)
   })

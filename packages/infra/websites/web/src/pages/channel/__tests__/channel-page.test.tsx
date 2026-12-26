@@ -272,9 +272,9 @@ describe('ChannelPage', () => {
     })
 
     it('does not redirect the other channels', async () => {
-      renderOldAddress(`/projects/${PROJECT_ID}/channels/linkedin`, { [channelRoute('linkedin')]: { body: buildAnalysis() } })
+      renderOldAddress(`/projects/${PROJECT_ID}/channels/instagram`, { [channelRoute('instagram')]: { body: buildAnalysis() } })
 
-      expect(await screen.findByRole('heading', { level: 1, name: 'LinkedIn' })).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
     })
   })
 })
