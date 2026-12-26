@@ -9,11 +9,14 @@ const MINIMUM_BRANDS = 3
 
 export function CompetitorsCriticisms() {
   const { round } = useTiktokRound()
-  const repeated = round.data.competitors.criticisms.filter(
-    ({ brands }) =>
-      brands.filter((name, index) => brands.findIndex((other) => isSameBrand(other, name)) === index).length >=
-      MINIMUM_BRANDS,
-  )
+  const repeated = round.data.competitors.criticisms
+    .map((entry) => ({
+      ...entry,
+      brands: entry.brands.filter(
+        (name, index) => entry.brands.findIndex((other) => isSameBrand(other, name)) === index,
+      ),
+    }))
+    .filter(({ brands }) => brands.length >= MINIMUM_BRANDS)
   const { state, actions } = useCappedItems(repeated)
 
   return (
@@ -22,12 +25,12 @@ export function CompetitorsCriticisms() {
         <p className="text-[12.5px] font-semibold text-attention">nenhuma crítica vista em 3 marcas</p>
       )}
       <ul>
-        {state.visibleItems.map(({ criticism, brands, strength, evidences }, index) => (
+        {state.visibleItems.map(({ criticism, brands, evidences }, index) => (
           <li key={`${criticism} ${index}`} className="border-t border-line py-2 first:border-t-0">
             <p className="flex flex-wrap items-center gap-x-2 text-[13.5px]">
               <b>{criticism}</b>
               <span className="text-[12px] text-ink-2">
-                {strength}: {brands.join(', ')}
+                {brands.length} marcas: {brands.join(', ')}
               </span>
               <SourceMark kind="web" />
             </p>

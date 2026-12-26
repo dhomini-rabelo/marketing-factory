@@ -131,6 +131,8 @@ describe('competitor sheets', () => {
     expect(screen.getByText('has an affiliate program')).toBeInTheDocument()
     const audience = screen.getByRole('region', { name: 'Acme: Para quem fala' })
     expect(within(audience).getByText('não achado nas páginas abertas')).toBeInTheDocument()
+    const detail = audience.closest('tr') as HTMLElement
+    expect(within(detail).getAllByText('Procurado em: nenhuma página aberta para esta marca')).toHaveLength(1)
   })
 
   it('says the price was not seen and keeps a brand without sheet', async () => {
@@ -220,6 +222,15 @@ describe('competitors in Brazil', () => {
     expect(screen.getAllByText('seen on the Brazilian page')).toHaveLength(1)
   })
 
+  it('says where it was looked for when one column has no data', async () => {
+    renderChapter({ brazil: [{ ...brazilRow, support: { text: '', evidences: [] } }] })
+
+    const row = findRow('Concorrentes no Brasil', 'Acme')
+    await userEvent.click(within(row).getByRole('button', { name: 'Fontes de Acme no Brasil' }))
+
+    expect(screen.getByText('Onde se procurou:')).toBeInTheDocument()
+  })
+
   it('keeps a brand without data for Brazil', () => {
     renderChapter({}, [makeCompetitor('Ghost')])
 
@@ -240,7 +251,8 @@ describe('repeated criticisms', () => {
     })
 
     expect(screen.getByText('shared by three')).toBeInTheDocument()
-    expect(screen.getByText('forte: Acme, Beta, Gama')).toBeInTheDocument()
+    expect(screen.getByText('3 marcas: Acme, Beta, Gama')).toBeInTheDocument()
+    expect(screen.queryByText(/forte/)).not.toBeInTheDocument()
     expect(screen.queryByText('same brand twice')).not.toBeInTheDocument()
   })
 
@@ -279,6 +291,15 @@ describe('competitor ads seen in Europe', () => {
 
     await userEvent.click(within(row).getByRole('button', { name: 'Detalhe de Acme' }))
     expect(screen.getByText(/Onde foi procurado: acme\.com/)).toBeInTheDocument()
+  })
+
+  it('does not say a found brand was not found when what it does is unknown', () => {
+    renderChapter({ onTikTok: [{ ...brandOnTiktok, whatItDoes: null }] })
+
+    const row = findRow('Anúncios vistos na Europa', 'Acme')
+
+    expect(within(row).getByText('não informado')).toBeInTheDocument()
+    expect(within(row).queryByText('não achado nas páginas abertas')).not.toBeInTheDocument()
   })
 
   it('keeps a competitor without ads or findings and says why', () => {

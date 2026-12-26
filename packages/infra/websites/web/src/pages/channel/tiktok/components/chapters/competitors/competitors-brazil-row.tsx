@@ -25,7 +25,7 @@ export function CompetitorsBrazilRow({ brand }: { brand: string }) {
       ]}
     >
       <div className="grid gap-2 py-2">
-        {evidences.length === 0 && (
+        {(evidences.length === 0 || claims.some((claim) => !claim?.text)) && (
           <p className="text-[12px] text-ink-2">
             <b>Onde se procurou:</b> {describeSearchedPages(web.pages, brand)}
           </p>

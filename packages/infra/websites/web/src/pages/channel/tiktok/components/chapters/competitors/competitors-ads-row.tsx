@@ -1,4 +1,5 @@
 import { CompetitorRole } from '@/api/models/competitor'
+import { TiktokBrandStatus } from '@/api/models/tiktok-round-data'
 import { CompetitorsAdQuote } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ad-quote'
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
 import { findTiktokEntry, isSameBrand, NOT_FOUND_IN_PAGES } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
@@ -6,7 +7,7 @@ import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
-import { isMissing, isWebUrl } from '@/pages/channel/tiktok/utils/round-values'
+import { isMissing, isWebUrl, NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
 
 const ROLE_LABELS: Record<CompetitorRole, string> = {
   [CompetitorRole.MAIN]: 'principal',
@@ -18,7 +19,7 @@ export function CompetitorsAdsRow({ brand }: { brand: string }) {
   const { competitors: study, web } = round.data
   const role = competitors.find((competitor) => isSameBrand(competitor.name, brand))?.role
   const ads = study.ads.filter((ad) => isSameBrand(ad.advertiser, brand))
-  const { address, whatItDoes, searchedIn, evidences } = findTiktokEntry(study.onTikTok, web.pages, brand)
+  const { address, status, whatItDoes, searchedIn, evidences } = findTiktokEntry(study.onTikTok, web.pages, brand)
 
   return (
     <ExpandableRow
@@ -54,7 +55,9 @@ export function CompetitorsAdsRow({ brand }: { brand: string }) {
             <ValueText value={address} />
           )}
         </span>,
-        <span className="leading-snug">{whatItDoes ?? NOT_FOUND_IN_PAGES}</span>,
+        <span className="leading-snug">
+          {whatItDoes ?? (status === TiktokBrandStatus.NOT_FOUND ? NOT_FOUND_IN_PAGES : NOT_INFORMED)}
+        </span>,
       ]}
     >
       <div className="grid gap-2 py-2">
