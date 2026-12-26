@@ -21,6 +21,23 @@ export enum InstagramTopicOrigin {
   WEB_SEARCH = 'web-search',
 }
 
+export enum InstagramTimesNormalMark {
+  RECENT = 'recent',
+  PINNED = 'pinned',
+}
+
+export enum InstagramTimesNormalReason {
+  VIDEO_TAB_NOT_READ = 'video-tab-not-read',
+  NOT_IN_VIDEO_TAB = 'not-in-video-tab',
+  VIDEO_TAB_VIEWS_NOT_MEASURED = 'video-tab-views-not-measured',
+  FEWER_THAN_FIVE_OTHER_VIDEOS = 'fewer-than-5-other-videos',
+}
+
+export enum InstagramViewsPerFollowerReason {
+  PUBLIC_PAGE_VIEWS_NOT_MEASURED = 'public-page-views-not-measured',
+  FOLLOWERS_NOT_MEASURED = 'followers-not-measured',
+}
+
 export interface InstagramSpeechSegment {
   startSeconds: number
   endSeconds: number

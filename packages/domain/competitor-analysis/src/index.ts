@@ -53,6 +53,8 @@ export * from '@domain/competitor-analysis/application/use-cases/competitor/save
 export * from '@domain/competitor-analysis/application/use-cases/competitor/set-competitors-approval'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/calculate-post-metrics'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/summarize-topic'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-collections'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/list-instagram-links'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/select-posts-to-read'

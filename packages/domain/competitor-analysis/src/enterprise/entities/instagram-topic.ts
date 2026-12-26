@@ -1,3 +1,8 @@
+export enum InstagramTypicalViewsReason {
+  FEWER_THAN_FIVE_POSTS = 'fewer-than-5-posts',
+  FEWER_THAN_FIVE_MEASURED_POSTS = 'fewer-than-5-measured-posts',
+}
+
 export enum InstagramTopic {
   AI_MEETING_NOTES = 'ai-meeting-notes',
   MINUTES_AND_SUMMARY = 'minutes-and-summary',
