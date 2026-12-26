@@ -10,6 +10,7 @@ import {
 import type { XChapterId } from './x-chapters'
 import { X_STAGE_LABELS } from './x-labels'
 import { getXMissingFieldLabel } from './x-limits'
+import { isXPeopleSearchPending } from './x-people'
 
 export enum XSearchFailure {
   FALLBACK = 'fallback',
@@ -179,16 +180,21 @@ function describeLimit(field: string, reason: string, company: string | null): s
 function listCompanyLimits(chapter: XChapterId, competitors: XCompetitor[]): string[] {
   const isEveryField = chapter === 'overview' || chapter === 'companies'
 
-  return competitors.flatMap(({ name, limits }) =>
-    limits.missing
+  return competitors.flatMap((competitor) => {
+    const { name, limits } = competitor
+    const isPeoplePending = isXPeopleSearchPending(competitor)
+
+    return limits.missing
       .filter(({ field }) => {
         const root = getFieldRoot(field)
         const isOfChapter = isEveryField || FIELD_CHAPTERS[root]?.includes(chapter) === true
+        const isOfPendingSearch =
+          isPeoplePending && FIELD_CHAPTERS[root]?.includes('people') === true
 
-        return root !== 'stages' && isOfChapter
+        return root !== 'stages' && isOfChapter && !isOfPendingSearch
       })
-      .map(({ field, reason }) => describeLimit(field, reason, name)),
-  )
+      .map(({ field, reason }) => describeLimit(field, reason, name))
+  })
 }
 
 function listDocumentLimits(limits: XLimits | undefined): string[] {

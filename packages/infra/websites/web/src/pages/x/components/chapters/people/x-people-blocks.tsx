@@ -8,7 +8,7 @@ import { XPeopleSearches } from '@/pages/x/components/chapters/people/x-people-s
 import { XPeopleStatus } from '@/pages/x/components/chapters/people/x-people-status'
 import { XPeopleThemes } from '@/pages/x/components/chapters/people/x-people-themes'
 import { XCompanyGroup } from '@/pages/x/components/chapters/x-company-group'
-import { hasXPeople, wasXPeopleSearchDone } from '@/pages/x/utils/x-people'
+import { hasXPeople, isXPeopleCounted } from '@/pages/x/utils/x-people'
 
 type XPeopleBlocksProps = {
   competitors: XCompetitor[]
@@ -20,9 +20,7 @@ export function XPeopleBlocks({ competitors }: XPeopleBlocksProps) {
       competitor.profile.status === XProfileStatus.FOUND || hasXPeople(competitor),
   )
   const withPeople = listed.filter(hasXPeople)
-  const read = listed.filter(
-    (competitor) => hasXPeople(competitor) || wasXPeopleSearchDone(competitor),
-  )
+  const read = listed.filter(isXPeopleCounted)
 
   if (listed.length === 0) {
     return (

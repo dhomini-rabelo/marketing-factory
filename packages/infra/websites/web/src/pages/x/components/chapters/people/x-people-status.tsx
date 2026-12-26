@@ -3,7 +3,7 @@ import { XReason } from '@/pages/x/components/common/x-reason'
 import { XPeopleSearch } from '@/pages/x/components/competitor/people/x-people-search'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { isXOldSample } from '@/pages/x/utils/x-missing-reason'
-import { hasXPeople } from '@/pages/x/utils/x-people'
+import { hasXPeople, isXPeopleSearchPending } from '@/pages/x/utils/x-people'
 
 type XPeopleStatusProps = {
   competitor: XCompetitor
@@ -16,7 +16,9 @@ export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
   const isDone = stage === XStageStatus.DONE
   const hasSearched =
     representativeSearch.queries.length > 0 || representativeSearch.profilesOpened > 0
-  const isReasonRecorded = limits.missing.some((item) => item.field === 'representatives')
+  const isPending = isXPeopleSearchPending(competitor)
+  const isReasonShown =
+    !isPending && limits.missing.some((item) => item.field === 'representatives')
 
   if (isXOldSample(round) && !isDone && !hasXPeople(competitor)) {
     return <XReason field="representatives" limits={limits} />
@@ -24,7 +26,7 @@ export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
 
   return (
     <div className="grid gap-1.5">
-      {stage === XStageStatus.NOT_STARTED && !hasXPeople(competitor) && (
+      {isPending && (
         <>
           <p>A procura por pessoas de {name} ainda não começou.</p>
           <p className="text-ink-2">
@@ -42,7 +44,7 @@ export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
         </p>
       )}
       {isDone && !hasXPeople(competitor) && <p>Nenhuma pessoa com vínculo comprovado</p>}
-      {isReasonRecorded && <XReason field="representatives" limits={limits} />}
+      {isReasonShown && <XReason field="representatives" limits={limits} />}
       {(isDone || hasSearched) && <XPeopleSearch search={representativeSearch} />}
     </div>
   )

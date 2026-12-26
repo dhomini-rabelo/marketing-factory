@@ -123,6 +123,16 @@ export function wasXPeopleSearchDone(competitor: XCompetitor): boolean {
   return competitor.stages[XStage.PEOPLE] === XStageStatus.DONE
 }
 
+export function isXPeopleCounted(competitor: XCompetitor): boolean {
+  return hasXPeople(competitor) || wasXPeopleSearchDone(competitor)
+}
+
+export function isXPeopleSearchPending(competitor: XCompetitor): boolean {
+  return (
+    competitor.stages[XStage.PEOPLE] === XStageStatus.NOT_STARTED && !hasXPeople(competitor)
+  )
+}
+
 const PEOPLE_PART_LABELS = {
   accounts: 'Marca ou pessoa',
   who: 'Quem são',

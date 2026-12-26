@@ -132,9 +132,35 @@ describe('x chapter gaps', () => {
     expect(posts).toContain('Posicionamento de tl;dv: A bio não declara público')
     expect(posts).toContain('Posts de tl;dv: Veio zero')
     expect(posts.join(' ')).not.toContain('Ninguém encontrado')
-    expect(listItems('people', round)).toContain('Quem fala pela empresa de tl;dv: Ninguém encontrado')
     expect(listItems('overview', round)).toContain('Parte da coleta de tl;dv: Ficou de fora')
     expect(listItems('overview', round).join(' ')).not.toMatch(/7477|Etapa people|somethingNew/)
+  })
+
+  it('never says nobody was found before the people search starts', () => {
+    const missing: [string, string][] = [
+      ['representatives', 'Ninguém encontrado.'],
+      ['representativeSearch', 'Nenhuma busca feita.'],
+    ]
+    const round = buildPartialRound([], missing)
+
+    for (const chapter of ['people', 'companies', 'overview'] as const) {
+      expect(listItems(chapter, round).join(' ')).not.toMatch(/Ninguém|Nenhuma busca/)
+    }
+    expect(listItems('people', round)).toContain('O que publicam as pessoas de tl;dv: ainda não lido')
+  })
+
+  it('keeps the recorded reason when the people search ran and found nobody', () => {
+    const competitor = buildCompetitor({
+      limits: {
+        postsSeen: 0,
+        notes: null,
+        missing: [{ field: 'representatives', reason: 'Ninguém encontrado.' }],
+      },
+    })
+
+    expect(listItems('people', buildRound({ competitors: [competitor] }))).toContain(
+      'Quem fala pela empresa de tl;dv: Ninguém encontrado',
+    )
   })
 
   it('names the step missing to answer the chapter', () => {

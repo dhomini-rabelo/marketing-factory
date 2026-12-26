@@ -14,6 +14,7 @@ import { XPositioningSection } from '@/pages/x/components/competitor/positioning
 import { XKeyNumbers } from '@/pages/x/components/competitor/summary/x-key-numbers'
 import { XNoAccount } from '@/pages/x/components/competitor/summary/x-no-account'
 import { XSummarySection } from '@/pages/x/components/competitor/summary/x-summary-section'
+import { isXPeopleCounted } from '@/pages/x/utils/x-people'
 
 type XCompanyReadingProps = {
   competitor: XCompetitor
@@ -48,7 +49,11 @@ export function XCompanyReading({ competitor }: XCompanyReadingProps) {
       {mentions}
       <XCompanyPart
         partId="people"
-        label={`Pessoas (${competitor.representatives.length})`}
+        label={
+          isXPeopleCounted(competitor)
+            ? `Pessoas (${competitor.representatives.length})`
+            : 'Pessoas'
+        }
         companyName={name}
       >
         <XPeopleSection competitor={competitor} />
