@@ -13,6 +13,7 @@ import { API_ROUTES } from '@/api/routes'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
+import { PostSelectionProvider } from '@/pages/instagram/components/post-library/post-selection-provider'
 import {
   buildInstagramLibrary,
   buildInstagramPost,
@@ -68,7 +69,12 @@ async function renderCollected(posts: InstagramLibraryPost[]) {
       body: buildInstagramLibrary({ posts }),
     },
   })
-  const view = renderWithProviders(<PostLibrary collectionId={COLLECTION_ID} />, {
+  const page = (
+    <PostSelectionProvider collectionId={COLLECTION_ID}>
+      <PostLibrary collectionId={COLLECTION_ID} />
+    </PostSelectionProvider>
+  )
+  const view = renderWithProviders(page, {
     initialEntry: `/projects/${PROJECT_ID}`,
     routePath: '/projects/:projectId',
   })
@@ -102,7 +108,9 @@ function CollectionSwitcher() {
           {id}
         </button>
       ))}
-      <PostLibrary collectionId={collectionId} />
+      <PostSelectionProvider collectionId={collectionId}>
+        <PostLibrary collectionId={collectionId} />
+      </PostSelectionProvider>
     </>
   )
 }

@@ -11,6 +11,7 @@ export type PostFilters = Record<FilterKey, string>
 export type PostSelection = {
   filters: PostFilters
   sort: SortKey
+  postCodes: string[] | null
 }
 
 export type FilterOption = {
@@ -42,7 +43,11 @@ export const EMPTY_FILTERS: PostFilters = {
 
 export const DEFAULT_SORT: SortKey = 'views'
 
-export const INITIAL_SELECTION: PostSelection = { filters: EMPTY_FILTERS, sort: DEFAULT_SORT }
+export const INITIAL_SELECTION: PostSelection = {
+  filters: EMPTY_FILTERS,
+  sort: DEFAULT_SORT,
+  postCodes: null,
+}
 
 export const SORT_LABELS: Record<SortKey, string> = {
   views: 'visualizações',
@@ -97,8 +102,10 @@ export function hasSortValue(post: InstagramLibraryPost, sort: SortKey): boolean
   return SORT_VALUES[sort](post) !== null
 }
 
-export function isSelectionChanged({ filters, sort }: PostSelection): boolean {
-  return sort !== DEFAULT_SORT || Object.values(filters).some((value) => value !== ALL)
+export function isSelectionChanged({ filters, sort, postCodes }: PostSelection): boolean {
+  const hasFilter = Object.values(filters).some((value) => value !== ALL)
+
+  return sort !== DEFAULT_SORT || postCodes !== null || hasFilter
 }
 
 export function findLatestReadAt(posts: InstagramLibraryPost[]): string | null {
@@ -121,13 +128,15 @@ function isWithinPeriod({ post, days, referenceDate }: PeriodInput): boolean {
 type FilterPostsInput = {
   posts: InstagramLibraryPost[]
   filters: PostFilters
+  postCodes?: PostSelection['postCodes']
 }
 
-export function filterPosts({ posts, filters }: FilterPostsInput): InstagramLibraryPost[] {
+export function filterPosts({ posts, filters, postCodes = null }: FilterPostsInput): InstagramLibraryPost[] {
   const referenceDate = findLatestReadAt(posts)
 
   return posts.filter(
     (post) =>
+      (postCodes === null || postCodes.includes(post.code)) &&
       (filters.topic === ALL || post.topics.includes(filters.topic as InstagramTopic)) &&
       isWithinPeriod({ post, days: filters.period, referenceDate }) &&
       VALUE_FIELDS.every(

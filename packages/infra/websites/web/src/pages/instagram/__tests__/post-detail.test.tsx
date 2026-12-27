@@ -11,6 +11,7 @@ import {
 } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
+import { PostSelectionProvider } from '@/pages/instagram/components/post-library/post-selection-provider'
 import {
   buildInstagramCollectedLinks,
   buildInstagramCommentReading,
@@ -125,7 +126,13 @@ function mockLibrary(detail: InstagramPostDetail, links = buildInstagramCollecte
 }
 
 function renderLibrary() {
-  return renderWithProviders(<PostLibrary collectionId={COLLECTION_ID} />, {
+  const page = (
+    <PostSelectionProvider collectionId={COLLECTION_ID}>
+      <PostLibrary collectionId={COLLECTION_ID} />
+    </PostSelectionProvider>
+  )
+
+  return renderWithProviders(page, {
     initialEntry: `/projects/${PROJECT_ID}`,
     routePath: '/projects/:projectId',
   })

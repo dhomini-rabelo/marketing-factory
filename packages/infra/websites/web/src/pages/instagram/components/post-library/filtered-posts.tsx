@@ -19,8 +19,8 @@ type FilteredPostsProps = {
 
 export function FilteredPosts({ selection }: FilteredPostsProps) {
   const { library } = usePostLibrary()
-  const { filters, sort } = selection
-  const posts = sortPosts(filterPosts({ posts: library.posts, filters }), sort)
+  const { filters, sort, postCodes } = selection
+  const posts = sortPosts(filterPosts({ posts: library.posts, filters, postCodes }), sort)
   const count = formatAmount({ value: posts.length, singular: 'post', plural: 'posts' })
   const missingTimesNormal = describeMissingTimesNormal(posts)
   const hasAnySortValue = posts.some((post) => hasSortValue(post, sort))

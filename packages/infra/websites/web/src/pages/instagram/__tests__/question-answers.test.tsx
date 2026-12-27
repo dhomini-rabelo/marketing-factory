@@ -1,5 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
@@ -9,6 +9,8 @@ import {
   type InstagramVisual,
 } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
+import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
+import { PostSelectionProvider } from '@/pages/instagram/components/post-library/post-selection-provider'
 import { Questions } from '@/pages/instagram/components/questions/questions'
 import {
   buildInstagramAnswer,
@@ -18,6 +20,7 @@ import {
   buildInstagramLibrary,
   buildInstagramPost,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
+import { LIBRARY_SECTION } from '@/pages/instagram/utils/research-sections'
 
 const LOADING = 'Carregando as respostas da pesquisa...'
 const UNRECORDED = 'ainda sem resposta no app'
@@ -36,7 +39,9 @@ function renderRoutes(answersReply: Parameters<typeof mockApi>[0][string]) {
       body: buildInstagramCreators({ creators: [] }),
     },
     [`GET ${API_ROUTES.instagram.library('p1', 'c1')}`]: {
-      body: buildInstagramLibrary({ posts: [buildInstagramPost({ code: 'post1' })] }),
+      body: buildInstagramLibrary({
+        posts: ['post1', 'post2', 'post3'].map((code) => buildInstagramPost({ code })),
+      }),
     },
     [`GET ${API_ROUTES.competitors.list('p1')}`]: {
       body: {
@@ -50,7 +55,16 @@ function renderRoutes(answersReply: Parameters<typeof mockApi>[0][string]) {
     [`GET ${API_ROUTES.instagram.answers('p1', 'c1')}`]: answersReply,
   })
 
-  return renderWithProviders(<Questions />, {
+  const page = (
+    <PostSelectionProvider collectionId="c1">
+      <div id={LIBRARY_SECTION.id}>
+        <PostLibrary collectionId="c1" />
+      </div>
+      <Questions />
+    </PostSelectionProvider>
+  )
+
+  return renderWithProviders(page, {
     initialEntry: '/projects/p1',
     routePath: '/projects/:projectId',
   })
@@ -77,6 +91,10 @@ async function renderVisual(visual: InstagramVisual) {
 }
 
 describe('Question answers', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('shows an answered central question open, with market, certainty and sources', async () => {
     await renderAnswers([buildInstagramAnswer()])
 
@@ -114,6 +132,42 @@ describe('Question answers', () => {
 
     expect(link).toHaveAttribute('href', 'https://www.instagram.com/p/gone/')
     expect(findQuestion('1.1')).toHaveTextContent('fora do acervo')
+  })
+
+  it('filters the library by the posts of the answer, goes to it and clears', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const pattern = {
+      title: 'Mostra a ata',
+      detail: null,
+      postCodes: ['post1', 'post3', 'gone'],
+      countId: null,
+    }
+    const { user } = await renderAnswers([buildInstagramAnswer({ patterns: [pattern] })])
+    const question = within(findQuestion('1.1'))
+
+    await user.click(
+      await question.findByRole('button', { name: 'ver os 2 posts desta resposta' }),
+    )
+
+    expect(screen.getByRole('heading', { name: '2 posts com este filtro' })).toBeInTheDocument()
+    expect(scrollIntoView).toHaveBeenCalledTimes(1)
+
+    await user.click(screen.getByRole('button', { name: 'limpar filtros e voltar aos temas' }))
+
+    expect(screen.queryByRole('heading', { name: /com este filtro/ })).not.toBeInTheDocument()
+  })
+
+  it('says that an answer without posts only uses pages outside Instagram', async () => {
+    const answer = buildInstagramAnswer()
+    await renderAnswers([{ ...answer, sources: { ...answer.sources, posts: [] } }])
+
+    expect(findQuestion('1.1')).toHaveTextContent(
+      'esta resposta usa só páginas de fora do Instagram',
+    )
+    expect(
+      within(findQuestion('1.1')).queryByRole('button', { name: /desta resposta/ }),
+    ).not.toBeInTheDocument()
   })
 
   it('says when a single source supports the answer', async () => {

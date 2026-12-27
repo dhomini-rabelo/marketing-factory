@@ -1,16 +1,16 @@
-import { useState } from 'react'
 import { FilteredPosts } from '@/pages/instagram/components/post-library/filtered-posts'
 import { PostFiltersBar } from '@/pages/instagram/components/post-library/post-filters-bar'
 import { ThemeOverview } from '@/pages/instagram/components/post-library/theme-overview'
 import { Section } from '@/pages/instagram/components/section'
 import { usePostLibrary } from '@/pages/instagram/contexts/post-library-context'
+import { usePostSelection } from '@/pages/instagram/contexts/post-selection-context'
 import { formatAmount, formatDate } from '@/pages/instagram/utils/format'
 import { countLibrary } from '@/pages/instagram/utils/library-counts'
-import { INITIAL_SELECTION, isSelectionChanged } from '@/pages/instagram/utils/post-filters'
+import { isSelectionChanged } from '@/pages/instagram/utils/post-filters'
 
 export function PostLibraryContent() {
   const { library } = usePostLibrary()
-  const [selection, setSelection] = useState(INITIAL_SELECTION)
+  const { selection, setSelection } = usePostSelection()
   const isFiltering = isSelectionChanged(selection)
   const counts = countLibrary(library)
   const readUntil = counts.latestReadAt ? `, lidos até ${formatDate(counts.latestReadAt)}` : ''

@@ -1,6 +1,7 @@
 import type { InstagramAnswer } from '@/api/models/instagram'
 import { QuestionGaps } from '@/pages/instagram/components/questions/question-gaps'
 import { QuestionPatterns } from '@/pages/instagram/components/questions/question-patterns'
+import { QuestionPostsButton } from '@/pages/instagram/components/questions/question-posts-button'
 import { QuestionSources } from '@/pages/instagram/components/questions/question-sources'
 import { VisualBlock } from '@/pages/instagram/components/questions/visuals/visual-block'
 import { CERTAINTY_LABELS } from '@/pages/instagram/utils/answer-labels'
@@ -38,6 +39,7 @@ export function QuestionAnswer({ answer }: QuestionAnswerProps) {
       ))}
       <QuestionPatterns answer={answer} />
       <QuestionSources sources={answer.sources} />
+      <QuestionPostsButton answer={answer} />
     </div>
   )
 }

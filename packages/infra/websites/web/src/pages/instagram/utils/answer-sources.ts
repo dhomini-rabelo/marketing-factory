@@ -1,4 +1,8 @@
-import type { InstagramAnswerSources, InstagramRowSource } from '@/api/models/instagram'
+import type {
+  InstagramAnswer,
+  InstagramAnswerSources,
+  InstagramRowSource,
+} from '@/api/models/instagram'
 
 export function findSourceLink(
   source: InstagramRowSource,
@@ -14,4 +18,18 @@ export function findSourceLink(
 
 export function countSources(sources: InstagramAnswerSources): number {
   return Object.values(sources).reduce((total, entries) => total + entries.length, 0)
+}
+
+export function listAnswerPostCodes({ sources, patterns }: InstagramAnswer): string[] {
+  const sourceCodes = sources.posts.map(({ code }) => code)
+  const patternCodes = patterns.flatMap(({ postCodes }) => postCodes)
+
+  return [...new Set([...sourceCodes, ...patternCodes])]
+}
+
+export function usesOnlyExternalPages(answer: InstagramAnswer): boolean {
+  const { facts, creators, profiles, comments } = answer.sources
+  const otherSources = [creators, profiles, comments, listAnswerPostCodes(answer)]
+
+  return facts.length > 0 && otherSources.every((entries) => entries.length === 0)
 }

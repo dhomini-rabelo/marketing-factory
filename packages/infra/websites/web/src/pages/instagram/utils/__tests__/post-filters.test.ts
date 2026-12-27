@@ -10,6 +10,8 @@ import {
   EMPTY_FILTERS,
   filterPosts,
   hasSortValue,
+  INITIAL_SELECTION,
+  isSelectionChanged,
   listFilterFields,
   type PostFilters,
   sortPosts,
@@ -103,6 +105,22 @@ describe('instagram post filters', () => {
     expect(
       filterPosts({ posts: [readLongAgo], filters: { ...EMPTY_FILTERS, period: '30' } }),
     ).toEqual([readLongAgo])
+  })
+
+  it('keeps only the chosen codes without moving the reference date of the period', () => {
+    const chosen = (filters: Partial<PostFilters>) =>
+      codes(
+        filterPosts({
+          posts,
+          filters: { ...EMPTY_FILTERS, ...filters },
+          postCodes: ['old', 'divergent'],
+        }),
+      )
+
+    expect(chosen({})).toEqual(['divergent', 'old'])
+    expect(chosen({ period: '30' })).toEqual([])
+    expect(isSelectionChanged({ ...INITIAL_SELECTION, postCodes: [] })).toBe(true)
+    expect(isSelectionChanged(INITIAL_SELECTION)).toBe(false)
   })
 
   it('treats an empty opening type as not measured', () => {
