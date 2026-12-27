@@ -8,6 +8,7 @@ import {
   TiktokChapterId,
   TiktokChapterOpening,
   TiktokConclusion,
+  TiktokInsideVideo,
   TiktokMarket,
   TiktokPageSource,
   TiktokPost,
@@ -17,7 +18,7 @@ import {
   TiktokRoundData,
   TiktokStatementKind,
 } from '@domain/competitor-analysis'
-import { buildExampleCategoryPages } from './seed-demo-tiktok-category'
+import { buildExampleAdQueries, buildExampleAds, buildExampleCategoryPages } from './seed-demo-tiktok-category'
 import { buildExampleSearchPages, buildVideoId } from './seed-demo-tiktok-ugc'
 
 const PAGES_POSTS_PATH = fileURLToPath(new URL('./fixtures/tiktok/pages-posts.json', import.meta.url))
@@ -35,6 +36,7 @@ const TACTIQ_ACCOUNT = 'tactiqhq'
 const FIREFLIES_ACCOUNT = 'firefliesai'
 const DECEMBER_FIRST_DAY = '2026-12-01'
 const DECEMBER_LAST_READ_DAY = '2026-12-23'
+const BRAZIL_COUNTRY = 'BR'
 const BRASILIA_OFFSET_SECONDS = 3 * 60 * 60
 
 const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas e temas do Creator Search Insights.'
@@ -262,8 +264,11 @@ const EXAMPLE_D_TIMES = [
 const UNCLASSIFIED = { missing: 'não classificado nesta leitura' }
 const NOT_IN_PASTED_LINK = { missing: 'o link colado não traz este dado' }
 
-export function keepAnnotatedThemes<Row extends { contentTheme: string | null }>(rows: Row[], ads: TiktokAd[]): Row[] {
-  const annotatedThemes = ads.map((ad) => ad.sheet.theme.text)
+export function keepAnnotatedThemes<Row extends { contentTheme: string | null }>(
+  rows: Row[],
+  annotated: Pick<TiktokAd, 'sheet'>[],
+): Row[] {
+  const annotatedThemes = annotated.map((entry) => entry.sheet.theme.text)
 
   return rows.map((row) =>
     row.contentTheme && annotatedThemes.includes(row.contentTheme) ? row : { ...row, contentTheme: null },
@@ -655,6 +660,64 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
   }
 }
 
+type AnnotatedSheet = Pick<TiktokAd, 'market' | 'sheet'>
+
+function listAnnotatedSheets(ads: TiktokAd[], insideVideos: TiktokInsideVideo[]): AnnotatedSheet[] {
+  const videoSheets = insideVideos.flatMap(({ country, sheet }) =>
+    typeof country === 'string'
+      ? [{ market: country === BRAZIL_COUNTRY ? TiktokMarket.BRAZIL : TiktokMarket.ABROAD, sheet }]
+      : [],
+  )
+
+  return [...ads, ...videoSheets]
+}
+
+function crossAnnotatedThemes<Row extends { contentTheme: string | null }>(
+  rows: Row[],
+  originalRows: Row[],
+  annotated: AnnotatedSheet[],
+  market: TiktokMarket,
+): Row[] {
+  const restored = rows.map((row, index) => ({ ...row, contentTheme: originalRows[index].contentTheme }))
+
+  return keepAnnotatedThemes(
+    restored,
+    annotated.filter((entry) => entry.market === market),
+  )
+}
+
+function addExampleAnnotations(
+  base: TiktokRoundData,
+  original: TiktokRoundData,
+  insideVideos: TiktokInsideVideo[],
+): Pick<TiktokRoundData, 'content' | 'opportunities'> {
+  const ads = buildExampleAds(PAGES_COLLECTED_AT)
+  const annotated = listAnnotatedSheets(ads, insideVideos)
+  const brazilThemes = base.content.themes[TiktokMarket.BRAZIL]
+  const originalThemes = original.content.themes[TiktokMarket.BRAZIL]
+  const originalCrossReading = original.opportunities.crossReading
+
+  return {
+    content: {
+      ...base.content,
+      ads,
+      themes: {
+        ...base.content.themes,
+        [TiktokMarket.BRAZIL]:
+          Array.isArray(brazilThemes) && Array.isArray(originalThemes)
+            ? crossAnnotatedThemes(brazilThemes, originalThemes, annotated, TiktokMarket.BRAZIL)
+            : brazilThemes,
+      },
+    },
+    opportunities: {
+      ...base.opportunities,
+      crossReading: base.opportunities.crossReading.map(
+        (row, index) => crossAnnotatedThemes([row], [originalCrossReading[index]], annotated, row.market)[0],
+      ),
+    },
+  }
+}
+
 export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
   const base = rewriteExampleTexts(buildVersionTwoRound(round))
   const searchPages = buildExampleSearchPages(PAGES_READ_AT)
@@ -665,15 +728,18 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
       : { item, source: TiktokPageSource.FILE, fileName: `perfil-${account}.html`, readAt: PAGES_READ_AT },
   )
 
+  const insideVideos = [...searchPages.insideVideos, ...categoryPages.insideVideos]
+
   return {
     ...base,
-    queries: [...base.queries, ...searchPages.queries, ...categoryPages.queries],
+    ...addExampleAnnotations(base, round, insideVideos),
+    queries: [...base.queries, ...searchPages.queries, ...categoryPages.queries, ...buildExampleAdQueries()],
     tiktokPages: {
       pages: [...profilePages, ...searchPages.pages, ...categoryPages.pages],
       profiles: EXAMPLE_BRAND_PROFILES,
       posts: [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts],
       searches: [...searchPages.searches, ...categoryPages.searches],
-      insideVideos: [...searchPages.insideVideos, ...categoryPages.insideVideos],
+      insideVideos,
     },
   }
 }

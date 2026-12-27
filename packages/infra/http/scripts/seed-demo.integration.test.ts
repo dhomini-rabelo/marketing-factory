@@ -822,6 +822,58 @@ describe('seed-demo script', () => {
         expect(inside[3].likes).toEqual({ missing: expect.any(String) })
       })
 
+      it('crosses opportunities with the example ads and inside videos of each market in --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const inside = data.tiktokPages?.insideVideos ?? []
+        const countThemes = (market: string) => {
+          const sheets = [
+            ...data.content.ads.filter((ad) => ad.market === market),
+            ...inside.filter((video) => typeof video.country === 'string' && (video.country === 'BR') === (market === 'brazil')),
+          ].map((entry) => entry.sheet.theme.text)
+          return Object.fromEntries([...new Set(sheets)].map((theme) => [theme, sheets.filter((text) => text === theme).length]))
+        }
+        expect(countThemes('brazil')).toEqual({
+          'ata e resumo sem trabalho': 5,
+          'excesso de reunião': 1,
+          'combinados esquecidos': 1,
+        })
+        expect(countThemes('abroad')).toEqual({ 'robô na chamada': 3, 'ata e resumo sem trabalho': 1 })
+        expect(data.content.ads.map((ad) => [ad.market, ad.evidence])).toEqual(
+          [
+            ['brazil', 45],
+            ['brazil', 45],
+            ['abroad', 46],
+          ].map(([market, queryNumber]) => [
+            market,
+            expect.objectContaining({ origin: 'annotation', queryNumber, example: true }),
+          ]),
+        )
+        expect(data.queries.filter((query) => query.number === 45 || query.number === 46).map((query) => query.status)).toEqual([
+          'done',
+          'done',
+        ])
+        expect(new Set(inside.map((video) => video.sheet.videoType)).size).toBeGreaterThanOrEqual(3)
+        expect(
+          Object.fromEntries(data.opportunities.crossReading.map((row) => [row.id, row.contentTheme])),
+        ).toEqual({
+          'x-1': null,
+          'x-2': null,
+          'x-3': null,
+          'x-4': 'ata e resumo sem trabalho',
+          'x-5': null,
+          'x-6': null,
+          'x-7': 'robô na chamada',
+          'x-8': null,
+        })
+        const brazilThemes = data.content.themes.brazil
+        expect(Array.isArray(brazilThemes) && brazilThemes.map((theme) => theme.contentTheme)).toEqual(
+          expect.arrayContaining(['ata e resumo sem trabalho', 'excesso de reunião']),
+        )
+      })
+
       it('shows each mentioned brand in the hashtags of the --tiktok-paginas-bordas search posts', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
 

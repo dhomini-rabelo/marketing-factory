@@ -130,26 +130,6 @@ const VIDEOS: {
   },
 ]
 
-const INSIDE_VIDEOS: {
-  video: number
-  country: TiktokValue
-  paidLabelSeen: TiktokInsideVideo['paidLabelSeen']
-}[] = [
-  { video: 1, country: 'BR', paidLabelSeen: true },
-  { video: 2, country: 'BR', paidLabelSeen: false },
-  { video: 4, country: 'US', paidLabelSeen: false },
-  {
-    video: 5,
-    country: 'PH',
-    paidLabelSeen: { missing: 'a página não mostrou o selo' },
-  },
-  {
-    video: 12,
-    country: { missing: 'a página não mostrou o país' },
-    paidLabelSeen: false,
-  },
-]
-
 export const EXAMPLE_SHEET: TiktokContentSheet = {
   onScreenText: 'Ata pronta no fim da reunião (exemplo)',
   about: 'Vídeo de exemplo sobre uma ferramenta de reunião.',
@@ -172,6 +152,60 @@ export const EXAMPLE_SHEET: TiktokContentSheet = {
   speaker: TiktokSpeaker.ACTOR,
   productEarly: TiktokYesNo.NO,
 }
+
+export function buildExampleSheet(theme: string, details: Partial<TiktokContentSheet> = {}): TiktokContentSheet {
+  return { ...EXAMPLE_SHEET, theme: { kind: TiktokStatementKind.HYPOTHESIS, text: theme }, ...details }
+}
+
+const INSIDE_VIDEOS: {
+  video: number
+  country: TiktokValue
+  paidLabelSeen: TiktokInsideVideo['paidLabelSeen']
+  sheet: TiktokContentSheet
+}[] = [
+  { video: 1, country: 'BR', paidLabelSeen: true, sheet: EXAMPLE_SHEET },
+  {
+    video: 2,
+    country: 'BR',
+    paidLabelSeen: false,
+    sheet: buildExampleSheet('ata e resumo sem trabalho', {
+      videoType: TiktokVideoType.DEMONSTRATION,
+      speaker: TiktokSpeaker.SCREEN_ONLY,
+      productEarly: TiktokYesNo.YES,
+      onScreenText: 'Resumo em um clique (exemplo)',
+    }),
+  },
+  {
+    video: 4,
+    country: 'US',
+    paidLabelSeen: false,
+    sheet: buildExampleSheet('robô na chamada', {
+      videoType: TiktokVideoType.SKIT,
+      humor: TiktokYesNo.YES,
+      pain: { kind: TiktokStatementKind.HYPOTHESIS, text: 'um convidado a mais na chamada' },
+      promise: { kind: TiktokStatementKind.HYPOTHESIS, text: 'anotar sem robô' },
+      onScreenText: 'Quem é esse convidado? (exemplo)',
+    }),
+  },
+  {
+    video: 5,
+    country: 'PH',
+    paidLabelSeen: { missing: 'a página não mostrou o selo' },
+    sheet: buildExampleSheet('robô na chamada', {
+      tone: TiktokTone.NEUTRAL,
+      speaker: TiktokSpeaker.CREATOR,
+      pain: { kind: TiktokStatementKind.HYPOTHESIS, text: 'um convidado a mais na chamada' },
+      promise: { kind: TiktokStatementKind.HYPOTHESIS, text: 'anotar sem robô' },
+      onScreenText: 'Reunião sem robô (exemplo)',
+    }),
+  },
+  {
+    video: 12,
+    country: { missing: 'a página não mostrou o país' },
+    paidLabelSeen: false,
+    sheet: buildExampleSheet('ata e resumo sem trabalho', { videoType: TiktokVideoType.TUTORIAL }),
+  },
+]
 
 export function buildVideoId(time: string, sequence: number): string {
   const seconds = BigInt(Date.parse(time) / 1000)
@@ -223,12 +257,12 @@ export function buildExampleSearchPages(
     brand,
     videoIds: videos.map(readVideoIdOf),
   }))
-  const insideVideos: TiktokInsideVideo[] = INSIDE_VIDEOS.map(({ video, country, paidLabelSeen }, index) => ({
+  const insideVideos: TiktokInsideVideo[] = INSIDE_VIDEOS.map(({ video, country, paidLabelSeen, sheet }, index) => ({
     item: FIRST_INSIDE_ITEM + index,
     videoId: readVideoIdOf(video),
     country,
     paidLabelSeen,
-    sheet: EXAMPLE_SHEET,
+    sheet,
     opening: `Abertura de exemplo ${video}`,
     callToAction: TiktokCallToAction.FREE_TRIAL,
     likes: String(80 + video * 12),

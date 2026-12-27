@@ -1,12 +1,14 @@
 import {
+  TiktokAd,
   TiktokCallToAction,
-  TiktokContentSheet,
   TiktokInsideVideo,
+  TiktokMarket,
   TiktokMediaFormat,
   TiktokPageSource,
   TiktokPost,
   TiktokPostKind,
   TiktokQueryStatus,
+  TiktokRoundData,
   TiktokSpeaker,
   TiktokStatementKind,
   TiktokTone,
@@ -14,7 +16,7 @@ import {
   TiktokVideoType,
   TiktokYesNo,
 } from '@domain/competitor-analysis'
-import { buildExampleSearchPages, buildVideoId, EXAMPLE_SHEET } from './seed-demo-tiktok-ugc'
+import { buildExampleSearchPages, buildExampleSheet, buildVideoId } from './seed-demo-tiktok-ugc'
 
 const FIRST_SEQUENCE = 201
 const FIRST_CAPTION_NUMBER = 13
@@ -22,6 +24,40 @@ const FIRST_INSIDE_ITEM = 30
 const UNCLASSIFIED = { missing: 'não classificado nesta leitura' }
 const VIEWS_NOT_SHOWN = { missing: 'a página não mostrou o número' }
 const PAGE_NOT_OPENED = { item: 22, reason: 'a página não abriu' }
+
+const AD_QUERY_NUMBERS: Record<TiktokMarket, number> = { [TiktokMarket.BRAZIL]: 45, [TiktokMarket.ABROAD]: 46 }
+
+const ADS = [
+  {
+    market: TiktokMarket.BRAZIL,
+    advertiser: 'Anunciante A (exemplo)',
+    opening: 'Ainda escreve a ata na mão? (exemplo)',
+    sheet: buildExampleSheet('ata e resumo sem trabalho', { speaker: TiktokSpeaker.COMPANY_PERSON }),
+  },
+  {
+    market: TiktokMarket.BRAZIL,
+    advertiser: 'Anunciante B (exemplo)',
+    opening: 'Quem ficou de fazer o quê? (exemplo)',
+    sheet: buildExampleSheet('combinados esquecidos', {
+      videoType: TiktokVideoType.SKIT,
+      pain: { kind: TiktokStatementKind.HYPOTHESIS, text: 'esquecer o que ficou combinado' },
+      promise: { kind: TiktokStatementKind.HYPOTHESIS, text: 'saber quem ficou de fazer o quê' },
+      onScreenText: 'Quem ficou de fazer o quê? (exemplo)',
+    }),
+  },
+  {
+    market: TiktokMarket.ABROAD,
+    advertiser: 'Anunciante C (exemplo)',
+    opening: 'No bot in your call (exemplo)',
+    sheet: buildExampleSheet('robô na chamada', {
+      videoType: TiktokVideoType.DEMONSTRATION,
+      speaker: TiktokSpeaker.SCREEN_ONLY,
+      pain: { kind: TiktokStatementKind.HYPOTHESIS, text: 'um convidado a mais na chamada' },
+      promise: { kind: TiktokStatementKind.HYPOTHESIS, text: 'anotar sem robô' },
+      onScreenText: 'No bot (exemplo)',
+    }),
+  },
+]
 
 const CATEGORY_SEARCHES = [
   { item: 19, term: 'ata de reunião', videos: [1, 2, 3, 4, 5, 6] },
@@ -72,17 +108,13 @@ const VIDEOS: { account: string; time: string; hashtags: string[]; format?: stri
   { account: 'exemplo.categoria11', time: '2026-12-01T12:00:00-03:00', hashtags: [], views: null },
 ]
 
-function buildSheet(theme: string, details: Partial<TiktokContentSheet>): TiktokContentSheet {
-  return { ...EXAMPLE_SHEET, theme: { kind: TiktokStatementKind.HYPOTHESIS, text: theme }, ...details }
-}
-
 const INSIDE_VIDEOS: (Pick<TiktokInsideVideo, 'country' | 'sheet' | 'likes' | 'saves' | 'commentQuestions'> & {
   video: number
 })[] = [
   {
     video: 1,
     country: 'BR',
-    sheet: buildSheet('ata e resumo sem trabalho', {
+    sheet: buildExampleSheet('ata e resumo sem trabalho', {
       videoType: TiktokVideoType.DEMONSTRATION,
       speaker: TiktokSpeaker.SCREEN_ONLY,
       productEarly: TiktokYesNo.YES,
@@ -94,7 +126,7 @@ const INSIDE_VIDEOS: (Pick<TiktokInsideVideo, 'country' | 'sheet' | 'likes' | 's
   {
     video: 2,
     country: 'BR',
-    sheet: buildSheet('excesso de reunião', {
+    sheet: buildExampleSheet('excesso de reunião', {
       videoType: TiktokVideoType.SKIT,
       humor: TiktokYesNo.YES,
       onScreenText: 'Mais uma reunião (exemplo)',
@@ -112,7 +144,7 @@ const INSIDE_VIDEOS: (Pick<TiktokInsideVideo, 'country' | 'sheet' | 'likes' | 's
   {
     video: 7,
     country: 'BR',
-    sheet: buildSheet('ata e resumo sem trabalho', {
+    sheet: buildExampleSheet('ata e resumo sem trabalho', {
       videoType: TiktokVideoType.TUTORIAL,
       tone: TiktokTone.NEUTRAL,
       mediaFormat: TiktokMediaFormat.CAROUSEL,
@@ -124,7 +156,7 @@ const INSIDE_VIDEOS: (Pick<TiktokInsideVideo, 'country' | 'sheet' | 'likes' | 's
   {
     video: 9,
     country: 'US',
-    sheet: buildSheet('ata e resumo sem trabalho', {
+    sheet: buildExampleSheet('ata e resumo sem trabalho', {
       videoType: TiktokVideoType.DEMONSTRATION,
       tone: TiktokTone.NEUTRAL,
     }),
@@ -163,6 +195,29 @@ function buildCategoryPost(video: number): TiktokPost {
     hook: UNCLASSIFIED,
     language: UNCLASSIFIED,
   }
+}
+
+export function buildExampleAds(collectedAt: string): TiktokAd[] {
+  return ADS.map((ad, index) => ({
+    ...ad,
+    id: `ad-exemplo-${index + 1}`,
+    callToAction: TiktokCallToAction.FREE_TRIAL,
+    likes: String(150 + index * 70),
+    clickRank: `${20 + index * 5}% com mais cliques`,
+    evidence: {
+      origin: 'annotation',
+      kind: TiktokStatementKind.FACT,
+      tool: 'Creative Center',
+      queryNumber: AD_QUERY_NUMBERS[ad.market],
+      collectedAt,
+      url: `https://example.com/anuncios/exemplo-${index + 1}`,
+      example: true,
+    },
+  }))
+}
+
+export function buildExampleAdQueries(): TiktokRoundData['queries'] {
+  return Object.values(AD_QUERY_NUMBERS).map((number) => ({ number, status: TiktokQueryStatus.DONE, reason: null }))
 }
 
 export function buildExampleCategoryPages(readAt: string): ReturnType<typeof buildExampleSearchPages> {
