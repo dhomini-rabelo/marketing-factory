@@ -78,7 +78,6 @@ async function openCompany(page: Page, name: string) {
   const chapter = await openChapter(page, 'Empresas')
   const option = chapter
     .getByRole('group', { name: 'Empresa', exact: true })
-    // A vírgula de "nome, não lida" é texto só para leitor de tela, e o Chrome põe um espaço antes dela no nome.
     .getByRole('button', { name: new RegExp(`^${escapePattern(name)}\\s*(,|$)`) })
   await option.click()
   await expect(option).toHaveAttribute('aria-pressed', 'true')
@@ -561,7 +560,6 @@ test('a coleta parcial do tl;dv mostra o que foi lido e diz o que falta em cada 
 
   const mentions = chapterOf(page, 'O que falam')
   const panorama = mentions.getByRole('table', { name: 'Panorama' })
-  // textContent e não innerText: o cabeçalho sai em caixa alta só pelo CSS.
   const columns = await panorama.getByRole('columnheader').allTextContents()
   const cells = await panorama.getByRole('row', { name: new RegExp(escapePattern(PILOT_NAME)) }).locator('td').allTextContents()
   const counts = Object.fromEntries(columns.slice(1).map((title, index) => [title.trim(), cells[index].trim()]))
@@ -574,7 +572,6 @@ test('a coleta parcial do tl;dv mostra o que foi lido e diz o que falta em cada 
     'Só citam': '7',
   })
   await expect(mentions.getByText('Ainda não conferido').first()).toBeVisible()
-  // A demonstração parcial só tem menções em português e em inglês. O gabarito de idiomas é o do dado real, não o dela.
   const language = mentions.getByRole('combobox', { name: 'Idioma' })
   await language.selectOption({ label: 'Português' })
   await expect(mentions.getByText('29 de 36 menções')).toBeVisible()

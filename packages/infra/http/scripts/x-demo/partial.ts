@@ -4,7 +4,6 @@ import type { XDemoPost } from './posts'
 import { addDays, EXAMPLE_NOTE, toBrand } from './shared'
 
 const SEARCH_POSTS = 2
-// O fixado do dado real tem anos: fica fora da conta dos 12 meses, e a conta sobra com 2 publicações.
 const PINNED_EXTRA_AGE_DAYS = 4 * 365
 const POSTS_SEEN = 94
 const REPLIES_READ = 3
