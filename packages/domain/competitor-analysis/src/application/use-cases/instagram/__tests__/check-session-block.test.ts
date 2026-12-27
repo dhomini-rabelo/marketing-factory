@@ -80,14 +80,12 @@ describe('checkSessionBlock', () => {
       expect(check({ collectionStartedAt: '2026-12-28' }, external())).not.toThrow()
     })
 
-    it('expects the date of the first block in the following ones', () => {
-      const collection = external(new Date('2026-12-28'))
+    it('expects the date of the first block or of the collection in the following ones', () => {
+      const collection = external(new Date('2026-12-25'))
 
-      expect(check({ collectionStartedAt: '2026-12-28' }, collection)).not.toThrow()
+      expect(check({ collectionStartedAt: '2026-12-25' }, collection)).not.toThrow()
+      expect(check({ collectionStartedAt: '2026-12-26' }, collection)).not.toThrow()
       expect(check({ collectionStartedAt: '2026-12-29' }, collection)).toThrow(
-        InstagramBlockMismatchError,
-      )
-      expect(check({ collectionStartedAt: '2026-12-26' }, collection)).toThrow(
         InstagramBlockMismatchError,
       )
     })

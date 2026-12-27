@@ -295,7 +295,21 @@ describe('SaveInstagramSessionUseCase', () => {
       startedAt: new Date('2026-12-26'),
       stepOneStartedAt: new Date('2026-12-28'),
     })
-    await expect(save(block([], { session: 3 }))).rejects.toThrow(InstagramBlockMismatchError)
+    await expect(
+      save(block([], { session: 3, collectionStartedAt: '2026-12-29' })),
+    ).rejects.toThrow(InstagramBlockMismatchError)
+  })
+
+  it('takes the collection date after a pasted block that was read before it', async () => {
+    openCollection(InstagramOpenedBy.EXTERNAL_PAGES)
+
+    await save(block([hashtag()], { collectionStartedAt: '2026-12-25' }))
+    await save(block([link()], { session: 2, collectionStartedAt: '2026-12-26' }))
+
+    expect(sessionRepository.sessions).toHaveLength(2)
+    expect(collectionRepository.collections[0].props.stepOneStartedAt).toEqual(
+      new Date('2026-12-25'),
+    )
   })
 
   it.each([
