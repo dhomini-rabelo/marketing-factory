@@ -20,6 +20,8 @@ import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
 import { listInstagramAnswers } from '@infra/http/routes/instagram/list-answers'
 import { saveInstagramAnswer } from '@infra/http/routes/instagram/save-answer'
+import { getInstagramSummary } from '@infra/http/routes/instagram/get-summary'
+import { saveInstagramSummary } from '@infra/http/routes/instagram/save-summary'
 import { getInstagramBrandSheet } from '@infra/http/routes/instagram/get-brand-sheet'
 import { getInstagramCollection } from '@infra/http/routes/instagram/get-collection'
 import { getInstagramLibrary } from '@infra/http/routes/instagram/get-library'
@@ -109,6 +111,8 @@ app.put(
   saveInstagramAnswer,
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/answers', listInstagramAnswers)
+app.put('/projects/:id/channels/instagram/collections/:collectionId/summary', saveInstagramSummary)
+app.get('/projects/:id/channels/instagram/collections/:collectionId/summary', getInstagramSummary)
 app.get(
   '/projects/:id/channels/instagram/collections/:collectionId/competitors/:competitorId/sheet',
   getInstagramBrandSheet,
