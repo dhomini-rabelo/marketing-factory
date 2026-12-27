@@ -1,7 +1,9 @@
 import { InstagramAnswerState, type InstagramAnswer } from '@/api/models/instagram'
 import type { CentralQuestion } from '@/pages/instagram/utils/central-questions'
 import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
-import { ANSWER_MARKET_LABELS, CERTAINTY_LABELS, describeSample } from '@/pages/instagram/utils/summary-labels'
+import { CERTAINTY_LABELS } from '@/pages/instagram/utils/answer-labels'
+import { MARKET_LABELS } from '@/pages/instagram/utils/external-page-labels'
+import { describeSample } from '@/pages/instagram/utils/summary-labels'
 
 type CentralCardProps = {
   position: number
@@ -23,7 +25,7 @@ export function CentralCard({ position, central, answer }: CentralCardProps) {
           <>
             <p className="text-[14.5px] font-semibold leading-snug">{answer.shortAnswer}</p>
             <p className="text-[12px] text-ink-2">
-              <b className="text-ink">{answer.answers.map(({ market }) => ANSWER_MARKET_LABELS[market]).join(' · ')}</b>
+              <b className="text-ink">{answer.answers.map(({ market }) => MARKET_LABELS[market]).join(' · ')}</b>
               {answer.certainty && ` · ${CERTAINTY_LABELS[answer.certainty.level]}`}
               {answer.state === InstagramAnswerState.PARTIAL && ' · resposta parcial'}
               {` · amostra: ${describeSample(answer.sources)}`}

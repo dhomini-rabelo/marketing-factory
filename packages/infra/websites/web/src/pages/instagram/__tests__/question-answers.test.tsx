@@ -4,6 +4,7 @@ import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
   InstagramAnswerState,
+  InstagramExternalExcerptKind,
   InstagramVisualKind,
   type InstagramAnswer,
   type InstagramVisual,
@@ -11,6 +12,7 @@ import {
 import { API_ROUTES } from '@/api/routes'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
 import { PostSelectionProvider } from '@/pages/instagram/components/post-library/post-selection-provider'
+import { QuestionBrandLinks } from '@/pages/instagram/components/questions/question-brand-links'
 import { Questions } from '@/pages/instagram/components/questions/questions'
 import {
   buildInstagramAnswer,
@@ -24,6 +26,16 @@ import { LIBRARY_SECTION } from '@/pages/instagram/utils/research-sections'
 
 const LOADING = 'Carregando as respostas da pesquisa...'
 const UNRECORDED = 'ainda sem resposta no app'
+
+const competitorsReply = {
+  body: {
+    approval: 'approved',
+    competitors: [
+      { id: 'tl;dv', name: 'tl;dv' },
+      { id: 'otter.ai', name: 'Otter.ai' },
+    ],
+  },
+}
 
 const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
 
@@ -43,15 +55,7 @@ function renderRoutes(answersReply: Parameters<typeof mockApi>[0][string]) {
         posts: ['post1', 'post2', 'post3'].map((code) => buildInstagramPost({ code })),
       }),
     },
-    [`GET ${API_ROUTES.competitors.list('p1')}`]: {
-      body: {
-        approval: 'approved',
-        competitors: [
-          { id: 'tl;dv', name: 'tl;dv' },
-          { id: 'otter.ai', name: 'Otter.ai' },
-        ],
-      },
-    },
+    [`GET ${API_ROUTES.competitors.list('p1')}`]: competitorsReply,
     [`GET ${API_ROUTES.instagram.answers('p1', 'c1')}`]: answersReply,
   })
 
@@ -318,12 +322,65 @@ describe('Question answers', () => {
     expect(findQuestion('3.1')).toContainElement(sheets.getByRole('link', { name: 'tl;dv' }))
     expect(sheets.getByRole('link', { name: 'tl;dv' })).toHaveAttribute(
       'href',
-      '/projects/p1/channels/instagram/brands/tl%3Bdv',
+      '/projects/p1/channels/instagram/brands/tl%3Bdv?collection=c1',
     )
     expect(sheets.getByRole('link', { name: 'Otter.ai' })).toHaveAttribute(
       'href',
-      '/projects/p1/channels/instagram/brands/otter.ai',
+      '/projects/p1/channels/instagram/brands/otter.ai?collection=c1',
     )
+  })
+
+  it('keeps the chosen collection in the brand sheet links', async () => {
+    const collections = [
+      buildInstagramCollectionSummary(),
+      buildInstagramCollectionSummary({ id: 'older', isLatest: false }),
+    ]
+    mockApi({
+      [`GET ${API_ROUTES.instagram.collections('p1')}`]: { body: { collections } },
+      [`GET ${API_ROUTES.competitors.list('p1')}`]: competitorsReply,
+    })
+    renderWithProviders(<QuestionBrandLinks />, {
+      initialEntry: '/projects/p1?collection=older',
+      routePath: '/projects/:projectId',
+    })
+
+    await waitFor(() =>
+      expect(screen.getByRole('link', { name: 'tl;dv' })).toHaveAttribute(
+        'href',
+        '/projects/p1/channels/instagram/brands/tl%3Bdv?collection=older',
+      ),
+    )
+  })
+
+  it('shows a paraphrased fact as a paraphrase, without quotation marks', async () => {
+    const { sources } = buildInstagramAnswer()
+    const [fact] = sources.facts
+    const excerpt = 'usuários reclamam do preço'
+    const facts = [{ ...fact, excerpt, excerptKind: InstagramExternalExcerptKind.PARAPHRASE }]
+    const quote = { id: 'q1', source: { fact: fact.id }, text: excerpt, translation: null }
+    const visual: InstagramVisual = {
+      kind: InstagramVisualKind.QUOTES,
+      title: 'Falas',
+      note: null,
+      quotes: [{ ...quote, context: 'avaliações' }],
+    }
+    await renderAnswers([
+      buildInstagramAnswer({ visuals: [visual], sources: { ...sources, facts } }),
+    ])
+
+    const figure = within(await screen.findByRole('figure', { name: 'Falas' }))
+
+    expect(figure.getByText(`Em outras palavras: ${excerpt}`)).toBeInTheDocument()
+    expect(figure.queryByText(`“${excerpt}”`)).not.toBeInTheDocument()
+  })
+
+  it('counts two facts of the same page as a single source', async () => {
+    const { sources } = buildInstagramAnswer()
+    const [fact] = sources.facts
+    const facts = [fact, { ...fact, id: 'fact-of-the-same-page' }]
+    await renderAnswers([buildInstagramAnswer({ sources: { ...sources, posts: [], facts } })])
+
+    expect(findQuestion('1.1')).toHaveTextContent('citado por uma fonte')
   })
 
   it('shows a loading notice and no unrecorded mark while the answers do not arrive', async () => {

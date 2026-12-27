@@ -1,8 +1,10 @@
 import type {
   InstagramAnswer,
   InstagramAnswerSources,
+  InstagramQuote,
   InstagramRowSource,
 } from '@/api/models/instagram'
+import { describeExcerpt } from '@/pages/instagram/utils/external-page-labels'
 
 export function findSourceLink(
   source: InstagramRowSource,
@@ -16,8 +18,22 @@ export function findSourceLink(
   return sources.profiles.find(({ handle }) => handle === source.profile)?.link ?? null
 }
 
-export function countSources(sources: InstagramAnswerSources): number {
-  return Object.values(sources).reduce((total, entries) => total + entries.length, 0)
+export function describeQuote(
+  { source, text }: InstagramQuote,
+  sources: InstagramAnswerSources,
+): string | null {
+  if (!('fact' in source)) return text && `“${text}”`
+  const fact = sources.facts.find(({ id }) => id === source.fact)
+
+  return fact ? describeExcerpt(fact) : text
+}
+
+export function countPages(facts: InstagramAnswerSources['facts']): number {
+  return new Set(facts.map(({ url }) => url)).size
+}
+
+export function countSources({ facts, ...others }: InstagramAnswerSources): number {
+  return Object.values(others).reduce((total, entries) => total + entries.length, countPages(facts))
 }
 
 export function listAnswerPostCodes({ sources, patterns }: InstagramAnswer): string[] {

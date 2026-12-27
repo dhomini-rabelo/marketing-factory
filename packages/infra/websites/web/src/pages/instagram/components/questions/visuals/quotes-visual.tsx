@@ -1,6 +1,6 @@
 import type { InstagramAnswerSources, InstagramQuotesVisual } from '@/api/models/instagram'
 import { QuestionSourceLink } from '@/pages/instagram/components/questions/question-source-link'
-import { findSourceLink } from '@/pages/instagram/utils/answer-sources'
+import { describeQuote, findSourceLink } from '@/pages/instagram/utils/answer-sources'
 
 type QuotesVisualProps = {
   visual: InstagramQuotesVisual
@@ -12,10 +12,11 @@ export function QuotesVisual({ visual, sources }: QuotesVisualProps) {
     <ul className="grid grid-cols-2 gap-x-4 gap-y-3 rounded-3 bg-card p-3 shadow-1 max-md:grid-cols-1">
       {visual.quotes.map((quote) => {
         const link = findSourceLink(quote.source, sources)
+        const text = describeQuote(quote, sources)
 
         return (
           <li key={quote.id} className="grid content-start gap-0.5">
-            {quote.text && <p className="text-[13px] leading-snug text-ink">“{quote.text}”</p>}
+            {text && <p className="text-[13px] leading-snug text-ink">{text}</p>}
             {quote.translation && (
               <p className="text-[12px] leading-snug text-ink-2">Tradução: {quote.translation}</p>
             )}
