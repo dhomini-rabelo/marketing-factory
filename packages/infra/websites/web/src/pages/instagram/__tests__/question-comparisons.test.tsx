@@ -324,6 +324,30 @@ describe('best videos against the common ones and openings in question 5.3', () 
     ).toBeInTheDocument()
   })
 
+  it('says there is no comparable video instead of counting none among the best', async () => {
+    renderPage({
+      bestAgainstCommon: buildBestAgainstCommon(
+        [
+          buildOption({
+            videos: ['video1'],
+            best: [],
+            common: [],
+            typicalTimesNormal: null,
+            verdict: 'few-posts',
+          }),
+        ],
+        0,
+        0,
+      ),
+    })
+
+    const account = within(await findAccount('5.3'))
+
+    expect(
+      account.getByText('poucos posts para concluir: 16 a 30 s (1 vídeo, nenhum comparável)'),
+    ).toBeInTheDocument()
+  })
+
   it('says how many comparable videos miss each annotation', async () => {
     renderPage({
       bestAgainstCommon: {
@@ -419,6 +443,38 @@ describe('best videos against the common ones and openings in question 5.3', () 
     expect(table).toHaveTextContent(
       '1 vídeo · 1 de 12 entre os melhores · 0 de 43 entre os comuns · 0,9 vez o normal',
     )
+  })
+
+  it('does not count an opening without comparable videos among the best and common', async () => {
+    renderPage({
+      bestAgainstCommon: {
+        ...buildBestAgainstCommon([]),
+        characteristics: [
+          {
+            characteristic: 'opening',
+            best: codes('best', 12),
+            common: codes('common', 43),
+            options: [
+              buildOption({
+                option: 'pergunta',
+                videos: ['post1'],
+                best: [],
+                common: [],
+                typicalTimesNormal: null,
+              }),
+            ],
+          },
+        ],
+      },
+      openings,
+    })
+
+    const table = within(await findAccount('5.3')).getByRole('table', {
+      name: 'Como os vídeos abrem',
+    })
+
+    expect(table).toHaveTextContent('1 vídeo · nenhum comparável')
+    expect(table).not.toHaveTextContent('entre os melhores')
   })
 
   it('says in one line that no video has the opening and the account type', async () => {
@@ -689,14 +745,6 @@ describe('subjects with little offer in question 7.1', () => {
     ]) {
       expect(within(gap).getByText(text)).toBeInTheDocument()
     }
-    await account.findByRole('button', {
-      name: 'comentários sobre avisar da gravação: ver o post no acervo',
-    })
-    expect(within(gap).queryByRole('link', { name: 'ver post ↗' })).not.toBeInTheDocument()
-    expect(within(gap).getByRole('link', { name: 'ver página ↗' })).toHaveAttribute(
-      'href',
-      'https://example.com/forum',
-    )
     expect(
       await account.findByRole('button', { name: 'avisar da gravação: ver o post no acervo' }),
     ).toBeInTheDocument()
@@ -706,6 +754,35 @@ describe('subjects with little offer in question 7.1', () => {
       }),
     ).toBeInTheDocument()
     expect(account.getByText('10 de 64 posts do acervo com assunto anotado')).toBeInTheDocument()
+  })
+
+  it('lists every source of the count with its mentions and link', async () => {
+    renderPage({
+      subjects: buildSubjects({
+        gaps: [
+          buildGap({
+            mentions: 7,
+            sources: [
+              { kind: 'page', reference: 'https://example.com/forum', mentions: 4 },
+              { kind: 'post', reference: 'post1', mentions: 2 },
+              { kind: 'post', reference: 'outside1', mentions: 1 },
+            ],
+          }),
+        ],
+      }),
+    })
+
+    const account = within(await findAccount('7.1'))
+    await account.findByRole('button', { name: /^comentários sobre avisar da gravação/ })
+    const links = within(account.getByRole('listitem')).getAllByRole('link')
+
+    expect(
+      links.map((link) => [link.parentElement?.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['ver página ↗ 4 menções', 'https://example.com/forum'],
+      ['ver post ↗ 2 menções', 'https://www.instagram.com/p/post1/'],
+      ['ver post ↗ 1 menção', 'https://www.instagram.com/p/outside1/'],
+    ])
   })
 
   it('links the comment posts that are not in the library', async () => {

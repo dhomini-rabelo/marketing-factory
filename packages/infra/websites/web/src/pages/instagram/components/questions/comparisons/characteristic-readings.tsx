@@ -9,6 +9,8 @@ import {
   describeUnannotatedCharacteristics,
   describeVideos,
   FEW_POSTS,
+  hasComparableVideo,
+  NONE_COMPARABLE,
   VERDICT_LABELS,
 } from '@/pages/instagram/utils/comparison-labels'
 
@@ -45,7 +47,10 @@ function describeDominantBrand({ dominantBrand }: ReadOption): string | null {
 function describeNumbers(option: ReadOption): string {
   const typical =
     option.typicalTimesNormal === null ? '' : `, ${describeTypical(option.typicalTimesNormal)}`
-  const numbers = `${describeVideos(option.videos.length)}, ${option.best.length} entre os melhores${typical}`
+  const best = hasComparableVideo(option)
+    ? `${option.best.length} entre os melhores`
+    : NONE_COMPARABLE
+  const numbers = `${describeVideos(option.videos.length)}, ${best}${typical}`
   const brand = describeDominantBrand(option)
   return `${option.label} (${numbers})${brand ? `, ${brand}` : ''}`
 }

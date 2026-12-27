@@ -1,7 +1,6 @@
 import type { InstagramSubjectGap } from '@/api/models/instagram'
 import { LibraryFilterButton } from '@/pages/instagram/components/questions/comparisons/library-filter-button'
 import { QuestionSourceLink } from '@/pages/instagram/components/questions/question-source-link'
-import { useCollectionLibrary } from '@/pages/instagram/hooks/use-collection-library'
 import { describeTypical } from '@/pages/instagram/utils/comparison-labels'
 import {
   buildPostLink,
@@ -18,11 +17,7 @@ type SubjectGapProps = {
 
 export function SubjectGap({ gap, libraryPosts }: SubjectGapProps) {
   const { subject, mentions, sources, offer, typicalTimesNormal } = gap
-  const { data } = useCollectionLibrary().state
-  const libraryCodes = new Set(data?.posts.map(({ code }) => code))
-  const pages = sources.filter(({ kind }) => kind === 'page')
-  const postSources = sources.filter(({ kind }) => kind === 'post')
-  const outsideLibrary = postSources.filter(({ reference }) => !libraryCodes.has(reference))
+  const postCodes = sources.filter(({ kind }) => kind === 'post').map(({ reference }) => reference)
 
   return (
     <li className="grid min-w-0 gap-1 break-words rounded-3 bg-card p-3 shadow-1">
@@ -30,20 +25,17 @@ export function SubjectGap({ gap, libraryPosts }: SubjectGapProps) {
       <p>
         Procura: {describeMentions(mentions)} em {describeSourceCount(sources.length)}
       </p>
-      {pages.map((page) => (
-        <p key={page.reference}>
-          <QuestionSourceLink url={page.reference} label="ver página" />{' '}
-          {describeMentions(page.mentions)}
-        </p>
-      ))}
-      {outsideLibrary.map((post) => (
-        <p key={post.reference}>
-          <QuestionSourceLink url={buildPostLink(post.reference)} label="ver post" />{' '}
-          {describeMentions(post.mentions)}
+      {sources.map(({ kind, reference, mentions }) => (
+        <p key={reference}>
+          <QuestionSourceLink
+            url={kind === 'page' ? reference : buildPostLink(reference)}
+            label={kind === 'page' ? 'ver página' : 'ver post'}
+          />{' '}
+          {describeMentions(mentions)}
         </p>
       ))}
       <LibraryFilterButton
-        codes={postSources.map(({ reference }) => reference)}
+        codes={postCodes}
         about={`comentários sobre ${subject}`}
       />
       <p>

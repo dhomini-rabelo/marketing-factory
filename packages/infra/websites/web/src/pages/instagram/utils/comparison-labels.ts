@@ -6,12 +6,14 @@ import {
   InstagramWhoAppears,
   type InstagramCharacteristic,
   type InstagramComparisons,
+  type InstagramOptionComparison,
   type InstagramReadingVerdict,
 } from '@/api/models/instagram'
 import { formatAmount, formatCount, formatTimes } from './format'
 
 export const FEW_POSTS = 'poucos posts para concluir'
 export const BEST_MINIMUM = 5
+export const NONE_COMPARABLE = 'nenhum comparável'
 
 export const VERDICT_LABELS: Record<InstagramReadingVerdict, string> = {
   more: 'aparece mais entre os melhores',
@@ -24,6 +26,10 @@ export const PRODUCT_MOMENT_LABELS: Record<InstagramProductMoment, string> = {
   [InstagramProductMoment.NONE]: 'sem produto',
   [InstagramProductMoment.ONLY_AT_END]: 'produto só no fim',
   [InstagramProductMoment.BEFORE_END]: 'produto antes do fim',
+}
+
+export function hasComparableVideo({ best, common }: InstagramOptionComparison): boolean {
+  return best.length + common.length > 0
 }
 
 const OPTION_LABELS: Record<InstagramCharacteristic, Record<string, string>> = {

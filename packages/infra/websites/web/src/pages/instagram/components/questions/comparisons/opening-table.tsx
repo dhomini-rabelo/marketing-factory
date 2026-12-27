@@ -9,6 +9,8 @@ import {
   describeOption,
   describeTypical,
   describeVideos,
+  hasComparableVideo,
+  NONE_COMPARABLE,
 } from '@/pages/instagram/utils/comparison-labels'
 import { showHiddenAccounts } from '@/pages/instagram/utils/post-labels'
 
@@ -24,6 +26,7 @@ function describeBrandCell({ row, comparison }: OpeningRowsProps): string {
   const videos = describeVideos(row.brands.length)
   const option = comparison?.options.find((candidate) => candidate.option === row.openingType)
   if (!comparison || !option || row.brands.length === 0) return videos
+  if (!hasComparableVideo(option)) return `${videos} · ${NONE_COMPARABLE}`
 
   return [
     videos,
