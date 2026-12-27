@@ -30,6 +30,8 @@ import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { TallyList } from '@/pages/channel/tiktok/components/shared/tally-list'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
+import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
+import { readInstantSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
 
 function makeItems(publishers: string[]) {
   const data = makeTiktokRoundData()
@@ -336,5 +338,27 @@ describe('TallyList', () => {
 
     expect(screen.getByText('sem dado: nada anotado neste mercado')).toBeInTheDocument()
     expect(screen.queryByText('amostra pequena')).not.toBeInTheDocument()
+  })
+})
+
+function toReadDay(date: string): number {
+  return toBrazilDay(readInstantSeconds(`${date}T12:00:00-03:00`))
+}
+
+describe('read note', () => {
+  it.each([
+    [['2026-12-24', '2026-12-24'], 'lido em 24/12/2026 · perfis salvos'],
+    [['2026-12-24', '2026-12-22'], 'lido entre 22/12/2026 e 24/12/2026 · perfis salvos'],
+  ])('dates the reading of the pages read on %j', (dates, text) => {
+    render(<ReadNote readDays={dates.map(toReadDay)}>perfis salvos</ReadNote>)
+
+    expect(screen.getByText(text)).toBeInTheDocument()
+    expect(screen.getByText('fonte real')).toBeInTheDocument()
+  })
+
+  it('draws nothing when no page was read', () => {
+    const { container } = render(<ReadNote readDays={[]}>perfis salvos</ReadNote>)
+
+    expect(container).toBeEmptyDOMElement()
   })
 })

@@ -1,0 +1,55 @@
+import { TiktokAccountConfirmation, type TiktokPost } from '@/api/models/tiktok-round-data'
+import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
+import {
+  formatCount,
+  formatDay,
+  formatDayMonth,
+  formatNumber,
+} from '@/pages/channel/tiktok/utils/number-format'
+import { readViews } from '@/pages/channel/tiktok/utils/post-views'
+import type { PostingRhythm, PostWindow } from '@/pages/channel/tiktok/utils/posting-rhythm'
+import type { ProfileReading } from '@/pages/channel/tiktok/utils/profile-reading'
+import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
+
+export const UNCONFIRMED_ACCOUNT = 'conta não confirmada'
+
+export function describeUnmeasured(brand: BrandReading): string {
+  return brand.profile?.confirmation === TiktokAccountConfirmation.NOT_FOUND
+    ? 'conta não encontrada'
+    : 'não coletado: perfil não salvo'
+}
+
+export function describeUnreadWindow(reading: ProfileReading): string {
+  if (reading.posts.length === 0) return 'nenhum vídeo lido'
+
+  const oldestUnpinned = reading.countedPosts.filter((dated) => !dated.post.pinned).at(-1)
+
+  if (oldestUnpinned === undefined) return 'só vídeos fixados lidos'
+
+  return `lido desde ${formatDayMonth(oldestUnpinned.day)}`
+}
+
+export function describeStillness(rhythm: PostingRhythm): string {
+  const stillness = '0 posts em 84 dias'
+
+  if (rhythm.lastPost === null || rhythm.daysWithoutPost === null) return stillness
+
+  const lastDay = formatDayMonth(rhythm.lastPost.day)
+  const stoppedFor = formatCount(rhythm.daysWithoutPost, 'dia', 'dias')
+
+  return `${stillness}, último em ${lastDay}, parada há ${stoppedFor}`
+}
+
+export function describePeriod(window: PostWindow): string {
+  return `de ${formatDay(window.firstDay)} a ${formatDay(window.lastDay)}`
+}
+
+export function describeMedian(posts: TiktokPost[]): string {
+  const { median } = compareViews(posts)
+
+  if (median === null) return 'sem dado'
+
+  const isRounded = posts.some((post) => readViews(post.views)?.isRounded)
+
+  return isRounded ? `cerca de ${formatNumber(median)}` : formatNumber(median)
+}

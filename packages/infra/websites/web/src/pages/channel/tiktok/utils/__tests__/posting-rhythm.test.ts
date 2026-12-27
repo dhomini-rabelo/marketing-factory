@@ -185,6 +185,9 @@ describe('posting rhythm', () => {
       expect(rhythm.weeksWithPost).toBeNull()
       expect(rhythm.postsPerWeek).toBeNull()
       expect(rhythm.daysWithoutPost).toBeNull()
+      expect(rhythm.lastPost).toBeNull()
+      expect(rhythm.longestPause).toBeNull()
+      expect(rhythm.readSinceDay).toBeNull()
     },
   )
 
