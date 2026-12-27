@@ -144,6 +144,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([videoId]) =>
       `must be the full link of the video ${videoId}, the number in the link and in videoId must be the same`,
   },
+  [TiktokRoundRule.VIDEO_ACCOUNT_MISMATCH]: {
+    code: 'INVALID_FORMAT',
+    describeProblem: ([account]) =>
+      `must be ${account}, the account in the link of the post, or the link must be of this post`,
+  },
   [TiktokRoundRule.DUPLICATED_VIDEO]: {
     code: 'RULE_BROKEN',
     describeProblem: ([videoId]) =>

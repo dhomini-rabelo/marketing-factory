@@ -1,6 +1,10 @@
 const VIDEO_ADDRESS =
-  /^https?:\/\/(?:[\w-]+\.)*tiktok\.com\/@[^/?#]*\/(?:video|photo)\/(\d+)\/?(?:[?#]|$)/i
+  /^https?:\/\/(?:[\w-]+\.)*tiktok\.com\/@([^/?#]*)\/(?:video|photo)\/(\d+)\/?(?:[?#]|$)/i
 
 export function readTiktokVideoNumber(url: string): string | null {
-  return VIDEO_ADDRESS.exec(url)?.[1] ?? null
+  return VIDEO_ADDRESS.exec(url)?.[2] ?? null
+}
+
+export function readTiktokVideoAccount(url: string): string | null {
+  return VIDEO_ADDRESS.exec(url)?.[1] || null
 }

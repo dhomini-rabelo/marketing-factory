@@ -644,4 +644,17 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
       { field, code: 'INVALID_FORMAT', message: `${field} must be at most ${maximum}` },
     ])
   })
+
+  it.each([
+    ['profile', [...profile, 'account'], 'tiktokPages.profiles[0].account'],
+    ['post', [...post, 'account'], 'tiktokPages.posts[0].account'],
+  ])('refuses the account of a %s written with @', (_case, path, field) => {
+    expect(rejectPages(path, '@tldv.io')).toEqual([
+      {
+        field,
+        code: 'INVALID_FORMAT',
+        message: `${field} must be the account without @, such as tldv.io`,
+      },
+    ])
+  })
 })

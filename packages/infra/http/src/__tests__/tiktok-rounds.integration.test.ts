@@ -850,6 +850,18 @@ describe('tiktok round routes', () => {
       ],
     },
     {
+      flaw: 'a post of another account than the one in the link',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({ posts: [{ ...savedPost, account: 'otter.ai' }] }),
+      }),
+      rejection: [
+        'tiktokPages.posts[0].account',
+        'INVALID_FORMAT',
+        `must be ${savedPost.account}, the account in the link of the post, or the link must be of this post`,
+      ],
+    },
+    {
       flaw: 'two records of the same video',
       body: buildTiktokRoundBody({
         scriptVersion: 2,

@@ -5,7 +5,10 @@ import {
   TiktokPost,
   TiktokRoundData,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
-import { readTiktokVideoNumber } from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
+import {
+  readTiktokVideoAccount,
+  readTiktokVideoNumber,
+} from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
 import type { FieldIssue } from '@domain/projects'
 
 type Reference<Id> = { field: string; id: Id }
@@ -24,6 +27,7 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
   return [
     ...checkDuplicatedVideos(data.tiktokPages.posts),
     ...checkVideoLinks(data.tiktokPages.posts),
+    ...checkVideoAccounts(data.tiktokPages.posts),
     ...checkVideoReferences(data.tiktokPages),
     ...checkItemReferences(data.tiktokPages),
   ]
@@ -57,6 +61,24 @@ function checkVideoLinks(posts: TiktokPost[]): FieldIssue[] {
           },
         ],
   )
+}
+
+function checkVideoAccounts(posts: TiktokPost[]): FieldIssue[] {
+  return posts.flatMap(({ url, account }, index) => {
+    const linkAccount = readTiktokVideoAccount(url)
+
+    if (linkAccount === null || linkAccount.toLowerCase() === account.toLowerCase()) {
+      return []
+    }
+
+    return [
+      {
+        field: `tiktokPages.posts[${index}].account`,
+        code: TiktokRoundRule.VIDEO_ACCOUNT_MISMATCH,
+        variables: [linkAccount],
+      },
+    ]
+  })
 }
 
 function checkVideoReferences({ posts, searches, insideVideos }: TiktokPagesStudy): FieldIssue[] {

@@ -896,6 +896,33 @@ describe('CreateTiktokRoundUseCase', () => {
     expect(tiktokRoundRepository.rounds).toEqual([])
   })
 
+  it('refuses a post of an account other than the one in its link', async () => {
+    const url = 'https://www.tiktok.com/@tldv.io/video/7720299344687205655'
+    const data = withPages({ posts: [makeTiktokPost({ account: 'otter.ai', url })] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].account',
+        code: TiktokRoundRule.VIDEO_ACCOUNT_MISMATCH,
+        variables: ['tldv.io'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    { link: 'written with other letter case', account: 'TLDV.io', linkAccount: 'tldv.io' },
+    { link: 'without the account', account: 'tldv.io', linkAccount: '' },
+  ])('stores a post whose link has the account $link', async ({ account, linkAccount }) => {
+    const url = `https://www.tiktok.com/@${linkAccount}/video/7720299344687205655`
+
+    await create(withPages({ posts: [makeTiktokPost({ account, url })] }))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
   it('refuses only the second record of the same video', async () => {
     const data = withPages({ posts: [makeTiktokPost(), makeTiktokPost()] })
 

@@ -739,6 +739,10 @@ const opportunitiesStudySchema = z
 
 const pageItemSchema = z.number().int().min(FIRST_PAGE_ITEM).max(LAST_PAGE_ITEM)
 
+const accountSchema = requiredTextSchema.refine((value) => !value.includes('@'), {
+  params: { code: 'INVALID_FORMAT', problem: 'must be the account without @, such as tldv.io' },
+})
+
 const videoIdSchema = z.string().refine((value) => DIGITS_ONLY.test(value), {
   params: { code: 'INVALID_FORMAT', problem: 'must be the video number as text, only digits' },
 })
@@ -780,7 +784,7 @@ const profileSchema = z
   .object({
     item: pageItemSchema,
     owner: profileOwnerSchema,
-    account: requiredTextSchema.optional(),
+    account: accountSchema.optional(),
     confirmation: z.enum(TiktokAccountConfirmation).optional(),
     proofUrl: urlSchema.optional(),
     searchedIn: z.array(requiredTextSchema).optional(),
@@ -837,7 +841,7 @@ const brandMentionSchema = z
 const postSchema = z
   .object({
     videoId: videoIdSchema,
-    account: requiredTextSchema,
+    account: accountSchema,
     kind: z.enum(TiktokPostKind),
     url: videoUrlSchema,
     seenIn: z.array(pageItemSchema),

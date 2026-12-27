@@ -108,6 +108,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `is required with scriptVersion 2` | com `scriptVersion: 2`, `tiktokPages` vai, com as cinco listas, vazias se nada foi coletado |
 | `RULE_BROKEN` | `is only for scriptVersion 2` | sem `scriptVersion`, omita `tiktokPages` |
 | `INVALID_FORMAT` | `must be the full link of the video` | o número no link de `posts[].url` é o mesmo de `videoId`, comparados como texto |
+| `INVALID_FORMAT` | `the account in the link of the post` | `posts[].account` é a conta do link de `posts[].url`, sem diferenciar maiúsculas; link sem a conta (`/@/video/número`) não é conferido |
 | `RULE_BROKEN` | `repeats the video` | um registro por `videoId` em `posts`, com todos os itens em `seenIn` e a visualização da leitura mais recente. A recusa sai do segundo registro em diante |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
@@ -294,7 +295,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
 | `videoId` | texto só com dígitos | número do post, igual ao do link; envie como texto, nunca como número |
-| `account` | texto | conta que publicou |
+| `account` | texto | conta que publicou, sem `@`; a mesma do link, quando ele a traz |
 | `kind` | opção | `video`, `photo` |
 | `url` | link | link inteiro do post |
 | `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu |
@@ -359,6 +360,7 @@ Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 |---|---|
 | `readAt` | `must be a date and time with time zone, such as 2026-12-24T00:10:00-03:00` |
 | `videoId`, `videoIds[]` | `must be the video number as text, only digits` |
+| `account` de perfil ou de post, com `@` | `must be the account without @, such as tldv.io` |
 | `url` de post, curto ou sem o número | `must be the full link of the video, such as https://www.tiktok.com/@account/video/7720299344687205655, open the short link and copy the address` |
 
 ### `summary`
