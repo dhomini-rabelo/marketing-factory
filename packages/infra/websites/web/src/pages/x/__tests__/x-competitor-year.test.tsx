@@ -96,6 +96,26 @@ describe('aba do concorrente: o ano em quatro partes', () => {
     expect(card(RANGES[3]).getByText('Ainda não procurado')).toBeInTheDocument()
   })
 
+  it('trimestre com post também diz a situação da busca', async () => {
+    const competitor = buildFoundCompetitor({
+      coverage: [buildCoverage(1), buildCoverage(2, XCoverageStatus.CONFIRMED_EMPTY)],
+      posts: [buildPost(1), buildPost(2)],
+    })
+    const { section } = await openXCompetitor(competitor, {
+      posts: [
+        buildPostIndicator(1, { quarter: 1, quarterRank: 1, interactions: 9 }),
+        buildPostIndicator(2, { quarter: 2, quarterRank: 1, interactions: 8 }),
+      ],
+    })
+    const card = (range: string) => within(rowOf(section(YEAR), range))
+
+    expect(card(RANGES[0]).getByText('Busca concluída')).toBeInTheDocument()
+    expect(card(RANGES[1]).getByText('Há post neste trimestre')).toBeInTheDocument()
+    expect(
+      card(RANGES[1]).queryByText('Procurado nas duas abas: nenhum post'),
+    ).not.toBeInTheDocument()
+  })
+
   it('na amostra antiga sem post nos trimestres diz uma vez que não fazia parte', async () => {
     const competitor = buildFoundCompetitor({
       coverage: ([1, 2, 3, 4] as const).map((quarter) =>
