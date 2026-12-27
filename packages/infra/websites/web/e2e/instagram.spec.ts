@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import {
+  createInstagramDemoProjectViaApi,
   findCompetitorIdViaApi,
   instagramCollectionsUrl,
   openInstagramCollectionViaApi,
@@ -15,6 +16,11 @@ import {
   type ChannelAnalysisInput,
 } from '@e2e/helpers/project-api'
 import { seoTabBar } from '@e2e/helpers/seo-tabs'
+import {
+  INSTAGRAM_DEMO_BRAND,
+  INSTAGRAM_DEMO_CODES,
+  INSTAGRAM_DEMO_PAGES,
+} from '../../../http/scripts/seed-demo-instagram'
 
 const COMPETITOR_NAME = 'Fireflies'
 const COMPETITOR_HANDLE = 'fireflies_ai'
@@ -96,7 +102,8 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await expect(grok.getByText('✓ Gravou', { exact: true })).toBeVisible()
   await expect(grok.getByText('Nada falta nesta etapa.')).toBeVisible()
   const claude = page.getByRole('region', { name: 'Etapa 2: Claude Code' })
-  await expect(claude.getByText('✓ Gravou o que o app guarda')).toBeVisible()
+  await expect(claude.getByText('Parou no meio')).toBeVisible()
+  await expect(claude.getByText(/^Falta no Claude Code: respostas — /)).toBeVisible()
   await expect(measures).toContainText('2 posts no acervo')
   await expect(page.getByText('2 posts reais em 2 de 24 temas')).toBeVisible()
 
@@ -213,6 +220,118 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
   await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
 })
+
+test('abre a pesquisa com achados, etapas, acervo, resumo e capítulos nessa ordem', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+
+  await expect(page.getByRole('heading', { level: 2 })).toHaveText([
+    'O que 4 posts reais mostram',
+    'Etapas da coleta',
+    'Acervo de posts por tema',
+    'Resumo',
+    'Mercado',
+    'Clientes',
+    'Concorrentes',
+    'Canal',
+    'Conteúdo',
+    'Criadores',
+    'Oportunidades',
+  ])
+  await expect(page.getByText('Ata e transcrição dominam')).toBeVisible()
+  await expect(page.getByText('Mostrar a ata pronta é o caminho mais visto no exemplo')).toBeVisible()
+})
+
+test('mostra a certeza e o que faltou na 3.1 e o motivo da 3.2 sem resposta', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+
+  const answered = findQuestion(page, /3\.1/)
+  await expect(answered.getByText('A conta da marca publicou 1 de 2 vídeos sobre ela na amostra de exemplo')).toBeVisible()
+  await expect(answered.getByText(/certeza baixa\./)).toBeVisible()
+  await expect(answered.getByText('O que não deu para saber')).toBeVisible()
+  await expect(
+    answered.getByRole('listitem').filter({ hasText: 'Quanto a conta investe em anúncio' }),
+  ).toContainText('motivo: Nenhuma página lida informa · nenhuma etapa responde')
+
+  const unanswered = page.locator('#pergunta-3\\.2')
+  await expect(unanswered.getByText('sem resposta', { exact: true })).toBeVisible()
+  await unanswered.getByText('Ver a resposta').click()
+  await expect(unanswered.getByRole('listitem').filter({ hasText: 'Se o resultado se repete' })).toContainText(
+    'motivo: A aba de vídeos da marca não foi lida · etapa 1 · Grok',
+  )
+})
+
+test('abre o post de uma fonte do Instagram e aponta a página de uma fonte de fora', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+  const question = findQuestion(page, /3\.1/)
+
+  await expect(question.getByRole('link', { name: `${INSTAGRAM_DEMO_BRAND} ↗`, exact: true })).toHaveAttribute(
+    'href',
+    INSTAGRAM_DEMO_PAGES.pricing,
+  )
+  const post = question
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('link', { name: new RegExp(INSTAGRAM_DEMO_CODES.citing) }) })
+    .filter({ has: page.getByRole('button', { name: 'abrir o post' }) })
+  await post.getByRole('button', { name: 'abrir o post' }).click()
+
+  await expect(question.getByRole('region', { name: 'Lido na página' })).toContainText(
+    'Comente ata que eu mando o passo a passo',
+  )
+  await expect(question.getByRole('region', { name: 'Leitura do Claude' })).toContainText('Mostra o resultado cedo')
+})
+
+test('abre a ficha da marca pela 3.1 e volta à pergunta', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+
+  await page
+    .getByRole('navigation', { name: 'Fichas das marcas' })
+    .getByRole('link', { name: INSTAGRAM_DEMO_BRAND })
+    .click()
+
+  const summary = page.getByRole('region', { name: `${INSTAGRAM_DEMO_BRAND} no Instagram` })
+  await expect(summary.getByText('154 mil', { exact: true })).toBeVisible()
+  await expect(summary.getByText('lido em 10/03/2026')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Posts da conta' })).toContainText('1 post desta conta gravado')
+  await expect(page.getByRole('region', { name: `Outras contas que citam a ${INSTAGRAM_DEMO_BRAND}` })).toContainText(
+    '1 post de outra conta com esta marca anotada',
+  )
+  await expect(
+    page
+      .getByRole('region', { name: 'O que ainda não foi medido' })
+      .getByRole('listitem')
+      .filter({ hasText: 'Trustpilot' }),
+  ).toContainText('nenhuma página gravada traz este dado')
+
+  await page.getByRole('link', { name: 'Voltar à pesquisa' }).click()
+
+  await expect(page).toHaveURL(/#pergunta-3\.1$/)
+  await expect(page.getByRole('heading', { name: /3\.1/ })).toBeInViewport()
+})
+
+test('filtra o acervo pelos posts da resposta 5.1 e limpa o filtro', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+  const library = page.getByRole('region', { name: 'Acervo de posts por tema' })
+
+  await findQuestion(page, /5\.1/).getByRole('button', { name: 'ver os 3 posts desta resposta' }).click()
+
+  await expect(library.getByText('3 posts com este filtro')).toBeVisible()
+  await expect(library.getByRole('button', { name: 'abrir o post' })).toHaveCount(3)
+  await expect(library.getByRole('link', { name: new RegExp(INSTAGRAM_DEMO_CODES.brand) })).toHaveCount(0)
+
+  await library.getByRole('button', { name: 'limpar filtros e voltar aos temas' }).click()
+
+  await expect(library.getByText('3 posts com este filtro')).toBeHidden()
+  await expect(library.getByText(/^4 posts reais em /)).toBeVisible()
+})
+
+async function openInstagramDemo(page: Page, request: APIRequestContext): Promise<void> {
+  const project = await createInstagramDemoProjectViaApi(request)
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+}
+
+function findQuestion(page: Page, number: RegExp): Locator {
+  return page.getByRole('listitem').filter({ has: page.getByRole('heading', { name: number }) })
+}
 
 async function createProjectWithCompetitor(request: APIRequestContext): Promise<{ id: string }> {
   const project = await createProjectViaApi(request)

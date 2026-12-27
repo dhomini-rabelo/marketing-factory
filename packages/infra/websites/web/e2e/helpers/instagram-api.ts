@@ -1,5 +1,11 @@
 import { expect, type APIRequestContext, type APIResponse } from '@playwright/test'
-import { API_URL } from '@e2e/helpers/project-api'
+import {
+  API_URL,
+  approveCompetitorsViaApi,
+  createProjectViaApi,
+  saveCompetitorsViaApi,
+} from '@e2e/helpers/project-api'
+import { INSTAGRAM_DEMO_BRAND, saveInstagramDemo } from '../../../../http/scripts/seed-demo-instagram'
 
 const HTTP_OK = 200
 const HTTP_CREATED = 201
@@ -35,6 +41,14 @@ export function instagramCollectionsUrl(projectId: string): string {
 
 export function reelUrl(code: string): string {
   return `https://www.instagram.com/reel/${code}/`
+}
+
+export async function createInstagramDemoProjectViaApi(request: APIRequestContext): Promise<{ id: string }> {
+  const project = await createProjectViaApi(request)
+  await saveCompetitorsViaApi(request, project.id, [{ name: INSTAGRAM_DEMO_BRAND, role: 'main' }])
+  await approveCompetitorsViaApi(request, project.id)
+  await saveInstagramDemo(API_URL, project.id)
+  return project
 }
 
 export async function findCompetitorIdViaApi(
