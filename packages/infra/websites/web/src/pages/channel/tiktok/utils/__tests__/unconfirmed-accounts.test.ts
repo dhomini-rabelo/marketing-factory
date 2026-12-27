@@ -27,6 +27,10 @@ function makeData(): TiktokRoundData {
   }
 }
 
+function findVideoId(account: string): string {
+  return makeMeasuredPages().posts.find((post) => post.account === account)?.videoId ?? ''
+}
+
 function listCitedAccounts(evidences: TiktokEvidence[], data: TiktokRoundData = makeData()): string[] {
   const [conclusion] = data.summary.conclusions
   const [{ chapterId }] = conclusion.evidences
@@ -54,6 +58,22 @@ describe('listCitedUnconfirmed', () => {
       way: 'a link on another tiktok subdomain',
       evidence: makeTiktokWebEvidence({ url: 'https://m.tiktok.com/@meetgeek' }),
     },
+    {
+      way: 'a link with the at sign encoded',
+      evidence: makeTiktokWebEvidence({ url: 'https://www.tiktok.com/%40meetgeek/video/1' }),
+    },
+    {
+      way: 'a video link without the account',
+      evidence: makeTiktokWebEvidence({
+        url: `https://www.tiktok.com/@/video/${findVideoId('meetgeek')}`,
+      }),
+    },
+    {
+      way: 'a photo link of its post under another name',
+      evidence: makeTiktokWebEvidence({
+        url: `https://www.tiktok.com/@someone/photo/${findVideoId('meetgeek')}`,
+      }),
+    },
   ])('finds the unconfirmed account cited by $way', ({ evidence }) => {
     expect(listCitedAccounts([evidence])).toEqual(['meetgeek'])
   })
@@ -78,6 +98,11 @@ describe('listCitedUnconfirmed', () => {
         makeTiktokWebEvidence({ url: 'https://eviltiktok.com/@meetgeek' }),
         makeTiktokWebEvidence({ url: 'https://tiktok.com.example.com/@meetgeek' }),
         makeTiktokWebEvidence({ url: 'tiktok.com/@meetgeek' }),
+        makeTiktokWebEvidence({ url: `https://example.com/@/video/${findVideoId('meetgeek')}` }),
+        makeTiktokWebEvidence({ url: `https://www.tiktok.com/@/video/${findVideoId('tldv.io')}` }),
+        makeTiktokWebEvidence({ url: 'https://www.tiktok.com/@/video/1' }),
+        makeTiktokWebEvidence({ url: 'https://www.tiktok.com/%E0%A4%A/video/1' }),
+        makeTiktokWebEvidence({ url: 'https://vm.tiktok.com/ZMabc123/' }),
         { origin: 'example', statement: 'made up' },
         ...searches,
       ]),

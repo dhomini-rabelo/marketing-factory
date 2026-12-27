@@ -139,4 +139,10 @@ describe('reading descriptions', () => {
 
     expect(describeMedian(posts)).toBe(description)
   })
+
+  it('writes "cerca de" when only one of the views came rounded', () => {
+    const posts = ['1000', '2000', '137.2K'].map((views) => makeTiktokPost({ views }))
+
+    expect(describeMedian(posts)).toBe('cerca de 2.000')
+  })
 })

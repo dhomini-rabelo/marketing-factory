@@ -243,7 +243,7 @@ describe('brands side by side in the summary', () => {
     expect(findRow('tl;dv')).toHaveTextContent('@tldv.io')
     expect(readCells('tl;dv')).toEqual([
       '12.3K',
-      expect.stringMatching(/^\d{2}\/12\/2026$/),
+      '17/12/2026',
       '12',
       '24',
       '2',
@@ -261,11 +261,11 @@ describe('brands side by side in the summary', () => {
     const part = document.getElementById('resumo-marcas') as HTMLElement
     expect(within(part).getByRole('heading', { name: 'As 6 marcas lado a lado' })).toBeInTheDocument()
     expect(part).toHaveTextContent(
-      'Das 5 marcas com o período lido, só a tl;dv postou em quase toda semana das últimas 12.',
+      'Das 5 marcas com o período lido, só a tl;dv postou em quase toda semana (10 ou mais das últimas 12).',
     )
     expect(part).toHaveTextContent('Mediana é o vídeo do meio')
     expect(part).toHaveTextContent(
-      'lido em 24/12/2026 · só os vídeos que a página carregou (coluna “Amostra lida”). Zero posts quer dizer zero nessa amostra. As contagens param na véspera da leitura. 84 dias: de 01/10/2026 a 23/12/2026.',
+      'lido em 24/12/2026 · só os vídeos que a página carregou (coluna “Amostra lida”). Zero posts quer dizer zero nessa amostra. As contagens param na véspera da leitura. 28 dias: de 26/11/2026 a 23/12/2026. 84 dias: de 01/10/2026 a 23/12/2026.',
     )
   })
 
@@ -273,7 +273,7 @@ describe('brands side by side in the summary', () => {
     renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
 
     expect(screen.getByRole('table', { name: 'As 6 marcas no TikTok' })).not.toHaveTextContent(
-      /lida em|84 dias: de/,
+      /lida em|(28|84) dias: de/,
     )
   })
 
@@ -285,32 +285,59 @@ describe('brands side by side in the summary', () => {
     renderTiktokRound(<SummarySection />, { data: makeMeasuredData({ ...study, pages }) })
 
     expect(readCells('tl;dv')[7]).toBe(
-      '48 de 1.185 vídeoslida em 27/12/202684 dias: de 04/10/2026 a 26/12/2026',
+      '48 de 1.185 vídeoslida em 27/12/202628 dias: de 29/11/2026 a 26/12/202684 dias: de 04/10/2026 a 26/12/2026',
     )
     expect(readCells('Otter')[7]).toMatch(
-      /lida em 24\/12\/202684 dias: de 01\/10\/2026 a 23\/12\/2026$/,
+      /lida em 24\/12\/202628 dias: de 26\/11\/2026 a 23\/12\/202684 dias: de 01\/10\/2026 a 23\/12\/2026$/,
     )
     expect(readCells('Fathom')[2]).toBe('nenhum vídeo')
     const part = document.getElementById('resumo-marcas') as HTMLElement
     expect(part).toHaveTextContent('lido entre 24/12/2026 e 27/12/2026')
-    expect(part).not.toHaveTextContent('As contagens param na véspera da leitura. 84 dias')
+    expect(part).not.toHaveTextContent('As contagens param na véspera da leitura. 28 dias')
   })
 
   it.each([
     {
       sentenceOf: 'the only steady brand',
       study: unconfirm(makeMeasuredPages(), 1),
-      sentence: /só a tl;dv \(conta não confirmada\) postou em quase toda semana/,
+      sentence: /só a tl;dv \(conta não confirmada\) postou em quase toda semana \(10 ou mais das últimas 12\)\./,
     },
     {
       sentenceOf: 'the only brand read',
       study: keepItems([3, 6]),
-      sentence: /^A MeetGeek \(conta não confirmada\) postou em \d+ das últimas 12 semanas\./,
+      sentence: /^A MeetGeek \(conta não confirmada\) postou em 0 das últimas 12 semanas\./,
     },
   ])('warns next to an unconfirmed name in the sentence of $sentenceOf', ({ study, sentence }) => {
     renderTiktokRound(<SummarySection />, { data: makeMeasuredData(study) })
 
     expect(screen.getByText(sentence)).toBeInTheDocument()
+  })
+
+  it('says under the median how many videos it comes from when some have no views', () => {
+    const study = keepItems([1, 2])
+    const tldvPosts = study.posts.filter((post) => post.account === 'tldv.io').slice(0, 3)
+    const posts = tldvPosts.map((post, index) => ({ ...post, views: index === 0 ? '9000' : '' }))
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData({ ...study, posts }) })
+
+    expect(readCells('tl;dv')[5]).toBe('9.000sobre 1 vídeo')
+    expect(readCells('tl;dv')[7]).toBe('3 de 1.185 vídeos')
+    expect(readCells('Otter')[5]).toBe('sem dado')
+  })
+
+  it('warns above the table that brands may be missing when the competitors did not load', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData(), hasCompetitorsError: true })
+
+    const alert = screen.getByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar os concorrentes do projeto.')
+    expect(alert.compareDocumentPosition(screen.getByRole('table', { name: 'As 6 marcas no TikTok' }))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    )
+  })
+
+  it('has no load warning when the competitors arrived', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('tells where a missing account was searched', () => {
@@ -343,8 +370,8 @@ describe('brands side by side in the summary', () => {
   it('tells since when a brand has stopped posting', () => {
     renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
 
-    expect(readCells('Fireflies')[3]).toMatch(
-      /^0 posts em 84 dias, último em 07\/03(\/2024)?, parada há 1\.021 dias$/,
+    expect(readCells('Fireflies')[3]).toBe(
+      '0 posts em 84 dias, último em 07/03/2024, parada há 1.021 dias',
     )
   })
 
@@ -382,12 +409,12 @@ describe('brands side by side in the summary', () => {
     {
       items: [1, 2],
       base: 'every brand read and only one steady',
-      sentence: 'Das 2 marcas, só a tl;dv postou em quase toda semana das últimas 12.',
+      sentence: 'Das 2 marcas, só a tl;dv postou em quase toda semana (10 ou mais das últimas 12).',
     },
     {
       items: [3, 5],
       base: 'no steady brand',
-      sentence: 'Das 2 marcas, nenhuma postou em quase toda semana das últimas 12.',
+      sentence: 'Das 2 marcas, nenhuma postou em quase toda semana (10 ou mais das últimas 12).',
     },
     {
       items: [5, 6],
@@ -410,7 +437,9 @@ describe('brands side by side in the summary', () => {
     })
 
     expect(
-      screen.getByText('Das 2 marcas, tl;dv e Tactiq postaram em quase toda semana das últimas 12.'),
+      screen.getByText(
+        'Das 2 marcas, tl;dv e Tactiq postaram em quase toda semana (10 ou mais das últimas 12).',
+      ),
     ).toBeInTheDocument()
   })
 
@@ -425,7 +454,7 @@ describe('brands side by side in the summary', () => {
 
     expect(
       screen.getByText(
-        'Das 2 marcas, tl;dv e Tactiq (conta não confirmada) postaram em quase toda semana das últimas 12.',
+        'Das 2 marcas, tl;dv e Tactiq (conta não confirmada) postaram em quase toda semana (10 ou mais das últimas 12).',
       ),
     ).toBeInTheDocument()
   })

@@ -7,6 +7,7 @@ import { ResearchSection } from '@/pages/channel/tiktok/components/research-sect
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ChapterShortcuts } from '@/pages/channel/tiktok/components/shared/chapter-shortcuts'
+import { CompetitorsLoadWarning } from '@/pages/channel/tiktok/components/shared/competitors-load-warning'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { listBrandReadings, readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 
@@ -24,7 +25,7 @@ function describeBrandsTitle(total: number): string {
 }
 
 export function SummarySection() {
-  const { round, competitors } = useTiktokRound()
+  const { round, competitors, hasCompetitorsError } = useTiktokRound()
   const { summary, web } = round.data
   const study = readTiktokPages(round.data)
   const brands = study && listBrandReadings(study, competitors)
@@ -40,6 +41,7 @@ export function SummarySection() {
     >
       {brands && (
         <ChapterPart id={BRANDS_PART_ID} title={describeBrandsTitle(brands.length)}>
+          {hasCompetitorsError && <CompetitorsLoadWarning />}
           <SummaryBrands brands={brands} />
         </ChapterPart>
       )}

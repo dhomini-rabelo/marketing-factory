@@ -11,6 +11,7 @@ import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 export type CitedProfile = TiktokProfile & { owner: { brand: string }; account: string }
 
 const TIKTOK_HOST = 'tiktok.com'
+const LINKED_POST_PATH = /\/(?:video|photo)\/(\d+)/
 
 function isUnconfirmedBrandAccount(profile: TiktokProfile): profile is CitedProfile {
   return (
@@ -20,18 +21,34 @@ function isUnconfirmedBrandAccount(profile: TiktokProfile): profile is CitedProf
   )
 }
 
-function isSameAccount(left: string | null, right: string): boolean {
-  return left?.toLowerCase() === right.toLowerCase()
+function isSameAccount(left: string, right: string): boolean {
+  return left.toLowerCase() === right.toLowerCase()
 }
 
-function readLinkedAccount(url: string | null | undefined): string | null {
-  if (!url || !URL.canParse(url)) return null
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
+}
+
+function listLinkedAccounts(study: TiktokPagesStudy, url: string | null | undefined): string[] {
+  if (!url || !URL.canParse(url)) return []
 
   const { hostname, pathname } = new URL(url)
-  const [, firstSegment = ''] = pathname.split('/')
   const isTiktokHost = hostname === TIKTOK_HOST || hostname.endsWith(`.${TIKTOK_HOST}`)
 
-  return isTiktokHost && firstSegment.startsWith('@') ? firstSegment.slice(1) : null
+  if (!isTiktokHost) return []
+
+  const [, firstSegment = ''] = pathname.split('/')
+  const segment = decodeSegment(firstSegment)
+  const videoId = LINKED_POST_PATH.exec(pathname)?.[1]
+  const postAccounts = study.posts
+    .filter((post) => post.videoId === videoId)
+    .map((post) => post.account)
+
+  return segment.startsWith('@') ? [segment.slice(1), ...postAccounts] : postAccounts
 }
 
 function isQueryOfAccount(
@@ -57,7 +74,11 @@ function doesCite(
 ): boolean {
   if (evidence.origin === 'example') return false
 
-  if (isSameAccount(readLinkedAccount(evidence.url), profile.account)) return true
+  const isLinked = listLinkedAccounts(study, evidence.url).some((account) =>
+    isSameAccount(account, profile.account),
+  )
+
+  if (isLinked) return true
 
   return (
     evidence.origin === 'annotation' && isQueryOfAccount(study, evidence.queryNumber, profile)

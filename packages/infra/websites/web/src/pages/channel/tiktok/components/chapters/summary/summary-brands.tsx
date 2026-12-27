@@ -1,24 +1,15 @@
-import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
+import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
 import { SummaryProfileTable } from '@/pages/channel/tiktok/components/chapters/summary/summary-profile-table'
+import { listCountedPeriods } from '@/pages/channel/tiktok/components/chapters/summary/utils/describe-profile-cells'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
 import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
-import {
-  describePeriod,
-  UNCONFIRMED_ACCOUNT,
-} from '@/pages/channel/tiktok/utils/describe-readings'
 import { joinNames } from '@/pages/channel/tiktok/utils/number-format'
 
 const RECENT_WEEKS = 12
 const STEADY_WEEKS = 10
 
 type WeeklyPresence = { brand: string; weeks: number }
-
-function nameBrand({ brand, profile }: BrandReading): string {
-  return profile?.confirmation === TiktokAccountConfirmation.UNCONFIRMED
-    ? `${brand} (${UNCONFIRMED_ACCOUNT})`
-    : brand
-}
 
 function listWeeklyPresences(brands: BrandReading[]): WeeklyPresence[] {
   return brands.flatMap((reading) => {
@@ -44,7 +35,7 @@ function describeSteadiness(brands: BrandReading[]): string {
       ? `Das ${brands.length} marcas`
       : `Das ${presences.length} marcas com o período lido`
   const steady = presences.filter(({ weeks }) => weeks >= STEADY_WEEKS).map(({ brand }) => brand)
-  const period = `em quase toda semana das últimas ${RECENT_WEEKS}.`
+  const period = `em quase toda semana (${STEADY_WEEKS} ou mais das últimas ${RECENT_WEEKS}).`
 
   if (steady.length === 0) return `${base}, nenhuma postou ${period}`
   if (steady.length === 1) return `${base}, só a ${steady[0]} postou ${period}`
@@ -52,10 +43,10 @@ function describeSteadiness(brands: BrandReading[]): string {
   return `${base}, ${joinNames(steady)} postaram ${period}`
 }
 
-function describeSharedPeriod(brands: BrandReading[]): string {
-  const [window] = brands.flatMap(({ measured }) => (measured ? [measured.rhythm.last84Days] : []))
+function describeSharedPeriods(brands: BrandReading[]): string {
+  const [rhythm] = brands.flatMap(({ measured }) => (measured ? [measured.rhythm] : []))
 
-  return window ? ` 84 dias: ${describePeriod(window)}.` : ''
+  return rhythm ? listCountedPeriods(rhythm).map((period) => ` ${period}.`).join('') : ''
 }
 
 export function SummaryBrands({ brands }: { brands: BrandReading[] }) {
@@ -76,7 +67,7 @@ export function SummaryBrands({ brands }: { brands: BrandReading[] }) {
       </p>
       <ReadNote readDays={readDays}>
         só os vídeos que a página carregou (coluna “Amostra lida”). Zero posts quer dizer zero nessa
-        amostra. As contagens param na véspera da leitura.{!hasDifferentReadDays && describeSharedPeriod(brands)}
+        amostra. As contagens param na véspera da leitura.{!hasDifferentReadDays && describeSharedPeriods(brands)}
       </ReadNote>
     </>
   )
