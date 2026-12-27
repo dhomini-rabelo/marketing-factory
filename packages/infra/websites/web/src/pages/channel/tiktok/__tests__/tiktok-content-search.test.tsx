@@ -252,6 +252,7 @@ const NEW_ORDER = [
 const NEW_LABELS = [
   'Busca da categoria',
   'Hashtags',
+  'Vídeos por dentro',
   'Leitura curta',
   'Temas',
   'Comunicação',
