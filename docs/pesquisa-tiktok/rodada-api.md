@@ -110,7 +110,7 @@ Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as mai
 
 ## Como ler as tabelas de campos
 
-**Todo campo precisa aparecer**, mesmo vazio: lista sem item vai como `[]`, e campo que aceita `null` vai como `null`. A única exceção é `openingTranslation`.
+**Todo campo precisa aparecer**, mesmo vazio: lista sem item vai como `[]`, e campo que aceita `null` vai como `null`. As exceções são `openingTranslation`, `scriptVersion`, `tiktokPages` e os campos de `tiktokPages` marcados com "omita".
 
 | Tipo | O que enviar |
 |---|---|
@@ -240,6 +240,122 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `content` | objeto | capítulo 5 |
 | `creators` | objeto | capítulo 6 |
 | `opportunities` | objeto | capítulo 7 |
+| `tiktokPages` | objeto ou omitido | o que foi lido nas páginas do TikTok; a API aceita o corpo sem ele; não envie `null` |
+
+### `tiktokPages`
+
+Guarda o que foi lido nas páginas do TikTok que o usuário salvou, ou nos links que ele colou. Um `item` é o número do item do roteiro. Quando o objeto vai, as cinco listas vão juntas, mesmo vazias: rodada parcial é gravada, e o motivo do que falta continua em `queries`. Campo que não vai é omitido: `null` é recusado, e só `searches[].brand` o aceita.
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `pages` | lista | as páginas lidas |
+| `profiles` | lista | os perfis das marcas e dos criadores |
+| `posts` | lista | os posts vistos, um registro por `videoId` |
+| `searches` | lista | as buscas de vídeos |
+| `insideVideos` | lista, até 12 | os vídeos vistos por dentro |
+
+**Antes de montar o objeto:**
+
+- Não envie a data do post, totais, medianas nem frequências: o app calcula, e o campo extra é recusado. O `videoTotal` do perfil é aceito.
+- Um link curto não é aceito: abra-o e copie o endereço inteiro, com `/@conta/video/número` ou `/@conta/photo/número`.
+- Tire as hashtags da legenda antes de cortá-la em 200 caracteres. A API não corta: legenda maior é recusada.
+- Fala transcrita e dados de quem comentou (nome, @, foto) não entram. Em `commentQuestions` vai só o texto da pergunta.
+
+Hoje a API confere cada registro por si. Ela não confere se o `videoId` citado existe em `posts`, se o `item` citado existe em `pages`, se o `videoId` é o número do link, nem se há um só registro por `videoId`. Envie coerente mesmo assim.
+
+#### `pages[]`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `item` | inteiro de 1 a 44 | item do roteiro que a página atende |
+| `source` | opção | `file` (página salva), `pasted-links` (links colados) |
+| `fileName` | texto | nome do arquivo; obrigatório com `file`; omita com `pasted-links` |
+| `readAt` | data e hora com fuso | quando a página foi lida, ex.: `2026-12-24T00:10:00-03:00` |
+
+#### `profiles[]`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `item` | inteiro de 1 a 44 | item do roteiro |
+| `owner` | objeto | `{ "brand": "nome da marca" }` ou `{ "creator": true }` |
+| `account` | texto | a conta, sem `@`; pode ser omitido só com `not-found` |
+| `confirmation` | opção | `confirmed`, `unconfirmed`, `not-found`; obrigatório na marca; omita no criador |
+| `proofUrl` | link | o que confirma a conta; obrigatório com `confirmed`; omita nos outros casos |
+| `searchedIn` | lista de textos | onde a conta foi procurada; obrigatório, com ao menos um item, em `not-found`; omita nos outros casos |
+| `followers` | valor ou ausência | como visto na página; obrigatório quando há `account` |
+| `videoTotal` | inteiro, 0 ou mais | total de vídeos do perfil; opcional, omita se a página não mostra. Sem ele não se pode afirmar que o perfil foi lido inteiro |
+
+#### `posts[]`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `videoId` | texto só com dígitos | número do post, igual ao do link; envie como texto, nunca como número |
+| `account` | texto | conta que publicou |
+| `kind` | opção | `video`, `photo` |
+| `url` | link | link inteiro do post |
+| `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu |
+| `views` | valor ou ausência | como visto |
+| `viewsItem` | inteiro de 1 a 44 | item da leitura de onde saiu `views`; obrigatório quando `views` é texto; senão, omita |
+| `caption` | valor ou ausência, até 200 | legenda |
+| `hashtags` | lista de textos | pode ser vazia |
+| `pinned` | booleano | post fixado no perfil |
+| `theme` | hipótese ou ausência | tema: `{ "kind": "hypothesis", "text": "..." }` ou `{ "missing": "motivo" }` |
+| `format` | hipótese ou ausência | formato |
+| `hook` | hipótese ou ausência | gancho |
+| `language` | hipótese ou ausência | idioma |
+| `brandMentions` | lista, opcional | envie nos posts das buscas de marca; senão, omita |
+| `brandMentions[].brand` | texto | a marca |
+| `brandMentions[].about` | opção | o post fala da marca: `yes`, `no`, `unknown` |
+| `brandMentions[].reason` | texto | o motivo da leitura |
+
+#### `searches[]`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `item` | inteiro de 7 a 24 | item do roteiro |
+| `term` | texto | o que foi buscado |
+| `brand` | texto ou `null` | a marca buscada; `null` na busca da categoria |
+| `videoIds` | lista de textos só com dígitos | na ordem da página; pode ser vazia |
+
+#### `insideVideos[]`
+
+| Campo | Tipo | Conteúdo e opções |
+|---|---|---|
+| `item` | inteiro de 25 a 36 | item do roteiro |
+| `videoId` | texto só com dígitos | um post de `posts` |
+| `country` | valor ou ausência | código do lugar informado |
+| `paidLabelSeen` | booleano ou ausência | o rótulo de publicidade foi visto |
+| `sheet` | ficha | a mesma [ficha](#ficha-sheet) dos outros capítulos |
+| `likes` | valor ou ausência | curtidas, como vistas |
+| `saves` | valor ou ausência | salvamentos, como vistos |
+| `comments` | valor ou ausência | número de comentários, como visto |
+| `commentQuestions` | lista, até 5 | perguntas dos comentários, até 200 caracteres cada; pode ser vazia |
+
+#### Situações recusadas
+
+Cada uma sai no campo indicado, além das recusas de formato. O `message` é o caminho do campo seguido do texto.
+
+| Situação | Campo | `code` | Texto |
+|---|---|---|---|
+| página `file` sem `fileName` | `fileName` | `REQUIRED` | `is required` |
+| página `pasted-links` com `fileName` | `fileName` | `INVALID_FORMAT` | `must be left out in this item` |
+| marca sem `confirmation` | `confirmation` | `REQUIRED` | `is required` |
+| criador com `confirmation` | `confirmation` | `INVALID_FORMAT` | `must be left out in this item` |
+| `confirmed` sem `proofUrl` | `proofUrl` | `REQUIRED` | `is required` |
+| `proofUrl` sem `confirmed` | `proofUrl` | `INVALID_FORMAT` | `must be left out in this item` |
+| `not-found` sem `searchedIn`, ou com a lista vazia | `searchedIn` | `REQUIRED` | `is required` |
+| `searchedIn` sem `not-found` | `searchedIn` | `INVALID_FORMAT` | `must be left out in this item` |
+| sem `account` fora de `not-found` | `account` | `REQUIRED` | `is required` |
+| com `account` e sem `followers` | `followers` | `REQUIRED` | `is required` |
+| `views` em texto e sem `viewsItem` | `viewsItem` | `REQUIRED` | `is required` |
+
+Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
+
+| Campo | Texto |
+|---|---|
+| `readAt` | `must be a date and time with time zone, such as 2026-12-24T00:10:00-03:00` |
+| `videoId`, `videoIds[]` | `must be the video number as text, only digits` |
+| `url` de post, curto ou sem o número | `must be the full link of the video, such as https://www.tiktok.com/@account/video/7720299344687205655, open the short link and copy the address` |
 
 ### `summary`
 
