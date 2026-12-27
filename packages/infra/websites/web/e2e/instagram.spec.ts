@@ -217,7 +217,8 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   await expect(findings.getByRole('link', { name: finding.url! })).toHaveAttribute('href', finding.url!)
 
   await page.goto(`/projects/${project.id}/channels/youtube`)
-  await expect(page.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
+  const youtubeTitle = page.getByText('Redes sociais / YouTube').locator('..')
+  await expect(youtubeTitle.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
   await expect(page.getByText(EMPTY_TEXT)).toBeHidden()
   await expect(tabs).toBeHidden()
 
