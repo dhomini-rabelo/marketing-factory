@@ -1,7 +1,7 @@
 import type { TiktokMissing } from '@/api/models/tiktok-round-data'
 import { describeClickRange } from '@/pages/channel/tiktok/components/chapters/content/describe-click-range'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
-import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
+import type { SheetItem } from '@/pages/channel/tiktok/utils/inside-videos'
 import { describeMissing, isMissing, NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
 
 type MissingResultProps = {
@@ -23,7 +23,7 @@ function MissingResult({ label, value, isDetailed }: MissingResultProps) {
   )
 }
 
-export function AdsResult({ item, isDetailed = false }: { item: AnnotatedItem; isDetailed?: boolean }) {
+export function AdsResult({ item, isDetailed = false }: { item: SheetItem; isDetailed?: boolean }) {
   if (item.source === 'video') {
     return <ValueText value={item.views ?? { missing: NOT_INFORMED }} fallback={isDetailed ? undefined : 'sem dado'} />
   }

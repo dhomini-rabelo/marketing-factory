@@ -4,7 +4,7 @@ import { AdsResult } from '@/pages/channel/tiktok/components/chapters/content/ad
 import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
-import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
+import type { SheetItem } from '@/pages/channel/tiktok/utils/inside-videos'
 import { readListed } from '@/pages/channel/tiktok/utils/round-values'
 
 function Hypothesis({ claim }: { claim: TiktokHypothesis }) {
@@ -15,7 +15,7 @@ function Hypothesis({ claim }: { claim: TiktokHypothesis }) {
   )
 }
 
-export function AdsSheetDetail({ item }: { item: AnnotatedItem }) {
+export function AdsSheetDetail({ item }: { item: SheetItem }) {
   const { sheet } = item
   const isAd = item.source === 'ad'
   const fields: [string, ReactNode][] = [

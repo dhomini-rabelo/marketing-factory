@@ -2,6 +2,7 @@ import { TiktokChapterId } from '@/api/models/tiktok-round-data'
 import { ContentBackground } from '@/pages/channel/tiktok/components/chapters/content/content-background'
 import { ContentCategoryHashtags } from '@/pages/channel/tiktok/components/chapters/content/content-category-hashtags'
 import { ContentFormatsParts } from '@/pages/channel/tiktok/components/chapters/content/content-formats-parts'
+import { ContentInsideVideos } from '@/pages/channel/tiktok/components/chapters/content/content-inside-videos'
 import { ContentRealParts } from '@/pages/channel/tiktok/components/chapters/content/content-real-parts'
 import { ContentSearch } from '@/pages/channel/tiktok/components/chapters/content/content-search'
 import { ContentThemesParts } from '@/pages/channel/tiktok/components/chapters/content/content-themes-parts'
@@ -26,6 +27,7 @@ export function ContentSection() {
         <>
           <ContentSearch />
           <ContentCategoryHashtags />
+          <ContentInsideVideos />
           <ContentThemesParts />
           <ContentFormatsParts />
           <ContentBackground />

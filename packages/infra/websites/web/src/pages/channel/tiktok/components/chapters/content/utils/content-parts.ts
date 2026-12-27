@@ -17,6 +17,7 @@ export const PAGES_CONTENT_CHAPTER = {
   shortcuts: [
     { id: 'conteudo-busca', label: 'Busca da categoria' },
     { id: 'conteudo-hashtags', label: 'Hashtags' },
+    { id: 'conteudo-por-dentro', label: 'Vídeos por dentro' },
     { id: 'leitura', label: 'Leitura curta' },
     { id: 'temas', label: 'Temas' },
     { id: 'comunicacao', label: 'Comunicação' },
