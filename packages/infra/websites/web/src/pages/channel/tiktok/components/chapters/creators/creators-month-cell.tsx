@@ -1,10 +1,17 @@
-import { NONE_FOUND } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-frequency'
+import {
+  NONE_FOUND,
+  NOT_COLLECTED,
+} from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-frequency'
 import { formatCount, formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 import type { UgcCount } from '@/pages/channel/tiktok/utils/ugc-months'
 
-export function CreatorsMonthCell({ count, showsAccounts }: { count: UgcCount; showsAccounts?: boolean }) {
-  if (count.videos === 0) {
-    return <td className="py-1.5 pr-2 align-top text-ink-3">{NONE_FOUND}</td>
+type CreatorsMonthCellProps = { count: UgcCount | null; showsAccounts?: boolean }
+
+export function CreatorsMonthCell({ count, showsAccounts }: CreatorsMonthCellProps) {
+  if (count === null || count.videos === 0) {
+    const absence = count === null ? NOT_COLLECTED : NONE_FOUND
+
+    return <td className="py-1.5 pr-2 align-top text-ink-3">{absence}</td>
   }
 
   return (

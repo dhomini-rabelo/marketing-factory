@@ -18,6 +18,7 @@ export type OriginReading = { origin: VideoOrigin; country: string | null }
 
 const BRAZIL_SPELLINGS = ['br', 'brasil', 'brazil']
 const COUNTRY_ALIASES = ['usa', 'estados unidos da america', 'inglaterra', 'holanda']
+const NOT_APPLICABLE_SPELLING = 'na'
 const NOT_COUNTRY_CODES = ['EU', 'EZ', 'QO', 'UN', 'XA', 'XB', 'ZZ']
 const NAME_LOCALES = ['pt-BR', 'pt-PT', 'en']
 const NAME_STYLES = ['long', 'short'] as const
@@ -46,7 +47,11 @@ function listCountrySpellings(): Set<string> {
     }),
   )
 
-  return new Set([...names, ...COUNTRY_ALIASES].map(normalizeSpelling))
+  const spellings = new Set([...names, ...COUNTRY_ALIASES].map(normalizeSpelling))
+
+  spellings.delete(NOT_APPLICABLE_SPELLING)
+
+  return spellings
 }
 
 function findInformedCountry(study: TiktokPagesStudy, videoId: string): string | null {

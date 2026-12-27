@@ -5,7 +5,6 @@ import {
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-frequency'
 import {
   describeRepeatFinding,
-  listRepeatedVideos,
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-repeat'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
@@ -20,7 +19,10 @@ export function CreatorsRepeat({ brands }: { brands: BrandUgc[] }) {
   if (!calendar) return null
 
   const creators = listRepeatCreators(brands)
-  const readDayNote = describeReadDayVideos(listRepeatedVideos(creators), calendar)
+  const readDayNote = describeReadDayVideos(
+    creators.map(({ brandUgc, videos }) => ({ coverage: brandUgc, videos })),
+    calendar,
+  )
   const columns = [
     { label: 'Criador', width: 130 },
     { label: 'Marca', width: 90 },

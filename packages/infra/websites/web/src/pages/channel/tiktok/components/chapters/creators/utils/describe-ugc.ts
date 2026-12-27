@@ -6,7 +6,12 @@ import {
   type BrandUgc,
   type UgcVideo,
 } from '@/pages/channel/tiktok/utils/brand-ugc'
-import { formatCount, formatFollowers, joinNames } from '@/pages/channel/tiktok/utils/number-format'
+import {
+  formatCount,
+  formatFollowers,
+  formatNumber,
+  joinNames,
+} from '@/pages/channel/tiktok/utils/number-format'
 import { describeDisclosure, PaidDisclosure } from '@/pages/channel/tiktok/utils/paid-disclosure'
 import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
@@ -64,21 +69,60 @@ function describeOriginCounts(brands: BrandUgc[]): string {
   )
 }
 
-function describeDeclared(brands: BrandUgc[]): string {
-  const declared = VIDEO_ORIGINS.flatMap((origin) => listDistinctVideos(brands, origin)).filter(
-    (video) => video.disclosure.status === PaidDisclosure.DECLARED,
-  ).length
+function describeUnchecked(unchecked: number, total: number): string {
+  if (unchecked < total) {
+    const videos = formatCount(unchecked, 'vídeo não conferido', 'vídeos não conferidos')
 
-  if (declared === 0) return 'Nenhum declara parceria nos dados lidos.'
+    return `Nenhum aviso de publi visto; ${videos}.`
+  }
 
-  return `${formatCount(declared, 'declara', 'declaram')} parceria.`
+  if (total === 1) return 'Publi não conferida no único vídeo.'
+
+  return `Publi não conferida em nenhum dos ${formatNumber(total)} vídeos.`
 }
 
-function describeCoveredBrands(covered: number, searched: number): string {
-  if (covered === 0) return 'só sobre marcas sem busca própria salva'
-  if (searched === 1) return 'sobre a única marca com busca salva'
+function describeDisclosures(brands: BrandUgc[]): string {
+  const videos = VIDEO_ORIGINS.flatMap((origin) => listDistinctVideos(brands, origin))
+  const countStatus = (status: PaidDisclosure) =>
+    videos.filter((video) => video.disclosure.status === status).length
+  const declared = countStatus(PaidDisclosure.DECLARED)
+  const unchecked = countStatus(PaidDisclosure.NOT_CHECKED)
 
-  return `sobre ${covered} das ${searched} marcas com busca salva`
+  if (declared === 0) {
+    return unchecked === 0
+      ? 'Nenhum aviso de publi visto.'
+      : describeUnchecked(unchecked, videos.length)
+  }
+
+  const partnership = `${formatCount(declared, 'declara', 'declaram')} parceria`
+
+  if (unchecked === 0) return `${partnership}.`
+
+  return `${partnership}; ${formatCount(unchecked, 'não conferido', 'não conferidos')}.`
+}
+
+function describeSearchedCoverage(covered: number, searched: number): string {
+  if (searched === 1) return 'a única marca com busca salva'
+
+  return `${covered} das ${searched} marcas com busca salva`
+}
+
+function describeCoveredBrands(brands: BrandUgc[]): string {
+  const withVideos = brands.filter((brand) => brand.videos.length > 0)
+  const searched = brands.filter((brand) => brand.searches.length > 0).length
+  const covered = withVideos.filter((brand) => brand.searches.length > 0).length
+  const mentioned = withVideos.length - covered
+  const mentionedPhrase = formatCount(
+    mentioned,
+    'marca sem busca própria, citada nas buscas das outras',
+    'marcas sem busca própria, citadas nas buscas das outras',
+  )
+
+  if (covered === 0) return `só sobre ${mentionedPhrase}`
+
+  const coverage = `sobre ${describeSearchedCoverage(covered, searched)}`
+
+  return mentioned === 0 ? coverage : `${coverage} e ${mentionedPhrase}`
 }
 
 export function describeUgcFinding(brands: BrandUgc[]): string {
@@ -92,10 +136,9 @@ export function describeUgcFinding(brands: BrandUgc[]): string {
     return `Nenhum vídeo de terceiros achado nas buscas ${where}.`
   }
 
-  const covered = searched.filter((brand) => brand.videos.length > 0).length
-  const coverage = describeCoveredBrands(covered, searched.length)
+  const coverage = describeCoveredBrands(brands)
 
-  return `Achamos vídeos de terceiros ${coverage}: ${describeOriginCounts(brands)}. ${describeDeclared(brands)}`
+  return `Achamos vídeos de terceiros ${coverage}: ${describeOriginCounts(brands)}. ${describeDisclosures(brands)}`
 }
 
 export function describeAccountWarnings({ reading, videos }: BrandUgc): string[] {
@@ -130,7 +173,7 @@ export function describeBrandSearches(brand: BrandUgc): string {
 export function describeNothingFound(brand: BrandUgc): string {
   if (brand.searches.length === 0) return BRAND_NOT_SEARCHED
 
-  return `nenhum vídeo achado nas buscas feitas: ${joinNames(describeSearchTerms(brand))}`
+  return `nenhum vídeo de terceiros achado nas buscas feitas: ${joinNames(describeSearchTerms(brand))}`
 }
 
 export function describeAccount(account: string): string {

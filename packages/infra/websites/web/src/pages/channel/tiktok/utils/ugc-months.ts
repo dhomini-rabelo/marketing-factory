@@ -5,7 +5,12 @@ import { toCalendarDate } from '@/pages/channel/tiktok/utils/post-dates'
 export type UgcMonth = { key: string; label: string }
 export type UgcCount = { videos: number; accounts: number }
 export type UgcCalendar = { months: UgcMonth[]; lastDay: number }
-export type UgcMonthCounts = { before: UgcCount; months: UgcCount[]; onReadDay: UgcCount }
+export type UgcCoverage = Pick<BrandUgc, 'readDay' | 'searches'>
+export type UgcMonthCounts = {
+  before: UgcCount | null
+  months: (UgcCount | null)[]
+  fromReadDayOn: UgcCount
+}
 
 const MONTHS_IN_CALENDAR = 6
 
@@ -38,15 +43,30 @@ export function buildUgcCalendar(brands: BrandUgc[]): UgcCalendar | null {
   return { months, lastDay }
 }
 
-export function countUgcByMonth(videos: UgcVideo[], calendar: UgcCalendar): UgcMonthCounts {
-  const { months, lastDay } = calendar
+export function findLastCountedDay({ readDay }: UgcCoverage, { lastDay }: UgcCalendar): number {
+  return readDay === null ? lastDay : readDay - 1
+}
+
+export function countUgcByMonth(
+  videos: UgcVideo[],
+  calendar: UgcCalendar,
+  coverage: UgcCoverage,
+): UgcMonthCounts {
+  const { months } = calendar
+  const lastDay = findLastCountedDay(coverage, calendar)
   const complete = videos.filter((video) => video.day <= lastDay)
 
+  function countCollected(found: UgcVideo[]): UgcCount | null {
+    return found.length === 0 && coverage.searches.length === 0 ? null : countVideos(found)
+  }
+
   return {
-    before: countVideos(complete.filter((video) => readMonthKey(video.day) < months[0].key)),
+    before: countCollected(complete.filter((video) => readMonthKey(video.day) < months[0].key)),
     months: months.map((month) =>
-      countVideos(complete.filter((video) => readMonthKey(video.day) === month.key)),
+      month.key > readMonthKey(lastDay)
+        ? null
+        : countCollected(complete.filter((video) => readMonthKey(video.day) === month.key)),
     ),
-    onReadDay: countVideos(videos.filter((video) => video.day > lastDay)),
+    fromReadDayOn: countVideos(videos.filter((video) => video.day > lastDay)),
   }
 }

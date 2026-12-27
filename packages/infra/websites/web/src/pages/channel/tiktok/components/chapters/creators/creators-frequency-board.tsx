@@ -4,6 +4,7 @@ import {
   EMPTY_GROUP,
   filterByOrigin,
   listMonthColumns,
+  nameUgcBrand,
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-frequency'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { listDistinctVideos, type BrandUgc } from '@/pages/channel/tiktok/utils/brand-ugc'
@@ -23,7 +24,10 @@ export function CreatorsFrequencyBoard({ brands, origin, calendar }: CreatorsFre
   const listed = brands.filter((brand) => brand.searches.length > 0 || brand.videos.length > 0)
   const readDays = brands.map((brand) => brand.readDay).filter((readDay) => readDay !== null)
   const hasDifferentReadDays = new Set(readDays).size > 1
-  const readDayNote = describeReadDayVideos(videos, calendar)
+  const readDayNote = describeReadDayVideos(
+    brands.map((brand) => ({ coverage: brand, videos: filterByOrigin(brand.videos, origin) })),
+    calendar,
+  )
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-1.5 rounded-3 bg-card px-4 py-3 shadow-1">
@@ -42,8 +46,8 @@ export function CreatorsFrequencyBoard({ brands, origin, calendar }: CreatorsFre
           {listed.map((brand) => (
             <CreatorsFrequencyRow
               key={brand.key}
-              brand={brand.brand}
-              counts={countUgcByMonth(filterByOrigin(brand.videos, origin), calendar)}
+              brand={nameUgcBrand(brand)}
+              counts={countUgcByMonth(filterByOrigin(brand.videos, origin), calendar, brand)}
               readNote={
                 hasDifferentReadDays && brand.readDay !== null
                   ? `lida em ${formatDay(brand.readDay)}`

@@ -1,7 +1,13 @@
 import type { BrandUgc, UgcVideo } from '@/pages/channel/tiktok/utils/brand-ugc'
 import { readPostSeconds } from '@/pages/channel/tiktok/utils/post-dates'
 
-export type RepeatCreator = { key: string; brand: string; account: string; videos: UgcVideo[] }
+export type RepeatCreator = {
+  key: string
+  brand: string
+  brandUgc: BrandUgc
+  account: string
+  videos: UgcVideo[]
+}
 
 const MINIMUM_VIDEOS_TO_REPEAT = 2
 
@@ -17,12 +23,13 @@ function groupByAccount(videos: UgcVideo[]): UgcVideo[][] {
   return [...groups.values()]
 }
 
-function listBrandRepeats({ key, brand, videos }: BrandUgc): RepeatCreator[] {
-  return groupByAccount(videos)
+function listBrandRepeats(brandUgc: BrandUgc): RepeatCreator[] {
+  return groupByAccount(brandUgc.videos)
     .filter((group) => group.length >= MINIMUM_VIDEOS_TO_REPEAT)
     .map((group) => ({
-      key: `${key}:${group[0].post.account.toLowerCase()}`,
-      brand,
+      key: `${brandUgc.key}:${group[0].post.account.toLowerCase()}`,
+      brand: brandUgc.brand,
+      brandUgc,
       account: group[0].post.account,
       videos: group,
     }))

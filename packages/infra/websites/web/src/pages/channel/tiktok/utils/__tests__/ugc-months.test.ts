@@ -58,7 +58,7 @@ function countOf(readAt: string, videos: Video[]) {
 
   if (!calendar) throw new Error('calendar expected')
 
-  return countUgcByMonth(brands[0].videos, calendar)
+  return countUgcByMonth(brands[0].videos, calendar, brands[0])
 }
 
 const NONE = { videos: 0, accounts: 0 }
@@ -123,7 +123,7 @@ describe('UGC by month', () => {
     ])
 
     expect(counts.months.at(-1)).toEqual(ONE)
-    expect(counts.onReadDay).toEqual(ONE)
+    expect(counts.fromReadDayOn).toEqual(ONE)
   })
 
   it('keeps the reading day out of the months when the reading opens a month', () => {
@@ -133,7 +133,43 @@ describe('UGC by month', () => {
 
     expect(counts.months).toEqual([NONE, NONE, NONE, NONE, NONE, NONE])
     expect(counts.before).toEqual(NONE)
-    expect(counts.onReadDay).toEqual(ONE)
+    expect(counts.fromReadDayOn).toEqual(ONE)
+  })
+
+  it('does not collect the months that start after the reading of the brand', () => {
+    const [brand] = listUgc('2026-11-30T10:00:00-03:00', [
+      { instant: '2026-11-29T12:00:00Z' },
+      { instant: '2026-11-30T12:00:00Z' },
+    ])
+    const calendar = buildUgcCalendar(listUgc('2026-12-24T10:00:00-03:00'))
+
+    if (!calendar) throw new Error('calendar expected')
+
+    const counts = countUgcByMonth(brand.videos, calendar, brand)
+
+    expect(counts.months.slice(-2)).toEqual([ONE, null])
+    expect(counts.fromReadDayOn).toEqual(ONE)
+  })
+
+  it('collects the month that the reading of the brand only started', () => {
+    const [brand] = listUgc('2026-12-02T10:00:00-03:00')
+    const calendar = buildUgcCalendar(listUgc('2026-12-24T10:00:00-03:00'))
+
+    if (!calendar) throw new Error('calendar expected')
+
+    expect(countUgcByMonth(brand.videos, calendar, brand).months.at(-1)).toEqual(NONE)
+  })
+
+  it('has no zero for a brand without own search', () => {
+    const calendar = buildUgcCalendar(listUgc('2026-12-24T10:00:00-03:00'))
+    const [brand] = listUgc('2026-12-24T10:00:00-03:00', [{ instant: '2026-10-02T12:00:00Z' }])
+
+    if (!calendar) throw new Error('calendar expected')
+
+    const counts = countUgcByMonth(brand.videos, calendar, { searches: [], readDay: null })
+
+    expect(counts.before).toBeNull()
+    expect(counts.months).toEqual([null, null, null, ONE, null, null])
   })
 
   it('adds up to every video, with distinct accounts in each part', () => {
@@ -146,10 +182,10 @@ describe('UGC by month', () => {
       { instant: '2026-12-24T09:00:00-03:00' },
     ]
     const counts = countOf('2026-12-24T10:00:00-03:00', videos)
-    const parts = [counts.before, ...counts.months, counts.onReadDay]
+    const parts = [counts.before, ...counts.months, counts.fromReadDayOn]
 
     expect(counts.before).toEqual({ videos: 2, accounts: 2 })
     expect(counts.months[3]).toEqual({ videos: 3, accounts: 2 })
-    expect(parts.reduce((total, part) => total + part.videos, 0)).toBe(videos.length)
+    expect(parts.reduce((total, part) => total + (part?.videos ?? 0), 0)).toBe(videos.length)
   })
 })

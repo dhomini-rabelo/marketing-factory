@@ -5,10 +5,12 @@ import type { UgcVideo } from '@/pages/channel/tiktok/utils/brand-ugc'
 
 const VISIBLE_VIDEOS = 3
 
-export function CreatorsUgcVideos({ videos }: { videos: UgcVideo[] }) {
+type CreatorsUgcVideosProps = { videos: UgcVideo[]; emptyText: string }
+
+export function CreatorsUgcVideos({ videos, emptyText }: CreatorsUgcVideosProps) {
   const { state, actions } = useCappedItems(videos, VISIBLE_VIDEOS)
 
-  if (videos.length === 0) return <p className="text-ink-3">nenhum achado</p>
+  if (videos.length === 0) return <p className="text-ink-3">{emptyText}</p>
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">

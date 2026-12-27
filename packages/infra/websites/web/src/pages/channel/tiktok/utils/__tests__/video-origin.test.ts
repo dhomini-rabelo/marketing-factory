@@ -57,6 +57,8 @@ describe('video origin', () => {
     'desconhecido',
     'não dá para saber',
     'N/A',
+    'NA',
+    'na',
     '-',
     'XX',
     'ZZ',
@@ -64,6 +66,10 @@ describe('video origin', () => {
     'São Paulo, Brasil',
   ])('never counts %s as abroad, because it is not a country', (text) => {
     expect(readOriginOf(text)).toEqual({ origin: VideoOrigin.UNCONFIRMED, country: null })
+  })
+
+  it('still reads Namibia written in full', () => {
+    expect(readOriginOf('Namíbia')).toEqual({ origin: VideoOrigin.ABROAD, country: 'Namíbia' })
   })
 
   it('takes the country from a later record when an earlier text is not a country', () => {
