@@ -80,7 +80,7 @@ const VIDEO_READING = `COMO LER UM POST SEM LOGIN
 COMO ASSISTIR A UM VÍDEO
 - Folha de quadros com ffmpeg: quadros em 0, 1, 2 e 3 segundos, depois a cada 5 segundos e no fim.
 - Transcreva a fala na sua máquina com um modelo gratuito (testado: faster-whisper, modelo small, int8), sempre com filtro de voz, porque sem ele o modelo inventa falas.
-- Vídeo com mais de 3 minutos: leia só o primeiro minuto e os 30 segundos finais e diga "lido em parte" em whatHappens.
+- Vídeo com mais de 3 minutos: leia só o primeiro minuto e os 30 segundos finais e diga "lido em parte" em whatHappens. A fala é transcrita inteira mesmo assim.
 - Apague vídeo, áudio e quadros ao fim de cada lote de até 20 vídeos, e grave o lote no app antes de começar o próximo.`
 
 const CALCULATION_RULES = `REGRAS DE CÁLCULO (para as respostas)
@@ -222,7 +222,9 @@ PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código é 
 - A abertura (facts.firstSentence, claudeReading.openingType e claudeReading.opening) só é preenchida quando o vídeo foi visto. O mesmo vale para screenText, whatHappens, ending, speechLanguage, structure e whyItWorked. Post não assistido: null em cada um, com o motivo "não assistido".
 - openingType é um destes: "cena ou piada", "problema do público", "pergunta", "número ou resultado", "como fazer ou lista", "opinião", "produto na tela" ou "outro".
 - facts.publicPageViews, likes e comments vêm da página pública, como números inteiros. Curtidas ocultas: null, com o motivo "curtidas ocultas pela conta".
-- facts.speech (a fala inteira, lista de {"startSeconds", "endSeconds", "text"}) só nas sete contas confirmadas; nelas, sem fala, mande null com o motivo. Nas outras contas, não mande o campo nem o motivo dele.
+- facts.speech é a fala inteira de todo vídeo assistido, de qualquer conta, com os tempos: lista de {"startSeconds", "endSeconds", "text"}. Sem fala, e em foto e carrossel, mande null com o motivo. Nunca mande [] no lugar do motivo: a lista vazia fica gravada e a fala enviada depois recebe 409.
+- facts.asksForWordComment: true quando o vídeo assistido pede para comentar uma palavra; false quando foi assistido e não pede; vídeo não assistido, null com o motivo "não assistido"; foto e carrossel, null com o motivo "não é vídeo".
+- Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo, mesmo que você vá completar outro campo: post antigo não tem os dois, e sem eles a resposta é 400.
 - caption: fora das sete contas, só um trecho.
 - topics: obrigatório fora das sete contas, com topic (o código do tema), confirmed, reason (sempre preenchido), origin ("hashtag", "video-tab", "tagged" ou "web-search") e source (a hashtag sem #, o @ sem @ ou o endereço achado). Cada tema uma vez por post. Post que não trata do tema buscado nem de outro dos 24: grave com o tema buscado e confirmed false, com o porquê; ele fica fora do acervo e conta como conferido e descartado.
 - Post apagado ou indisponível: unavailableSince com a data.

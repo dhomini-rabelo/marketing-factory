@@ -212,7 +212,7 @@ export const INSTAGRAM_VALUE_RULES = `VALOR AUSENTE
 - Seguidores, só os do Instagram, com a data e de onde vieram. Número que soma várias redes vai como "a fonte não separa o Instagram".`
 
 export const INSTAGRAM_PERSONAL_DATA_RULES = `DADOS DE PESSOAS
-- De criadores e das demais contas fora das sete, guarde só: @, link, números públicos, classificação, trecho curto da legenda, primeira frase, resumo e estrutura do vídeo, data do último vídeo, ferramentas citadas e sinais de ligação com marcas.
+- De criadores e das demais contas fora das sete, guarde só: @, link, números públicos, classificação, trecho curto da legenda, primeira frase, a fala inteira do vídeo, resumo e estrutura do vídeo, data do último vídeo, ferramentas citadas e sinais de ligação com marcas.
 - De comentários, só o texto, sem nenhum @. Descreva quem aparece pelo papel na cena, sem identificar a pessoa.
 - De avaliações e conversas públicas, só trecho curto, nota, data, site e link. Sem nome nem foto de quem escreveu.`
 

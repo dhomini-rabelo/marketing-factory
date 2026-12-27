@@ -161,6 +161,29 @@ describe('instagram claude prompt', () => {
     )
   })
 
+  it('asks for the whole speech of every watched video and never for an empty list', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain(
+      'facts.speech é a fala inteira de todo vídeo assistido, de qualquer conta, com os tempos',
+    )
+    expect(prompt).toContain('Nunca mande [] no lugar do motivo')
+    expect(prompt).toContain('A fala é transcrita inteira mesmo assim.')
+    expect(prompt).toContain('primeira frase, a fala inteira do vídeo')
+    expect(prompt).not.toContain('Nas outras contas, não mande o campo')
+    expect(prompt).not.toContain('só nas sete contas confirmadas')
+  })
+
+  it('says when the request to comment a word is true, false or not measured', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('false quando foi assistido e não pede')
+    expect(prompt).toContain('vídeo não assistido, null com o motivo "não assistido"')
+    expect(prompt).toContain(
+      'Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo',
+    )
+  })
+
   it('shows the example bodies of the block, the session and the post', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
     const examples = [
