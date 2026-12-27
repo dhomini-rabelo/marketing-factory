@@ -46,6 +46,18 @@ export function explainXMissing(input: XMissingReasonInput): string {
   return 'Sem motivo registrado'
 }
 
+export function explainXNotCalculated(
+  field: string,
+  stage: XStageStatus,
+  limits: XLimits,
+  lacking: string,
+): string {
+  const hasRecordedReason =
+    stage !== XStageStatus.DONE || limits.missing.some((item) => item.field === field)
+
+  return hasRecordedReason ? explainXMissing({ field, stage, limits }) : lacking
+}
+
 export function hasXGap(field: string, stage: XStageStatus, limits: XLimits): boolean {
   return (
     stage === XStageStatus.INTERRUPTED || limits.missing.some((item) => item.field === field)

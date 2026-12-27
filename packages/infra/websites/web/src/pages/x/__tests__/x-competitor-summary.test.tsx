@@ -39,6 +39,16 @@ describe('aba do concorrente: resumo', () => {
     expect(parts.at(-2)).toMatch(/·$/)
   })
 
+  it('repete a legenda da variação uma vez quando há rodada anterior', async () => {
+    const { section } = await openXCompetitor(buildFoundCompetitor(), {
+      previousRoundId: 'round-0',
+    })
+
+    expect(
+      await section('Resumo').findAllByText('entre parênteses, a mudança desde a rodada anterior'),
+    ).toHaveLength(1)
+  })
+
   it('diz o motivo quando não há conclusões', async () => {
     const competitor = buildFoundCompetitor({
       limits: { postsSeen: 0, notes: null, missing: [{ field: 'summary', reason: 'Poucos posts' }] },

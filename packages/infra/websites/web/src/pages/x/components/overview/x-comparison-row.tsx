@@ -36,7 +36,7 @@ export function XComparisonRow({ competitor }: XComparisonRowProps) {
         <XComparisonPeople competitor={competitor} />,
         <XComparisonMentions competitor={competitor} />,
         <span className={complaint.isTopic ? undefined : 'text-ink-2'}>{complaint.text}</span>,
-        <XComparisonReply competitorName={competitor.name} />,
+        <XComparisonReply competitor={competitor} />,
       ]}
     >
       <XComparisonDetail competitor={competitor} />

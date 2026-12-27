@@ -1,12 +1,19 @@
+import { type XCompetitor, XStage } from '@/api/models/x'
+import { XIndicatorNote } from '@/api/models/x-indicators'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { explainXNotCalculated } from '@/pages/x/utils/x-missing-reason'
 
 type XComparisonReplyProps = {
-  competitorName: string
+  competitor: XCompetitor
 }
 
-export function XComparisonReply({ competitorName }: XComparisonReplyProps) {
+const LACKING_CHECKED_MENTIONS =
+  'Faltam menções com a resposta da marca conferida para calcular'
+
+export function XComparisonReply({ competitor }: XComparisonReplyProps) {
+  const competitorName = competitor.name
   const { indicators } = useXRound()
   const rateKey = buildXCompetitorKey(competitorName, 'mentions/replyRate/all')
   const repliedKey = buildXCompetitorKey(competitorName, 'mentions/brandResponse/replied')
@@ -21,5 +28,21 @@ export function XComparisonReply({ competitorName }: XComparisonReplyProps) {
     )
   }
 
-  return <XIndicatorValue indicatorKey={rateKey} />
+  const isNotCalculated = find(rateKey)?.note === XIndicatorNote.NOT_CALCULATED
+
+  return (
+    <>
+      <XIndicatorValue indicatorKey={rateKey} />
+      {!hasRate && isNotCalculated && (
+        <p className="text-xs text-ink-3">
+          {explainXNotCalculated(
+            'brandReplySearch',
+            competitor.stages[XStage.REPUTATION],
+            competitor.limits,
+            LACKING_CHECKED_MENTIONS,
+          )}
+        </p>
+      )}
+    </>
+  )
 }

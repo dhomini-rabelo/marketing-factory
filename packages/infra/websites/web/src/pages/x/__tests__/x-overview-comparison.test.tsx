@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { XMentionGroup, XMissingReason, XStage, XStageStatus } from '@/api/models/x'
@@ -12,6 +12,7 @@ import {
   type XSignal,
 } from '@/api/models/x-competitor'
 import type { XCompetitor, XIndicators, XRound } from '@/api/models/x'
+import { XIndicatorNote } from '@/api/models/x-indicators'
 import { API_ROUTES } from '@/api/routes'
 import {
   buildIndicators,
@@ -28,6 +29,7 @@ import {
   buildStages,
   listMissing,
 } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { renderXChapter } from '@/pages/x/__tests__/x-render-chapter'
 import { XComparison } from '@/pages/x/components/overview/x-comparison'
 
@@ -121,6 +123,27 @@ describe('X overview: companies side by side', () => {
     expect(cells[3]).toHaveTextContent(/^2$/)
     expect(cells[4]).toHaveTextContent(/^Bot na reunião$/)
     expect(cells[5]).toHaveTextContent('3 respondidas')
+  })
+
+  it('says what is lacking when the public reply was not calculated', async () => {
+    const rate = buildIndicator({
+      key: buildXCompetitorKey('tl;dv', 'mentions/replyRate/all'),
+      value: null,
+      note: XIndicatorNote.NOT_CALCULATED,
+    })
+    renderXChapter(
+      <XComparison />,
+      buildReadRound([buildAccount({ stages: buildStages(XStageStatus.DONE) })]),
+      buildIndicators({ indicators: [rate] }),
+    )
+
+    const reply = within(findRow(await findComparison(), 'tl;dv')).getAllByRole('cell')[5]
+
+    await waitFor(() =>
+      expect(reply).toHaveTextContent(
+        'não calculadoFaltam menções com a resposta da marca conferida para calcular',
+      ),
+    )
   })
 
   it('leaves a company not read out of the table and says it apart', async () => {

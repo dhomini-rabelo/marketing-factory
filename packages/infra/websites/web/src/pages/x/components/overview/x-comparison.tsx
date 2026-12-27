@@ -5,6 +5,7 @@ import { DataTable } from '@/layout/components/research/data-table'
 import { XComparisonPosts } from '@/pages/x/components/overview/x-comparison-posts'
 import { XComparisonRow } from '@/pages/x/components/overview/x-comparison-row'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { X_CHANGE_NOTE } from '@/pages/x/utils/format-x-number'
 
 const TITLE = 'As empresas lado a lado'
 
@@ -21,9 +22,7 @@ const COLUMNS = [
 export function XComparison() {
   const { round, indicators } = useXRound()
   const unread = round.missing.competitors.filter((item) => !item.stages).map(({ name }) => name)
-  const note = indicators?.previousRoundId
-    ? 'entre parênteses, a mudança desde a rodada anterior'
-    : undefined
+  const note = indicators?.previousRoundId ? X_CHANGE_NOTE : undefined
 
   return (
     <section aria-label={TITLE}>
