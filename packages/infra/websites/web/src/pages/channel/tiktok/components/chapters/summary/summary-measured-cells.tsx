@@ -1,12 +1,12 @@
-import {
-  describeLastPost,
-  describeMedianBase,
-  describeStandstill,
-} from '@/pages/channel/tiktok/components/chapters/summary/utils/describe-profile-cells'
 import { SummaryWindowCell } from '@/pages/channel/tiktok/components/chapters/summary/summary-window-cell'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
 import type { BrandReading, MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
-import { describeMedian } from '@/pages/channel/tiktok/utils/describe-readings'
+import {
+  describeLastPost,
+  describeMedian,
+  describeMedianBase,
+  describeStandstill,
+} from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatFollowers, formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 

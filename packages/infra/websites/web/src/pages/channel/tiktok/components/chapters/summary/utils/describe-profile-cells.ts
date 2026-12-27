@@ -1,41 +1,15 @@
 import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
-import type { BrandReading, MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
+import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   describePeriod,
-  describeStoppedFor,
   describeUnmeasured,
-  describeUnreadWindow,
 } from '@/pages/channel/tiktok/utils/describe-readings'
 import {
   formatCount,
-  formatDay,
   formatNumber,
   joinNames,
 } from '@/pages/channel/tiktok/utils/number-format'
 import type { PostingRhythm } from '@/pages/channel/tiktok/utils/posting-rhythm'
-import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
-
-export function describeLastPost({ reading, rhythm }: MeasuredProfile): string {
-  if (rhythm.lastPost !== null) return formatDay(rhythm.lastPost.day)
-  if (reading.hasNoVideos) return 'nenhum vídeo no perfil'
-
-  return describeUnreadWindow(reading)
-}
-
-export function describeStandstill({ rhythm }: MeasuredProfile): string | null {
-  const isStopped = rhythm.last84Days.count === 0
-
-  if (!isStopped || rhythm.daysWithoutPost === null) return null
-
-  return describeStoppedFor(rhythm.daysWithoutPost)
-}
-
-export function describeMedianBase({ reading }: MeasuredProfile): string | null {
-  const { measuredTotal } = compareViews(reading.posts.map((dated) => dated.post))
-  const isPartOfSample = measuredTotal > 0 && measuredTotal < reading.posts.length
-
-  return isPartOfSample ? `sobre ${formatCount(measuredTotal, 'vídeo', 'vídeos')}` : null
-}
 
 export function listCountedPeriods({ last28Days, last84Days }: PostingRhythm): string[] {
   return [`28 dias: ${describePeriod(last28Days)}`, `84 dias: ${describePeriod(last84Days)}`]

@@ -1,5 +1,5 @@
 import { TiktokAccountConfirmation, type TiktokPost } from '@/api/models/tiktok-round-data'
-import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
+import type { BrandReading, MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   formatCount,
   formatDay,
@@ -63,4 +63,26 @@ export function describeMedian(posts: TiktokPost[]): string {
   const isRounded = posts.some((post) => readViews(post.views)?.isRounded)
 
   return isRounded ? `cerca de ${formatNumber(median)}` : formatNumber(median)
+}
+
+export function describeLastPost({ reading, rhythm }: MeasuredProfile): string {
+  if (rhythm.lastPost !== null) return formatDay(rhythm.lastPost.day)
+  if (reading.hasNoVideos) return 'nenhum vídeo no perfil'
+
+  return describeUnreadWindow(reading)
+}
+
+export function describeStandstill({ rhythm }: MeasuredProfile): string | null {
+  const isStopped = rhythm.last84Days.count === 0
+
+  if (!isStopped || rhythm.daysWithoutPost === null) return null
+
+  return describeStoppedFor(rhythm.daysWithoutPost)
+}
+
+export function describeMedianBase({ reading }: MeasuredProfile): string | null {
+  const { measuredTotal } = compareViews(reading.posts.map((dated) => dated.post))
+  const isPartOfSample = measuredTotal > 0 && measuredTotal < reading.posts.length
+
+  return isPartOfSample ? `sobre ${formatCount(measuredTotal, 'vídeo', 'vídeos')}` : null
 }

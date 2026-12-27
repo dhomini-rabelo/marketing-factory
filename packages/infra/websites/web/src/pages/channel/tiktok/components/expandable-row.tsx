@@ -1,15 +1,22 @@
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/layout/utils/styles'
 
+type SpannedCell = { content: ReactNode; span: number }
+
 type ExpandableRowProps = {
   label: string
-  cells: ReactNode[]
+  cells: (ReactNode | SpannedCell)[]
   actionLabel?: string
   children: ReactNode
 }
 
+function isSpanned(cell: ReactNode | SpannedCell): cell is SpannedCell {
+  return typeof cell === 'object' && cell !== null && 'span' in cell
+}
+
 export function ExpandableRow({ label, cells, actionLabel, children }: ExpandableRowProps) {
   const [isOpen, setIsOpen] = useState(false)
+  const columnCount = cells.reduce<number>((total, cell) => total + (isSpanned(cell) ? cell.span : 1), 1)
 
   return (
     <>
@@ -18,8 +25,8 @@ export function ExpandableRow({ label, cells, actionLabel, children }: Expandabl
         onClick={() => setIsOpen((current) => !current)}
       >
         {cells.map((cell, index) => (
-          <td key={index} className="py-2 pr-2 align-top">
-            {cell}
+          <td key={index} colSpan={isSpanned(cell) ? cell.span : undefined} className="py-2 pr-2 align-top">
+            {isSpanned(cell) ? cell.content : cell}
           </td>
         ))}
         <td className="py-2 text-right align-top">
@@ -31,7 +38,7 @@ export function ExpandableRow({ label, cells, actionLabel, children }: Expandabl
       </tr>
       {isOpen && (
         <tr className="bg-code-bg">
-          <td colSpan={cells.length + 1} className="border-l-[3px] border-brand px-3 pb-3 pt-1">
+          <td colSpan={columnCount} className="border-l-[3px] border-brand px-3 pb-3 pt-1">
             {children}
           </td>
         </tr>
