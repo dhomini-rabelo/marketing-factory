@@ -263,6 +263,7 @@ Guarda o que foi lido nas páginas do TikTok que o usuário salvou, ou nos links
 **Antes de montar o objeto:**
 
 - Não envie a data do post, totais, medianas nem frequências: o app calcula, e o campo extra é recusado. O `videoTotal` do perfil é aceito.
+- Ao colar links, informe sempre quais posts estão fixados no perfil. Um post fixado antigo enviado sem a marca (`pinned: false`) faz a frequência sair errada.
 - Um link curto não é aceito: abra-o e copie o endereço inteiro, com `/@conta/video/número` ou `/@conta/photo/número`.
 - Tire as hashtags da legenda antes de cortá-la em 200 caracteres. A API não corta: legenda maior é recusada.
 - Fala transcrita e dados de quem comentou (nome, @, foto) não entram. Em `commentQuestions` vai só o texto da pergunta.
@@ -304,7 +305,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `viewsItem` | inteiro de 1 a 44 | item da leitura de onde saiu `views`; obrigatório quando `views` é texto; senão, omita. É sempre um dos itens de `seenIn` |
 | `caption` | valor ou ausência, até 200 | legenda |
 | `hashtags` | lista de textos | pode ser vazia |
-| `pinned` | booleano | post fixado no perfil |
+| `pinned` | booleano | post fixado no perfil; informe sempre, também nos links colados |
 | `theme` | hipótese ou ausência | tema: `{ "kind": "hypothesis", "text": "..." }` ou `{ "missing": "motivo" }` |
 | `format` | hipótese ou ausência | formato |
 | `hook` | hipótese ou ausência | gancho |
