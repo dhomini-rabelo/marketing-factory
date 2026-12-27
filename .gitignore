@@ -156,3 +156,8 @@ data/
 *.sqlite*
 playwright-report
 test-results
+
+# pesquisa do YouTube: coletas locais, venv e cache do Python
+docs/pesquisa-youtube/coletas/
+.venv/
+__pycache__/

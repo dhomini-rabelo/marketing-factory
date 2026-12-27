@@ -1,0 +1,32 @@
+import { formatNumber } from '@/pages/search-performance/utils/format-snapshot-values'
+import { ExternalLink } from '@/layout/components/common/external-link'
+import { ShowMoreButton } from '@/layout/components/research/show-more-button'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
+import type { SponsoredBrand } from '@/pages/youtube/utils/creator-summary'
+import { buildVideoUrl } from '@/pages/youtube/utils/format-youtube-values'
+
+export function SponsoredBrandRow({ brand, videos }: SponsoredBrand) {
+  const { state, actions } = useCappedItems(videos)
+
+  return (
+    <tr className="border-t border-line align-top">
+      <td className="py-1.5 pr-3 font-bold">{brand}</td>
+      <td className="py-1.5 pr-3 tabular-nums">{formatNumber(videos.length)}</td>
+      <td className="py-1.5 [overflow-wrap:anywhere]">
+        <ul className="grid gap-0.5">
+          {state.visibleItems.map((video) => (
+            <li key={video.id}>
+              <ExternalLink href={buildVideoUrl(video.id)}>{video.title}</ExternalLink>
+              <span className="text-[11.5px] text-ink-3">
+                {' '}
+                · {video.channelName} · {formatNumber(video.views)} visualizações
+                {video.sponsor && video.mainBrand ? ` · o vídeo é sobre ${video.mainBrand}` : null}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
+      </td>
+    </tr>
+  )
+}

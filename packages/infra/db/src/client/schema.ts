@@ -133,6 +133,14 @@ export function createSchema(database: Database): void {
       saved_at TEXT NOT NULL,
       data TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS tiktok_rounds (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      collected_at TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      data TEXT NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS search_snapshots (
       id TEXT PRIMARY KEY,
       project_id TEXT NOT NULL REFERENCES projects(id),
@@ -175,9 +183,57 @@ export function createSchema(database: Database): void {
       pages INTEGER NOT NULL,
       PRIMARY KEY (snapshot_id, row_number)
     );
+    CREATE TABLE IF NOT EXISTS x_rounds (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      tool TEXT NOT NULL,
+      started_at TEXT NOT NULL,
+      note TEXT,
+      expected_competitors TEXT NOT NULL,
+      created_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS x_round_competitors (
+      id TEXT NOT NULL,
+      round_id TEXT NOT NULL REFERENCES x_rounds(id),
+      normalized_name TEXT NOT NULL,
+      name TEXT NOT NULL,
+      data TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      PRIMARY KEY (round_id, normalized_name)
+    );
+    CREATE TABLE IF NOT EXISTS x_round_documents (
+      id TEXT NOT NULL,
+      round_id TEXT NOT NULL REFERENCES x_rounds(id),
+      kind TEXT NOT NULL,
+      data TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      PRIMARY KEY (round_id, kind)
+    );
     CREATE TABLE IF NOT EXISTS competitor_approvals (
       project_id TEXT PRIMARY KEY REFERENCES projects(id),
       approval TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS youtube_researches (
+      project_id TEXT PRIMARY KEY REFERENCES projects(id),
+      id TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS youtube_collections (
+      project_id TEXT PRIMARY KEY REFERENCES projects(id),
+      id TEXT NOT NULL,
+      collected_at TEXT NOT NULL,
+      data TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS market_research_chapters (
+      id TEXT NOT NULL,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      chapter_id TEXT NOT NULL,
+      researched_at TEXT NOT NULL,
+      saved_at TEXT NOT NULL,
+      home_market TEXT NOT NULL,
+      data TEXT NOT NULL,
+      PRIMARY KEY (project_id, chapter_id)
     );
     CREATE TABLE IF NOT EXISTS instagram_collections (
       id TEXT PRIMARY KEY,

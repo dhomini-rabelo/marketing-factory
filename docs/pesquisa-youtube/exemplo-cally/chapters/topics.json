@@ -1,0 +1,482 @@
+{
+  "readings": [
+    {
+      "topicId": "gravar-meet-sem-conta-paga",
+      "text": "Renderam 5 de 5 que dá para julgar, em 21 vídeos do tema, então não há vídeo fraco para comparar. Quatro dos cinco são em português, e cada um mostra ou promete um jeito de gravar sem o botão pago: usar o PowerPoint (69.823 visualizações), usar o OBS, um programa que grava a tela (45.983 e 35.275, os dois do Instituto Federal do Pará), ou usar o gravador de tela do Windows (16.546). O quinto, em inglês, é da Bluedot, que vende um anotador: promete gravar sem ser o anfitrião e tem 10.016. A duração varia muito, de 2:07 a 1:09:07, e todos passaram de 17 vezes o normal do próprio canal.",
+      "certainty": "low",
+      "videoIds": [
+        "ngJ7Q3ojZ4w",
+        "aBcQ6KRQj3M",
+        "PCF3luiuLXk",
+        "51F7u6xcy1Y",
+        "7oCtjlJpK5Y"
+      ]
+    },
+    {
+      "topicId": "gravar-meet-passo-a-passo",
+      "text": "Renderam 4 de 7 que dá para julgar, em 31 vídeos do tema. Os quatro títulos vão além de \"como gravar\": onde o arquivo fica salvo e quem pode gravar (192.763 visualizações), gravar no notebook (52.914), assinar sem CNPJ (5.774) e gravar com transcrição (1.676). O mais visto é de um parceiro do Google Cloud que vende suporte. Entre os outros três, dois do mesmo canal têm título genérico em inglês (22.497, no meio, e 1.908, não rendeu), mas o terceiro também promete transcrição e ficou no meio, com 1.150. Esse terceiro é do mesmo canal do vídeo sobre assinar sem CNPJ: um fez 1,25 vez o normal do canal e o outro, 6,27 vezes. A duração não separa os grupos: de 1:51 a 8:54 nos que renderam e de 2:39 a 3:04 nos demais.",
+      "certainty": "low",
+      "videoIds": [
+        "2hPZ_LIw2Ig",
+        "Wc2ll7mPd0s",
+        "xG19b4KIoZs",
+        "s-w6fkU6p-I",
+        "Dhb2tFldWm8",
+        "qTCnJal_l3o",
+        "_nFE04qioac"
+      ]
+    },
+    {
+      "topicId": "gravar-meet-pelo-celular",
+      "text": "Só 1 dos 9 vídeos do tema dá para julgar, e ele rendeu, então não há comparação possível. É um tutorial em português de 3:51 que mostra uma saída para gravar no celular, já que, segundo o vídeo, a gravação do próprio Meet só existe no computador. Ele tem 161.955 visualizações, 163,26 vezes o normal do canal. Dos oito sem base de comparação, os mais vistos são um em inglês de 0:41, com 86.016, e um em português de 2:03, com 19.930.",
+      "certainty": "low",
+      "videoIds": [
+        "TffqitJb5Bs",
+        "_Ye9PXjjHgI",
+        "TkZ1jq-gbso"
+      ]
+    },
+    {
+      "topicId": "gravar-aulas-online",
+      "text": "Só 1 dos 13 vídeos do tema dá para julgar, e ele rendeu, então não há comparação possível. É um passo a passo em português de 4:50 para gravar videoaula no Google Meet sem instalar programa, com 175.239 visualizações e 10,31 vezes o normal do canal. Entre os 12 sem base de comparação, o mais visto também é sobre gravar aula no Meet e tem 215.896. Há ainda vídeos sobre gravar aula em outros programas: um do Teams com 67.631 e um do Zoom com 17.167.",
+      "certainty": "low",
+      "videoIds": [
+        "7vhswbnljmw",
+        "gs1kZj1qUYo",
+        "1XtDr7LHHmY",
+        "oHaaidJ78Pg"
+      ]
+    },
+    {
+      "topicId": "gravar-reuniao-no-teams",
+      "text": "Nenhum dos 18 vídeos do tema tem dado para julgar, então não dá para comparar os que renderam com os que não renderam. Todos estão em português e foram vistos só no resultado da busca. Os quatro mais vistos têm de 18.302 a 59.283 visualizações, duram menos de 4 minutos e prometem no título uma tarefa só: gravar a reunião no Teams. Um vídeo de 0:41 sobre onde a gravação fica guardada tem 10.216 visualizações, e um de 18:14, que junta criar a reunião, chamar participantes e gravar a tela, tem 21. A data de publicação não foi medida, e por isso essas diferenças podem ser só tempo no ar.",
+      "certainty": "low",
+      "videoIds": [
+        "PZPBt322UD4",
+        "yDz1JwBhotU",
+        "pQ62qhDxte4",
+        "vicqx5oGU7s",
+        "SNvo01JTXu8",
+        "V-ZRMcrkiz8"
+      ]
+    },
+    {
+      "topicId": "transcrever-google-meet",
+      "text": "Nenhum dos 16 vídeos do tema dá para julgar: 15 não têm base de comparação e 1 não tem data. Por isso, o que separa os que renderam não foi medido. O mais visto é uma dica de 1:22 do canal Google Workspace, com 58.216 visualizações. Depois vêm um tutorial em espanhol de 13:08 sobre a extensão Tactiq, com 10.981, e um vídeo em português que promete transcrever com IA \"100% grátis\", com 4.797.",
+      "certainty": "low",
+      "videoIds": [
+        "wp7B64m0_9g",
+        "FWyehTT6eno",
+        "RauDtay4_1U"
+      ]
+    },
+    {
+      "topicId": "notas-do-gemini-no-meet",
+      "text": "Renderam 2 de 2 que dá para julgar, em 16 vídeos do tema, então não dá para comparar com os que não renderam. Os dois são curtos e prometem no título mostrar como deixar o Google Meet anotar ou transcrever a reunião: um em inglês, de 2:02, com 3.176 visualizações e 48,86 vezes o normal do canal, e um em português, de 4:00, com 6.220 visualizações e 6,76 vezes o normal. O mais visto do tema é do canal Grow with Google, com 1.005.811 visualizações, mas não tem base de comparação medida.",
+      "certainty": "low",
+      "videoIds": [
+        "LX2symAIXog",
+        "spcEKeEYMjY",
+        "GNRvp5dtGX4"
+      ]
+    },
+    {
+      "topicId": "notas-e-transcricao-no-teams",
+      "text": "Renderam 7 de 10 que dá para julgar, em 24 vídeos do tema. Quatro dos que renderam mostram as notas automáticas do próprio Teams ou o Copilot, a IA da Microsoft, com 2.070 a 206.530 visualizações; os outros três são tutoriais de 1:40 a 2:40 que ligam ao Teams um assistente de fora (Otter, Fathom ou Fireflies), com 1.591 a 4.399. Assunto e duração não bastam para separar os grupos: os dois que não renderam também ensinam a usar o Fathom no Teams, em 2:40 e 3:38. O que muda na medida é a proporção com o tamanho do canal: o tutorial do Fathom que rendeu teve 1,63 visualização por inscrito, e os dois que não renderam ficaram abaixo de 0,2. O único no meio é uma indicação de alternativas ao Copilot, com 15.399 visualizações, 1,82 vez a mediana do canal, que é o valor do meio entre os vídeos dele.",
+      "certainty": "medium",
+      "videoIds": [
+        "9uEH72FMyJU",
+        "JvGmRVAJyF8",
+        "y541FhZ9IPc",
+        "xyoM4lwn1gU",
+        "GwGeETzeux0",
+        "XrsnnZKp9SE",
+        "oM5fzWTkSyU",
+        "X8Tr9mpd6hI",
+        "5pLv2JELZfg",
+        "U-4yNUzsc48"
+      ]
+    },
+    {
+      "topicId": "anotar-reunioes-do-zoom",
+      "text": "Renderam 1 de 5 que dá para julgar, em 26 vídeos do tema, uma amostra muito pequena e toda em inglês. O que rendeu ensina a usar uma ferramenta só, o Tactiq, dentro do Zoom, em 2:38: teve 5.608 visualizações, 701 vezes o normal do canal. Os dois que ficaram no meio têm a mesma forma, com Fathom em 2:35 e Fireflies em 2:45, e passaram do normal do canal (41,45 e 6,9 vezes), mas não chegaram a 1.000 visualizações. Os dois que não renderam são de outro tipo: um vídeo de 0:30 sobre economizar tempo com o Fathom (0,93 vez o normal do canal) e um comparativo de 4 aplicativos em 15:08 (0,54 vez). Os 10 vídeos em português não têm base de comparação; o mais visto deles, com 248.554 visualizações, promete ensinar a gravar no Zoom.",
+      "certainty": "low",
+      "videoIds": [
+        "pLTum_J0XoQ",
+        "L8EXt4Yubas",
+        "lHoutjXvg4M",
+        "hh1CE1at6Es",
+        "wz4j-g_9Gz8",
+        "a-NEeLfTLBU"
+      ]
+    },
+    {
+      "topicId": "reuniao-presencial-no-celular",
+      "text": "Renderam 4 de 4 que dá para julgar, em 17 vídeos do tema, então não há vídeo fraco para comparar. Os quatro são em inglês, têm de 1:00 a 7:44 de duração e de 2.439 a 9.864 visualizações. Três trazem \"reunião presencial\" e \"melhor\" no título, em inglês, e dois deles são do canal da Bluedot, que divulga o próprio aplicativo. Outros 6 vídeos têm menos de 60 dias e é cedo para dizer: cinco são em português, do canal do próprio aplicativo Speakwise, com 3 a 20 visualizações até agora.",
+      "certainty": "low",
+      "videoIds": [
+        "QrFwUNIbNE4",
+        "NENWiQuuXU8",
+        "Pu4KfK7QuPE",
+        "XsHzf7NTIyY",
+        "QkAa70abCkI",
+        "XjI6a-CmXJY",
+        "_KJz6Gxt_3o",
+        "6LBBj74cOvU",
+        "TQwM_dbF6j4"
+      ]
+    },
+    {
+      "topicId": "gravador-de-bolso-com-ia",
+      "text": "Renderam 5 de 6 que dá para julgar, em 33 vídeos do tema. Nenhum caiu em \"não rendeu\", então a comparação com esse grupo não foi medida. Os cinco que renderam duram de 10:38 a 20:30: três são listas dos melhores aparelhos, um compara o gravador Plaud com aplicativos e um é resenha do Plaud em português. O que ficou no meio também avalia o Plaud em português, em 5:27, e teve quase as mesmas visualizações dessa resenha (18.592 contra 18.692), mas 0,02 visualização por inscrito contra 3,24. Outros cinco têm menos de 60 dias no ar e ainda é cedo para julgar, mesmo o mais visto deles, uma resenha patrocinada do gravador da Anker com 333.431 visualizações.",
+      "certainty": "low",
+      "videoIds": [
+        "sTCGJH_utDk",
+        "FKiogeYz_jo",
+        "uUcwAIScHC8",
+        "8ulnQBZQ-hU",
+        "ymVKcabxKEk",
+        "91JaJbiHKN8",
+        "942FXSKnUbg"
+      ]
+    },
+    {
+      "topicId": "gravador-de-voz-comum",
+      "text": "Nenhum dos 9 vídeos do tema tem dado para julgar, então não dá para comparar os que renderam com os que não renderam. Todos estão em português, e 8 deles são listas ou guias para escolher um gravador. O mais visto é uma lista de cinco gravadores digitais de 2024, com 21.121 visualizações; a versão de 2025, do mesmo canal, tem 683. O segundo mais visto, com 12.745, não trata de aparelho, e sim de programas grátis para computador e celular. A data de publicação não foi medida, e por isso essas diferenças podem ser só tempo no ar.",
+      "certainty": "low",
+      "videoIds": [
+        "9GShwMEBpUk",
+        "XS-teLefCk8",
+        "PuAa5J8E3ks",
+        "9NxZEonMyGA",
+        "ua-AJx9LMGY",
+        "IwB_-aaHcBw",
+        "s8MdbCCWXoQ",
+        "di7jorJ_MXY",
+        "gd7sxw7N1yU"
+      ]
+    },
+    {
+      "topicId": "anotar-sem-robo-na-chamada",
+      "text": "Renderam 3 de 3 que dá para julgar, em 20 vídeos do tema, então não dá para comparar com os que não renderam. Os três são em inglês, prometem no título os melhores anotadores sem robô e duram de 9:38 a 17:44, com 2.834 a 21.159 visualizações; pelo menos dois são patrocinados por uma das ferramentas mostradas. Os 5 em português não têm base de comparação e ficam em torno de 47 visualizações, o valor do meio do grupo; 4 deles são do canal da própria ferramenta Grabar, e o mais visto tem 132.",
+      "certainty": "low",
+      "videoIds": [
+        "363vPtmqhUs",
+        "Th7DOz6vBoA",
+        "r86jI_QsntE",
+        "ywvVeFuouEo"
+      ]
+    },
+    {
+      "topicId": "transcricao-local-e-privacidade",
+      "text": "Só 3 dos 22 vídeos do tema dão para julgar, e cada um teve um resultado, então não dá para comparar. O que rendeu apresenta o Quill, que transcreve no próprio computador, e abre dizendo que a ferramenta entrega bem sem comprometer a segurança: 77.892 visualizações, 15,58 vezes o normal do canal. O que ficou no meio é publicidade da Fellow sobre usar anotador sem descumprir regras de segurança e privacidade, com 9.528 e 1,38 vez o normal. O que não rendeu avalia o Meetily, também de transcrição local, e teve 13.709, pouco para o número de inscritos do canal (0,17 por inscrito). Esse vídeo tem patrocínio da Zapier. Nenhum dos 10 em português dá para julgar; o mais visto deles, com 3.937, pergunta se é legal gravar sem autorização.",
+      "certainty": "low",
+      "videoIds": [
+        "xlerH2GuY7s",
+        "TsIU3aVS4KQ",
+        "GB6S5cUqZrk",
+        "FZoPiqH0rik"
+      ]
+    },
+    {
+      "topicId": "ata-com-prompt",
+      "text": "Nenhum dos 20 vídeos do tema, todos em português, dá para julgar: 18 não têm base de comparação, 1 não tem data e 1 está há pouco tempo no ar, então a comparação não foi medida. O valor do meio é de 54,5 visualizações, e três vídeos ficam bem acima, com 22.623, 8.186 e 6.543: os três prometem no título ensinar a fazer atas de reunião com IA. Os 5 que trazem a palavra \"prompt\" (o pedido escrito para a IA) no título têm de 6 a 82 visualizações. Isso é só o total de cada vídeo, sem descontar o tamanho do canal nem o tempo no ar.",
+      "certainty": "low",
+      "videoIds": [
+        "W5bm-Tj3zlo",
+        "HjHMvLPN8Nw",
+        "Uo-vPzN_6yk",
+        "_zaEqPbiQAI",
+        "ImZ7YyvD4SI",
+        "3GXFs4ytRv0",
+        "prvkgI4Dzxg",
+        "2QF6FHNiisk"
+      ]
+    },
+    {
+      "topicId": "ata-automatica",
+      "text": "Só 2 dos 22 vídeos do tema têm dado para julgar, e os 2 renderam, então não dá para comparar com os que não renderam. Os dois são tutoriais em português: uma aula de 6:03 sobre gravar e resumir reuniões com o tl;dv, com 16.048 visualizações, e um vídeo de 7:46 que ensina a criar de graça, no Copilot Studio da Microsoft, um agente que transforma a transcrição em ata, com 1.180. O mais visto do tema, com 27.152 visualizações, ensina a instalar uma extensão do navegador que gera a ata, mas não tem base de comparação. O tema tem muitos vídeos pouco vistos: a mediana, valor que divide os vídeos ao meio, é de 88,5 visualizações.",
+      "certainty": "low",
+      "videoIds": [
+        "g_ziCsVBar8",
+        "dy0vcpsFbXg",
+        "SkojSFv1IVU"
+      ]
+    },
+    {
+      "topicId": "reuniao-em-tarefas-e-follow-up",
+      "text": "Renderam 0 de 4 que dá para julgar, em 29 vídeos do tema, e com tão poucos não dá para comparar. O melhor dos 4 promete ensinar a tirar tarefas de uma transcrição com o Gemini: fez 10,26 vezes o normal do canal, mas parou em 667 visualizações. Os outros 3 são do mesmo canal, sobre o tl;dv, com 1:17 a 1:22 de duração e de 9 a 20 visualizações. No tema inteiro, só 3 vídeos passaram de 1.000 visualizações, todos sem base de comparação; o mais visto, com 10.592, promete transformar transcrições em ações com o Power Automate, a ferramenta de automação da Microsoft.",
+      "certainty": "low",
+      "videoIds": [
+        "ZzF_3G0V4r0",
+        "4Q1KbOzyDP8",
+        "nfGvOM_RVA8",
+        "Gysv8LsAbbc",
+        "EIJ7NGM2a9I",
+        "PPGEN5fK1BU",
+        "jbTUnvqjAZ4"
+      ]
+    },
+    {
+      "topicId": "transcrever-e-resumir-reuniao",
+      "text": "Renderam 4 de 10 que dá para julgar, em 57 vídeos do tema. Três dos quatro são tutoriais em português que usam o tl;dv, com 14.087, 11.112 e 1.346 visualizações, e o quarto ensina em inglês a tirar o resumo no Otter, com 8.072. Os que renderam têm de 3:19 a 21:09. Dos outros seis, cinco são tutoriais em inglês com menos de 2 minutos e de 3 a 56 visualizações, mas vêm de só dois canais, então a diferença pode ser do canal e não da duração. Usar o tl;dv também não separa os grupos: um vídeo em português sobre ele, de 11:48, ficou no meio, com 672.",
+      "certainty": "low",
+      "videoIds": [
+        "U4uFaFJP5PE",
+        "d9qvCmqfV9Y",
+        "8hqJTGPi_KQ",
+        "8WePk1S0_5g",
+        "K6Xn4d29Ph0",
+        "v9jf6wQAFR0",
+        "AM_DOaHwH24",
+        "Jq2jF9bBnSM",
+        "cB9x-bK8OrI",
+        "BKj6wGxgzgo"
+      ]
+    },
+    {
+      "topicId": "transcrever-audio-e-arquivo",
+      "text": "Renderam 3 de 6 que dá para julgar, em 25 vídeos do tema, e nenhum caiu em \"não rendeu\"; a comparação possível é só com os 3 do meio. Os seis tratam do Otter. Entre os que renderam, dois são panoramas da ferramenta, de 4:18 em inglês e 4:22 em português, com 229.497 e 7.207 visualizações, e o terceiro, com 4.692, compara o Otter com o gravador do iPhone. Os três do meio ensinam a tarefa de transcrever, em 1:05 a 5:30, e tiveram de 296 a 783 visualizações: todos passaram da proporção pedida para o canal, mas não chegaram às 1.000 que a regra exige. O mais visto do tema, com 296.306, promete em português um método grátis para transformar áudio em texto e não tem base de comparação.",
+      "certainty": "low",
+      "videoIds": [
+        "SyqipCxv0EY",
+        "_S1b0zx6Qns",
+        "ktDC-0zaxDs",
+        "aWReAGqimF4",
+        "kSjBU4qdzAs",
+        "2tFTuaPgccI",
+        "9prLBRpwZ78"
+      ]
+    },
+    {
+      "topicId": "reunioes-de-venda-e-crm",
+      "text": "Renderam 1 de 3 que dá para julgar, em 21 vídeos do tema, e com tão poucos não dá para comparar. O que rendeu é em português, tem 8:27 e mostra o tl;dv para vendas, com título que promete a melhor ferramenta para transcrever a chamada: 3.325 visualizações, 88,67 vezes o normal do canal. O mesmo canal fez outro vídeo sobre o tl;dv, ligado ao Pipedrive (um CRM, programa que organiza clientes e vendas), que ficou no meio, com 376 visualizações e 10,03 vezes o normal. Nesse segundo, o canal declara parceria com o tl;dv. O terceiro, em inglês e de 1:20, tem 24 visualizações. Entre os 15 vídeos em português, o valor do meio é de 28 visualizações.",
+      "certainty": "low",
+      "videoIds": [
+        "nMJ1E5SoNrY",
+        "S3o-anbvpq8",
+        "rxK9uCFglIs"
+      ]
+    },
+    {
+      "topicId": "entrevistas-e-recrutamento",
+      "text": "Renderam 1 de 2 que dá para julgar, em 12 vídeos do tema, e com tão poucos não dá para comparar. O que rendeu é um passo a passo de 2:12 do Otter para entrevistas, com 17.331 visualizações e 65,65 vezes o normal do canal. O que não rendeu promete no título testar 4 anotadores para recrutadores, dura 9:02 e tem 129 visualizações, 0,34 vez o normal do canal. Em português nenhum dos 7 vídeos tem base de comparação; os três mais vistos, com 1.786, 1.415 e 1.052 visualizações, prometem no título transcrever entrevistas, e nenhum deles fala em recrutamento no título.",
+      "certainty": "low",
+      "videoIds": [
+        "k2Alj5IIxv0",
+        "oGrLZcoDPBs",
+        "zLbQ8HEQhH8",
+        "xjh3VJfXfyY",
+        "gJQwYT5a9Kc"
+      ]
+    },
+    {
+      "topicId": "notas-de-aula-para-estudantes",
+      "text": "Renderam 0 de 1 que dá para julgar, em 7 vídeos do tema, então não dá para comparar. O único julgado é um passo a passo do Otter para estudantes, em inglês, de 1:54, com 623 visualizações e 0,14 visualização por inscrito. Os três mais vistos não têm base de comparação: um em outro idioma sobre o Tactiq, de 19:34, com 4.476 visualizações; um em português sobre transcrição de aulas ao vivo, com 3.029; e um de 0:28 sobre o Otter, com 2.607.",
+      "certainty": "low",
+      "videoIds": [
+        "Bfy8oujpE4Q",
+        "CxHUgQ2tMOA",
+        "E1Bov6bCmY4",
+        "3x1tDB-RcqE"
+      ]
+    },
+    {
+      "topicId": "audiencias-assembleias-e-consultas",
+      "text": "Só 1 dos 9 vídeos do tema tem dado para julgar, então não dá para comparar os que renderam com os que não renderam. Ele rendeu: é um tutorial de 22:11 em que um advogado transcreve e resume audiências com a extensão Tactiq e o ChatGPT, com 12.948 visualizações, 5,16 por inscrito. O segundo mais visto também é sobre audiências e promete um método gratuito, com 10.021 visualizações, mas não tem base de comparação. Fora da Justiça, o mais visto é sobre ata de assembleia de condomínio feita por IA, com 1.551.",
+      "certainty": "low",
+      "videoIds": [
+        "AdabboYDDh4",
+        "tD5r3uU7SSM",
+        "zhda_yDGx5E"
+      ]
+    },
+    {
+      "topicId": "comparacao-direta-de-assistentes",
+      "text": "Renderam 9 de 38 que dá para julgar, em 97 vídeos do tema, quase todos em inglês. A diferença mais visível é a duração: têm menos de 3 minutos 1 dos 9 que renderam, 7 dos 17 que ficaram no meio e 9 dos 12 que não renderam. O nome Otter está no título de 7 dos 9 que renderam e de 15 dos outros 29, mas a dupla comparada não basta: Fireflies contra Otter teve 98.247 visualizações num vídeo de 6:18 e 950 num de 1:32. Ter muitas visualizações também não basta: uma comparação patrocinada pela Fellow chegou a 26.138 e não rendeu, porque isso é só 0,99 vez o normal daquele canal e 0,04 visualização por inscrito. Quatro dos nove que renderam são do canal da Bluedot, que divulga o próprio anotador.",
+      "certainty": "medium",
+      "videoIds": [
+        "m6tPBKf1fEY",
+        "XzmGCkdYFr0",
+        "-7-egh6UD0Q",
+        "ICWCxfim_l0",
+        "dE0rDkakrCI",
+        "oUe_7p-Yymo",
+        "q_hqRrKyYtg",
+        "-TdqXyVpfy4",
+        "tEjKvN5pZU4"
+      ]
+    },
+    {
+      "topicId": "teste-em-reuniao-real",
+      "text": "Renderam 3 de 7 que dá para julgar, em 19 vídeos do tema; os outros 4 ficaram no meio e nenhum caiu em \"não rendeu\". Os três que renderam colocam de 3 a 5 ferramentas lado a lado, em vídeos de 15:23 a 20:28, com 1.402 a 40.325 visualizações. No meio há duas comparações, com 253 e 381 visualizações, e dois testes de um produto só, do mesmo canal, com 36 e 48. Comparar não basta para separar os grupos: o mesmo canal teve 1.402 visualizações com Otter, Fellow e Fireflies, 3,71 vezes a mediana do canal (o valor do meio entre os vídeos dele), e 253 com Fellow, Granola e Tactiq, 0,67 vez. Só um dos sete está em português, e ele rendeu, com 2.816 visualizações.",
+      "certainty": "low",
+      "videoIds": [
+        "72-OFdErsBE",
+        "UBB_I_Xcej4",
+        "IpGonFLgal8",
+        "NT_vGyEKKmw",
+        "7hBQ65EGnFc",
+        "T2WePJzUPP8",
+        "mK0PdtN1ZLs"
+      ]
+    },
+    {
+      "topicId": "melhores-assistentes-e-alternativas",
+      "text": "Renderam 7 de 16 que dá para julgar, em 39 vídeos do tema, todos os julgados em inglês. A promessa de mostrar os melhores aparece nos dois grupos, e a duração mediana (o valor do meio) foi de 10:18 nos que renderam e 7:40 nos 5 que não renderam, com faixas que se cruzam. No mesmo canal, a pergunta \"qual é o melhor?\" sobre 10 aplicativos teve 92.972 visualizações e rendeu, um ranking por perfil teve 13.864 e ficou no meio, e uma explicação da categoria teve 4.096 e não rendeu. Os três são, nessa ordem, de agosto de 2024, outubro de 2026 e setembro de 2026, esta última uma data aproximada. Em outro canal, a lista feita depois de testar 25 ferramentas rendeu, com 1.733 visualizações, e a das 3 melhores não rendeu, com 105. O total de visualizações não decide: uma lista com 35.365 não rendeu, com 0,14 por inscrito, e outra com 1.253 rendeu, com 96,38 vezes a mediana do canal.",
+      "certainty": "medium",
+      "videoIds": [
+        "caolZADZUf0",
+        "StjAOyHQBUs",
+        "BMdzuJg2oX8",
+        "iscqMOqDVm0",
+        "7yargFNv0H8",
+        "wiZlFempRRI",
+        "aUTVecYaZUM"
+      ]
+    },
+    {
+      "topicId": "plano-gratis-preco-e-limites",
+      "text": "Nenhum dos 15 vídeos do tema, todos em inglês, tem dados para julgar se rendeu, então a comparação não foi medida. O valor do meio é de 9 visualizações. Só dois passam de 25, com 737 e 347: são do mesmo canal e ensinam a tirar a transcrição do tl;dv sem pagar o plano Pro. Os 5 que anunciam cupom ou desconto no título têm de 3 a 25 visualizações.",
+      "certainty": "low",
+      "videoIds": [
+        "x75E7Vchk7k",
+        "cu3_dahqtSo",
+        "iEHPaIgrIOs",
+        "k1b27jnEvgU",
+        "v27F-9S9lj0",
+        "jSGOVrDzqoo",
+        "kxexAUalYFA"
+      ]
+    },
+    {
+      "topicId": "resenha-vale-a-pena",
+      "text": "Renderam 11 de 46 que dá para julgar, em 108 vídeos do tema; 22 não renderam e 13 ficaram no meio. Os que renderam são em geral mais longos, com duração mediana (o valor do meio) de 9:24 contra 2:27 nos que não renderam, mas há exceção: duas resenhas do Otter de cerca de 2 minutos, com quase o mesmo título e a mesma pergunta de abertura, tiveram 21.519 visualizações (0,77 por inscrito, rendeu) e 19.746 (0,08, não rendeu). O canal da primeira também tem uma resenha de 1:30 do Fireflies, que teve 629 e não rendeu. Nenhuma das 7 resenhas do MeetGeek que dá para julgar rendeu, nem a mais vista, com 6.828 visualizações, e 3 das 11 que renderam são do canal do Bluedot, que vende um assistente concorrente. Parte da diferença pode vir da medida: 10 dos 11 que renderam têm a mediana do canal, e 19 dos 22 que não renderam só têm a conta por inscrito.",
+      "certainty": "medium",
+      "videoIds": [
+        "KYXC83BQWdg",
+        "y5I-5gSUlhQ",
+        "NLZbVqxuzdk",
+        "UdbBxfvSPNM",
+        "_juTOktOkj0",
+        "un2CiAqE1Ls",
+        "2HoJFqSIkd0"
+      ]
+    },
+    {
+      "topicId": "primeiros-passos-com-assistente",
+      "text": "Renderam 29 de 74 que dá para julgar, em 168 vídeos do tema. A diferença mais clara é a duração: têm 5 minutos ou mais 22 dos 29 que renderam, 7 dos 27 que ficaram no meio e 3 dos 18 que não renderam, e nenhum dos 9 com menos de 1 minuto rendeu. O assunto quase não separa os grupos, porque nos três há tutoriais de uma ferramenta só, como Fathom, Otter e Fireflies. Muita visualização também não basta: um vídeo de 0:19 sobre o Fathom teve 21.353, mas ficou em 0,87 vez o normal do canal, enquanto um tutorial de 10:57 da mesma ferramenta, pago pelo Fathom, teve 60.473 e fez 12,09 vezes. Em português renderam 6 de 10, e os outros 4 ficaram no meio.",
+      "certainty": "medium",
+      "videoIds": [
+        "5xyCr7kQxjI",
+        "yUxlIDKIHhA",
+        "boBbs_XhVi0",
+        "kGo0baOjO3E",
+        "0z-oqheUGZI",
+        "yl5cIK8MhTg",
+        "rxvYMX7kzJY",
+        "RX0f_7JcOE8",
+        "ECJsJJr3YHE",
+        "5SYYZkG6O44"
+      ]
+    },
+    {
+      "topicId": "controlar-a-entrada-do-robo",
+      "text": "Só 3 dos 16 vídeos do tema têm dado para julgar, e os 3 ficaram no meio, então não dá para comparar os que renderam com os que não renderam. Os três ensinam a colocar o robô do Fireflies ou do tl;dv na reunião, em 1:18 a 2:54. Eles passaram de 3 vezes a mediana do canal (o valor do meio entre os vídeos dele), mas tiveram só de 57 a 372 visualizações, menos que as 1.000 que a regra exige. Os dois mais vistos do tema fazem o contrário e ensinam a desligar o robô: o do Read AI no Teams, com 3.900 visualizações, e a entrada automática do Otter, com 2.669, os dois sem base de comparação.",
+      "certainty": "low",
+      "videoIds": [
+        "snB-uIXOdGc",
+        "QoRa--HqQm8",
+        "Sg3Wzap1JOA",
+        "IRCOZKiN5eg",
+        "lu4_VVPj1ks"
+      ]
+    },
+    {
+      "topicId": "assistente-dentro-do-meet",
+      "text": "Renderam 4 de 12 que dá para julgar, em 27 vídeos do tema. Os quatro são tutoriais em inglês de 1:31 a 3:21, com o nome do assistente e o do Google Meet no título, mas os que não renderam são parecidos: três tutoriais em inglês sobre o Fathom, de 2:23 a 5:33, e o de 5:33 foi pago pelo Fathom. As visualizações também se misturam, de 1.107 a 5.324 nos que renderam e de 2.454 a 4.622 nos que não renderam. O que muda é a comparação com o próprio canal: os que renderam fizeram de 17,03 a 222,5 vezes o normal dele, e o único dos que não renderam com essa medida fez 0,92 vez. Em português só dois dão para julgar, e os dois ficaram no meio, com 882 e 294 visualizações.",
+      "certainty": "medium",
+      "videoIds": [
+        "9Umh4SkmbFo",
+        "estt0X2N_Ns",
+        "YqPp_pB6X2E",
+        "iSb2kivXnRo",
+        "GALzuEt_3bI",
+        "gNHJYIXJwOg",
+        "pu_PKTlKMGE",
+        "-PybfvJqv-A",
+        "zOspzskIdnA"
+      ]
+    },
+    {
+      "topicId": "buscar-e-organizar-notas",
+      "text": "Renderam 0 de 5 que dá para julgar, em 12 vídeos do tema, então a comparação com os que renderam não foi medida. Os cinco são em inglês, duram de 1:20 a 1:47 e ensinam uma tarefa em um produto só. Os três do meio, sobre Fireflies e tl;dv, tiveram de 26 a 110 visualizações; os dois que não renderam, sobre o MeetGeek e do mesmo canal, tiveram 4 e 0. O mais visto do tema ensina a corrigir a transcrição no Otter, com 560 visualizações, e não tem base de comparação.",
+      "certainty": "low",
+      "videoIds": [
+        "ycEWDa9rFnI",
+        "kgey2C3b4lA",
+        "lNV2LlWmUuA",
+        "XGcQhf08PGs",
+        "t6ZbTy7NqwA",
+        "qdjoIM3tfb8"
+      ]
+    },
+    {
+      "topicId": "notas-no-claude-e-chatgpt",
+      "text": "Renderam 2 de 5 que dá para julgar, em 12 vídeos do tema, uma amostra muito pequena. Os dois que renderam são em português e prometem no título que a IA cria relatórios ou documenta as reuniões sozinha: um tem 17.721 visualizações e 37,62 vezes o normal do canal, o outro tem 2.327 e 9,56 vezes. Os outros três são em inglês; o que não rendeu junta MeetGeek e Mem e teve 9.736 visualizações, mais que um dos que renderam, só que isso é 0,97 vez o normal do canal dele. Juntar ferramentas aparece nos cinco, e a duração não separa os grupos: 4:42 e 14:52 nos que renderam, de 5:24 a 9:00 nos demais.",
+      "certainty": "low",
+      "videoIds": [
+        "ckv3rAOeCrc",
+        "nYZJFSAJgOk",
+        "r8v6YBKDdUI",
+        "H2tRXveNL18",
+        "QdKmtS87YAY"
+      ]
+    },
+    {
+      "topicId": "notas-de-reuniao-no-notion",
+      "text": "Só 2 dos 23 vídeos do tema dão para julgar, e os dois renderam, então não há comparação possível. Ambos são do canal do próprio Notion, em inglês: o lançamento do recurso, de 1:21, com 636.098 visualizações, e uma demonstração de 4:02, com 33.513. Um terceiro vídeo do Notion, sobre o novo anotador, já tem 5.803.978, mas está há menos de 60 dias no ar e é cedo para dizer. Fora do canal da marca nenhum dá para julgar: o mais visto em inglês tem 10.522, e os dois mais vistos em português têm 6.474 e 6.446.",
+      "certainty": "low",
+      "videoIds": [
+        "f4ZYEZO3Sq0",
+        "kXPLgh-TLnE",
+        "cpGUz4a8W1A",
+        "Jm-S3232w_o",
+        "FVRbN1lrYzY",
+        "UXTFcNqkPno"
+      ]
+    },
+    {
+      "topicId": "ia-que-participa-da-reuniao",
+      "text": "Nenhum dos 7 vídeos do tema tem dado para julgar, então não dá para comparar os que renderam com os que não renderam. Todos estão em português, e 4 tratam do Claude Meetings, recurso que coloca a IA Claude dentro da chamada, com 8 a 2.508 visualizações. Outro mostra o plugin do ChatGPT que anota reuniões, com 1.291. A diferença entre os quatro sobre o mesmo recurso é grande, mas os dados não permitem dizer se vem do canal ou do tempo no ar.",
+      "certainty": "low",
+      "videoIds": [
+        "yow0Jf_U_34",
+        "XO18xul9-MU",
+        "yDWWBw_-fuE",
+        "ZVgpBDwmVBk",
+        "kXbqUUr4OuU"
+      ]
+    },
+    {
+      "topicId": "criar-o-proprio-anotador",
+      "text": "Só 1 dos 12 vídeos do tema dá para julgar, e ele rendeu, então não há comparação possível. É a primeira de três partes de um curso em inglês que ensina a programar um anotador parecido com o Fireflies e o tl;dv, com 9:00:32 de duração, 11.298 visualizações e 17,12 vezes o normal do canal. Os 11 restantes não têm base de comparação. O mais visto deles, em inglês, promete no título contar como o autor fez o próprio anotador com o Claude Code e tem 2.973; o mais visto em português é sobre um revisor de reuniões feito com o Claude e tem 2.167.",
+      "certainty": "low",
+      "videoIds": [
+        "5meG9KB1w0g",
+        "FTwDrxe_Tuk",
+        "Z3sWCbC_oJU"
+      ]
+    },
+    {
+      "topicId": "conduzir-reunioes-melhores",
+      "text": "Nenhum dos 6 vídeos do tema tem dados para julgar se rendeu, então a comparação não foi medida. O mais visto é o único em inglês, tem 11:33 e promete no título 5 mudanças simples que deixaram as reuniões mais produtivas, com 15.187 visualizações. Os 5 em português têm de 3 a 596 visualizações, e o valor do meio é de 30.",
+      "certainty": "low",
+      "videoIds": [
+        "QOd3CFKIZcw",
+        "2Mcfu17UVOE",
+        "TwYAYFsKCSc"
+      ]
+    }
+  ]
+}

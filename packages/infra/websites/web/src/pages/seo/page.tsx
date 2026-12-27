@@ -1,4 +1,5 @@
 import { Navigate, useLocation, useParams } from 'react-router'
+import { PageTitle } from '@/layout/components/common/page-title'
 import { SeoStart } from '@/pages/seo/components/seo-start/seo-start'
 import { SeoPageTabBar } from '@/pages/seo/components/seo-tab/seo-page-tab-bar'
 import { SeoTabContent } from '@/pages/seo/components/seo-tab/seo-tab-content'
@@ -18,10 +19,7 @@ export function SeoPage() {
 
   return (
     <div className="grid min-w-0 content-start">
-      <div className="grid gap-3 px-9 pt-5">
-        <p className="text-[13px] text-ink-3">Redes sociais / SEO</p>
-        <h1 className="font-brand text-[34px] font-extrabold leading-none tracking-[-0.03em]">SEO</h1>
-      </div>
+      <PageTitle channelName="SEO" />
       <SeoStart />
       <div ref={anchorRef} className="relative top-4" />
       <SeoPageTabBar />

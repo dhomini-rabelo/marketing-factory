@@ -11,11 +11,12 @@ const FILLED_BAR_CLASS_NAMES: Record<ConfidenceLevel, string> = {
 
 type ConfidenceMarkProps = {
   level: ConfidenceLevel
+  hint?: string
 }
 
-export function ConfidenceMark({ level }: ConfidenceMarkProps) {
+export function ConfidenceMark({ level, hint = CONFIDENCE_HINTS[level] }: ConfidenceMarkProps) {
   return (
-    <span title={CONFIDENCE_HINTS[level]} data-confidence={level} className="ml-1 inline-flex cursor-help gap-px align-[-1px]">
+    <span title={hint} data-confidence={level} className="ml-1 inline-flex cursor-help gap-px align-[-1px]">
       {BAR_POSITIONS.map((position) => (
         <i
           key={position}

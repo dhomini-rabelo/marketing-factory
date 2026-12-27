@@ -3,6 +3,7 @@ import { saveInstagramDemo } from './seed-demo-instagram'
 import { seedLinkedinPosts } from './seed-demo-linkedin'
 import { saveSearchSnapshots } from './seed-demo-search-snapshot'
 import { SEO_DEMO_COMPETITORS, SeoVariant, saveSeoRound } from './seed-demo-seo'
+import { TiktokVariant, saveTiktokRound } from './seed-demo-tiktok'
 import { sendJson } from './send-json'
 
 type DemoDocument = {
@@ -34,6 +35,7 @@ type SeedOptions = {
   approveCompetitors: boolean
   seoVariant: SeoVariant | null
   linkedinPosts: boolean
+  tiktokVariant: TiktokVariant | null
   instagramDemo: boolean
 }
 
@@ -232,6 +234,28 @@ function readSeoVariant(args: string[]): SeoVariant | null {
   return args.includes('--seo') ? 'complete' : null
 }
 
+const TIKTOK_VARIANT_FLAGS: Record<string, TiktokVariant> = {
+  '--tiktok': 'complete',
+  '--tiktok-rodadas': 'twoRounds',
+  '--tiktok-parcial': 'partial',
+  '--tiktok-bordas': 'edgeCases',
+  '--tiktok-paginas': 'pages',
+  '--tiktok-paginas-bordas': 'pagesEdge',
+}
+
+function readTiktokVariant(args: string[]): TiktokVariant | null {
+  const variants = Object.entries(TIKTOK_VARIANT_FLAGS)
+    .filter(([flag]) => args.includes(flag))
+    .map(([, variant]) => variant)
+
+  if (variants.length > 1) {
+    throw new Error(
+      'Use só uma variação de TikTok por vez: --tiktok, --tiktok-rodadas, --tiktok-parcial, --tiktok-bordas, --tiktok-paginas ou --tiktok-paginas-bordas',
+    )
+  }
+  return variants[0] ?? null
+}
+
 function readSeedOptions(args: string[]): SeedOptions {
   const options: SeedOptions = {
     extraProjectsCount: readExtraProjectsCount(args),
@@ -240,6 +264,7 @@ function readSeedOptions(args: string[]): SeedOptions {
     approveCompetitors: args.includes('--aprovada'),
     seoVariant: readSeoVariant(args),
     linkedinPosts: args.includes('--linkedin-posts'),
+    tiktokVariant: readTiktokVariant(args),
     instagramDemo: args.includes('--instagram'),
   }
   if (options.approveCompetitors && options.collectionProjectName === null) {
@@ -256,6 +281,12 @@ function readSeedOptions(args: string[]): SeedOptions {
   }
   if (options.linkedinPosts && options.seoVariant !== null) {
     throw new Error('Use --seo ou --linkedin-posts, não os dois')
+  }
+  if (options.tiktokVariant !== null && !options.approveCompetitors) {
+    throw new Error('--tiktok só vale junto com --coleta e --aprovada')
+  }
+  if (options.tiktokVariant !== null && (options.seoVariant !== null || options.linkedinPosts)) {
+    throw new Error('Use --seo, --linkedin-posts ou --tiktok, um por vez')
   }
   return options
 }
@@ -296,12 +327,12 @@ async function saveCollection(
   }
 }
 
-function usesMeetingToolCompetitors({ seoVariant, instagramDemo }: SeedOptions): boolean {
-  return seoVariant !== null || instagramDemo
+function usesResearchCompetitors({ seoVariant, tiktokVariant, instagramDemo }: SeedOptions): boolean {
+  return seoVariant !== null || tiktokVariant !== null || instagramDemo
 }
 
 function listCollectionCompetitors(options: SeedOptions): DemoCompetitor[] {
-  return usesMeetingToolCompetitors(options) ? SEO_DEMO_COMPETITORS : DEMO_COMPETITORS
+  return usesResearchCompetitors(options) ? SEO_DEMO_COMPETITORS : DEMO_COMPETITORS
 }
 
 async function seedDemo(apiUrl: string, options: SeedOptions): Promise<SeededProjectIds> {
@@ -341,7 +372,7 @@ async function seedCollectionProject(
   if (options.collectionProjectName === null) return null
 
   const projectId = projectIdsByName.get(options.collectionProjectName) as string
-  const markedNames = usesMeetingToolCompetitors(options) ? [] : MARKED_COMPETITOR_NAMES
+  const markedNames = usesResearchCompetitors(options) ? [] : MARKED_COMPETITOR_NAMES
   await saveCollection(apiUrl, projectId, options.approveCompetitors, listCollectionCompetitors(options), markedNames)
   if (options.instagramDemo) {
     await saveInstagramDemo(apiUrl, projectId)
@@ -354,6 +385,9 @@ async function seedCollectionProject(
       projectId,
       synthesisOnlyProjectId: projectIdsByName.get('Clínica Lume') as string,
     })
+  }
+  if (options.tiktokVariant !== null) {
+    await saveTiktokRound(apiUrl, projectId, options.tiktokVariant)
   }
   return projectId
 }
@@ -390,6 +424,9 @@ seedDemo(apiUrl, options)
     }
     if (options.seoVariant !== null) {
       console.log(`SEO gravado (${options.seoVariant}): projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/seo`)
+    }
+    if (options.tiktokVariant !== null) {
+      console.log(`TikTok gravado (${options.tiktokVariant}): projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/tiktok`)
     }
     if (options.snapshotProjectName !== null) {
       console.log(`Retratos do Google gravados em ${options.snapshotProjectName}: projectId ${snapshotProjectId}, tela em /projects/${snapshotProjectId}/search-performance`)

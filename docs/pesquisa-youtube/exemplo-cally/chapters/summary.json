@@ -1,0 +1,2070 @@
+{
+  "opening": {
+    "question": "No YouTube, que vídeos sobre gravar e anotar reuniões rendem, quais não rendem e o que muda entre eles?",
+    "answers": {
+      "home": "Em português, a maioria dos vídeos lidos que renderam é tutorial. Os assuntos mais comuns são gravar no Google Meet e dar os primeiros passos com um programa. Dos 42 que dá para julgar, 30 renderam, 12 ficaram no meio e nenhum caiu entre os que não renderam. Falta, portanto, vídeo fraco para comparar. Há pouca comparação e resenha no idioma.",
+      "abroad": "Em inglês, renderam 83 dos 241 vídeos que dá para julgar, e 73 não renderam. Os que renderam costumam ser mais longos. Resenhas e comparações têm muitos vídeos curtos que não renderam, e os primeiros passos são o tema com mais vídeos que renderam. A mesma ferramenta e a mesma promessa aparecem dos dois lados. A busca em inglês também serve de vitrine, com listas e interesse comercial em quase todos os primeiros vídeos lidos."
+    },
+    "certainty": "low",
+    "certaintyReason": "Só 285 dos 1.038 vídeos dos temas têm dado para julgar, e a busca favorece vídeo já visto. Em inglês, os temas maiores permitem comparar, com certeza média. Em português, a amostra é pequena e não tem vídeo que não rendeu. As diferenças não provam a causa, e o idioma não prova o país.",
+    "unknowns": [
+      {
+        "item": "Por que um vídeo rendeu e outro parecido não",
+        "searchedIn": "duração, título, assunto, inscritos e o normal de cada canal; esses dados mostram diferenças, mas não provam a causa"
+      },
+      {
+        "item": "Se os vídeos em português sobre ata com IA e gravação no Teams renderam",
+        "searchedIn": "dados públicos dos vídeos e resultados da busca, sem número de inscritos nem o normal do canal para quase todos"
+      },
+      {
+        "item": "Quanto o YouTube pesa na escolha de software de trabalho no Brasil",
+        "searchedIn": "buscas na web em português e inglês e páginas de pesquisa abertas"
+      },
+      {
+        "item": "Se as marcas pagaram anúncio para os vídeos mais vistos",
+        "searchedIn": "visualizações e curtidas públicas dos vídeos oficiais, que não mostram se houve anúncio"
+      },
+      {
+        "item": "Quanto tempo as pessoas assistem e de onde vêm as visitas",
+        "searchedIn": "dados públicos dos vídeos, que não trazem essa informação"
+      },
+      {
+        "item": "Quantas pessoas procuram comparação entre ferramentas em português",
+        "searchedIn": "buscas e sugestões do YouTube, que não mostram volume"
+      }
+    ]
+  },
+  "conclusions": [
+    {
+      "id": "videos-que-renderam-sao-mais-longos",
+      "text": "Em inglês, os vídeos que renderam costumam ser mais longos. Têm 5 minutos ou mais 54 dos 83 que renderam, 33 dos 85 que ficaram no meio e 18 dos 73 que não renderam. Sem os vídeos da Bluedot, que vende um anotador e tem 12 dos 83 que renderam, a diferença continua: 46 de 71, 30 de 82 e 18 de 73. Um tutorial do Fathom de 10:57, pago pela marca, rendeu; um vídeo de 0:19 sobre o mesmo programa não rendeu. Nas listas de melhores, a duração não separa: as 16 julgadas passam de 5 minutos. Aqui, render é ter mil visualizações ou mais e, além disso, passar de 3 vezes o normal do canal ou de meia visualização por inscrito. A diferença não prova que o tamanho do vídeo seja a causa. Só 285 dos 1.038 vídeos dos temas têm dado para julgar, e a busca favorece vídeo já visto.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Têm 5 minutos ou mais 54 dos 83 vídeos em inglês que renderam, 33 dos 85 que ficaram no meio e 18 dos 73 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em inglês com 300 segundos ou mais",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Sem os 12 vídeos da Bluedot que renderam e os 3 que ficaram no meio, têm 5 minutos ou mais 46 dos 71 que renderam, 30 dos 82 que ficaram no meio e 18 dos 73 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em inglês com 300 segundos ou mais; sem o canal da Bluedot",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "285 dos 1.038 vídeos têm dado para julgar: 114 renderam, 97 ficaram no meio e 74 não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "As 16 listas que dá para julgar têm 5 minutos ou mais: 7 renderam, 4 ficaram no meio e 5 não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Listas dos melhores assistentes e alternativas\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; duração de 300 segundos ou mais",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "60.473 visualizações, 10:57 de duração, 12,09 vezes o normal do canal, 1,2 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use Free Fathom AI Note Taker, canal Moe Lueker",
+          "url": "https://www.youtube.com/watch?v=5xyCr7kQxjI",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-08-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "21.353 visualizações, 0:19 de duração, 0,87 vez o normal do canal, 0,09 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fathom AI Tutorial 2026 | Never Take Meeting Notes Again, canal AI Outlet",
+          "url": "https://www.youtube.com/watch?v=yl5cIK8MhTg",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-04",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "muita-visualizacao-nao-basta",
+      "text": "Em inglês, muita visualização não quer dizer que o vídeo rendeu. Passaram de 10 mil 9 dos 73 que não renderam, e 53 dos 83 que renderam ficaram abaixo disso. Uma lista de anotadores teve 35.365 visualizações e não rendeu, porque foi pouco para o número de inscritos. Outra lista teve 1.253 e rendeu, com 96,38 vezes o normal do canal. Uma comparação paga pela Fellow, que vende um anotador, chegou a 26.138 e também não rendeu. O número de visualizações precisa ser lido junto com o tamanho do canal. A conta por canal também tem limite: em canal muito pequeno, poucas visualizações já parecem muito.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Têm 10 mil visualizações ou mais 9 dos 73 vídeos em inglês que não renderam. Têm menos de 10 mil 53 dos 83 que renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em inglês, separados em 10 mil visualizações",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "35.365 visualizações, 9:33 de duração, 0,14 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "5 Best AI Meeting Note-Takers in 2026 | Don’t Choose Before Watching, canal Daniel Davidson",
+          "url": "https://www.youtube.com/watch?v=wiZlFempRRI",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-05-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "1.253 visualizações, 12:21 de duração, 96,38 vezes o normal do canal, 0,18 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Meeting Note Taker in 2026: Fireflies AI vs Otter vs Granola vs Fathom AI vs tl;dv, canal Click Guide",
+          "url": "https://www.youtube.com/watch?v=aUTVecYaZUM",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-10-02",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "26.138 visualizações, 7:01 de duração, 0,99 vez o normal do canal, 0,04 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies AI vs Fellow AI - 2026 | Which One Is More Accurate and Smarter?, canal Daniel | Tech & Data",
+          "url": "https://www.youtube.com/watch?v=-7-egh6UD0Q",
+          "method": "Vídeo do tema \"Comparação direta entre assistentes de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-04-09",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "primeiros-passos-e-o-tema-que-mais-rendeu",
+      "text": "Ensinar a começar com um programa que anota reuniões é o tema com mais vídeos e com mais vídeos que renderam: 29 de 74 que dá para julgar, em 168. Têm 5 minutos ou mais 22 dos 29 que renderam e 3 dos 18 que não renderam. O programa ensinado quase não separa os grupos, porque Fathom, Otter e Fireflies aparecem nos dois lados. Em português, renderam 6 de 10, e os outros 4 ficaram no meio. O tamanho do canal também muda entre os grupos: têm 100 mil inscritos ou mais 1 dos 29 que renderam e 6 dos 18 que não renderam. Por isso não dá para dizer qual dos dois pesa mais.",
+      "markets": [
+        "abroad",
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 29 de 74 que dá para julgar, em 168 vídeos. Têm 5 minutos ou mais 22 dos 29 que renderam, 7 dos 27 que ficaram no meio e 3 dos 18 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; duração de 300 segundos ou mais",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Têm 100 mil inscritos ou mais 1 dos 29 que renderam, 1 dos 27 que ficaram no meio e 6 dos 18 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; inscritos do canal na coleta",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Em português, renderam 6 de 10 que dá para julgar, e 4 ficaram no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em português",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "57.355 visualizações, 8:50 de duração, 764,73 vezes o normal do canal, 0,59 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter AI Tutorial: How To Use Otter AI For Beginners (AI Transcribe), canal Tutorials by Manizha & Ryan",
+          "url": "https://www.youtube.com/watch?v=yUxlIDKIHhA",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-11-27",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "31.278 visualizações, 9:14 de duração, 102,22 vezes o normal do canal, 1,58 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV, canal Gui Ávila",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-10-04",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "9.447 visualizações, 14:50 de duração, 52,19 vezes o normal do canal, 10,25 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fathom: A IA que Grava, Transcreve e Resume Reuniões Automaticamente!, canal Pedro Goiozo",
+          "url": "https://www.youtube.com/watch?v=kGo0baOjO3E",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-05-17",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "6.405 visualizações, 0:23 de duração, 0,38 vez o normal do canal, 0,02 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies AI Tutorial 2026 | Record and Summarize Meetings Automatically, canal Loco AI",
+          "url": "https://www.youtube.com/watch?v=rxvYMX7kzJY",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-06-16",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravar-no-meet-rende-quando-resolve-um-aperto",
+      "text": "Gravar no Google Meet sem conta paga rendeu em 5 de 5 vídeos que dá para julgar, 4 deles em português. Cada um mostra ou promete uma saída: usar o PowerPoint, o gravador de tela OBS ou o gravador do Windows, ou gravar sem ser o dono da reunião. Este último é da Bluedot, que vende um anotador. Quando o assunto é o botão do próprio Meet, renderam 4 de 7. O mais visto, com 192.763 visualizações, conta também onde o arquivo fica salvo e quem pode gravar. Ele é de um parceiro do Google Cloud que vende suporte. Um vídeo em inglês com título genérico teve 1.908 e não rendeu. São poucos casos, e no primeiro tema não há vídeo fraco para comparar. Três dos cinco são de 2021 e 2022 e tiveram mais tempo para juntar visualizações.",
+      "markets": [
+        "home",
+        "abroad"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 5 de 5 que dá para julgar, em 21 vídeos; 4 dos 5 são em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Gravar o Google Meet sem conta paga\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 4 de 7 que dá para julgar, em 31 vídeos; 2 ficaram no meio e 1 não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Gravar o Google Meet com o botão do próprio Meet\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "69.823 visualizações, 6:36 de duração, 108,51 vezes o normal do canal, 28,38 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar a reunião pelo Google Meet na conta gratuita, canal Matemática com Prof. Jozelí Azevedo",
+          "url": "https://www.youtube.com/watch?v=ngJ7Q3ojZ4w",
+          "method": "Vídeo do tema \"Gravar o Google Meet sem conta paga\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2021-04-09",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "45.983 visualizações, 10:42 de duração, 1.277,31 vezes o normal do canal, 3,31 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Tutorial: gravar reunião do meet usando o OBS, canal Instituto Federal do Pará - IFPA",
+          "url": "https://www.youtube.com/watch?v=aBcQ6KRQj3M",
+          "method": "Vídeo do tema \"Gravar o Google Meet sem conta paga\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2022-02-01",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "35.275 visualizações, 1:09:07 de duração, 979,86 vezes o normal do canal, 2,54 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Treinamento: Gravação de reunião no meet usando o OBS - Comissão de Heteroidentificação, canal Instituto Federal do Pará - IFPA",
+          "url": "https://www.youtube.com/watch?v=PCF3luiuLXk",
+          "method": "Vídeo do tema \"Gravar o Google Meet sem conta paga\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2022-02-02",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "16.546 visualizações, 3:16 de duração, 17,98 vezes o normal do canal, 0,15 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar aulas e reuniões no Google Meet GRÁTIS (sem instalar nada), canal Miriam Navarro",
+          "url": "https://www.youtube.com/watch?v=51F7u6xcy1Y",
+          "method": "Vídeo do tema \"Gravar o Google Meet sem conta paga\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-01-26",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "10.016 visualizações, 2:07 de duração, 49,1 vezes o normal do canal, 6 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How To Record Google Meet Without Being the Host in 2025, canal Bluedot AI",
+          "url": "https://www.youtube.com/watch?v=7oCtjlJpK5Y",
+          "method": "Vídeo do tema \"Gravar o Google Meet sem conta paga\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-12-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais, canal Conecta Nuvem - Workspace - Google Cloud Partner",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": "Vídeo do tema \"Gravar o Google Meet com o botão do próprio Meet\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "1.908 visualizações, 2:57 de duração, 0,03 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How To Record Google Meet, canal TechTutor",
+          "url": "https://www.youtube.com/watch?v=_nFE04qioac",
+          "method": "Vídeo do tema \"Gravar o Google Meet com o botão do próprio Meet\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-03-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "notas-no-teams-rendem-com-a-ia-da-microsoft",
+      "text": "Transcrição e notas no Microsoft Teams renderam em 7 de 10 vídeos que dá para julgar. Quatro dos sete mostram as notas do próprio Teams ou o Copilot, a IA da Microsoft. Os dois mais vistos, com 206.530 e 171.646 visualizações, são do mesmo canal, que vende cursos de Microsoft 365. Em português, um vídeo de dicas do Copilot teve 46.655. Os outros três ligam ao Teams um programa de fora e tiveram de 1.591 a 4.399. O assunto não basta: ensinar o Fathom no Teams rendeu em um canal e não rendeu em outros dois. São só dez vídeos, e em português só dois.",
+      "markets": [
+        "abroad",
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 7 de 10 que dá para julgar, em 24 vídeos: 5 em inglês e 2 em português. Quatro dos 7 mostram as notas do próprio Teams ou o Copilot.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Transcrição, notas e Copilot no Teams\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; recurso mostrado lido no título e no resumo",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "206.530 visualizações, 8:22 de duração, 7,94 vezes o normal do canal, 2,48 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Automate Meeting Notes in Microsoft Teams with AI!, canal Scott Brant",
+          "url": "https://www.youtube.com/watch?v=9uEH72FMyJU",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-03-31",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "171.646 visualizações, 13:13 de duração, 6,6 vezes o normal do canal, 2,06 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use Copilot to Automate Meeting Notes in Microsoft Teams!, canal Scott Brant",
+          "url": "https://www.youtube.com/watch?v=JvGmRVAJyF8",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-12-27",
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "46.655 visualizações, 5:03 de duração, 527,18 vezes o normal do canal, 9,48 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Copilot no Microsoft TEAMS: dicas de PRODUTIVIDADE para otimizar suas reuniões, canal Lean Solutions",
+          "url": "https://www.youtube.com/watch?v=y541FhZ9IPc",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-08-28",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "2.070 visualizações, 7:01 de duração, 9,14 vezes o normal do canal, 2,05 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Agentes de IA para Reuniões: Copilot no Teams e TL;DV – Domine suas Conferências!, canal Verum Institute",
+          "url": "https://www.youtube.com/watch?v=xyoM4lwn1gU",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-09-10",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "4.399 visualizações, 1:40 de duração, 67,68 vezes o normal do canal, 2,15 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use Otter AI with Microsoft Teams (Step-by-Step), canal Lvl 99 TechSkillz",
+          "url": "https://www.youtube.com/watch?v=GwGeETzeux0",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-04-28",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "3.351 visualizações, 2:19 de duração, 51,55 vezes o normal do canal, 1,63 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Use Fathom AI in Microsoft Teams, canal Lvl 99 TechSkillz",
+          "url": "https://www.youtube.com/watch?v=XrsnnZKp9SE",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-04-18",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "1.591 visualizações, 2:40 de duração, 29,74 vezes o normal do canal, 0,96 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Add Fireflies AI to a Microsoft Teams Meeting [2026 Full Guide], canal Robbie's Tutorials",
+          "url": "https://www.youtube.com/watch?v=oM5fzWTkSyU",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-05-08",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "372 visualizações, 2:40 de duração, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How To Use Fathom AI in Microsoft Teams, canal Ned HELP",
+          "url": "https://www.youtube.com/watch?v=U-4yNUzsc48",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-07-29",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "4.556 visualizações, 3:38 de duração, 0,19 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Free AI Note Taker for Microsoft Teams Meetings | Fathom AI, canal Lui Iacobellis",
+          "url": "https://www.youtube.com/watch?v=5pLv2JELZfg",
+          "method": "Vídeo do tema \"Transcrição, notas e Copilot no Teams\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-12-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparacao-curta-rende-pouco",
+      "text": "Comparar dois ou mais anotadores rendeu em 9 de 38 vídeos que dá para julgar, quase todos em inglês. Têm menos de 3 minutos 1 dos 9 que renderam e 9 dos 12 que não renderam. A mesma dupla teve resultados opostos: Fireflies contra Otter fez 98.247 visualizações em 6:18 e só 950 em 1:32. Outros fatores podem explicar a diferença, como o canal e a data. Quatro dos nove que renderam são do canal da Bluedot, que vende o próprio anotador. Juntando comparações e resenhas, são 7 dos 20 que renderam.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 9 de 38 que dá para julgar, em 97 vídeos. Têm menos de 3 minutos 1 dos 9 que renderam, 7 dos 17 que ficaram no meio e 9 dos 12 que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Comparação direta entre assistentes de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; duração abaixo de 180 segundos",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "São do canal da Bluedot 7 dos 20 vídeos que renderam: 4 comparações e 3 resenhas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Temas \"Comparação direta entre assistentes de reunião\" e \"Resenha: esse assistente vale a pena?\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; nome do canal",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "98.247 visualizações, 6:18 de duração, 11,63 vezes o normal do canal, 1,68 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies vs. Otter- Which AI Meeting Assistant is Better?, canal Be Productive",
+          "url": "https://www.youtube.com/watch?v=m6tPBKf1fEY",
+          "method": "Vídeo do tema \"Comparação direta entre assistentes de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-01-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "950 visualizações, 1:32 de duração, 0,95 vez o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Fireflies AI vs Otter AI | Which AI Meeting Assistant is Better?, canal Digibase Media",
+          "url": "https://www.youtube.com/watch?v=XzmGCkdYFr0",
+          "method": "Vídeo do tema \"Comparação direta entre assistentes de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-12-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "7.834 visualizações, 16:00 de duração, 39,17 vezes o normal do canal, 0,27 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter AI vs Granola: The Best AI Meeting Tool in 2026, canal David Alex",
+          "url": "https://www.youtube.com/watch?v=ICWCxfim_l0",
+          "method": "Vídeo do tema \"Comparação direta entre assistentes de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-05-07",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "2.916 visualizações, 4:56 de duração, 14,29 vezes o normal do canal, 1,75 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Free AI Meeting Note Takers: A comparison Otter VS Tactiq, canal Bluedot AI",
+          "url": "https://www.youtube.com/watch?v=oUe_7p-Yymo",
+          "method": "Vídeo do tema \"Comparação direta entre assistentes de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-12-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resenha-e-o-tema-com-mais-videos-fracos",
+      "text": "A resenha de um programa só é o tema com mais vídeos que não renderam: 22 de 46 que dá para julgar. Renderam 11. A duração do meio é de 9:24 nos que renderam e de 2:27 nos que não renderam. Há exceção: duas resenhas do Otter com cerca de 2 minutos e quase o mesmo título tiveram 21.519 e 19.746 visualizações. A primeira rendeu e a segunda não, porque o canal dela tem muito mais inscritos. Parte da diferença pode vir da medida: 19 das 22 que não renderam só têm a conta por inscrito, sem o normal do canal. E 3 das 11 que renderam são da Bluedot, que vende um programa concorrente.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 11 de 46 que dá para julgar, em 108 vídeos; 13 ficaram no meio e 22 não renderam. A duração do meio é de 9:24 nos que renderam e de 2:27 nos que não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Resenha: esse assistente vale a pena?\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; mediana da duração de cada grupo",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "19 dos 22 vídeos que não renderam só têm a conta por inscrito. Nos que renderam, é 1 de 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Resenha: esse assistente vale a pena?\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos sem mediana do canal",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "21.519 visualizações, 2:01 de duração, 21,52 vezes o normal do canal, 0,77 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter.ai AI Review - Watch This Before Using!, canal Digibase Media",
+          "url": "https://www.youtube.com/watch?v=KYXC83BQWdg",
+          "method": "Vídeo do tema \"Resenha: esse assistente vale a pena?\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-05-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "19.746 visualizações, 2:18 de duração, 0,08 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Otter.ai AI Review (2026) – Watch This Before Using!, canal Simplifi Digitals",
+          "url": "https://www.youtube.com/watch?v=y5I-5gSUlhQ",
+          "method": "Vídeo do tema \"Resenha: esse assistente vale a pena?\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-12-25",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "8.514 visualizações, 5:28 de duração, 41,74 vezes o normal do canal, 5,1 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Summary AI Review (2026): Is It Worth Using?, canal Bluedot AI",
+          "url": "https://www.youtube.com/watch?v=_juTOktOkj0",
+          "method": "Vídeo do tema \"Resenha: esse assistente vale a pena?\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-02-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "6.828 visualizações, 2:34 de duração, 0,07 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "AI Meeting Notes: Automate Notes & Action Items With MeetGeek (Review), canal Ai Titan",
+          "url": "https://www.youtube.com/watch?v=UdbBxfvSPNM",
+          "method": "Vídeo do tema \"Resenha: esse assistente vale a pena?\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "lista-dos-melhores-divide-ate-o-mesmo-canal",
+      "text": "As listas dos melhores anotadores renderam em 7 de 16 vídeos que dá para julgar, todos em inglês. A promessa de mostrar os melhores aparece nos que renderam e nos que não renderam. No canal Tool Finder, a pergunta sobre qual é o melhor teve 92.972 visualizações e rendeu. Um ranking teve 13.864 e ficou no meio, e uma explicação dos tipos de programa teve 4.096 e não rendeu. Em outro canal, a lista feita depois de testar 25 programas rendeu, com 1.733, e a dos 3 melhores não rendeu, com 105. Os três vídeos do Tool Finder são, nessa ordem, de agosto de 2024, outubro de 2026 e setembro de 2026, esta última uma data aproximada. O mais antigo teve mais tempo para juntar visualizações, e o efeito disso não foi separado.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 7 de 16 que dá para julgar, em 39 vídeos; 4 ficaram no meio e 5 não renderam.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Listas dos melhores assistentes e alternativas\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "92.972 visualizações, 8:45 de duração, 12,65 vezes o normal do canal, 0,2 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "AI Meeting Note-Takers? Which One is The Best?, canal Tool Finder",
+          "url": "https://www.youtube.com/watch?v=caolZADZUf0",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-08-08",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "13.864 visualizações, 15:17 de duração, 1,89 vez o normal do canal, 0,03 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Note Takers for Meetings: Ranked for 2026, canal Tool Finder",
+          "url": "https://www.youtube.com/watch?v=StjAOyHQBUs",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-08",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "4.096 visualizações, 5:57 de duração, 0,56 vez o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "AI Meeting Note-Takers Explained (And Which You Need), canal Tool Finder",
+          "url": "https://www.youtube.com/watch?v=BMdzuJg2oX8",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-09-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "1.733 visualizações, 20:58 de duração, 4,59 vezes o normal do canal, 1,67 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "I Tried 25 AI Note-Takers - Here's The TOP 7 (Saved the Best for Last), canal Thebusinessdive",
+          "url": "https://www.youtube.com/watch?v=iscqMOqDVm0",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-04-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "105 visualizações, 13:19 de duração, 0,28 vez o normal do canal, 0,1 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Top 3 Automatic Note Takers for Online Meetings To Be More Efficient In 2024, canal Thebusinessdive",
+          "url": "https://www.youtube.com/watch?v=7yargFNv0H8",
+          "method": "Vídeo do tema \"Listas dos melhores assistentes e alternativas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-12-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gravador-de-bolso-rende-em-video-longo",
+      "text": "O gravador de bolso com IA rendeu em 5 de 6 vídeos que dá para julgar, e os cinco passam de 10 minutos. Três são listas dos melhores aparelhos, um compara o Plaud com aplicativos e um é resenha do Plaud em português. O sexto também avalia o Plaud em português, em 5:27, e ficou no meio. Os dois em português tiveram quase o mesmo número de visualizações, 18.692 e 18.592, mas o segundo canal tem muito mais inscritos. São poucos casos, dois deles do mesmo canal, e nenhum vídeo do tema caiu entre os que não renderam.",
+      "markets": [
+        "abroad",
+        "home"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Renderam 5 de 6 que dá para julgar, em 33 vídeos; 1 ficou no meio. Os 5 que renderam têm mais de 10 minutos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Gravador de bolso com IA\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; duração de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": []
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "471.920 visualizações, 20:30 de duração, 2,65 vezes o normal do canal, 9,06 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Best AI Note Takers — 2026, canal Jasper Tech",
+          "url": "https://www.youtube.com/watch?v=sTCGJH_utDk",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-03-11",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "78.257 visualizações, 10:38 de duração, 160,69 vezes o normal do canal, 3,45 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "6 Best AI Note Takers 2026, canal Pro Picks",
+          "url": "https://www.youtube.com/watch?v=FKiogeYz_jo",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-05",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "12.582 visualizações, 10:45 de duração, 25,84 vezes o normal do canal, 0,55 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "6 Best AI Note Takers 2027, canal Pro Picks",
+          "url": "https://www.youtube.com/watch?v=uUcwAIScHC8",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "75.685 visualizações, 13:10 de duração, 4,09 vezes o normal do canal, 1,64 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Which is the BEST AI note taker? Plaud vs Zoom, Otter and more!, canal That Mark Gilroy",
+          "url": "https://www.youtube.com/watch?v=8ulnQBZQ-hU",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-11-25",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "18.692 visualizações, 10:39 de duração, 3,24 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Review sincero sobre o PLAUD: AI para resumo de reuniões, canal Leandro Barreto",
+          "url": "https://www.youtube.com/watch?v=ymVKcabxKEk",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-05-14",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "18.592 visualizações, 5:27 de duração, 2,97 vezes o normal do canal, 0,02 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Plaud: A ferramenta de IA que transforma reuniões e ligações em resumos e tarefas, canal InvestNews BR",
+          "url": "https://www.youtube.com/watch?v=91JaJbiHKN8",
+          "method": "Vídeo do tema \"Gravador de bolso com IA\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-11-27",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tutorial-de-uma-funcao-so-nao-rendeu",
+      "text": "Três temas sobre uma função só não tiveram nenhum vídeo que rendeu: buscar e organizar notas, tirar tarefas da reunião e controlar a entrada do robô na chamada. São 12 vídeos que dá para julgar, todos em inglês e com menos de 3 minutos. O mais visto, sobre tirar tarefas com o Gemini, teve 667 visualizações. Outros, com passos rápidos no tl;dv, ficaram com 9 e 14. Isso diz pouco sobre o assunto em si, porque 7 dos 12 são do mesmo canal, o Tutorloop, e faltam vídeos longos para comparar.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Nenhum dos 12 vídeos que dá para julgar rendeu: 8 ficaram no meio e 4 não renderam. Todos têm menos de 3 minutos, e 7 são do mesmo canal.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Temas \"Buscar, organizar e compartilhar reuniões passadas\", \"Transformar reunião em tarefas e follow-up\", \"Controlar quando o robô entra na reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; duração e canal de cada vídeo",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "667 visualizações, 2:53 de duração, 10,26 vezes o normal do canal, 0,33 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Turn Meeting Transcripts into Action Items Using Gemini AI, canal Lvl 99 TechSkillz",
+          "url": "https://www.youtube.com/watch?v=ZzF_3G0V4r0",
+          "method": "Vídeo do tema \"Transformar reunião em tarefas e follow-up\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-05-27",
+          "readAt": "2026-12-26",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "14 visualizações, 1:17 de duração, 0,88 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Draft Follow Up Emails With AI in tl;dv (In 3 steps), canal Tutorloop",
+          "url": "https://www.youtube.com/watch?v=nfGvOM_RVA8",
+          "method": "Vídeo do tema \"Transformar reunião em tarefas e follow-up\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "9 visualizações, 1:18 de duração, 0,56 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, não rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Turn Meetings Into Action Items in tl;dv (For beginners), canal Tutorloop",
+          "url": "https://www.youtube.com/watch?v=Gysv8LsAbbc",
+          "method": "Vídeo do tema \"Transformar reunião em tarefas e follow-up\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "26 visualizações, 1:22 de duração, 1,63 vez o normal do canal, menos de 0,01 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Organize Meeting Notes With AI in tl;dv (In 2 minutes), canal Tutorloop",
+          "url": "https://www.youtube.com/watch?v=lNV2LlWmUuA",
+          "method": "Vídeo do tema \"Buscar, organizar e compartilhar reuniões passadas\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2026-10-24",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "em-portugues-faltam-videos-fracos-para-comparar",
+      "text": "Em português, só 42 dos 335 vídeos dos temas têm dado para julgar: 30 renderam, 12 ficaram no meio e nenhum caiu entre os que não renderam. Isso não é taxa de sucesso, porque a busca já traz os vídeos mais vistos. Dos 30 que renderam, 8 ensinam a gravar no Google Meet, um deles para videoaula, e 6 ensinam os primeiros passos com um programa que anota reuniões. Têm 5 minutos ou mais 22 dos 30 que renderam e 6 dos 12 que ficaram no meio. Os dois maiores temas sem nenhum vídeo em português para julgar são fazer ata com um pedido escrito para a IA, com 20 vídeos, e gravar no Microsoft Teams, com 18.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "30 vídeos em português renderam, 12 ficaram no meio e nenhum caiu em \"não rendeu\", em 335 vídeos. Têm 5 minutos ou mais 22 dos 30 e 6 dos 12.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todos os 37 temas; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em português",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Dos 30 vídeos em português que renderam, 8 ensinam a gravar no Google Meet, um deles para videoaula, e 6 ensinam os primeiros passos.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Temas \"Gravar o Google Meet sem conta paga\", \"Gravar o Google Meet com o botão do próprio Meet\", \"Gravar o Google Meet pelo celular\", \"Gravar aulas e videoaulas em chamada\", \"Primeiros passos com um assistente de reunião\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial; vídeos em português",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Nenhum dos 20 vídeos dá para julgar.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Fazer ata com prompt no ChatGPT, Gemini ou Claude\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "Nenhum dos 18 vídeos dá para julgar.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tema \"Gravar reunião no Microsoft Teams\"; contagem dos vídeos que renderam, ficaram no meio e não renderam, só pelo tema principal e sem canal oficial",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "23 dos 29 vídeos em português que renderam são tutoriais; os outros são duas resenhas, duas demonstrações, uma comparação e um relato de uso.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos de terceiros com 60 dias ou mais e 1.000 visualizações ou mais, que passaram de três vezes o valor mediano do próprio canal ou de meia visualização por inscrito. São todos os que cabem na regra, lidos ou não. O tipo vem da fala nos 12 com transcrição e do título e da descrição nos outros 17",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "192.763 visualizações, 5:34 de duração, 60,24 vezes o normal do canal, 3,88 visualizações por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como gravar uma reunião no Google Meet? - onde fica salvo, quem pode gravar, dicas e muito mais, canal Conecta Nuvem - Workspace - Google Cloud Partner",
+          "url": "https://www.youtube.com/watch?v=2hPZ_LIw2Ig",
+          "method": "Vídeo do tema \"Gravar o Google Meet com o botão do próprio Meet\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2021-09-21",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "175.239 visualizações, 4:50 de duração, 10,31 vezes o normal do canal, 0,42 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "COMO GRAVAR VIDEOAULA COM O GOOGLE MEET - PASSO A PASSO, canal Onde eu Clico",
+          "url": "https://www.youtube.com/watch?v=7vhswbnljmw",
+          "method": "Vídeo do tema \"Gravar aulas e videoaulas em chamada\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2020-05-03",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "31.278 visualizações, 9:14 de duração, 102,22 vezes o normal do canal, 1,58 visualização por inscrito. Pela regra desta pesquisa, rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "O Segredo para Reuniões 10x Mais Produtivas com IA | Tutorial TLDV, canal Gui Ávila",
+          "url": "https://www.youtube.com/watch?v=boBbs_XhVi0",
+          "method": "Vídeo do tema \"Primeiros passos com um assistente de reunião\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2024-10-04",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "1.150 visualizações, 3:04 de duração, 1,25 vez o normal do canal, 0,01 visualização por inscrito. Pela regra desta pesquisa, ficou no meio.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Como Gravar Aula ou Reunião no Google Meet | Passo a Passo Completo com Transcrição e IA, canal Miriam Navarro",
+          "url": "https://www.youtube.com/watch?v=qTCnJal_l3o",
+          "method": "Vídeo do tema \"Gravar o Google Meet com o botão do próprio Meet\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": "2025-12-24",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "approximate_date",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pouca-comparacao-em-portugues",
+      "text": "Em português, há muita aula e pouca ajuda para escolher. Dos 244 vídeos de comparação, resenha e lista de melhores, só 9 estão em português. Entre os 67 vídeos em português lidos, 49 são tutoriais e 6 são resenha, comparação ou lista. Mas uma lista de programas de transcrição, fora dos vídeos lidos, tem 26.820 visualizações na leitura de 26 de dezembro, sem dado para julgar se rendeu. Na leitura de 24 de dezembro eram 26.785, o valor citado em Oportunidades. As buscas em inglês não são idênticas às feitas em português, e isso pode aumentar a diferença. A procura por esse assunto não foi medida.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "chapterId": "topics",
+          "kind": "sample_count",
+          "text": "9 dos 244 vídeos estão em português: 1 comparação, 4 resenhas e 4 listas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Temas \"Comparação direta entre assistentes de reunião\", \"Resenha: esse assistente vale a pena?\", \"Listas dos melhores assistentes e alternativas\"; contagem dos vídeos por idioma, só pelo tema principal",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ]
+        },
+        {
+          "kind": "sample_count",
+          "text": "49 dos 67 vídeos são tutoriais. Resenha, comparação e lista somam 6.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "67 vídeos de terceiros em português, com o tipo definido na leitura de cada um",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "chapterId": "topics",
+          "kind": "video",
+          "text": "26.820 visualizações, 16:18 de duração. Pela regra desta pesquisa, não há dado para julgar se rendeu.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "As 9 Melhores IAs de Transcrição com IA (Não Digito Mais), canal Bruno Picinini",
+          "url": "https://www.youtube.com/watch?v=Tm1iY1CY2Cg",
+          "method": "Vídeo do tema \"Transcrever áudio e arquivo gravado\"; números públicos da coleta, comparados com o normal do canal e com o número de inscritos",
+          "publishedAt": null,
+          "readAt": "2026-12-26",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "search_only",
+            "market_from_language"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "busca-em-portugues-ensina-e-em-ingles-vende",
+      "text": "Quem busca em português como gravar ou resumir uma reunião encontra criadores ensinando, muitas vezes, um recurso do Google ou da Microsoft. Nenhum canal oficial das seis marcas aparece entre os cinco primeiros resultados, e mais abaixo eles são raros. Quando uma delas aparece no topo, é pela mão de terceiros. A busca em inglês já funciona como vitrine de compra: traz listas de ferramentas, e quase todos os vídeos lidos entre os cinco primeiros resultados têm algum interesse comercial. As buscas não são idênticas nos dois idiomas, e em cada um houve uma que já pedia a melhor opção.",
+      "markets": [
+        "home",
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "Nas 55 posições vistas não há nenhum canal oficial das seis marcas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca; canal comparado com os canais oficiais das seis marcas",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Dos 27 vídeos lidos, 22 são tutoriais. O recurso próprio do Google é a ferramenta principal em 9, o Copilot em 3 e uma das seis marcas em 5: Tactiq em 2, tl;dv em 2 e Fireflies em 1.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Cinco primeiros resultados de 11 buscas em português pela tarefa, sem escrever marca. Cada vídeo conta uma vez; tipo e ferramenta principal definidos pela leitura da transcrição ou da descrição",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Depois dos cinco primeiros, canais oficiais aparecem 4 vezes: tl;dv na 7ª posição, Tactiq na 11ª e na 27ª e Fireflies na 25ª. Três dos títulos são tradução de vídeos com título em inglês.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Todas as posições de 16 buscas em português pela tarefa, 5 delas limitadas ao último mês ou ao último ano",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Há sinal comercial em 15 dos 16 vídeos nas buscas em inglês e em 7 dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Vídeos diferentes e coletados entre os cinco primeiros das buscas pela tarefa. Sinal comercial: patrocínio declarado, link de afiliado, cupom ou divulgação do próprio produto ou serviço",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Listas de ferramentas são 5 dos 16 vídeos nas buscas em inglês e nenhum dos 27 nas buscas em português.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Mesmos vídeos, separados por tipo na leitura",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        }
+      ]
+    },
+    {
+      "id": "comentarios-nos-videos",
+      "text": "Nos vídeos em português lidos, muita dúvida fica sem resposta visível. São 27 casos de dúvida: 11 sobre celular ou tablet, 8 de quem não organiza a reunião e 8 sobre o programa de reunião. Só 6 têm resposta logo abaixo. Um comentário pode contar em mais de um grupo, e a resposta pode estar em outro vídeo.",
+      "markets": [
+        "home"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "11 comentários em 6 vídeos; o vídeo com mais casos tem 5; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre celular ou tablet. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 6 vídeos; o vídeo com mais casos tem 3; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida de quem não organiza a reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 comentários em 5 vídeos; o vídeo com mais casos tem 2; 2 com resposta logo abaixo.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Dúvida sobre programa de reunião. Contagem feita por leitura, em 235 comentários lidos em 16 vídeos em português. Um comentário pode entrar em mais de um grupo.",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "opportunities"
+        }
+      ]
+    },
+    {
+      "id": "ganho-do-criador-muda-com-o-idioma",
+      "text": "O ganho mais visível de quem publica muda com o idioma. Nos vídeos em português, é o próprio negócio, como curso, consultoria ou treinamento, embora a maioria não mostre oferta nenhuma. Dos 30 canais avaliados, 17 tratam de IA e automação, educação ou produtividade, e nenhum tem a resenha de programas como atividade principal. Em inglês, o ganho mais visível é a comissão, que aparece até em vídeo com pouco público, embora cerca de metade dos vídeos não mostre interesse nenhum. O patrocínio é mais raro e vai para canais que já têm audiência. Na amostra, a Fellow, concorrente fora das seis marcas, paga 6 dos 18 vídeos patrocinados. Isso não prova que o vídeo pago renda mais.",
+      "markets": [
+        "home",
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "18 de 67 vídeos oferecem curso, consultoria, treinamento ou serviço de quem publicou: 13 sem comissão visível e 5 junto com comissão, cupom ou parceria. Ao todo, comissão, cupom ou parceria aparece em 11.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Leitura das descrições de 67 vídeos de terceiros em português. Quando há comissão e negócio próprio, o vídeo conta nos dois grupos",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "video",
+          "text": "Acesse nossos cursos e treinamentos",
+          "isLiteral": true,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "ENCONTREI UMA IA PARA FAZER ATA DE REUNIÃO com INTELIGÊNCIA ARTIFICIAL – Simples e Eficiente!",
+          "url": "https://www.youtube.com/watch?v=H02Q8hlvIgc",
+          "method": null,
+          "publishedAt": "2025-04-02",
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": true,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "8 dos 30 canais em português avaliados tratam principalmente de IA e automação.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "6 dos 30 canais em português avaliados são de educação e 3 são de produtividade.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal do canal, lido na página e nos vídeos de 30 dos 59 canais em português da amostra",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "Nenhum dos 30 canais em português avaliados tem a resenha de software como atividade principal. Em inglês são 15 de 55.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Tipo principal de 30 dos 59 canais em português e de 55 dos 160 em inglês",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "home",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "95 vídeos têm comissão ou cupom, com mediana de 980 visualizações. Em 70 deles, a marca principal é um dos seis concorrentes.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês; a marca principal é a mais tratada no vídeo, não o destino do link",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "18 vídeos com patrocínio ou parceria declarada têm mediana de 17.434 visualizações. Nos 121 sem interesse visível, a mediana é 369. Os 13 canais patrocinados têm mediana de 79.700 inscritos, contra 4.880 nos canais com vídeo sem interesse visível.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "235 vídeos de terceiros em inglês, com um vídeo corrigido depois de conferir a fala. Inscritos conferidos nos 13 canais patrocinados e em 55 dos sem interesse visível",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        },
+        {
+          "kind": "sample_count",
+          "text": "A Fellow patrocina 6 dos 18 vídeos. Em 4 deles a Fireflies também é avaliada, e a Fellow sai elogiada nos 6. Dos seis concorrentes, só Fathom, com 2 vídeos no mesmo canal, e Otter, com 1, aparecem pagando ou em parceria.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "18 vídeos em inglês com patrocínio ou parceria declarada, separados por quem paga",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "creators"
+        }
+      ]
+    },
+    {
+      "id": "canais-das-marcas-exterior",
+      "text": "A maioria dos vídeos muito vistos dos canais das marcas quase não recebe curtidas. Dos 18 com 100 mil visualizações ou mais, 14 têm menos de 0,2 curtida por mil visualizações. Isso combina com anúncio, mas nada confirma que houve. Um tutorial da Tactiq sobre gravar no Google Meet é o contraste: 192.758 visualizações e 588 curtidas.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "medium",
+      "evidences": [
+        {
+          "kind": "sample_count",
+          "text": "14 dos 18 vídeos de marca com 100 mil visualizações ou mais têm menos de 0,2 curtida por mil visualizações. Nos 8 vídeos de terceiros desse tamanho, a mediana é de 19,6 por mil.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Amostra desta pesquisa",
+          "url": null,
+          "method": "Curtidas divididas por visualizações nos vídeos com 100 mil visualizações ou mais e curtidas visíveis",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": false,
+          "warnings": [
+            "market_from_language"
+          ],
+          "chapterId": "content"
+        },
+        {
+          "kind": "video",
+          "text": "1.565.151 visualizações e 24 curtidas na leitura.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "A Whole New Way to Fathom 🚀 April 2026 Product Update",
+          "url": "https://www.youtube.com/watch?v=T_G0rU5rzYE",
+          "method": null,
+          "publishedAt": "2026-04-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "2.213.563 visualizações e 35 curtidas na leitura.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "OtterPilot for Sales",
+          "url": "https://www.youtube.com/watch?v=gHqs77p6wLk",
+          "method": null,
+          "publishedAt": "2023-09-06",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        },
+        {
+          "kind": "video",
+          "text": "Contraste: tutorial da Tactiq com 192.758 visualizações e 588 curtidas.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "How to Record a Google Meet in 2023 (Paid or Free)",
+          "url": "https://www.youtube.com/watch?v=Mcm3CDNMnd0",
+          "method": null,
+          "publishedAt": "2022-02-22",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [],
+          "chapterId": "competitors"
+        }
+      ]
+    },
+    {
+      "id": "youtube-na-compra-exterior",
+      "text": "Há sinal de que o YouTube entra na decisão de quem compra para empresas, mas o peso dele é incerto. Quando o assunto é montar a lista de opções, outra fonte destaca sites de avaliação e chats de IA, e não achamos nela um número sobre o YouTube. Nas pesquisas sobre o YouTube, o país não aparece, e a outra fonte é ela mesma um site de avaliação.",
+      "markets": [
+        "abroad"
+      ],
+      "certainty": "low",
+      "evidences": [
+        {
+          "kind": "page",
+          "text": "53% dos compradores de TI e alta tecnologia usam o YouTube em decisões de produto e fornecedor, à frente do LinkedIn.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "Gartner, resumo de relatório pago",
+          "url": "https://www.gartner.com/en/documents/7424462",
+          "method": null,
+          "publishedAt": "2026-02-10",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [
+            "search_only"
+          ],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "page",
+          "text": "followed by Instagram and YouTube; LinkedIn is cited next",
+          "isLiteral": true,
+          "language": "en",
+          "translation": "seguido por Instagram e YouTube; o LinkedIn vem depois",
+          "sourceName": "Forrester, sobre as redes usadas por mais de 17 mil compradores de empresas; o Facebook é a primeira",
+          "url": "https://www.forrester.com/blogs/social-media-takes-center-stage-in-b2b-buying-even-in-the-ai-era/",
+          "method": null,
+          "publishedAt": "2026-01-27",
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "isInterested": false,
+          "warnings": [],
+          "chapterId": "channel"
+        },
+        {
+          "kind": "page",
+          "text": "Sites de avaliação formam a lista de opções para 38%, e chats de IA para 37%.",
+          "isLiteral": false,
+          "language": "pt",
+          "translation": null,
+          "sourceName": "G2, relatório de 2026",
+          "url": "https://www.g2.com/research/2026-buyer-behavior-report",
+          "method": null,
+          "publishedAt": "2026",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "isInterested": true,
+          "warnings": [
+            "search_only"
+          ],
+          "chapterId": "channel"
+        }
+      ]
+    }
+  ],
+  "reading": {
+    "notCollected": [
+      {
+        "item": "Número de inscritos e vídeos recentes de parte dos canais",
+        "reason": "a leitura parou no limite definido para esta pesquisa; sem esses dados, o vídeo aparece no tema, mas não dá para julgar se rendeu"
+      },
+      {
+        "item": "Comentários e transcrições de todos os vídeos",
+        "reason": "a leitura parou no limite definido para esta pesquisa: comentários de 40 vídeos e 150 transcrições"
+      },
+      {
+        "item": "Tempo assistido e origem das visitas",
+        "reason": "os dados públicos dos vídeos não trazem essa informação"
+      },
+      {
+        "item": "Volume mensal de procura por assunto",
+        "reason": "as buscas e sugestões do YouTube não mostram volume"
+      },
+      {
+        "item": "Nome de quem comentou",
+        "reason": "não foi guardado, para preservar a privacidade"
+      }
+    ]
+  }
+}

@@ -21,6 +21,9 @@ export function ProjectHomeTabs() {
         Concorrentes
         <CompetitorsStatusSeal projectId={projectId} />
       </NavLink>
+      <NavLink to={`/projects/${projectId}/pesquisa-avancada`} className={getTabClassName}>
+        Pesquisa avançada
+      </NavLink>
     </nav>
   )
 }

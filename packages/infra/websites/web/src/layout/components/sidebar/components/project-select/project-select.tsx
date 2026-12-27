@@ -22,7 +22,7 @@ export function ProjectSelect() {
 
   return (
     <div ref={containerRef} className="relative z-30">
-      <h6 className="mb-1.5 px-2 text-xs font-medium text-white/62">Projeto</h6>
+      <h6 className="mb-1.5 px-2 text-xs font-medium text-white/62 max-[861px]:sr-only">Projeto</h6>
       <ProjectSelectTrigger
         project={data.find((project) => project.id === projectId)}
         isOpen={isOpen}

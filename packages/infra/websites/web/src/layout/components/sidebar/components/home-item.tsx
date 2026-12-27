@@ -8,7 +8,8 @@ type HomeItemProps = {
 export function HomeItem({ projectId }: HomeItemProps) {
   const isOnProject = useMatch('/projects/:projectId') !== null
   const isOnCompetitors = useMatch('/projects/:projectId/competitors') !== null
-  const isActive = isOnProject || isOnCompetitors
+  const isOnAdvancedResearch = useMatch('/projects/:projectId/pesquisa-avancada') !== null
+  const isActive = isOnProject || isOnCompetitors || isOnAdvancedResearch
 
   return (
     <Link

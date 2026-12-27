@@ -1,5 +1,6 @@
 import { ResearchNameList } from '@/pages/channel/linkedin/components/research-name-list'
-import { ResearchPromptBox } from '@/pages/channel/linkedin/components/research-prompt-box'
+import { RESEARCH_CHIP_CLASS_NAME } from '@/layout/components/research/research-chip-class-names'
+import { ResearchPromptBox } from '@/layout/components/research/research-prompt-box'
 import { formatCollectionDate, type ResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
 import {
   COLLECTION_STATE_CLASSES,
@@ -20,7 +21,7 @@ export function ResearchCollectStep({ status, grokPromptText }: ResearchCollectS
     <div data-passo="coleta" data-estado={status.state} className="grid gap-1.5 rounded-2 border border-line p-3">
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-[14px] font-bold">Passo 1 · Coleta no Grok</h3>
-        <span className={cn('rounded-full px-2 py-0.5 text-xs font-bold', COLLECTION_STATE_CLASSES[status.state])}>
+        <span className={cn(RESEARCH_CHIP_CLASS_NAME, COLLECTION_STATE_CLASSES[status.state])}>
           {COLLECTION_STATE_LABELS[status.state]}
         </span>
         {isNextStep && <span className="text-xs font-bold text-brand">Próximo passo</span>}

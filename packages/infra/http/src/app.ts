@@ -7,6 +7,11 @@ import { listCalendarPosts } from '@infra/http/routes/calendar/list-calendar-pos
 import { markCalendarPost } from '@infra/http/routes/calendar/mark-calendar-post'
 import { readPostImageBody } from '@infra/http/routes/calendar/read-post-image-body'
 import { saveCalendarPostImage } from '@infra/http/routes/calendar/save-post-image'
+import {
+  parseJsonBody,
+  parseTiktokDocumentBody,
+  parseXDocumentBody,
+} from '@infra/http/middlewares/parse-json-body'
 import { getChannelAnalysis } from '@infra/http/routes/channel/get-channel-analysis'
 import { getSeoScore } from '@infra/http/routes/channel/get-seo-score'
 import { listChannels } from '@infra/http/routes/channel/list-channels'
@@ -42,10 +47,16 @@ import { getLinkedinCompetitor } from '@infra/http/routes/linkedin/get-linkedin-
 import { listLinkedinCompetitors } from '@infra/http/routes/linkedin/list-linkedin-competitors'
 import { saveLinkedinAnalysis } from '@infra/http/routes/linkedin/save-linkedin-analysis'
 import { saveLinkedinCompetitor } from '@infra/http/routes/linkedin/save-linkedin-competitor'
+import { createTiktokRound } from '@infra/http/routes/tiktok/create-tiktok-round'
+import { getTiktokRound } from '@infra/http/routes/tiktok/get-tiktok-round'
+import { listTiktokRounds } from '@infra/http/routes/tiktok/list-tiktok-rounds'
+import { replaceTiktokRound } from '@infra/http/routes/tiktok/replace-tiktok-round'
 import { createProject } from '@infra/http/routes/project/create-project'
 import { getProject } from '@infra/http/routes/project/get-project'
 import { listProjects } from '@infra/http/routes/project/list-projects'
 import { updateProject } from '@infra/http/routes/project/update-project'
+import { getMarketResearch } from '@infra/http/routes/market-research/get-market-research'
+import { saveMarketResearchChapter } from '@infra/http/routes/market-research/save-market-research-chapter'
 import { getSearchSnapshot } from '@infra/http/routes/search-snapshot/get-search-snapshot'
 import { listSearchSnapshots } from '@infra/http/routes/search-snapshot/list-search-snapshots'
 import { saveSearchSnapshot } from '@infra/http/routes/search-snapshot/save-search-snapshot'
@@ -55,11 +66,40 @@ import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
 import { listSeoRounds } from '@infra/http/routes/seo/list-seo-rounds'
 import { saveSeoCompetitor } from '@infra/http/routes/seo/save-seo-competitor'
 import { saveSeoDocument } from '@infra/http/routes/seo/save-seo-document'
+import { getYoutubeCollection } from '@infra/http/routes/youtube-research/get-youtube-collection'
+import { saveYoutubeCollection } from '@infra/http/routes/youtube-research/save-youtube-collection'
+import { getYoutubeResearch } from '@infra/http/routes/youtube-research/get-youtube-research'
+import { saveYoutubeResearch } from '@infra/http/routes/youtube-research/save-youtube-research'
+import { createXRound } from '@infra/http/routes/x/create-x-round'
+import { getXCompetitor } from '@infra/http/routes/x/get-x-competitor'
+import { getXIndicators } from '@infra/http/routes/x/get-x-indicators'
+import { getXRound } from '@infra/http/routes/x/get-x-round'
+import { listXRounds } from '@infra/http/routes/x/list-x-rounds'
+import { saveXCategory } from '@infra/http/routes/x/save-x-category'
+import { saveXCompetitor } from '@infra/http/routes/x/save-x-competitor'
+import { saveXCreators } from '@infra/http/routes/x/save-x-creators'
+import { saveXSynthesis } from '@infra/http/routes/x/save-x-synthesis'
 
 export const app = express()
 
 app.use(cors({ origin: [readEnv().webOrigin] }))
-app.use(express.json({ limit: '1mb' }))
+
+app.put(
+  '/projects/:id/channels/x/rounds/:roundId/competitors/:name',
+  parseXDocumentBody,
+  saveXCompetitor,
+)
+app.put('/projects/:id/channels/x/rounds/:roundId/creators', parseXDocumentBody, saveXCreators)
+app.put('/projects/:id/channels/x/rounds/:roundId/category', parseXDocumentBody, saveXCategory)
+app.put('/projects/:id/channels/x/rounds/:roundId/synthesis', parseXDocumentBody, saveXSynthesis)
+app.post('/projects/:id/channels/tiktok/rounds', parseTiktokDocumentBody, createTiktokRound)
+app.put(
+  '/projects/:id/channels/tiktok/rounds/:roundId',
+  parseTiktokDocumentBody,
+  replaceTiktokRound,
+)
+app.put('/projects/:id/youtube-research', express.json({ limit: '5mb' }), saveYoutubeResearch)
+app.use(parseJsonBody)
 
 app.post('/projects', createProject)
 app.get('/projects', listProjects)
@@ -78,6 +118,8 @@ app.get('/projects/:id/channels/linkedin/competitors/:name', getLinkedinCompetit
 app.get('/projects/:id/channels/linkedin/competitors', listLinkedinCompetitors)
 app.put('/projects/:id/channels/linkedin/analysis', saveLinkedinAnalysis)
 app.get('/projects/:id/channels/linkedin/analysis', getLinkedinAnalysis)
+app.get('/projects/:id/channels/tiktok/rounds', listTiktokRounds)
+app.get('/projects/:id/channels/tiktok/rounds/:roundId', getTiktokRound)
 app.post('/projects/:id/channels/instagram/collections', openInstagramCollection)
 app.get('/projects/:id/channels/instagram/collections', listInstagramCollections)
 app.get('/projects/:id/channels/instagram/collections/:collectionId', getInstagramCollection)
@@ -143,5 +185,15 @@ app.post('/projects/:id/seo/rounds/:roundId/documents', saveSeoDocument)
 app.post('/projects/:id/search-snapshots', saveSearchSnapshot)
 app.get('/projects/:id/search-snapshots', listSearchSnapshots)
 app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
+app.get('/projects/:id/youtube-research', getYoutubeResearch)
+app.put('/projects/:id/youtube-research/collection', saveYoutubeCollection)
+app.get('/projects/:id/youtube-research/collection', getYoutubeCollection)
+app.put('/projects/:id/market-research/chapters/:chapterId', saveMarketResearchChapter)
+app.get('/projects/:id/market-research', getMarketResearch)
+app.post('/projects/:id/channels/x/rounds', createXRound)
+app.get('/projects/:id/channels/x/rounds', listXRounds)
+app.get('/projects/:id/channels/x/rounds/:roundId', getXRound)
+app.get('/projects/:id/channels/x/rounds/:roundId/competitors/:name', getXCompetitor)
+app.get('/projects/:id/channels/x/rounds/:roundId/indicators', getXIndicators)
 
 app.use(errorHandler)

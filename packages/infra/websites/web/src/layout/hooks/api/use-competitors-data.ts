@@ -12,6 +12,7 @@ export function useCompetitorsData(projectId: string) {
     state: {
       data: query.data,
       isLoading: query.isLoading,
+      isFetched: query.isFetched,
       isError: query.isError,
       error: query.error,
     },

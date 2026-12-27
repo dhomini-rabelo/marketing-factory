@@ -1,0 +1,293 @@
+import { execFile } from 'node:child_process'
+import { copyFileSync, cpSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { promisify } from 'node:util'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
+import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-research-presenter'
+import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
+import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
+import { EXAMPLE_COLLECTION_DIRECTORY, readCreatorTexts } from './youtube-research/curated-data'
+import { CURATED_CHAPTERS_DIRECTORY, readChapters } from './youtube-research/read-chapters'
+
+const run = promisify(execFile)
+const PACKAGE_ROOT = join(__dirname, '..')
+const TSX_BIN = join(PACKAGE_ROOT, 'node_modules', '.bin', 'tsx')
+const LISTED_VIDEO_ID = '51F7u6xcy1Y'
+
+const comments = [
+  { videoId: LISTED_VIDEO_ID, position: 42, text: 'trecho listado para ficar de fora', likes: 3 },
+  { videoId: LISTED_VIDEO_ID, position: 43, text: '@alguem concordo', likes: 2 },
+  { videoId: LISTED_VIDEO_ID, position: 44, text: 'e gratis ou pago por mes?', likes: 1 },
+]
+
+describe('load-youtube-research script', () => {
+  let app: TestApp
+  let directory: string
+  let sourcePath: string
+  let projectId: string
+
+  beforeAll(async () => {
+    app = await createTestApp()
+    directory = mkdtempSync(join(tmpdir(), 'marketing-factory-youtube-'))
+    sourcePath = join(directory, 'research.sqlite')
+    createResearchSource(sourcePath, comments)
+    const project = await sendJson<ProjectHttp>({
+      baseUrl: app.baseUrl,
+      method: 'POST',
+      path: '/projects',
+      body: { name: 'Demo', platform: 'web', phase: 'no_customers', description: 'Projeto de demonstração' },
+    })
+    projectId = project.body.id
+  })
+
+  afterAll(async () => {
+    await app.dispose()
+    rmSync(directory, { recursive: true, force: true })
+  })
+
+  function load(args = [sourcePath, projectId, EXAMPLE_COLLECTION_DIRECTORY]) {
+    return run(TSX_BIN, ['scripts/load-youtube-research.ts', ...args], {
+      cwd: PACKAGE_ROOT,
+      env: { ...process.env, API_URL: app.baseUrl },
+    })
+  }
+
+  async function readResearch() {
+    const response = await sendJson<YoutubeResearchHttp>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${projectId}/youtube-research`,
+    })
+
+    return response.body
+  }
+
+  it('saves the collected research', async () => {
+    const { stdout } = await load()
+    const research = await readResearch()
+
+    expect(stdout).toContain('3 comentários (2 sem trecho)')
+    expect(research.sample).toMatchObject({ videosOnTopic: 1, commentsAnalyzed: 3 })
+    expect(research.competitors).toHaveLength(6)
+    expect(research.competitors[0]).toMatchObject({ name: 'tl;dv', mentions: { videos: 1, withCriticism: 1 } })
+    expect(research.videos[0]).toMatchObject({ type: 'review', commercialSignal: 'sponsored' })
+    expect(research.creators[0]).toMatchObject({ country: 'Brasil', subscribers: null })
+    expect(research.creators[0].commercialNotes).toBe('Afiliado da ferramenta')
+    expect(research.suggestions[0].language).toBe('pt')
+  })
+
+  it('sends the six curated chapters', async () => {
+    await load()
+
+    expect((await readResearch()).chapters).toEqual(readChapters())
+  })
+
+  it('sends the home market of the collection and no chapter of the market research', async () => {
+    await load()
+    const research = await readResearch()
+
+    expect(research.homeMarket).toEqual({ name: 'Brasil', language: 'pt-BR', currency: 'BRL' })
+    expect(Object.keys(research.chapters)).not.toContain('market')
+    expect(Object.keys(research.chapters.competitors).sort()).toEqual(['opening', 'ownChannelUse'])
+  })
+
+  it('restores accents in the analysis and keeps literal quotes untouched', async () => {
+    await load()
+    const research = await readResearch()
+
+    expect(research.videos[0].summary).toBe('Aula prática de gravação: elogia e critica')
+    expect(research.videos[0].title).toBe('Video sem acentuacao')
+    expect(research.videos[0].commercialExcerpt).toBe('patrocinio da transcricao')
+    expect(research.statements[0]).toMatchObject({ text: 'o histórico e curto', quote: 'o historico e curto' })
+    expect(research.comments[2]).toMatchObject({
+      summary: 'pergunta se e grátis por mês',
+      quote: 'e gratis ou pago por mes?',
+    })
+  })
+
+  it('replaces the internal notes of a creator with the curated text', async () => {
+    await load()
+    const research = await readResearch()
+
+    expect(research.creators[1]).toMatchObject({
+      channelId: CURATED_CHANNEL_ID,
+      niche: 'negócios',
+      commercialNotes: readCreatorTexts(EXAMPLE_COLLECTION_DIRECTORY)[CURATED_CHANNEL_ID].commercialNotes,
+    })
+  })
+
+  it('sends no field of the previous report', async () => {
+    await load()
+    const research = await readResearch()
+
+    for (const field of ['lead', 'conclusions', 'recommendation', 'notes', 'outreach', 'gaps']) {
+      expect(research).not.toHaveProperty(field)
+    }
+    expect(research.sample).not.toHaveProperty('creatorsEvaluated')
+    for (const competitor of research.competitors) {
+      expect(competitor).not.toHaveProperty('notes')
+    }
+    for (const creator of research.creators) {
+      expect(creator).not.toHaveProperty('fit')
+      expect(creator).not.toHaveProperty('reason')
+    }
+  })
+
+  it('drops the quote of comments that name someone and keeps their summary', async () => {
+    await load()
+    const research = await readResearch()
+
+    expect(research.comments.map((comment) => comment.quote)).toEqual([null, null, 'e gratis ou pago por mes?'])
+    expect(research.comments.every((comment) => comment.summary !== '')).toBe(true)
+  })
+
+  it('saves a declared channel that was not collected with its numbers as not measured', async () => {
+    const partialPath = join(directory, 'partial-collection.sqlite')
+    copyFileSync(sourcePath, partialPath)
+    const database = new DatabaseSync(partialPath)
+    database.exec(`DELETE FROM v_canais_oficiais WHERE marca = 'otter'`)
+    database.close()
+
+    await load([partialPath, projectId, EXAMPLE_COLLECTION_DIRECTORY])
+    const competitor = (await readResearch()).competitors.find(({ name }) => name === 'Otter.ai')
+
+    expect(competitor).toMatchObject({
+      channelUrl: expect.stringContaining('https://www.youtube.com/channel/'),
+      videosListed: null,
+      videosLast365Days: null,
+    })
+  })
+
+  it('keeps the same document when loaded again', async () => {
+    await load()
+    const first = await readResearch()
+    await load()
+
+    expect(await readResearch()).toEqual(first)
+  })
+
+  it.each([
+    ['unknown basis', `UPDATE class_videos SET base = 'audio'`, 'Base desconhecida: audio'],
+    ['unknown language', `UPDATE v_r_base SET idioma = 'portugues'`, 'Idioma desconhecido: portugues'],
+    ['database without requests', 'DELETE FROM requisicoes', 'sem nenhum pedido registrado'],
+  ])('stops without saving on %s', async (problem, statement, message) => {
+    await load()
+    const saved = await readResearch()
+    const brokenPath = join(directory, `${problem.replaceAll(' ', '-')}.sqlite`)
+    copyFileSync(sourcePath, brokenPath)
+    const database = new DatabaseSync(brokenPath)
+    database.exec(statement)
+    database.close()
+
+    await expect(load([brokenPath, projectId, EXAMPLE_COLLECTION_DIRECTORY])).rejects.toMatchObject({
+      stderr: expect.stringContaining(message),
+    })
+    expect(await readResearch()).toEqual(saved)
+  })
+
+  it('fails with the usage when the project is missing', async () => {
+    await expect(load([sourcePath])).rejects.toMatchObject({ stderr: expect.stringContaining('Uso:') })
+  })
+
+  describe('with another project', () => {
+    let otherDirectory: string
+    let otherProjectId: string
+    let research: YoutubeResearchHttp
+
+    beforeAll(async () => {
+      otherDirectory = mkdtempSync(join(tmpdir(), 'marketing-factory-youtube-other-'))
+      writeCollection(otherDirectory)
+      const project = await sendJson<ProjectHttp>({
+        baseUrl: app.baseUrl,
+        method: 'POST',
+        path: '/projects',
+        body: { name: 'Agenda', platform: 'web', phase: 'no_customers', description: 'Agenda online' },
+      })
+      otherProjectId = project.body.id
+
+      await run(TSX_BIN, ['scripts/load-youtube-research.ts', join(otherDirectory, 'pesquisa.sqlite'), otherProjectId], {
+        cwd: PACKAGE_ROOT,
+        env: { ...process.env, API_URL: app.baseUrl },
+      })
+      const response = await sendJson<YoutubeResearchHttp>({
+        baseUrl: app.baseUrl,
+        method: 'GET',
+        path: `/projects/${otherProjectId}/youtube-research`,
+      })
+      research = response.body
+    })
+
+    afterAll(async () => {
+      rmSync(otherDirectory, { recursive: true, force: true })
+    })
+
+    function writeCollection(folder: string) {
+      writeFileSync(
+        join(folder, 'pesquisa.json'),
+        JSON.stringify({
+          homeMarket: { name: 'Portugal', language: 'pt-PT', currency: 'EUR' },
+          competitors: [
+            { key: 'marcaja', name: 'MarcaJá', channel: '@marcaja' },
+            { key: 'agendix', name: 'Agendix', channel: null },
+          ],
+        }),
+      )
+      cpSync(CURATED_CHAPTERS_DIRECTORY, join(folder, 'chapters'), { recursive: true })
+
+      const path = join(folder, 'pesquisa.sqlite')
+      createResearchSource(path, comments, {
+        brandKeys: ['marcaja', 'agendix'],
+        channelKeys: ['marcaja'],
+        requestedAt: ['2031-03-09 10:00:00', '2031-03-10 08:30:00'],
+      })
+
+      const database = new DatabaseSync(path)
+      database.exec(`UPDATE v_criadores SET pais = 'Portugal'`)
+      database.exec(`UPDATE v_r_base SET data = '2030-01-15', marca_principal = 'outra:google_agenda'`)
+      database.exec(`INSERT INTO v_r_base SELECT 'older', titulo, canal_id, canal, 100, '2029-12-31', idioma, tipo,
+        'agendix', sinal_comercial, sinal_trecho, vezes_a_mediana, autoria FROM v_r_base`)
+      database.exec(`INSERT INTO class_videos VALUES ('older', 'metadados', 'resumo antigo')`)
+      database.close()
+    }
+
+    it('dates the research by the last request of the collection', () => {
+      expect(research.collectedAt).toBe('2031-03-10')
+      expect(research.homeMarket).toEqual({ name: 'Portugal', language: 'pt-PT', currency: 'EUR' })
+    })
+
+    it('counts as recent the year of the collection and the one before', () => {
+      expect(research.videoTypes).toEqual([
+        expect.objectContaining({ videos: 2, recentVideos: 1, recentMedianViews: 900 }),
+      ])
+    })
+
+    it('lists the competitors of the project, including one without a channel', () => {
+      expect(research.competitors.map((competitor) => competitor.name)).toEqual(['MarcaJá', 'Agendix'])
+      expect(research.competitors[1]).toEqual({
+        name: 'Agendix',
+        channelUrl: null,
+        subscribers: null,
+        videosListed: 0,
+        videosReported: null,
+        videosLast30Days: 0,
+        videosLast90Days: 0,
+        videosLast365Days: 0,
+        medianViews: null,
+        maxViews: null,
+        medianDurationSeconds: null,
+        mentions: { videos: 0, portuguese: 0, positive: 0, negative: 0, mixed: 0, neutral: 0, withCriticism: 0 },
+        videos: [],
+      })
+    })
+
+    it('writes the brands of the project and keeps the others as classified', () => {
+      expect(research.videos.map((video) => video.mainBrand)).toEqual(['google agenda', 'Agendix'])
+      expect(research.statements[0].brand).toBe('MarcaJá')
+      expect(research.creators[0].country).toBe('Portugal')
+    })
+  })
+})

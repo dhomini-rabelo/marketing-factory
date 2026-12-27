@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { SearchSnapshotSummary } from '@/api/models/search-snapshot'
 import { cn } from '@/layout/utils/styles'
 import { useSnapshotId, LATEST_SNAPSHOT_ID } from '@/pages/search-performance/hooks/use-snapshot-id'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 
 type SnapshotPickerProps = {
   snapshots: SearchSnapshotSummary[]

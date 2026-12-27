@@ -1,0 +1,17 @@
+import type { ResearchClaim } from '@/api/models/research'
+import { EvidenceList } from '@/layout/components/research/evidence-list'
+
+type CrossReadingClaimProps = {
+  title: string
+  claim: ResearchClaim
+}
+
+export function CrossReadingClaim({ title, claim }: CrossReadingClaimProps) {
+  return (
+    <div role="group" aria-label={title} className="grid min-w-0 content-start gap-2">
+      <h5 className="text-[11px] font-bold uppercase text-ink-3">{title}</h5>
+      <p className="font-semibold leading-snug">{claim.text}</p>
+      <EvidenceList evidences={claim.evidences} />
+    </div>
+  )
+}

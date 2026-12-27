@@ -2,7 +2,7 @@ import { useParams } from 'react-router'
 import { useDismissOnOutsideClick } from '@/layout/hooks/use-dismiss-on-outside-click'
 import { PostStatusBadge } from '@/pages/seo/components/post-calendar/post-status-badge'
 import { PostDialogBody } from '@/pages/seo/components/post-dialog/post-dialog-body'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import type { PlannedPost } from '@/pages/seo/utils/post-calendar-types'
 
 type PostDialogProps = {

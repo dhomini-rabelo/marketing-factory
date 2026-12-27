@@ -3,8 +3,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { defineConfig } from '@playwright/test'
 
-const WEB_PORT = process.env.E2E_WEB_PORT ?? '7342'
-const API_PORT = process.env.E2E_API_PORT ?? '7341'
+const API_PORT = process.env.E2E_API_PORT || '7341'
+const WEB_PORT = process.env.E2E_WEB_PORT || '7342'
 const WEB_URL = `http://localhost:${WEB_PORT}`
 const API_URL = `http://127.0.0.1:${API_PORT}`
 const SERVER_TIMEOUT_MS = 120_000
@@ -25,13 +25,13 @@ export default defineConfig({
   },
   projects: [
     { name: 'empty-database', testMatch: /project\.spec\.ts/ },
-    { name: 'with-projects', testMatch: /(channels|competitors|seo|linkedin|search-snapshot|seo-tab|instagram)\.spec\.ts/, dependencies: ['empty-database'] },
+    { name: 'with-projects', testMatch: /(channels|competitors|seo|linkedin|search-snapshot|seo-tab|youtube-research|market-research|x|tiktok|tiktok-pages|instagram)\.spec\.ts/, dependencies: ['empty-database'] },
   ],
   webServer: [
     {
       command: 'pnpm --filter @infra/http exec tsx src/server.ts',
       url: `${API_URL}/projects`,
-      env: { API_PORT, DATABASE_PATH: databasePath, WEB_ORIGIN: WEB_URL },
+      env: { DATABASE_PATH: databasePath, API_PORT, WEB_ORIGIN: WEB_URL },
       reuseExistingServer: false,
       timeout: SERVER_TIMEOUT_MS,
     },

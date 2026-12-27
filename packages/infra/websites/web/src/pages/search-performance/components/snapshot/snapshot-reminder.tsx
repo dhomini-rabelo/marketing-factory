@@ -1,5 +1,5 @@
 import type { SearchSnapshotSummary } from '@/api/models/search-snapshot'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { countDaysSince, shouldShowReminder } from '@/pages/search-performance/utils/snapshot-reminder'
 
 type SnapshotReminderProps = {

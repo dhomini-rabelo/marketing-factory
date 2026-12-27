@@ -3,6 +3,7 @@ import { Channel } from '@/api/models/channel-analysis'
 import { GenericChannelPage } from '@/pages/channel/generic-channel-page'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
 import { LINKEDIN_CHANNEL } from '@/pages/channel/linkedin/utils/linkedin-channel'
+import { TiktokChannelPage } from '@/pages/channel/tiktok/tiktok-page'
 import { buildSeoPageTabPath } from '@/pages/seo/utils/seo-page-tabs'
 
 export function ChannelPage() {
@@ -11,6 +12,10 @@ export function ChannelPage() {
 
   if (channel === Channel.SITE_PRICING) {
     return <Navigate replace to={{ pathname: buildSeoPageTabPath(projectId, 'pesquisa-inicial'), search }} />
+  }
+
+  if (channel === Channel.TIKTOK) {
+    return <TiktokChannelPage />
   }
 
   return channel === LINKEDIN_CHANNEL ? <LinkedinChannelPage /> : <GenericChannelPage />

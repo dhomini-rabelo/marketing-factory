@@ -1,0 +1,1331 @@
+{
+  "collectedAt": "2026-12-26T15:03:10-03:00",
+  "status": "partial",
+  "profile": {
+    "status": "found",
+    "handle": "tldview",
+    "url": "https://x.com/tldview",
+    "handleSource": "official_site",
+    "handleEvidence": "Link oficial no site https://tldv.io aponta para https://x.com/tldview",
+    "displayName": "tl;dv",
+    "bio": "👩‍🚀 Catch up on meetings in minutes 🎮   Golden Kitty 2021 🏆",
+    "website": "https://tldv.io",
+    "joinedAt": "2020-02",
+    "followers": 9655,
+    "following": 99,
+    "totalPosts": 1460,
+    "countsApproximate": false,
+    "verification": "blue"
+  },
+  "period": {
+    "start": "2025-12-26",
+    "end": "2026-12-26"
+  },
+  "stages": {
+    "recent": "done",
+    "best": "done",
+    "inside": "done",
+    "conversations": "done",
+    "mentions": "done",
+    "people": "not_started"
+  },
+  "recent": {
+    "start": "2026-09-27",
+    "end": "2026-12-26",
+    "oldestPostRead": null,
+    "reachedLimit": false,
+    "wasInterrupted": false,
+    "isContinuous": true
+  },
+  "coverage": [
+    {
+      "start": "2025-12-26",
+      "end": "2026-03-25",
+      "quarter": 1,
+      "query": "from:tldview since:2025-12-26 until:2026-03-26",
+      "method": "top_tab",
+      "resultsRead": 2,
+      "valid": 2,
+      "status": "done",
+      "reachedLimit": false
+    },
+    {
+      "start": "2026-03-26",
+      "end": "2026-06-25",
+      "quarter": 2,
+      "query": "from:tldview since:2026-03-26 until:2026-06-26",
+      "method": "top_tab",
+      "resultsRead": 0,
+      "valid": 0,
+      "status": "confirmed_empty",
+      "reachedLimit": false
+    },
+    {
+      "start": "2026-06-26",
+      "end": "2026-09-25",
+      "quarter": 3,
+      "query": "from:tldview since:2026-06-26 until:2026-09-26",
+      "method": "top_tab",
+      "resultsRead": 0,
+      "valid": 0,
+      "status": "confirmed_empty",
+      "reachedLimit": false
+    },
+    {
+      "start": "2026-09-26",
+      "end": "2026-12-26",
+      "quarter": 4,
+      "query": "from:tldview since:2026-09-26 until:2026-12-27",
+      "method": "top_tab",
+      "resultsRead": 0,
+      "valid": 0,
+      "status": "confirmed_empty",
+      "reachedLimit": false
+    }
+  ],
+  "searchCheck": {
+    "status": "not_possible",
+    "expected": 0,
+    "found": 0
+  },
+  "themes": [
+    {
+      "name": "Lançamentos e produto",
+      "description": "Anúncios de lançamento e recursos do tl;dv, como o post fixado do lançamento para Zoom (2022)."
+    },
+    {
+      "name": "Respostas e interação com usuários",
+      "description": "Respostas da conta a posts e pedidos de usuários, único tipo de post próprio no período de 12 meses."
+    },
+    {
+      "name": "Comparativos e preço",
+      "description": "Menções de terceiros comparando tl;dv com Fireflies, Fathom, Notta e outros, com foco em preço e limites do plano grátis."
+    },
+    {
+      "name": "Suporte e privacidade",
+      "description": "Menções com reclamações de suporte, acesso à conta e exposição de registros de reuniões."
+    }
+  ],
+  "posts": [
+    {
+      "url": "https://x.com/tldview/status/1537330992305905664",
+      "publishedAt": "2022-06-16",
+      "source": "pinned",
+      "text": "What a BEAUTIFUL day to launch tl;dv for Zoom 🌤️\n\nNaturally we have a brand new video for you to enjoy on Product Hunt🐈 \n\nSome even say it’s pretty good 🤩 \n\nWhat do you think? \n\nP.S: Don’t forgot to show us some love by smashing that upvote button❤️ https://t.co/TeqreXGhwo https://t.co/OQD1bHIhG5",
+      "textPt": null,
+      "textTruncated": false,
+      "language": "en",
+      "format": "text",
+      "isThread": false,
+      "threadLength": null,
+      "videoDurationSeconds": null,
+      "theme": "Lançamentos e produto",
+      "opening": "announcement",
+      "ctaType": "other",
+      "cta": "Pede upvote no Product Hunt",
+      "links": [
+        {
+          "url": "https://www.producthunt.com/posts/tl-dv-for-zoom",
+          "destination": "other",
+          "placement": "post",
+          "offer": null
+        }
+      ],
+      "mentionedCompetitors": [],
+      "isPinned": true,
+      "isRepost": false,
+      "metrics": {
+        "views": 0,
+        "likes": 103,
+        "replies": 16,
+        "reposts": 10,
+        "bookmarks": 37
+      },
+      "metricsApproximate": false,
+      "opened": false,
+      "repliesRead": 0,
+      "imageText": null,
+      "structure": null,
+      "promise": null,
+      "whyItWorked": null,
+      "video": null
+    },
+    {
+      "url": "https://x.com/tldview/status/2028345727567466539",
+      "publishedAt": "2026-03-02",
+      "source": "search",
+      "text": "@… 🤭",
+      "textPt": null,
+      "textTruncated": false,
+      "language": "qme",
+      "format": "text",
+      "isThread": false,
+      "threadLength": null,
+      "videoDurationSeconds": null,
+      "theme": "Respostas e interação com usuários",
+      "opening": "other",
+      "ctaType": "none",
+      "cta": null,
+      "links": [],
+      "mentionedCompetitors": [],
+      "isPinned": false,
+      "isRepost": false,
+      "metrics": {
+        "views": 2419,
+        "likes": 5,
+        "replies": 1,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false,
+      "opened": true,
+      "repliesRead": 13,
+      "imageText": null,
+      "structure": "Resposta da marca a um post viral em japonês de um usuário que usou IA de atas numa videochamada com um amigo; só um emoji.",
+      "promise": null,
+      "whyItWorked": "A marca entrou numa conversa viral sobre atas de IA com uma reação leve; foi o post próprio com mais visualizações no período (2.419), e alguém respondeu brincando que a conta oficial tinha achado o post.",
+      "video": null
+    },
+    {
+      "url": "https://x.com/tldview/status/2012162013204512931",
+      "publishedAt": "2026-01-16",
+      "source": "search",
+      "text": "@… more to come here, more to come! granular auto-recording options based on who joined, meeting title, so much more!",
+      "textPt": "@… vem mais por aí, vem mais por aí! opções granulares de gravação automática com base em quem participou, no título da reunião e muito mais!",
+      "textTruncated": false,
+      "language": "en",
+      "format": "text",
+      "isThread": false,
+      "threadLength": null,
+      "videoDurationSeconds": null,
+      "theme": "Respostas e interação com usuários",
+      "opening": "announcement",
+      "ctaType": "none",
+      "cta": null,
+      "links": [],
+      "mentionedCompetitors": [],
+      "isPinned": false,
+      "isRepost": false,
+      "metrics": {
+        "views": 29,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false,
+      "opened": true,
+      "repliesRead": 3,
+      "imageText": null,
+      "structure": "Resposta da marca a um usuário que confirmou a chegada de um recurso pedido antes; anuncia melhorias seguintes de gravação automática.",
+      "promise": "Gravação automática granular por participante e por título da reunião.",
+      "whyItWorked": "Pouco alcance (29 visualizações, sem curtidas); funciona como acompanhamento de pedido de cliente, não como post de aquisição.",
+      "video": null
+    }
+  ],
+  "signals": [
+    {
+      "id": "s1",
+      "origin": "reply",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder t",
+      "quotePt": "Texto neutro no lugar de uma publ",
+      "language": "ja",
+      "date": "2026-03-03",
+      "sourceUrl": "https://x.com/i/status/2028345727567466539",
+      "brandReplied": false
+    },
+    {
+      "id": "s2",
+      "origin": "reply",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text st",
+      "quotePt": "Texto neutro no lugar de uma publ",
+      "language": "en",
+      "date": "2026-01-16",
+      "sourceUrl": "https://x.com/tldview/status/2012162013204512931",
+      "brandReplied": true
+    },
+    {
+      "id": "s3",
+      "origin": "reply",
+      "kind": "request",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text st",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neut",
+      "language": "en",
+      "date": "2025-11-11",
+      "sourceUrl": "https://x.com/tldview/status/2012162013204512931",
+      "brandReplied": true
+    },
+    {
+      "id": "s4",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Privacidade, segurança e consentimento",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text.",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro.",
+      "language": "en",
+      "date": "2026-04-22",
+      "sourceUrl": "https://x.com/i/status/1900000000000018374",
+      "brandReplied": null
+    },
+    {
+      "id": "s5",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Suporte e acesso à conta",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeho",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Text",
+      "language": "en",
+      "date": "2026-06-04",
+      "sourceUrl": "https://x.com/i/status/1900000000000024011",
+      "brandReplied": null
+    },
+    {
+      "id": "s6",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Comparação com alternativas",
+      "quote": "Neutral placeholder text standing in for a third party",
+      "quotePt": "Texto neutro no lugar de uma publicação d",
+      "language": "en",
+      "date": "2026-08-07",
+      "sourceUrl": "https://x.com/i/status/1900000000000032243",
+      "brandReplied": null
+    },
+    {
+      "id": "s7",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral p",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto",
+      "language": "en",
+      "date": "2026-08-07",
+      "sourceUrl": "https://x.com/i/status/1900000000000040827",
+      "brandReplied": null
+    },
+    {
+      "id": "s8",
+      "origin": "mention",
+      "kind": "request",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a",
+      "quotePt": "Texto neutro no lugar de uma publicação de um t",
+      "language": "en",
+      "date": "2026-09-29",
+      "sourceUrl": "https://x.com/i/status/1900000000000088071",
+      "brandReplied": null
+    },
+    {
+      "id": "s9",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text stand",
+      "quotePt": "Texto neutro no lu",
+      "language": "en",
+      "date": "2026-08-14",
+      "sourceUrl": "https://x.com/i/status/1900000000000092129",
+      "brandReplied": null
+    },
+    {
+      "id": "s10",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder te",
+      "quotePt": "Texto neutro no lugar de um",
+      "language": "en",
+      "date": "2026-04-03",
+      "sourceUrl": "https://x.com/i/status/1900000000000117622",
+      "brandReplied": null
+    },
+    {
+      "id": "s11",
+      "origin": "mention",
+      "kind": "question",
+      "topic": "Preço, plano gratuito e upgrade",
+      "quote": "Neutral placeholder text standing in for.",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Tex",
+      "language": "en",
+      "date": "2026-12-10",
+      "sourceUrl": "https://x.com/i/status/1900000000000135642",
+      "brandReplied": null
+    },
+    {
+      "id": "s12",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Suporte e acesso à conta",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a t",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publ",
+      "language": "en",
+      "date": "2026-10-13",
+      "sourceUrl": "https://x.com/i/status/1900000000000140132",
+      "brandReplied": null
+    },
+    {
+      "id": "s13",
+      "origin": "mention",
+      "kind": "question",
+      "topic": "Suporte e acesso à conta",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing i",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma pu",
+      "language": "en",
+      "date": "2026-03-05",
+      "sourceUrl": "https://x.com/i/status/1900000000000152463",
+      "brandReplied": null
+    },
+    {
+      "id": "s14",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standin",
+      "quotePt": "Texto neutro no lugar de uma publicação de",
+      "language": "en",
+      "date": "2026-09-07",
+      "sourceUrl": "https://x.com/i/status/1900000000000166766",
+      "brandReplied": null
+    },
+    {
+      "id": "s15",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third par",
+      "quotePt": "Texto neutro no lugar d",
+      "language": "en",
+      "date": "2026-06-02",
+      "sourceUrl": "https://x.com/i/status/1900000000000174255",
+      "brandReplied": null
+    },
+    {
+      "id": "s16",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Preço, plano gratuito e upgrade",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing i",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma p",
+      "language": "en",
+      "date": "2026-11-10",
+      "sourceUrl": "https://x.com/i/status/1900000000000192911",
+      "brandReplied": null
+    },
+    {
+      "id": "s17",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Privacidade, segurança e consentimento",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text s",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma public",
+      "language": "en",
+      "date": "2026-10-18",
+      "sourceUrl": "https://x.com/i/status/1900000000000208090",
+      "brandReplied": null
+    },
+    {
+      "id": "s18",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Privacidade, segurança e consentimento",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a t",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de um",
+      "language": "it",
+      "date": "2026-12-10",
+      "sourceUrl": "https://x.com/i/status/1900000000000213592",
+      "brandReplied": null
+    },
+    {
+      "id": "s19",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a.",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neu",
+      "language": "en",
+      "date": "2026-11-19",
+      "sourceUrl": "https://x.com/i/status/1900000000000232264",
+      "brandReplied": null
+    },
+    {
+      "id": "s20",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Comparação com alternativas",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma public",
+      "language": "en",
+      "date": "2026-12-10",
+      "sourceUrl": "https://x.com/i/status/1900000000000243411",
+      "brandReplied": null
+    },
+    {
+      "id": "s21",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third part",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro n",
+      "language": "ar",
+      "date": "2026-06-25",
+      "sourceUrl": "https://x.com/i/status/1900000000000277954",
+      "brandReplied": null
+    },
+    {
+      "id": "s22",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Recursos e casos de uso",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placehold",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação.",
+      "language": "en",
+      "date": "2026-03-08",
+      "sourceUrl": "https://x.com/i/status/1900000000000282741",
+      "brandReplied": null
+    },
+    {
+      "id": "s23",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Preço, plano gratuito e upgrade",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing",
+      "quotePt": "Texto neutro no lugar de uma publicação de.",
+      "language": "en",
+      "date": "2026-10-23",
+      "sourceUrl": "https://x.com/i/status/1900000000000295301",
+      "brandReplied": null
+    },
+    {
+      "id": "s24",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Comparação com alternativas",
+      "quote": "Neutral placeholder text standing in for a third party post..",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de",
+      "language": "ja",
+      "date": "2026-04-08",
+      "sourceUrl": "https://x.com/i/status/1900000000000321107",
+      "brandReplied": null
+    },
+    {
+      "id": "s25",
+      "origin": "mention",
+      "kind": "complaint",
+      "topic": "Privacidade, segurança e consentimento",
+      "quote": "Neutral placeholder text standing",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma.",
+      "language": "ja",
+      "date": "2026-08-11",
+      "sourceUrl": "https://x.com/i/status/1900000000000338810",
+      "brandReplied": null
+    },
+    {
+      "id": "s26",
+      "origin": "mention",
+      "kind": "praise",
+      "topic": "Qualidade de transcrição e resumo",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post..",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lug",
+      "language": "en",
+      "date": "2026-10-16",
+      "sourceUrl": "https://x.com/i/status/1900000000000349037",
+      "brandReplied": null
+    },
+    {
+      "id": "s27",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Comparação com alternativas",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral pl",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar d",
+      "language": "ja",
+      "date": "2026-12-24",
+      "sourceUrl": "https://x.com/i/status/1900000000000355260",
+      "brandReplied": null
+    },
+    {
+      "id": "s28",
+      "origin": "mention",
+      "kind": "objection",
+      "topic": "Privacidade, segurança e consentimento",
+      "quote": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a thir",
+      "quotePt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lu",
+      "language": "en",
+      "date": "2026-12-20",
+      "sourceUrl": "https://x.com/i/status/1900000000000361804",
+      "brandReplied": null
+    }
+  ],
+  "mentions": [
+    {
+      "url": "https://x.com/i/status/1900000000000018374",
+      "publishedAt": "2026-04-22",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text sta",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma public",
+      "language": "en",
+      "stance": "criticism",
+      "rivals": [],
+      "metrics": {
+        "views": 100,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000024011",
+      "publishedAt": "2026-06-04",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeho",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutr",
+      "language": "en",
+      "stance": "criticism",
+      "rivals": [
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 107,
+        "likes": 1,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000032243",
+      "publishedAt": "2026-08-07",
+      "text": "Neutral placeholder text standing in for a third party",
+      "textPt": "Texto neutro no lugar de uma publicação d",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Granola"
+      ],
+      "metrics": {
+        "views": 114,
+        "likes": 2,
+        "replies": 1,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000040827",
+      "publishedAt": "2026-08-07",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral p",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar d",
+      "language": "en",
+      "stance": "criticism",
+      "rivals": [
+        "Granola"
+      ],
+      "metrics": {
+        "views": 121,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000051150",
+      "publishedAt": "2026-03-18",
+      "text": "Neutral placeholde",
+      "textPt": "Texto neutro no lu",
+      "language": "und",
+      "stance": "neutral",
+      "rivals": [
+        "Granola",
+        "Cluely"
+      ],
+      "metrics": {
+        "views": 128,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000061120",
+      "publishedAt": "2026-07-16",
+      "text": "Neutral placeholder tex",
+      "textPt": "Texto neutro no lugar.",
+      "language": "it",
+      "stance": "neutral",
+      "rivals": [
+        "Read AI",
+        "Notta"
+      ],
+      "metrics": {
+        "views": 135,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000075285",
+      "publishedAt": "2026-09-01",
+      "text": "Neutral placeholder text.",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de.",
+      "language": "en",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 142,
+        "likes": 1,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000088071",
+      "publishedAt": "2026-09-29",
+      "text": "Neutral placeholder text standing in for a",
+      "textPt": "Texto neutro no lugar de uma publicação de um terc",
+      "language": "en",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 149,
+        "likes": 2,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000092129",
+      "publishedAt": "2026-08-14",
+      "text": "Neutral placeholder text stand",
+      "textPt": "Texto neutro no lugar de uma p",
+      "language": "en",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 156,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000105163",
+      "publishedAt": "2026-01-16",
+      "text": "Neutral placeholder text st",
+      "textPt": "Texto neutro no lugar de uma publ",
+      "language": "en",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 163,
+        "likes": 4,
+        "replies": 2,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000117622",
+      "publishedAt": "2026-04-03",
+      "text": "Neutral placeholder te",
+      "textPt": "Texto neutro no lugar de um",
+      "language": "en",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 170,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000122639",
+      "publishedAt": "2026-03-03",
+      "text": "Neutral placeholder t",
+      "textPt": "Texto neutro no lugar de uma publicação de um",
+      "language": "ja",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 177,
+        "likes": 1,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000135642",
+      "publishedAt": "2026-12-10",
+      "text": "Neutral placeholder text standing in for.",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Tex",
+      "language": "en",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 184,
+        "likes": 2,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000140132",
+      "publishedAt": "2026-10-13",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a t",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um t",
+      "language": "en",
+      "stance": "criticism",
+      "rivals": [],
+      "metrics": {
+        "views": 191,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000152463",
+      "publishedAt": "2026-03-05",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing i",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação.",
+      "language": "en",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 198,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000166766",
+      "publishedAt": "2026-09-07",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing.",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação",
+      "language": "en",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 205,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000174255",
+      "publishedAt": "2026-06-02",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third par",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro",
+      "language": "en",
+      "stance": "neutral",
+      "rivals": [
+        "Krisp"
+      ],
+      "metrics": {
+        "views": 212,
+        "likes": 1,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000183926",
+      "publishedAt": "2026-08-21",
+      "text": "Neutral placeholder.",
+      "textPt": "Texto neutro no lugar",
+      "language": "und",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 219,
+        "likes": 2,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000192911",
+      "publishedAt": "2026-11-10",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing i",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 226,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000208090",
+      "publishedAt": "2026-10-18",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text stan",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publica",
+      "language": "en",
+      "stance": "criticism",
+      "rivals": [],
+      "metrics": {
+        "views": 233,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000213592",
+      "publishedAt": "2026-12-10",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a th",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro.",
+      "language": "it",
+      "stance": "comparison",
+      "rivals": [
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 240,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000226096",
+      "publishedAt": "2026-01-18",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder t",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um t",
+      "language": "ja",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 247,
+        "likes": 1,
+        "replies": 2,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000232264",
+      "publishedAt": "2026-11-19",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a thi",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neu",
+      "language": "en",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 254,
+        "likes": 2,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000243411",
+      "publishedAt": "2026-12-10",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party p",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publica",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 261,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000250562",
+      "publishedAt": "2026-01-24",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder.",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação.",
+      "language": "ja",
+      "stance": "neutral",
+      "rivals": [],
+      "metrics": {
+        "views": 268,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000260505",
+      "publishedAt": "2026-12-05",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder te",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de",
+      "language": "ja",
+      "stance": "comparison",
+      "rivals": [],
+      "metrics": {
+        "views": 275,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000277954",
+      "publishedAt": "2026-06-25",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party p",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação",
+      "language": "ar",
+      "stance": "praise",
+      "rivals": [],
+      "metrics": {
+        "views": 282,
+        "likes": 1,
+        "replies": 1,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000282741",
+      "publishedAt": "2026-03-08",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma public",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Granola"
+      ],
+      "metrics": {
+        "views": 289,
+        "likes": 2,
+        "replies": 2,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000295301",
+      "publishedAt": "2026-10-23",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lug",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Fathom",
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 296,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000301542",
+      "publishedAt": "2026-06-21",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for.",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicaçã",
+      "language": "ja",
+      "stance": "comparison",
+      "rivals": [
+        "Notta",
+        "Rimo"
+      ],
+      "metrics": {
+        "views": 303,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000310815",
+      "publishedAt": "2026-07-27",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neut",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto",
+      "language": "ja",
+      "stance": "comparison",
+      "rivals": [
+        "Notta",
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 310,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000321107",
+      "publishedAt": "2026-04-08",
+      "text": "Neutral placeholder text standing in for a third party post..",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um",
+      "language": "ja",
+      "stance": "criticism",
+      "rivals": [
+        "Gemini"
+      ],
+      "metrics": {
+        "views": 317,
+        "likes": 1,
+        "replies": 2,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000338810",
+      "publishedAt": "2026-08-11",
+      "text": "Neutral placeholder text standing",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicaç",
+      "language": "ja",
+      "stance": "criticism",
+      "rivals": [],
+      "metrics": {
+        "views": 324,
+        "likes": 2,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000349037",
+      "publishedAt": "2026-10-16",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Ne",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma pub",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Fireflies.ai"
+      ],
+      "metrics": {
+        "views": 331,
+        "likes": 3,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000355260",
+      "publishedAt": "2026-12-24",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral pl",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neu",
+      "language": "ja",
+      "stance": "comparison",
+      "rivals": [
+        "Notta"
+      ],
+      "metrics": {
+        "views": 338,
+        "likes": 4,
+        "replies": 0,
+        "reposts": 0,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    },
+    {
+      "url": "https://x.com/i/status/1900000000000361804",
+      "publishedAt": "2026-12-20",
+      "text": "Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third party post. Neutral placeholder text standing in for a third p",
+      "textPt": "Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação de um terceiro. Texto neutro no lugar de uma publicação d",
+      "language": "en",
+      "stance": "comparison",
+      "rivals": [
+        "Fireflies.ai",
+        "Granola"
+      ],
+      "metrics": {
+        "views": 345,
+        "likes": 0,
+        "replies": 0,
+        "reposts": 1,
+        "bookmarks": 0
+      },
+      "metricsApproximate": false
+    }
+  ],
+  "mentionSearches": [
+    {
+      "query": "\"@tldview\" -from:tldview -is:retweet",
+      "status": "done",
+      "resultsRead": 19,
+      "valid": 18
+    },
+    {
+      "query": "\"tl;dv\" -from:tldview -is:retweet",
+      "status": "done",
+      "resultsRead": 18,
+      "valid": 16
+    },
+    {
+      "query": "(\"tl;dv\" OR tldv) (vs OR alternative OR alternativa) -from:tldview -is:retweet",
+      "status": "done",
+      "resultsRead": 2,
+      "valid": 2
+    }
+  ],
+  "positioning": {
+    "promise": {
+      "text": "Bio: recuperar o conteúdo das reuniões em minutos (\"Catch up on meetings in minutes\").",
+      "evidenceUrls": [
+        "https://x.com/tldview"
+      ]
+    },
+    "audience": null,
+    "proof": {
+      "text": "Bio cita o prêmio Golden Kitty 2021; o post fixado divulga o lançamento do tl;dv para Zoom no Product Hunt.",
+      "evidenceUrls": [
+        "https://x.com/tldview",
+        "https://x.com/tldview/status/1537330992305905664"
+      ]
+    },
+    "difference": null
+  },
+  "summary": [
+    {
+      "claim": "A conta @tldview está praticamente inativa no período: só 2 posts próprios em 12 meses (16/01/2026 e 02/03/2026), ambos respostas a usuários, e nenhum post desde 02/03/2026.",
+      "evidenceUrls": [
+        "https://x.com/tldview/status/2012162013204512931",
+        "https://x.com/tldview/status/2028345727567466539"
+      ],
+      "useForUs": "Há espaço para uma presença ativa no X; não há cadência de conteúdo da tl;dv para copiar neste período."
+    },
+    {
+      "claim": "As menções de terceiros comparam muito o tl;dv com Fireflies, Fathom, Notta e Granola, e apontam o limite do plano grátis (notas de IA só nas 10 primeiras reuniões) e o preço do Pro (US$ 18).",
+      "evidenceUrls": [
+        "https://x.com/i/status/1900000000000192911",
+        "https://x.com/i/status/1900000000000295301",
+        "https://x.com/i/status/1900000000000243411"
+      ],
+      "useForUs": "Deixar claros os limites do plano grátis e o preço, e preparar comparação direta com esses nomes."
+    },
+    {
+      "claim": "Há reclamações públicas de suporte lento ou sem resposta e de troca de e-mail da conta, incluindo ameaça de migrar para o Fireflies.",
+      "evidenceUrls": [
+        "https://x.com/i/status/1900000000000024011",
+        "https://x.com/i/status/1900000000000140132",
+        "https://x.com/i/status/1900000000000152463"
+      ],
+      "useForUs": "Suporte rápido e visível no X pode ser diferencial frente à tl;dv."
+    },
+    {
+      "claim": "Privacidade aparece como objeção: acusação de roubo de dados, relato de 181.874 registros de reuniões legíveis por outros usuários e preocupação com o bot como participante extra em chamadas com clientes.",
+      "evidenceUrls": [
+        "https://x.com/i/status/1900000000000018374",
+        "https://x.com/i/status/1900000000000208090",
+        "https://x.com/i/status/1900000000000361804"
+      ],
+      "useForUs": "Comunicar segurança, consentimento e controle de compartilhamento de forma explícita."
+    }
+  ],
+  "representatives": [],
+  "representativeSearch": {
+    "queries": [],
+    "profilesOpened": 0
+  },
+  "limits": {
+    "postsSeen": 94,
+    "notes": "Acesso direto ao X, sem navegador. App 127.0.0.1:7477: funcionou (via maquina-local). Contador salvo em ~/pesquisa-x/lidos.json. Espera de 8 s: não deu para testar (API). Contadores: funcionou (exatos, zero=0, nenhum null; post fixado 2022 veio com 0 views). Datas exatas: funcionou (created_at). Busca por período: funcionou (top_tab/relevancy; Q1=2, Q2-Q4=0; searchCheck not_possible sem posts recentes). Conversa/marca respondeu: funcionou (conversation_id). Vídeo: não deu para testar (sem vídeo nos abertos). Abrir por /i/status/{id}: funcionou por id. Afiliadas/Pessoas: etapa people amanhã.",
+    "missing": [
+      {
+        "field": "stages.people",
+        "reason": "Etapa people deixada para amanhã, conforme o plano do piloto."
+      },
+      {
+        "field": "recent.posts",
+        "reason": "Nenhum post de @tldview entre 2026-09-27 e 2026-12-26; o último post da conta é de 2026-03-02."
+      },
+      {
+        "field": "searchCheck",
+        "reason": "Não havia posts recentes (90 dias) para comparar com a busca do Q4; expected 0 e found 0."
+      },
+      {
+        "field": "posts.video",
+        "reason": "Nenhum dos posts abertos tinha vídeo. O vídeo do post fixado está no post citado de 2022 e não foi aberto."
+      },
+      {
+        "field": "positioning.audience",
+        "reason": "Bio e posts próprios do período não declaram público-alvo."
+      },
+      {
+        "field": "positioning.difference",
+        "reason": "Posts próprios do período não declaram diferencial frente a concorrentes."
+      },
+      {
+        "field": "posts[pinned].metrics.views",
+        "reason": "A API devolveu impression_count 0 para o post fixado de 2022; mantido 0 como veio."
+      }
+    ]
+  }
+}

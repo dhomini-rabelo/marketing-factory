@@ -1,14 +1,13 @@
-import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { ValueBar } from '@/pages/seo/components/seo-tab/value-bar'
 import { NotMeasured } from '@/pages/seo/components/overview/not-measured'
 import { cn } from '@/layout/utils/styles'
-import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import type { MetricCompetitor, OverviewColumn } from '@/pages/seo/utils/overview-columns'
 import { buildNotMeasuredReason } from '@/pages/seo/utils/overview-metrics'
 import { readProfileNumber } from '@/pages/seo/utils/seo-profile'
 
 type MetricCellProps = {
   column: OverviewColumn
-  competitor: SeoRoundCompetitor
+  competitor: MetricCompetitor
   isBest: boolean
   columnMax: number
 }

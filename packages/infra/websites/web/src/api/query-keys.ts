@@ -20,6 +20,12 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'seo', 'rounds', roundId] as const,
   seoCompetitor: (projectId: string, roundId: string, competitorName: string) =>
     ['projects', projectId, 'seo', 'rounds', roundId, 'competitors', competitorName] as const,
+  tiktokRounds: (projectId: string) => ['projects', projectId, 'tiktok', 'rounds'] as const,
+  tiktokRound: (projectId: string, roundId: string) =>
+    ['projects', projectId, 'tiktok', 'rounds', roundId] as const,
+  marketResearch: (projectId: string) => ['projects', projectId, 'market-research'] as const,
+  youtubeResearch: (projectId: string) => ['projects', projectId, 'youtube-research'] as const,
+  youtubeCollection: (projectId: string) => ['projects', projectId, 'youtube-collection'] as const,
   instagramCollections: (projectId: string) =>
     ['projects', projectId, 'instagram', 'collections'] as const,
   instagramCollection: (projectId: string, collectionId: string) =>
@@ -66,4 +72,11 @@ export const QUERY_KEYS = {
   searchSnapshots: (projectId: string) => ['projects', projectId, 'search-snapshots'] as const,
   searchSnapshot: (projectId: string, snapshotId: string) =>
     ['projects', projectId, 'search-snapshots', snapshotId] as const,
+  xRounds: (projectId: string) => ['projects', projectId, 'x', 'rounds'] as const,
+  xRound: (projectId: string, roundId: string) =>
+    ['projects', projectId, 'x', 'rounds', roundId] as const,
+  xIndicators: (projectId: string, roundId: string) =>
+    ['projects', projectId, 'x', 'rounds', roundId, 'indicators'] as const,
+  xCompetitor: (projectId: string, roundId: string, competitorName: string) =>
+    ['projects', projectId, 'x', 'rounds', roundId, 'competitors', competitorName] as const,
 }

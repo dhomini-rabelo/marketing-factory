@@ -29,3 +29,8 @@ export function formatDate(isoDate: string, now: Date = new Date()): string {
   if (isSameDay(date, yesterday)) return `ontem, ${formatTime(date)}`
   return `${padTwoDigits(date.getDate())} ${MONTH_LABELS[date.getMonth()]}`
 }
+
+export function formatCalendarDay(calendarDate: string): string {
+  const [, month, day] = calendarDate.split('-')
+  return `${day} ${MONTH_LABELS[Number(month) - 1]}`
+}

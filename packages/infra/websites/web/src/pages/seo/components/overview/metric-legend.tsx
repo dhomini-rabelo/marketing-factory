@@ -1,14 +1,15 @@
-import type { SeoRoundCompetitor } from '@/api/models/seo'
 import { ConfidenceMark } from '@/pages/seo/components/overview/confidence-mark'
-import type { OverviewColumn } from '@/pages/seo/utils/overview-columns'
+import { SEO_CONFIDENCE_TEXTS, type ConfidenceTexts } from '@/pages/seo/utils/overview-confidence'
+import type { MetricCompetitor, OverviewColumn } from '@/pages/seo/utils/overview-columns'
 import { listNotMeasured } from '@/pages/seo/utils/overview-metrics'
 
 type MetricLegendProps = {
-  competitors: SeoRoundCompetitor[]
+  competitors: MetricCompetitor[]
   columns: OverviewColumn[]
+  confidenceTexts?: ConfidenceTexts
 }
 
-export function MetricLegend({ competitors, columns }: MetricLegendProps) {
+export function MetricLegend({ competitors, columns, confidenceTexts = SEO_CONFIDENCE_TEXTS }: MetricLegendProps) {
   const notMeasured = listNotMeasured(competitors, columns)
   const canCompare = competitors.length > 1
 
@@ -20,8 +21,9 @@ export function MetricLegend({ competitors, columns }: MetricLegendProps) {
         </span>
       )}
       <span>
-        Confiança: <ConfidenceMark level="high" /> alta, leitura direta <ConfidenceMark level="medium" /> média, regra de URL ou
-        amostra <ConfidenceMark level="low" /> baixa, julgamento
+        Confiança: <ConfidenceMark level="high" hint={confidenceTexts.hints.high} /> alta, {confidenceTexts.legend.high}{' '}
+        <ConfidenceMark level="medium" hint={confidenceTexts.hints.medium} /> média, {confidenceTexts.legend.medium}{' '}
+        <ConfidenceMark level="low" hint={confidenceTexts.hints.low} /> baixa, {confidenceTexts.legend.low}
       </span>
       {notMeasured.length > 0 && (
         <span className="basis-full">

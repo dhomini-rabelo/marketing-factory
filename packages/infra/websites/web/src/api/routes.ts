@@ -36,6 +36,18 @@ export const API_ROUTES = {
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
+  tiktok: {
+    rounds: (projectId: string) => `/projects/${projectId}/channels/tiktok/rounds`,
+    round: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/tiktok/rounds/${roundId}`,
+  },
+  marketResearch: {
+    detail: (projectId: string) => `/projects/${projectId}/market-research`,
+  },
+  youtube: {
+    research: (projectId: string) => `/projects/${projectId}/youtube-research`,
+    collection: (projectId: string) => `/projects/${projectId}/youtube-research/collection`,
+  },
   instagram: {
     collections: (projectId: string) => `/projects/${projectId}/channels/instagram/collections`,
     collection: (projectId: string, collectionId: string) =>
@@ -63,5 +75,14 @@ export const API_ROUTES = {
     list: (projectId: string) => `/projects/${projectId}/search-snapshots`,
     detail: (projectId: string, snapshotId: string) =>
       `/projects/${projectId}/search-snapshots/${snapshotId}`,
+  },
+  xResearch: {
+    rounds: (projectId: string) => `/projects/${projectId}/channels/x/rounds`,
+    round: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}`,
+    indicators: (projectId: string, roundId: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}/indicators`,
+    competitor: (projectId: string, roundId: string, competitorName: string) =>
+      `/projects/${projectId}/channels/x/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
 }

@@ -26,7 +26,7 @@ import {
   POST_CALENDAR_DOCUMENT_TITLE,
 } from '../src/layout/utils/prompts/document-titles'
 import { HOT_NEWS_WINDOW_DAYS } from '../src/layout/utils/prompts/hot-news-limits'
-import { formatCalendarDate } from '../src/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '../src/layout/utils/format-calendar-date'
 
 const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
 const HEADER_ROW_COUNT = 1

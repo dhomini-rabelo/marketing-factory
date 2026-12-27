@@ -7,18 +7,30 @@ import {
   InstagramBlockTruncatedError,
   InstagramCollectionAlreadyOpenError,
   InstagramPartAlreadySavedError,
+  MarketResearchChaptersMissingError,
+  MarketResearchHomeMarketMismatchError,
   NoActiveCompetitorsError,
   SeoCompetitorAlreadySavedError,
   SeoDocumentAlreadySavedError,
+  TiktokRoundRejectedError,
 } from '@domain/competitor-analysis'
 import { FieldErrorCode, FieldIssue, FieldsValidationError } from '@domain/projects'
 import { HttpStatus } from '@modules/utils'
 import {
+  describeBodyTooLarge,
   describeFieldIssue,
   describeFieldIssues,
+  describeHomeMarketMismatch,
+  describeMarketResearchChaptersMissing,
   describeNoActiveCompetitors,
   describeNotFound,
+  describeTiktokRuleIssue,
+  FieldIssueHttp,
 } from '@infra/http/services/error-messages'
+import { ResearchSchemaError } from '@infra/http/routes/research/research-schema-error'
+import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
+
+const BYTES_PER_MEGABYTE = 1024 * 1024
 
 export type ErrorBody = {
   error: {
@@ -33,7 +45,7 @@ export type ErrorBody = {
 
 export function errorHandler(
   error: unknown,
-  _request: Request,
+  request: Request,
   response: Response,
   _next: NextFunction,
 ) {
@@ -43,8 +55,38 @@ export function errorHandler(
     return sendValidationError(response, error.fields)
   }
 
+  if (error instanceof TiktokRoundBodyError) {
+    return sendTiktokRoundRejection(response, error.fields)
+  }
+
+  if (error instanceof TiktokRoundRejectedError) {
+    return sendTiktokRoundRejection(response, error.fields.map(describeTiktokRuleIssue))
+  }
+
   if (error instanceof ZodError) {
     return sendValidationError(response, listSchemaIssues(error))
+  }
+
+  if (error instanceof ResearchSchemaError) {
+    return sendSchemaError(response, error.schemaError)
+  }
+
+  if (error instanceof MarketResearchChaptersMissingError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_CHAPTERS_MISSING',
+        message: describeMarketResearchChaptersMissing(error.missingChapters),
+      },
+    })
+  }
+
+  if (error instanceof MarketResearchHomeMarketMismatchError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'MARKET_RESEARCH_HOME_MARKET_MISMATCH',
+        message: describeHomeMarketMismatch(error.savedHomeMarket),
+      },
+    })
   }
 
   if (error instanceof DomainError && error.response.errorType === DangerErrors.NOT_FOUND) {
@@ -140,7 +182,7 @@ export function errorHandler(
     return sendError(response, HttpStatus.PAYLOAD_TOO_LARGE, {
       error: {
         code: 'PAYLOAD_TOO_LARGE',
-        message: 'Request body is larger than 1 MB, split the content into smaller parts',
+        message: describeBodyTooLarge(request.path, readBodyLimitInMegabytes(error)),
       },
     })
   }
@@ -172,6 +214,33 @@ function sendValidationError(response: Response, issues: FieldIssue[]) {
   })
 }
 
+function sendTiktokRoundRejection(response: Response, fields: FieldIssueHttp[]) {
+  return sendError(response, HttpStatus.BAD_REQUEST, {
+    error: { code: 'TIKTOK_ROUND_REJECTED', message: describeFieldIssues(fields), fields },
+  })
+}
+
+function sendSchemaError(response: Response, error: ZodError) {
+  const fields = error.issues.flatMap((issue) => {
+    const paths =
+      issue.code === 'unrecognized_keys' ? issue.keys.map((key) => [...issue.path, key]) : [issue.path]
+
+    return paths.map((path) => {
+      const field = formatIssuePath(path)
+
+      return { field, code: issue.code.toUpperCase(), message: `${field}: ${issue.message}` }
+    })
+  })
+
+  return sendError(response, HttpStatus.BAD_REQUEST, {
+    error: {
+      code: 'VALIDATION_ERROR',
+      message: `Invalid fields: ${fields.map(({ field }) => field).join(', ')}`,
+      fields,
+    },
+  })
+}
+
 export function listSchemaIssues(error: ZodError): FieldIssue[] {
   const fields = new Set(
     error.issues.flatMap((issue) =>
@@ -184,7 +253,7 @@ export function listSchemaIssues(error: ZodError): FieldIssue[] {
   return [...fields].map((field) => ({ field, code: FieldErrorCode.REQUIRED }))
 }
 
-function formatIssuePath(path: PropertyKey[]): string {
+export function formatIssuePath(path: PropertyKey[]): string {
   if (path.length === 0) {
     return 'body'
   }
@@ -196,6 +265,12 @@ function formatIssuePath(path: PropertyKey[]): string {
 
     return position === 0 ? String(segment) : `${formatted}.${String(segment)}`
   }, '')
+}
+
+function readBodyLimitInMegabytes(error: unknown): number {
+  const { limit } = error as { limit: number }
+
+  return limit / BYTES_PER_MEGABYTE
 }
 
 function readBodyParserErrorType(error: unknown): string | undefined {

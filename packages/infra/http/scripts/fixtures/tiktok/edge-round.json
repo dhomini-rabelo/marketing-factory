@@ -1,0 +1,1680 @@
+{
+  "collectedAt": "2026-12-20",
+  "queries": [
+    {
+      "number": 1,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 2,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 3,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 4,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 5,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 6,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 7,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 8,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 9,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 10,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 11,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 12,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 13,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 14,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 15,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 16,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 17,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 18,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 19,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 20,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 21,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 22,
+      "status": "notSeen",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "number": 23,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 24,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 25,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 26,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 27,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 28,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 29,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 30,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 31,
+      "status": "done",
+      "reason": null
+    },
+    {
+      "number": 32,
+      "status": "notSeen",
+      "reason": "a ferramenta não permite escolher o país"
+    },
+    {
+      "number": 33,
+      "status": "notSeen",
+      "reason": "a ferramenta não permite escolher o país"
+    }
+  ],
+  "notCollected": [
+    {
+      "item": "Formato: carrossel",
+      "reason": "o Creative Center não mostra este formato"
+    },
+    {
+      "item": "Biblioteca Comercial",
+      "reason": "o Brasil não aparece nesta ferramenta"
+    },
+    {
+      "item": "Página de avaliações da tl;dv",
+      "reason": "o site bloqueou"
+    },
+    {
+      "item": "Creator Search Insights, temas do exterior",
+      "reason": "a ferramenta não permite escolher o país"
+    }
+  ],
+  "web": {
+    "pages": [
+      {
+        "url": "https://example.com/bordas/uso",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tamanho-a",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tamanho-b",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/alternativa",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/frase",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/vocabulario",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/trava",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-promessa",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-publico",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-idioma",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-precos",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tldv-precos-antigos",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/fireflies-promessa",
+        "competitor": "Fireflies.ai",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/fireflies-idioma",
+        "competitor": "Fireflies.ai",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tactiq/inicio",
+        "competitor": "Tactiq",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/tactiq/carreiras",
+        "competitor": "Tactiq",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/avaliacoes-bloqueadas",
+        "competitor": "tl;dv",
+        "opened": false
+      },
+      {
+        "url": "https://example.com/bordas/tldv-tiktok",
+        "competitor": "tl;dv",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/critica",
+        "competitor": "Fireflies.ai",
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/alcance",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/assunto",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/caso",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/medida",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/video-v1",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/video-v2",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/estudo-curto",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/perfil",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/lista",
+        "competitor": null,
+        "opened": true
+      },
+      {
+        "url": "https://example.com/bordas/ata-no-brasil",
+        "competitor": null,
+        "opened": true
+      }
+    ],
+    "searches": [
+      {
+        "text": "Tactiq TikTok",
+        "competitor": "Tactiq"
+      },
+      {
+        "text": "tl;dv TikTok",
+        "competitor": "tl;dv"
+      },
+      {
+        "text": "ata de reunião TikTok Brasil",
+        "competitor": null
+      }
+    ],
+    "notSearched": [
+      {
+        "item": "Fóruns brasileiros sobre ata de reunião",
+        "reason": "limite atingido"
+      }
+    ]
+  },
+  "summary": {
+    "opening": {
+      "question": "O que aprendemos sobre o TikTok desta categoria?",
+      "answers": {
+        "brazil": "A ata é o tema que se repete, com amostra pequena.",
+        "abroad": "As fontes discordam sobre tamanho e duração."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "Pouca evidência em todos os capítulos.",
+      "unknowns": []
+    },
+    "conclusions": [
+      {
+        "id": "c-1",
+        "text": "O tema da ata é o que se repete no que foi visto no Brasil.",
+        "markets": [
+          "brazil"
+        ],
+        "certainty": "baixa",
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: um texto brasileiro descreve o trabalho de escrever a ata.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/ata-no-brasil",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "brazil",
+            "warnings": [],
+            "chapterId": "conteudo"
+          },
+          {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "Creative Center",
+            "queryNumber": 26,
+            "collectedAt": "2026-12-20",
+            "url": null,
+            "example": false,
+            "chapterId": "conteudo"
+          }
+        ]
+      },
+      {
+        "id": "c-2",
+        "text": "Há poucos criadores brasileiros para o assunto.",
+        "markets": [
+          "brazil"
+        ],
+        "certainty": "baixa",
+        "evidences": [
+          {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "TikTok One",
+            "queryNumber": 5,
+            "collectedAt": "2026-12-20",
+            "url": null,
+            "example": false,
+            "chapterId": "criadores"
+          },
+          {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "TikTok One",
+            "queryNumber": 6,
+            "collectedAt": "2026-12-20",
+            "url": null,
+            "example": false,
+            "chapterId": "criadores"
+          }
+        ]
+      },
+      {
+        "id": "c-3",
+        "text": "As fontes não concordam sobre o tamanho do mercado.",
+        "markets": [
+          "abroad"
+        ],
+        "certainty": "baixa",
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: estimativa de US$ 1,2 bilhão para 2024.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tamanho-a",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": [],
+            "chapterId": "mercado"
+          },
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: estimativa de US$ 3,4 bilhões para 2025.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tamanho-b",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": [],
+            "chapterId": "mercado"
+          }
+        ]
+      }
+    ],
+    "explanation": "São 3 conclusões porque a evidência desta rodada não sustenta mais: poucas páginas e poucos itens."
+  },
+  "market": {
+    "opening": null,
+    "usage": [
+      {
+        "dimension": "situação",
+        "label": "Reunião online de vendas",
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: o uso aparece em reuniões de vendas.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/uso",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ]
+      }
+    ],
+    "sizes": [
+      {
+        "scope": "Software de transcrição de reuniões, mundo",
+        "year": "2024",
+        "value": "US$ 1,2 bilhão",
+        "projection": "não achado nas páginas abertas",
+        "growth": "não achado nas páginas abertas",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: estimativa de US$ 1,2 bilhão para 2024.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/tamanho-a",
+          "publishedAt": "2024-08-01",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": [
+            "fonte interessada"
+          ]
+        }
+      },
+      {
+        "scope": "Software de transcrição de reuniões, mundo",
+        "year": "2025",
+        "value": "US$ 3,4 bilhões",
+        "projection": "não achado nas páginas abertas",
+        "growth": "não achado nas páginas abertas",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: estimativa de US$ 3,4 bilhões para 2025.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/tamanho-b",
+          "publishedAt": "2025-10-15",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": [
+            "fonte interessada"
+          ]
+        }
+      }
+    ],
+    "alternatives": [
+      {
+        "name": "Anotar à mão",
+        "feature": "Ata escrita por quem participa",
+        "plan": "sem custo",
+        "portuguese": "sim",
+        "limit": "depende de alguém escrever",
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: muita gente ainda anota à mão.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/alternativa",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "subject": "gravação de reunião",
+        "point": "Avisar quem participa antes de gravar",
+        "origin": "guia oficial",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: o guia pede aviso antes da gravação.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/regra",
+          "publishedAt": null,
+          "readAt": "2026-11-10",
+          "market": "brazil",
+          "warnings": [
+            "reaproveitado"
+          ]
+        }
+      }
+    ]
+  },
+  "customers": {
+    "opening": {
+      "question": "Capítulo de apoio ao TikTok: o que os clientes querem, do que reclamam e com que palavras?",
+      "answers": {
+        "brazil": "Sem frase brasileira achada.",
+        "abroad": "A voz achada fala de parar de anotar."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "Só há voz do exterior.",
+      "unknowns": [
+        {
+          "item": "Frase de cliente do Brasil: não achado nas páginas abertas",
+          "searchedIn": "duas buscas em português"
+        }
+      ]
+    },
+    "points": [
+      {
+        "kind": "desejo",
+        "market": "brazil",
+        "summary": "Sem frase brasileira achada",
+        "brandsSeen": null,
+        "quotes": []
+      },
+      {
+        "kind": "desejo",
+        "market": "abroad",
+        "summary": "Participar da conversa sem anotar",
+        "brandsSeen": 1,
+        "quotes": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "I stopped taking notes in calls.",
+            "translation": "Parei de anotar nas chamadas.",
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/frase",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": [
+              "frase não conferida"
+            ],
+            "product": "Otter.ai"
+          }
+        ]
+      }
+    ],
+    "vocabulary": [
+      {
+        "expression": "note taker",
+        "market": "abroad",
+        "usedBy": "cliente",
+        "reveals": "Chamam a ferramenta de anotador",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: o termo aparece em avaliações.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/vocabulario",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": []
+        }
+      }
+    ],
+    "blockers": [
+      {
+        "origin": "web",
+        "kind": "fact",
+        "statement": "Exemplo: há quem não queira um robô na chamada.",
+        "translation": null,
+        "sourceName": "Página de exemplo",
+        "url": "https://example.com/bordas/trava",
+        "publishedAt": null,
+        "readAt": "2026-12-24",
+        "market": "abroad",
+        "warnings": []
+      }
+    ]
+  },
+  "competitors": {
+    "opening": {
+      "question": "Quem já disputa esse cliente, e prometendo o quê?",
+      "answers": {
+        "brazil": "Não achei caso brasileiro de concorrente no TikTok.",
+        "abroad": "Há um caso publicado pela tl;dv e nada achado da Tactiq."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "Poucas páginas e nenhum anúncio anotado.",
+      "unknowns": []
+    },
+    "sheets": [
+      {
+        "name": "tl;dv",
+        "summary": {
+          "promise": "Ata automática",
+          "portuguese": "sim",
+          "price": "plano grátis e pago por pessoa"
+        },
+        "priceNote": "A moeda e o preço podem mudar conforme o país.",
+        "certainty": "média, só páginas da própria marca",
+        "unknown": "Quanto cresce no Brasil",
+        "promise": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página promete ata automática.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-promessa",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "audience": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página fala com times de vendas.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-publico",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "portuguese": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página lista o português.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-idioma",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "prices": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página de preços mostra um plano grátis e um pago por 10 dólares por pessoa ao mês.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-precos",
+            "publishedAt": "2026-11-20",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          },
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: outra página mostra o mesmo plano pago por 18 dólares por pessoa ao mês.",
+            "translation": null,
+            "sourceName": "Outra página de exemplo",
+            "url": "https://example.com/bordas/tldv-precos-antigos",
+            "publishedAt": "2025-08-05",
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "proofs": [],
+        "praises": [],
+        "complaints": [],
+        "acquisition": []
+      },
+      {
+        "name": "Fireflies.ai",
+        "summary": {
+          "promise": "Resumo da reunião",
+          "portuguese": "sim",
+          "price": "preço não visto"
+        },
+        "priceNote": null,
+        "certainty": "baixa, a página não mostrou o valor",
+        "unknown": "O preço cobrado no Brasil",
+        "promise": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página promete resumo da reunião.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/fireflies-promessa",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "audience": [],
+        "portuguese": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página lista o português.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/fireflies-idioma",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ],
+        "prices": [],
+        "proofs": [],
+        "praises": [],
+        "complaints": [],
+        "acquisition": []
+      },
+      {
+        "name": "Tactiq",
+        "summary": {
+          "promise": "não achado nas páginas abertas",
+          "portuguese": "não achado nas páginas abertas",
+          "price": "não achado nas páginas abertas"
+        },
+        "priceNote": null,
+        "certainty": "baixa, nada achado",
+        "unknown": "Tudo: não achado nas páginas abertas",
+        "promise": [],
+        "audience": [],
+        "portuguese": [],
+        "prices": [],
+        "proofs": [],
+        "praises": [],
+        "complaints": [],
+        "acquisition": []
+      }
+    ],
+    "onTikTok": [
+      {
+        "brand": "tl;dv",
+        "status": "caso publicado",
+        "address": "@tldv.io",
+        "whatItDoes": "Publica esquetes de escritório",
+        "numbers": null,
+        "declaredBy": null,
+        "searchedIn": "site da marca e entrevista",
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: uma entrevista descreve esquetes da marca.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-tiktok",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ]
+      },
+      {
+        "brand": "Tactiq",
+        "status": "não achado",
+        "address": {
+          "missing": "não achado nas páginas abertas"
+        },
+        "whatItDoes": null,
+        "numbers": null,
+        "declaredBy": null,
+        "searchedIn": "https://example.com/bordas/tactiq/inicio e https://example.com/bordas/tactiq/carreiras",
+        "evidences": []
+      }
+    ],
+    "ads": [],
+    "promises": [
+      {
+        "promise": "Ata automática",
+        "reach": "vários",
+        "brands": [
+          "tl;dv",
+          "Fireflies.ai"
+        ],
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: a página promete ata automática.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/tldv-promessa",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ]
+      }
+    ],
+    "brazil": [
+      {
+        "name": "Tactiq",
+        "site": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "priceInReais": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "transcription": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "support": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "brazilianCustomer": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        }
+      }
+    ],
+    "criticisms": [
+      {
+        "criticism": "Robô visível na chamada",
+        "strength": "vista uma vez",
+        "brands": [
+          "Fireflies.ai"
+        ],
+        "evidences": [
+          {
+            "origin": "web",
+            "kind": "fact",
+            "statement": "Exemplo: uma avaliação reclama do robô na chamada.",
+            "translation": null,
+            "sourceName": "Página de exemplo",
+            "url": "https://example.com/bordas/critica",
+            "publishedAt": null,
+            "readAt": "2026-12-24",
+            "market": "abroad",
+            "warnings": []
+          }
+        ]
+      }
+    ]
+  },
+  "channel": {
+    "opening": {
+      "question": "Quem está no TikTok e software vende ali?",
+      "answers": {
+        "brazil": "Não achei caso brasileiro de software que cresceu pelo TikTok.",
+        "abroad": "Há um caso contado pela própria marca."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "O caso é contado por quem vende o produto.",
+      "unknowns": [
+        {
+          "item": "Caso brasileiro: não achado nas páginas abertas",
+          "searchedIn": "três buscas em português"
+        }
+      ]
+    },
+    "reach": [
+      {
+        "topic": "alcance",
+        "market": "brazil",
+        "title": "O TikTok é usado por adultos no Brasil",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: um relatório estima o alcance entre adultos.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/alcance",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "brazil",
+          "warnings": []
+        }
+      }
+    ],
+    "trending": [
+      {
+        "subject": "rotina de trabalho",
+        "market": "abroad",
+        "measured": "menções em uma matéria",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: a matéria cita vídeos de rotina de trabalho.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/assunto",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": []
+        }
+      }
+    ],
+    "cases": [
+      {
+        "company": "tl;dv",
+        "measured": "visualizações de um vídeo",
+        "forBusinesses": "software para empresas",
+        "toldBy": "a própria marca",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: a marca conta o resultado de um vídeo.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/caso",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": [
+            "fonte interessada"
+          ]
+        }
+      }
+    ],
+    "measures": [
+      {
+        "topic": "duração",
+        "finding": "Os dois estudos apontam durações diferentes",
+        "sample": null,
+        "measuredBy": "empresas de ferramentas de redes sociais",
+        "doesNotProve": "Nada sobre o Brasil.",
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: a duração que mais rende muda entre estudos.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/medida",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": []
+        }
+      }
+    ]
+  },
+  "content": {
+    "opening": {
+      "question": "Do que a categoria fala e como?",
+      "answers": {
+        "brazil": "Só há 4 itens anotados, pouco para comparar.",
+        "abroad": "Os temas não foram coletados e os estudos discordam."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "Amostra pequena e nenhum estudo do Brasil.",
+      "unknowns": []
+    },
+    "describedVideos": [
+      {
+        "id": "V1",
+        "account": null,
+        "brand": null,
+        "market": "abroad",
+        "group": "trabalho",
+        "opening": null,
+        "openingKind": null,
+        "scene": "Duas pessoas discutem quem anota a reunião",
+        "format": "cena de escritório",
+        "whoAppears": null,
+        "duration": null,
+        "numbers": null,
+        "declaredBy": null,
+        "paid": null,
+        "banned": null,
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: Duas pessoas discutem quem anota a reunião.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/video-v1",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": []
+        }
+      },
+      {
+        "id": "V2",
+        "account": null,
+        "brand": null,
+        "market": "unstated",
+        "group": "vetado",
+        "opening": null,
+        "openingKind": null,
+        "scene": "Criador promete gravar a reunião sem avisar ninguém",
+        "format": "cena de escritório",
+        "whoAppears": null,
+        "duration": "15 s",
+        "numbers": null,
+        "declaredBy": null,
+        "paid": null,
+        "banned": {
+          "by": "regra de publicidade da plataforma",
+          "reason": "incentiva gravar sem consentimento",
+          "country": "Estados Unidos"
+        },
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: Criador promete gravar a reunião sem avisar ninguém.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/video-v2",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "unstated",
+          "warnings": []
+        }
+      }
+    ],
+    "themes": {
+      "brazil": [
+        {
+          "term": "ata de reunião",
+          "popularity": "alta",
+          "lowSupply": true,
+          "contentTheme": "ata automática da reunião",
+          "evidence": {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "Creator Search Insights",
+            "queryNumber": 30,
+            "collectedAt": "2026-12-20",
+            "url": null,
+            "example": true
+          }
+        }
+      ],
+      "abroad": {
+        "missing": "a ferramenta não permite escolher o país"
+      }
+    },
+    "ads": [
+      {
+        "id": "ad-1",
+        "market": "brazil",
+        "advertiser": "tl;dv",
+        "opening": "Quem vai escrever a ata desta vez?",
+        "callToAction": "testar grátis",
+        "likes": {
+          "missing": "o anúncio não mostra curtidas"
+        },
+        "clickRank": "20% com mais cliques",
+        "sheet": {
+          "onScreenText": "A ata já está pronta",
+          "about": "Pergunta quem fica com a ata e mostra o resumo pronto",
+          "theme": {
+            "kind": "hypothesis",
+            "text": "ata automática da reunião"
+          },
+          "pain": {
+            "kind": "hypothesis",
+            "text": "perder tempo escrevendo a ata"
+          },
+          "promise": {
+            "kind": "hypothesis",
+            "text": "ata pronta sem trabalho"
+          },
+          "mediaFormat": "vídeo",
+          "videoType": "demonstração",
+          "tone": "informal",
+          "humor": "não",
+          "speaker": "não dá para saber",
+          "productEarly": "sim"
+        },
+        "evidence": {
+          "origin": "annotation",
+          "kind": "fact",
+          "tool": "Creative Center",
+          "queryNumber": 24,
+          "collectedAt": "2026-12-20",
+          "url": "https://example.com/bordas/anuncios/1",
+          "example": true
+        }
+      },
+      {
+        "id": "ad-2",
+        "market": "brazil",
+        "advertiser": "Fireflies.ai",
+        "opening": "Sua reunião acabou e a ata também.",
+        "callToAction": "saber mais",
+        "likes": "800",
+        "clickRank": {
+          "missing": "a ferramenta não mostrou a faixa de cliques"
+        },
+        "sheet": {
+          "onScreenText": "Ata no fim da chamada",
+          "about": "Mostra a ata aparecendo no fim da chamada",
+          "theme": {
+            "kind": "hypothesis",
+            "text": "ata automática da reunião"
+          },
+          "pain": {
+            "kind": "hypothesis",
+            "text": "perder tempo escrevendo a ata"
+          },
+          "promise": {
+            "kind": "hypothesis",
+            "text": "ata pronta sem trabalho"
+          },
+          "mediaFormat": "vídeo",
+          "videoType": "demonstração",
+          "tone": "neutro",
+          "humor": "não",
+          "speaker": "só a tela",
+          "productEarly": "sim"
+        },
+        "evidence": {
+          "origin": "annotation",
+          "kind": "fact",
+          "tool": "Creative Center",
+          "queryNumber": 25,
+          "collectedAt": "2026-12-20",
+          "url": "https://example.com/bordas/anuncios/2",
+          "example": true
+        }
+      },
+      {
+        "id": "ad-3",
+        "market": "abroad",
+        "advertiser": "Otter.ai",
+        "opening": "Stop typing during meetings.",
+        "callToAction": "testar grátis",
+        "likes": "1,1 mil",
+        "clickRank": "30% com mais cliques",
+        "sheet": {
+          "onScreenText": "Stop typing",
+          "about": "Pessoa para de digitar e olha para quem fala",
+          "theme": {
+            "kind": "hypothesis",
+            "text": "prestar atenção na conversa"
+          },
+          "pain": {
+            "kind": "hypothesis",
+            "text": "não conseguir ouvir e anotar ao mesmo tempo"
+          },
+          "promise": {
+            "kind": "hypothesis",
+            "text": "participar sem anotar"
+          },
+          "mediaFormat": "vídeo",
+          "videoType": "pessoa falando",
+          "tone": "informal",
+          "humor": "não",
+          "speaker": "ator",
+          "productEarly": "sim"
+        },
+        "evidence": {
+          "origin": "annotation",
+          "kind": "fact",
+          "tool": "Creative Center",
+          "queryNumber": 27,
+          "collectedAt": "2026-12-20",
+          "url": "https://example.com/bordas/anuncios/3",
+          "example": true
+        }
+      }
+    ],
+    "hashtags": {
+      "brazil": [
+        {
+          "tag": "#atadereuniao",
+          "note": "Aparece em vídeos de rotina",
+          "evidence": {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "Creative Center",
+            "queryNumber": 26,
+            "collectedAt": "2026-12-20",
+            "url": null,
+            "example": false
+          }
+        }
+      ],
+      "abroad": []
+    },
+    "studies": [
+      {
+        "measured": "Duração e desempenho do vídeo",
+        "numbers": "vídeos de menos de 20 segundos seguram mais a atenção",
+        "sample": "amostra declarada pelo autor",
+        "country": "global, sem o Brasil",
+        "period": "2025",
+        "sourceName": "Estudo de exemplo",
+        "url": "https://example.com/bordas/estudo-curto",
+        "sellsRelated": "vende ferramenta de redes sociais",
+        "readAt": "2026-12-24",
+        "reused": false,
+        "offline": false
+      },
+      {
+        "measured": "Duração e desempenho do vídeo",
+        "numbers": "vídeos de mais de 60 segundos têm mais visualizações",
+        "sample": "amostra declarada pelo autor",
+        "country": "global, sem o Brasil",
+        "period": "2025",
+        "sourceName": "Estudo de exemplo",
+        "url": "https://example.com/bordas/estudo-longo",
+        "sellsRelated": "vende ferramenta de redes sociais",
+        "readAt": "2026-11-10",
+        "reused": true,
+        "offline": true
+      }
+    ],
+    "studyWarnings": [
+      "Nenhum estudo lido mediu o Brasil."
+    ],
+    "readings": {
+      "brazil": {
+        "suggests": "Testar vídeos sobre a ata.",
+        "cannotConclude": "Qual formato rende mais: a amostra é pequena."
+      },
+      "abroad": {
+        "suggests": "Testar mais de uma duração.",
+        "cannotConclude": "Qual duração rende mais: os estudos discordam."
+      }
+    }
+  },
+  "creators": {
+    "opening": {
+      "question": "Com quem vale falar, e quanto se paga?",
+      "answers": {
+        "brazil": "Achei 2 criadores do Brasil com 4 buscas.",
+        "abroad": "Há um perfil confirmado citado na web."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "Poucos perfis e sem histórico de publi.",
+      "unknowns": []
+    },
+    "fromTool": [
+      {
+        "handle": "@ana.rotina.ex",
+        "market": "brazil",
+        "country": "Brasil",
+        "followers": "10–50 mil",
+        "views": "2–8 mil",
+        "type": "Produtividade e rotina",
+        "sponsored": {
+          "missing": "o perfil não informa"
+        },
+        "reason": "Mostra a própria rotina de reuniões",
+        "video": {
+          "id": "video-ana",
+          "opening": "Parei de escrever ata.",
+          "callToAction": "seguir para mais",
+          "views": {
+            "missing": "o TikTok One não mostrou as visualizações"
+          },
+          "sheet": {
+            "onScreenText": "Sem ata na mão",
+            "about": "Conta como deixou de escrever a ata",
+            "theme": {
+              "kind": "hypothesis",
+              "text": "ata automática da reunião"
+            },
+            "pain": {
+              "kind": "hypothesis",
+              "text": "perder tempo escrevendo a ata"
+            },
+            "promise": {
+              "kind": "hypothesis",
+              "text": "ata pronta sem trabalho"
+            },
+            "mediaFormat": "vídeo",
+            "videoType": "UGC",
+            "tone": "informal",
+            "humor": "não",
+            "speaker": "criador",
+            "productEarly": "sim"
+          },
+          "evidence": {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "TikTok One",
+            "queryNumber": 5,
+            "collectedAt": "2026-12-20",
+            "url": "https://example.com/bordas/videos/video-ana",
+            "example": true
+          }
+        },
+        "evidence": {
+          "origin": "annotation",
+          "kind": "fact",
+          "tool": "TikTok One",
+          "queryNumber": 5,
+          "collectedAt": "2026-12-20",
+          "url": null,
+          "example": false
+        }
+      },
+      {
+        "handle": "@joao.vendas.ex",
+        "market": "brazil",
+        "country": "Brasil",
+        "followers": "5–10 mil",
+        "views": "2–8 mil",
+        "type": "Vendas",
+        "sponsored": {
+          "missing": "o perfil não informa"
+        },
+        "reason": "Fala de reunião com cliente",
+        "video": {
+          "id": "video-joao",
+          "opening": "O cliente pediu algo e ninguém anotou.",
+          "callToAction": "comentar",
+          "views": "6 mil",
+          "sheet": {
+            "onScreenText": "Quem anotou?",
+            "about": "Conta um pedido de cliente que se perdeu",
+            "theme": {
+              "kind": "hypothesis",
+              "text": "reunião com cliente que vira tarefa"
+            },
+            "pain": {
+              "kind": "hypothesis",
+              "text": "esquecer o que o cliente pediu"
+            },
+            "promise": {
+              "kind": "hypothesis",
+              "text": "cada pedido vira uma tarefa"
+            },
+            "mediaFormat": "vídeo",
+            "videoType": "pessoa falando",
+            "tone": "informal",
+            "humor": "não",
+            "speaker": "criador",
+            "productEarly": "sim"
+          },
+          "evidence": {
+            "origin": "annotation",
+            "kind": "fact",
+            "tool": "TikTok One",
+            "queryNumber": 6,
+            "collectedAt": "2026-12-20",
+            "url": "https://example.com/bordas/videos/video-joao",
+            "example": true
+          }
+        },
+        "evidence": {
+          "origin": "annotation",
+          "kind": "fact",
+          "tool": "TikTok One",
+          "queryNumber": 6,
+          "collectedAt": "2026-12-20",
+          "url": null,
+          "example": false
+        }
+      }
+    ],
+    "real": [
+      {
+        "handle": "@sam.meetings.ex",
+        "market": "abroad",
+        "niche": "produtividade",
+        "size": "20 mil seguidores",
+        "sizeDate": "2026-12-24",
+        "brands": null,
+        "missing": [
+          "marcas com que já trabalhou"
+        ],
+        "confirmed": true,
+        "evidence": {
+          "origin": "web",
+          "kind": "fact",
+          "statement": "Exemplo: o perfil mostra o número de seguidores.",
+          "translation": null,
+          "sourceName": "Página de exemplo",
+          "url": "https://example.com/bordas/perfil",
+          "publishedAt": null,
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": []
+        }
+      },
+      {
+        "handle": "@lia.trabalho.ex",
+        "market": "brazil",
+        "niche": null,
+        "size": null,
+        "sizeDate": null,
+        "brands": null,
+        "missing": [
+          "nicho",
+          "tamanho"
+        ],
+        "confirmed": false,
+        "evidence": null
+      }
+    ],
+    "cited": [
+      {
+        "handle": "@kim.notes.ex",
+        "market": "abroad",
+        "page": "lista de criadores de produtividade",
+        "note": "Citado sem número",
+        "evidence": {
+          "origin": "example",
+          "statement": "Exemplo: a lista cita o perfil."
+        }
+      }
+    ],
+    "webMentions": [],
+    "payments": [],
+    "searchedWords": [
+      "ata de reunião",
+      "resumo de reunião",
+      "reunião de vendas",
+      "produtividade no trabalho"
+    ],
+    "foundInBrazil": 2
+  },
+  "opportunities": {
+    "opening": {
+      "question": "O que sobra para o seu produto?",
+      "answers": {
+        "brazil": "Há um teste para começar.",
+        "abroad": "Há uma dor para comparar."
+      },
+      "certainty": "baixa",
+      "certaintyReason": "A base é pequena.",
+      "unknowns": []
+    },
+    "crossReading": [
+      {
+        "id": "x-1",
+        "market": "brazil",
+        "pain": "perder tempo escrevendo a ata",
+        "customers": {
+          "text": "sem frase brasileira achada",
+          "evidences": []
+        },
+        "promisedBy": {
+          "text": "tl;dv e Fireflies.ai prometem ata automática",
+          "evidences": [
+            {
+              "origin": "web",
+              "kind": "fact",
+              "statement": "Exemplo: a página promete ata automática.",
+              "translation": null,
+              "sourceName": "Página de exemplo",
+              "url": "https://example.com/bordas/tldv-promessa",
+              "publishedAt": null,
+              "readAt": "2026-12-24",
+              "market": "abroad",
+              "warnings": []
+            }
+          ]
+        },
+        "criticized": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "contentTheme": "ata automática da reunião",
+        "suggests": "Testar um vídeo sobre a ata.",
+        "doesNotProve": "Que o tema rende no TikTok."
+      },
+      {
+        "id": "x-2",
+        "market": "abroad",
+        "pain": "não conseguir ouvir e anotar ao mesmo tempo",
+        "customers": {
+          "text": "Uma frase fala em parar de anotar",
+          "evidences": [
+            {
+              "origin": "web",
+              "kind": "fact",
+              "statement": "Exemplo: uma frase fala em parar de anotar.",
+              "translation": null,
+              "sourceName": "Página de exemplo",
+              "url": "https://example.com/bordas/frase",
+              "publishedAt": null,
+              "readAt": "2026-12-24",
+              "market": "abroad",
+              "warnings": []
+            }
+          ]
+        },
+        "promisedBy": {
+          "text": "tl;dv e Fireflies.ai prometem ata automática",
+          "evidences": [
+            {
+              "origin": "web",
+              "kind": "fact",
+              "statement": "Exemplo: a página promete ata automática.",
+              "translation": null,
+              "sourceName": "Página de exemplo",
+              "url": "https://example.com/bordas/tldv-promessa",
+              "publishedAt": null,
+              "readAt": "2026-12-24",
+              "market": "abroad",
+              "warnings": []
+            }
+          ]
+        },
+        "criticized": {
+          "text": "não achado nas páginas abertas",
+          "evidences": []
+        },
+        "contentTheme": null,
+        "suggests": "Testar um vídeo sobre atenção.",
+        "doesNotProve": "Que o tema rende no TikTok."
+      }
+    ],
+    "gaps": [
+      {
+        "id": "gap-1",
+        "crossReadingId": "x-1",
+        "title": "Ninguém achado falando de ata no Brasil",
+        "pain": "perder tempo escrevendo a ata",
+        "missing": "conteúdo",
+        "searchedIn": "as páginas e consultas desta rodada",
+        "wouldConfirm": "uma busca no TikTok sem vídeo de concorrente",
+        "whoCanCheck": "quem cuida do marketing"
+      }
+    ],
+    "formats": [
+      {
+        "title": "Pessoa falando sobre a ata",
+        "reason": "O tema se repete nos itens do Brasil",
+        "proof": "3 de 4 itens",
+        "conclusionId": "c-1",
+        "evidence": {
+          "origin": "annotation",
+          "kind": "hypothesis",
+          "tool": "Creative Center e TikTok One",
+          "queryNumber": 5,
+          "collectedAt": "2026-12-20",
+          "url": null,
+          "example": false
+        }
+      }
+    ],
+    "creatorsToContact": [
+      {
+        "title": "@ana.rotina.ex",
+        "reason": "Já fala de ata",
+        "proof": "vídeo anotado",
+        "conclusionId": "c-2",
+        "evidence": {
+          "origin": "annotation",
+          "kind": "hypothesis",
+          "tool": "Creative Center e TikTok One",
+          "queryNumber": 5,
+          "collectedAt": "2026-12-20",
+          "url": null,
+          "example": false
+        }
+      }
+    ],
+    "tests": [
+      {
+        "title": "Ata pronta no fim da reunião",
+        "formatTitle": "Pessoa falando sobre a ata",
+        "format": "vídeo, pessoa falando",
+        "theme": "ata automática da reunião",
+        "tone": "informal",
+        "openingExample": "Parei de escrever ata. Olha o que mudou.",
+        "inspiredByIds": [
+          "ad-1",
+          "video-ana"
+        ],
+        "publications": 3,
+        "metric": "mediana de visualizações em 7 dias",
+        "unknown": "Se o relato funciona sem criador.",
+        "from": {
+          "type": "pain",
+          "id": "x-1"
+        },
+        "accountHistory": null,
+        "evidence": {
+          "origin": "annotation",
+          "kind": "hypothesis",
+          "tool": "Creative Center e TikTok One",
+          "queryNumber": 5,
+          "collectedAt": "2026-12-20",
+          "url": null,
+          "example": false
+        }
+      }
+    ]
+  }
+}

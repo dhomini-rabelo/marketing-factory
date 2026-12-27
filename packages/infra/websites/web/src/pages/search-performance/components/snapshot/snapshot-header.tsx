@@ -1,6 +1,6 @@
 import type { SearchSnapshot, SearchSnapshotSummary } from '@/api/models/search-snapshot'
 import { SnapshotPicker } from '@/pages/search-performance/components/snapshot/snapshot-picker'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 
 type SnapshotHeaderProps = {
   snapshot: SearchSnapshot

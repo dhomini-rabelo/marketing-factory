@@ -6,7 +6,7 @@ import { buildHotNewsPrompt } from '@/layout/utils/prompts/build-hot-news-prompt
 import { HOT_NEWS_DOCUMENT_TITLE } from '@/layout/utils/prompts/document-titles'
 import { HotNewsReminder } from '@/pages/seo/components/hot-news/hot-news-reminder'
 import { countDaysSince } from '@/pages/search-performance/utils/snapshot-reminder'
-import { formatCalendarDate } from '@/pages/search-performance/utils/format-snapshot-values'
+import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { countUnverifiedNews, shouldRemindHotNews } from '@/pages/seo/utils/hot-news-rules'
 import type { HotNewsResearch } from '@/pages/seo/utils/hot-news-types'
 
