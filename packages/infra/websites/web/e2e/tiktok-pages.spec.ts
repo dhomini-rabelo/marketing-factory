@@ -554,7 +554,7 @@ test('the content chapter shows what the searches found and the videos seen insi
   await expect(rowOf(searches, 'anotar reunião automaticamente')).toContainText('não coletado: a página não abriu')
 
   const found = search.locator('details').filter({ has: page.getByText(EDGE_SEARCH_LIST, { exact: true }) })
-  const videos = found.getByRole('list', { name: EDGE_SEARCH_LIST }).getByRole('listitem')
+  const videos = found.getByRole('list', { name: 'Vídeos de "ata de reunião"' }).getByRole('listitem')
   await openByKeyboard(found.locator('> summary'))
   await expect(videos.first()).toContainText('1º · @exemplo.categoria1 · 1.310 visualizações · 18/12/2026')
   await expect(videos.nth(1)).toContainText('@exemplo.categoria2 · 1.720')
@@ -680,6 +680,10 @@ test('the rounds with posts never scroll the page sideways', async ({ page, requ
       await expect(page.getByRole('list', { name: 'Vídeos por semana' })).toBeVisible()
       await expect(chapterOf(page, 'Oportunidades')).toBeVisible()
       expect(await findHorizontalOverflows(page), `${variant} ${width}px fechado`).toEqual([])
+
+      await page.getByRole('button', { name: /Roteiro dos 51 itens/ }).click()
+      await expect(page.getByRole('button', { name: 'Copiar o roteiro inteiro (51 itens)' })).toBeVisible()
+      expect(await findHorizontalOverflows(page), `${variant} ${width}px com o roteiro`).toEqual([])
 
       await expandEverything(page)
       expect(await findHorizontalOverflows(page), `${variant} ${width}px aberto`).toEqual([])

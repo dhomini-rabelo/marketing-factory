@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import { API_URL, createProjectViaApi, saveChannelViaApi, type ChannelAnalysisInput } from '@e2e/helpers/project-api'
 import {
   createTiktokProjectViaApi,
@@ -15,6 +15,11 @@ const CHAPTERS = ['Resumo', 'Mercado', 'Clientes', 'Concorrentes', 'Canal', 'Con
 const WIDTHS = [1280, 1024, 768]
 const SCREEN_HEIGHT = 800
 const NOT_FOUND_OPENING = 'não achado nas páginas abertas'
+const COPY_NEW_SCRIPT = 'Copiar o roteiro inteiro (51 itens)'
+const COPY_OLD_SCRIPT = 'Copiar o roteiro inteiro (33 consultas)'
+const NEW_SCRIPT_TOGGLE = /Roteiro dos 51 itens/
+const OLD_SCRIPT_TOGGLE = /Roteiro das 33 consultas/
+const NEW_ROUND_SCRIPT_TOGGLE = /Roteiro da rodada nova \(51 itens\)/
 
 function chapterOf(page: Page, name: string) {
   return page.getByRole('region', { name, exact: true })
@@ -26,6 +31,17 @@ async function openTiktok(page: Page, projectId: string, query = '') {
 
 async function expectText(scope: Locator, text: string) {
   await expect(scope.getByText(text).first()).toBeVisible()
+}
+
+function readClipboard(page: Page) {
+  return page.evaluate(() => navigator.clipboard.readText())
+}
+
+async function writeRound(request: APIRequestContext, projectId: string, data: object) {
+  const written = await request.post(`${API_URL}${tiktokRoundsPath(projectId)}`, { data })
+
+  expect(written.ok(), await written.text()).toBe(true)
+  return ((await written.json()) as { id: string }).id
 }
 
 async function boxOf(locator: Locator) {
@@ -51,9 +67,9 @@ test('a project without initial research reaches the script from the sidebar', a
   await expect(page).toHaveURL(`/projects/${project.id}/channels/tiktok`)
   await expect(page.getByRole('heading', { name: 'TikTok', level: 1 })).toBeVisible()
   await expect(page.getByRole('region', { name: START_TITLE })).toContainText('ainda não há rodada')
-  await expect(page.getByRole('button', { name: 'Copiar o roteiro inteiro (33 consultas)' })).toBeVisible()
+  await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toBeVisible()
   await expect(page.getByText('Roteiro feito para a categoria de reuniões.')).toBeVisible()
-  await expect(page.getByRole('button', { name: /^Modelo da consulta/ })).toHaveCount(33)
+  await expect(page.getByRole('button', { name: /^Modelo do item/ })).toHaveCount(51)
   await expect(page.getByRole('region', { name: 'Pesquisa inicial' })).toContainText('Este canal ainda não foi coletado.')
 })
 
@@ -115,18 +131,46 @@ test('the script is copied, the round is written by the API and the screen reads
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'tiktok', analysis)
   await openTiktok(page, project.id)
-  await page.getByRole('button', { name: 'Copiar o roteiro inteiro (33 consultas)' }).click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('Biblioteca Comercial')
+  await page.getByRole('button', { name: COPY_NEW_SCRIPT }).click()
+  expect(await readClipboard(page)).toContain('Buscas de marca')
 
   const source = await createTiktokProjectViaApi(request, 'complete')
   const { data } = await readTiktokRoundViaApi(request, source.projectId, source.rounds[0].id)
-  const written = await request.post(`${API_URL}${tiktokRoundsPath(project.id)}`, { data })
-  expect(written.ok(), await written.text()).toBe(true)
+  await writeRound(request, project.id, data)
   await page.reload()
 
   await expect(chapterOf(page, 'Resumo')).toBeVisible()
   await expect(chapterOf(page, START_TITLE)).toHaveCount(0)
   await expectText(chapterOf(page, 'Resumo'), data.summary.conclusions[0].text)
+
+  const pagesSource = await createTiktokProjectViaApi(request, 'pages')
+  const pages = await readTiktokRoundViaApi(request, pagesSource.projectId, pagesSource.rounds[0].id)
+  await openTiktok(page, project.id, `?round=${await writeRound(request, project.id, pages.data)}`)
+
+  await expectText(chapterOf(page, 'Resumo'), pages.data.summary.conclusions[0].text)
+  await expect(page.getByRole('button', { name: OLD_SCRIPT_TOGGLE })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: NEW_ROUND_SCRIPT_TOGGLE })).toHaveCount(0)
+  await page.getByRole('button', { name: NEW_SCRIPT_TOGGLE }).click()
+  await page.getByRole('button', { name: COPY_NEW_SCRIPT }).click()
+  expect(await readClipboard(page)).toContain('Buscas de marca')
+
+  await openTiktok(page, project.id, `?round=${await writeRound(request, project.id, data)}`)
+
+  await expectText(chapterOf(page, 'Resumo'), '29 de 33')
+  await expect(page.getByRole('button', { name: NEW_SCRIPT_TOGGLE })).toHaveCount(0)
+  await page.getByRole('button', { name: OLD_SCRIPT_TOGGLE }).click()
+  await page.getByRole('button', { name: COPY_OLD_SCRIPT }).click()
+  expect(await readClipboard(page)).toContain('Biblioteca Comercial')
+  await page.getByRole('button', { name: OLD_SCRIPT_TOGGLE }).click()
+
+  await page.getByRole('button', { name: NEW_ROUND_SCRIPT_TOGGLE }).click()
+  await expect(page.getByRole('button', { name: /^Modelo do item/ })).toHaveCount(51)
+  await page.getByRole('button', { name: COPY_NEW_SCRIPT }).click()
+  expect(await readClipboard(page)).toContain('Buscas de marca')
+  await page.getByRole('button', { name: 'Copiar o prompt da rodada nova' }).click()
+  const prompt = await readClipboard(page)
+  expect(prompt).toContain(tiktokRoundsPath(project.id))
+  expect(prompt).toContain('Pasta das páginas salvas')
   expect(errors).toEqual([])
 })
 
