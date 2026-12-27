@@ -55,6 +55,8 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   const grokPrompt = await copyPrompt(page, 'Copiar prompt 1')
   expect(grokPrompt).toContain('ETAPA 1 DE 2 (Grok)')
   expect(grokPrompt).toContain(instagramCollectionsUrl(project.id))
+  expect(grokPrompt).toContain(`POST ${instagramCollectionsUrl(project.id)}`)
+  expect(claudePrompt).toContain(`POST ${instagramCollectionsUrl(project.id)}`)
 
   const collectionId = await saveFirstPartViaApi(request, project.id)
   await page.reload()
@@ -73,6 +75,20 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
     'href',
     reelUrl(BRAND_CODE),
   )
+
+  const claudeResumePrompt = await copyPrompt(page, 'Copiar prompt 2')
+  await page.getByRole('checkbox', { name: 'Li o aviso (libera o prompt do Grok)' }).check()
+  const grokResumePrompt = await copyPrompt(page, 'Copiar prompt 1')
+  for (const prompt of [grokResumePrompt, claudeResumePrompt]) {
+    expect(prompt).toContain(`id ${collectionId}, data de início ${FIRST_STARTED_AT}`)
+    expect(prompt).not.toContain(`POST ${instagramCollectionsUrl(project.id)}`)
+    expect(prompt).toContain(`Contas confirmadas: (1) @${COMPETITOR_HANDLE}`)
+    expect(prompt).toContain('Páginas de hashtag com links lidos: (1) #meetingminutes')
+    expect(prompt).toContain('etapa 1: Tema transcrição (a busca parou)')
+  }
+  expect(grokResumePrompt).toContain(`${instagramCollectionsUrl(project.id)}/${collectionId}/steps/1/sessions/2`)
+  expect(grokResumePrompt).toContain('Grok, Instagram com login: restam 119 de 120 páginas (1 usadas).')
+  expect(claudeResumePrompt).toContain('Posts já gravados: 1 no acervo')
 
   await saveRestViaApi(request, project.id, collectionId)
   await page.reload()
@@ -167,6 +183,7 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   const menu = page.getByRole('navigation', { name: 'Projeto' })
   await expect(menu.getByRole('link', { name: /Instagram/ })).toHaveAttribute('aria-current', 'page')
   await expect(menu.getByRole('link', { name: /LinkedIn/ })).not.toHaveAttribute('aria-current', 'page')
+  await expect(menu.getByRole('link', { name: /Instagram/ })).toHaveText(/^–\s*Instagram/)
   const tabs = page.getByRole('navigation', { name: 'Abas do Instagram' })
   await tabs.getByRole('link', { name: 'Análise inicial' }).click()
   await expect(page).toHaveURL(`/projects/${project.id}/channels/instagram/analise-inicial`)
@@ -174,7 +191,18 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
 
   await saveChannelViaApi(request, project.id, 'instagram', ANALYSIS)
   await page.reload()
-  await expect(page.getByText(ANALYSIS.rationale)).toBeVisible()
+  await expect(menu.getByRole('link', { name: /Instagram/ })).toHaveText(/^7\s*Instagram/)
+  const score = page.getByRole('region', { name: 'Nota do canal' })
+  await expect(score.getByLabel(`Nota ${ANALYSIS.score} de 10`)).toBeVisible()
+  await expect(score.getByText(ANALYSIS.rationale)).toBeVisible()
+  const bestContent = page.getByRole('region', { name: 'O que performa melhor' })
+  await expect(bestContent.getByText(ANALYSIS.bestContent.type, { exact: true })).toBeVisible()
+  await expect(bestContent.getByText(ANALYSIS.bestContent.evidence)).toBeVisible()
+  const findings = page.getByRole('region', { name: 'Achados' })
+  const [finding] = ANALYSIS.findings
+  await expect(findings.getByText(finding.statement, { exact: true })).toBeVisible()
+  await expect(findings.getByText(finding.excerpt!, { exact: true })).toBeVisible()
+  await expect(findings.getByRole('link', { name: finding.url! })).toHaveAttribute('href', finding.url!)
 
   await page.goto(`/projects/${project.id}/channels/youtube`)
   await expect(page.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
