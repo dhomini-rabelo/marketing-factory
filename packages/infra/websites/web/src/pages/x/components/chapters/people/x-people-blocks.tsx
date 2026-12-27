@@ -22,6 +22,7 @@ export function XPeopleBlocks({ competitors }: XPeopleBlocksProps) {
   )
   const withPeople = listed.filter(hasXPeople)
   const read = listed.filter(isXPeopleCounted)
+  const hasManyCompanies = competitors.length > 1
 
   if (listed.length === 0) {
     return (
@@ -44,14 +45,12 @@ export function XPeopleBlocks({ competitors }: XPeopleBlocksProps) {
       <XPeopleAccounts
         competitors={withPeople}
         companies={
-          competitors.length > 1
-            ? { read: read.length, total: competitors.length }
-            : undefined
+          hasManyCompanies ? { read: read.length, total: competitors.length } : undefined
         }
       />
-      <XPeopleCards competitors={withPeople} />
+      <XPeopleCards competitors={withPeople} hasManyCompanies={hasManyCompanies} />
       <XPeopleThemes competitors={withPeople} />
-      <XPeoplePosts competitors={withPeople} />
+      <XPeoplePosts competitors={withPeople} hasManyCompanies={hasManyCompanies} />
       <XPeopleAbout competitors={withPeople} />
       <XPeopleSearches competitors={listed} />
     </>

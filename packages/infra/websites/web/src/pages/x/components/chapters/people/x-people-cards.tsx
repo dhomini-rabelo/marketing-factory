@@ -5,9 +5,10 @@ import { rankXRepresentatives, X_PEOPLE_LIMIT } from '@/pages/x/utils/x-people'
 
 type XPeopleCardsProps = {
   competitors: XCompetitor[]
+  hasManyCompanies: boolean
 }
 
-export function XPeopleCards({ competitors }: XPeopleCardsProps) {
+export function XPeopleCards({ competitors, hasManyCompanies }: XPeopleCardsProps) {
   return (
     <XPeoplePart part="who" title="Quem são" note="Só entra quem tem vínculo comprovado">
       {competitors.map((competitor) => (
@@ -28,7 +29,11 @@ export function XPeopleCards({ competitors }: XPeopleCardsProps) {
             className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2"
           >
             {rankXRepresentatives(competitor.representatives).map((person) => (
-              <XPersonCard key={person.handle} person={person} />
+              <XPersonCard
+                key={person.handle}
+                person={person}
+                hasManyCompanies={hasManyCompanies}
+              />
             ))}
           </ul>
         </div>

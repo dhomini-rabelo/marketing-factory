@@ -42,7 +42,7 @@ export function XPersonPost({ person, post, signals }: XPersonPostProps) {
 
   return (
     <>
-      <tr ref={ref} className="border-t border-line align-top">
+      <tr ref={ref} data-capped-post tabIndex={-1} className="border-t border-line align-top">
         <td className="py-2 pr-2 font-bold">{person.name}</td>
         <td className="max-w-[320px] py-2 pr-2">
           <XQuote text={post.text} language={post.language} isTruncated={post.textTruncated} />

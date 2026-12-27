@@ -2,6 +2,7 @@ import type { XRepresentative } from '@/api/models/x-competitor'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XMetricList } from '@/pages/x/components/common/x-metric-list'
 import { XQuote } from '@/pages/x/components/common/x-quote'
+import { XPersonalPosts } from '@/pages/x/components/chapters/people/x-personal-posts'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { formatXCount } from '@/pages/x/utils/format-x-number'
 import {
@@ -17,9 +18,10 @@ import {
 
 type XPersonCardProps = {
   person: XRepresentative
+  hasManyCompanies: boolean
 }
 
-export function XPersonCard({ person }: XPersonCardProps) {
+export function XPersonCard({ person, hasManyCompanies }: XPersonCardProps) {
   const { reading } = person
   const best = findXBestPersonPost(person)
   const themes = countXPostThemes(listXWorkPosts(person)).slice(0, X_PERSON_THEMES)
@@ -75,18 +77,7 @@ export function XPersonCard({ person }: XPersonCardProps) {
       )}
       {!best && <p>Nenhum post sobre a empresa ou o mercado nos 12 meses</p>}
       {personalPosts.length > 0 && (
-        <ul aria-label={`Posts pessoais de ${person.name}`} className="grid gap-1.5">
-          {personalPosts.map((post) => (
-            <li key={post.url} className="border-t border-line pt-1.5">
-              <p>Post pessoal, sem texto guardado</p>
-              <p className="text-xs text-ink-2">{formatXDate(post.publishedAt)}</p>
-              <XMetricList metrics={post.metrics} isApproximate={post.metricsApproximate} />
-              <p className="text-xs">
-                <XExternalLink href={post.url}>Abrir no X</XExternalLink>
-              </p>
-            </li>
-          ))}
-        </ul>
+        <XPersonalPosts name={person.name} posts={personalPosts} isCapped={hasManyCompanies} />
       )}
     </li>
   )
