@@ -102,6 +102,22 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} must have at most 30 letters, numbers, dots or underscores`
   }
 
+  if (issue.code === CompetitorAnalysisErrorCode.SOURCE_NOT_IN_COLLECTION) {
+    return `${issue.field} is not in this collection, a profile also needs saved followers`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_COUNT) {
+    return `${issue.field} is not a valid count, keep group inside total without repetition`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.COUNT_DOES_NOT_MATCH) {
+    return `${issue.field} writes "${limit}" and no sent count or cited fact has it`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.CERTAINTY_ABOVE_SOURCES) {
+    return `${issue.field} is above what the sources allow, one owner only allows low`
+  }
+
   if (issue.code === FieldErrorCode.INVALID_TITLE) {
     return `${issue.field} must contain letters or numbers`
   }
