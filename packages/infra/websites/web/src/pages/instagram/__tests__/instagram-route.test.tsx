@@ -10,7 +10,6 @@ import { router } from '@/core/router'
 
 const PROJECT_ID = 'p1'
 const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
-// The first lazy render waits 300 ms for React to reveal the Suspense content and, with the whole suite running, passes 1 s.
 const FIRST_PAGE_TIMEOUT_MS = 4000
 
 function buildChannelSummary(channel: Channel) {
