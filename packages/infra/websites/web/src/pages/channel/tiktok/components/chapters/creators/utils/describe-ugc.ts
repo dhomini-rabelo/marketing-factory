@@ -22,7 +22,7 @@ export const BRAND_NOT_SEARCHED = 'não coletado: nenhuma busca desta marca salv
 export const UGC_READ_NOTE =
   'achados nas buscas salvas do TikTok, que não mostram todos os vídeos. Por isso cada número é "pelo menos", com certeza média.'
 
-const ORIGIN_PHRASES: Record<VideoOrigin, string> = {
+export const ORIGIN_PHRASES: Record<VideoOrigin, string> = {
   [VideoOrigin.BRAZIL]: 'do Brasil',
   [VideoOrigin.ABROAD]: 'do exterior',
   [VideoOrigin.UNCONFIRMED]: 'com país não confirmado',
