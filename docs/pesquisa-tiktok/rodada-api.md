@@ -99,6 +99,8 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `was not opened in this round` | a `url` de cada estudo está em `web.pages` com `opened: true`, ou o estudo vem com `reused: true` |
 | `RULE_BROKEN` | `supporting sources` | cada conclusão tem ao menos 2 fontes diferentes: URL de evidência `web` sem `visto só na busca`, ou número de consulta de anotação com `example: false`. Duas evidências da mesma página ou consulta valem 1 |
 | `RULE_BROKEN` | `is an example` | conclusão não aceita evidência `example` nem anotação com `example: true` |
+| `RULE_BROKEN` | `supported only by accounts not confirmed` | com `scriptVersion: 2`, ao menos uma fonte da conclusão vem de fora das contas `unconfirmed`. Contam como a conta: o item do perfil, o item de um vídeo por dentro publicado por ela e o link `tiktok.com/@conta`, sem diferenciar maiúsculas na conta. As buscas da marca (itens 7 a 18) contam como fonte de fora |
+| `RULE_BROKEN` | `cites the unconfirmed account` | a conclusão que cita conta `unconfirmed` leva `certainty: "baixa"` |
 | `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe. Em `tiktokPages`, todo `videoId` de `searches` e `insideVideos` está em `posts`, e todo `item` de `profiles`, `searches` e `insideVideos`, todo `posts[].seenIn` e todo `posts[].viewsItem` estão em `pages`. O `item` de perfil `not-found` não precisa de página: não há perfil para salvar |
 | `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
 | `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
@@ -378,7 +380,7 @@ Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 | `conclusions[].id` | texto | único nas conclusões |
 | `conclusions[].text` | texto | a conclusão |
 | `conclusions[].markets` | lista de mercado | `brazil`, `abroad` |
-| `conclusions[].certainty` | opção | `alta`, `média`, `baixa` |
+| `conclusions[].certainty` | opção | `alta`, `média`, `baixa`; `baixa` quando cita conta não confirmada |
 | `conclusions[].evidences` | lista de evidência | cada uma leva também `chapterId` |
 | `conclusions[].evidences[].chapterId` | opção | `resumo`, `mercado`, `clientes`, `concorrentes`, `canal`, `conteudo`, `criadores`, `oportunidades` |
 | `explanation` | texto ou `null` | obrigatório (texto) com menos de 5 conclusões |

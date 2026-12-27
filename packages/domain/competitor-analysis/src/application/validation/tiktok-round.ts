@@ -3,8 +3,10 @@ import {
   TiktokRoundRule,
 } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
 import { checkTiktokPages } from '@domain/competitor-analysis/application/validation/tiktok-pages'
+import { findUnconfirmedAccount } from '@domain/competitor-analysis/application/validation/tiktok-unconfirmed-accounts'
 import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import {
+  TiktokCertainty,
   TiktokConclusion,
   TiktokEvidence,
   TiktokEvidenceWarning,
@@ -54,6 +56,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
     ...checkConfirmedCreators(data),
     ...checkOpenedStudies(data),
     ...data.summary.conclusions.flatMap(checkConclusionSupport),
+    ...checkUnconfirmedConclusions(data),
     ...data.summary.conclusions.flatMap(checkConclusionExamples),
     ...checkReferences(data),
     ...checkInspirations(data),
@@ -349,6 +352,62 @@ function checkConclusionSupport(conclusion: TiktokConclusion, index: number): Fi
       field: `summary.conclusions[${index}].evidences`,
       code: TiktokRoundRule.CONCLUSION_WITHOUT_SUPPORT,
       variables: [String(sources.size), String(MIN_CONCLUSION_SOURCES)],
+    },
+  ]
+}
+
+function checkUnconfirmedConclusions(data: TiktokRoundData): FieldIssue[] {
+  if (data.scriptVersion !== 2 || !data.tiktokPages) {
+    return []
+  }
+
+  return data.summary.conclusions.flatMap((conclusion, index) => [
+    ...checkSourcesOutsideUnconfirmed(data, conclusion, index),
+    ...checkUnconfirmedCertainty(data, conclusion, index),
+  ])
+}
+
+function checkSourcesOutsideUnconfirmed(
+  data: TiktokRoundData,
+  conclusion: TiktokConclusion,
+  index: number,
+): FieldIssue[] {
+  const supportingEvidences = conclusion.evidences.filter(
+    (evidence) => listSupportingSources(evidence).length > 0,
+  )
+  const sources = new Set(supportingEvidences.flatMap(listSupportingSources))
+  const isOnlyUnconfirmed =
+    sources.size >= MIN_CONCLUSION_SOURCES &&
+    supportingEvidences.every((evidence) => findUnconfirmedAccount(data, evidence) !== null)
+
+  return isOnlyUnconfirmed
+    ? [
+        {
+          field: `summary.conclusions[${index}].evidences`,
+          code: TiktokRoundRule.CONCLUSION_ONLY_UNCONFIRMED,
+        },
+      ]
+    : []
+}
+
+function checkUnconfirmedCertainty(
+  data: TiktokRoundData,
+  conclusion: TiktokConclusion,
+  index: number,
+): FieldIssue[] {
+  const [account] = conclusion.evidences.flatMap(
+    (evidence) => findUnconfirmedAccount(data, evidence) ?? [],
+  )
+
+  if (!account || conclusion.certainty === TiktokCertainty.LOW) {
+    return []
+  }
+
+  return [
+    {
+      field: `summary.conclusions[${index}].certainty`,
+      code: TiktokRoundRule.CONCLUSION_CERTAINTY_NOT_LOW,
+      variables: [account],
     },
   ]
 }

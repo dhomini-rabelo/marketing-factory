@@ -28,6 +28,7 @@ import {
 import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis/application/use-cases/tiktok/create-tiktok-round'
 import {
   TiktokAccountConfirmation,
+  TiktokCertainty,
   TiktokChapterId,
   type TiktokSavedPage,
   TiktokEvidence,
@@ -136,6 +137,66 @@ function withConclusionEvidences(evidences: TiktokEvidence[]): TiktokRoundData {
   )
 
   return data
+}
+
+const UNCONFIRMED_VIDEO_ID = '7720299344687205700'
+
+function makeUnconfirmedProfile(item: number, account: string) {
+  return makeTiktokProfile({
+    item,
+    account,
+    owner: { brand: account },
+    confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+    proofUrl: undefined,
+  })
+}
+
+function withUnconfirmedProfiles(
+  evidences: TiktokEvidence[],
+  certainty: TiktokCertainty = TiktokCertainty.LOW,
+): TiktokRoundData {
+  const data = withConclusionEvidences(evidences)
+  data.summary.conclusions[0].certainty = certainty
+  data.scriptVersion = 2
+  data.tiktokPages = makeTiktokPages({
+    pages: [1, 2, 3, 7, 8, 25, 26].map((item) => makeTiktokSavedPage({ item })),
+    profiles: [
+      makeTiktokProfile(),
+      makeUnconfirmedProfile(2, 'otter.ai'),
+      makeUnconfirmedProfile(3, 'fireflies'),
+    ],
+    posts: [
+      makeTiktokPost(),
+      makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'Otter.AI' }),
+    ],
+    insideVideos: [
+      makeTiktokInsideVideo(),
+      makeTiktokInsideVideo({ item: 26, videoId: UNCONFIRMED_VIDEO_ID }),
+    ],
+  })
+
+  return data
+}
+
+function queried(queryNumber: number) {
+  return makeTiktokAnnotationEvidence({ queryNumber })
+}
+
+function linked(url: string, warnings: TiktokEvidenceWarning[] = []) {
+  return makeTiktokWebEvidence({ url, warnings })
+}
+
+const onlyUnconfirmed = {
+  field: 'summary.conclusions[0].evidences',
+  code: TiktokRoundRule.CONCLUSION_ONLY_UNCONFIRMED,
+}
+
+function certaintyNotLow(account: string) {
+  return {
+    field: 'summary.conclusions[0].certainty',
+    code: TiktokRoundRule.CONCLUSION_CERTAINTY_NOT_LOW,
+    variables: [account],
+  }
 }
 
 describe('CreateTiktokRoundUseCase', () => {
@@ -588,6 +649,107 @@ describe('CreateTiktokRoundUseCase', () => {
         code: TiktokRoundRule.CONCLUSION_WITH_EXAMPLE,
       },
     ])
+  })
+
+  it.each([
+    {
+      support: 'two accounts not confirmed',
+      build: () => withUnconfirmedProfiles([queried(2), queried(3)]),
+      expected: [onlyUnconfirmed],
+    },
+    {
+      support: 'two accounts not confirmed with medium certainty',
+      build: () => withUnconfirmedProfiles([queried(2), queried(3)], TiktokCertainty.MEDIUM),
+      expected: [onlyUnconfirmed, certaintyNotLow('otter.ai')],
+    },
+    {
+      support: 'a profile and a link of the same account not confirmed',
+      build: () =>
+        withUnconfirmedProfiles([
+          queried(2),
+          linked('https://www.tiktok.com/@otter.ai/video/7720299344687205700'),
+        ]),
+      expected: [onlyUnconfirmed],
+    },
+    {
+      support: 'a profile and an inside video of the same account not confirmed',
+      build: () => withUnconfirmedProfiles([queried(2), queried(26)]),
+      expected: [onlyUnconfirmed],
+    },
+    {
+      support: 'a link that writes the account not confirmed in capitals',
+      build: () =>
+        withUnconfirmedProfiles([queried(3), linked('https://tiktok.com/@OTTER.AI')]),
+      expected: [onlyUnconfirmed],
+    },
+    {
+      support: 'one confirmed account and one not confirmed with medium certainty',
+      build: () => withUnconfirmedProfiles([queried(1), queried(2)], TiktokCertainty.MEDIUM),
+      expected: [certaintyNotLow('otter.ai')],
+    },
+    {
+      support: 'a link of an account not confirmed that was seen only in search',
+      build: () =>
+        withUnconfirmedProfiles(
+          [
+            queried(1),
+            queried(7),
+            linked('https://www.tiktok.com/@fireflies', [
+              TiktokEvidenceWarning.SEEN_ONLY_IN_SEARCH,
+            ]),
+          ],
+          TiktokCertainty.HIGH,
+        ),
+      expected: [certaintyNotLow('fireflies')],
+    },
+    {
+      support: 'a single account not confirmed',
+      build: () => withUnconfirmedProfiles([queried(2)]),
+      expected: [
+        {
+          field: 'summary.conclusions[0].evidences',
+          code: TiktokRoundRule.CONCLUSION_WITHOUT_SUPPORT,
+          variables: ['1', '2'],
+        },
+      ],
+    },
+  ])('refuses a conclusion of the second script backed by $support', async ({ build, expected }) => {
+    const fields = await listRejectedFields(build())
+
+    expect(fields).toEqual(expected)
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    {
+      support: 'one confirmed account and one not confirmed with low certainty',
+      build: () => withUnconfirmedProfiles([queried(1), queried(2)]),
+    },
+    {
+      support: 'an account not confirmed and a search of the brand with low certainty',
+      build: () => withUnconfirmedProfiles([queried(2), queried(8)]),
+    },
+    {
+      support: 'a link to another host that imitates the account',
+      build: () =>
+        withUnconfirmedProfiles(
+          [queried(1), linked('https://nottiktok.com/@otter.ai')],
+          TiktokCertainty.MEDIUM,
+        ),
+    },
+  ])('accepts a conclusion of the second script backed by $support', async ({ build }) => {
+    await create(build())
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('does not judge accounts in a round without script version', async () => {
+    const data = withConclusionEvidences([queried(2), queried(3)])
+    data.summary.conclusions[0].certainty = TiktokCertainty.MEDIUM
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 
   it('refuses a test tied to a format that is not suggested', async () => {

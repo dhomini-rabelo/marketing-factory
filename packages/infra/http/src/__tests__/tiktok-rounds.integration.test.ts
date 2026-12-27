@@ -1,10 +1,13 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
+  TiktokAccountConfirmation,
+  TiktokCertainty,
   TiktokChapterId,
   TiktokCompetitorAd,
   TiktokEvidenceWarning,
   TiktokMarket,
   TiktokPost,
+  TiktokStatementKind,
   TiktokVideoGroup,
   TiktokWebPage,
 } from '@domain/competitor-analysis'
@@ -583,6 +586,87 @@ describe('tiktok round routes', () => {
         `has ${sources} supporting sources, use at least 2 different pages or queries`,
       ],
     ])
+  })
+
+  function buildBodyWithUnconfirmedAccounts(queryNumbers: number[], certainty: TiktokCertainty) {
+    const tiktokPages = buildTiktokPages()
+    const [confirmedProfile] = tiktokPages.profiles
+    const unconfirmedProfiles = ['otter.ai', 'fireflies'].map((account, position) => ({
+      item: position + 2,
+      owner: { brand: account },
+      account,
+      confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+      followers: '1 mil',
+    }))
+    const body = buildTiktokRoundBody({
+      scriptVersion: 2,
+      tiktokPages: {
+        ...tiktokPages,
+        pages: [
+          ...tiktokPages.pages,
+          ...[2, 3].map((item) => ({ ...tiktokPages.pages[0], item })),
+        ],
+        profiles: [confirmedProfile, ...unconfirmedProfiles],
+      },
+    })
+    const [conclusion] = body.summary.conclusions
+
+    conclusion.certainty = certainty
+    conclusion.evidences = queryNumbers.map((queryNumber) => ({
+      origin: 'annotation',
+      kind: TiktokStatementKind.FACT,
+      tool: 'Página do TikTok',
+      queryNumber,
+      collectedAt: '2026-12-20',
+      url: null,
+      example: false,
+      chapterId: TiktokChapterId.MARKET,
+    }))
+
+    return body
+  }
+
+  it.each<{
+    support: string
+    queryNumbers: number[]
+    certainty: TiktokCertainty
+    rejection: ExpectedRejection
+  }>([
+    {
+      support: 'only accounts not confirmed',
+      queryNumbers: [2, 3],
+      certainty: TiktokCertainty.LOW,
+      rejection: [
+        'summary.conclusions[0].evidences',
+        'RULE_BROKEN',
+        'is supported only by accounts not confirmed, add a source outside them, confirm the account with proofUrl, or remove the conclusion',
+      ],
+    },
+    {
+      support: 'an account not confirmed with medium certainty',
+      queryNumbers: [1, 2],
+      certainty: TiktokCertainty.MEDIUM,
+      rejection: [
+        'summary.conclusions[0].certainty',
+        'RULE_BROKEN',
+        'must be "baixa", the conclusion cites the unconfirmed account @otter.ai',
+      ],
+    },
+  ])(
+    'refuses a conclusion backed by $support and saves nothing',
+    async ({ queryNumbers, certainty, rejection }) => {
+      await expectRejected(buildBodyWithUnconfirmedAccounts(queryNumbers, certainty), [rejection])
+    },
+  )
+
+  it('saves a low certainty conclusion with a confirmed source and keeps the account unconfirmed', async () => {
+    const body = buildBodyWithUnconfirmedAccounts([1, 2], TiktokCertainty.LOW)
+
+    const created = await createRound(body)
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.tiktokPages?.profiles).toEqual(body.tiktokPages?.profiles)
   })
 
   it('refuses the name of a customer in a quote', async () => {

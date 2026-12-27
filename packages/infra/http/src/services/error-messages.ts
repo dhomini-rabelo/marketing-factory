@@ -98,6 +98,16 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     code: 'RULE_BROKEN',
     describeProblem: () => 'is an example, which never supports a conclusion, remove it',
   },
+  [TiktokRoundRule.CONCLUSION_ONLY_UNCONFIRMED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () =>
+      'is supported only by accounts not confirmed, add a source outside them, confirm the account with proofUrl, or remove the conclusion',
+  },
+  [TiktokRoundRule.CONCLUSION_CERTAINTY_NOT_LOW]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([account]) =>
+      `must be "baixa", the conclusion cites the unconfirmed account @${account}`,
+  },
   [TiktokRoundRule.UNKNOWN_REFERENCE]: {
     code: 'RULE_BROKEN',
     describeProblem: ([id]) =>
