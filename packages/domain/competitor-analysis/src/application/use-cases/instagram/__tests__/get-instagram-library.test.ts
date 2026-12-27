@@ -122,7 +122,7 @@ describe('GetInstagramLibraryUseCase', () => {
       handle: 'creator',
       reason: null,
     })
-    expect(described.metrics.timesNormalReason).toBe('fewer-than-5-other-videos')
+    expect(described.metrics.timesNormalReason).toBe('views-diverge')
   })
 
   it('tells why the video tab number is missing', async () => {
@@ -162,7 +162,7 @@ describe('GetInstagramLibraryUseCase', () => {
   }
 
   it('keeps the number read only on the tab of another account', async () => {
-    const post = savePost({ account: 'creator' })
+    const post = savePost({ account: 'creator', facts: readViews(1000) })
     const link = saveTabLink({ source: 'brand', code: post.code, videoTabViews: 1805 })
 
     const [described] = (await execute()).posts
