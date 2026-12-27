@@ -99,12 +99,16 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `was not opened in this round` | a `url` de cada estudo está em `web.pages` com `opened: true`, ou o estudo vem com `reused: true` |
 | `RULE_BROKEN` | `supporting sources` | cada conclusão tem ao menos 2 fontes diferentes: URL de evidência `web` sem `visto só na busca`, ou número de consulta de anotação com `example: false`. Duas evidências da mesma página ou consulta valem 1 |
 | `RULE_BROKEN` | `is an example` | conclusão não aceita evidência `example` nem anotação com `example: true` |
-| `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe |
+| `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe. Em `tiktokPages`, todo `videoId` de `searches` e `insideVideos` está em `posts`, e todo `item` de `profiles`, `searches` e `insideVideos`, todo `posts[].seenIn` e todo `posts[].viewsItem` estão em `pages`. O `item` de perfil `not-found` não precisa de página: não há perfil para salvar |
 | `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
 | `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
 | `RULE_BROKEN` | `repeats the format title` | um `title` por item de `opportunities.formats` |
 | `INVALID_FORMAT` | `must be at most` | `queries[].number` e o `queryNumber` de anotação não passam de 33; de 51 com `scriptVersion: 2` |
 | `RULE_BROKEN` | `the script of a saved round does not change` | só no `PUT`: `scriptVersion` igual ao da rodada gravada, ou omitido se ela foi gravada sem ele. A recusa traz só este item; para mudar de roteiro, grave uma rodada nova com `POST` |
+| `RULE_BROKEN` | `is required with scriptVersion 2` | com `scriptVersion: 2`, `tiktokPages` vai, com as cinco listas, vazias se nada foi coletado |
+| `RULE_BROKEN` | `is only for scriptVersion 2` | sem `scriptVersion`, omita `tiktokPages` |
+| `INVALID_FORMAT` | `must be the full link of the video` | o número no link de `posts[].url` é o mesmo de `videoId`, comparados como texto |
+| `RULE_BROKEN` | `repeats the video` | um registro por `videoId` em `posts`, com todos os itens em `seenIn` e a visualização da leitura mais recente. A recusa sai do segundo registro em diante |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -240,7 +244,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `content` | objeto | capítulo 5 |
 | `creators` | objeto | capítulo 6 |
 | `opportunities` | objeto | capítulo 7 |
-| `tiktokPages` | objeto ou omitido | o que foi lido nas páginas do TikTok; a API aceita o corpo sem ele; não envie `null` |
+| `tiktokPages` | objeto ou omitido | o que foi lido nas páginas do TikTok; obrigatório com `scriptVersion: 2`; omita sem ela; não envie `null` |
 
 ### `tiktokPages`
 
@@ -261,7 +265,7 @@ Guarda o que foi lido nas páginas do TikTok que o usuário salvou, ou nos links
 - Tire as hashtags da legenda antes de cortá-la em 200 caracteres. A API não corta: legenda maior é recusada.
 - Fala transcrita e dados de quem comentou (nome, @, foto) não entram. Em `commentQuestions` vai só o texto da pergunta.
 
-Hoje a API confere cada registro por si. Ela não confere se o `videoId` citado existe em `posts`, se o `item` citado existe em `pages`, se o `videoId` é o número do link, nem se há um só registro por `videoId`. Envie coerente mesmo assim.
+Além de cada registro, a API confere as referências entre eles, o número do link e a repetição de `videoId`: veja [Regras que cruzam itens](#regras-que-cruzam-itens).
 
 #### `pages[]`
 
