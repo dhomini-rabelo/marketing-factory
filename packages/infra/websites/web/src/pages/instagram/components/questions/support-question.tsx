@@ -1,3 +1,4 @@
+import { QuestionMaterial } from '@/pages/instagram/components/questions/question-material'
 import { UnansweredMarks } from '@/pages/instagram/components/questions/unanswered-marks'
 import type { ResearchQuestion } from '@/pages/instagram/utils/research-questions'
 
@@ -11,6 +12,7 @@ export function SupportQuestion({ question }: SupportQuestionProps) {
       <span className="font-brand text-[14px] font-extrabold text-brand">{question.id}</span>
       <span className="min-w-0 flex-1 text-[13.5px] font-semibold">{question.question}</span>
       <UnansweredMarks />
+      <QuestionMaterial questionId={question.id} />
     </li>
   )
 }

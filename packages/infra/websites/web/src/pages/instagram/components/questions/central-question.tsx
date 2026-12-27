@@ -1,3 +1,4 @@
+import { QuestionMaterial } from '@/pages/instagram/components/questions/question-material'
 import { UnansweredMarks } from '@/pages/instagram/components/questions/unanswered-marks'
 import type { ResearchQuestion } from '@/pages/instagram/utils/research-questions'
 
@@ -13,6 +14,7 @@ export function CentralQuestion({ question }: CentralQuestionProps) {
         {question.question}
       </h3>
       <UnansweredMarks />
+      <QuestionMaterial questionId={question.id} />
     </li>
   )
 }
