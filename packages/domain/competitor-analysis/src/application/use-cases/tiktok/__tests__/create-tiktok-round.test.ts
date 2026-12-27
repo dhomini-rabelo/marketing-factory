@@ -171,6 +171,9 @@ function withUnconfirmedProfiles(
       makeTiktokPost(),
       makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'Otter.AI' }),
     ],
+    searches: [
+      makeTiktokVideoSearch({ videoIds: [makeTiktokPost().videoId, UNCONFIRMED_VIDEO_ID] }),
+    ],
     insideVideos: [
       makeTiktokInsideVideo(),
       makeTiktokInsideVideo({ item: 26, videoId: UNCONFIRMED_VIDEO_ID }),
@@ -1031,7 +1034,7 @@ describe('CreateTiktokRoundUseCase', () => {
     },
     {
       field: 'tiktokPages.posts[0].seenIn[1]',
-      overrides: { posts: [makeTiktokPost({ seenIn: [1, 19] })] },
+      overrides: { posts: [makeTiktokPost({ seenIn: [7, 19] })] },
     },
     {
       field: 'tiktokPages.posts[0].viewsItem',
@@ -1039,7 +1042,10 @@ describe('CreateTiktokRoundUseCase', () => {
     },
     {
       field: 'tiktokPages.searches[0].item',
-      overrides: { searches: [makeTiktokVideoSearch({ item: 19 })] },
+      overrides: {
+        posts: [makeTiktokPost({ seenIn: [1], viewsItem: 1 })],
+        searches: [makeTiktokVideoSearch({ item: 19 })],
+      },
     },
     {
       field: 'tiktokPages.insideVideos[0].item',
@@ -1056,7 +1062,10 @@ describe('CreateTiktokRoundUseCase', () => {
 
   function withProfileWithoutPage(confirmation: TiktokAccountConfirmation) {
     return withPages({
-      profiles: [makeTiktokProfile(), makeTiktokProfile({ item: 5, confirmation })],
+      profiles: [
+        makeTiktokProfile(),
+        makeTiktokProfile({ item: 5, owner: { brand: 'Otter' }, confirmation }),
+      ],
     })
   }
 
@@ -1131,7 +1140,7 @@ describe('CreateTiktokRoundUseCase', () => {
     return withPages({
       ...(pages ? { pages } : {}),
       posts: [makeTiktokPost({ videoId })],
-      searches: [],
+      searches: [makeTiktokVideoSearch({ videoIds: [videoId] })],
       insideVideos: [],
     })
   }
@@ -1218,7 +1227,12 @@ describe('CreateTiktokRoundUseCase', () => {
       overrides: {
         posts: [
           makeTiktokPost(),
-          makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'otter.ai' }),
+          makeTiktokPost({
+            videoId: UNCONFIRMED_VIDEO_ID,
+            account: 'otter.ai',
+            seenIn: [1],
+            viewsItem: 1,
+          }),
         ],
       },
     },
@@ -1232,7 +1246,10 @@ describe('CreateTiktokRoundUseCase', () => {
     return withPages({ profiles: [makeTiktokProfile({ videoTotal })], posts })
   }
 
-  const twoProfilePosts = [makeTiktokPost(), makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID })]
+  const twoProfilePosts = [
+    makeTiktokPost(),
+    makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, seenIn: [1], viewsItem: 1 }),
+  ]
 
   it.each([0, 1])('refuses a video total of %i below the posts of the account', async (total) => {
     const fields = await listRejectedFields(withVideoTotal(total, twoProfilePosts))
@@ -1254,8 +1271,13 @@ describe('CreateTiktokRoundUseCase', () => {
       total: 1,
       posts: [
         makeTiktokPost(),
-        makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'otter.ai' }),
-        makeTiktokPost({ videoId: '7720299344687205701', seenIn: [7] }),
+        makeTiktokPost({
+          videoId: UNCONFIRMED_VIDEO_ID,
+          account: 'otter.ai',
+          seenIn: [1],
+          viewsItem: 1,
+        }),
+        makeTiktokPost({ videoId: '7720299344687205701', seenIn: [25], viewsItem: 25 }),
       ],
     },
   ])('stores a video total $counted', async ({ total, posts }) => {
@@ -1313,20 +1335,24 @@ describe('CreateTiktokRoundUseCase', () => {
     {
       post: 'of a category search',
       searches: [makeTiktokVideoSearch({ brand: null })],
+      seenIn: [1, 7],
     },
-    { post: 'seen in no search', searches: [] },
-  ])('stores a post $post without the brand annotation', async ({ searches }) => {
-    const posts = [makeTiktokPost({ brandMentions: undefined })]
+    { post: 'seen in no search', searches: [], seenIn: [1] },
+  ])('stores a post $post without the brand annotation', async ({ searches, seenIn }) => {
+    const posts = [makeTiktokPost({ brandMentions: undefined, seenIn })]
 
     await create(withPages({ posts, searches }))
 
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 
+  const twoSearchPages = [1, 7, 8, 25].map((item) => makeTiktokSavedPage({ item }))
+
   it('asks once for the annotation of a post in two searches of the same brand', async () => {
     const data = withPages({
-      posts: [makeTiktokPost({ brandMentions: undefined })],
-      searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 25, brand: 'TL;DV' })],
+      pages: twoSearchPages,
+      posts: [makeTiktokPost({ brandMentions: undefined, seenIn: [1, 7, 8] })],
+      searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 8, brand: 'TL;DV' })],
     })
 
     const fields = await listRejectedFields(data)
@@ -1338,19 +1364,20 @@ describe('CreateTiktokRoundUseCase', () => {
     {
       answered: 'none of them',
       brandMentions: undefined,
-      missing: [missingMention('tl;dv', 7), missingMention('Otter', 25)],
+      missing: [missingMention('tl;dv', 7), missingMention('Otter', 8)],
     },
     {
       answered: 'only the first',
       brandMentions: [makeMention('tl;dv')],
-      missing: [missingMention('Otter', 25)],
+      missing: [missingMention('Otter', 8)],
     },
   ])(
     'asks for each brand that searched the video when the post answers $answered',
     async ({ brandMentions, missing }) => {
       const data = withPages({
-        posts: [makeTiktokPost({ brandMentions })],
-        searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 25, brand: 'Otter' })],
+        pages: twoSearchPages,
+        posts: [makeTiktokPost({ brandMentions, seenIn: [1, 7, 8] })],
+        searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 8, brand: 'Otter' })],
       })
 
       const fields = await listRejectedFields(data)
@@ -1359,6 +1386,123 @@ describe('CreateTiktokRoundUseCase', () => {
       expect(tiktokRoundRepository.rounds).toEqual([])
     },
   )
+
+  const OTHER_PROFILE_BRANDS = ['Otter.ai', 'Fireflies', 'Fathom', 'Notta', 'Tactiq']
+
+  function withBrandProfiles(brands: string[], searchedBrand: string | null) {
+    const missingProfiles = brands.map((brand) => ({
+      item: 1,
+      owner: { brand },
+      confirmation: TiktokAccountConfirmation.NOT_FOUND,
+    }))
+
+    return withPages({
+      profiles: [makeTiktokProfile(), ...missingProfiles],
+      posts: [
+        makeTiktokPost({
+          brandMentions: searchedBrand ? [makeMention(searchedBrand)] : undefined,
+        }),
+      ],
+      searches: [makeTiktokVideoSearch({ brand: searchedBrand })],
+    })
+  }
+
+  it('refuses a search of a brand written unlike the six brands of the profiles', async () => {
+    const fields = await listRejectedFields(withBrandProfiles(OTHER_PROFILE_BRANDS, 'Otter'))
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.searches[0].brand',
+        code: TiktokRoundRule.UNKNOWN_SEARCH_BRAND,
+        variables: ['Otter', 'tl;dv, Otter.ai, Fireflies, Fathom, Notta, Tactiq'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    { search: 'written with other case and spaces', brands: 5, searchedBrand: ' OTTER.AI ' },
+    { search: 'of an unlisted brand among five profiles', brands: 4, searchedBrand: 'Read' },
+    { search: 'of the category', brands: 5, searchedBrand: null },
+  ])('stores a search $search', async ({ brands, searchedBrand }) => {
+    await create(withBrandProfiles(OTHER_PROFILE_BRANDS.slice(0, brands), searchedBrand))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    { searches: 'without the video', records: [makeTiktokVideoSearch({ videoIds: [] })] },
+    { searches: 'not recorded', records: [] },
+  ])('refuses a post seen in a search item with the search $searches', async ({ records }) => {
+    const fields = await listRejectedFields(withPages({ searches: records }))
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].seenIn[1]',
+        code: TiktokRoundRule.SEEN_ITEM_WITHOUT_SEARCH_VIDEO,
+        variables: ['7'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('refuses a search video whose post was not seen in the search item', async () => {
+    const data = withPages({ posts: [makeTiktokPost({ seenIn: [1], viewsItem: 1 })] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].seenIn',
+        code: TiktokRoundRule.SEARCH_VIDEO_NOT_SEEN,
+        variables: ['7'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('refuses only the second annotation of the same brand in a post', async () => {
+    const brandMentions = [
+      makeMention('tl;dv'),
+      makeMention(' TL;DV ', TiktokBrandMentionAnswer.NO),
+    ]
+
+    const fields = await listRejectedFields(
+      withPages({ posts: [makeTiktokPost({ brandMentions })] }),
+    )
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].brandMentions[1].brand',
+        code: TiktokRoundRule.DUPLICATED_BRAND_MENTION,
+        variables: [' TL;DV '],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('refuses only the second profile of the same brand', async () => {
+    const profiles = [makeTiktokProfile(), makeTiktokProfile({ owner: { brand: 'TL;DV' } })]
+
+    const fields = await listRejectedFields(withPages({ profiles }))
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.profiles[1].owner.brand',
+        code: TiktokRoundRule.DUPLICATED_BRAND_PROFILE,
+        variables: ['TL;DV'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('stores two creator profiles', async () => {
+    const creator = () => makeTiktokProfile({ owner: { creator: true } })
+
+    await create(withPages({ profiles: [creator(), creator()] }))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
 
   it('refuses only the second record of the same video', async () => {
     const data = withPages({ posts: [makeTiktokPost(), makeTiktokPost()] })

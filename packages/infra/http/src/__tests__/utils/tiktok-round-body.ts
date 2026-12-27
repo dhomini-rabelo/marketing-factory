@@ -145,7 +145,7 @@ function buildTiktokPost(overrides: Partial<TiktokPost> = {}): TiktokPost {
   }
 }
 
-function buildTiktokVideoSearch(
+export function buildTiktokVideoSearch(
   overrides: Partial<TiktokVideoSearch> = {},
 ): TiktokVideoSearch {
   return {

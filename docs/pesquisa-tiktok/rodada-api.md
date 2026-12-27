@@ -116,6 +116,11 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `is not the account of any post seen in item` | quando há posts com o `item` do perfil em `seenIn`, ao menos um é da `account` do perfil, sem diferenciar maiúsculas; a mensagem cita as contas achadas. Perfil sem post não é conferido. A recusa sai em `profiles[].account` |
 | `RULE_BROKEN` | `is lower than the number of posts` | `profiles[].videoTotal` não é menor que o número de posts da conta com o `item` do perfil em `seenIn` |
 | `RULE_BROKEN` | `must say whether the post is about` | todo post citado em `videoIds` de uma busca com `brand` preenchida tem em `brandMentions` um registro com a marca dessa busca, sem diferenciar maiúsculas nem espaços nas pontas. Lista omitida, vazia ou só com outra marca é recusada. Vídeo nas buscas de duas marcas pede um registro de cada. Busca da categoria (`brand: null`) não exige nada |
+| `RULE_BROKEN` | `which is not a brand of profiles` | com 6 marcas diferentes em `profiles`, a `brand` preenchida de cada busca é uma delas, sem diferenciar maiúsculas nem espaços nas pontas. Perfil `not-found` conta. Com menos de 6 marcas, a API não confere, mas a grafia continua a de `profiles[].owner.brand`. A recusa sai em `searches[].brand` |
+| `RULE_BROKEN` | `but no search of that item has it in videoIds` | post com item de busca (7 a 24) em `seenIn` está em `videoIds` de alguma busca daquele item; item salvo sem registro em `searches` também é recusado. A recusa sai em `posts[].seenIn[]` |
+| `RULE_BROKEN` | `because a search of that item has the post in videoIds` | post citado em `videoIds` de uma busca tem o `item` dela em `seenIn`. A recusa sai em `posts[].seenIn` |
+| `RULE_BROKEN` | `repeats the brand` | um registro por marca em `brandMentions` de cada post, sem diferenciar maiúsculas nem espaços nas pontas. A recusa sai do segundo em diante, em `posts[].brandMentions[].brand` |
+| `RULE_BROKEN` | `repeats the profile of the brand` | um perfil por marca em `profiles`, sem diferenciar maiúsculas nem espaços nas pontas. Perfis de creator (`{ "creator": true }`) podem repetir. A recusa sai do segundo em diante, em `profiles[].owner.brand` |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -289,7 +294,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
 | `item` | inteiro de 1 a 44 | item do roteiro |
-| `owner` | objeto | `{ "brand": "nome da marca" }` ou `{ "creator": true }` |
+| `owner` | objeto | `{ "brand": "nome da marca" }` ou `{ "creator": true }`. Cada marca tem um perfil só |
 | `account` | texto | a conta, sem `@`; pode ser omitido só com `not-found` |
 | `confirmation` | opção | `confirmed`, `unconfirmed`, `not-found`; obrigatório na marca; omita no criador |
 | `proofUrl` | link | o que confirma a conta; obrigatório com `confirmed`; omita nos outros casos |
@@ -305,7 +310,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `account` | texto | conta que publicou, sem `@`; a mesma do link, quando ele a traz |
 | `kind` | opção | `video`, `photo` |
 | `url` | link | link inteiro do post |
-| `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu, com ao menos um |
+| `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu, com ao menos um. Nos itens de busca (7 a 24), o post está em `videoIds` da busca daquele item, e toda busca que o cita tem o item aqui |
 | `views` | valor ou ausência | como visto |
 | `viewsItem` | inteiro de 1 a 44 | item da leitura de onde saiu `views`; obrigatório quando `views` é texto; senão, omita. É sempre um dos itens de `seenIn` |
 | `caption` | valor ou ausência, até 200 | legenda |
@@ -316,7 +321,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `hook` | hipótese ou ausência | gancho |
 | `language` | hipótese ou ausência | idioma |
 | `brandMentions` | lista | obrigatório nos posts das buscas de marca, com a marca da busca; nos outros, omita |
-| `brandMentions[].brand` | texto | a marca, escrita como em `profiles[].owner.brand` |
+| `brandMentions[].brand` | texto | a marca, escrita como em `profiles[].owner.brand`, mesmo quando há menos de 6 perfis. Uma vez por post |
 | `brandMentions[].about` | opção | o post fala da marca: `yes`, `no`, `unknown` |
 | `brandMentions[].reason` | texto | o motivo da leitura |
 
@@ -326,8 +331,8 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 |---|---|---|
 | `item` | inteiro de 7 a 24 | item do roteiro |
 | `term` | texto | o que foi buscado |
-| `brand` | texto ou `null` | a marca buscada; `null` na busca da categoria |
-| `videoIds` | lista de textos só com dígitos | na ordem da página; pode ser vazia |
+| `brand` | texto ou `null` | a marca buscada, escrita como em `profiles[].owner.brand`, mesmo quando há menos de 6 perfis (a API só confere com os 6); `null` na busca da categoria |
+| `videoIds` | lista de textos só com dígitos | na ordem da página; pode ser vazia. Cada vídeo daqui tem o `item` desta busca em `seenIn` |
 
 #### `insideVideos[]`
 

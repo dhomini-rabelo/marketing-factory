@@ -18,6 +18,9 @@ import type { FieldIssue } from '@domain/projects'
 const MILLISECONDS_PER_SECOND = 1000
 const READING_SLACK_SECONDS = 86_400
 const EARLIEST_VIDEO_SECONDS = Date.UTC(2016, 0, 1) / MILLISECONDS_PER_SECOND
+const FIRST_SEARCH_ITEM = 7
+const LAST_SEARCH_ITEM = 24
+const BRAND_PROFILE_TOTAL = 6
 
 type Reference<Id> = { field: string; id: Id }
 type BrandSearch = TiktokVideoSearch & { brand: string }
@@ -43,6 +46,10 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
     ...checkProfileAccounts(data.tiktokPages),
     ...checkVideoTotals(data.tiktokPages),
     ...checkBrandMentions(data.tiktokPages),
+    ...checkDuplicatedBrandMentions(data.tiktokPages.posts),
+    ...checkDuplicatedBrandProfiles(data.tiktokPages.profiles),
+    ...checkSearchBrands(data.tiktokPages),
+    ...checkSearchItemVideos(data.tiktokPages),
   ]
 }
 
@@ -246,6 +253,95 @@ function listUnansweredBrandSearches(
   const brands = unanswered.map(({ brand }) => normalizeCompetitorName(brand))
 
   return unanswered.filter((_, index) => brands.indexOf(brands[index]) === index)
+}
+
+function checkDuplicatedBrandMentions(posts: TiktokPost[]): FieldIssue[] {
+  return posts.flatMap(({ brandMentions = [] }, index) => {
+    const brands = brandMentions.map(({ brand }) => normalizeCompetitorName(brand))
+
+    return listRepeatedPositions(brands).map((position) => ({
+      field: `tiktokPages.posts[${index}].brandMentions[${position}].brand`,
+      code: TiktokRoundRule.DUPLICATED_BRAND_MENTION,
+      variables: [brandMentions[position].brand],
+    }))
+  })
+}
+
+function checkDuplicatedBrandProfiles(profiles: TiktokProfile[]): FieldIssue[] {
+  const brands = profiles.map(({ owner }) =>
+    'brand' in owner ? normalizeCompetitorName(owner.brand) : null,
+  )
+
+  return listRepeatedPositions(brands).map((position) => ({
+    field: `tiktokPages.profiles[${position}].owner.brand`,
+    code: TiktokRoundRule.DUPLICATED_BRAND_PROFILE,
+    variables: listProfileBrands([profiles[position]]),
+  }))
+}
+
+function checkSearchBrands({ profiles, searches }: TiktokPagesStudy): FieldIssue[] {
+  const profileBrands = listProfileBrands(profiles)
+  const knownBrands = new Set(profileBrands.map(normalizeCompetitorName))
+
+  if (knownBrands.size < BRAND_PROFILE_TOTAL) {
+    return []
+  }
+
+  return searches.flatMap(({ brand }, index) =>
+    brand === null || knownBrands.has(normalizeCompetitorName(brand))
+      ? []
+      : [
+          {
+            field: `tiktokPages.searches[${index}].brand`,
+            code: TiktokRoundRule.UNKNOWN_SEARCH_BRAND,
+            variables: [brand, profileBrands.join(', ')],
+          },
+        ],
+  )
+}
+
+function checkSearchItemVideos({ pages, posts, searches }: TiktokPagesStudy): FieldIssue[] {
+  const savedItems = new Set(pages.map((page) => page.item))
+
+  return posts.flatMap(({ videoId, seenIn }, index) => {
+    const listedItems = new Set(
+      searches.filter((search) => search.videoIds.includes(videoId)).map((search) => search.item),
+    )
+    const seenWithoutVideo = seenIn.flatMap((item, position) =>
+      isSearchItem(item) && savedItems.has(item) && !listedItems.has(item)
+        ? [
+            {
+              field: `tiktokPages.posts[${index}].seenIn[${position}]`,
+              code: TiktokRoundRule.SEEN_ITEM_WITHOUT_SEARCH_VIDEO,
+              variables: [String(item)],
+            },
+          ]
+        : [],
+    )
+    const listedButNotSeen = [...listedItems]
+      .filter((item) => savedItems.has(item) && !seenIn.includes(item))
+      .map((item) => ({
+        field: `tiktokPages.posts[${index}].seenIn`,
+        code: TiktokRoundRule.SEARCH_VIDEO_NOT_SEEN,
+        variables: [String(item)],
+      }))
+
+    return [...seenWithoutVideo, ...listedButNotSeen]
+  })
+}
+
+function isSearchItem(item: number) {
+  return item >= FIRST_SEARCH_ITEM && item <= LAST_SEARCH_ITEM
+}
+
+function listProfileBrands(profiles: TiktokProfile[]): string[] {
+  return profiles.flatMap(({ owner }) => ('brand' in owner ? [owner.brand] : []))
+}
+
+function listRepeatedPositions(names: (string | null)[]): number[] {
+  return names.flatMap((name, position) =>
+    name === null || names.indexOf(name) === position ? [] : [position],
+  )
 }
 
 function listProfilePosts(posts: TiktokPost[], { item, account }: TiktokProfile): TiktokPost[] {

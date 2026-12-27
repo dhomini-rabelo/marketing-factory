@@ -184,6 +184,31 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([brand, item]) =>
       `must say whether the post is about ${brand}, the brand searched in item ${item}, with about "yes", "no" or "unknown" and the reason`,
   },
+  [TiktokRoundRule.UNKNOWN_SEARCH_BRAND]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([brand, profileBrands]) =>
+      `is ${brand}, which is not a brand of profiles, write it as in profiles[].owner.brand: ${profileBrands}`,
+  },
+  [TiktokRoundRule.SEEN_ITEM_WITHOUT_SEARCH_VIDEO]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `says the post was seen in the search item ${item}, but no search of that item has it in videoIds, add it there or remove the item`,
+  },
+  [TiktokRoundRule.SEARCH_VIDEO_NOT_SEEN]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `must have the item ${item}, because a search of that item has the post in videoIds`,
+  },
+  [TiktokRoundRule.DUPLICATED_BRAND_MENTION]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([brand]) =>
+      `repeats the brand ${brand}, keep a single annotation per brand in the post`,
+  },
+  [TiktokRoundRule.DUPLICATED_BRAND_PROFILE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([brand]) =>
+      `repeats the profile of the brand ${brand}, keep a single profile per brand`,
+  },
 }
 
 export function describeFieldIssue(issue: FieldIssue): FieldIssueHttp {

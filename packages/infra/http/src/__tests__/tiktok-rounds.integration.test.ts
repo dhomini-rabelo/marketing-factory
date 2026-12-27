@@ -26,6 +26,7 @@ import {
   buildTiktokPages,
   buildTiktokQueries,
   buildTiktokRoundBody,
+  buildTiktokVideoSearch,
 } from '@infra/http/__tests__/utils/tiktok-round-body'
 
 const MEGABYTE = 1024 * 1024
@@ -853,8 +854,14 @@ describe('tiktok round routes', () => {
     expect(read.body.blocks).toHaveLength(8)
   })
 
+  function buildPagesWithPosts(posts: TiktokPost[]) {
+    const videoIds = posts.map((post) => post.videoId)
+
+    return buildTiktokPages({ posts, searches: [buildTiktokVideoSearch({ videoIds })] })
+  }
+
   function buildBodyWithPosts(posts: TiktokPost[]) {
-    return buildTiktokRoundBody({ scriptVersion: 2, tiktokPages: buildTiktokPages({ posts }) })
+    return buildTiktokRoundBody({ scriptVersion: 2, tiktokPages: buildPagesWithPosts(posts) })
   }
 
   function buildThreePosts(): TiktokPost[] {
@@ -940,7 +947,7 @@ describe('tiktok round routes', () => {
       { views: { missing: 'A página não mostrou o número' }, pinned: false },
     ]
     const posts = buildThreePosts().map((post, index) => ({ ...post, ...counts[index] }))
-    const fromFile = buildTiktokPages({ posts })
+    const fromFile = buildPagesWithPosts(posts)
 
     const fileNumbers = await saveAndReadNumbers(fromFile)
     const pastedNumbers = await saveAndReadNumbers(toPastedLinks(fromFile))
@@ -1008,7 +1015,7 @@ describe('tiktok round routes', () => {
         scriptVersion: 2,
         tiktokPages: buildTiktokPages({
           posts: [{ ...savedPost, videoId: '77', url: 'https://www.tiktok.com/@tldv.io/video/77' }],
-          searches: [],
+          searches: [buildTiktokVideoSearch({ videoIds: ['77'] })],
           insideVideos: [],
         }),
       }),
