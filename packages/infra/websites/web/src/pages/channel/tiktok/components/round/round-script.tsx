@@ -1,8 +1,14 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { RoundScriptBlocks } from '@/pages/channel/tiktok/components/round/round-script-blocks'
-import { SCRIPT_QUERY_COUNT } from '@/pages/channel/tiktok/utils/script-blocks'
+import type { ResearchScript } from '@/pages/channel/tiktok/utils/script-blocks'
 
-export function RoundScript() {
+type RoundScriptProps = {
+  script: ResearchScript
+  label?: string
+  action?: ReactNode
+}
+
+export function RoundScript({ script, label = script.toggleLabel, action }: RoundScriptProps) {
   const [isOpen, setIsOpen] = useState(false)
 
   return (
@@ -13,9 +19,9 @@ export function RoundScript() {
         className="justify-self-start text-[12.5px] font-semibold text-brand hover:underline"
         onClick={() => setIsOpen(!isOpen)}
       >
-        {isOpen ? '▾' : '▸'} Roteiro das {SCRIPT_QUERY_COUNT} consultas
+        {isOpen ? '▾' : '▸'} {label}
       </button>
-      {isOpen && <RoundScriptBlocks />}
+      {isOpen && <RoundScriptBlocks script={script} action={action} />}
     </div>
   )
 }

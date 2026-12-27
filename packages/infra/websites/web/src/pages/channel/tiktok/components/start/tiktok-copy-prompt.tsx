@@ -4,18 +4,23 @@ import { API_URL } from '@/core/config'
 import { CopyButton } from '@/layout/components/common/copy-button/copy-button'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 
-export function TiktokCopyPrompt() {
+type TiktokCopyPromptProps = {
+  scriptVersion?: 2
+  label?: string
+}
+
+export function TiktokCopyPrompt({ scriptVersion, label = 'Copiar prompt' }: TiktokCopyPromptProps) {
   const { projectId = '' } = useParams()
   const promptRef = useRef<HTMLPreElement>(null)
   const [isPromptVisible, setIsPromptVisible] = useState(false)
-  const promptText = buildAnalysisPrompt({ projectId, apiUrl: API_URL })
+  const promptText = buildAnalysisPrompt({ projectId, apiUrl: API_URL, scriptVersion })
 
   return (
     <div className="relative w-56 [&>div]:mt-0">
       <CopyButton
         textToCopy={promptText}
         selectableRef={promptRef}
-        label="Copiar prompt"
+        label={label}
         variant="secondary"
         onCopyFailed={() => setIsPromptVisible(true)}
       />

@@ -9,13 +9,15 @@ import { InitialResearchContent } from '@/pages/channel/tiktok/components/initia
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { RoundContent } from '@/pages/channel/tiktok/components/round/round-content'
 import { RoundError } from '@/pages/channel/tiktok/components/round/round-error'
-import { RoundScript } from '@/pages/channel/tiktok/components/round/round-script'
+import { RoundScripts } from '@/pages/channel/tiktok/components/round/round-scripts'
 import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
 import { ScriptBlockTable } from '@/pages/channel/tiktok/components/script-block-table'
 import { StartOffer } from '@/pages/channel/tiktok/components/start-offer'
 import { TiktokStartSection } from '@/pages/channel/tiktok/components/start/tiktok-start-section'
 import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
 import { useChapterParts } from '@/pages/channel/tiktok/hooks/use-chapter-parts'
+import { useOpenRound } from '@/pages/channel/tiktok/hooks/use-open-round'
+import { PAGES_RESEARCH_SCRIPT } from '@/pages/channel/tiktok/utils/build-research-script'
 import {
   BLOCK_SECTIONS,
   INITIAL_RESEARCH_ID,
@@ -31,6 +33,7 @@ export function TiktokChannelPage() {
   const competitorsRequest = useCompetitorsData(projectId)
   const roundsRequest = useTiktokRoundsData(projectId)
   const { state: chapters } = useChapterParts(projectId, roundsRequest.state.data ?? [])
+  const { round: openRound } = useOpenRound(projectId, roundsRequest.state.data ?? []).state
 
   if (!channelRequest.state.isFetched || !competitorsRequest.state.isFetched || !roundsRequest.state.isFetched) {
     return <ChannelLoading />
@@ -68,8 +71,8 @@ export function TiktokChannelPage() {
       {hasRounds ? (
         <>
           <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <TiktokStartSection id={START_ID} rounds={rounds} />
-            <RoundScript />
+            <TiktokStartSection id={START_ID} rounds={rounds} openRound={openRound?.data} />
+            {openRound && <RoundScripts data={openRound.data} />}
           </div>
           <RoundContent rounds={rounds} />
         </>
@@ -81,7 +84,7 @@ export function TiktokChannelPage() {
           </ResearchSection>
           {BLOCK_SECTIONS.map(({ id, note, block }) => (
             <ResearchSection key={id} id={id} title={block.title} note={note}>
-              <ScriptBlockTable block={block} />
+              <ScriptBlockTable block={block} script={PAGES_RESEARCH_SCRIPT} />
             </ResearchSection>
           ))}
           <ResearchSection id={INITIAL_RESEARCH_ID} title="Pesquisa inicial" note="a nota e os achados do canal, como hoje">

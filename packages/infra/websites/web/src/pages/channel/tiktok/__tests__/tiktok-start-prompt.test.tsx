@@ -7,6 +7,7 @@ import { TiktokStartReady } from '@/pages/channel/tiktok/components/start/tiktok
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 
 const PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL })
+const NEW_PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL, scriptVersion: 2 })
 
 function renderInProject(ui: Parameters<typeof renderWithProviders>[0]) {
   const view = renderWithProviders(ui, { initialEntry: '/p1', routePath: '/:projectId' })
@@ -21,14 +22,14 @@ describe('TiktokStartReady', () => {
     const { user, writeText } = renderInProject(<TiktokStartReady />)
 
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '1Faça as consultas do roteiro.',
+      '1Salve as páginas e faça as consultas do roteiro.',
       '2Copie o prompt.',
-      '3Cole no Claude com as anotações.',
+      '3Cole no Claude com a pasta das páginas e as anotações.',
     ])
 
     await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
 
-    expect(writeText).toHaveBeenCalledWith(PROMPT)
+    expect(writeText).toHaveBeenCalledWith(NEW_PROMPT)
     expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument()
   })
 

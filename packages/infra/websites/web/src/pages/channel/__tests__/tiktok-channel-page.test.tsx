@@ -11,8 +11,12 @@ import { ChannelPage } from '@/pages/channel/page'
 import { makeTiktokRoundDetails } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
-import { buildBlockScript, buildBlockSheets, buildResearchScript } from '@/pages/channel/tiktok/utils/build-research-script'
-import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
+import {
+  buildBlockScript,
+  buildBlockSheets,
+  buildResearchScript,
+  PAGES_RESEARCH_SCRIPT,
+} from '@/pages/channel/tiktok/utils/build-research-script'
 
 const PROJECT_ID = 'p1'
 const START_TITLE = 'Comece pela pesquisa do TikTok'
@@ -33,7 +37,14 @@ const CHAPTERS = [
 ]
 const NOT_COLLECTED = 'Este canal ainda não foi coletado.'
 const COPY_SCRIPT = 'Copiar o roteiro inteiro (33 consultas)'
-const [FIRST_BLOCK] = SCRIPT_BLOCKS
+const NEW_SCRIPT_TOGGLE = 'Roteiro dos 51 itens'
+const NEW_ROUND_TOGGLE = 'Roteiro da rodada nova (51 itens)'
+const NEW_COPY_SCRIPT = 'Copiar o roteiro inteiro (51 itens)'
+const NEW_ROUND_COPY_PROMPT = 'Copiar o prompt da rodada nova'
+const NEW_SCRIPT = buildResearchScript(PAGES_RESEARCH_SCRIPT)
+const PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL })
+const NEW_PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL, scriptVersion: 2 })
+const [FIRST_BLOCK] = PAGES_RESEARCH_SCRIPT.blocks
 
 const channelRoute = `GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
@@ -106,6 +117,14 @@ const roundReply = (summary: TiktokRoundSummary, missing: number) => ({
     round: { ...summary, missingQueries: Array.from({ length: missing }, (_, index) => 33 - index) },
   }),
 })
+const newRound: TiktokRoundSummary = { ...round, total: 51 }
+const newRoundRoutes = (): MockRoutes => ({
+  [roundsRoute]: { body: { rounds: [newRound, olderRound] } },
+  [roundRoute('r2')]: {
+    body: makeTiktokRoundDetails({ data: { scriptVersion: 2 }, round: { ...newRound } }),
+  },
+  [roundRoute('r1')]: roundReply(olderRound, 0),
+})
 const roundNotFound = { status: 404, body: { error: { code: 'TIKTOK_ROUND_NOT_FOUND', message: 'Sem rodada' } } }
 
 function renderPage(routes: MockRoutes = {}, search = '') {
@@ -124,7 +143,13 @@ function renderPage(routes: MockRoutes = {}, search = '') {
 }
 
 function findScript() {
-  return screen.findByRole('button', { name: COPY_SCRIPT })
+  return screen.findByRole('button', { name: NEW_COPY_SCRIPT })
+}
+
+function getItemNumbers() {
+  return screen
+    .getAllByRole('button', { name: /^Modelo do item/ })
+    .map((button) => Number(button.getAttribute('aria-label')?.match(/item (\d+)/)?.[1]))
 }
 
 function getStatusBar() {
@@ -173,10 +198,14 @@ describe('TiktokChannelPage', () => {
     expect(within(navigation).getAllByRole('button').map((button) => button.textContent)).toEqual([
       'Começo',
       'Roteiro',
-      'TikTok One',
-      'Biblioteca',
-      'Creative Center',
-      'Creator Search Insights',
+      'Perfis',
+      'Buscas de marca',
+      'Categoria',
+      'Vídeos',
+      'Criadores',
+      'Anúncios',
+      'Temas',
+      'tl;dv',
       'Pesquisa inicial',
     ])
   })
@@ -196,7 +225,7 @@ describe('TiktokChannelPage', () => {
       'href',
       `/projects/${PROJECT_ID}`,
     )
-    expect(getQueryNumbers()).toHaveLength(33)
+    expect(getItemNumbers()).toHaveLength(51)
     expect(getPromptText().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
   })
 
@@ -209,7 +238,7 @@ describe('TiktokChannelPage', () => {
     expect(alert).toHaveTextContent('Não foi possível carregar o canal.')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: COPY_SCRIPT })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: NEW_COPY_SCRIPT })).toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -224,7 +253,7 @@ describe('TiktokChannelPage', () => {
     expect(await screen.findByLabelText('Nota 7 de 10')).toBeInTheDocument()
     await new Promise((resolve) => setTimeout(resolve, 50))
 
-    expect(screen.getByRole('button', { name: COPY_SCRIPT })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: NEW_COPY_SCRIPT })).toBeInTheDocument()
     expect(requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID)).length).toBeLessThan(4)
   })
 
@@ -237,9 +266,9 @@ describe('TiktokChannelPage', () => {
     expect(within(getStatusBar()).getByText('ainda sem rodada')).toBeInTheDocument()
     expect(start.getByText(NO_ROUND_NOTE)).toBeInTheDocument()
     expect(start.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '1Faça as consultas do roteiro.',
+      '1Salve as páginas e faça as consultas do roteiro.',
       '2Copie o prompt.',
-      '3Cole no Claude com as anotações.',
+      '3Cole no Claude com a pasta das páginas e as anotações.',
     ])
     expect(start.getByRole('button', { name: '▸ Ver o prompt' })).toHaveAttribute('aria-expanded', 'false')
     const copy = start.getByRole('button', { name: 'Copiar prompt' })
@@ -263,9 +292,9 @@ describe('TiktokChannelPage', () => {
   })
 
   it.each([
-    ['the script', COPY_SCRIPT, buildResearchScript()],
-    ['a block', `Copiar o bloco ${FIRST_BLOCK.title}`, buildBlockScript(FIRST_BLOCK)],
-    ['the prompt', 'Copiar prompt', buildAnalysisPrompt({ projectId: PROJECT_ID, apiUrl: API_URL })],
+    ['the script', NEW_COPY_SCRIPT, NEW_SCRIPT],
+    ['a block', `Copiar o bloco ${FIRST_BLOCK.title}`, buildBlockScript(FIRST_BLOCK, PAGES_RESEARCH_SCRIPT)],
+    ['the prompt', 'Copiar prompt', NEW_PROMPT],
   ])('copies %s and confirms it', async (_, label, text) => {
     const { user, writeText } = renderPage()
     await findScript()
@@ -277,17 +306,45 @@ describe('TiktokChannelPage', () => {
     expect(button).toHaveTextContent('Copiado')
   })
 
-  it('numbers the queries from 1 to 33 and shows the sheet of an open line', async () => {
+  it('numbers the items from 1 to 51 and shows the sheet of an open line', async () => {
     const { user } = renderPage()
     await findScript()
 
-    expect(getQueryNumbers()).toEqual(Array.from({ length: 33 }, (_, index) => index + 1))
+    expect(getItemNumbers()).toEqual(Array.from({ length: 51 }, (_, index) => index + 1))
 
-    await user.click(screen.getByRole('button', { name: `Modelo da consulta 1 de ${FIRST_BLOCK.title}` }))
+    const [query] = FIRST_BLOCK.queries
+    await user.click(screen.getByRole('button', { name: `Modelo do item 1 de ${FIRST_BLOCK.title}` }))
 
     const region = screen.getByRole('region', { name: FIRST_BLOCK.title })
-    expect(within(region).getByText('Modelo para preencher com as suas palavras')).toBeInTheDocument()
-    expect(region.querySelector('td pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK))
+    const detail = within(region).getByText('Modelo para preencher com as suas palavras').closest('td')!
+    expect(detail).toHaveTextContent(`O que abrir: ${query!.where}.`)
+    expect(detail).toHaveTextContent(`O que salvar: ${query!.note}.`)
+    expect(within(region).getByRole('columnheader', { name: 'O que salvar' })).toBeInTheDocument()
+    expect(region.querySelector('td pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK, PAGES_RESEARCH_SCRIPT))
+    expect(region).toHaveTextContent('bloco 1 · ')
+    expect(region).toHaveTextContent(`${FIRST_BLOCK.queries.length} itens; abra a linha para ver o modelo`)
+    expect(screen.getByRole('region', { name: 'Anúncios da tl;dv' })).toHaveTextContent(
+      'bloco 8 · 1 item; abra a linha para ver o modelo',
+    )
+  })
+
+  it('tells what the 51 items are and what comes out of them', async () => {
+    renderPage()
+    const research = within(await screen.findByRole('region', { name: 'Roteiro' }))
+
+    expect(research.getByText('51 itens').closest('p')).toHaveTextContent(
+      '51 itens em 8 blocos: 44 páginas do TikTok que você salva e 7 consultas.',
+    )
+    expect(
+      research.getByText('Os itens 1 a 24 já mostram o que os concorrentes postam e quem fala deles.'),
+    ).toBeInTheDocument()
+    expect(research.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'O que cada concorrente posta no TikTok e com que frequência',
+      'Quem fala de cada marca, e com que frequência',
+      'O que a categoria mostra: buscas, vídeos por dentro, temas e anúncios',
+      'Até 3 testes para fazer na sua conta e até 3 criadores para procurar, com motivo e evidência',
+      'O que a web conta sobre os concorrentes, os clientes e o mercado',
+    ])
   })
 
   it('shows only the failure and the retry when the rounds cannot be read', async () => {
@@ -300,7 +357,7 @@ describe('TiktokChannelPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.queryByRole('region', { name: START_TITLE })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: COPY_SCRIPT })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: NEW_COPY_SCRIPT })).not.toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -391,7 +448,8 @@ describe('TiktokChannelPage with a saved round', () => {
 
     expect(await screen.findByText(LOADING_ROUND)).toBeInTheDocument()
     expect(getNavigationLabels()).toEqual(CHAPTERS)
-    expect(getStrip().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Roteiro d/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
   })
 
@@ -399,6 +457,8 @@ describe('TiktokChannelPage with a saved round', () => {
     const { user } = renderRoundPage({ [roundRoute('gone')]: roundNotFound }, '?round=gone')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Esta rodada não existe.')
+    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Roteiro d/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Abrir a mais recente' }))
 
@@ -436,6 +496,55 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(getQueryNumbers()).toHaveLength(33)
     expect(writeText).toHaveBeenCalledWith(buildResearchScript())
     expect(screen.getByRole('button', { name: `▾ ${SCRIPT_TOGGLE}` })).toHaveAttribute('aria-expanded', 'true')
+  })
+
+  it('gives the script of 51 items and its prompt to a round with saved pages', async () => {
+    const { user, writeText } = renderRoundPage(newRoundRoutes())
+    await findChapter('Resumo')
+
+    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+    expect(writeText).toHaveBeenLastCalledWith(NEW_PROMPT)
+
+    await user.click(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` }))
+    await user.click(screen.getByRole('button', { name: NEW_COPY_SCRIPT }))
+
+    expect(writeText).toHaveBeenLastCalledWith(NEW_SCRIPT)
+    expect(getItemNumbers()).toHaveLength(51)
+    expect(screen.queryByRole('button', { name: new RegExp('rodada nova') })).not.toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent('33 consultas')
+  })
+
+  it('lets a project with an old round start the new one, without touching its prompt', async () => {
+    const { user, writeText } = renderRoundPage()
+    await findChapter('Resumo')
+
+    expect(screen.queryByRole('button', { name: NEW_ROUND_COPY_PROMPT })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: `▸ ${NEW_ROUND_TOGGLE}` }))
+    await user.click(screen.getByRole('button', { name: NEW_COPY_SCRIPT }))
+    expect(writeText).toHaveBeenLastCalledWith(NEW_SCRIPT)
+
+    await user.click(screen.getByRole('button', { name: NEW_ROUND_COPY_PROMPT }))
+    expect(writeText).toHaveBeenLastCalledWith(NEW_PROMPT)
+
+    await user.click(getStrip().getByRole('button', { name: 'Copiar prompt' }))
+    expect(writeText).toHaveBeenLastCalledWith(PROMPT)
+  })
+
+  it('changes the script and the prompt with the round', async () => {
+    const { user, writeText } = renderRoundPage(newRoundRoutes())
+    await findChapter('Resumo')
+    await user.click(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` }))
+
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'r1')
+
+    await user.click(await screen.findByRole('button', { name: new RegExp(SCRIPT_TOGGLE) }))
+    await user.click(screen.getByRole('button', { name: COPY_SCRIPT }))
+    expect(writeText).toHaveBeenLastCalledWith(buildResearchScript())
+
+    await user.click(getStrip().getByRole('button', { name: 'Copiar prompt' }))
+    expect(writeText).toHaveBeenLastCalledWith(PROMPT)
+    expect(screen.queryByRole('button', { name: new RegExp(NEW_SCRIPT_TOGGLE) })).not.toBeInTheDocument()
   })
 })
 

@@ -10,7 +10,7 @@ export function TiktokStartReady() {
   const { projectId = '' } = useParams()
   const promptRef = useRef<HTMLPreElement>(null)
   const [isPromptOpen, setIsPromptOpen] = useState(false)
-  const promptText = buildAnalysisPrompt({ projectId, apiUrl: API_URL })
+  const promptText = buildAnalysisPrompt({ projectId, apiUrl: API_URL, scriptVersion: 2 })
 
   return (
     <div className="grid gap-3 rounded-3 bg-card p-5 shadow-1">

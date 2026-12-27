@@ -9,6 +9,8 @@ import {
   buildBlockScript,
   buildBlockSheets,
   buildResearchScript,
+  FIRST_RESEARCH_SCRIPT,
+  PAGES_RESEARCH_SCRIPT,
 } from '@/pages/channel/tiktok/utils/build-research-script'
 import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
 
@@ -26,19 +28,19 @@ describe('StartOffer', () => {
 
     expect(screen.getByText('Roteiro feito para a categoria de reuniões.')).toBeInTheDocument()
 
-    const button = screen.getByRole('button', { name: 'Copiar o roteiro inteiro (33 consultas)' })
+    const button = screen.getByRole('button', { name: 'Copiar o roteiro inteiro (51 itens)' })
     expect(button).not.toHaveClass('bg-brand')
 
     await user.click(button)
 
-    expect(writeText).toHaveBeenCalledWith(buildResearchScript())
+    expect(writeText).toHaveBeenCalledWith(buildResearchScript(PAGES_RESEARCH_SCRIPT))
     expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument()
   })
 })
 
 describe('ScriptBlockTable', () => {
   it('numbers the queries from 1 to 33 across the blocks', () => {
-    render(SCRIPT_BLOCKS.map((block) => <ScriptBlockTable key={block.id} block={block} />))
+    render(SCRIPT_BLOCKS.map((block) => <ScriptBlockTable key={block.id} block={block} script={FIRST_RESEARCH_SCRIPT} />))
 
     const numbers = screen
       .getAllByRole('button', { name: /^Modelo da consulta/ })
@@ -50,7 +52,7 @@ describe('ScriptBlockTable', () => {
   it('opens a query with its second word, what to write down and the sheets of the block', async () => {
     const block = SCRIPT_BLOCKS[0]!
     const query = block.queries[0]!
-    const { user } = renderWithClipboard(<ScriptBlockTable block={block} />)
+    const { user } = renderWithClipboard(<ScriptBlockTable block={block} script={FIRST_RESEARCH_SCRIPT} />)
 
     await user.click(screen.getByRole('button', { name: `Modelo da consulta ${query.number} de ${block.title}` }))
 
@@ -62,7 +64,7 @@ describe('ScriptBlockTable', () => {
 
   it('copies the queries of its block', async () => {
     const block = SCRIPT_BLOCKS[1]!
-    const { user, writeText } = renderWithClipboard(<ScriptBlockTable block={block} />)
+    const { user, writeText } = renderWithClipboard(<ScriptBlockTable block={block} script={FIRST_RESEARCH_SCRIPT} />)
 
     await user.click(screen.getByRole('button', { name: `Copiar o bloco ${block.title}` }))
 
