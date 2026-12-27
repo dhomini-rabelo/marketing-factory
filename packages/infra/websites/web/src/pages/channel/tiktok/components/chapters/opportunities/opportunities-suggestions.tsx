@@ -4,6 +4,7 @@ import { OpportunitiesFormatCard } from '@/pages/channel/tiktok/components/chapt
 import { OpportunitiesTestBlock } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-test-block'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { hasBrazilCreator } from '@/pages/channel/tiktok/utils/creator-readings'
 import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { findInspirations } from '@/pages/channel/tiktok/utils/inspirations'
 
@@ -46,8 +47,7 @@ export function OpportunitiesSuggestions() {
     tests.flatMap((test) => test.inspiredByIds),
   )
   const evidences = [...formats, ...creatorsToContact, ...tests, ...inspirations].map((item) => item.evidence)
-  const hasBrazilianCreators = round.data.creators.fromTool.some((creator) => creator.market === TiktokMarket.BRAZIL)
-  const creatorsReason = hasBrazilianCreators
+  const creatorsReason = hasBrazilCreator(round.data)
     ? undefined
     : explainEmpty(round.data, { part: CollectedPart.CREATORS, market: TiktokMarket.BRAZIL })
 

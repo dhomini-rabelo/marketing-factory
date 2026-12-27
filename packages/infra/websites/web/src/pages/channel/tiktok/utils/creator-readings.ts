@@ -1,5 +1,6 @@
 import {
   TiktokBrandMentionAnswer,
+  TiktokMarket,
   type TiktokCreator,
   type TiktokInsideVideo,
   type TiktokPagesStudy,
@@ -8,7 +9,11 @@ import {
   type TiktokRoundData,
 } from '@/api/models/tiktok-round-data'
 import { normalizeCompetitorName } from '@/layout/utils/competitor-analysis/normalize-competitor-name'
-import { measureProfile, type MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
+import {
+  measureProfile,
+  readTiktokPages,
+  type MeasuredProfile,
+} from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   readPaidDisclosure,
   type DisclosureReading,
@@ -262,4 +267,18 @@ export function countBrazilCreators(
     .map((search) => search.term)
 
   return { total: accounts.size, terms: [...new Set(terms)] }
+}
+
+export function hasBrazilCreator(data: TiktokRoundData): boolean {
+  if (data.creators.fromTool.some((creator) => creator.market === TiktokMarket.BRAZIL)) return true
+
+  const study = readTiktokPages(data)
+
+  if (study === null) return false
+
+  const isAmongProfiles = listCreatorReadings(data, study).some(
+    (creator) => creator.origin.origin === VideoOrigin.BRAZIL,
+  )
+
+  return isAmongProfiles || (countBrazilCreators(study)?.total ?? 0) > 0
 }

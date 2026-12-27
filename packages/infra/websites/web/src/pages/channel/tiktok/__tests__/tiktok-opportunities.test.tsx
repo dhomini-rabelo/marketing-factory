@@ -24,6 +24,10 @@ import {
   makeTiktokAd,
   makeTiktokAnnotationEvidence,
   makeTiktokContentSheet,
+  makeTiktokPages,
+  makeTiktokPost,
+  makeTiktokProfile,
+  makeTiktokVideoSearch,
   makeTiktokCreator,
   makeTiktokDescribedVideo,
   makeTiktokRoundData,
@@ -570,6 +574,30 @@ describe('opportunities chapter: suggestions and tests', () => {
     const notice = screen.getByText(/Nenhum criador do Brasil sugerido/)
     expect(notice).toHaveTextContent('Nenhum criador do Brasil sugerido: não coletado:')
     expect(notice).not.toHaveTextContent('não sustenta')
+  })
+
+  it.each([
+    {
+      source: 'a saved profile',
+      pages: {
+        profiles: [makeTiktokProfile({ owner: { creator: true }, account: '@criadora' })],
+        searches: [],
+      },
+    },
+    {
+      source: 'a saved search',
+      pages: { profiles: [], searches: [makeTiktokVideoSearch({ item: 19, brand: null })] },
+    },
+  ])('does not say that no Brazilian creator was found when $source has one', ({ pages }) => {
+    renderOpportunities({
+      opportunities: { formats: [], creatorsToContact: [], tests: [] },
+      tiktokPages: makeTiktokPages({ ...pages, posts: [makeTiktokPost({ account: '@criadora' })] }),
+    })
+
+    expect(
+      screen.getByText('Nenhum criador do Brasil sugerido: a evidência desta rodada não sustenta uma sugestão.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/procurado, nada encontrado/)).not.toBeInTheDocument()
   })
 
   it('compares the new videos with each other when the account has no history', () => {
