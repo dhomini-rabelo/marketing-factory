@@ -8,7 +8,7 @@ const ABSENCE_CLASSES = 'italic text-attention'
 
 export function ContentInsideDetail({ video }: { video: InsideVideoReading }) {
   const { inside, post, item } = video
-  const views = isMissing(item.views) ? { missing: 'sem dado' } : describeViews(item.views)
+  const views = isMissing(post.views) ? { missing: 'sem dado' } : describeViews(post.views)
   const sheetItem = { ...item, views }
   const questions = inside.commentQuestions.slice(0, SHOWN_QUESTIONS)
 
