@@ -28,12 +28,17 @@ const THEME_QUERY_SHIFT = 17
 const DROPPED_CONCLUSION_ID = 'c-4'
 const OTTER_ACCOUNT = 'otter.ai'
 const TLDV_ACCOUNT = 'tldv.io'
+const MEETGEEK_ACCOUNT = 'meetgeek.ai'
+const TACTIQ_ACCOUNT = 'tactiqhq'
+const FIREFLIES_ACCOUNT = 'firefliesai'
 const DECEMBER_FIRST_DAY = '2026-12-01'
 const DECEMBER_LAST_READ_DAY = '2026-12-23'
 const BRASILIA_OFFSET_SECONDS = 3 * 60 * 60
 const VIDEO_ID_TIME_SHIFT = 32n
 
-const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas.'
+const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas e temas do Creator Search Insights.'
+const WEB_ONLY_BRANDS_SENTENCE =
+  'Otter, Fireflies e Fathom só têm vaga que cita o TikTok, e da MeetGeek não achei nada.'
 const OPPORTUNITIES_CERTAINTY_REASON =
   'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo está vazia: os anúncios não foram coletados nesta rodada.'
 const INVENTED_PARTS_SENTENCE = ' As partes marcadas como exemplo, mais abaixo, são inventadas.'
@@ -46,7 +51,8 @@ const VERSION_TWO_READINGS: TiktokRoundData['content']['readings'] = {
       'Não diz qual formato rende mais: os vídeos não foram vistos por dentro. Não há anúncios nem vídeos de criador nesta rodada.',
   },
   [TiktokMarket.ABROAD]: {
-    suggests: 'Os vídeos descritos por terceiros são a leitura de conteúdo deste mercado; não há anúncios nesta rodada.',
+    suggests:
+      'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros: dos perfis de marcas só se leram os posts, sem ver os vídeos por dentro. Não há anúncios nesta rodada.',
     cannotConclude:
       'Nada aqui indica que o que aparece lá funcione no Brasil, e não há temas buscados do exterior nesta rodada.',
   },
@@ -120,7 +126,7 @@ const BRAND_PROFILES: TiktokProfile[] = [
   {
     item: 3,
     owner: { brand: 'MeetGeek' },
-    account: 'meetgeek.ai',
+    account: MEETGEEK_ACCOUNT,
     confirmation: TiktokAccountConfirmation.CONFIRMED,
     proofUrl: 'https://meetgeek.ai/',
     followers: '29',
@@ -129,7 +135,7 @@ const BRAND_PROFILES: TiktokProfile[] = [
   {
     item: 4,
     owner: { brand: 'Tactiq' },
-    account: 'tactiqhq',
+    account: TACTIQ_ACCOUNT,
     confirmation: TiktokAccountConfirmation.CONFIRMED,
     proofUrl: 'https://tactiq.io/',
     followers: '4114',
@@ -138,7 +144,7 @@ const BRAND_PROFILES: TiktokProfile[] = [
   {
     item: 5,
     owner: { brand: 'Fireflies.ai' },
-    account: 'firefliesai',
+    account: FIREFLIES_ACCOUNT,
     confirmation: TiktokAccountConfirmation.UNCONFIRMED,
     followers: '79',
     videoTotal: 27,
@@ -316,7 +322,16 @@ function buildVersionTwoRound(round: TiktokRoundData): TiktokRoundData {
     summary: buildSummary(round.summary),
     competitors: {
       ...competitors,
-      opening: rewriteUnknowns(competitors.opening, VERSION_TWO_UNKNOWN_REWRITES),
+      opening: rewriteUnknowns(
+        competitors.opening && {
+          ...competitors.opening,
+          certaintyReason: competitors.opening.certaintyReason.replace(
+            'No TikTok, os resultados',
+            'Nos casos publicados sobre o TikTok, os resultados',
+          ),
+        },
+        VERSION_TWO_UNKNOWN_REWRITES,
+      ),
       ads: [],
     },
     content: buildContent(round.content),
@@ -349,6 +364,51 @@ function countDecemberPosts(posts: TiktokPost[], account: string): number {
   }).length
 }
 
+function readLatestPostDay(posts: TiktokPost[], account: string): string {
+  const days = posts.filter((post) => post.account === account).map((post) => readVideoDay(post.videoId))
+
+  return days.sort()[days.length - 1].split('-').reverse().join('/')
+}
+
+function describeReadProfiles(posts: TiktokPost[]): string {
+  const firefliesReadCount = posts.filter((post) => post.account === FIREFLIES_ACCOUNT).length
+  const firefliesTotal = BRAND_PROFILES.find((profile) => profile.account === FIREFLIES_ACCOUNT)?.videoTotal
+
+  return [
+    'Na web, de Otter, Fireflies e Fathom só achei vaga que cita o TikTok, e da MeetGeek não achei nem caso nem vaga.',
+    `Nos perfis lidos, a tl;dv postou ${countDecemberPosts(posts, TLDV_ACCOUNT)} vídeos de 1º a 23 de dezembro e a conta que parece ser da Otter (não confirmada), ${countDecemberPosts(posts, OTTER_ACCOUNT)}.`,
+    `O post lido mais recente é de ${readLatestPostDay(posts, MEETGEEK_ACCOUNT)} na MeetGeek, de ${readLatestPostDay(posts, TACTIQ_ACCOUNT)} na Tactiq e de ${readLatestPostDay(posts, FIREFLIES_ACCOUNT)} na conta da Fireflies (não confirmada, ${firefliesReadCount} dos ${firefliesTotal} vídeos lidos).`,
+    'A conta da Fathom não foi encontrada.',
+  ].join(' ')
+}
+
+function buildReadCompetitors(
+  competitors: TiktokRoundData['competitors'],
+  posts: TiktokPost[],
+): TiktokRoundData['competitors'] {
+  const { opening } = competitors
+
+  return {
+    ...competitors,
+    opening: rewriteUnknowns(
+      opening && {
+        ...opening,
+        answers: {
+          ...opening.answers,
+          [TiktokMarket.ABROAD]: opening.answers[TiktokMarket.ABROAD].replace(
+            WEB_ONLY_BRANDS_SENTENCE,
+            describeReadProfiles(posts),
+          ),
+        },
+      },
+      READ_PROFILES_UNKNOWN_REWRITES,
+    ),
+    onTikTok: competitors.onTikTok.map((entry) =>
+      entry.brand === 'Fathom' ? { ...entry, address: { missing: 'conta não encontrada' } } : entry,
+    ),
+  }
+}
+
 function buildProfileEvidence(item: number): TiktokConclusion['evidences'][number] {
   const { account } = BRAND_PROFILES[item - 1]
 
@@ -375,7 +435,7 @@ function buildPostingConclusions(posts: TiktokPost[]): TiktokConclusion[] {
     },
     {
       id: 'c-9',
-      text: `A Otter.ai voltou a postar em dezembro, com ${countDecemberPosts(posts, OTTER_ACCOUNT)} vídeos; a tl;dv postou ${countDecemberPosts(posts, TLDV_ACCOUNT)} no mesmo período, de 1º a 23 de dezembro.`,
+      text: `A conta que parece ser da Otter.ai (não confirmada) voltou a postar em dezembro, com ${countDecemberPosts(posts, OTTER_ACCOUNT)} vídeos; a tl;dv postou ${countDecemberPosts(posts, TLDV_ACCOUNT)} no mesmo período, de 1º a 23 de dezembro.`,
       markets: [TiktokMarket.ABROAD],
       certainty: TiktokCertainty.LOW,
       evidences: [2, 1].map(buildProfileEvidence),
@@ -395,10 +455,7 @@ export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
       opening: rewriteUnknowns(base.summary.opening, READ_PROFILES_UNKNOWN_REWRITES),
       conclusions: [...buildPostingConclusions(posts), ...keptConclusions],
     },
-    competitors: {
-      ...base.competitors,
-      opening: rewriteUnknowns(base.competitors.opening, READ_PROFILES_UNKNOWN_REWRITES),
-    },
+    competitors: buildReadCompetitors(base.competitors, posts),
     content: { ...base.content, opening: rewriteUnknowns(base.content.opening, READ_PROFILES_UNKNOWN_REWRITES) },
     tiktokPages: {
       pages: BRAND_PROFILES.filter((profile) => profile.account !== undefined).map((profile) => ({

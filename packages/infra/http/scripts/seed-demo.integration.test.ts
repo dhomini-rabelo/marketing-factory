@@ -609,10 +609,19 @@ describe('seed-demo script', () => {
         expect(Buffer.byteLength(JSON.stringify(round.data))).toBeLessThan(BODY_LIMIT_BYTES)
         expect(round.data.summary.conclusions).toContainEqual(
           expect.objectContaining({
-            text: 'A Otter.ai voltou a postar em dezembro, com 3 vídeos; a tl;dv postou 10 no mesmo período, de 1º a 23 de dezembro.',
+            text: 'A conta que parece ser da Otter.ai (não confirmada) voltou a postar em dezembro, com 3 vídeos; a tl;dv postou 10 no mesmo período, de 1º a 23 de dezembro.',
             certainty: 'baixa',
           }),
         )
+        const abroadAnswer = round.data.competitors.opening?.answers.abroad
+        expect(abroadAnswer).not.toContain('da MeetGeek não achei nada')
+        expect(abroadAnswer).toContain('a tl;dv postou 10 vídeos de 1º a 23 de dezembro')
+        expect(abroadAnswer).toContain('de 28/05/2026 na MeetGeek, de 28/07/2026 na Tactiq e de 07/03/2024')
+        expect(abroadAnswer).toContain('não confirmada, 10 dos 27 vídeos lidos')
+        expect(abroadAnswer).toContain('A conta da Fathom não foi encontrada.')
+        expect(round.data.competitors.onTikTok.find((entry) => entry.brand === 'Fathom')?.address).toEqual({
+          missing: 'conta não encontrada',
+        })
 
         const competitors = await sendJson<{ competitors: CompetitorHttp[] }>({
           baseUrl: app.baseUrl,
