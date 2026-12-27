@@ -253,6 +253,20 @@ describe('SaveInstagramCommentsUseCase', () => {
     },
   )
 
+  it.each(['subject', 'toolMentioned'] as const)(
+    'refuses a %s that names a person',
+    async (field) => {
+      const issues = await refusedIssues(delivery({ comments: [comment({ [field]: '@maria' })] }))
+
+      expect(issues).toEqual([
+        {
+          field: `comments[0].${field}`,
+          code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
+        },
+      ])
+    },
+  )
+
   it('refuses a blank text', async () => {
     const issues = await refusedIssues(delivery({ comments: [comment({ text: '  ' })] }))
 

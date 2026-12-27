@@ -12,6 +12,8 @@ import type {
 } from '@domain/competitor-analysis/enterprise/entities/instagram-comment-reading'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 
+const WRITTEN_FIELDS = ['text', 'subject', 'toolMentioned'] as const
+
 export function validateInstagramCommentReadingDelivery(delivered: InstagramCommentReading): void {
   const comments = delivered.comments ?? []
   const isDateMissing = Number.isNaN(delivered.readAt.getTime())
@@ -50,7 +52,9 @@ function checkComment(input: { comment: InstagramComment; field: string }): (Fie
 
   return [
     checkRequiredWhen({ field: `${field}.text`, value: comment.text, isRequired: true }),
-    checkPersonHandle({ field: `${field}.text`, value: comment.text }),
+    ...WRITTEN_FIELDS.map((name) =>
+      checkPersonHandle({ field: `${field}.${name}`, value: comment[name] ?? '' }),
+    ),
   ]
 }
 
