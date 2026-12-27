@@ -12,7 +12,7 @@ export function XOverviewSection({ title, seal, note, lead, children }: XOvervie
   return (
     <section aria-label={title} className="grid min-w-0 gap-2.5">
       <div className="flex flex-wrap items-baseline gap-2.5">
-        <h2 className="text-lg font-bold">{title}</h2>
+        <h3 className="text-lg font-bold">{title}</h3>
         {seal}
         {note && <span className="text-xs text-ink-3">{note}</span>}
       </div>
