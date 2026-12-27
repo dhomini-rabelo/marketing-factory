@@ -284,5 +284,13 @@ export function createSchema(database: Database): void {
       not_measured TEXT NOT NULL,
       PRIMARY KEY (collection_id, url)
     );
+    CREATE TABLE IF NOT EXISTS instagram_comment_readings (
+      collection_id TEXT NOT NULL REFERENCES instagram_collections(id),
+      code TEXT NOT NULL,
+      read_at TEXT NOT NULL,
+      data TEXT NOT NULL,
+      not_measured TEXT NOT NULL,
+      PRIMARY KEY (collection_id, code)
+    );
   `)
 }
