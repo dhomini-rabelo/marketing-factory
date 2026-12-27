@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-type CreatorsPaceStackProps = { note: string | null; children: ReactNode }
+type CreatorsPaceStackProps = { note: ReactNode; children: ReactNode }
 
 export function CreatorsPaceStack({ note, children }: CreatorsPaceStackProps) {
   return (

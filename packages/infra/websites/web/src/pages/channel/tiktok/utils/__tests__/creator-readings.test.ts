@@ -21,6 +21,7 @@ import {
 import { measureProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   countBrazilCreators,
+  hasBrazilCreator,
   listCreatorReadings,
 } from '@/pages/channel/tiktok/utils/creator-readings'
 import { toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
@@ -340,5 +341,31 @@ describe('brazil creators count', () => {
     const study = makeStudy({ searches: [makeTiktokVideoSearch({ videoIds: [] })] })
 
     expect(countBrazilCreators(study)).toEqual({ total: 0, terms: [] })
+  })
+})
+
+describe('whether there is a creator from Brazil', () => {
+  const { creators } = makeTiktokRoundData()
+  const noted = [makeTiktokCreator({ handle: '@ana', market: TiktokMarket.BRAZIL })]
+
+  it('ignores the market written in a round with saved pages', () => {
+    const study = makeStudy({
+      profiles: [makeCreatorProfile('ana', 1)],
+      posts: [makeCreatorPost('ana', NEWEST)],
+      insideVideos: [makeTiktokInsideVideo({ videoId: NEWEST, country: 'PT' })],
+    })
+    const data = makeTiktokRoundData({
+      scriptVersion: 2,
+      tiktokPages: study,
+      creators: { ...creators, fromTool: noted },
+    })
+
+    expect(hasBrazilCreator(data)).toBe(false)
+  })
+
+  it('reads the written market in a round without saved pages', () => {
+    const data = makeTiktokRoundData({ creators: { ...creators, fromTool: noted } })
+
+    expect(hasBrazilCreator(data)).toBe(true)
   })
 })

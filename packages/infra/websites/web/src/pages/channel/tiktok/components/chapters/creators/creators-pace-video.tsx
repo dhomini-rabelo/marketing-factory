@@ -1,8 +1,10 @@
 import { describeLeadVideo } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-pace'
 import type { CreatorVideo } from '@/pages/channel/tiktok/utils/creator-readings'
 
-export function CreatorsPaceVideo({ video }: { video: CreatorVideo | null }) {
-  if (video === null) return describeLeadVideo(video)
+type CreatorsPaceVideoProps = { video: CreatorVideo | null; hasSearches: boolean }
+
+export function CreatorsPaceVideo({ video, hasSearches }: CreatorsPaceVideoProps) {
+  if (video === null) return describeLeadVideo(video, hasSearches)
 
   return (
     <a

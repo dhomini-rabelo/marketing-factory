@@ -3,7 +3,7 @@ import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-mo
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import type { CreatorReading } from '@/pages/channel/tiktok/utils/creator-readings'
-import { VIDEO_ORIGIN_LABELS, VideoOrigin } from '@/pages/channel/tiktok/utils/video-origin'
+import { VIDEO_ORIGIN_LABELS, type VideoOrigin } from '@/pages/channel/tiktok/utils/video-origin'
 
 const COLUMNS = [
   { label: 'Criador', width: 170 },
@@ -15,15 +15,14 @@ const COLUMNS = [
   { label: ' ', width: 20 },
 ]
 
-const EMPTY_GROUPS: Record<VideoOrigin, string> = {
-  [VideoOrigin.BRAZIL]: 'nenhum criador do Brasil com país confirmado',
-  [VideoOrigin.ABROAD]: 'nenhum criador do exterior com país confirmado',
-  [VideoOrigin.UNCONFIRMED]: 'nenhum criador com país por confirmar',
+type CreatorsPaceGroupProps = {
+  origin: VideoOrigin
+  creators: CreatorReading[]
+  emptyText: string
+  note: string | null
 }
 
-type CreatorsPaceGroupProps = { origin: VideoOrigin; creators: CreatorReading[] }
-
-export function CreatorsPaceGroup({ origin, creators }: CreatorsPaceGroupProps) {
+export function CreatorsPaceGroup({ origin, creators, emptyText, note }: CreatorsPaceGroupProps) {
   const { state, actions } = useCappedItems(creators)
   const label = VIDEO_ORIGIN_LABELS[origin]
 
@@ -35,7 +34,7 @@ export function CreatorsPaceGroup({ origin, creators }: CreatorsPaceGroupProps) 
         </span>
       </p>
       {creators.length === 0 ? (
-        <p className="text-[12.5px] text-ink-3">{EMPTY_GROUPS[origin]}</p>
+        <p className="text-[12.5px] text-ink-3">{emptyText}</p>
       ) : (
         <WideTable label={`Criadores com ritmo: ${label}`} columns={COLUMNS}>
           {state.visibleItems.map((creator) => (
@@ -44,6 +43,7 @@ export function CreatorsPaceGroup({ origin, creators }: CreatorsPaceGroupProps) 
         </WideTable>
       )}
       <ShowMoreButton hiddenCount={state.hiddenCount} isExpanded={state.isExpanded} onClick={actions.toggle} />
+      {note && <p className="text-[12.5px] text-ink-3">{note}</p>}
     </div>
   )
 }

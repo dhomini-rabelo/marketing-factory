@@ -20,6 +20,7 @@ import {
 } from '@/pages/channel/tiktok/utils/paid-disclosure'
 import { readPostSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
 import { readViews } from '@/pages/channel/tiktok/utils/post-views'
+import { isExample } from '@/pages/channel/tiktok/utils/round-values'
 import {
   readVideoOrigin,
   VideoOrigin,
@@ -43,9 +44,13 @@ export type CreatorReading = {
   measured: MeasuredProfile | null
   origin: OriginReading
   brands: string[]
+  posts: TiktokPost[]
   videos: CreatorVideo[]
   leadVideo: CreatorVideo | null
+  hasSearches: boolean
   note: TiktokCreator | null
+  isExampleNote: boolean
+  isExampleOnly: boolean
 }
 
 type CreatorSources = {
@@ -189,6 +194,8 @@ function readCreator(
   const posts = sources.posts.filter((post) => keyAccount(post.account) === key)
   const videos = listAccountVideos(sources.videos, key)
 
+  const isExampleNote = note !== null && isExample(note.evidence)
+
   return {
     key,
     account: stripAccount(profile?.account ?? posts[0]?.account ?? note?.handle ?? key),
@@ -196,9 +203,13 @@ function readCreator(
     measured: profile === null ? null : measureProfile(study, profile),
     origin: readAccountOrigin(videos),
     brands: listMentionedBrands(posts),
+    posts,
     videos,
     leadVideo: pickLeadVideo(videos),
+    hasSearches: study.searches.length > 0,
     note,
+    isExampleNote,
+    isExampleOnly: isExampleNote && profile === null && posts.length === 0,
   }
 }
 
@@ -210,6 +221,7 @@ function readFollowers(creator: CreatorReading): number {
 
 function compareCreators(left: CreatorReading, right: CreatorReading): number {
   return (
+    Number(left.isExampleOnly) - Number(right.isExampleOnly) ||
     Number(right.measured !== null) - Number(left.measured !== null) ||
     readFollowers(right) - readFollowers(left) ||
     left.key.localeCompare(right.key)
@@ -239,11 +251,19 @@ export function listCreatorReadings(
     .sort(compareCreators)
 }
 
-export function countBrazilCreators(
-  study: TiktokPagesStudy,
-): { total: number; terms: string[] } | null {
-  if (study.searches.length === 0) return null
+function listCategoryVideoIds(study: TiktokPagesStudy): Set<string> {
+  const idsOf = (isBrandSearch: boolean) =>
+    study.searches
+      .filter((search) => (search.brand !== null) === isBrandSearch)
+      .flatMap((search) => search.videoIds)
+  const brandIds = new Set(idsOf(true))
 
+  return new Set(idsOf(false).filter((videoId) => !brandIds.has(videoId)))
+}
+
+export function listBrazilSearchAccounts(
+  study: TiktokPagesStudy,
+): { key: string; isCategoryOnly: boolean }[] {
   const brandAccounts = listBrandAccounts(study)
   const videos = listFoundVideos(study)
   const searched = videos.filter((video) => video.terms.length > 0)
@@ -256,9 +276,25 @@ export function countBrazilCreators(
           readAccountOrigin(listAccountVideos(videos, key)).origin === VideoOrigin.BRAZIL,
       ),
   )
+  const categoryIds = listCategoryVideoIds(study)
+
+  return [...accounts].map((key) => ({
+    key,
+    isCategoryOnly: listAccountVideos(searched, key).every((video) =>
+      categoryIds.has(video.post.videoId),
+    ),
+  }))
+}
+
+export function countBrazilCreators(
+  study: TiktokPagesStudy,
+): { total: number; terms: string[] } | null {
+  if (study.searches.length === 0) return null
+
+  const accounts = new Set(listBrazilSearchAccounts(study).map(({ key }) => key))
   const broughtIds = new Set(
-    searched
-      .filter((video) => accounts.has(keyAccount(video.post.account)))
+    listFoundVideos(study)
+      .filter((video) => video.terms.length > 0 && accounts.has(keyAccount(video.post.account)))
       .map((video) => video.post.videoId),
   )
   const terms = [...study.searches]
@@ -270,11 +306,11 @@ export function countBrazilCreators(
 }
 
 export function hasBrazilCreator(data: TiktokRoundData): boolean {
-  if (data.creators.fromTool.some((creator) => creator.market === TiktokMarket.BRAZIL)) return true
-
   const study = readTiktokPages(data)
 
-  if (study === null) return false
+  if (study === null) {
+    return data.creators.fromTool.some((creator) => creator.market === TiktokMarket.BRAZIL)
+  }
 
   const isAmongProfiles = listCreatorReadings(data, study).some(
     (creator) => creator.origin.origin === VideoOrigin.BRAZIL,

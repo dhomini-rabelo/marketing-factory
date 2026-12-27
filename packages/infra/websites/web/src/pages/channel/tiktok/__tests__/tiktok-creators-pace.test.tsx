@@ -2,7 +2,6 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
-  TiktokAccountConfirmation,
   TiktokBrandMentionAnswer,
   type TiktokCreator,
   type TiktokPagesStudy,
@@ -29,6 +28,7 @@ import {
   describeCutNote,
   describeLeadVideo,
   describePaceFinding,
+  describePaceHighlights,
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-pace'
 import { listPacedCreators } from '@/pages/channel/tiktok/components/chapters/creators/utils/list-paced-creators'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
@@ -148,7 +148,7 @@ describe('finding about the posting pace of creators', () => {
     )
   })
 
-  it('counts the saved profiles group by group and names who posts the most', () => {
+  it('counts the saved profiles group by group and highlights one account in each group', () => {
     const creators = readCreators([
       { account: 'ana', country: 'BR', postDays: EVERY_WEEK },
       { account: 'bob', country: 'US', postDays: ['2026-12-01'] },
@@ -158,8 +158,13 @@ describe('finding about the posting pace of creators', () => {
     ])
 
     expect(describePaceFinding(creators)).toBe(
-      'Perfis salvos: 1 do Brasil, 2 do exterior e 1 com país não confirmado. Quem mais publica é @ana: 1,1 post por semana, com post em 12 das últimas 12 semanas.',
+      'Perfis salvos: 1 do Brasil, 2 do exterior e 1 com país não confirmado.',
     )
+    expect(describePaceHighlights(creators)).toEqual([
+      'Brasil (1 perfil lido por 84 dias inteiros, nenhum fora): quem mais publica é @ana, 1,1 post por semana, com post em 12 das últimas 12 semanas.',
+      'Exterior (2 perfis lidos por 84 dias inteiros, nenhum fora): quem mais publica é @bob, 0,1 post por semana, com post em 1 das últimas 12 semanas.',
+      'País não confirmado (1 perfil lido por 84 dias inteiros, nenhum fora): o perfil lido não publicou nesses 84 dias.',
+    ])
   })
 
   it('writes the plural from two posts a week and names an empty group', () => {
@@ -168,22 +173,42 @@ describe('finding about the posting pace of creators', () => {
     ])
 
     expect(describePaceFinding(creators)).toBe(
-      'Perfis salvos: nenhum do Brasil, 1 do exterior e nenhum com país não confirmado. Quem mais publica é @ana: 2,1 posts por semana, com post em 12 das últimas 12 semanas.',
+      'Perfis salvos: nenhum do Brasil, 1 do exterior e nenhum com país não confirmado.',
     )
+    expect(describePaceHighlights(creators)).toEqual([
+      'Exterior (1 perfil lido por 84 dias inteiros, nenhum fora): quem mais publica é @ana, 2,1 posts por semana, com post em 12 das últimas 12 semanas.',
+    ])
+  })
+
+  it('says how many profiles stayed out of the comparison', () => {
+    const creators = readCreators([
+      { account: 'lenta', postDays: ['2026-06-10', '2026-12-01'] },
+      { account: 'rapida', postDays: ['2026-11-20', '2026-12-20'], videoTotal: 900 },
+    ])
+
+    expect(describePaceHighlights(creators)).toEqual([
+      'País não confirmado (1 perfil lido por 84 dias inteiros, 1 fora): quem mais publica é @lenta, 0,1 post por semana, com post em 1 das últimas 12 semanas.',
+    ])
+  })
+
+  it('never says nobody posted about a profile it did not read for 84 days', () => {
+    const creators = readCreators([
+      { account: 'parada' },
+      { account: 'quieta' },
+      { account: 'rapida', postDays: ['2026-11-20', '2026-12-20'], videoTotal: 900 },
+    ])
+
+    expect(describePaceHighlights(creators)).toEqual([
+      'País não confirmado (2 perfis lidos por 84 dias inteiros, 1 fora): nenhum dos perfis lidos publicou nesses 84 dias.',
+    ])
   })
 
   it('says no profile was read for the whole 84 days', () => {
     const creators = readCreators([{ account: 'ana', postDays: ['2026-12-01'], videoTotal: 50 }])
 
-    expect(describePaceFinding(creators)).toBe(
-      'Perfis salvos: nenhum do Brasil, nenhum do exterior e 1 com país não confirmado. Nenhum foi lido por 84 dias inteiros.',
-    )
-  })
-
-  it('says nobody posted when every profile read for 84 days is still', () => {
-    const creators = readCreators([{ account: 'ana' }])
-
-    expect(describePaceFinding(creators)).toContain('Nenhum publicou nos últimos 84 dias lidos.')
+    expect(describePaceHighlights(creators)).toEqual([
+      'País não confirmado (nenhum perfil lido por 84 dias inteiros, 1 fora): sem destaque.',
+    ])
   })
 })
 
@@ -217,6 +242,7 @@ describe('video that brought a creator and its paid notices', () => {
     expect(describeLeadVideo({ ...video, brands: [] })).toBe(`vídeo da busca "${TERM}"`)
     expect(describeLeadVideo({ ...video, brands: [], terms: [] })).toBe('vídeo visto por dentro')
     expect(describeLeadVideo(null)).toBe('nenhum vídeo achado nas buscas')
+    expect(describeLeadVideo(null, false)).toBe('não coletado: nenhuma busca salva')
   })
 
   it('counts the videos by paid notice and leaves empty situations out', () => {
@@ -314,15 +340,15 @@ describe('pace table of the creators chapter', () => {
   it('writes why a group has no table', () => {
     renderPace([{ account: 'bob', country: 'US' }])
 
-    expect(screen.getByText('nenhum criador do Brasil com país confirmado')).toBeInTheDocument()
+    expect(screen.getByText('nenhum criador do Brasil com perfil salvo ou vídeo sobre as marcas')).toBeInTheDocument()
     expect(screen.getByText('nenhum criador com país por confirmar')).toBeInTheDocument()
-    expect(screen.queryByText('nenhum criador do exterior com país confirmado')).not.toBeInTheDocument()
+    expect(screen.queryByText('nenhum criador do exterior com perfil salvo ou vídeo sobre as marcas')).not.toBeInTheDocument()
   })
 
   it('writes why nobody is abroad', () => {
     renderPace([{ account: 'ana', country: 'BR' }])
 
-    expect(screen.getByText('nenhum criador do exterior com país confirmado')).toBeInTheDocument()
+    expect(screen.getByText('nenhum criador do exterior com perfil salvo ou vídeo sobre as marcas')).toBeInTheDocument()
   })
 
   it('shows only the sentence when there is no creator', () => {
@@ -383,18 +409,6 @@ describe('pace table of the creators chapter', () => {
     })
   })
 
-  it('says an account was not found when the profile says so', () => {
-    const study = makeCreatorsStudy([{ account: 'edu' }])
-    const profiles = study.profiles.map((profile) => ({
-      ...profile,
-      confirmation: TiktokAccountConfirmation.NOT_FOUND,
-    }))
-
-    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, profiles }) })
-
-    expect(screen.getByRole('cell', { name: 'conta não encontrada' })).toBeInTheDocument()
-  })
-
   it('opens the full file of a creator', async () => {
     const study = makeCreatorsStudy([{ account: 'ana', country: 'BR', postDays: EVERY_WEEK }])
     const sheet = { ...makeTiktokContentSheet(), tone: { other: 'bem-humorado' } }
@@ -442,7 +456,7 @@ describe('pace table of the creators chapter', () => {
 
     const detail = await openDetail('Ana')
 
-    expect(detail['Marcas de que já falou']).toBe('nenhuma nos vídeos lidos')
+    expect(detail['Marcas de que já falou']).toBe('nenhum vídeo lido')
     expect(detail['Publi']).toBe('sem vídeo para conferir')
     expect(detail['Vídeo']).toBe('nenhum vídeo achado nas buscas')
     expect(detail['Tom e abertura']).toBe('vídeo não visto por dentro')
@@ -464,7 +478,64 @@ describe('pace table of the creators chapter', () => {
     expect(
       screen.getByText('Aqui entram 8 dos 9 perfis salvos, os do Brasil primeiro.'),
     ).toBeInTheDocument()
-    expect(screen.getByText(/^Perfis salvos: 8 do Brasil/)).toBeInTheDocument()
+    expect(screen.getByText(/^Perfis salvos: 9 do Brasil/)).toBeInTheDocument()
+    expect(screen.getByText(/^Brasil \(9 perfis lidos por 84 dias inteiros, nenhum fora\)/)).toBeInTheDocument()
+  })
+
+  it('says the saved profiles of a group did not fit the table', () => {
+    renderPace([
+      ...[1, 2, 3, 4, 5, 6, 7, 8].map((index) => ({ account: `c${index}`, country: 'BR' })),
+      { account: 'bob', country: 'US' },
+    ])
+
+    expect(screen.getByText('os perfis salvos deste grupo não couberam na tabela')).toBeInTheDocument()
+  })
+
+  it('reads the period of the file only when the profile covers it', async () => {
+    renderPace([{ account: 'ana', postDays: ['2026-12-01'], videoTotal: 50 }])
+
+    const detail = await openDetail('ana')
+
+    expect(detail['Leitura do perfil']).toMatch(
+      /^lido em .+ · 28 dias: lido desde 01\/12 · 84 dias: lido desde 01\/12 · 1 vídeo lido$/,
+    )
+  })
+
+  it('tells apart videos never classified from videos that name no brand', async () => {
+    const no = [{ brand: 'tl;dv', about: TiktokBrandMentionAnswer.NO, reason: 'não cita' }]
+    const unknown = [{ brand: 'tl;dv', about: TiktokBrandMentionAnswer.UNKNOWN, reason: 'sem fala' }]
+
+    renderPace([
+      { account: 'ana', overrides: { brandMentions: undefined } },
+      { account: 'bia', overrides: { brandMentions: no } },
+      { account: 'cris', overrides: { brandMentions: unknown } },
+    ])
+
+    await expect(openDetail('ana')).resolves.toMatchObject({
+      'Marcas de que já falou': 'marcas não classificadas nos vídeos lidos',
+    })
+    await expect(openDetail('bia')).resolves.toMatchObject({ 'Marcas de que já falou': 'nenhuma nos vídeos lidos' })
+    await expect(openDetail('cris')).resolves.toMatchObject({ 'Marcas de que já falou': 'não deu para saber' })
+  })
+
+  it('says how many videos were classified when some were not', async () => {
+    const study = makeCreatorsStudy([{ account: 'ana', postDays: ['2026-12-01', '2026-12-02'] }])
+    const no = [{ brand: 'tl;dv', about: TiktokBrandMentionAnswer.NO, reason: 'não cita' }]
+    const posts = study.posts.map((post, index) => ({ ...post, brandMentions: index === 0 ? no : undefined }))
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, posts }) })
+
+    await expect(openDetail('ana')).resolves.toMatchObject({
+      'Marcas de que já falou': 'nenhuma em 1 vídeo classificado, de 2 lidos',
+    })
+  })
+
+  it('says no search was saved instead of no video found in the searches', () => {
+    const study = makeCreatorsStudy([{ account: 'ana' }])
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, searches: [] }) })
+
+    expect(readCells('ana').at(-2)).toBe('não coletado: nenhuma busca salva')
   })
 })
 
@@ -493,7 +564,12 @@ describe('pace table inside the creators chapter', () => {
 })
 
 const SECOND_TERM = 'ata de reunião review'
-const EXAMPLE_TYPE_LINE = 'tipos inventados, para mostrar o formato da tela.'
+const EXAMPLE_NOTE = makeTiktokCreator({
+  handle: '@ana',
+  type: 'professora',
+  reason: 'publica toda semana',
+  evidence: { origin: 'example', statement: 'inventado' },
+})
 
 function addSearch(study: TiktokPagesStudy, term: string): TiktokPagesStudy {
   const [first] = study.searches
@@ -544,9 +620,40 @@ describe('creators from Brazil found in the searches', () => {
       'Criadores do Brasil achados: pelo menos 1, com os termos "ata de reunião" e "ata de reunião review".',
     )
 
-    expect(line.previousElementSibling).toHaveTextContent(/^Perfis salvos: 1 do Brasil/)
+    expect(line.previousElementSibling?.previousElementSibling).toHaveTextContent(/^Perfis salvos: 1 do Brasil/)
     expect(document.getElementById('criadores-ritmo')).not.toHaveTextContent('escrita')
     expect(screen.queryByText(/Criadores do Brasil achados: 8/)).not.toBeInTheDocument()
+  })
+
+  it('says where the creators of Brazil without a row appeared', () => {
+    const study = makeCreatorsStudy([
+      { account: 'ana', country: 'BR', isSaved: false },
+      { account: 'bob', country: 'US' },
+    ])
+    const searches = study.searches.map((search) => ({ ...search, brand: null }))
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, searches }) })
+
+    expect(screen.getByText('nenhum criador do Brasil com perfil salvo ou vídeo sobre as marcas')).toBeInTheDocument()
+    expect(screen.getByText('o achado só apareceu nas buscas da categoria, em Conteúdo')).toBeInTheDocument()
+  })
+
+  it('does not point to the category searches an account that came from a brand search', () => {
+    const no = [{ brand: 'tl;dv', about: TiktokBrandMentionAnswer.NO, reason: 'não cita' }]
+
+    renderPace([
+      { account: 'ana', country: 'BR', isSaved: false, overrides: { brandMentions: no } },
+      { account: 'bel', country: 'BR' },
+    ])
+
+    expect(screen.getByText('o outro apareceu nas buscas, sem vídeo sobre as marcas')).toBeInTheDocument()
+  })
+
+  it('has no line about the others when every creator of Brazil has a row', () => {
+    renderPace([{ account: 'ana', country: 'BR' }])
+
+    expect(document.getElementById('criadores-ritmo')).not.toHaveTextContent('nas buscas, sem')
+    expect(document.getElementById('criadores-ritmo')).not.toHaveTextContent('em Conteúdo')
   })
 
   it('says when no search has a creator with confirmed Brazil', () => {
@@ -591,7 +698,7 @@ describe('creator types in the pace part', () => {
     ])
     expect(within(findTypesPart()).queryByText('País não confirmado')).not.toBeInTheDocument()
     expect(findTypesPart()).not.toHaveTextContent('2 de 3')
-    expect(findTypesPart()).not.toHaveTextContent(EXAMPLE_TYPE_LINE)
+    expect(findTypesPart()).not.toHaveTextContent('exemplo')
   })
 
   it('counts the creators of a group that have no type', () => {
@@ -614,10 +721,29 @@ describe('creator types in the pace part', () => {
     expect(within(findTypesPart()).queryByRole('listitem')).not.toBeInTheDocument()
   })
 
-  it('warns when the types are made up', () => {
-    renderPace([{ account: 'ana' }], [makeTiktokCreator({ handle: '@ana', evidence: { origin: 'example', statement: 'inventado' } })])
+  it('marks a made up type and leaves it out of the count', () => {
+    renderPace(
+      [
+        { account: 'ana', country: 'BR' },
+        { account: 'bia', country: 'BR' },
+      ],
+      [EXAMPLE_NOTE, makeNote('bia', 'professor')],
+    )
 
-    expect(findTypesPart()).toHaveTextContent(EXAMPLE_TYPE_LINE)
+    expect(listLines(findTypesGroup('Brasil'))).toEqual([
+      'professor: 1 de 2 criadores',
+      'exemplo professora, fora da contagem',
+    ])
+    expect(findTypesPart()).not.toHaveTextContent('tipos inventados')
+  })
+
+  it('says no type was counted when every type is made up', () => {
+    renderPace([{ account: 'ana' }], [EXAMPLE_NOTE])
+
+    expect(listLines(findTypesGroup('País não confirmado'))).toEqual([
+      'nenhum tipo contado: os anotados são exemplo',
+      'exemplo professora, fora da contagem',
+    ])
   })
 
   it('leaves the part out when there is no creator', () => {
@@ -633,6 +759,38 @@ describe('creator types in the pace part', () => {
     const lastTable = tables[tables.length - 1]
 
     expect(lastTable.compareDocumentPosition(findTypesPart())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+})
+
+describe('made up notes about creators', () => {
+  it('marks the type and the reason of a saved profile as an example', async () => {
+    renderPace([{ account: 'ana', country: 'BR' }], [EXAMPLE_NOTE])
+
+    expect(readCells('ana')[0]).toBe('@anaBrasil · professora exemplo')
+
+    const detail = await openDetail('ana')
+
+    expect(detail['Por que falar com ele']).toBe('exemplo publica toda semana')
+  })
+
+  it('does not count as found an account that only exists in a made up note', () => {
+    const ghost = { ...EXAMPLE_NOTE, handle: '@fantasma', type: '' }
+
+    renderPace([{ account: 'edu', isSaved: false }], [ghost, makeNote('edu', 'professor')])
+
+    expect(screen.getByText('Ainda não sabemos o ritmo do único criador achado.')).toBeInTheDocument()
+    expect(readCells('fantasma')[0]).toBe('@fantasmapaís não confirmado · tipo não anotado exemplo')
+    expect(screen.getAllByRole('button', { name: /^Ficha de/ }).map((button) => button.getAttribute('aria-label'))).toEqual([
+      'Ficha de @edu',
+      'Ficha de @fantasma',
+    ])
+    expect(listLines(findTypesPart())).toEqual(['professor: 1 de 1 criador'])
+  })
+
+  it('says every account of the list is an example when nothing else was found', () => {
+    renderPace([], [EXAMPLE_NOTE])
+
+    expect(screen.getByText('Nenhum criador achado: as contas da lista são exemplo.')).toBeInTheDocument()
   })
 })
 

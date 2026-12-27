@@ -12,7 +12,7 @@ export function CreatorsPaceRow({ creator }: { creator: CreatorReading }) {
       cells={[
         <CreatorsPaceAccount creator={creator} />,
         ...listPaceCells(creator),
-        <CreatorsPaceVideo video={creator.leadVideo} />,
+        <CreatorsPaceVideo video={creator.leadVideo} hasSearches={creator.hasSearches} />,
       ]}
     >
       <CreatorsPaceDetail creator={creator} />
