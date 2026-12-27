@@ -37,7 +37,7 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
   [TiktokRoundRule.DUPLICATED_INSPIRATION_ID]: {
     code: 'RULE_BROKEN',
     describeProblem: ([id]) =>
-      `repeats the id ${id}, content.ads, content.describedVideos, competitors.ads and creators.fromTool[].video cannot share an id`,
+      `repeats the id ${id}, content.ads, content.describedVideos, competitors.ads, creators.fromTool[].video and tiktokPages.posts[].videoId cannot share an id`,
   },
   [TiktokRoundRule.TOO_MANY_PAGES]: {
     code: 'TOO_MANY',

@@ -142,6 +142,7 @@ function withConclusionEvidences(evidences: TiktokEvidence[]): TiktokRoundData {
 }
 
 const UNCONFIRMED_VIDEO_ID = '7720299344687205700'
+const SECOND_POST_ID = '7720299344687205701'
 
 function makeUnconfirmedProfile(item: number, account: string) {
   return makeTiktokProfile({
@@ -905,6 +906,78 @@ describe('CreateTiktokRoundUseCase', () => {
         field: 'opportunities.tests[0].inspiredByIds[0]',
         code: TiktokRoundRule.BANNED_INSPIRATION,
         variables: [video.id],
+      },
+    ])
+  })
+
+  it('accepts a test inspired by a post of a brand and by a post of a user', async () => {
+    const data = withPages({
+      posts: [
+        makeTiktokPost(),
+        makeTiktokPost({ videoId: SECOND_POST_ID, account: 'maria.produtiva', seenIn: [7] }),
+      ],
+      searches: [makeTiktokVideoSearch({ videoIds: [makeTiktokPost().videoId, SECOND_POST_ID] })],
+    })
+    data.opportunities.tests[0].inspiredByIds = [data.tiktokPages!.posts[0].videoId, SECOND_POST_ID]
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('refuses a test inspired by a video that is not among the saved posts', async () => {
+    const data = withPages({})
+    data.opportunities.tests[0].inspiredByIds = [SECOND_POST_ID]
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'opportunities.tests[0].inspiredByIds[0]',
+        code: TiktokRoundRule.UNKNOWN_REFERENCE,
+        variables: [SECOND_POST_ID],
+      },
+    ])
+  })
+
+  it('refuses a saved post that shares its id with another inspiration list', async () => {
+    const data = withPages({})
+    const { videoId } = data.tiktokPages!.posts[0]
+    data.content.ads[0].id = videoId
+    data.opportunities.tests[0].inspiredByIds = [videoId]
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].videoId',
+        code: TiktokRoundRule.DUPLICATED_INSPIRATION_ID,
+        variables: [videoId],
+      },
+    ])
+  })
+
+  it('refuses a test inspired by a post that is the same video as a banned one', async () => {
+    const data = withPages({})
+    const { videoId } = data.tiktokPages!.posts[0]
+    const video = makeTiktokDescribedVideo({
+      group: TiktokVideoGroup.BANNED,
+      evidence: makeTiktokWebEvidence({
+        warnings: [],
+        url: `https://tiktok.com/@outra.conta/video/${videoId}?lang=pt-BR`,
+      }),
+    })
+    data.content.describedVideos.push(video)
+    data.web.pages.push({ url: video.evidence.url, competitor: null, opened: true })
+    data.opportunities.tests[0].inspiredByIds = [videoId]
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'opportunities.tests[0].inspiredByIds[0]',
+        code: TiktokRoundRule.BANNED_INSPIRATION,
+        variables: [videoId],
       },
     ])
   })

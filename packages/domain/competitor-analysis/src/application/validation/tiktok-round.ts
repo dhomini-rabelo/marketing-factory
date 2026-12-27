@@ -6,17 +6,19 @@ import { checkTiktokPages } from '@domain/competitor-analysis/application/valida
 import { findUnconfirmedAccount } from '@domain/competitor-analysis/application/validation/tiktok-unconfirmed-accounts'
 import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import {
+  TiktokAnnotationEvidence,
   TiktokCertainty,
   TiktokConclusion,
   TiktokEvidence,
   TiktokEvidenceWarning,
   TiktokMarket,
+  TiktokPost,
   TiktokRoundData,
   TiktokVideoGroup,
-  TiktokAnnotationEvidence,
   TiktokWebEvidence,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 import { getTiktokRoundScript } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-script'
+import { readTiktokVideoNumber } from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
 import type { FieldIssue } from '@domain/projects'
 
 const MAX_PAGES = 110
@@ -154,6 +156,10 @@ function checkInspirationIds(data: TiktokRoundData): FieldIssue[] {
     data.creators.fromTool.map(({ video }, index) => ({
       id: video.id,
       field: `creators.fromTool[${index}].video.id`,
+    })),
+    listSavedPosts(data).map(({ videoId }, index) => ({
+      id: videoId,
+      field: `tiktokPages.posts[${index}].videoId`,
     })),
   ]
   const earlierIds = new Set<string>()
@@ -459,6 +465,7 @@ function listReferences(data: TiktokRoundData): Reference[] {
     ...data.competitors.ads,
     ...data.creators.fromTool.map((creator) => creator.video),
     ...data.content.describedVideos,
+    ...listSavedPosts(data).map(({ videoId }) => ({ id: videoId })),
   ])
   const suggestions = [
     ...formats.map((suggestion, index) => ({
@@ -501,12 +508,18 @@ function toIdSet(items: { id: string }[]): Set<string> {
   return new Set(items.map((item) => item.id))
 }
 
+function listSavedPosts(data: TiktokRoundData): TiktokPost[] {
+  return data.tiktokPages?.posts ?? []
+}
+
 function checkInspirations(data: TiktokRoundData): FieldIssue[] {
-  const bannedIds = toIdSet(
-    data.content.describedVideos.filter(
-      (video) => video.group === TiktokVideoGroup.BANNED || video.banned !== null,
-    ),
+  const bannedVideos = data.content.describedVideos.filter(
+    (video) => video.group === TiktokVideoGroup.BANNED || video.banned !== null,
   )
+  const bannedIds = new Set([
+    ...bannedVideos.map(({ id }) => id),
+    ...bannedVideos.flatMap(({ evidence }) => readTiktokVideoNumber(evidence.url) ?? []),
+  ])
 
   return data.opportunities.tests.flatMap((test, index) =>
     test.inspiredByIds.flatMap((id, inspirationIndex) =>

@@ -361,7 +361,7 @@ describe('tiktok round routes', () => {
       [
         'competitors.ads[0].id',
         'RULE_BROKEN',
-        `repeats the id ${ad.id}, content.ads, content.describedVideos, competitors.ads and creators.fromTool[].video cannot share an id`,
+        `repeats the id ${ad.id}, content.ads, content.describedVideos, competitors.ads, creators.fromTool[].video and tiktokPages.posts[].videoId cannot share an id`,
       ],
     ])
   })
@@ -1149,6 +1149,21 @@ describe('tiktok round routes', () => {
         'points to the vetoed video video-1',
       ],
     ])
+  })
+
+  it('saves a test inspired by a saved post and returns the id it cites', async () => {
+    const [{ videoId }] = buildTiktokPages().posts
+    const body = changeBody(
+      ['opportunities', 'tests', 0, 'inspiredByIds'],
+      [videoId],
+      buildTiktokRoundBody({ scriptVersion: 2 }),
+    )
+
+    const created = await createRound(body)
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.opportunities.tests[0].inspiredByIds).toEqual([videoId])
   })
 
   it.each<{ path: BodyPath; field: string }>([

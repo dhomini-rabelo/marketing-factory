@@ -86,7 +86,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 |---|---|---|
 | `RULE_BROKEN` | `repeats query` | um item por número em `queries` |
 | `RULE_BROKEN` | `repeats the id` | `id` único em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, `creators.fromTool[].video`, `opportunities.crossReading`, `opportunities.gaps` |
-| `RULE_BROKEN` | `cannot share an id` | `id` diferente entre `content.ads`, `content.describedVideos`, `competitors.ads` e `creators.fromTool[].video`, as listas que `inspiredByIds` cita |
+| `RULE_BROKEN` | `cannot share an id` | `id` diferente entre `content.ads`, `content.describedVideos`, `competitors.ads`, `creators.fromTool[].video` e `tiktokPages.posts[].videoId`, as listas que `inspiredByIds` cita |
 | `TOO_MANY` | `web pages per round` | até 110 URLs diferentes em `web.pages` |
 | `TOO_MANY` | `web pages about` | até 9 URLs diferentes por concorrente em `web.pages` |
 | `TOO_MANY` | `web searches per round` | até 84 itens em `web.searches` |
@@ -102,7 +102,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `supported only by accounts not confirmed` | com `scriptVersion: 2`, ao menos uma fonte da conclusão vem de fora das contas `unconfirmed`. Contam como a conta: o item do perfil, o item de um vídeo por dentro publicado por ela e o link do TikTok (ou de um subdomínio dele) com `@conta` no primeiro trecho, mesmo codificada como `%40conta`, e o link com `/video/número` ou `/photo/número` de um post dela que está em `posts`, sem diferenciar maiúsculas na conta. **Limite:** link curto (`vm.tiktok.com/...`, `vt.tiktok.com/...`, `tiktok.com/t/...`) não traz conta nem número, a API não o segue e por isso não o liga a conta nenhuma; anote o link inteiro. As buscas da marca (itens 7 a 18) contam como fonte de fora |
 | `RULE_BROKEN` | `cites the unconfirmed account` | a conclusão que cita conta `unconfirmed` leva `certainty: "baixa"` |
 | `RULE_BROKEN` | `which does not exist in this round` | toda referência (`conclusionId`, `crossReadingId`, `from.id`, `inspiredByIds`) aponta para um `id` que existe. Em `tiktokPages`, todo `videoId` de `searches` e `insideVideos` está em `posts`, e todo `item` de `profiles`, `searches` e `insideVideos`, todo `posts[].seenIn` e todo `posts[].viewsItem` estão em `pages`. O `item` de perfil `not-found` não precisa de página: não há perfil para salvar |
-| `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
+| `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido), nem para o post de `tiktokPages.posts` que é o mesmo vídeo (mesmo número no `evidence.url` do vetado) |
 | `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
 | `RULE_BROKEN` | `repeats the format title` | um `title` por item de `opportunities.formats` |
 | `INVALID_FORMAT` | `must be at most` | `queries[].number` e o `queryNumber` de anotação não passam de 33; de 51 com `scriptVersion: 2` |
@@ -690,7 +690,7 @@ Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 | `tests[].theme` | texto | tema |
 | `tests[].tone` | opção ou outro | os mesmos de `tone` na ficha |
 | `tests[].openingExample` | texto | abertura de exemplo |
-| `tests[].inspiredByIds` | lista com ao menos 1 texto | `id` de `content.ads`, `competitors.ads`, `creators.fromTool[].video` ou `content.describedVideos` |
+| `tests[].inspiredByIds` | lista com ao menos 1 texto | `id` de `content.ads`, `competitors.ads`, `creators.fromTool[].video` ou `content.describedVideos`, ou `videoId` de `tiktokPages.posts` |
 | `tests[].publications` | inteiro a partir de 1 | quantas publicações |
 | `tests[].metric` | texto | número a comparar |
 | `tests[].unknown` | texto | o que ainda não se sabe |
@@ -699,7 +699,7 @@ Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 | `tests[].accountHistory` | texto ou `null` | o que o histórico da conta mostra |
 | `tests[].evidence` | evidência | |
 
-Como `inspiredByIds` junta quatro listas, não repita um `id` entre elas.
+Como `inspiredByIds` junta cinco listas, não repita um `id` entre elas.
 
 O pedido de análise traz limites de conteúdo além dos desta página, como o de hashtags e o de expressões. A API não os confere.
 
