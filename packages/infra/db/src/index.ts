@@ -7,6 +7,7 @@ export { SqliteChannelAnalysisRepository } from '@infra/db/repos/channel-analysi
 export { SqliteCompetitorRepository } from '@infra/db/repos/competitor/repo'
 export { SqliteDocumentRepository } from '@infra/db/repos/document/repo'
 export { SqliteInstagramCollectionRepository } from '@infra/db/repos/instagram-collection/repo'
+export { SqliteInstagramCreatorRepository } from '@infra/db/repos/instagram-creator/repo'
 export { SqliteInstagramPostRepository } from '@infra/db/repos/instagram-post/repo'
 export { SqliteInstagramSessionRepository } from '@infra/db/repos/instagram-session/repo'
 export { SqliteLinkedinAnalysisRepository } from '@infra/db/repos/linkedin-analysis/repo'
