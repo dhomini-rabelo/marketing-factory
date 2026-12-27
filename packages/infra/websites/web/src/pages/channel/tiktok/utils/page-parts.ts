@@ -1,4 +1,5 @@
-import { TiktokChapterId } from '@/api/models/tiktok-round-data'
+import { TiktokChapterId, type TiktokRoundData } from '@/api/models/tiktok-round-data'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
 
 export const START_ID = 'entrega'
@@ -31,3 +32,20 @@ export const CHAPTER_PARTS = [
   { id: TiktokChapterId.CREATORS, label: 'Criadores' },
   { id: TiktokChapterId.OPPORTUNITIES, label: 'Oportunidades' },
 ]
+
+const PAGES_CHAPTER_ORDER = [
+  TiktokChapterId.SUMMARY,
+  TiktokChapterId.COMPETITORS,
+  TiktokChapterId.CREATORS,
+  TiktokChapterId.CONTENT,
+  TiktokChapterId.CHANNEL,
+  TiktokChapterId.CUSTOMERS,
+  TiktokChapterId.MARKET,
+  TiktokChapterId.OPPORTUNITIES,
+]
+
+export function listChapterParts(data: TiktokRoundData) {
+  if (readTiktokPages(data) === null) return CHAPTER_PARTS
+
+  return [...CHAPTER_PARTS].sort((first, second) => PAGES_CHAPTER_ORDER.indexOf(first.id) - PAGES_CHAPTER_ORDER.indexOf(second.id))
+}

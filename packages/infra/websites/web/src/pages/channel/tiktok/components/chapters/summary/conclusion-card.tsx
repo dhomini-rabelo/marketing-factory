@@ -5,14 +5,14 @@ import { ConclusionEvidences } from '@/pages/channel/tiktok/components/chapters/
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
-import { CHAPTER_PARTS } from '@/pages/channel/tiktok/utils/page-parts'
+import { listChapterParts } from '@/pages/channel/tiktok/utils/page-parts'
 import { listCitedUnconfirmed } from '@/pages/channel/tiktok/utils/unconfirmed-accounts'
 
 export function ConclusionCard({ position, conclusion }: { position: number; conclusion: TiktokConclusion }) {
   const [isOpen, setIsOpen] = useState(false)
   const { data } = useTiktokRound().round
   const citedAccounts = listCitedUnconfirmed(data, conclusion)
-  const chapters = CHAPTER_PARTS.filter(({ id }) => conclusion.evidences.some((evidence) => evidence.chapterId === id))
+  const chapters = listChapterParts(data).filter(({ id }) => conclusion.evidences.some((evidence) => evidence.chapterId === id))
 
   return (
     <li className="grid gap-2 rounded-3 bg-card p-3.5 shadow-1">

@@ -15,9 +15,9 @@ import { ScriptBlockTable } from '@/pages/channel/tiktok/components/script-block
 import { StartOffer } from '@/pages/channel/tiktok/components/start-offer'
 import { TiktokStartSection } from '@/pages/channel/tiktok/components/start/tiktok-start-section'
 import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
+import { useChapterParts } from '@/pages/channel/tiktok/hooks/use-chapter-parts'
 import {
   BLOCK_SECTIONS,
-  CHAPTER_PARTS,
   INITIAL_RESEARCH_ID,
   SCRIPT_ID,
   START_ID,
@@ -30,6 +30,7 @@ export function TiktokChannelPage() {
   const channelRequest = useChannelData({ projectId, channel: Channel.TIKTOK, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const roundsRequest = useTiktokRoundsData(projectId)
+  const { state: chapters } = useChapterParts(projectId, roundsRequest.state.data ?? [])
 
   if (!channelRequest.state.isFetched || !competitorsRequest.state.isFetched || !roundsRequest.state.isFetched) {
     return <ChannelLoading />
@@ -61,7 +62,7 @@ export function TiktokChannelPage() {
   return (
     <TiktokFrame
       {...header}
-      items={hasRounds ? CHAPTER_PARTS : START_PARTS}
+      items={hasRounds ? chapters.parts : START_PARTS}
       status={hasRounds ? <RoundSwitch rounds={rounds} /> : <span className="text-ink-3">ainda sem rodada</span>}
     >
       {hasRounds ? (
