@@ -4,7 +4,12 @@ import { RESEARCH_SECTIONS } from '@/pages/instagram/utils/research-sections'
 import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
 
 export function ResearchShortcuts() {
-  const currentSectionId = useCurrentSection()
+  const { state, actions } = useCurrentSection()
+
+  function handleShortcutClick(sectionId: string) {
+    actions.chooseSection(sectionId)
+    scrollToSection(sectionId)
+  }
 
   return (
     <nav
@@ -16,12 +21,12 @@ export function ResearchShortcuts() {
         <button
           key={id}
           type="button"
-          aria-current={id === currentSectionId ? 'location' : undefined}
+          aria-current={id === state.currentSectionId ? 'location' : undefined}
           className={cn(
             'whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent px-2 text-[12.5px] font-semibold',
-            id === currentSectionId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
+            id === state.currentSectionId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
           )}
-          onClick={() => scrollToSection(id)}
+          onClick={() => handleShortcutClick(id)}
         >
           {label}
         </button>

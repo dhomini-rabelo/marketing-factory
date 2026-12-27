@@ -142,6 +142,24 @@ test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({
   await expect(page.locator('[data-collection]')).toHaveAttribute('data-collection', oldestCollectionId)
 })
 
+test('mantém marcado o atalho clicado até a pessoa rolar a página', async ({ page, request }) => {
+  const project = await createProjectWithCompetitor(request)
+  await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+  const shortcuts = page.getByRole('navigation', { name: 'Atalhos da pesquisa' })
+  const creators = shortcuts.getByRole('button', { name: 'Criadores' })
+
+  await creators.click()
+  await waitForScrollToStop(page)
+
+  await expect(creators).toHaveAttribute('aria-current', 'location')
+
+  await page.mouse.wheel(0, -2000)
+
+  await expect(creators).not.toHaveAttribute('aria-current')
+})
+
 test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ page, request }) => {
   const project = await createProjectWithCompetitor(request)
   await page.goto(`/projects/${project.id}/channels/instagram`)
@@ -178,6 +196,18 @@ async function createProjectWithCompetitor(request: APIRequestContext): Promise<
 async function clickAtCenter(page: Page, target: Locator): Promise<void> {
   const box = (await target.boundingBox())!
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+}
+
+async function waitForScrollToStop(page: Page): Promise<void> {
+  let previousOffset = -1
+  await expect
+    .poll(async () => {
+      const offset = await page.evaluate(() => window.scrollY)
+      const isStill = offset > 0 && offset === previousOffset
+      previousOffset = offset
+      return isStill
+    })
+    .toBe(true)
 }
 
 async function copyPrompt(page: Page, button: string): Promise<string> {

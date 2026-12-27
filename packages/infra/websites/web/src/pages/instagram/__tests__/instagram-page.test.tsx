@@ -1,4 +1,4 @@
-import { act, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
@@ -210,6 +210,12 @@ async function findShortcuts() {
   return within(await screen.findByRole('navigation', { name: 'Atalhos da pesquisa' }))
 }
 
+function scrollPage() {
+  act(() => {
+    window.dispatchEvent(new Event('scroll'))
+  })
+}
+
 describe('InstagramPage research shortcuts', () => {
   const scrolledElements: Element[] = []
 
@@ -275,11 +281,51 @@ describe('InstagramPage research shortcuts', () => {
       return { top: passedIds.includes(this.id) ? 0 : 500 } as DOMRect
     })
 
-    act(() => {
-      window.dispatchEvent(new Event('scroll'))
-    })
+    scrollPage()
 
     expect(shortcuts.getByRole('button', { name: 'Mercado' })).toHaveAttribute('aria-current', 'location')
     expect(shortcuts.getByRole('button', { name: 'Etapas' })).not.toHaveAttribute('aria-current')
+  })
+
+  it('should keep the clicked section marked while its own scroll reaches the end of the page', async () => {
+    const view = renderInstagramPage(collectedRoutes)
+    const shortcuts = await findShortcuts()
+
+    await view.user.click(shortcuts.getByRole('button', { name: 'Criadores' }))
+    scrollPage()
+
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Oportunidades' })).not.toHaveAttribute('aria-current')
+  })
+
+  it.each([
+    { input: 'wheel', perform: () => fireEvent.wheel(window) },
+    { input: 'touch', perform: () => fireEvent.touchMove(window) },
+    { input: 'keyboard', perform: () => fireEvent.keyDown(document.body, { key: 'PageUp' }) },
+    { input: 'scrollbar', perform: () => fireEvent.pointerDown(document.documentElement) },
+  ])('should follow the page again once the person scrolls with the $input', async (scrolling) => {
+    const view = renderInstagramPage(collectedRoutes)
+    const shortcuts = await findShortcuts()
+    await view.user.click(shortcuts.getByRole('button', { name: 'Criadores' }))
+
+    scrolling.perform()
+
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+
+    scrollPage()
+
+    expect(shortcuts.getByRole('button', { name: 'Oportunidades' })).toHaveAttribute('aria-current', 'location')
+  })
+
+  it('should keep the clicked section marked when the person clicks or types without scrolling', async () => {
+    const view = renderInstagramPage(collectedRoutes)
+    const shortcuts = await findShortcuts()
+    await view.user.click(shortcuts.getByRole('button', { name: 'Criadores' }))
+
+    await view.user.click(screen.getByRole('heading', { level: 2, name: 'Criadores' }))
+    await view.user.keyboard('a')
+    scrollPage()
+
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
   })
 })
