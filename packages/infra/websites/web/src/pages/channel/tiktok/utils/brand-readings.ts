@@ -30,7 +30,7 @@ function isBrandProfile(profile: TiktokProfile): profile is BrandProfile {
   return 'brand' in profile.owner
 }
 
-function measureProfile(study: TiktokPagesStudy, profile: TiktokProfile): MeasuredProfile | null {
+export function measureProfile(study: TiktokPagesStudy, profile: TiktokProfile): MeasuredProfile | null {
   const reading = readProfile(study, profile)
 
   if (reading === null) return null
