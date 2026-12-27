@@ -204,9 +204,28 @@ describe('CollectionSteps', () => {
     expect(first.getByText('É a próxima')).toBeInTheDocument()
     expect(first.getByText('1 sessão · 30 de 120 páginas do Grok')).toBeInTheDocument()
     expect(
-      first.getByText('Falta no Grok: marcações, hashtags, criadores e mais 1.'),
+      first.getByText(
+        'Falta no Grok: marcações — sem marcações; hashtags — sem hashtags; criadores — sem criadores e mais 1.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByText('temas: sem temas')).toBeInTheDocument()
+  })
+
+  it('should keep a long reason short on the card and whole in the details', async () => {
+    const reason = `a aba do autor não abriu; ${'só havia fotos na hashtag; '.repeat(12)}fim.`
+    const progress = buildInstagramCollectionProgress({
+      steps: buildSteps({
+        status: InstagramStepStatus.HALF,
+        sessions: 1,
+        missing: [{ part: 'leitura do Grok', reason }],
+      }),
+    })
+    renderSteps(buildRoutes(progress))
+    const first = await findProgressStep('Etapa 1: Grok', /^1 sessão ·/)
+
+    const shortReason = first.getByText(/^Falta no Grok: leitura do Grok — a aba do autor não abriu/)
+    expect(shortReason).toHaveClass('line-clamp-3')
+    expect(screen.getByRole('listitem')).toHaveTextContent(`leitura do Grok: ${reason}`)
   })
 
   it('should mark the first step as saved and the second one as next', async () => {
@@ -349,7 +368,9 @@ describe('CollectionSteps', () => {
         '2 sessões · 90 de 500 páginas do Instagram sem login · 12 de 100 páginas fora do Instagram',
       ),
     ).toBeInTheDocument()
-    expect(second.getByText('Falta no Claude Code: vídeos.')).toBeInTheDocument()
+    expect(
+      second.getByText('Falta no Claude Code: vídeos — a conversa acabou.'),
+    ).toBeInTheDocument()
     expect(screen.getByText('vídeos: a conversa acabou')).toBeInTheDocument()
     expect(screen.queryByText(/^respostas:/)).not.toBeInTheDocument()
   })

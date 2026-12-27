@@ -116,6 +116,10 @@ function describePages({
   return `${describeUsage(pages.claudeInstagram)} do Instagram sem login · ${describeUsage(pages.external)} fora do Instagram`
 }
 
+function describeMissingPart({ part, reason }: InstagramMissingPart) {
+  return `${part} — ${reason.replace(/\.+$/, '')}`
+}
+
 function describeMissing({
   step,
   destination,
@@ -133,11 +137,11 @@ function describeMissing({
     return step.status === InstagramStepStatus.DONE ? 'Nada falta nesta etapa.' : null
   }
 
-  const shown = missing.slice(0, SHOWN_MISSING_PARTS).map(({ part }) => part)
+  const shown = missing.slice(0, SHOWN_MISSING_PARTS).map(describeMissingPart)
   const hidden = missing.length - shown.length
   const rest = hidden > 0 ? ` e mais ${hidden}` : ''
 
-  return `Falta no ${destination}: ${shown.join(', ')}${rest}.`
+  return `Falta no ${destination}: ${shown.join('; ')}${rest}.`
 }
 
 export type StepProgressSummary = {

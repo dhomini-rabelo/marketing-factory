@@ -69,7 +69,9 @@ export function StepCard({ step, prompt, isLocked, situations, summary }: StepCa
               {summary.awaitingSummary && (
                 <p className="font-semibold text-attention">{summary.awaitingSummary}</p>
               )}
-              {summary.missingSummary && <p className="text-ink-2">{summary.missingSummary}</p>}
+              {summary.missingSummary && (
+                <p className="line-clamp-3 break-words text-ink-2">{summary.missingSummary}</p>
+              )}
             </div>
           )}
           <button
