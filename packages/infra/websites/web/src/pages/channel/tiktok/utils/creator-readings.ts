@@ -164,6 +164,16 @@ function pickLeadVideo(videos: CreatorVideo[]): CreatorVideo | null {
   )
 }
 
+function readAccountOrigin(videos: CreatorVideo[]): OriginReading {
+  const located = videos.find((video) => video.origin.country !== null)
+
+  return located?.origin ?? { origin: VideoOrigin.UNCONFIRMED, country: null }
+}
+
+function listAccountVideos(videos: CreatorVideo[], key: string): CreatorVideo[] {
+  return videos.filter((video) => keyAccount(video.post.account) === key)
+}
+
 function readCreator(
   study: TiktokPagesStudy,
   key: string,
@@ -172,15 +182,14 @@ function readCreator(
   const profile = sources.profiles.get(key) ?? null
   const note = sources.notes.get(key) ?? null
   const posts = sources.posts.filter((post) => keyAccount(post.account) === key)
-  const videos = sources.videos.filter((video) => keyAccount(video.post.account) === key)
-  const located = videos.find((video) => video.origin.country !== null)
+  const videos = listAccountVideos(sources.videos, key)
 
   return {
     key,
     account: stripAccount(profile?.account ?? posts[0]?.account ?? note?.handle ?? key),
     profile,
     measured: profile === null ? null : measureProfile(study, profile),
-    origin: located?.origin ?? { origin: VideoOrigin.UNCONFIRMED, country: null },
+    origin: readAccountOrigin(videos),
     brands: listMentionedBrands(posts),
     videos,
     leadVideo: pickLeadVideo(videos),
@@ -231,20 +240,26 @@ export function countBrazilCreators(
   if (study.searches.length === 0) return null
 
   const brandAccounts = listBrandAccounts(study)
-  const accounts = new Set<string>()
-  const terms = new Set<string>()
+  const videos = listFoundVideos(study)
+  const searched = videos.filter((video) => video.terms.length > 0)
+  const accounts = new Set(
+    searched
+      .map((video) => keyAccount(video.post.account))
+      .filter((key) => !brandAccounts.has(key))
+      .filter(
+        (key) =>
+          readAccountOrigin(listAccountVideos(videos, key)).origin === VideoOrigin.BRAZIL,
+      ),
+  )
+  const broughtIds = new Set(
+    searched
+      .filter((video) => accounts.has(keyAccount(video.post.account)))
+      .map((video) => video.post.videoId),
+  )
+  const terms = [...study.searches]
+    .sort((left, right) => left.item - right.item)
+    .filter((search) => search.videoIds.some((videoId) => broughtIds.has(videoId)))
+    .map((search) => search.term)
 
-  for (const search of [...study.searches].sort((left, right) => left.item - right.item)) {
-    for (const post of study.posts.filter((post) => search.videoIds.includes(post.videoId))) {
-      const key = keyAccount(post.account)
-      const isFromBrazil = readVideoOrigin(study, post.videoId).origin === VideoOrigin.BRAZIL
-
-      if (brandAccounts.has(key) || !isFromBrazil) continue
-
-      accounts.add(key)
-      terms.add(search.term)
-    }
-  }
-
-  return { total: accounts.size, terms: [...terms] }
+  return { total: accounts.size, terms: [...new Set(terms)] }
 }

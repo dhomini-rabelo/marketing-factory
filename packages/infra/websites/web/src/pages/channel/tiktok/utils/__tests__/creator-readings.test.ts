@@ -297,6 +297,41 @@ describe('brazil creators count', () => {
     expect(countBrazilCreators(study)).toEqual({ total: 1, terms: ['tl;dv', 'ata'] })
   })
 
+  it.each([
+    { found: 'brand search', brand: 'tl;dv' },
+    { found: 'category search', brand: null },
+  ])('never counts an account shown abroad, found in a $found', ({ brand }) => {
+    const study = makeStudy({
+      posts: [
+        makeCreatorPost('ana', OLDER, { brandMentions: [makeMention('tl;dv')] }),
+        makeCreatorPost('ana', NEWER, { brandMentions: [makeMention('tl;dv')] }),
+      ],
+      searches: [makeTiktokVideoSearch({ brand, videoIds: [OLDER, NEWER] })],
+      insideVideos: [
+        makeTiktokInsideVideo({ videoId: OLDER, country: 'BR' }),
+        makeTiktokInsideVideo({ videoId: NEWER, country: 'Portugal' }),
+      ],
+    })
+
+    expect(countBrazilCreators(study)).toEqual({ total: 0, terms: [] })
+    expect(readCreators(study).map((creator) => creator.origin.origin)).toEqual(
+      brand === null ? [] : [VideoOrigin.ABROAD],
+    )
+  })
+
+  it('takes the country from an opened video and the terms from the searches that brought the account', () => {
+    const study = makeStudy({
+      posts: [makeCreatorPost('ana', OLDER), makeCreatorPost('ana', NEWER, { seenIn: [1] })],
+      searches: [makeTiktokVideoSearch({ brand: null, term: 'ata', videoIds: [OLDER] })],
+      insideVideos: [
+        makeTiktokInsideVideo({ videoId: OLDER, country: 'US' }),
+        makeTiktokInsideVideo({ videoId: NEWER, country: 'BR' }),
+      ],
+    })
+
+    expect(countBrazilCreators(study)).toEqual({ total: 1, terms: ['ata'] })
+  })
+
   it('has no count without a saved search', () => {
     expect(countBrazilCreators(makeStudy())).toBeNull()
   })
