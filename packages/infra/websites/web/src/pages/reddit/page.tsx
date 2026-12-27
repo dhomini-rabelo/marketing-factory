@@ -1,8 +1,9 @@
 import { Navigate, useLocation, useParams } from 'react-router'
+import { Channel } from '@/api/models/channel-analysis'
 import { PageTabBar } from '@/layout/components/common/page-tab-bar'
 import { PageTitle } from '@/layout/components/common/page-title'
+import { EmbeddedChannelAnalysis } from '@/pages/channel/components/embedded-channel-analysis'
 import { AdvancedResearch } from '@/pages/reddit/components/advanced-research/advanced-research'
-import { InitialResearch } from '@/pages/reddit/components/initial-research/initial-research'
 import { buildRedditPageTabPath, findRedditPageTab, REDDIT_PAGE_TABS } from '@/pages/reddit/utils/reddit-page-tabs'
 
 export function RedditPage() {
@@ -22,7 +23,7 @@ export function RedditPage() {
         {activeTab.slug === 'pesquisa-avancada' ? (
           <AdvancedResearch projectId={projectId} />
         ) : (
-          <InitialResearch projectId={projectId} />
+          <EmbeddedChannelAnalysis projectId={projectId} channel={Channel.REDDIT} />
         )}
       </div>
     </div>

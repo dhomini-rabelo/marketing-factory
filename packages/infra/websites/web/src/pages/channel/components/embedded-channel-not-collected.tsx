@@ -1,10 +1,10 @@
 import { Link } from 'react-router'
 
-type InitialResearchNotCollectedProps = {
+type EmbeddedChannelNotCollectedProps = {
   projectId: string
 }
 
-export function InitialResearchNotCollected({ projectId }: InitialResearchNotCollectedProps) {
+export function EmbeddedChannelNotCollected({ projectId }: EmbeddedChannelNotCollectedProps) {
   return (
     <div className="rounded-2 bg-card px-5 py-4 shadow-1">
       <p className="text-base text-ink-2">Este canal ainda não foi coletado.</p>
