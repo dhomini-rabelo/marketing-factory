@@ -214,6 +214,9 @@ describe('PostLibrary', () => {
         structure: null,
         whyItWorked: 'Hipótese: começa pela dor.',
         comparedWith: null,
+        tone: null,
+        usesHumor: null,
+        videoKind: null,
       },
     })
     renderCollected([post])

@@ -65,6 +65,9 @@ const filledDetail = buildInstagramPostDetail({
     structure: 'pedido, resposta e virada',
     whyItWorked: 'Hipótese: a situação é conhecida',
     comparedWith: null,
+    tone: null,
+    usesHumor: null,
+    videoKind: null,
   },
   notMeasured: {
     'facts.whatHappens': 'não descrito nesta leitura',
@@ -101,6 +104,9 @@ const emptyDetail = buildInstagramPostDetail({
     structure: null,
     whyItWorked: null,
     comparedWith: null,
+    tone: null,
+    usesHumor: null,
+    videoKind: null,
   },
   notMeasured: {
     'facts.likes': 'curtidas escondidas',

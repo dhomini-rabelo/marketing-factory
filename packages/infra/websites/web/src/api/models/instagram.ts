@@ -319,12 +319,34 @@ export type InstagramPostFacts = {
   commentsReadAt: string | null
 }
 
+export enum InstagramTone {
+  HUMOR = 'humor',
+  DIDACTIC = 'didactic',
+  COMMERCIAL = 'commercial',
+  INSPIRING = 'inspiring',
+  OTHER = 'other',
+}
+
+export enum InstagramVideoKind {
+  SKIT = 'skit',
+  TUTORIAL = 'tutorial',
+  DEMO = 'demo',
+  TESTIMONIAL = 'testimonial',
+  TALKING_HEAD = 'talking-head',
+  COMPARISON = 'comparison',
+  LIST = 'list',
+  OTHER = 'other',
+}
+
 export type InstagramClaudeReading = {
   openingType: string | null
   opening: string | null
   structure: string | null
   whyItWorked: string | null
   comparedWith: string | null
+  tone: InstagramTone | null
+  usesHumor: boolean | null
+  videoKind: InstagramVideoKind | null
 }
 
 export type InstagramLibraryPost = {
