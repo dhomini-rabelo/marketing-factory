@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import type { TiktokConclusion } from '@/api/models/tiktok-round-data'
-import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { ConclusionEvidences } from '@/pages/channel/tiktok/components/chapters/summary/conclusion-evidences'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
+import { goToChapter } from '@/pages/channel/tiktok/utils/go-to-chapter'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 import { listChapterParts } from '@/pages/channel/tiktok/utils/page-parts'
 import { listCitedUnconfirmed } from '@/pages/channel/tiktok/utils/unconfirmed-accounts'
@@ -32,7 +32,7 @@ export function ConclusionCard({ position, conclusion }: { position: number; con
             <span>certeza {conclusion.certainty}</span>
             <span>· ver no capítulo:</span>
             {chapters.map(({ id, label }) => (
-              <button key={id} type="button" className="font-bold text-brand" onClick={() => scrollToSection(id)}>
+              <button key={id} type="button" className="font-bold text-brand" onClick={() => goToChapter(id)}>
                 {label}
               </button>
             ))}

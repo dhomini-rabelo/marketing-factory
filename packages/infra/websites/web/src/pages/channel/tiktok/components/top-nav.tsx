@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useCurrentChapter } from '@/layout/hooks/use-current-chapter'
-import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { cn } from '@/layout/utils/styles'
+import { goToChapter } from '@/pages/channel/tiktok/utils/go-to-chapter'
 
 export type NavItem = { id: string; label: string }
 
@@ -25,7 +25,7 @@ export function TopNav({ items, children }: TopNavProps) {
               'whitespace-nowrap border-b-[3px] border-t-[3px] border-t-transparent px-2 text-[12.5px] font-semibold md:max-lg:px-0 md:max-lg:text-[12px]',
               item.id === state.currentId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
             )}
-            onClick={() => scrollToSection(item.id)}
+            onClick={() => goToChapter(item.id)}
           >
             {item.label}
           </button>
