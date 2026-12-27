@@ -4,6 +4,7 @@ import { HttpStatus } from '@modules/utils'
 import { InstagramLibraryPresenter } from '@infra/http/presenters/instagram-library-presenter'
 import {
   instagramCollectionRepository,
+  instagramCommentReadingRepository,
   instagramPostRepository,
   instagramSessionRepository,
   projectRepository,
@@ -15,6 +16,7 @@ const getInstagramLibraryUseCase = new GetInstagramLibraryUseCase({
   instagramCollection: instagramCollectionRepository,
   instagramSession: instagramSessionRepository,
   instagramPost: instagramPostRepository,
+  instagramCommentReading: instagramCommentReadingRepository,
 })
 
 export async function getInstagramLibrary(

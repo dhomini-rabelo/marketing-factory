@@ -1,7 +1,9 @@
 import type {
   InstagramDescribedPost,
   InstagramLibrary,
+  InstagramListedPost,
   InstagramPostMetrics,
+  InstagramPostWithComments,
   InstagramTopic,
   InstagramTopicSummary,
 } from '@domain/competitor-analysis'
@@ -9,6 +11,10 @@ import {
   InstagramPostHttp,
   InstagramPostPresenter,
 } from '@infra/http/presenters/instagram-post-presenter'
+import {
+  InstagramCommentReadingPresenter,
+  InstagramPostCommentReadingHttp,
+} from '@infra/http/presenters/instagram-comment-reading-presenter'
 
 type InstagramMeasuredNumberHttp = {
   value: number | null
@@ -26,7 +32,12 @@ export type InstagramDescribedPostHttp = Omit<InstagramPostHttp, 'facts'> &
     videoTabViews: InstagramMeasuredNumberHttp & { handle: string | null }
   }
 
+export type InstagramPostWithCommentsHttp = InstagramDescribedPostHttp & {
+  commentReading: InstagramPostCommentReadingHttp | null
+}
+
 export type InstagramLibraryPostHttp = Omit<InstagramDescribedPostHttp, 'facts' | 'topics'> & {
+  readCommentsCount: number | null
   facts: Omit<InstagramDescribedFactsHttp, 'speech'>
   topics: InstagramTopic[]
 }
@@ -83,12 +94,24 @@ export class InstagramLibraryPresenter {
     }
   }
 
-  private static toLibraryPostHttp(described: InstagramDescribedPost): InstagramLibraryPostHttp {
-    const { facts, topics, ...post } = InstagramLibraryPresenter.toPostHttp(described)
+  static toPostWithCommentsHttp(described: InstagramPostWithComments): InstagramPostWithCommentsHttp {
+    const { commentReading } = described
+
+    return {
+      ...InstagramLibraryPresenter.toPostHttp(described),
+      commentReading: commentReading
+        ? InstagramCommentReadingPresenter.toPostHttp(commentReading)
+        : null,
+    }
+  }
+
+  private static toLibraryPostHttp(listed: InstagramListedPost): InstagramLibraryPostHttp {
+    const { facts, topics, ...post } = InstagramLibraryPresenter.toPostHttp(listed)
     const { speech: _speech, ...factsWithoutSpeech } = facts
 
     return {
       ...post,
+      readCommentsCount: listed.readCommentsCount,
       facts: factsWithoutSpeech,
       topics: topics.filter(({ confirmed }) => confirmed).map(({ topic }) => topic),
     }

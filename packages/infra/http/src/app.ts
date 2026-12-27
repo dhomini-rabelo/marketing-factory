@@ -26,6 +26,7 @@ import { listInstagramExternalPages } from '@infra/http/routes/instagram/list-ex
 import { listInstagramCreators } from '@infra/http/routes/instagram/list-creators'
 import { listInstagramLinks } from '@infra/http/routes/instagram/list-links'
 import { openInstagramCollection } from '@infra/http/routes/instagram/open-collection'
+import { saveInstagramComments } from '@infra/http/routes/instagram/save-comments'
 import { saveInstagramExternalPage } from '@infra/http/routes/instagram/save-external-page'
 import { saveInstagramCreator } from '@infra/http/routes/instagram/save-creator'
 import { saveInstagramPost } from '@infra/http/routes/instagram/save-post'
@@ -80,6 +81,10 @@ app.put(
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/links', listInstagramLinks)
 app.put('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', saveInstagramPost)
+app.put(
+  '/projects/:id/channels/instagram/collections/:collectionId/posts/:code/comments',
+  saveInstagramComments,
+)
 app.put(
   '/projects/:id/channels/instagram/collections/:collectionId/creators/:handle',
   saveInstagramCreator,

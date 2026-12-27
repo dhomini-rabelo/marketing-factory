@@ -4,6 +4,7 @@ import { HttpStatus } from '@modules/utils'
 import { InstagramLibraryPresenter } from '@infra/http/presenters/instagram-library-presenter'
 import {
   instagramCollectionRepository,
+  instagramCommentReadingRepository,
   instagramPostRepository,
   instagramSessionRepository,
   projectRepository,
@@ -15,6 +16,7 @@ const getInstagramPostUseCase = new GetInstagramPostUseCase({
   instagramCollection: instagramCollectionRepository,
   instagramSession: instagramSessionRepository,
   instagramPost: instagramPostRepository,
+  instagramCommentReading: instagramCommentReadingRepository,
 })
 
 export async function getInstagramPost(request: Request, response: Response, next: NextFunction) {
@@ -26,7 +28,7 @@ export async function getInstagramPost(request: Request, response: Response, nex
       code: params.code,
     })
 
-    return response.status(HttpStatus.OK).json(InstagramLibraryPresenter.toPostHttp(post))
+    return response.status(HttpStatus.OK).json(InstagramLibraryPresenter.toPostWithCommentsHttp(post))
   } catch (error) {
     next(error)
   }

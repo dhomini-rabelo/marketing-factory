@@ -4,6 +4,7 @@ import {
   InstagramDescribedPost,
   describeInstagramPost,
 } from "@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/describe-post";
+import { countReadComments } from "@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/count-read-comments";
 import {
   InstagramTopicSummary,
   hasConfirmedTopic,
@@ -12,12 +13,16 @@ import {
 import { resolveInstagramCollection } from "@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection";
 import { InstagramTopic } from "@domain/competitor-analysis/enterprise/entities/instagram-topic";
 
+export type InstagramListedPost = InstagramDescribedPost & {
+  readCommentsCount: number | null;
+};
+
 export type InstagramLibrary = {
   collectionId: ID;
   totalPosts: number;
   topicOrder: InstagramTopic[];
   topics: InstagramTopicSummary[];
-  posts: InstagramDescribedPost[];
+  posts: InstagramListedPost[];
 };
 
 interface Payload {
@@ -31,7 +36,11 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
   constructor(
     private readonly repos: Pick<
       CompetitorAnalysisRepos,
-      "project" | "instagramCollection" | "instagramSession" | "instagramPost"
+      | "project"
+      | "instagramCollection"
+      | "instagramSession"
+      | "instagramPost"
+      | "instagramCommentReading"
     >,
   ) {}
 
@@ -52,11 +61,22 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
     const profiles = await this.repos.instagramSession.listProfiles(
       collection.id,
     );
+    const readings = await this.repos.instagramCommentReading.list(
+      collection.id,
+    );
+    const readingByCode = new Map(
+      readings.map((reading) => [reading.code, reading]),
+    );
     const topicOrder = Object.values(InstagramTopic);
     const posts = this.sortByPublicPageViews(
       states
         .filter(hasConfirmedTopic)
-        .map((state) => describeInstagramPost({ state, posts: states, links })),
+        .map((state) => ({
+          ...describeInstagramPost({ state, posts: states, links }),
+          readCommentsCount: countReadComments(
+            readingByCode.get(state.post.code) ?? null,
+          ),
+        })),
     );
 
     return {
@@ -71,9 +91,9 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
   }
 
   private sortByPublicPageViews(
-    posts: InstagramDescribedPost[],
-  ): InstagramDescribedPost[] {
-    const readViews = ({ post }: InstagramDescribedPost) =>
+    posts: InstagramListedPost[],
+  ): InstagramListedPost[] {
+    const readViews = ({ post }: InstagramListedPost) =>
       post.facts.publicPageViews ?? -1;
 
     return [...posts].sort((left, right) => readViews(right) - readViews(left));

@@ -1,9 +1,10 @@
 import type { InstagramCollectionHttp } from '@infra/http/presenters/instagram-collection-presenter'
 import type { InstagramCollectionProgressHttp } from '@infra/http/presenters/instagram-collection-presenter'
 import type {
-  InstagramDescribedPostHttp,
   InstagramLibraryHttp,
+  InstagramPostWithCommentsHttp,
 } from '@infra/http/presenters/instagram-library-presenter'
+import type { InstagramCommentReadingHttp } from '@infra/http/presenters/instagram-comment-reading-presenter'
 import type { InstagramCollectedLinksHttp } from '@infra/http/presenters/instagram-links-presenter'
 import type { InstagramExternalPageHttp } from '@infra/http/presenters/instagram-external-page-presenter'
 import type { InstagramCreatorHttp } from '@infra/http/presenters/instagram-creator-presenter'
@@ -42,7 +43,7 @@ export type InstagramTarget = {
 
 export function resetInstagramData(app: TestApp) {
   app.database.exec(
-    'DELETE FROM instagram_external_pages; DELETE FROM instagram_creators; DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+    'DELETE FROM instagram_comment_readings; DELETE FROM instagram_external_pages; DELETE FROM instagram_creators; DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
   )
 }
 
@@ -284,10 +285,23 @@ export function readLibrary(target: InstagramTarget) {
   })
 }
 
-export function readPost<Body = InstagramDescribedPostHttp>(target: InstagramTarget, code: string) {
+export function readPost<Body = InstagramPostWithCommentsHttp>(target: InstagramTarget, code: string) {
   return sendJson<Body>({
     baseUrl: target.app.baseUrl,
     method: 'GET',
     path: `${collectionPath(target)}/posts/${code}`,
+  })
+}
+
+export function sendComments<Body = InstagramCommentReadingHttp>(
+  target: InstagramTarget,
+  code: string,
+  comments: object,
+) {
+  return sendJson<Body>({
+    baseUrl: target.app.baseUrl,
+    method: 'PUT',
+    path: `${collectionPath(target)}/posts/${code}/comments`,
+    body: comments,
   })
 }

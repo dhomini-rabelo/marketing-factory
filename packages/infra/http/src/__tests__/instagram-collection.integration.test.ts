@@ -201,6 +201,7 @@ describe('instagram collection routes', () => {
     expect(detail.status).toBe(200)
     expect(detail.body).toEqual({
       ...second.body,
+      commentReading: null,
       facts,
       publicPageViews: { value: publicPageViews, readAt: post.readAt, reason: null },
       followers: {

@@ -1,6 +1,10 @@
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createID } from '@domain/base'
 import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
+import {
+  makeInstagramComment,
+  makeInstagramCommentReading,
+} from '@domain/competitor-analysis/application/__tests__/factories/instagram-comment-reading'
 import { makeInstagramLink } from '@domain/competitor-analysis/application/__tests__/factories/instagram-link'
 import {
   makeInstagramPost,
@@ -8,6 +12,7 @@ import {
 } from '@domain/competitor-analysis/application/__tests__/factories/instagram-post'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
 import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
+import { InMemoryInstagramCommentReadingRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-comment-reading'
 import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-post'
 import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
@@ -24,6 +29,7 @@ import { Project } from '@domain/projects'
 describe('GetInstagramLibraryUseCase', () => {
   let sessionRepository: InMemoryInstagramSessionRepository
   let postRepository: InMemoryInstagramPostRepository
+  let readingRepository: InMemoryInstagramCommentReadingRepository
   let project: Project
   let collection: InstagramCollection
   let sut: GetInstagramLibraryUseCase
@@ -33,6 +39,7 @@ describe('GetInstagramLibraryUseCase', () => {
     const collectionRepository = new InMemoryInstagramCollectionRepository()
     sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
     postRepository = new InMemoryInstagramPostRepository()
+    readingRepository = new InMemoryInstagramCommentReadingRepository()
     project = makeProject()
     collection = makeInstagramCollection({ projectId: project.id })
     projectRepository.items.push(project)
@@ -42,6 +49,7 @@ describe('GetInstagramLibraryUseCase', () => {
       instagramCollection: collectionRepository,
       instagramSession: sessionRepository,
       instagramPost: postRepository,
+      instagramCommentReading: readingRepository,
     })
   })
 
@@ -59,6 +67,46 @@ describe('GetInstagramLibraryUseCase', () => {
   function execute() {
     return sut.execute({ projectId: project.id.toValue(), collectionId: 'latest' })
   }
+
+  it('brings only how many comments were read of each post, asking for them once', async () => {
+    const read = savePost({ facts: readViews(30) })
+    const readWithNone = savePost({ facts: readViews(20) })
+    const notMeasured = savePost({ facts: readViews(10) })
+    const neverRead = savePost({ facts: readViews(null) })
+    const comments = [
+      makeInstagramComment({ number: 1 }),
+      makeInstagramComment({ number: 2 }),
+    ]
+    readingRepository.readings.push(
+      makeInstagramCommentReading({ collectionId: collection.id, code: read.code, comments }),
+      makeInstagramCommentReading({
+        collectionId: collection.id,
+        code: readWithNone.code,
+        comments: [],
+      }),
+      makeInstagramCommentReading({
+        collectionId: collection.id,
+        code: notMeasured.code,
+        comments: null,
+        notMeasured: { comments: 'comments closed' },
+      }),
+      makeInstagramCommentReading({ code: neverRead.code }),
+    )
+    const list = vi.spyOn(readingRepository, 'list')
+    const find = vi.spyOn(readingRepository, 'find')
+
+    const library = await execute()
+
+    expect(library.posts.map(({ readCommentsCount }) => readCommentsCount)).toEqual([
+      2,
+      0,
+      null,
+      null,
+    ])
+    expect(library.posts.some((post) => 'commentReading' in post)).toBe(false)
+    expect(list).toHaveBeenCalledTimes(1)
+    expect(find).not.toHaveBeenCalled()
+  })
 
   it('brings the 24 topics even when nothing was read', async () => {
     const library = await execute()
