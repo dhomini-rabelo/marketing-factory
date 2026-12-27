@@ -1000,8 +1000,8 @@ describe('seed-demo script', () => {
         )
       })
 
-      it.each(['--tiktok', '--tiktok-rodadas', '--tiktok-parcial', '--tiktok-paginas-bordas'])(
-        'marks the search themes nobody collected as examples with %s',
+      it.each(['--tiktok', '--tiktok-rodadas', '--tiktok-parcial', '--tiktok-bordas', '--tiktok-paginas-bordas'])(
+        'marks the search themes nobody collected as examples and supports no conclusion with their searches with %s',
         async (flag) => {
           const { projectId, rounds } = await seedTiktok(flag)
 
@@ -1012,6 +1012,13 @@ describe('seed-demo script', () => {
           expect(themes.map((theme) => theme.evidence)).toEqual(
             themes.map(() => expect.objectContaining({ example: true })),
           )
+          const themeQueries = themes.map((theme) =>
+            theme.evidence.origin === 'annotation' ? theme.evidence.queryNumber : null,
+          )
+          const conclusionQueries = data.summary.conclusions
+            .flatMap((conclusion) => conclusion.evidences)
+            .flatMap((evidence) => (evidence.origin === 'annotation' ? [evidence.queryNumber] : []))
+          expect(conclusionQueries.filter((query) => themeQueries.includes(query))).toEqual([])
         },
       )
 

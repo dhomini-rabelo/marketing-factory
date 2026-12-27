@@ -390,8 +390,8 @@
           {
             "origin": "annotation",
             "kind": "fact",
-            "tool": "Creator Search Insights",
-            "queryNumber": 30,
+            "tool": "Creative Center",
+            "queryNumber": 26,
             "collectedAt": "2026-12-20",
             "url": null,
             "example": false,
@@ -1120,7 +1120,7 @@
             "queryNumber": 30,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         }
       ],
