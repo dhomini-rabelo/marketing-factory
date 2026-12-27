@@ -47,3 +47,17 @@ export function findOriginUrl(creator: InstagramCreator): string {
 
   return origin?.url ?? (video ? buildPostUrl(video.code) : creator.profileUrl)
 }
+
+export function selectLibraryCreatorsByConnection(
+  creators: InstagramCreator[],
+  language: InstagramLanguage,
+) {
+  const inLibrary = selectGroupCreators({ creators, language, group: CreatorGroup.LIBRARY })
+  const hasConnection = ({ connections }: InstagramCreator) =>
+    connections !== null && connections.length > 0
+
+  return {
+    connected: inLibrary.filter(hasConnection),
+    others: inLibrary.filter((creator) => !hasConnection(creator)),
+  }
+}

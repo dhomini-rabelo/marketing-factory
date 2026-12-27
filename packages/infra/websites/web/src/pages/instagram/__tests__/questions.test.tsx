@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
@@ -140,10 +140,11 @@ describe('Questions', () => {
   it('shows each question with no answer, only with the step that answers it', async () => {
     renderQuestions()
     await screen.findByText(EMPTY_NOTICE)
-    await screen.findByText(NO_CREATORS)
+    await waitFor(() => expect(screen.getAllByText(NO_CREATORS)).toHaveLength(2))
 
     const expectedTexts = RESEARCH_CHAPTERS.flatMap((chapter) => chapter.questions).map(
-      ({ id, question }) => `${id}${question}${MARKS}${id === '6.4' ? NO_CREATORS : ''}`,
+      ({ id, question }) =>
+        `${id}${question}${MARKS}${['6.1', '6.4'].includes(id) ? NO_CREATORS : ''}`,
     )
 
     const shownTexts = screen.getAllByRole('listitem').map((item) => item.textContent)

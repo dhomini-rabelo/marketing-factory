@@ -3,10 +3,12 @@ import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
+  InstagramCreatorConnectionKind,
   InstagramCreatorFoundThroughKind,
   InstagramCreatorVideoExclusion,
   InstagramLanguage,
   type InstagramCreator,
+  type InstagramCreatorLanguageSummary,
 } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
 import { Questions } from '@/pages/instagram/components/questions/questions'
@@ -66,10 +68,40 @@ function renderCreators(creators: InstagramCreator[]) {
     [postRoute]: { body: buildInstagramPostDetail() },
   })
 
+  return renderQuestions()
+}
+
+function renderQuestions() {
   return renderWithProviders(<Questions />, {
     initialEntry: '/projects/p1',
     routePath: '/projects/:projectId',
   })
+}
+
+function buildLanguageSummary(
+  overrides: Partial<InstagramCreatorLanguageSummary> = {},
+): InstagramCreatorLanguageSummary {
+  return {
+    language: InstagramLanguage.PORTUGUESE,
+    total: 0,
+    measured: 0,
+    medianViews: null,
+    aboveNormal: null,
+    belowNormal: null,
+    withoutResult: null,
+    withResult: 0,
+    medianTimesNormal: null,
+    connectionsMeasured: 0,
+    withConnection: null,
+    ...overrides,
+  }
+}
+
+async function findQuestion(id: string): Promise<HTMLElement> {
+  const items = await screen.findAllByRole('listitem')
+  const question = items.find((item) => item.textContent?.startsWith(id))
+  if (!question) throw new Error(`question ${id} not found`)
+  return question
 }
 
 function findRow(handle: string): HTMLElement {
@@ -82,17 +114,23 @@ describe('Creator lists in question 6.4', () => {
   it('splits each language into library and third party list groups', async () => {
     renderCreators([buildInstagramCreator(), listed])
 
-    const portuguese = await screen.findByRole('region', { name: 'Em português' })
+    const portuguese = await screen.findByRole('region', {
+      name: 'Em português',
+    })
     const english = screen.getByRole('region', { name: 'Em inglês' })
 
     expect(
-      within(portuguese).getByRole('table', { name: 'Em português: com vídeo no acervo' }),
+      within(portuguese).getByRole('table', {
+        name: 'Em português: com vídeo no acervo',
+      }),
     ).toHaveTextContent('@criadora')
     expect(portuguese).toHaveTextContent('resultado parcial: 1 de 3 criadores em português')
     expect(english).toHaveTextContent('resultado parcial: 0 de 3 criadores em inglês')
     expect(english).toHaveTextContent('idioma da lista, não conferido na conta')
     expect(
-      within(english).getByRole('table', { name: 'Em inglês: achados em listas de terceiros' }),
+      within(english).getByRole('table', {
+        name: 'Em inglês: achados em listas de terceiros',
+      }),
     ).toHaveTextContent('@listada')
     expect(within(english).getByRole('link', { name: 'ver lista ↗' })).toHaveAttribute(
       'href',
@@ -169,13 +207,19 @@ describe('Creator lists in question 6.4', () => {
   it('says that no creator was saved', async () => {
     renderCreators([])
 
-    expect(await screen.findByText('Nenhum criador gravado nesta coleta.')).toBeInTheDocument()
+    const lists = await findQuestion('6.4')
+
+    expect(
+      await within(lists).findByText('Nenhum criador gravado nesta coleta.'),
+    ).toBeInTheDocument()
   })
 
   it('shows the error of the creators and loads them when trying again', async () => {
     let hasFailed = false
     mockApi({
-      [collectionsRoute]: { body: { collections: [buildInstagramCollectionSummary()] } },
+      [collectionsRoute]: {
+        body: { collections: [buildInstagramCollectionSummary()] },
+      },
       [pagesRoute]: { body: buildInstagramExternalPages() },
       [libraryRoute]: { body: buildInstagramLibrary() },
       [creatorsRoute]: () => {
@@ -189,12 +233,157 @@ describe('Creator lists in question 6.4', () => {
       routePath: '/projects/:projectId',
     })
 
-    expect(await screen.findByRole('alert')).toHaveTextContent(
+    const lists = await findQuestion('6.4')
+
+    expect(await within(lists).findByRole('alert')).toHaveTextContent(
       'Não foi possível carregar os criadores.',
     )
 
-    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await user.click(within(lists).getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByRole('link', { name: '@criadora' })).toBeInTheDocument()
+    expect(await within(lists).findByRole('link', { name: '@criadora' })).toBeInTheDocument()
+  })
+})
+
+const linked = buildInstagramCreator({
+  handle: 'ligada',
+  connections: [
+    {
+      kind: InstagramCreatorConnectionKind.COUPON,
+      brand: 'Fathom',
+      url: 'https://example.com/coupon',
+      readAt: '2026-12-24T12:00:00.000Z',
+    },
+  ],
+})
+
+describe('Creator summary in question 6.1', () => {
+  it('shows the numbers of each language and sets apart who has a brand connection', async () => {
+    mockApi({
+      [collectionsRoute]: {
+        body: { collections: [buildInstagramCollectionSummary()] },
+      },
+      [pagesRoute]: { body: buildInstagramExternalPages() },
+      [libraryRoute]: { body: buildInstagramLibrary() },
+      [creatorsRoute]: {
+        body: buildInstagramCreators({
+          creators: [linked, buildInstagramCreator({ connections: [] })],
+          summary: [
+            buildLanguageSummary({
+              total: 8,
+              measured: 6,
+              medianViews: 12000,
+              aboveNormal: 3,
+              belowNormal: 1,
+              withoutResult: 2,
+              withResult: 6,
+              medianTimesNormal: 1.4,
+              connectionsMeasured: 7,
+              withConnection: 1,
+            }),
+            buildLanguageSummary({ language: InstagramLanguage.ENGLISH }),
+            buildLanguageSummary({ language: InstagramLanguage.OTHER }),
+          ],
+        }),
+      },
+    })
+    renderQuestions()
+
+    const summary = await findQuestion('6.1')
+    const portuguese = await within(summary).findByRole('region', {
+      name: 'Resumo em português',
+    })
+
+    expect(portuguese).toHaveTextContent('8 criadores em português com vídeo no acervo')
+    expect(portuguese).toHaveTextContent('visualizações habituais (medidos 6 de 8): 12 mil')
+    expect(portuguese).toHaveTextContent('(6 com resultado): 1,4 vez o normal')
+    expect(portuguese).toHaveTextContent(
+      'melhor que o próprio normal: 3 · pior: 1 · sem resultado: 2',
+    )
+    expect(portuguese).toHaveTextContent('com sinal de ligação: 1 de 7 conferidos')
+    expect(
+      within(portuguese).getByRole('list', { name: 'Com ligação com marca' }),
+    ).toHaveTextContent(/^@ligada: Fathom$/)
+    expect(
+      within(portuguese).getByRole('list', {
+        name: 'Sem ligação vista',
+        hidden: true,
+      }),
+    ).toHaveTextContent(/^@criadora: nenhum sinal visto$/)
+    expect(within(summary).getByRole('region', { name: 'Resumo em inglês' })).toHaveTextContent(
+      '0 criadores em inglês com vídeo no acervo',
+    )
+    expect(within(summary).queryByRole('region', { name: /outro idioma/ })).not.toBeInTheDocument()
+  })
+
+  it('says what was not measured when there are few creators', async () => {
+    renderCreators([buildInstagramCreator()])
+
+    const summary = await findQuestion('6.1')
+    const portuguese = await within(summary).findByRole('region', {
+      name: 'Resumo em português',
+    })
+
+    expect(portuguese).toHaveTextContent(
+      'visualizações habituais (medidos 1 de 1): não medido: menos de 5 criadores medidos',
+    )
+    expect(portuguese).toHaveTextContent(
+      '(1 com resultado): não medido: menos de 5 criadores com resultado',
+    )
+    expect(portuguese).toHaveTextContent(
+      'melhor ou pior que o próprio normal: não medido: menos de 5 criadores medidos',
+    )
+  })
+
+  it('says that no creator was saved', async () => {
+    renderCreators([])
+
+    const summary = await findQuestion('6.1')
+
+    expect(
+      await within(summary).findByText('Nenhum criador gravado nesta coleta.'),
+    ).toBeInTheDocument()
+  })
+
+  it('says that the creators are loading', async () => {
+    mockApi({
+      [collectionsRoute]: {
+        body: { collections: [buildInstagramCollectionSummary()] },
+      },
+      [pagesRoute]: { body: buildInstagramExternalPages() },
+      [libraryRoute]: { body: buildInstagramLibrary() },
+      [creatorsRoute]: () => new Promise<never>(() => {}),
+    })
+    renderQuestions()
+
+    const summary = await findQuestion('6.1')
+
+    expect(within(summary).getByRole('status')).toHaveTextContent('Carregando os criadores...')
+  })
+
+  it('shows the error of the creators and loads the summary when trying again', async () => {
+    let hasFailed = false
+    mockApi({
+      [collectionsRoute]: {
+        body: { collections: [buildInstagramCollectionSummary()] },
+      },
+      [pagesRoute]: { body: buildInstagramExternalPages() },
+      [libraryRoute]: { body: buildInstagramLibrary() },
+      [creatorsRoute]: () => {
+        if (hasFailed) return { body: buildInstagramCreators() }
+        hasFailed = true
+        return serverError
+      },
+    })
+    const { user } = renderQuestions()
+    const summary = await findQuestion('6.1')
+
+    await user.click(await within(summary).findByRole('button', { name: 'Tentar de novo' }))
+
+    expect(
+      await within(summary).findByRole('region', {
+        name: 'Resumo em português',
+      }),
+    ).toBeInTheDocument()
   })
 })
