@@ -148,6 +148,19 @@ describe('Instagram brand sheet page', () => {
     expect(summary).toHaveTextContent('pergunta: 15 de 25')
   })
 
+  it('should say two openings tied instead of asking for more videos', async () => {
+    renderSheet(buildInstagramBrandSheet({ opening: { openingType: null, count: 3, watched: 7 } }))
+
+    const summary = await findSection('tl;dv no Instagram')
+    const unmeasured = await findSection('O que ainda não foi medido')
+
+    const tie =
+      'sem conclusão: empate entre as aberturas mais usadas, com 3 vídeos cada, em 7 vídeos com tipo de abertura anotado'
+    expect(within(summary).getByText(tie)).toBeInTheDocument()
+    expect(within(unmeasured).getByText('Abertura mais usada').closest('li')).toHaveTextContent(tie)
+    expect(summary).not.toHaveTextContent('a conclusão pede 5')
+  })
+
   it.each(['tl;dv', 'otter.ai'])('should read the sheet of the brand %s from its address', async (competitorId) => {
     const { api } = renderSheet(
       buildInstagramBrandSheet({ competitor: { id: competitorId, name: competitorId } }),

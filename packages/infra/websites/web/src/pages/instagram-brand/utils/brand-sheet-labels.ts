@@ -41,10 +41,15 @@ export function describeOpening({ openingType, count, watched }: InstagramBrandS
     singular: 'vídeo com tipo de abertura anotado',
     plural: 'vídeos com tipo de abertura anotado',
   })
-  if (openingType === null) {
-    return `sem conclusão: ${watchedVideos}; a conclusão pede ${MINIMUM_WATCHED_VIDEOS}`
+  if (openingType !== null) {
+    return `${openingType}, em ${count} de ${watchedVideos}`
   }
-  return `${openingType}, em ${count} de ${watchedVideos}`
+  const isTie = count > 0
+  if (isTie) {
+    const tiedVideos = formatAmount({ value: count, singular: 'vídeo', plural: 'vídeos' })
+    return `sem conclusão: empate entre as aberturas mais usadas, com ${tiedVideos} cada, em ${watchedVideos}`
+  }
+  return `sem conclusão: ${watchedVideos}; a conclusão pede ${MINIMUM_WATCHED_VIDEOS}`
 }
 
 export function describeUnreadComments(read: number): string {
