@@ -1,7 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { render, screen } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi } from '@/__tests__/utils/mock-api'
@@ -38,6 +38,10 @@ function renderApp(path: string) {
 }
 
 describe('Instagram route', () => {
+  beforeAll(async () => {
+    await import('@/pages/instagram/page')
+  })
+
   it.each([
     { path: PAGE_PATH, tab: 'Pesquisa' },
     { path: `${PAGE_PATH}/analise-inicial`, tab: 'Análise inicial' },
