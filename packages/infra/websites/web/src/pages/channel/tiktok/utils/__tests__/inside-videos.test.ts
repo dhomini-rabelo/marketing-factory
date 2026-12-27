@@ -100,6 +100,21 @@ describe('videos seen from the inside', () => {
     expect(countUnconfirmedInside(round)).toBe(0)
   })
 
+  it.each([
+    ['4.126', '4,1K', false],
+    ['4,1K', '4.050', false],
+    ['1,2 mil', '1.150', false],
+    ['4.200', '4,1K', true],
+    ['4,2K', '4,1K', true],
+    ['4,1K', '3.995', true],
+    ['4,1K', '4,1K', false],
+    ['1,1M', '1.050.000', false],
+    ['5K', '3.995', true],
+    ['5K', '4.500', false],
+  ])('claims %s saves over %s likes only beyond what the short number hides: %s', (saves, likes, expected) => {
+    expect(isMoreSavedThanLiked(makeTiktokInsideVideo({ saves, likes }))).toBe(expected)
+  })
+
   it('tells when a video was saved more than liked, only with both numbers', () => {
     expect(isMoreSavedThanLiked(makeTiktokInsideVideo({ saves: '4.126', likes: '3.995' }))).toBe(true)
     expect(isMoreSavedThanLiked(makeTiktokInsideVideo({ saves: '15', likes: '120' }))).toBe(false)

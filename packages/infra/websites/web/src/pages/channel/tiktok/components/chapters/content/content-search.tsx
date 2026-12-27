@@ -44,6 +44,11 @@ export function ContentSearch() {
         <ReadNote readDays={listSearchReadDays(study, searches)}>
           a ordem é a da página salva; outra pessoa pode ver outra ordem.
         </ReadNote>
+        {searches.some(({ videos }) => videos !== null && videos.length > 0) && (
+          <p className="text-[12px] text-ink-3">
+            Mediana: metade dos vídeos teve mais visualizações que esse número e metade teve menos.
+          </p>
+        )}
       </div>
     </ChapterPart>
   )

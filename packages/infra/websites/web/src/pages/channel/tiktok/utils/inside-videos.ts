@@ -13,6 +13,7 @@ import { readPaidDisclosure, type DisclosureReading } from '@/pages/channel/tikt
 import { readInstantSeconds, toBrazilDay, toCalendarDate } from '@/pages/channel/tiktok/utils/post-dates'
 import { readViews } from '@/pages/channel/tiktok/utils/post-views'
 import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
+import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 import { readVideoOrigin, VideoOrigin, type OriginReading } from '@/pages/channel/tiktok/utils/video-origin'
 
 export type SheetItem = Omit<AnnotatedItem, 'market'>
@@ -24,6 +25,9 @@ export type InsideVideoReading = {
   disclosure: DisclosureReading
   item: SheetItem
 }
+
+const SHORT_NUMBER = /(?:[.,](\d+))?\s*(k|mil|m|mi)$/i
+const THOUSAND_SUFFIXES = ['k', 'mil']
 
 const MARKET_ORIGINS: Record<TiktokMarket, VideoOrigin> = {
   [TiktokMarket.BRAZIL]: VideoOrigin.BRAZIL,
@@ -106,9 +110,27 @@ export function countUnconfirmedInside(data: TiktokRoundData): number {
   return listInsideVideosOfRound(data).filter((reading) => reading.origin.origin === VideoOrigin.UNCONFIRMED).length
 }
 
-export function isMoreSavedThanLiked(inside: TiktokInsideVideo): boolean {
-  const saves = readAmount(inside.saves)
-  const likes = readAmount(inside.likes)
+function readShortStep(value: TiktokValue): number {
+  if (isMissing(value)) return 0
 
-  return saves !== null && likes !== null && saves > likes
+  const short = SHORT_NUMBER.exec(value.trim())
+
+  if (short === null) return 0
+
+  const [, decimals = '', suffix] = short
+  const unit = THOUSAND_SUFFIXES.includes(suffix.toLowerCase()) ? 1000 : 1_000_000
+
+  return unit / 10 ** decimals.length
+}
+
+export function isMoreSavedThanLiked(inside: TiktokInsideVideo): boolean {
+  const saves = readViews(inside.saves)
+  const likes = readViews(inside.likes)
+
+  if (saves === null || likes === null) return false
+
+  const difference = saves.amount - likes.amount
+  const hidden = saves.isRounded === likes.isRounded ? 0 : readShortStep(inside.saves) + readShortStep(inside.likes)
+
+  return difference > 0 && difference >= hidden
 }

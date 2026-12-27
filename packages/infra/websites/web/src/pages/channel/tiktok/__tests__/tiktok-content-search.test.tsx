@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import {
+  TiktokAccountConfirmation,
   TiktokQueryStatus,
   TiktokStatementKind,
   TiktokVideoGroup,
@@ -12,6 +13,8 @@ import {
 } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
+  makeTiktokAd,
+  makeTiktokAnnotationEvidence,
   makeTiktokRoundData,
   makeTiktokInsideVideo,
   makeTiktokPages,
@@ -106,7 +109,7 @@ describe('TikTok category search', () => {
 
     expect(readCells(notSaved).slice(2)).toEqual(Array(3).fill('não coletado'))
     expect(readCells(withReason).slice(2)).toEqual(Array(3).fill('não coletado: a página pediu captcha'))
-    expect(readCells(empty)).toEqual(['pauta de reunião', 'sem dado', ...Array(3).fill('nenhum vídeo achado')])
+    expect(readCells(empty)).toEqual(['pauta de reunião', 'termo diferente do roteiro', ...Array(3).fill('nenhum vídeo achado')])
     expect(within(empty).getAllByText('nenhum vídeo achado')[0]).toHaveClass('italic', 'text-attention')
     expect(screen.getByText(/a ordem é a da página salva; outra pessoa pode ver outra ordem\./)).toHaveTextContent(
       'lido em 20/12/2026',
@@ -156,6 +159,53 @@ describe('TikTok category search', () => {
     renderSearch({ posts, searches: [search(19, posts)] })
 
     expect(readCells(readRows()[0])[4]).toBe('mediana de 12.0002 sem visualização, fora da conta')
+  })
+
+  it.each([
+    [['a', 'b', 'c', 'd'], 'e mais 1 formato'],
+    [['a', 'b', 'c', 'd', 'e'], 'e mais 2 formatos'],
+  ])('says how many formats were left out of %s', (formats, leftOut) => {
+    const posts = formats.map((format, index) => post(index + 1, 'ana', { format: hypothesis(format) }))
+
+    renderSearch({ posts, searches: [search(19, posts)] })
+
+    expect(within(readRows()[0]).getByText(leftOut)).toBeInTheDocument()
+  })
+
+  it('explains the median only when a search has videos', () => {
+    const posts = [post(1, 'ana')]
+    const explanation = 'Mediana: metade dos vídeos teve mais visualizações que esse número e metade teve menos.'
+    const { unmount } = renderSearch({ posts, searches: [search(19, posts)] })
+
+    expect(screen.getByText(explanation)).toBeInTheDocument()
+
+    unmount()
+    renderSearch({ searches: [search(19, [])] })
+
+    expect(screen.queryByText(explanation)).not.toBeInTheDocument()
+  })
+
+  it('marks the brand of a video whose account is beyond the first three', () => {
+    const posts = ['ana', 'bia', 'caio', 'otter.ai', 'tldv.io'].map((account, index) => post(index + 1, account))
+
+    renderSearch({
+      posts,
+      searches: [search(19, posts)],
+      profiles: [
+        makeTiktokProfile({
+          owner: { brand: 'Otter' },
+          account: 'otter.ai',
+          confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+        }),
+        makeTiktokProfile({ item: 2, account: 'tldv.io' }),
+      ],
+    })
+
+    const videos = within(screen.getByRole('list', { name: 'Vídeos de "ata de reunião"' })).getAllByRole('listitem')
+
+    expect(videos[3]).toHaveTextContent('4º · @otter.ai · marca Otter (conta não confirmada) · 12.000')
+    expect(videos[4]).toHaveTextContent('5º · @tldv.io · marca tl;dv · 12.000')
+    expect(videos[0]).not.toHaveTextContent('marca')
   })
 
   it('lists each video in the page order with its link, country and caption', () => {
@@ -240,6 +290,8 @@ describe('TikTok category hashtags', () => {
     ])
 
     const absence = within(english).getByText('não coletado: nenhuma busca em inglês salva')
+
+    expect(within(english).queryByRole('list')).not.toBeInTheDocument()
 
     expect(absence).toHaveClass('italic', 'text-attention')
     expect(screen.getByText('1 busca com termo diferente do roteiro fica fora destas contagens.')).toBeInTheDocument()
@@ -394,6 +446,15 @@ describe('TikTok content chapter with saved pages', () => {
 
     expect(screen.queryByRole('region', { name: 'Hashtags em alta: Brasil' })).not.toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: 'Hashtags em alta' })).not.toBeInTheDocument()
+  })
+
+  it('does not call hashtags invented when the chapter shows none', () => {
+    const ads = [makeTiktokAd({ evidence: makeTiktokAnnotationEvidence({ example: true }) })]
+
+    renderChapter({ ads, hashtags: { brazil: [], abroad: [] } })
+
+    expect(document.getElementById('temas')).toHaveTextContent('temas, contagens e buscas inventados')
+    expect(document.getElementById('temas')).not.toHaveTextContent('hashtags inventados')
   })
 
   it('keeps the trending hashtags when the round has any', () => {

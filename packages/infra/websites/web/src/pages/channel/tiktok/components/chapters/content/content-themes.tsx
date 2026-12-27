@@ -31,7 +31,8 @@ export function ContentThemes() {
   return (
     <ChapterPart id="temas" title="Temas" note="Brasil e exterior separados; nenhum total soma os dois">
       <ExampleLine evidences={evidences}>
-        temas, contagens, buscas e hashtags inventados, para mostrar o formato da tela.
+        {showsHashtags ? 'temas, contagens, buscas e hashtags' : 'temas, contagens e buscas'} inventados, para mostrar o
+        formato da tela.
       </ExampleLine>
       <MarketPair title="Temas nos anúncios e vídeos anotados">
         {(market) => (

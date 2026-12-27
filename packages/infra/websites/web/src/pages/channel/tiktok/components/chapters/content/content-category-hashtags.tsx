@@ -36,14 +36,16 @@ export function ContentCategoryHashtags() {
             >
               <h4 className="text-[14px] font-bold">Buscas em {group.language}</h4>
               {missing && <p className="text-[12.5px] italic text-attention">{missing}</p>}
-              <ul className="grid gap-1 text-[13px]">
-                {group.top.map(({ tag, videoTotal }) => (
-                  <li key={tag}>
-                    <b className="font-mono">#{tag}</b>{' '}
-                    <span className="text-ink-2">{describeHashtagShare(videoTotal, group.taggedTotal)}</span>
-                  </li>
-                ))}
-              </ul>
+              {group.top.length > 0 && (
+                <ul className="grid gap-1 text-[13px]">
+                  {group.top.map(({ tag, videoTotal }) => (
+                    <li key={tag}>
+                      <b className="font-mono">#{tag}</b>{' '}
+                      <span className="text-ink-2">{describeHashtagShare(videoTotal, group.taggedTotal)}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </section>
           )
         })}

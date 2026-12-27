@@ -158,6 +158,10 @@ export function summarizeSearchFormats(videos: CategoryVideo[]): string[] | null
     .slice(0, NAMED_FORMATS)
     .map((group) => `${group.label}: ${group.posts.length} de ${videos.length}`)
 
+  const leftOut = groups.length - lines.length
+
+  if (leftOut > 0) lines.push(`e mais ${formatCount(leftOut, 'formato', 'formatos')}`)
+
   return unclassifiedTotal === 0 ? lines : [...lines, `${unclassifiedTotal} sem formato classificado`]
 }
 

@@ -28,7 +28,7 @@ export function ContentSearchRow({ search }: { search: CategorySearch }) {
       <th scope="row" className="py-2 pr-2 text-left align-top font-bold">
         {term}
       </th>
-      <td className={CELL_CLASSES}>{language ?? <span className={ABSENCE_CLASSES}>sem dado</span>}</td>
+      <td className={CELL_CLASSES}>{language ?? <span className={ABSENCE_CLASSES}>termo diferente do roteiro</span>}</td>
       {emptyText !== null ? (
         VALUE_COLUMNS.map((column) => (
           <td key={column} className={CELL_CLASSES}>
