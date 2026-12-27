@@ -78,22 +78,37 @@ const NOT_COLLECTED: TiktokRoundData['notCollected'] = [
 type Unknown = TiktokChapterOpening['unknowns'][number]
 
 const EXAMPLE_NOT_COLLECTED: TiktokRoundData['notCollected'] = [
-  { item: 'Buscas da categoria, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+  { item: 'Perfis de criadores e anúncios da tl;dv', reason: 'não coletados nesta rodada' },
 ]
 const EXAMPLE_SUMMARY_CERTAINTY_ENDING =
-  'Do TikTok, só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.'
-const EXAMPLE_NOT_SEARCHED_ITEM = 'Buscas da categoria e perfis de criadores no TikTok'
+  'Do TikTok, só foram lidos perfis de marcas, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.'
+const EXAMPLE_NOT_SEARCHED_ITEM = 'Perfis de criadores no TikTok'
 const EXAMPLE_ABROAD_SUGGESTS =
-  'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os vídeos vistos por dentro nesta rodada são de exemplo, inventados. Não há anúncios nesta rodada.'
+  'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os 3 vídeos vistos por dentro e o anúncio desta rodada são de exemplo, inventados.'
 const EXAMPLE_BRAZIL_CANNOT_CONCLUDE =
-  'Não diz qual formato rende mais: só alguns vídeos sobre as marcas foram vistos por dentro. Não há anúncios nesta rodada.'
+  'Não diz qual formato rende mais: do Brasil são só 5 vídeos vistos por dentro e 2 anúncios, todos de exemplo.'
+const EXAMPLE_CONTENT_BRAZIL_ANSWER =
+  'Nenhum dos 22 vídeos descritos abaixo é comprovadamente brasileiro: eles são de fora ou não têm país informado. Os vídeos brasileiros vistos por dentro nesta rodada são de exemplo, inventados.'
+const NOBODY_FOUND_SENTENCE = 'Fora a equipe da própria tl;dv, não achei quem fale de IA de reunião.'
+const EXAMPLE_NOBODY_FOUND_SENTENCE =
+  'Fora a equipe da própria tl;dv, não achei na web quem fale de IA de reunião; as contas que aparecem nas buscas do TikTok desta rodada são de exemplo.'
+const EXAMPLE_OPPORTUNITIES_CERTAINTY_REASON =
+  'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo conta só os vídeos e anúncios de exemplo desta rodada.'
 const EXAMPLE_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'Vídeo brasileiro desta categoria: não achado nas páginas abertas': {
+    item: 'Vídeo brasileiro real desta categoria: não achado nas páginas abertas',
+  },
   'Quantos vídeos sobre esses assuntos já existem no TikTok': {
-    searchedIn: 'só as buscas de marca do TikTok foram lidas nesta rodada',
+    searchedIn: 'as buscas de marca e da categoria desta rodada são de exemplo e não mostram o total',
   },
   'O que as pessoas comentam nos vídeos': {
-    searchedIn: 'só alguns vídeos sobre as marcas foram vistos por dentro',
+    searchedIn: 'só alguns vídeos, sobre as marcas e da categoria, foram vistos por dentro, e são de exemplo',
   },
+  'Criador de fora que fale de anotador de reunião com IA: o mais próximo é um vídeo sobre o gravador Plaud, sem o tamanho de quem postou':
+    {
+      item: 'Criador real de fora que fale de anotador de reunião com IA: o mais próximo é um vídeo sobre o gravador Plaud, sem o tamanho de quem postou',
+      searchedIn: 'as buscas na web desta rodada; as contas que aparecem nas buscas do TikTok são de exemplo',
+    },
 }
 
 const VERSION_TWO_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
@@ -609,7 +624,7 @@ function buildExamplePosts(): TiktokPost[] {
 }
 
 function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
-  const { summary, competitors, content, opportunities, web } = round
+  const { summary, competitors, content, creators, opportunities, web } = round
   const notSearchedItem = NOT_SEARCHED_REWRITES['Páginas do TikTok'].item
 
   return {
@@ -638,7 +653,13 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
     content: {
       ...content,
       opening: rewriteUnknowns(
-        rewriteUnknowns(content.opening, UNREAD_PROFILES_UNKNOWN_REWRITES),
+        rewriteUnknowns(
+          content.opening && {
+            ...content.opening,
+            answers: { ...content.opening.answers, [TiktokMarket.BRAZIL]: EXAMPLE_CONTENT_BRAZIL_ANSWER },
+          },
+          UNREAD_PROFILES_UNKNOWN_REWRITES,
+        ),
         EXAMPLE_UNKNOWN_REWRITES,
       ),
       readings: {
@@ -653,9 +674,31 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
         },
       },
     },
+    creators: {
+      ...creators,
+      opening: rewriteUnknowns(
+        creators.opening && {
+          ...creators.opening,
+          answers: {
+            ...creators.opening.answers,
+            [TiktokMarket.BRAZIL]: creators.opening.answers[TiktokMarket.BRAZIL].replace(
+              NOBODY_FOUND_SENTENCE,
+              EXAMPLE_NOBODY_FOUND_SENTENCE,
+            ),
+          },
+        },
+        EXAMPLE_UNKNOWN_REWRITES,
+      ),
+    },
     opportunities: {
       ...opportunities,
-      opening: rewriteUnknowns(opportunities.opening, EXAMPLE_UNKNOWN_REWRITES),
+      opening: rewriteUnknowns(
+        opportunities.opening && {
+          ...opportunities.opening,
+          certaintyReason: EXAMPLE_OPPORTUNITIES_CERTAINTY_REASON,
+        },
+        EXAMPLE_UNKNOWN_REWRITES,
+      ),
     },
   }
 }

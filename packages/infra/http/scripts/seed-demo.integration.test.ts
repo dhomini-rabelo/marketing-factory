@@ -895,13 +895,63 @@ describe('seed-demo script', () => {
         const { data } = await readRound(projectId, rounds[0].id)
 
         expect(data.notCollected).toEqual([
-          { item: 'Buscas da categoria, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+          { item: 'Perfis de criadores e anúncios da tl;dv', reason: 'não coletados nesta rodada' },
         ])
+        expect(data.web.notSearched[0].item).toBe('Perfis de criadores no TikTok')
         expect(data.summary.opening?.certaintyReason).toContain(
-          'só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.',
+          'só foram lidos perfis de marcas, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.',
+        )
+        expect(data.opportunities.opening?.certaintyReason).toBe(
+          'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo conta só os vídeos e anúncios de exemplo desta rodada.',
         )
         expect(JSON.stringify(data)).not.toMatch(
-          /buscas do TikTok não foram lidas|não foram vistos por dentro|sem ver os vídeos por dentro|Buscas, vídeos/,
+          /buscas do TikTok não foram lidas|não foram vistos por dentro|sem ver os vídeos por dentro|Buscas, vídeos|Buscas da categoria|Não há anúncios|só as buscas de marca|coluna de conteúdo está vazia/,
+        )
+      })
+
+      it('words the --tiktok-paginas-bordas texts after the videos and ads the round has', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const countries = (data.tiktokPages?.insideVideos ?? []).map((video) => video.country)
+        const brazilVideos = countries.filter((country) => country === 'BR').length
+        const abroadVideos = countries.filter((country) => typeof country === 'string' && country !== 'BR').length
+        const brazilAds = data.content.ads.filter((ad) => ad.market === 'brazil').length
+        const abroadAds = data.content.ads.filter((ad) => ad.market === 'abroad').length
+        expect([brazilVideos, brazilAds, abroadVideos, abroadAds]).toEqual([5, 2, 3, 1])
+        expect(data.content.readings.brazil.cannotConclude).toBe(
+          'Não diz qual formato rende mais: do Brasil são só 5 vídeos vistos por dentro e 2 anúncios, todos de exemplo.',
+        )
+        expect(data.content.readings.abroad.suggests).toBe(
+          'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os 3 vídeos vistos por dentro e o anúncio desta rodada são de exemplo, inventados.',
+        )
+        expect(data.content.opening?.answers.brazil).toBe(
+          'Nenhum dos 22 vídeos descritos abaixo é comprovadamente brasileiro: eles são de fora ou não têm país informado. Os vídeos brasileiros vistos por dentro nesta rodada são de exemplo, inventados.',
+        )
+        expect(data.creators.opening?.answers.brazil).toContain(
+          'Fora a equipe da própria tl;dv, não achei na web quem fale de IA de reunião; as contas que aparecem nas buscas do TikTok desta rodada são de exemplo.',
+        )
+
+        const unknowns = [data.content, data.creators, data.opportunities].flatMap(
+          (chapter) => chapter.opening?.unknowns ?? [],
+        )
+        expect(unknowns).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ item: 'Vídeo brasileiro real desta categoria: não achado nas páginas abertas' }),
+            expect.objectContaining({
+              item: 'O que as pessoas comentam nos vídeos',
+              searchedIn: 'só alguns vídeos, sobre as marcas e da categoria, foram vistos por dentro, e são de exemplo',
+            }),
+            expect.objectContaining({
+              item: 'Criador real de fora que fale de anotador de reunião com IA: o mais próximo é um vídeo sobre o gravador Plaud, sem o tamanho de quem postou',
+              searchedIn: 'as buscas na web desta rodada; as contas que aparecem nas buscas do TikTok são de exemplo',
+            }),
+            expect.objectContaining({
+              item: 'Quantos vídeos sobre esses assuntos já existem no TikTok',
+              searchedIn: 'as buscas de marca e da categoria desta rodada são de exemplo e não mostram o total',
+            }),
+          ]),
         )
       })
 
