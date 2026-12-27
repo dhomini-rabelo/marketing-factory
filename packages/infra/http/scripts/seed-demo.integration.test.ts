@@ -14,6 +14,13 @@ import type {
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
 import type { SearchSnapshotHttp, SearchSnapshotSummaryHttp } from '@infra/http/presenters/search-snapshot-presenter'
 import type { SeoRoundHttp, SeoRoundSummaryHttp } from '@infra/http/presenters/seo-round-presenter'
+import type { InstagramAnswerHttp } from '@infra/http/presenters/instagram-answer-presenter'
+import type { InstagramBrandSheetHttp } from '@infra/http/presenters/instagram-brand-sheet-presenter'
+import type { InstagramCreatorHttp } from '@infra/http/presenters/instagram-creator-presenter'
+import type { InstagramExternalPageHttp } from '@infra/http/presenters/instagram-external-page-presenter'
+import type { InstagramPostWithCommentsHttp } from '@infra/http/presenters/instagram-library-presenter'
+import type { InstagramSummaryHttp } from '@infra/http/presenters/instagram-summary-presenter'
+import { INSTAGRAM_DEMO_BRAND, INSTAGRAM_DEMO_CODES } from './seed-demo-instagram'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import {
@@ -28,6 +35,19 @@ import {
 } from './seed-demo-search-snapshot'
 
 const RESET_DATABASE_SQL = [
+  'DELETE FROM instagram_summaries',
+  'DELETE FROM instagram_answers',
+  'DELETE FROM instagram_comment_readings',
+  'DELETE FROM instagram_external_pages',
+  'DELETE FROM instagram_creators',
+  'DELETE FROM instagram_post_topics',
+  'DELETE FROM instagram_posts',
+  'DELETE FROM instagram_links',
+  'DELETE FROM instagram_hashtags',
+  'DELETE FROM instagram_profiles',
+  'DELETE FROM instagram_session_pages',
+  'DELETE FROM instagram_sessions',
+  'DELETE FROM instagram_collections',
   'DELETE FROM linkedin_analyses',
   'DELETE FROM linkedin_competitors',
   'DELETE FROM search_snapshot_reasons',
@@ -51,6 +71,11 @@ const TSX_BIN = join(PACKAGE_ROOT, 'node_modules', '.bin', 'tsx')
 
 describe('seed-demo script', () => {
   let app: TestApp
+
+  async function readBody<Body>(path: string): Promise<Body> {
+    const response = await sendJson<Body>({ baseUrl: app.baseUrl, method: 'GET', path })
+    return response.body
+  }
 
   beforeAll(async () => {
     app = await createTestApp()
@@ -251,6 +276,45 @@ describe('seed-demo script', () => {
         findingsCount[channel] = analysis.body.findings.length
       }
       expect(findingsCount).toEqual({ linkedin: 8, 'site-pricing': 6, [Channel.X_NETWORK]: 5, youtube: 4, reddit: 2, instagram: 0 })
+    })
+
+    it('saves the instagram demo with every answer state, visual kind, creator case, page and comment', async () => {
+      await runSeed(['--coleta', 'Bancada', '--aprovada', '--instagram'])
+
+      const projectId = await findProjectId('Bancada')
+      const collections = `/projects/${projectId}/channels/instagram/collections`
+      const listed = await readBody<{ collections: { id: string }[] }>(collections)
+      const path = `${collections}/${listed.collections[0].id}`
+      const { answers } = await readBody<{ answers: InstagramAnswerHttp[] }>(`${path}/answers`)
+      const { summary } = await readBody<{ summary: InstagramSummaryHttp | null }>(`${path}/summary`)
+      const { creators } = await readBody<{ creators: InstagramCreatorHttp[] }>(`${path}/creators`)
+      const { pages } = await readBody<{ pages: InstagramExternalPageHttp[] }>(`${path}/external-pages`)
+      const post = await readBody<InstagramPostWithCommentsHttp>(`${path}/posts/${INSTAGRAM_DEMO_CODES.citing}`)
+      const { competitors } = await readBody<{ competitors: CompetitorHttp[] }>(`/projects/${projectId}/competitors`)
+      const brandId = competitors.find(({ name }) => name === INSTAGRAM_DEMO_BRAND)!.id
+      const sheet = await readBody<InstagramBrandSheetHttp>(`${path}/competitors/${brandId}/sheet`)
+
+      expect(answers.map(({ state }) => state).sort()).toEqual(['answered', 'partial', 'unanswered'])
+      expect(answers.flatMap(({ visuals }) => visuals.map(({ kind }) => kind)).sort()).toEqual([
+        'bars',
+        'comparison',
+        'quotes',
+        'table',
+        'videos',
+      ])
+      expect(summary?.findings).toHaveLength(1)
+      expect(creators.map(({ language }) => language).sort()).toEqual(['en', 'en', 'other', 'pt'])
+      expect(pages.map(({ unavailableReason }) => unavailableReason === null).sort()).toEqual([false, true, true])
+      expect(post.facts.asksForWordComment).toBe(true)
+      expect(post.commentReading?.comments).toHaveLength(2)
+      expect(sheet.followers.value).toBe(154000)
+    })
+
+    it('rejects --instagram without --aprovada and creates nothing', async () => {
+      const failure = await runSeed(['--coleta', 'Bancada', '--instagram']).catch((error: unknown) => error as { stderr: string })
+
+      expect(failure).toHaveProperty('stderr', expect.stringContaining('--instagram só vale junto com --coleta e --aprovada'))
+      expect(await readBody<unknown>('/projects')).toEqual({ projects: [] })
     })
 
     it('does not write a seo channel analysis', async () => {

@@ -1,4 +1,5 @@
 import { DEMO_CHANNEL_ANALYSES, DEMO_COMPETITORS, DemoCompetitor, MARKED_COMPETITOR_NAMES } from './seed-demo-collection'
+import { saveInstagramDemo } from './seed-demo-instagram'
 import { seedLinkedinPosts } from './seed-demo-linkedin'
 import { saveSearchSnapshots } from './seed-demo-search-snapshot'
 import { SEO_DEMO_COMPETITORS, SeoVariant, saveSeoRound } from './seed-demo-seo'
@@ -33,6 +34,7 @@ type SeedOptions = {
   approveCompetitors: boolean
   seoVariant: SeoVariant | null
   linkedinPosts: boolean
+  instagramDemo: boolean
 }
 
 type SeededProjectIds = {
@@ -238,6 +240,7 @@ function readSeedOptions(args: string[]): SeedOptions {
     approveCompetitors: args.includes('--aprovada'),
     seoVariant: readSeoVariant(args),
     linkedinPosts: args.includes('--linkedin-posts'),
+    instagramDemo: args.includes('--instagram'),
   }
   if (options.approveCompetitors && options.collectionProjectName === null) {
     throw new Error('--aprovada só vale junto com --coleta')
@@ -247,6 +250,9 @@ function readSeedOptions(args: string[]): SeedOptions {
   }
   if (options.linkedinPosts && !options.approveCompetitors) {
     throw new Error('--linkedin-posts só vale junto com --coleta e --aprovada')
+  }
+  if (options.instagramDemo && (options.collectionProjectName === null || !options.approveCompetitors)) {
+    throw new Error('--instagram só vale junto com --coleta e --aprovada')
   }
   if (options.linkedinPosts && options.seoVariant !== null) {
     throw new Error('Use --seo ou --linkedin-posts, não os dois')
@@ -290,8 +296,12 @@ async function saveCollection(
   }
 }
 
-function listCollectionCompetitors(seoVariant: SeoVariant | null): DemoCompetitor[] {
-  return seoVariant === null ? DEMO_COMPETITORS : SEO_DEMO_COMPETITORS
+function usesMeetingToolCompetitors({ seoVariant, instagramDemo }: SeedOptions): boolean {
+  return seoVariant !== null || instagramDemo
+}
+
+function listCollectionCompetitors(options: SeedOptions): DemoCompetitor[] {
+  return usesMeetingToolCompetitors(options) ? SEO_DEMO_COMPETITORS : DEMO_COMPETITORS
 }
 
 async function seedDemo(apiUrl: string, options: SeedOptions): Promise<SeededProjectIds> {
@@ -331,8 +341,11 @@ async function seedCollectionProject(
   if (options.collectionProjectName === null) return null
 
   const projectId = projectIdsByName.get(options.collectionProjectName) as string
-  const markedNames = options.seoVariant === null ? MARKED_COMPETITOR_NAMES : []
-  await saveCollection(apiUrl, projectId, options.approveCompetitors, listCollectionCompetitors(options.seoVariant), markedNames)
+  const markedNames = usesMeetingToolCompetitors(options) ? [] : MARKED_COMPETITOR_NAMES
+  await saveCollection(apiUrl, projectId, options.approveCompetitors, listCollectionCompetitors(options), markedNames)
+  if (options.instagramDemo) {
+    await saveInstagramDemo(apiUrl, projectId)
+  }
   if (options.seoVariant !== null) {
     await saveSeoRound(apiUrl, projectId, options.seoVariant)
   }
@@ -366,11 +379,14 @@ seedDemo(apiUrl, options)
     console.log(`${total} projetos criados em ${apiUrl}`)
     if (options.collectionProjectName !== null) {
       const approval = options.approveCompetitors ? 'aprovada' : 'aguardando aprovação'
-      const competitorsCount = listCollectionCompetitors(options.seoVariant).length
+      const competitorsCount = listCollectionCompetitors(options).length
       console.log(`Coleta gravada em ${options.collectionProjectName}: ${competitorsCount} concorrentes (${approval}) e ${DEMO_CHANNEL_ANALYSES.length} canais`)
     }
     if (options.linkedinPosts) {
       console.log(`Posts do LinkedIn gravados em ${options.collectionProjectName}: 5 concorrentes e síntese`)
+    }
+    if (options.instagramDemo) {
+      console.log(`Coleta do Instagram gravada: projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/instagram`)
     }
     if (options.seoVariant !== null) {
       console.log(`SEO gravado (${options.seoVariant}): projectId ${collectionProjectId}, tela em /projects/${collectionProjectId}/channels/seo`)
