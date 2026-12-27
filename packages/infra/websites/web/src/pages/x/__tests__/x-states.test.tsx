@@ -38,7 +38,7 @@ const EMPTY_STEPS = [
   '3Cole no Grok bot.',
   '4Volte aqui para ver a rodada.',
 ]
-const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 9 dias, com até 300 posts por dia.`
+const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 13 dias, com até 300 posts por dia.`
 const COLLECT_RISK = 'Ir devagar não garante que o X não bloqueie ou suspenda a conta.'
 const WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 
@@ -72,7 +72,7 @@ const olderComplete = buildCompleteRound({
   createdAt: '2026-06-02T12:00:00.000Z',
 })
 
-function getSection(name: 'avisos' | 'barra' | 'abas'): HTMLElement {
+function getSection(name: 'avisos' | 'barra' | 'faixa'): HTMLElement {
   const section = document.querySelector<HTMLElement>(`[data-secao="${name}"]`)
 
   if (!section) {
@@ -100,13 +100,30 @@ async function copyWith(user: UserEvent, writeText: Mock, name: string) {
   return writeText.mock.lastCall?.[0] as string
 }
 
-function getTab(name: RegExp | string) {
-  return within(getSection('abas')).getByRole('button', { name })
+function getCompany(name: string) {
+  const picker = within(screen.getByRole('group', { name: 'Empresa' }))
+  return picker.getByRole('button', { name: new RegExp(`^${name}`) })
+}
+
+function getChapter(name: string) {
+  return within(screen.getByRole('region', { name }))
 }
 
 afterEach(() => {
   vi.unstubAllGlobals()
 })
+
+const CHAPTER_LABELS = [
+  'Visão geral',
+  'O que falam',
+  'Pessoas',
+  'O que publicam',
+  'Categoria',
+  'Momentos',
+  'Criadores',
+  'Espaço vazio',
+  'Empresas',
+]
 
 describe('XPage without a round', () => {
   it('shows a skeleton while the rounds are loading', () => {
@@ -127,6 +144,15 @@ describe('XPage without a round', () => {
     await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
 
     expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+  })
+
+  it('has no bar and no chapter navigation before the first round', async () => {
+    renderXRounds([])
+
+    expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+    expect(screen.queryByRole('combobox', { name: 'Rodada' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-secao="barra"]')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
   })
 
   it('shows the prompt, the steps, the time and the risk when the list is approved', async () => {
@@ -269,7 +295,7 @@ describe('XPage banners', () => {
           synthesis: XMissingReason.NOT_SAVED,
         },
       }),
-      `Piloto em andamento: faltam quem fala pela empresa do ${PILOT}.`,
+      `Piloto em andamento. Ainda falta ler, sobre o ${PILOT}: quem fala pela empresa.`,
     ],
     [
       'only the pilot',
@@ -315,6 +341,8 @@ describe('XPage banners', () => {
 
     expect(screen.getByRole('note')).toHaveTextContent('Dados de exemplo. Não use para decidir.')
     expect(header.getByText('Exemplo', { selector: 'span' })).toBeInTheDocument()
+    expect(screen.getByRole('note')).not.toHaveClass('sticky')
+    expect(screen.getByText('exemplo', { selector: 'span' })).toBeInTheDocument()
   })
 
   it('warns that the synthesis is older than the data, after the progress banner', async () => {
@@ -343,23 +371,82 @@ describe('XPage banners', () => {
 })
 
 describe('XPage header', () => {
-  it('shows the round, the status, the count and the periods of a first collection', async () => {
+  it('shows the status, the count, the period and the tool in one line', async () => {
     renderXRounds([buildPilotRound()])
     const header = await findHeader()
 
-    expect(header.getByRole('option')).toHaveTextContent(
-      'Rodada 1 de 1 · a última · 01/12/2026 · Grok bot',
+    expect(screen.getByRole('option')).toHaveTextContent(
+      'Rodada 01/12/2026',
     )
-    expect(header.getByText('Parcial')).toBeInTheDocument()
-    expect(header.getByText('1 de 6 concorrentes')).toBeInTheDocument()
-    expect(
-      header.getByText(
-        'Melhores: 01/12/2025 a 01/12/2026. Recentes: até 90 dias antes de cada leitura.',
-      ),
-    ).toBeInTheDocument()
+    expect(header.getByText('Parcial').closest('p')).toHaveTextContent(
+      'Parcial · 1 de 6 empresas · 01/12/2025 a 01/12/2026 · Grok bot',
+    )
+    expect(header.getByText('Recentes: até 90 dias antes de cada leitura.')).toBeInTheDocument()
     expect(
       header.getByText('Primeira coleta: ainda não há com o que comparar'),
     ).toBeInTheDocument()
+  })
+
+  it('keeps the progress, the comparison and the buttons in one strip', async () => {
+    renderXRounds([buildPilotRound()])
+    await findEnabledButton('Copiar prompt')
+
+    const strip = within(getSection('faixa'))
+
+    expect(strip.getByRole('status')).toHaveTextContent('1 de 6 gravado.')
+    expect(strip.getByText('Primeira coleta: ainda não há com o que comparar')).toBeInTheDocument()
+    expect(strip.getByRole('button', { name: 'Copiar prompt' })).toBeEnabled()
+    expect(strip.getByRole('button', { name: 'Começar nova coleta' })).toBeInTheDocument()
+  })
+
+  it.each<[string, XRound]>([
+    ['Faltam até 11 dias de coleta.', buildPilotRound()],
+    [
+      'Falta até 1 dia de coleta.',
+      buildCompleteRound({
+        status: XRoundStatus.PARTIAL,
+        missing: {
+          competitors: [
+            {
+              name: PILOT,
+              reason: XMissingReason.PARTIAL,
+              stages: buildStages(XStageStatus.DONE, {
+                [XStage.PEOPLE]: XStageStatus.NOT_STARTED,
+              }),
+            },
+          ],
+          creators: null,
+          category: null,
+          synthesis: null,
+        },
+      }),
+    ],
+  ])('says "%s" for what the round still lacks', async (text, round) => {
+    renderXRounds([round])
+    const header = await findHeader()
+
+    expect(header.getByText(text)).toBeInTheDocument()
+  })
+
+  it.each<[string, XRound]>([
+    ['a complete round', buildCompleteRound()],
+    ['an example round', buildPilotRound({ tool: XTool.EXAMPLE })],
+    ['an old sample', buildPilotRound({ tool: XTool.CLAUDE_CODE })],
+  ])('estimates no collection days for %s', async (_, round) => {
+    renderXRounds([round])
+    const header = await findHeader()
+
+    expect(header.queryByText(/de coleta\.$/)).not.toBeInTheDocument()
+  })
+
+  it('tells apart two rounds started on the same day', async () => {
+    renderXRounds([buildPilotRound(), buildCompleteRound({ id: 'round-0' })])
+    await findHeader()
+
+    const labels = screen.getAllByRole('option').map((option) => option.textContent)
+
+    expect(new Set(labels).size).toBe(2)
+    expect(labels[0]).toMatch(/^Rodada 01\/12\/2026 · Rodada . de 2/)
   })
 
   it('shows the date of the previous round', async () => {
@@ -457,8 +544,8 @@ describe('XPage collection prompt', () => {
   })
 })
 
-describe('XPage tabs', () => {
-  it('lists the overview, each competitor in the given order and the creators', async () => {
+describe('XPage chapters and companies', () => {
+  it('shows the nine chapters and lists each competitor in the given order', async () => {
     renderXRounds([
       buildPilotRound({
         missing: {
@@ -474,53 +561,64 @@ describe('XPage tabs', () => {
     ])
     await findHeader()
 
-    const labels = within(getSection('abas'))
+    const navigation = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+    const chapters = within(navigation)
       .getAllByRole('button')
       .map((button) => button.textContent)
-
-    expect(labels).toEqual([
-      'Visão geral',
+    expect(chapters).toEqual(CHAPTER_LABELS)
+    for (const label of CHAPTER_LABELS) {
+      expect(screen.getByRole('region', { name: label })).toBeInTheDocument()
+    }
+    const companies = within(screen.getByRole('group', { name: 'Empresa' }))
+      .getAllByRole('button')
+      .map((button) => button.textContent)
+    expect(companies).toEqual([
       `${PILOT}, parcial`,
-      ...OTHERS.map((name) => `${name}, ainda não coletado`),
-      'Criadores',
+      ...OTHERS.map((name) => `${name}, não lida`),
     ])
-    expect(getTab('Visão geral')).toHaveAttribute('aria-pressed', 'true')
+    expect(getCompany(PILOT)).toHaveAttribute('aria-pressed', 'true')
   })
 
-  it.each([[new RegExp(OTHERS[0])], [/Criadores/]])(
-    'waits for the pilot to be checked in the tab %s',
-    async (tabName) => {
-      const { user } = renderXRounds([buildPilotRound()])
-      await findHeader()
-
-      await user.click(getTab(tabName))
-
-      expect(getTab(tabName)).toHaveAttribute('aria-pressed', 'true')
-      expect(screen.getByText(WAITS_FOR_PILOT)).toBeInTheDocument()
-    },
-  )
-
-  it('opens the pilot competitor while the others wait', async () => {
+  it('waits for the pilot to be checked in a company not read yet', async () => {
     const { user } = renderXRounds([buildPilotRound()])
     await findHeader()
 
-    await user.click(getTab(new RegExp(PILOT)))
+    await user.click(getCompany(OTHERS[0]))
 
-    expect(screen.queryByText(WAITS_FOR_PILOT)).not.toBeInTheDocument()
+    expect(getCompany(OTHERS[0])).toHaveAttribute('aria-pressed', 'true')
+    expect(getChapter('Empresas').getByText(WAITS_FOR_PILOT)).toBeInTheDocument()
   })
 
-  it('keeps the tab when the other round has the competitor', async () => {
+  it('says the creators were not read yet while the pilot waits', async () => {
+    renderXRounds([buildPilotRound()])
+    await findHeader()
+
+    expect(
+      getChapter('Criadores').getByText(/^Ainda não lido\. Vai mostrar quem faz vídeo sobre isso/),
+    ).toBeInTheDocument()
+    expect(getChapter('Criadores').queryByText(WAITS_FOR_PILOT)).not.toBeInTheDocument()
+  })
+
+  it('opens the pilot competitor while the others wait', async () => {
+    renderXRounds([buildPilotRound()])
+    await findHeader()
+
+    expect(getCompany(PILOT)).toHaveAttribute('aria-pressed', 'true')
+    expect(getChapter('Empresas').queryByText(WAITS_FOR_PILOT)).not.toBeInTheDocument()
+  })
+
+  it('keeps the company when the other round has the competitor', async () => {
     const { user } = renderXRounds([buildPilotRound(), olderComplete])
     await findHeader()
-    await user.click(getTab(new RegExp(OTHERS[0])))
+    await user.click(getCompany(OTHERS[0]))
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'round-0')
     await findHeader()
 
-    expect(getTab(OTHERS[0])).toHaveAttribute('aria-pressed', 'true')
+    await waitFor(() => expect(getCompany(OTHERS[0])).toHaveAttribute('aria-pressed', 'true'))
   })
 
-  it('goes back to the overview when the other round lacks the competitor', async () => {
+  it('goes back to the first read company when the other round lacks the selected one', async () => {
     const shorter = buildCompleteRound({
       id: 'round-0',
       startedAt: '2026-06-02T12:00:00.000Z',
@@ -529,11 +627,11 @@ describe('XPage tabs', () => {
     })
     const { user } = renderXRounds([buildPilotRound(), shorter])
     await findHeader()
-    await user.click(getTab(new RegExp(OTHERS[0])))
+    await user.click(getCompany(OTHERS[0]))
 
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'round-0')
     await findHeader()
 
-    await waitFor(() => expect(getTab('Visão geral')).toHaveAttribute('aria-pressed', 'true'))
+    await waitFor(() => expect(getCompany(PILOT)).toHaveAttribute('aria-pressed', 'true'))
   })
 })

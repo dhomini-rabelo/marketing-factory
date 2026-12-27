@@ -13,7 +13,11 @@ import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicator } from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
-const SECTION = 'O que rende e o que não rende'
+const YEAR = 'Ritmo no ano'
+function rowOf(section: ReturnType<typeof within>, range: string) {
+  return section.getByRole('row', { name: new RegExp(range) })
+}
+
 const RANGES = [
   '02/12/2025 a 01/03/2026',
   '02/03/2026 a 01/06/2026',
@@ -42,24 +46,30 @@ describe('aba do concorrente: o ano em quatro partes', () => {
         buildPostIndicator(5, { quarter: 4, quarterRank: 1, interactions: 500 }),
       ],
     })
-    const performance = section(SECTION)
-    const list = performance.getByRole('list', { name: 'Trimestres' })
+    const performance = section(YEAR)
+    const table = within(performance.getByRole('region', { name: 'Trimestres' }))
+    const [, ...rows] = table.getAllByRole('row')
 
-    expect([...list.children].map((card) => card.getAttribute('aria-label'))).toEqual(RANGES)
+    expect(rows.map((row) => row.querySelector('td')?.textContent)).toEqual(RANGES)
 
-    const oldest = within(performance.getByRole('listitem', { name: RANGES[0] }))
-    const newest = within(performance.getByRole('listitem', { name: RANGES[3] }))
+    const oldest = rowOf(performance, RANGES[0])
+    const newest = rowOf(performance, RANGES[3])
 
-    expect(oldest.getByText(/Melhor post/)).toHaveTextContent('Interações: 90')
-    expect(oldest.getByText('Abertura: Demonstração · Tema: Resumos')).toBeInTheDocument()
-    expect(newest.getByText(/Melhor post/)).toHaveTextContent('Interações: 500')
-    expect(newest.getByText('Abertura: Número · Tema: não registrado')).toBeInTheDocument()
-    expect(oldest.getByText('Terceiro do começo')).not.toBeVisible()
+    expect(performance.queryByText('Terceiro do começo')).not.toBeInTheDocument()
 
-    await user.click(oldest.getByText('Ver os mais fortes do trimestre'))
+    await user.click(within(oldest).getByRole('button', { name: 'melhores' }))
+    await user.click(within(newest).getByRole('button', { name: 'melhores' }))
 
-    expect(oldest.getByText('Terceiro do começo')).toBeVisible()
-    expect(oldest.queryByText('Quarto do começo')).not.toBeInTheDocument()
+    const oldestBest = within(oldest.nextElementSibling as HTMLElement)
+    const newestBest = within(newest.nextElementSibling as HTMLElement)
+
+    expect(oldestBest.getByText(/Melhor post/)).toHaveTextContent('Interações: 90')
+    expect(oldestBest.getByText('Abertura: Demonstração · Tema: Resumos')).toBeVisible()
+    expect(newestBest.getByText(/Melhor post/)).toHaveTextContent('Interações: 500')
+    expect(newestBest.getByText('Abertura: Número · Tema: não registrado')).toBeVisible()
+    expect(oldestBest.getByText('Terceiro do começo')).toBeVisible()
+    expect(oldestBest.queryByText('Quarto do começo')).not.toBeInTheDocument()
+    expect(oldestBest.getByText(/resultados lidos: 10/)).toHaveTextContent('válidos: 3')
   })
 
   it('trimestre sem post diz a situação da busca e o motivo', async () => {
@@ -77,14 +87,33 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       },
     })
     const { section } = await openXCompetitor(competitor)
-    const card = (range: string) =>
-      within(section(SECTION).getByRole('listitem', { name: range }))
+    const card = (range: string) => within(rowOf(section(YEAR), range))
 
     expect(card(RANGES[0]).getByText('Procurado nas duas abas: nenhum post')).toBeInTheDocument()
     expect(card(RANGES[1]).getByText('Não deu para procurar')).toBeInTheDocument()
     expect(card(RANGES[1]).getByText('A busca do X devolveu erro')).toBeInTheDocument()
     expect(card(RANGES[2]).getByText('A busca parou antes do fim')).toBeInTheDocument()
     expect(card(RANGES[3]).getByText('Ainda não procurado')).toBeInTheDocument()
+  })
+
+  it('trimestre com post também diz a situação da busca', async () => {
+    const competitor = buildFoundCompetitor({
+      coverage: [buildCoverage(1), buildCoverage(2, XCoverageStatus.CONFIRMED_EMPTY)],
+      posts: [buildPost(1), buildPost(2)],
+    })
+    const { section } = await openXCompetitor(competitor, {
+      posts: [
+        buildPostIndicator(1, { quarter: 1, quarterRank: 1, interactions: 9 }),
+        buildPostIndicator(2, { quarter: 2, quarterRank: 1, interactions: 8 }),
+      ],
+    })
+    const card = (range: string) => within(rowOf(section(YEAR), range))
+
+    expect(card(RANGES[0]).getByText('Busca concluída')).toBeInTheDocument()
+    expect(card(RANGES[1]).getByText('Há post neste trimestre')).toBeInTheDocument()
+    expect(
+      card(RANGES[1]).queryByText('Procurado nas duas abas: nenhum post'),
+    ).not.toBeInTheDocument()
   })
 
   it('na amostra antiga sem post nos trimestres diz uma vez que não fazia parte', async () => {
@@ -94,13 +123,13 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       ),
     })
     const { section } = await openXCompetitor(competitor, {}, { tool: XTool.CLAUDE_CODE })
-    const performance = section(SECTION)
+    const performance = section(YEAR)
 
     const heading = await performance.findByRole('heading', { name: 'O ano em quatro partes' })
     const year = within(heading.parentElement as HTMLElement)
 
     expect(year.getByText('não fazia parte desta leitura')).toBeInTheDocument()
-    expect(performance.queryByRole('list', { name: 'Trimestres' })).not.toBeInTheDocument()
+    expect(performance.queryByRole('region', { name: 'Trimestres' })).not.toBeInTheDocument()
     expect(performance.queryByText('Ainda não procurado')).not.toBeInTheDocument()
     expect(performance.queryByText(/Nada se repete/)).not.toBeInTheDocument()
   })
@@ -118,13 +147,12 @@ describe('aba do concorrente: o ano em quatro partes', () => {
       { posts: [buildPostIndicator(1, { quarter: 1, quarterRank: 1, interactions: 9 })] },
       { tool: XTool.CLAUDE_CODE },
     )
-    const card = (range: string) =>
-      within(section(SECTION).getByRole('listitem', { name: range }))
+    const card = (range: string) => within(rowOf(section(YEAR), range))
 
-    expect(card(RANGES[0]).getByText(/Melhor post/)).toHaveTextContent('Interações: 9')
+    expect(rowOf(section(YEAR), RANGES[0])).toHaveTextContent('Interações: 9')
     expect(card(RANGES[0]).queryByText('não fazia parte desta leitura')).not.toBeInTheDocument()
     expect(card(RANGES[1]).getByText('não fazia parte desta leitura')).toBeInTheDocument()
-    expect(section(SECTION).queryByText('Ainda não procurado')).not.toBeInTheDocument()
+    expect(section(YEAR).queryByText('Ainda não procurado')).not.toBeInTheDocument()
   })
 
   it('mostra o que se repete em dois trimestres ou mais', async () => {
@@ -136,11 +164,14 @@ describe('aba do concorrente: o ano em quatro partes', () => {
         buildIndicator({ key: key('theme/Resumos%20de%20IA'), value: 2, sample: 4 }),
       ],
     })
-    const repeats = within(section(SECTION).getByRole('list', { name: 'O que se repete' }))
+    const repeats = within(section(YEAR).getByRole('list', { name: 'O que se repete' }))
     const [first, second, third] = repeats.getAllByRole('listitem')
 
-    expect(first).toHaveTextContent('Demonstração aparece entre os 3 mais fortes em 3 de 4')
-    expect(second).toHaveTextContent('Resumos de IA aparece entre os 3 mais fortes em 2 de 4')
+    expect(first).toHaveTextContent('Demonstração: 3 de 4 trimestres')
+    expect(second).toHaveTextContent('Resumos de IA: 2 de 4 trimestres')
     expect(third).toBeUndefined()
+    expect(
+      section(YEAR).getByText('Repetido entre os 3 posts com mais interação de cada trimestre'),
+    ).toBeVisible()
   })
 })

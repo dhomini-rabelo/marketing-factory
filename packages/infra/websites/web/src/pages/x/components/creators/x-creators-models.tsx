@@ -12,7 +12,7 @@ type XCreatorsModelsProps = {
   creators: XCreatorsDocument
 }
 
-const TITLE = 'Modelos de vídeo'
+const TITLE = 'Como abordam'
 
 export function XCreatorsModels({ creators }: XCreatorsModelsProps) {
   const videos = creators.creators.flatMap((creator) => creator.videos)
@@ -30,7 +30,7 @@ export function XCreatorsModels({ creators }: XCreatorsModelsProps) {
         {creators.creators.length === 0 ? (
           <XCreatorsEmptyReason creators={creators} />
         ) : (
-          <XReason field="creators.videos" limits={creators.limits} />
+          <XReason field="creators.videos" limits={creators.limits} isCard />
         )}
       </XCreatorsBlock>
     )

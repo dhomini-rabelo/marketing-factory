@@ -9,12 +9,13 @@ import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-
 import {
   XCompetitorData,
   XCompetitorDocument,
+  XMetrics,
   XPost,
   XPostSource,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 
 const SETTLING_DAYS = 7
-const STRONGEST_LIMIT = 18
+const STRONGEST_LIMIT = 12
 const NEWEST_QUARTER = 4
 
 export type XAnalyzedPost = {
@@ -62,13 +63,14 @@ export function analyzeXAccount(competitor: XCompetitorData, name: string): XAcc
   }
 }
 
-function buildDraft(data: XCompetitorDocument, post: XPost): XDraftPost {
-  const { likes, replies, reposts } = post.metrics
+export function countXInteractions({ likes, replies, reposts }: XMetrics): number | null {
+  return likes === null || replies === null || reposts === null ? null : likes + replies + reposts
+}
 
+function buildDraft(data: XCompetitorDocument, post: XPost): XDraftPost {
   return {
     post,
-    interactions:
-      likes === null || replies === null || reposts === null ? null : likes + replies + reposts,
+    interactions: countXInteractions(post.metrics),
     quarter: findQuarter(data, post.publishedAt),
     ageDays: Math.max(0, countXDays(post.publishedAt, data.recent.end ?? data.collectedAt)),
   }
@@ -94,12 +96,18 @@ function isBaseDraft(draft: XDraftPost): boolean {
   return (
     draft.post.source === XPostSource.RECENT &&
     !draft.post.isRepost &&
+    draft.post.isReply !== true &&
     draft.ageDays >= SETTLING_DAYS
   )
 }
 
 function isRankable(draft: XDraftPost): boolean {
-  return !draft.post.isRepost && draft.quarter !== null && draft.interactions !== null
+  return (
+    !draft.post.isRepost &&
+    draft.post.isReply !== true &&
+    draft.quarter !== null &&
+    draft.interactions !== null
+  )
 }
 
 function compareByStrength(first: XDraftPost, second: XDraftPost): number {

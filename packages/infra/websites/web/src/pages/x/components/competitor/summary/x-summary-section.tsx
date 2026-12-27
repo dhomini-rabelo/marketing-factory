@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { XCompetitor } from '@/api/models/x'
-import { XConclusions } from '@/pages/x/components/competitor/summary/x-conclusions'
+import { XReason } from '@/pages/x/components/common/x-reason'
 import { XPeriodLines } from '@/pages/x/components/competitor/summary/x-period-lines'
 import { XProfileLine } from '@/pages/x/components/competitor/summary/x-profile-line'
 
@@ -15,7 +15,9 @@ export function XSummarySection({ competitor, children }: XSummarySectionProps) 
       <h3 className="text-base font-bold">Resumo</h3>
       <XProfileLine competitor={competitor} />
       <XPeriodLines competitor={competitor} />
-      <XConclusions competitor={competitor} />
+      {competitor.summary.length === 0 && (
+        <XReason field="summary" limits={competitor.limits} isCard />
+      )}
       {children}
     </section>
   )

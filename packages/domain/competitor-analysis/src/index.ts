@@ -29,6 +29,7 @@ export * from '@domain/competitor-analysis/application/repositories/youtube-rese
 
 // @domain/competitor-analysis/application/types
 export * from '@domain/competitor-analysis/application/types/repositories'
+export * from '@domain/competitor-analysis/application/types/x-competitor-input'
 export * from '@domain/competitor-analysis/application/types/x-input'
 
 // @domain/competitor-analysis/application/errors
@@ -39,6 +40,8 @@ export * from '@domain/competitor-analysis/application/errors/seo-document-alrea
 export * from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
 
 // @domain/competitor-analysis/application/validation
+export * from '@domain/competitor-analysis/application/utils/fill-x-competitor-defaults'
+export * from '@domain/competitor-analysis/application/utils/fill-x-document-defaults'
 export * from '@domain/competitor-analysis/application/validation/channel-analysis'
 export * from '@domain/competitor-analysis/application/validation/tiktok-round'
 export * from '@domain/competitor-analysis/application/validation/competitors'
@@ -101,6 +104,7 @@ export * from '@domain/competitor-analysis/application/utils/build-x-round-summa
 export * from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-indicators'
 export * from '@domain/competitor-analysis/application/utils/build-x-indicators/x-indicator'
 export * from '@domain/competitor-analysis/application/utils/check-x-round'
+export * from '@domain/competitor-analysis/application/utils/get-x-mention-group'
 export * from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 export * from '@domain/competitor-analysis/application/utils/order-x-competitors'
 export * from '@domain/competitor-analysis/application/utils/convert-x-content'

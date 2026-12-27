@@ -1,7 +1,6 @@
 import { type XPost, XSignalOrigin } from '@/api/models/x-competitor'
 import { cn } from '@/layout/utils/styles'
 import { XDetails } from '@/pages/x/components/common/x-details'
-import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XQuote } from '@/pages/x/components/common/x-quote'
 import { XSignalCard } from '@/pages/x/components/common/x-signal-card'
 import { X_TOPIC_COLUMNS_CLASS_NAME } from '@/pages/x/components/competitor/audience/x-audience-class-names'
@@ -15,7 +14,6 @@ import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { getXPostNumber } from '@/pages/x/utils/x-focus-key'
 import {
   countXBrandReplies,
-  describeXSignalOrigins,
   findXTopicKeys,
   listXSignalKinds,
   type XSignalTopic,
@@ -41,11 +39,8 @@ export function XTopicRow({ competitorName, topic, posts }: XTopicRowProps) {
           <p className="text-xs text-ink-2">{listXSignalKinds(signals)}</p>
         </div>
         <p>
-          <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Sinais: </span>
-          <strong>
-            <XIndicatorValue indicatorKey={keys.count} />
-          </strong>{' '}
-          · {describeXSignalOrigins(signals)}
+          <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Respostas: </span>
+          <strong>{signals.length}</strong>
         </p>
         <div>
           <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Uma frase: </span>

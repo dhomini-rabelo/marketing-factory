@@ -31,6 +31,7 @@ export enum XStage {
   INSIDE = 'inside',
   CONVERSATIONS = 'conversations',
   MENTIONS = 'mentions',
+  REPUTATION = 'reputation',
   PEOPLE = 'people',
 }
 
@@ -70,6 +71,7 @@ export enum XPostSource {
   RECENT = 'recent',
   SEARCH = 'search',
   PINNED = 'pinned',
+  REPLY = 'reply',
 }
 
 export enum XPostFormat {
@@ -153,6 +155,82 @@ export enum XRepresentativeSource {
   READ_POSTS = 'read_posts',
   AFFILIATES = 'affiliates',
   PEOPLE_SEARCH = 'people_search',
+  MENTION = 'mention',
+  COMPANY_REPLY = 'company_reply',
+}
+
+export enum XMentionSearchPurpose {
+  HANDLE = 'handle',
+  BRAND = 'brand',
+  COMPARISON = 'comparison',
+  COMPLAINT = 'complaint',
+  SWITCH = 'switch',
+  PORTUGUESE = 'portuguese',
+}
+
+export enum XSearchOutcome {
+  FOUND = 'found',
+  CONFIRMED_EMPTY = 'confirmed_empty',
+  OPERATOR_FAILED = 'operator_failed',
+}
+
+export enum XSpeakerInterest {
+  AD = 'ad',
+  AFFILIATE = 'affiliate',
+  VENDOR = 'vendor',
+  NONE_DECLARED = 'none_declared',
+}
+
+export enum XSpeakerRelation {
+  CUSTOMER = 'customer',
+  FORMER_CUSTOMER = 'former_customer',
+  EVALUATING = 'evaluating',
+  UNKNOWN = 'unknown',
+}
+
+export enum XSwitchStatus {
+  SWITCHED = 'switched',
+  THREATENS = 'threatens',
+}
+
+export enum XBrandResponseStatus {
+  REPLIED = 'replied',
+  NONE_PUBLIC = 'none_public',
+  NOT_CHECKED = 'not_checked',
+  UNAVAILABLE = 'unavailable',
+}
+
+export enum XBrandResponseAuthor {
+  COMPANY = 'company',
+  PERSON = 'person',
+}
+
+export enum XEventKind {
+  LAUNCH = 'launch',
+  INCIDENT = 'incident',
+  CAMPAIGN = 'campaign',
+  OTHER = 'other',
+}
+
+export enum XRoleType {
+  FOUNDER = 'founder',
+  EXECUTIVE = 'executive',
+  PRODUCT = 'product',
+  MARKETING = 'marketing',
+  SALES = 'sales',
+  OTHER = 'other',
+}
+
+export enum XPersonPostSource {
+  RECENT = 'recent',
+  SEARCH = 'search',
+}
+
+export enum XPersonPostAbout {
+  COMPANY = 'company',
+  PRODUCT = 'product',
+  MARKET = 'market',
+  OTHER = 'other',
 }
 
 export type XLimits = {
@@ -192,12 +270,13 @@ export type XSignal = {
   date: string | null
   sourceUrl: string
   brandReplied: boolean | null
+  itemUrl: string | null
 }
 
 export type XSummaryItem = {
   claim: string
   evidenceUrls: string[]
-  useForUs: string
+  useForUs: string | null
 }
 
 export type XProfile = {
@@ -263,6 +342,13 @@ export type XLink = {
   offer: string | null
 }
 
+export type XReplyTo = {
+  url: string
+  text: string | null
+  textPt: string | null
+  publishedAt: string | null
+}
+
 export type XPost = {
   url: string
   publishedAt: string
@@ -292,6 +378,30 @@ export type XPost = {
   promise: string | null
   whyItWorked: string | null
   video: XVideo | null
+  isReply: boolean | null
+  replyTo: XReplyTo | null
+}
+
+export type XSpeaker = {
+  interest: XSpeakerInterest
+  relation: XSpeakerRelation
+  evidence: string | null
+}
+
+export type XSwitch = {
+  from: string
+  to: string | null
+  reason: string | null
+  status: XSwitchStatus
+}
+
+export type XBrandResponse = {
+  status: XBrandResponseStatus
+  by: XBrandResponseAuthor | null
+  date: string | null
+  url: string | null
+  text: string | null
+  textPt: string | null
 }
 
 export type XMention = {
@@ -304,6 +414,10 @@ export type XMention = {
   rivals: string[]
   metrics: XMetrics
   metricsApproximate: boolean
+  speaker: XSpeaker | null
+  switch: XSwitch | null
+  brandResponse: XBrandResponse | null
+  eventId: string | null
 }
 
 export type XMentionSearch = {
@@ -311,6 +425,21 @@ export type XMentionSearch = {
   status: XSearchStatus
   resultsRead: number
   valid: number
+  purpose: XMentionSearchPurpose | null
+  start: string | null
+  end: string | null
+  reachedLimit: boolean | null
+  outcome: XSearchOutcome | null
+}
+
+export type XBrandReplySearch = Omit<XMentionSearch, 'purpose'>
+
+export type XEvent = {
+  id: string
+  kind: XEventKind
+  date: string
+  title: string
+  evidenceUrls: string[]
 }
 
 export type XPositioningClaim = {
@@ -334,7 +463,27 @@ export type XRepresentativePost = Pick<
   | 'format'
   | 'metrics'
   | 'metricsApproximate'
->
+> & {
+  source: XPersonPostSource | null
+  about: XPersonPostAbout | null
+  textPt: string | null
+  theme: string | null
+  opening: XOpening | null
+  language: string | null
+  isThread: boolean | null
+  video: XVideo | null
+  opened: boolean | null
+  repliesRead: number | null
+  whyItWorked: string | null
+}
+
+export type XPersonReading = {
+  start: string
+  end: string
+  originalsRead: number
+  reachedLimit: boolean
+  isContinuous: boolean
+}
 
 export type XRepresentative = {
   handle: string
@@ -348,6 +497,8 @@ export type XRepresentative = {
   evidence: string
   evidenceUrl: string | null
   foundVia: XRepresentativeSource
+  roleType: XRoleType | null
+  reading: XPersonReading | null
   posts: XRepresentativePost[]
 }
 
@@ -370,6 +521,8 @@ export type XCompetitorDocument = {
   signals: XSignal[]
   mentions: XMention[]
   mentionSearches: XMentionSearch[]
+  brandReplySearch: XBrandReplySearch | null
+  events: XEvent[]
   positioning: XPositioning
   summary: XSummaryItem[]
   representatives: XRepresentative[]

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { XProfileStatus } from '@/api/models/x-competitor'
 import { buildFoundCompetitor, NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
@@ -21,7 +21,9 @@ describe('aba do concorrente: resumo', () => {
     expect(summary.getByRole('link', { name: '@tldv' })).toBeInTheDocument()
     expect(summary.getByText(/selo dourado · Coleta completa/)).toBeInTheDocument()
     expect(summary.getByText(/Recentes: 02\/09\/2026 a 01\/12\/2026/)).toBeInTheDocument()
-    expect(summary.getByText('Para o Cally: Gravar trechos')).toBeInTheDocument()
+    const chapter = within(screen.getByRole('region', { name: 'Empresas' }))
+    expect(chapter.getByText('Vídeo curto rende')).toBeInTheDocument()
+    expect(chapter.queryByText(/Gravar trechos/)).not.toBeInTheDocument()
     expect(await summary.findByText('38,5')).toBeInTheDocument()
     expect(summary.getAllByText('não calculado')).toHaveLength(4)
   })
@@ -35,6 +37,16 @@ describe('aba do concorrente: resumo', () => {
 
     expect(parts.filter((part) => part.startsWith('·'))).toEqual([])
     expect(parts.at(-2)).toMatch(/·$/)
+  })
+
+  it('repete a legenda da variação uma vez quando há rodada anterior', async () => {
+    const { section } = await openXCompetitor(buildFoundCompetitor(), {
+      previousRoundId: 'round-0',
+    })
+
+    expect(
+      await section('Resumo').findAllByText('entre parênteses, a mudança desde a rodada anterior'),
+    ).toHaveLength(1)
   })
 
   it('diz o motivo quando não há conclusões', async () => {

@@ -17,7 +17,7 @@ export function XNewCollection({ rounds, isDisabled }: XNewCollectionProps) {
   const choice = chooseXPrompt(rounds, { startNew: true })
 
   return (
-    <div className="max-w-56">
+    <div className="min-w-0 sm:w-56">
       {isDisabled ? (
         <XDisabledCopyButton label={LABEL} />
       ) : (

@@ -16,5 +16,5 @@ export function XCreatorsEmptyReason({ creators }: XCreatorsEmptyReasonProps) {
         }
       : null
 
-  return <XReason field="creators" limits={creators.limits} search={search} />
+  return <XReason field="creators" limits={creators.limits} search={search} isCard />
 }

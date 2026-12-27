@@ -1,3 +1,4 @@
+import { XSeal } from '@/pages/x/components/common/x-seal'
 import type { XLimits, XPost } from '@/api/models/x-competitor'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
@@ -17,7 +18,7 @@ export function XPostCard({ post, limits }: XPostCardProps) {
   return (
     <li
       tabIndex={-1}
-      className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-brand"
+      className="rounded-3 bg-card shadow-1 [overflow-wrap:anywhere] focus-visible:outline-2 focus-visible:outline-brand"
     >
       <div className="grid gap-2 px-3.5 py-3">
         <XPostHeadline post={post} />
@@ -29,7 +30,7 @@ export function XPostCard({ post, limits }: XPostCardProps) {
         />
         <XPostScenes post={post} limits={limits} />
         <p>
-          <strong>Promessa:</strong> {post.promise ?? X_NOT_SHOWN}
+          <XSeal kind="reading" /> <strong>Promessa:</strong> {post.promise ?? X_NOT_SHOWN}
         </p>
         <p>
           <XExternalLink href={post.url}>Abrir no X</XExternalLink>

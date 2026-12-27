@@ -8,10 +8,15 @@ import {
 } from '@domain/competitor-analysis/application/utils/convert-x-content'
 import { listXCompetitorHandles } from '@domain/competitor-analysis/application/utils/x-handles'
 import { toXThirdPartyUrl } from '@domain/competitor-analysis/application/utils/x-url'
-import type {
+import {
+  XBrandResponseAuthor,
   XCompetitorDocument,
   XPositioningClaim,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
+
+type Mention = XInput<XCompetitorDocument>['mentions'][number]
+type ReplyTo = NonNullable<XInput<XCompetitorDocument>['posts'][number]['replyTo']>
+type BrandResponse = NonNullable<Mention['brandResponse']>
 
 export function convertXCompetitor(input: {
   data: XInput<XCompetitorDocument>
@@ -28,11 +33,15 @@ export function convertXCompetitor(input: {
 
   return {
     ...data,
-    mentions: data.mentions.map((mention) => ({
-      ...mention,
-      url: toXThirdPartyUrl(mention.url),
-      text: redactXText(mention.text, keptHandles),
-      textPt: redactXOptionalText(mention.textPt, keptHandles),
+    posts: data.posts.map((post) => ({
+      ...post,
+      replyTo: post.replyTo && convertReplyTo(post.replyTo, keptHandles),
+    })),
+    mentions: data.mentions.map((mention) => convertMention(mention, keptHandles)),
+    events: data.events.map((event) => ({
+      ...event,
+      title: redactXText(event.title, keptHandles),
+      evidenceUrls: convertXEvidenceUrls(event.evidenceUrls, mentionUrls),
     })),
     signals: convertXSignals(data.signals, keptHandles),
     positioning: {
@@ -42,5 +51,48 @@ export function convertXCompetitor(input: {
       difference: convertClaim(data.positioning.difference),
     },
     summary: convertXSummary(data.summary, mentionUrls),
+  }
+}
+
+function convertReplyTo(replyTo: ReplyTo, keptHandles: Set<string>): ReplyTo {
+  return {
+    ...replyTo,
+    url: toXThirdPartyUrl(replyTo.url),
+    text: redactXOptionalText(replyTo.text, keptHandles),
+    textPt: redactXOptionalText(replyTo.textPt, keptHandles),
+  }
+}
+
+function convertMention(mention: Mention, keptHandles: Set<string>): Mention {
+  const { speaker, brandResponse } = mention
+  const change = mention.switch
+
+  return {
+    ...mention,
+    url: toXThirdPartyUrl(mention.url),
+    text: redactXText(mention.text, keptHandles),
+    textPt: redactXOptionalText(mention.textPt, keptHandles),
+    speaker: speaker && {
+      ...speaker,
+      evidence: redactXOptionalText(speaker.evidence, keptHandles),
+    },
+    switch: change && {
+      ...change,
+      from: redactXText(change.from, keptHandles),
+      to: redactXOptionalText(change.to, keptHandles),
+      reason: redactXOptionalText(change.reason, keptHandles),
+    },
+    brandResponse: brandResponse && convertBrandResponse(brandResponse, keptHandles),
+  }
+}
+
+function convertBrandResponse(response: BrandResponse, keptHandles: Set<string>): BrandResponse {
+  const isFromPerson = response.by === XBrandResponseAuthor.PERSON
+
+  return {
+    ...response,
+    url: isFromPerson && response.url ? toXThirdPartyUrl(response.url) : response.url,
+    text: redactXOptionalText(response.text, keptHandles),
+    textPt: redactXOptionalText(response.textPt, keptHandles),
   }
 }

@@ -7,8 +7,7 @@ type XPeopleSearchProps = {
 export function XPeopleSearch({ search }: XPeopleSearchProps) {
   return (
     <div className="grid gap-1.5 [overflow-wrap:anywhere]">
-      <p>Nenhuma pessoa com vínculo comprovado</p>
-      {search.queries.length === 0 && <p>Buscas feitas: nenhuma</p>}
+      {search.queries.length === 0 && <p>Buscas feitas: nenhuma registrada</p>}
       {search.queries.length > 0 && (
         <ul aria-label="Buscas por pessoas" className="grid gap-1">
           {search.queries.map((query, index) => (

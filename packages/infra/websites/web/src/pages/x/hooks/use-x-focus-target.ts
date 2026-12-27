@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 
 export function useXFocusTarget<Target extends HTMLElement>(key: string) {
   const ref = useRef<Target>(null)
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const isTarget = focusKey === key
 
   useEffect(() => {

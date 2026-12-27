@@ -27,7 +27,12 @@ export function XQuarterSituation({ coverage, limits, posts }: XQuarterSituation
   }
 
   if (!label) {
-    return hasPosts ? null : <p className="text-ink-2">Nenhum post gravado neste trimestre</p>
+    const postsText =
+      coverage.status === XCoverageStatus.DONE ? 'Busca concluída' : 'Há post neste trimestre'
+
+    return (
+      <p className="text-ink-2">{hasPosts ? postsText : 'Nenhum post gravado neste trimestre'}</p>
+    )
   }
 
   return (

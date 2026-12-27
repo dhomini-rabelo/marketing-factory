@@ -4,7 +4,7 @@ import { XReason } from '@/pages/x/components/common/x-reason'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
-import { buildXCompetitorTab } from '@/pages/x/utils/x-tab'
+import { buildXCompanyDestination } from '@/pages/x/utils/x-destination'
 
 type XPostInsideProps = {
   competitor: XCompetitor
@@ -21,7 +21,10 @@ export function XPostInside({ competitor, post }: XPostInsideProps) {
       <button
         type="button"
         onClick={() =>
-          goTo(buildXCompetitorTab(competitor.name), buildXPostFocusKey(post.url))
+          goTo(
+            buildXCompanyDestination(competitor.name, 'published'),
+            buildXPostFocusKey(post.url),
+          )
         }
         className="justify-self-start font-semibold text-brand underline"
       >
@@ -31,7 +34,7 @@ export function XPostInside({ competitor, post }: XPostInsideProps) {
   }
 
   if (indicator && !indicator.amongStrongest) {
-    return <p>Não foi aberto: ficou fora dos 18 mais fortes</p>
+    return <p>Não foi aberto: ficou fora dos 12 mais fortes</p>
   }
 
   return (

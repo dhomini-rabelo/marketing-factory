@@ -10,6 +10,7 @@ import {
 } from '@/pages/x/components/competitor/x-table-class-names'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
+import { X_NOT_CALCULATED } from '@/pages/x/utils/format-x-number'
 import { listXPostTags } from '@/pages/x/utils/x-all-posts'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_FORMAT_LABELS, X_OPENING_LABELS } from '@/pages/x/utils/x-labels'
@@ -26,11 +27,12 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
   const tags = listXPostTags(post, indicator?.ageDays)
   const multiple = describeXMultiple(post, indicators)
   const shortMultiple = multiple.replace(X_MULTIPLE_SUFFIX, '')
+  const isUncompared = multiple === X_NOT_CALCULATED
 
   return (
     <li className={X_TABLE_ROW_CLASS_NAME}>
       <XDetails
-        focusKey={post.opened ? undefined : buildXPostFocusKey(post.url)}
+        focusKey={buildXPostFocusKey(post.url)}
         summary={
           <span
             className={cn(
@@ -38,12 +40,16 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
               X_ALL_POSTS_COLUMNS_CLASS_NAME,
             )}
           >
-            <strong>
-              {shortMultiple}
-              {shortMultiple !== multiple && (
-                <span className="sm:sr-only">{X_MULTIPLE_SUFFIX}</span>
-              )}
-            </strong>
+            {isUncompared ? (
+              <span className="text-ink-2">sem comparação</span>
+            ) : (
+              <strong>
+                {shortMultiple}
+                {shortMultiple !== multiple && (
+                  <span className="sm:sr-only">{X_MULTIPLE_SUFFIX}</span>
+                )}
+              </strong>
+            )}
             <span className="block">
               <span className="block text-xs text-ink-2">
                 {formatXDate(post.publishedAt)}
@@ -53,7 +59,10 @@ export function XAllPostRow({ competitor, post }: XAllPostRowProps) {
                   </span>
                 ))}
               </span>
-              <span lang={post.language ?? undefined} className="line-clamp-2">
+              <span
+                lang={post.language ?? undefined}
+                className={cn('line-clamp-2', isUncompared && 'font-bold')}
+              >
                 {post.text}
               </span>
             </span>

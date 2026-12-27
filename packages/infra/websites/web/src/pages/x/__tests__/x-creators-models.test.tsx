@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { type XIndicator, XIndicatorNote, XIndicatorUnit } from '@/api/models/x-indicators'
 import { type XCreatorsDocument, XVideoApproach } from '@/api/models/x-round-document'
 import { XCreatorsModels } from '@/pages/x/components/creators/x-creators-models'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import { buildCreator, buildCreatorsDocument, buildVideo, renderXSection } from './x-creators-fixtures'
 import { buildIndicators } from './x-render-page'
 
@@ -34,7 +34,7 @@ const creators = buildCreatorsDocument({
   limits: { missing: [{ field: 'approachNotes', reason: 'Poucos tutoriais para descrever' }] },
 } as Parameters<typeof buildCreatorsDocument>[0])
 
-describe('modelos de vídeo', () => {
+describe('como abordam', () => {
   it('lists the models with videos, the most frequent first, with their numbers', () => {
     const indicators = buildIndicators({
       indicators: [buildIndicator('videos', 2), buildIndicator('views', 4100)],
@@ -45,6 +45,7 @@ describe('modelos de vídeo', () => {
     })
     const summaries = [...container.querySelectorAll('summary')]
 
+    expect(screen.getByRole('region', { name: 'Como abordam' })).toBeInTheDocument()
     expect(summaries).toHaveLength(2)
     expect(summaries[0]).toHaveTextContent('AvaliaçãoVídeos: 2Visualizações: 4.100')
     expect(summaries[0]).toHaveTextContent('Salvos: não calculado')
@@ -100,7 +101,7 @@ describe('modelos de vídeo', () => {
 
     await user.click(videos[0])
 
-    expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, 'post:102')
+    expect(goTo).toHaveBeenCalledWith(X_CREATORS_DESTINATION, 'post:102')
     expect(within(second).getByText('Poucos tutoriais para descrever')).toBeInTheDocument()
   })
 

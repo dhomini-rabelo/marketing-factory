@@ -23,16 +23,29 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
   }
 
   if (proof.kind === XProofKind.SIGNAL) {
-    return (
-      <XProofButton onClick={() => onOpenSignal(proof.topic)}>
+    const { target, topic } = proof
+    const content = (
+      <>
         <span lang={proof.language ?? undefined}>{proof.quote}</span>
         {proof.quotePt && <span className="block text-ink-2">{proof.quotePt}</span>}
-      </XProofButton>
+      </>
+    )
+
+    if (!target) {
+      return <XProofButton onClick={() => onOpenSignal(topic)}>{content}</XProofButton>
+    }
+
+    const { destination, focusKey } = target
+
+    return destination ? (
+      <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
+    ) : (
+      <span>{content}</span>
     )
   }
 
   if (proof.kind === XProofKind.INDICATOR) {
-    const { tab, focusKey } = proof
+    const { destination, focusKey } = proof
     const content = (
       <>
         {proof.name}: <b>{proof.valueText}</b>
@@ -40,22 +53,28 @@ export function XProofRow({ proof, onOpenSignal }: XProofRowProps) {
       </>
     )
 
-    return tab ? (
-      <XProofButton onClick={() => goTo(tab, focusKey)}>{content}</XProofButton>
+    return destination ? (
+      <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
     ) : (
       <span>{content}</span>
     )
   }
 
+  const { destination, focusKey } = proof
   const isLong = proof.text.length > PREVIEW_LENGTH
-
-  return (
-    <XProofButton onClick={() => goTo(proof.tab, proof.focusKey)}>
+  const content = (
+    <>
       {isLong ? `${proof.text.slice(0, PREVIEW_LENGTH)}…` : proof.text}
       <span className="text-ink-2">
         {' '}
         · {formatXDate(proof.date)} · {proof.owner}
       </span>
-    </XProofButton>
+    </>
+  )
+
+  return destination ? (
+    <XProofButton onClick={() => goTo(destination, focusKey)}>{content}</XProofButton>
+  ) : (
+    <span>{content}</span>
   )
 }

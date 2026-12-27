@@ -1,4 +1,4 @@
-import { within } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { XStage, XStageStatus } from '@/api/models/x'
 import {
@@ -108,7 +108,7 @@ describe('aba do concorrente: posts por dentro', () => {
 
     expect(section.getByText('2,8× sobre o normal de hoje')).toBeInTheDocument()
     expect(section.getByText(/Vídeo, 0:28 · Humor/)).toHaveTextContent(
-      'há 5 meses · 1º do trimestre 3',
+      'há 5 meses · Post com mais interação no trimestre 3',
     )
     expect(section.getByText('Texto traduzido')).toBeInTheDocument()
     expect(section.getByText('Vídeo longo: visto o começo e o fim')).toBeInTheDocument()
@@ -131,7 +131,7 @@ describe('aba do concorrente: posts por dentro', () => {
   it.each([
     [{ isRepost: true }, 10, 'repost, não se compara'],
     [{}, 3, 'cedo para comparar'],
-    [{}, 30, 'não calculado'],
+    [{}, 30, 'Sem comparação com o normal da conta'],
   ])('explica o múltiplo ausente de %o com %i dias', async (post, ageDays, expected) => {
     const competitor = buildFoundCompetitor({ posts: [buildPost(1, post)] })
     const view = await openXCompetitor(competitor, {
@@ -177,16 +177,29 @@ describe('aba do concorrente: posts por dentro', () => {
       summary: [{ claim: 'Humor rende', evidenceUrls: [postUrl(1)], useForUs: 'Testar humor' }],
     })
     const view = await openXCompetitor(competitor, { posts: indicators })
-    const summary = view.section('Resumo')
+    const opening = within(screen.getByRole('region', { name: 'Empresas' }))
+    const allPosts = view.tab.getByRole('region', { name: 'Todos os posts' })
+
     const element = view.tab.getByRole('region', { name: SECTION })
+
+    expect(within(element).queryByText('Post numero 1')).toBeNull()
+
+    await view.user.click(opening.getByText('Ver os posts e as frases'))
+    await view.user.click(opening.getByRole('button', { name: /Post numero 1/ }))
+
+    const row = within(allPosts)
+      .getByText('Post numero 1', { selector: 'summary *' })
+      .closest('details') as HTMLDetailsElement
+
+    expect(row.open).toBe(true)
+    expect(row).toHaveFocus()
 
     expect(listCards(element)).toHaveLength(8)
 
-    await view.user.click(summary.getByText('Ver os posts e as frases'))
-    await view.user.click(summary.getByRole('button', { name: /Post numero 1/ }))
+    await view.user.click(within(row).getByRole('button', { name: 'Ver o post por dentro' }))
 
-    const target = within(element).getByText('Post numero 1').closest('li') as HTMLElement
-    const details = target.querySelector('details') as HTMLDetailsElement
+    const card = within(element).getByText('Post numero 1').closest('li') as HTMLElement
+    const details = card.querySelector('details') as HTMLDetailsElement
 
     expect(listCards(element)).toHaveLength(10)
     expect(details.open).toBe(true)

@@ -1,25 +1,19 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { XSearchStatus } from '@/api/models/x-competitor'
-import { XCreatorType, XDisclosure } from '@/api/models/x-round-document'
+import { XContentLanguage, XCreatorType, XDisclosure } from '@/api/models/x-round-document'
+import { XCreatorsChapter } from '@/pages/x/components/chapters/creators/x-creators-chapter'
 import { XCreatorsMatrix } from '@/pages/x/components/creators/x-creators-matrix'
-import { XCreatorsTab } from '@/pages/x/components/creators/x-creators-tab'
 import {
   listXCreatorTools,
   matchesXCreatorFilter,
   X_CREATORS_LIST_FOCUS_KEY,
   X_OTHER_TOOLS,
 } from '@/pages/x/utils/x-creators'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import { buildCreator, buildCreatorsDocument, buildVideo, renderXSection } from './x-creators-fixtures'
-import { buildSummary } from './x-util-fixtures'
 
 const COMPETITORS = ['tl;dv', 'Fathom']
-
-const EXPECTED_COMPETITORS = COMPETITORS.map((name) => ({
-  name,
-  normalizedName: name.toLowerCase(),
-}))
 
 const bothTools = buildCreator({
   handle: 'ana',
@@ -31,21 +25,19 @@ describe('ferramentas de um criador', () => {
     expect(listXCreatorTools(bothTools, COMPETITORS)).toEqual(['tl;dv', 'Fathom', X_OTHER_TOOLS])
   })
 
-  it('matches only the same type and a tool the creator talks about', () => {
-    const filter = { type: XCreatorType.EDUCATOR, tool: 'Fathom' }
+  it('matches only the same type and language', () => {
+    const filter = { type: XCreatorType.EDUCATOR, language: XContentLanguage.PT }
 
-    expect(matchesXCreatorFilter(bothTools, filter, COMPETITORS)).toBe(true)
+    expect(matchesXCreatorFilter(bothTools, filter)).toBe(true)
+    expect(matchesXCreatorFilter(bothTools, { ...filter, type: XCreatorType.FOUNDER })).toBe(false)
     expect(
-      matchesXCreatorFilter(bothTools, { ...filter, type: XCreatorType.FOUNDER }, COMPETITORS),
-    ).toBe(false)
-    expect(
-      matchesXCreatorFilter(buildCreator(), { ...filter, tool: 'Fathom' }, COMPETITORS),
+      matchesXCreatorFilter(bothTools, { ...filter, language: XContentLanguage.EN }),
     ).toBe(false)
   })
 })
 
 describe('quem fala de quê', () => {
-  it('sums up creators, videos and declared ads at the top of the tab', () => {
+  it('sums up creators, videos and declared ads at the top of the chapter', () => {
     const creators = buildCreatorsDocument({
       creators: [
         buildCreator({
@@ -53,43 +45,49 @@ describe('quem fala de quê', () => {
         }),
       ],
     })
-    renderXSection(<XCreatorsTab />, { round: { creators } })
+    renderXSection(<XCreatorsChapter />, { round: { creators } })
 
     expect(
       screen.getByText('1 criador, 2 vídeos, 1 com publicidade declarada'),
     ).toBeInTheDocument()
   })
 
-  it('counts a creator in every tool and filters the list from a cell', async () => {
+  it('counts creators by type and language and filters the list from a cell', async () => {
     const onSelect = vi.fn()
     const creators = buildCreatorsDocument({
-      creators: [bothTools, buildCreator({ handle: 'bia' })],
+      creators: [
+        bothTools,
+        buildCreator({ handle: 'bia' }),
+        buildCreator({ handle: 'caio', language: XContentLanguage.EN }),
+      ],
     })
     const { user, goTo } = renderXSection(
       <XCreatorsMatrix
         creators={creators}
-        selected={{ type: XCreatorType.EDUCATOR, tool: 'Fathom' }}
+        selected={{ type: XCreatorType.EDUCATOR, language: XContentLanguage.EN }}
         onSelect={onSelect}
       />,
-      { round: { creators, expectedCompetitors: EXPECTED_COMPETITORS } },
+      { round: { creators } },
     )
-    const table = within(screen.getByRole('table', { name: 'Quem fala de quê' }))
+    const table = within(screen.getByRole('table', { name: 'Quem são' }))
 
-    expect(table.getByRole('button', { name: 'Ensino, tl;dv: 2' })).toHaveAttribute(
+    expect(table.getByRole('button', { name: 'Ensino, Português: 2' })).toHaveAttribute(
       'aria-pressed',
       'false',
     )
-    expect(table.getByRole('button', { name: 'Ensino, Fathom: 1' })).toHaveAttribute(
+    expect(table.getByRole('button', { name: 'Ensino, Inglês: 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )
-    expect(table.getByRole('columnheader', { name: X_OTHER_TOOLS })).toBeInTheDocument()
     expect(table.getAllByRole('row')).toHaveLength(2)
 
-    await user.click(table.getByRole('button', { name: 'Ensino, tl;dv: 2' }))
+    await user.click(table.getByRole('button', { name: 'Ensino, Português: 2' }))
 
-    expect(onSelect).toHaveBeenCalledWith({ type: XCreatorType.EDUCATOR, tool: 'tl;dv' })
-    expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, X_CREATORS_LIST_FOCUS_KEY)
+    expect(onSelect).toHaveBeenCalledWith({
+      type: XCreatorType.EDUCATOR,
+      language: XContentLanguage.PT,
+    })
+    expect(goTo).toHaveBeenCalledWith(X_CREATORS_DESTINATION, X_CREATORS_LIST_FOCUS_KEY)
   })
 
   it('gives a cell the intensity of its count, with the strongest from three on', () => {
@@ -97,27 +95,23 @@ describe('quem fala de quê', () => {
       creators: ['ana', 'bia', 'caio', 'duda'].map((handle, position) =>
         buildCreator({
           handle,
-          videos: [buildVideo({ tools: position === 0 ? ['tl;dv', 'Fathom'] : ['tl;dv'] })],
+          language: position === 0 ? XContentLanguage.EN : XContentLanguage.PT,
         }),
       ),
     })
-    renderXSection(<XCreatorsMatrix creators={creators} selected={null} onSelect={vi.fn()} />, {
-      round: { creators, expectedCompetitors: EXPECTED_COMPETITORS },
-    })
+    renderXSection(<XCreatorsMatrix creators={creators} selected={null} onSelect={vi.fn()} />)
 
-    expect(screen.getByRole('button', { name: /tl;dv: 4$/ })).toHaveAttribute('data-level', '3')
-    expect(screen.getByRole('button', { name: /Fathom: 1$/ })).toHaveAttribute('data-level', '1')
+    expect(screen.getByRole('button', { name: /Português: 3$/ })).toHaveAttribute('data-level', '3')
+    expect(screen.getByRole('button', { name: /Inglês: 1$/ })).toHaveAttribute('data-level', '1')
   })
 
-  it('shows a dot without button where no creator talks about the tool', () => {
-    const { expectedCompetitors } = buildSummary({ expectedCompetitors: EXPECTED_COMPETITORS })
+  it('shows a dot without button where there is no creator of that language', () => {
     renderXSection(
       <XCreatorsMatrix creators={buildCreatorsDocument()} selected={null} onSelect={vi.fn()} />,
-      { round: { expectedCompetitors } },
     )
 
     expect(screen.getAllByRole('button')).toHaveLength(1)
-    expect(screen.getAllByText('·')).toHaveLength(2)
+    expect(screen.getAllByText('·')).toHaveLength(1)
   })
 
   it('shows the searches that were made when no creator was found', () => {
@@ -136,12 +130,12 @@ describe('quem fala de quê', () => {
     expect(screen.queryByRole('table')).not.toBeInTheDocument()
   })
 
-  it('keeps the chosen cell pressed inside the tab', async () => {
-    const { user } = renderXSection(<XCreatorsTab />)
+  it('keeps the chosen cell pressed inside the chapter', async () => {
+    const { user } = renderXSection(<XCreatorsChapter />)
 
-    await user.click(screen.getByRole('button', { name: 'Ensino, tl;dv: 1' }))
+    await user.click(screen.getByRole('button', { name: 'Ensino, Português: 1' }))
 
-    expect(screen.getByRole('button', { name: 'Ensino, tl;dv: 1' })).toHaveAttribute(
+    expect(screen.getByRole('button', { name: 'Ensino, Português: 1' })).toHaveAttribute(
       'aria-pressed',
       'true',
     )

@@ -17,7 +17,7 @@ export function XCreatorsLearned({ creators }: XCreatorsLearnedProps) {
   if (summary.length === 0) {
     return (
       <XCreatorsBlock title="O que aprendemos">
-        <XReason field="summary" limits={limits} />
+        <XReason field="summary" limits={limits} isCard />
       </XCreatorsBlock>
     )
   }
@@ -29,7 +29,6 @@ export function XCreatorsLearned({ creators }: XCreatorsLearnedProps) {
           <li key={index} className="rounded-2 bg-card shadow-1 [overflow-wrap:anywhere]">
             <div className="grid gap-1.5 px-3.5 py-3">
               <p className="font-bold">{item.claim}</p>
-              <p>Para o Cally: {item.useForUs}</p>
             </div>
             <XDetails summary="Vídeos que provam">
               {item.evidenceUrls.length > 0 ? (

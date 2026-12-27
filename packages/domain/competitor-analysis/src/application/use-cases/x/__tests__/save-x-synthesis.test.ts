@@ -6,6 +6,7 @@ import {
   makeXMetrics,
   makeXPost,
   makeXRepresentative,
+  makeXRepresentativePost,
 } from '@domain/competitor-analysis/application/__tests__/factories/x-competitor'
 import {
   makeXCategoryDocument,
@@ -24,8 +25,11 @@ import type { XSynthesisInput } from '@domain/competitor-analysis/application/va
 import {
   XOpening,
   XPostFormat,
+  XSpeakerInterest,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
+  XCertainty,
+  XConclusionChapter,
   XContentLanguage,
   XCreator,
   XCreatorType,
@@ -80,7 +84,6 @@ const creator: XCreator = {
   type: XCreatorType.REVIEWER,
   typeReason: 'Uses the product',
   angle: null,
-  fitForUs: null,
   videos: [video],
 }
 
@@ -95,11 +98,22 @@ beforeEach(() => {
       name: 'Acme',
       data: makeXCompetitorDocument({
         posts: [makeXPost()],
-        mentions: [makeXMention()],
+        mentions: [
+          makeXMention(),
+          makeXMention({
+            url: 'https://x.com/i/status/201',
+            speaker: {
+              interest: XSpeakerInterest.AFFILIATE,
+              relation: makeXMention().speaker!.relation,
+              evidence: null,
+            },
+          }),
+          makeXMention({ url: 'https://x.com/i/status/202', speaker: null }),
+        ],
         signals: [makeXSignal({ id: 's1' })],
         representatives: [
           makeXRepresentative({
-            posts: [makeXPost({ url: 'https://x.com/ana/status/150' })],
+            posts: [makeXRepresentativePost({ url: 'https://x.com/ana/status/150' })],
           }),
         ],
       }),
@@ -119,6 +133,21 @@ beforeEach(() => {
       roundId: round.id,
       data: makeXCategoryDocument({
         signals: [makeXSignal({ id: 'k1' })],
+        posts: [
+          {
+            url: 'https://x.com/i/status/500',
+            publishedAt: '2026-12-03',
+            text: 'Meeting notes are dead',
+            textPt: null,
+            textTruncated: false,
+            language: 'en',
+            theme: null,
+            opening: XOpening.OTHER,
+            format: XPostFormat.TEXT,
+            metrics: makeXMetrics(),
+            metricsApproximate: false,
+          },
+        ],
         requests: [
           {
             url: 'https://x.com/i/status/400',
@@ -141,18 +170,31 @@ function makeSynthesis(overrides: Partial<XSynthesisInput> = {}): XSynthesisInpu
   return { ...makeXSynthesisDocument(), ...overrides }
 }
 
-function makeConclusion(evidence: XSynthesisInput['conclusions'][number]['evidence']) {
-  return { title: 'Title', support: '2 posts', forUs: 'Do it', limit: 'Small', evidence }
+function makeConclusion(
+  evidence: XSynthesisInput['conclusions'][number]['evidence'],
+  chapter: string = XConclusionChapter.MENTIONS,
+) {
+  return {
+    chapter,
+    title: 'Title',
+    support: '2 posts',
+    certainty: XCertainty.MEDIUM as string,
+    certaintyReason: 'Few companies read',
+    limit: 'Small',
+    evidence,
+  }
 }
 
-function makeFullSynthesis(): XSynthesisInput {
-  const evidence = [{ kind: XEvidenceKind.POST, url: 'https://twitter.com/ana/status/150' }]
+const postProof = { kind: XEvidenceKind.POST, url: 'https://x.com/acme/status/100' }
 
+function makeFullSynthesis(): XSynthesisInput {
   return makeSynthesis({
     promiseGap: 'Nobody promises privacy',
     conclusions: [
       makeConclusion([
-        { kind: XEvidenceKind.POST, url: 'https://x.com/acme/status/100' },
+        postProof,
+        { kind: XEvidenceKind.PERSON_POST, url: 'https://twitter.com/ana/status/150' },
+        { kind: XEvidenceKind.CATEGORY_POST, url: 'https://x.com/eve/status/500' },
         { kind: XEvidenceKind.VIDEO, url: 'https://x.com/bia/status/300' },
         { kind: XEvidenceKind.MENTION, url: 'https://x.com/someone/status/200' },
         {
@@ -161,15 +203,20 @@ function makeFullSynthesis(): XSynthesisInput {
           competitor: ' acme ',
           id: ' s1 ',
         },
+      ]),
+      makeConclusion([
+        { kind: XEvidenceKind.CATEGORY_POST, url: 'https://x.com/someone/status/400' },
         { kind: XEvidenceKind.SIGNAL, source: XSignalDocumentSource.CREATORS, id: 'c1' },
         { kind: XEvidenceKind.INDICATOR, key: 'competitor/Acme/followers' },
       ]),
     ],
+    publicQuotes: ['https://x.com/someone/status/200'],
     gaps: [
       {
         title: 'Gap',
         why: 'Why',
         strength: XGapStrength.MEDIUM,
+        couldBeWrong: 'Small sample',
         evidence: [
           {
             kind: XEvidenceKind.SIGNAL,
@@ -180,39 +227,7 @@ function makeFullSynthesis(): XSynthesisInput {
         ],
       },
     ],
-    agenda: [
-      {
-        title: 'Post',
-        format: XPostFormat.VIDEO,
-        durationSeconds: 30,
-        opening: XOpening.OTHER,
-        successSignal: 'Bookmarks',
-        evidence,
-      },
-    ],
-    scripts: [
-      {
-        agendaIndex: 0,
-        scenes: [0, 5, 10].map((startSecond) => ({
-          startSecond,
-          endSecond: startSecond + 5,
-          image: 'Screen',
-          line: 'Line',
-        })),
-        measure: 'Views',
-        toCheck: ['Export to CRM'],
-      },
-    ],
-    avoid: [{ title: 'Avoid', reason: 'Reason', evidence }],
-    creatorsToContact: [{ handle: '@Bia', reason: 'Fit', approach: 'DM', caution: null }],
-    conversations: [
-      {
-        url: 'https://x.com/someone/status/400',
-        reason: 'Asking',
-        draftReply: 'Try Cally',
-        caution: null,
-      },
-    ],
+    saturated: [{ title: 'Automatic summary', why: 'All promise it', evidence: [postProof] }],
   })
 }
 
@@ -242,17 +257,18 @@ describe('SaveXSynthesisUseCase', () => {
     expect(xRoundRepository.documents).toHaveLength(3)
     expect(synthesis.conclusions[0].evidence).toEqual([
       { kind: 'post', url: 'https://x.com/acme/status/100' },
+      { kind: 'person_post', url: 'https://twitter.com/ana/status/150' },
+      { kind: 'category_post', url: 'https://x.com/i/status/500' },
       { kind: 'video', url: 'https://x.com/bia/status/300' },
       { kind: 'mention', url: 'https://x.com/i/status/200' },
       { kind: 'signal', source: 'competitor', competitor: 'Acme', id: 's1' },
+    ])
+    expect(synthesis.conclusions[1].evidence).toEqual([
+      { kind: 'category_post', url: 'https://x.com/i/status/400' },
       { kind: 'signal', source: 'creators', competitor: null, id: 'c1' },
       { kind: 'indicator', key: 'competitor/Acme/followers' },
     ])
-    expect(synthesis.conversations[0].url).toBe('https://x.com/i/status/400')
-    expect(synthesis.agenda[0].evidence[0]).toEqual({
-      kind: 'post',
-      url: 'https://twitter.com/ana/status/150',
-    })
+    expect(synthesis.publicQuotes).toEqual(['https://x.com/i/status/200'])
   })
 
   it('replaces the saved synthesis', async () => {
@@ -308,7 +324,12 @@ describe('SaveXSynthesisUseCase', () => {
           { kind: XEvidenceKind.SIGNAL, source: XSignalDocumentSource.CATEGORY, id: 'c1' },
           { kind: XEvidenceKind.INDICATOR, key: 'competitor/Other/followers' },
         ]),
-        makeConclusion([{ kind: XEvidenceKind.INDICATOR, key: 'competitor/Acme/medianViews/x' }]),
+        makeConclusion([
+          { kind: XEvidenceKind.INDICATOR, key: 'competitor/Acme/medianViews/x' },
+          { kind: XEvidenceKind.POST, url: 'https://x.com/ana/status/150' },
+          { kind: XEvidenceKind.PERSON_POST, url: 'https://x.com/acme/status/100' },
+          { kind: XEvidenceKind.CATEGORY_POST, url: 'https://x.com/i/status/200' },
+        ]),
       ],
     })
 
@@ -320,6 +341,9 @@ describe('SaveXSynthesisUseCase', () => {
       'conclusions[0].evidence[4].id:UNKNOWN_REFERENCE',
       'conclusions[0].evidence[5].key:UNKNOWN_REFERENCE',
       'conclusions[1].evidence[0].key:UNKNOWN_REFERENCE',
+      'conclusions[1].evidence[1].url:UNKNOWN_REFERENCE',
+      'conclusions[1].evidence[2].url:UNKNOWN_REFERENCE',
+      'conclusions[1].evidence[3].url:UNKNOWN_REFERENCE',
     ])
   })
 
@@ -363,31 +387,81 @@ describe('SaveXSynthesisUseCase', () => {
     ])
   })
 
-  it('refuses unknown handles, conversations and agenda positions', async () => {
+  it('refuses a third conclusion in the same chapter', async () => {
     const issues = await listIssues({
-      scripts: [{ agendaIndex: 0, scenes: [], measure: 'Views', toCheck: [] }],
-      creatorsToContact: [
-        { handle: 'nobody', reason: 'Fit', approach: 'DM', caution: null },
-        { handle: '@Nobody', reason: 'Fit', approach: 'DM', caution: null },
+      conclusions: [
+        makeConclusion([postProof]),
+        makeConclusion([postProof], XConclusionChapter.PEOPLE),
+        makeConclusion([postProof]),
+        makeConclusion([postProof]),
       ],
-      conversations: [
-        {
-          url: 'https://x.com/acme/status/100',
-          reason: 'Asking',
-          draftReply: 'a'.repeat(281),
-          caution: null,
-        },
+    })
+
+    expect(issues).toEqual(['conclusions[3].chapter:TOO_MANY_ITEMS'])
+  })
+
+  it('accepts two conclusions in every chapter', async () => {
+    const chapters = Object.values(XConclusionChapter).slice(0, 6)
+
+    const { synthesis } = await save(
+      makeSynthesis({
+        conclusions: [...chapters, ...chapters].map((chapter) =>
+          makeConclusion([postProof], chapter),
+        ),
+      }),
+    )
+
+    expect(synthesis.conclusions).toHaveLength(12)
+  })
+
+  it('refuses public quotes from interested, unread, unknown or repeated mentions', async () => {
+    const issues = await listIssues({
+      publicQuotes: [
+        'https://x.com/i/status/201',
+        'https://x.com/i/status/202',
+        'https://x.com/acme/status/100',
+        'https://x.com/i/status/202',
       ],
     })
 
     expect(issues).toEqual([
-      'scripts[0].agendaIndex:UNKNOWN_REFERENCE',
-      'scripts[0].scenes:REQUIRED',
-      'creatorsToContact[1].handle:DUPLICATED_NAME',
-      'creatorsToContact[0].handle:UNKNOWN_REFERENCE',
-      'creatorsToContact[1].handle:UNKNOWN_REFERENCE',
-      'conversations[0].url:UNKNOWN_REFERENCE',
-      'conversations[0].draftReply:TOO_LONG',
+      'publicQuotes:TOO_MANY_ITEMS',
+      'publicQuotes[3]:DUPLICATED_POST',
+      'publicQuotes[0]:UNKNOWN_REFERENCE',
+      'publicQuotes[1]:UNKNOWN_REFERENCE',
+      'publicQuotes[2]:UNKNOWN_REFERENCE',
+      'publicQuotes[3]:UNKNOWN_REFERENCE',
+    ])
+  })
+
+  it('refuses a conclusion or gap without the new reading fields', async () => {
+    const issues = await listIssues({
+      conclusions: [
+        {
+          ...makeConclusion([postProof], 'agenda'),
+          certainty: 'sure',
+          certaintyReason: '',
+        },
+      ],
+      gaps: [
+        {
+          title: 'Gap',
+          why: 'Why',
+          strength: XGapStrength.WEAK,
+          couldBeWrong: 'a'.repeat(401),
+          evidence: [postProof],
+        },
+      ],
+      saturated: [{ title: 'Title', why: '', evidence: [] }],
+    })
+
+    expect(issues).toEqual([
+      'conclusions[0].chapter:INVALID_OPTION',
+      'conclusions[0].certainty:INVALID_OPTION',
+      'conclusions[0].certaintyReason:REQUIRED',
+      'gaps[0].couldBeWrong:TOO_LONG',
+      'saturated[0].why:REQUIRED',
+      'saturated[0].evidence:REQUIRED',
     ])
   })
 
@@ -399,7 +473,8 @@ describe('SaveXSynthesisUseCase', () => {
         title: 'a'.repeat(161),
         why: 'Why',
         strength: 'huge',
-        evidence: [{ kind: XEvidenceKind.POST, url: 'https://x.com/acme/status/100' }],
+        couldBeWrong: 'Sample',
+        evidence: [postProof],
       })),
     })
 

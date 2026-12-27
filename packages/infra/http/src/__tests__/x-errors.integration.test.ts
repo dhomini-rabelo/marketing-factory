@@ -194,16 +194,29 @@ describe('x errors', () => {
 
     const shortCreators = await put(`${round.path}/creators`, {
       ...creators,
-      searches: creators.searches.slice(0, 23),
+      searches: creators.searches.slice(0, 15),
     })
     const shortCategory = await put(`${round.path}/category`, {
       ...category,
-      searches: category.searches.slice(0, 5),
+      searches: category.searches.slice(0, 7),
     })
 
     expect(listFields(shortCreators.body)).toEqual([['status', 'INVALID_OPTION']])
     expect(listFields(shortCategory.body)).toEqual([['status', 'INVALID_OPTION']])
     expect(await readRound()).toEqual(saved)
+  })
+
+  it('refuses a category term quoting a post outside the document', async () => {
+    const category = buildXCategory()
+
+    const refused = await put(`${round.path}/category`, {
+      ...category,
+      terms: [{ ...category.terms[0], quoteUrls: ['https://x.com/i/status/1'] }],
+    })
+
+    expect(toRefusal(refused)).toEqual([400, 'VALIDATION_ERROR'])
+    expect(listFields(refused.body)).toEqual([['terms[0].quoteUrls[0]', 'UNKNOWN_REFERENCE']])
+    expect((await readRound()).category).toBeNull()
   })
 
   it('refuses a request older than thirty days', async () => {

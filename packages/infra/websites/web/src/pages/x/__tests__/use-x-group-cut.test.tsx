@@ -1,12 +1,13 @@
 import { act, renderHook } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
+import { XChapterContext } from '@/pages/x/contexts/x-chapter-context'
 import { XNavigationContext } from '@/pages/x/contexts/x-navigation-context'
 import { useXGroupCut } from '@/pages/x/hooks/use-x-group-cut'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { buildXIndicatorFocusKey } from '@/pages/x/utils/x-focus-key'
 import { XGroupCut } from '@/pages/x/utils/x-groups'
-import { X_OVERVIEW_TAB } from '@/pages/x/utils/x-tab'
+import { X_OVERVIEW_DESTINATION } from '@/pages/x/utils/x-destination'
 
 const NAME = 'tl;dv'
 
@@ -19,13 +20,17 @@ function renderGroupCut() {
   const wrapper = ({ children }: { children: ReactNode }) => (
     <XNavigationContext.Provider
       value={{
-        ...navigation,
-        tab: X_OVERVIEW_TAB,
-        openTab: () => undefined,
+        companyName: null,
+        focusTarget:
+          navigation.focusKey === null
+            ? null
+            : { ...X_OVERVIEW_DESTINATION, key: navigation.focusKey },
+        focusRequest: navigation.focusRequest,
+        selectCompany: () => undefined,
         goTo: () => undefined,
       }}
     >
-      {children}
+      <XChapterContext.Provider value="overview">{children}</XChapterContext.Provider>
     </XNavigationContext.Provider>
   )
   const view = renderHook(() => useXGroupCut(NAME), { wrapper })

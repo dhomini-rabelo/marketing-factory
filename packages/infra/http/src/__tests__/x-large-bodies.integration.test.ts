@@ -14,6 +14,7 @@ import {
   buildXCreators,
   buildXSynthesis,
 } from '@infra/http/__tests__/utils/x-document-payloads'
+import { buildFullXCompetitor, wide } from '@infra/http/__tests__/utils/x-full-competitor'
 import {
   XPeriod,
   buildXCompetitor,
@@ -68,6 +69,17 @@ function buildLargeMentions() {
     rivals: ['Otter.ai'],
     metrics: { views: 100, likes: 1, replies: 0, reposts: 0, bookmarks: 0 },
     metricsApproximate: false,
+    speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
+    switch: null,
+    brandResponse: {
+      status: 'none_public',
+      by: null,
+      date: null,
+      url: null,
+      text: null,
+      textPt: null,
+    },
+    eventId: null,
   }))
 }
 
@@ -84,47 +96,6 @@ function buildLargeCompetitor(period: XPeriod) {
 }
 
 const OVER_X_LIMIT = 5 * MEGABYTE
-
-function wide(length: number) {
-  return '界'.repeat(length)
-}
-
-function listOf<Item>(length: number, build: (index: number) => Item) {
-  return Array.from({ length }, (_, index) => build(index))
-}
-
-function buildHeavyCompetitor(period: XPeriod) {
-  const competitor = buildLargeCompetitor(period)
-  const link = `https://x.com/${'a'.repeat(480)}`
-  const names = listOf(10, () => wide(120))
-
-  return {
-    ...competitor,
-    posts: competitor.posts.map((post) => ({
-      ...post,
-      text: wide(post.opened ? 2500 : 1000),
-      textPt: post.opened ? wide(2500) : null,
-      cta: wide(200),
-      mentionedCompetitors: names,
-      imageText: post.opened ? wide(600) : null,
-      structure: post.opened ? wide(300) : null,
-      promise: post.opened ? wide(300) : null,
-      whyItWorked: post.opened ? wide(400) : null,
-      links: listOf(3, () => ({
-        url: link,
-        destination: 'home',
-        placement: 'post',
-        offer: wide(200),
-      })),
-    })),
-    mentions: competitor.mentions.map((mention) => ({
-      ...mention,
-      text: wide(600),
-      textPt: wide(600),
-      rivals: names,
-    })),
-  }
-}
 
 describe('x large bodies', () => {
   let app: TestApp
@@ -189,18 +160,29 @@ describe('x large bodies', () => {
     expect(competitor.mentions).toHaveLength(60)
   })
 
-  it('saves a full competitor of multibyte text above 1 MB and reads it back whole', async () => {
+  it('saves a competitor with every list and text at its limit, in 3 bytes per character', async () => {
     const path = buildXCompetitorPath(round.path, 'Otter.ai')
-    const document = buildHeavyCompetitor((await readRound()).period)
+    const document = buildFullXCompetitor((await readRound()).period)
     const size = Buffer.byteLength(JSON.stringify(document))
 
     const saved = await send('PUT', path, document)
     const competitor = (await send<XCompetitorHttp>('GET', path)).body
 
-    expect(size).toBeGreaterThan(1.3 * MEGABYTE)
+    expect(size).toBeGreaterThan(4 * MEGABYTE)
     expect(size).toBeLessThan(OVER_X_LIMIT)
-    expect(saved.status).toBe(201)
+    expect([saved.status, saved.body.error?.fields?.slice(0, 5)]).toEqual([201, undefined])
+    expect([
+      competitor.posts.length,
+      competitor.mentions.length,
+      competitor.signals.length,
+      competitor.events.length,
+      competitor.representatives.length,
+    ]).toEqual([70, 150, 222, 12, 10])
+    expect(competitor.representatives.map((person) => person.posts.length)).toEqual(
+      Array(10).fill(16),
+    )
     expect(competitor.posts[0].text).toBe(wide(2500))
-    expect(competitor.mentions[59].textPt).toBe(wide(600))
+    expect(competitor.mentions[149].textPt).toBe(wide(600))
+    expect(competitor.representatives[9].posts[15].text).toBe(wide(400))
   })
 })

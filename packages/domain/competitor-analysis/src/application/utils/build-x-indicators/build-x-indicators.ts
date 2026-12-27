@@ -9,11 +9,14 @@ import {
   buildXAccountGroupIndicators,
   buildXPooledGroupIndicators,
 } from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-group-indicators'
+import { buildXMentionIndicators } from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-mention-indicators'
+import { buildXPeopleIndicators } from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-people-indicators'
 import { buildXSignalIndicators } from '@domain/competitor-analysis/application/utils/build-x-indicators/build-x-signal-indicators'
 import {
   XIndicator,
   XIndicatorUnit,
   XIndicatorsReading,
+  XMentionIndicator,
   XPostIndicator,
 } from '@domain/competitor-analysis/application/utils/build-x-indicators/x-indicator'
 import {
@@ -21,6 +24,7 @@ import {
   collectXValueLabels,
   normalizeXValue,
 } from '@domain/competitor-analysis/application/utils/build-x-indicators/x-value-labels'
+import { getXMentionGroup } from '@domain/competitor-analysis/application/utils/get-x-mention-group'
 import { listXSignalTopics } from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 import { orderXCompetitors } from '@domain/competitor-analysis/application/utils/order-x-competitors'
 import {
@@ -39,7 +43,8 @@ import {
   findXRoundDocument,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
-const VOLUME_KEY_PATTERN = /^(competitor\/[^/]+|all|category|creators)\/(signals|mentions)\//
+const VOLUME_KEY_PATTERN = /^(competitor\/[^/]+|all|category|creators)\/(signals|mentions|people)\//
+const ANY_UNIT_VOLUME_KEY_PATTERN = /^competitor\/[^/]+\/(mentions|people)\//
 
 type XAnalyzedRound = {
   accounts: XAccount[]
@@ -54,6 +59,7 @@ type XSection =
 export type XIndicators = {
   indicators: XIndicator[]
   posts: XPostIndicator[]
+  mentions: XMentionIndicator[]
 }
 
 export function buildXIndicators(
@@ -87,6 +93,7 @@ export function buildXIndicators(
       }))
     }),
     posts: current.accounts.flatMap((account) => account.posts.map((item) => item.indicator)),
+    mentions: current.accounts.flatMap(listMentionGroups),
   }
 }
 
@@ -107,6 +114,14 @@ function analyzeRound(
     category:
       findXRoundDocument(reading.documents, XRoundDocumentKind.CATEGORY)?.data ?? null,
   }
+}
+
+function listMentionGroups({ name, data }: XAccount): XMentionIndicator[] {
+  return data.mentions.map((mention) => ({
+    competitor: name,
+    url: mention.url,
+    group: getXMentionGroup(mention, data.signals),
+  }))
 }
 
 function listPreviousExpected(
@@ -153,6 +168,8 @@ function buildSections(input: {
           withReplyRate: true,
           wasRead: hasReadXSignals(account),
         }),
+        ...buildXMentionIndicators(prefix, account),
+        ...buildXPeopleIndicators(prefix, account),
       ],
     }
   })
@@ -295,5 +312,8 @@ function isSameReading(
 }
 
 function isVolume(indicator: XIndicator): boolean {
-  return indicator.unit === XIndicatorUnit.COUNT && VOLUME_KEY_PATTERN.test(indicator.key)
+  return (
+    ANY_UNIT_VOLUME_KEY_PATTERN.test(indicator.key) ||
+    (indicator.unit === XIndicatorUnit.COUNT && VOLUME_KEY_PATTERN.test(indicator.key))
+  )
 }

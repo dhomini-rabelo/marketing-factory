@@ -78,7 +78,9 @@ export function measureXMedianViews(account: XAccount): XMeasure {
 
 export function measureXPostsPerWeek(account: XAccount): XMeasure {
   const { recent, stages, posts } = account.data
-  const count = posts.filter((post) => post.source === XPostSource.RECENT && !post.isRepost).length
+  const count = posts.filter(
+    (post) => post.source === XPostSource.RECENT && !post.isRepost && post.isReply !== true,
+  ).length
   const isCutShort = recent.reachedLimit || recent.wasInterrupted
   const firstDay = isCutShort ? recent.oldestPostRead : recent.start
   const isUnknown =
@@ -115,7 +117,8 @@ function buildYearIndicators(
   sameAccounts: XAccount[],
 ): XIndicator[] {
   const year = account.posts.filter(
-    ({ post, indicator }) => !post.isRepost && indicator.quarter !== null,
+    ({ post, indicator }) =>
+      !post.isRepost && post.isReply !== true && indicator.quarter !== null,
   )
   const interactions = year.map(({ indicator }) => indicator.interactions)
   const shown = interactions.filter((value) => value !== null)

@@ -17,6 +17,7 @@ import {
   checkXOptionalDate,
   checkXOptionalLink,
   checkXOptionalOption,
+  checkXPresent,
 } from '@domain/competitor-analysis/application/validation/x-fields'
 import {
   XCollectionStatus,
@@ -33,6 +34,7 @@ import {
 
 const COVERAGE_QUARTERS = 4
 const MAX_SEARCH_CHECK_POSTS = 3
+const STAGES_WITHOUT_ACCOUNT = [XStage.MENTIONS, XStage.REPUTATION]
 const UNFINISHED_QUARTERS: string[] = [XCoverageStatus.INTERRUPTED, XCoverageStatus.NOT_STARTED]
 const SEARCHED_QUARTERS: string[] = [XCoverageStatus.DONE, XCoverageStatus.CONFIRMED_EMPTY]
 
@@ -95,7 +97,9 @@ export function checkXProfile(profile: Document['profile']): (FieldIssue | null)
 
 export function checkXStages(data: Document): (FieldIssue | null)[] {
   const requiredStages =
-    data.profile.status === XProfileStatus.FOUND ? Object.values(XStage) : [XStage.MENTIONS]
+    data.profile.status === XProfileStatus.FOUND
+      ? Object.values(XStage)
+      : STAGES_WITHOUT_ACCOUNT
   const hasPendingStage = requiredStages.some((stage) => data.stages[stage] !== XStageStatus.DONE)
   const hasUnfinishedQuarter = data.coverage.some((quarter) =>
     UNFINISHED_QUARTERS.includes(quarter.status),
@@ -127,6 +131,47 @@ export function checkXStages(data: Document): (FieldIssue | null)[] {
       isForbidden: data.stages.best === XStageStatus.DONE && hasUnfinishedQuarter,
       options: [XStageStatus.INTERRUPTED, XStageStatus.NOT_STARTED],
     }),
+    ...checkReputationReading(data),
+    ...checkPeopleReading(data),
+  ]
+}
+
+function checkPeopleReading(data: Document): (FieldIssue | null)[] {
+  if (data.stages.people !== XStageStatus.DONE) {
+    return []
+  }
+
+  return data.representatives.flatMap((representative, index) => {
+    const field = `representatives[${index}]`
+
+    return [
+      checkXPresent({ field: `${field}.reading`, value: representative.reading }),
+      ...representative.posts.flatMap((post, postIndex) => [
+        checkXPresent({ field: `${field}.posts[${postIndex}].source`, value: post.source }),
+        checkXPresent({ field: `${field}.posts[${postIndex}].about`, value: post.about }),
+      ]),
+    ]
+  })
+}
+
+function checkReputationReading(data: Document): (FieldIssue | null)[] {
+  if (data.stages.reputation !== XStageStatus.DONE) {
+    return []
+  }
+
+  const needsBrandReplies = data.profile.status === XProfileStatus.FOUND
+
+  return [
+    ...data.mentions.flatMap((mention, index) => [
+      checkXPresent({ field: `mentions[${index}].speaker`, value: mention.speaker }),
+      checkXPresent({ field: `mentions[${index}].brandResponse`, value: mention.brandResponse }),
+    ]),
+    ...data.posts.map((post, index) =>
+      checkXPresent({ field: `posts[${index}].isReply`, value: post.isReply }),
+    ),
+    needsBrandReplies
+      ? checkXPresent({ field: 'brandReplySearch', value: data.brandReplySearch })
+      : null,
   ]
 }
 

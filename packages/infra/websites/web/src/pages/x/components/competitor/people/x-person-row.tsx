@@ -1,82 +1,116 @@
-import { type MouseEvent, useId } from 'react'
+import type { ReactNode } from 'react'
+import { ExpandableRow } from '@/layout/components/research/expandable-row'
 import type { XRepresentative } from '@/api/models/x-competitor'
-import { cn } from '@/layout/utils/styles'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
-import { X_PEOPLE_COLUMNS_CLASS_NAME } from '@/pages/x/components/competitor/people/x-people-class-names'
-import { XPersonProof } from '@/pages/x/components/competitor/people/x-person-proof'
-import {
-  X_TABLE_CELL_LABEL_CLASS_NAME,
-  X_TABLE_ROW_CLASS_NAME,
-} from '@/pages/x/components/competitor/x-table-class-names'
-import { formatXCount } from '@/pages/x/utils/format-x-number'
-import { useXPersonProof } from '@/pages/x/hooks/use-x-person-proof'
-import { rankXPersonPosts, X_VISIBLE_PERSON_POSTS } from '@/pages/x/utils/x-people'
-import { getXInteractions } from '@/pages/x/utils/x-mentions'
+import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { formatXCount, X_LOAD_FAILED, X_NOT_CALCULATED } from '@/pages/x/utils/format-x-number'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { buildXPersonKey, explainXMissingComparison } from '@/pages/x/utils/x-people'
+
+export type XAccountMetric = 'postsPerWeek' | 'medianViews' | 'medianInteractions'
 
 type XPersonRowProps = {
+  companyName: string
+  person: XRepresentative
+  metrics: XAccountMetric[]
+  showFollowers: boolean
+}
+
+const COMPARISONS = [
+  { label: 'Visualizações', versus: 'versusBrand/views', median: 'medianViews' },
+  { label: 'Interações', versus: 'versusBrand/interactions', median: 'medianInteractions' },
+] as const
+
+export function XPersonRow({ companyName, person, metrics, showFollowers }: XPersonRowProps) {
+  const keyOf = (path: string) => buildXPersonKey(companyName, person.handle, path)
+  const cells: ReactNode[] = [
+    <>
+      {person.name} <XExternalLink href={person.url}>@{person.handle}</XExternalLink>
+    </>,
+    ...(showFollowers
+      ? [formatXCount(person.followers, person.followersApproximate)]
+      : []),
+    ...metrics.map((metric) => <XIndicatorValue key={metric} indicatorKey={keyOf(metric)} />),
+    <XPersonBase companyName={companyName} person={person} />,
+    <XPersonVersus companyName={companyName} person={person} />,
+  ]
+
+  return (
+    <ExpandableRow cells={cells} actionLabel="comparar">
+      <dl className="grid gap-1.5 pt-2">
+        {COMPARISONS.map(({ label, median }) => (
+          <div key={median}>
+            <dt className="font-bold">{label} (mediana)</dt>
+            <dd>
+              {person.name}:{' '}
+              <XIndicatorValue indicatorKey={keyOf(median)} isFocusTarget={false} /> · conta
+              oficial:{' '}
+              <XIndicatorValue
+                indicatorKey={buildXCompetitorKey(companyName, median)}
+                isFocusTarget={false}
+              />
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </ExpandableRow>
+  )
+}
+
+type XPersonNumbersProps = {
+  companyName: string
   person: XRepresentative
 }
 
-export function XPersonRow({ person }: XPersonRowProps) {
-  const posts = rankXPersonPosts(person.posts).slice(0, X_VISIBLE_PERSON_POSTS)
-  const best = posts[0]
-  const proofId = useId()
-  const {
-    state: { isOpen },
-    actions: { toggleProof },
-  } = useXPersonProof(posts)
+function XPersonBase({ companyName, person }: XPersonNumbersProps) {
+  const { indicators } = useXRound()
 
-  function handleRowClick(event: MouseEvent<HTMLDivElement>) {
-    if (!(event.target as Element).closest('a')) {
-      toggleProof()
-    }
+  if (!indicators) {
+    return X_LOAD_FAILED
   }
 
-  return (
-    <li className={X_TABLE_ROW_CLASS_NAME}>
-      <div
-        onClick={handleRowClick}
-        className={cn('grid cursor-pointer px-3.5 py-3', X_PEOPLE_COLUMNS_CLASS_NAME)}
-      >
-        <div>
-          <p>
-            <button
-              type="button"
-              aria-expanded={isOpen}
-              aria-controls={proofId}
-              className="inline-flex items-center gap-1 rounded-1 text-left font-bold focus-visible:outline-2 focus-visible:outline-brand"
-            >
-              <span aria-hidden className="text-ink-3">
-                {isOpen ? '▾' : '▸'}
-              </span>
-              {person.name}
-            </button>{' '}
-            <XExternalLink href={person.url}>@{person.handle}</XExternalLink>
-          </p>
-          <p className="text-xs text-ink-2">
-            {person.role ?? 'cargo não mostrado'} · seguidores:{' '}
-            {formatXCount(person.followers, person.followersApproximate)}
-          </p>
-        </div>
-        <p>
-          <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Assunto: </span>
-          {person.mainTopic ?? 'não mostrado'}
-        </p>
-        {best && (
-          <p className="line-clamp-2">
-            <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Melhor post: </span>
-            {best.text}
-          </p>
-        )}
-        {!best && <p>Nenhum post sobre a empresa ou o mercado nos 12 meses</p>}
-        <p>
-          <span className={X_TABLE_CELL_LABEL_CLASS_NAME}>Interações: </span>
-          {formatXCount(best ? getXInteractions(best) : null, best?.metricsApproximate)}
-        </p>
-      </div>
-      <div id={proofId} hidden={!isOpen}>
-        <XPersonProof person={person} posts={posts} />
-      </div>
-    </li>
-  )
+  const sampleOf = (path: string) =>
+    indicators.indicators.find(
+      (item) => item.key === buildXPersonKey(companyName, person.handle, path),
+    )?.sample
+  const interactions = sampleOf('medianInteractions')
+  const views = sampleOf('medianViews')
+
+  if (interactions === undefined && views === undefined) {
+    return X_NOT_CALCULATED
+  }
+
+  if (interactions === views || views === undefined) {
+    return `${interactions} posts`
+  }
+
+  return `${views} posts com visualizações · ${interactions ?? 0} com interações`
+}
+
+function XPersonVersus({ companyName, person }: XPersonNumbersProps) {
+  const { indicators } = useXRound()
+
+  if (!indicators) {
+    return X_LOAD_FAILED
+  }
+
+  const results = COMPARISONS.map(({ label, versus }) => {
+    const key = buildXPersonKey(companyName, person.handle, versus)
+    const indicator = indicators.indicators.find((item) => item.key === key)
+    const hasValue = indicator !== undefined && indicator.value !== null
+
+    return { label, key, missing: hasValue ? null : explainXMissingComparison(indicator) }
+  })
+  const [first, second] = results
+
+  if (first.missing && first.missing === second.missing) {
+    return <span className="text-ink-2">{first.missing}</span>
+  }
+
+  return results.map(({ label, key, missing }) => (
+    <span key={key} className="block">
+      {label}: {missing ?? <XIndicatorValue indicatorKey={key} />}
+    </span>
+  ))
 }

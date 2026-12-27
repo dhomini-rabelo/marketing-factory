@@ -1,5 +1,13 @@
 import type { XDemoCompany } from './companies'
-import { addDays, buildMetrics, buildPostId, buildVideoAnalysis, isApproximate, XPeriod } from './shared'
+import {
+  addDays,
+  buildMetrics,
+  buildPostId,
+  buildThirdPartyUrl,
+  buildVideoAnalysis,
+  isApproximate,
+  XPeriod,
+} from './shared'
 
 const OPENED_POSTS = 18
 const POSTS_WITH_DEEP_REPLIES = 8
@@ -16,6 +24,10 @@ const RECENT_MULTIPLIERS = [1, 0.6, 1.4, 0.5, 2.2, 0.8, 1.1, 0.4, 1.7, 0.9]
 const THREAD_LENGTH = 5
 const VIDEO_SECONDS = 42
 const PINNED_AGE_DAYS = 120
+const ASKED_GROUP = 30
+const REPLY_SEQUENCE = 600
+const REPLY_STEP_DAYS = 27
+const REPLY_LIKES_RATIO = 0.2
 
 export const X_DEMO_THEMES = [
   { name: 'Resumo automático', description: 'O resumo pronto ao fim da reunião' },
@@ -23,6 +35,15 @@ export const X_DEMO_THEMES = [
   { name: 'Integrações', description: 'Conexão com as ferramentas do time' },
   { name: 'Humor de reunião', description: 'Situações de reunião que todo mundo reconhece' },
   { name: 'Privacidade', description: 'Consentimento e cuidado com a gravação' },
+  { name: 'Bastidores da empresa', description: 'Decisões, falhas e contratações contadas por quem trabalha lá' },
+]
+
+const ANSWERED = [
+  { theme: 'Integrações', asked: 'Is there an API?', askedPt: 'Tem API?', language: 'en', text: 'Yes. The public API is on every paid plan.' },
+  { theme: 'Resumo automático', asked: 'Funciona com reunião em português?', askedPt: null, language: 'pt', text: 'Funciona. O resumo também sai em português.' },
+  { theme: 'Privacidade', asked: 'Onde ficam as gravações?', askedPt: null, language: 'pt', text: 'Ficam na sua conta e dá para apagar a qualquer momento.' },
+  { theme: 'Vendas', asked: 'Does it fill the CRM by itself?', askedPt: 'Ele preenche o CRM sozinho?', language: 'en', text: 'It drafts the fields and you approve before saving.' },
+  { theme: 'Vendas', asked: 'Tem plano para time pequeno?', askedPt: null, language: 'pt', text: 'Tem, a partir de três pessoas.' },
 ]
 
 const TEMPLATES = [
@@ -92,12 +113,57 @@ function rankByLikes(plans: PostPlan[]): number[] {
     .map(({ index }) => index)
 }
 
+function buildReplyPosts({ company, companyIndex, today, strength }: CompanyPostsInput) {
+  return ANSWERED.map((answered, index) => {
+    const likes = Math.round(company.baseLikes * strength * REPLY_LIKES_RATIO) + index + 1
+    const publishedAt = addDays(today, -(7 + index * REPLY_STEP_DAYS))
+
+    return {
+      url: `https://x.com/${company.handle}/status/${buildPostId(companyIndex, REPLY_SEQUENCE + index)}`,
+      publishedAt,
+      source: 'reply' as const,
+      text: answered.text,
+      textPt: null,
+      textTruncated: false,
+      language: answered.language,
+      format: 'text',
+      isThread: false,
+      threadLength: null,
+      videoDurationSeconds: null,
+      theme: answered.theme,
+      opening: 'other',
+      ctaType: 'none',
+      cta: null,
+      links: [],
+      mentionedCompetitors: [],
+      isPinned: false,
+      isRepost: false,
+      isReply: true,
+      replyTo: {
+        url: buildThirdPartyUrl(buildPostId(ASKED_GROUP + companyIndex, index + 1)),
+        text: answered.asked,
+        textPt: answered.askedPt,
+        publishedAt: addDays(publishedAt, -1),
+      },
+      metrics: buildMetrics(likes),
+      metricsApproximate: isApproximate(likes),
+      opened: false,
+      repliesRead: 0,
+      imageText: null,
+      structure: null,
+      promise: null,
+      whyItWorked: null,
+      video: null,
+    }
+  })
+}
+
 export function buildCompanyPosts(input: CompanyPostsInput) {
   const { company, companyIndex, rivals } = input
   const plans = planPosts(input)
   const ranking = rankByLikes(plans)
 
-  return plans.map((plan, index) => {
+  const originals = plans.map((plan, index) => {
     const template = TEMPLATES[plan.templateIndex % TEMPLATES.length]
     const rank = ranking.indexOf(index)
     const opened = rank < OPENED_POSTS
@@ -127,6 +193,7 @@ export function buildCompanyPosts(input: CompanyPostsInput) {
       mentionedCompetitors: template.theme === 'Integrações' && rank % 4 === 0 ? [rivals[0]] : [],
       isPinned: plan.source === 'pinned',
       isRepost: false,
+      isReply: false,
       metrics: buildMetrics(plan.likes),
       metricsApproximate: isApproximate(plan.likes),
       opened,
@@ -138,6 +205,8 @@ export function buildCompanyPosts(input: CompanyPostsInput) {
       video: opened && isVideo ? buildVideoAnalysis(company.name) : null,
     }
   })
+
+  return [...originals, ...buildReplyPosts(input)]
 }
 
 export type XDemoPost = ReturnType<typeof buildCompanyPosts>[number]

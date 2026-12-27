@@ -1,9 +1,10 @@
 import { seedOldXSample } from './x-demo/old-sample'
-import { SeededXRound, seedCompleteXRound, seedPilotXRound } from './x-demo/rounds'
+import { SeededXRound, seedCompleteXRound, seedPartialXRound, seedPilotXRound } from './x-demo/rounds'
 
 const SCENARIOS: Record<string, (apiUrl: string) => Promise<SeededXRound>> = {
   completa: (apiUrl) => seedCompleteXRound(apiUrl, new Date()),
   piloto: (apiUrl) => seedPilotXRound(apiUrl, new Date()),
+  parcial: (apiUrl) => seedPartialXRound(apiUrl, new Date()),
   'amostra-antiga': seedOldXSample,
 }
 

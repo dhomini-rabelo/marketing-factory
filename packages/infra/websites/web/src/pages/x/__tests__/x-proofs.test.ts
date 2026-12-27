@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
 
 import type { XIndicators } from '@/api/models/x'
+import { XPersonPostAbout, XSignalOrigin } from '@/api/models/x-competitor'
 import { XEvidenceKind, XSignalDocumentSource } from '@/api/models/x-round-document'
 
+import {
+  buildXCompanyDestination,
+  buildXMentionsDestination,
+  buildXPeopleDestination,
+  X_CATEGORY_DESTINATION,
+  X_CREATORS_DESTINATION,
+} from '../utils/x-destination'
 import { buildXIndicatorFocusKey, buildXPostFocusKey } from '../utils/x-focus-key'
 import { resolveXProof, toXEvidence, XProofKind } from '../utils/x-proofs'
-import { buildXCompetitorTab, X_CREATORS_TAB, X_OVERVIEW_TAB } from '../utils/x-tab'
 import { buildCompetitor, buildIndicator, buildRound } from './x-util-fixtures'
 
 const post = (number: number, text: string) => ({
@@ -20,6 +27,8 @@ const signal = {
   quotePt: 'Caro demais',
   language: 'en',
   topic: 'Preço',
+  origin: XSignalOrigin.MENTION,
+  sourceUrl: 'https://x.com/someone/status/900',
 }
 
 const round = buildRound({
@@ -49,6 +58,7 @@ const round = buildRound({
 const indicators: XIndicators = {
   roundId: round.id,
   previousRoundId: null,
+  mentions: [],
   indicators: [buildIndicator({ key: 'competitor/Fathom/followers', value: 900, sample: 1 })],
   posts: [],
 }
@@ -57,12 +67,12 @@ const source = { round, indicators }
 
 describe('resolveXProof', () => {
   it.each([
-    [1, 'Company post', 'Fathom', buildXCompetitorTab('Fathom')],
-    [2, 'A mention', 'Fathom', buildXCompetitorTab('Fathom')],
-    [3, 'By Ana', 'Fathom', buildXCompetitorTab('Fathom')],
-    [4, 'A video', '@bia', X_CREATORS_TAB],
-    [5, 'A request', 'Categoria', X_OVERVIEW_TAB],
-  ])('shows where item %i comes from and where to open it', (number, text, owner, tab) => {
+    [1, 'Company post', 'Fathom', buildXCompanyDestination('Fathom', 'all-posts')],
+    [2, 'A mention', 'Fathom', buildXMentionsDestination('Fathom')],
+    [3, 'By Ana', 'Fathom', buildXPeopleDestination('Fathom')],
+    [4, 'A video', '@bia', X_CREATORS_DESTINATION],
+    [5, 'A request', 'Categoria', X_CATEGORY_DESTINATION],
+  ])('shows where item %i comes from and where to open it', (number, text, owner, destination) => {
     const [evidence] = toXEvidence([`https://twitter.com/someone/status/${number}`])
     const url = post(number, text).url
 
@@ -72,8 +82,31 @@ describe('resolveXProof', () => {
       date: '2026-05-10',
       owner,
       url,
-      tab,
+      destination,
       focusKey: buildXPostFocusKey(url),
+    })
+  })
+
+  it('gives no destination to a post of a person about another subject', () => {
+    const offTopic = buildRound({
+      competitors: [
+        buildCompetitor({
+          name: 'Fathom',
+          representatives: [
+            {
+              name: 'Ana',
+              url: null,
+              posts: [{ ...post(6, 'My weekend'), about: XPersonPostAbout.OTHER }],
+            },
+          ],
+        } as never),
+      ],
+    })
+    const [evidence] = toXEvidence([post(6, '').url])
+
+    expect(resolveXProof(evidence, { round: offTopic, indicators: undefined })).toMatchObject({
+      text: 'My weekend',
+      destination: null,
     })
   })
 
@@ -93,17 +126,55 @@ describe('resolveXProof', () => {
       quote: 'Too expensive',
       quotePt: 'Caro demais',
       topic: 'Preço',
+      target: null,
     })
   })
 
-  it('gives no tab to an indicator that no block shows', () => {
+  it.each([
+    [XSignalOrigin.REPLY, 1, buildXCompanyDestination('Fathom', 'all-posts')],
+    [XSignalOrigin.MENTION, 2, buildXMentionsDestination('Fathom')],
+    [XSignalOrigin.REPLY, 3, buildXPeopleDestination('Fathom')],
+  ])('takes a %s signal to the post it comes from (%i)', (origin, number, destination) => {
+    const sourceUrl = post(number, '').url
+    const withSource = buildRound({
+      competitors: round.competitors.map((competitor) => ({
+        ...competitor,
+        signals: [{ ...signal, origin, sourceUrl }],
+      })) as never,
+    })
+    const proof = resolveXProof(
+      {
+        kind: XEvidenceKind.SIGNAL,
+        source: XSignalDocumentSource.COMPETITOR,
+        competitor: 'Fathom',
+        id: 's1',
+      },
+      { round: withSource, indicators },
+    )
+
+    expect(proof).toMatchObject({
+      target: { destination, focusKey: buildXPostFocusKey(sourceUrl) },
+    })
+  })
+
+  it('gives no destination to an indicator that no block shows', () => {
     const key = 'all/signals/kind/complaint/count'
     const proof = resolveXProof(
       { kind: XEvidenceKind.INDICATOR, key },
       { round, indicators: { ...indicators, indicators: [buildIndicator({ key, value: 2 })] } },
     )
 
-    expect(proof).toMatchObject({ kind: XProofKind.INDICATOR, valueText: '2', tab: null })
+    expect(proof).toMatchObject({ kind: XProofKind.INDICATOR, valueText: '2', destination: null })
+  })
+
+  it('takes a creators topic count to the creators chapter', () => {
+    const key = 'creators/signals/topic/pre%C3%A7o/count'
+    const proof = resolveXProof(
+      { kind: XEvidenceKind.INDICATOR, key },
+      { round, indicators: { ...indicators, indicators: [buildIndicator({ key, value: 2 })] } },
+    )
+
+    expect(proof).toMatchObject({ destination: X_CREATORS_DESTINATION, valueText: '2' })
   })
 
   it('shows the name, value and sample of an indicator and the block that has it', () => {
@@ -114,7 +185,7 @@ describe('resolveXProof', () => {
       name: 'Seguidores · Fathom',
       valueText: '900',
       sample: 1,
-      tab: buildXCompetitorTab('Fathom'),
+      destination: buildXCompanyDestination('Fathom'),
       focusKey: buildXIndicatorFocusKey(key),
     })
   })
@@ -186,7 +257,7 @@ describe('resolveXProof with a post stored in two documents', () => {
       { ...sharedSource, competitor },
     ) as { owner: string }
 
-  it('opens the document of the competitor whose tab cites it', () => {
+  it('opens the document of the competitor that cites it', () => {
     expect(resolve(XEvidenceKind.POST, 7, 'tl;dv').owner).toBe('tl;dv')
     expect(resolve(XEvidenceKind.POST, 7, 'Fathom').owner).toBe('Fathom')
   })
@@ -197,7 +268,7 @@ describe('resolveXProof with a post stored in two documents', () => {
     expect(resolve(XEvidenceKind.VIDEO, 9).owner).toBe('@bia')
   })
 
-  it('prefers the tab of the competitor over the kind', () => {
+  it('prefers the company of the competitor over the kind', () => {
     expect(resolve(XEvidenceKind.POST, 8, 'Fathom').owner).toBe('Fathom')
   })
 })

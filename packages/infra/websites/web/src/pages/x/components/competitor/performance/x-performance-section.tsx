@@ -8,18 +8,18 @@ import { XGroupCut } from '@/pages/x/utils/x-groups'
 
 type XPerformanceSectionProps = {
   competitor: XCompetitor
+  hasYear?: boolean
 }
 
-export function XPerformanceSection({ competitor }: XPerformanceSectionProps) {
+export function XPerformanceSection({ competitor, hasYear = true }: XPerformanceSectionProps) {
   const { state, actions } = useXGroupCut(competitor.name)
 
   return (
     <section aria-label="O que rende e o que não rende" className="grid gap-3">
-      <h3 className="text-base font-bold">O que rende e o que não rende</h3>
       <XGroupCutPicker cut={state.cut} onSelect={actions.selectCut} />
       <XGroupTable competitor={competitor} cut={state.cut} />
       {state.cut === XGroupCut.DESTINATION && <XLinkDestination competitor={competitor} />}
-      <XYearQuarters competitor={competitor} />
+      {hasYear && <XYearQuarters competitor={competitor} />}
     </section>
   )
 }

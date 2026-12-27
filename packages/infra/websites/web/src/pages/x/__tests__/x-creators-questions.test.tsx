@@ -4,7 +4,7 @@ import { type XSignal, XSignalKind, XSignalOrigin } from '@/api/models/x-competi
 import { type XIndicator, XIndicatorUnit } from '@/api/models/x-indicators'
 import { XCreatorsQuestions } from '@/pages/x/components/creators/x-creators-questions'
 import { findXCreatorsTopicCountKey } from '@/pages/x/utils/x-creators'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import {
   buildCreator,
   buildCreatorsDocument,
@@ -29,6 +29,7 @@ function buildSignal(overrides: Partial<XSignal>): XSignal {
     date: '2026-11-03',
     sourceUrl: VIDEO_URL,
     brandReplied: null,
+    itemUrl: null,
     ...overrides,
   }
 }
@@ -97,7 +98,7 @@ describe('XCreatorsQuestions', () => {
     await user.click(screen.getByRole('button', { name: 'Abrir o vídeo de @bia' }))
 
     expect(screen.getByText('Entra um robô na sala?', { selector: 'blockquote p' })).toBeVisible()
-    expect(goTo).toHaveBeenCalledWith(X_CREATORS_TAB, 'post:202')
+    expect(goTo).toHaveBeenCalledWith(X_CREATORS_DESTINATION, 'post:202')
   })
 
   it('should say why there are no questions', () => {

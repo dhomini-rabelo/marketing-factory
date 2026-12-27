@@ -3,9 +3,7 @@ import type {
   XCollectionStatus,
   XLimits,
   XMetrics,
-  XOpening,
   XPost,
-  XPostFormat,
   XSearchStatus,
   XSignal,
   XSummaryItem,
@@ -62,8 +60,26 @@ export enum XGapStrength {
   WEAK = 'weak',
 }
 
+export enum XConclusionChapter {
+  MENTIONS = 'mentions',
+  PEOPLE = 'people',
+  POSTS = 'posts',
+  CATEGORY = 'category',
+  MOMENTS = 'moments',
+  CREATORS = 'creators',
+  GAPS = 'gaps',
+}
+
+export enum XCertainty {
+  HIGH = 'high',
+  MEDIUM = 'medium',
+  LOW = 'low',
+}
+
 export enum XEvidenceKind {
   POST = 'post',
+  PERSON_POST = 'person_post',
+  CATEGORY_POST = 'category_post',
   VIDEO = 'video',
   MENTION = 'mention',
   SIGNAL = 'signal',
@@ -116,7 +132,6 @@ export type XCreator = {
   type: XCreatorType
   typeReason: string
   angle: string | null
-  fitForUs: string | null
   videos: XCreatorVideo[]
 }
 
@@ -166,17 +181,48 @@ export type XCategoryRequest = {
   metricsApproximate: boolean
 }
 
+export type XCategoryPost = Pick<
+  XPost,
+  | 'url'
+  | 'publishedAt'
+  | 'text'
+  | 'textPt'
+  | 'textTruncated'
+  | 'language'
+  | 'theme'
+  | 'opening'
+  | 'format'
+  | 'metrics'
+  | 'metricsApproximate'
+>
+
+export type XCategoryTerm = {
+  term: string
+  language: XContentLanguage
+  quoteUrls: string[]
+}
+
 export type XCategoryDocument = {
   collectedAt: string
   status: XCollectionStatus
   searches: XCategorySearch[]
   signals: XSignal[]
+  posts: XCategoryPost[] | null
+  terms: XCategoryTerm[] | null
   requests: XCategoryRequest[]
   limits: XLimits
 }
 
 export type XEvidence =
-  | { kind: XEvidenceKind.POST | XEvidenceKind.VIDEO | XEvidenceKind.MENTION; url: string }
+  | {
+      kind:
+        | XEvidenceKind.POST
+        | XEvidenceKind.PERSON_POST
+        | XEvidenceKind.CATEGORY_POST
+        | XEvidenceKind.VIDEO
+        | XEvidenceKind.MENTION
+      url: string
+    }
   | {
       kind: XEvidenceKind.SIGNAL
       source: XSignalDocumentSource
@@ -186,9 +232,11 @@ export type XEvidence =
   | { kind: XEvidenceKind.INDICATOR; key: string }
 
 export type XConclusion = {
+  chapter: XConclusionChapter | null
   title: string
   support: string
-  forUs: string
+  certainty: XCertainty | null
+  certaintyReason: string | null
   limit: string
   evidence: XEvidence[]
 }
@@ -197,62 +245,23 @@ export type XGap = {
   title: string
   why: string
   strength: XGapStrength
+  couldBeWrong: string | null
   evidence: XEvidence[]
 }
 
-export type XAgendaItem = {
+export type XSaturatedItem = {
   title: string
-  format: XPostFormat
-  durationSeconds: number | null
-  opening: XOpening
-  successSignal: string
+  why: string
   evidence: XEvidence[]
-}
-
-export type XScriptScene = {
-  startSecond: number
-  endSecond: number
-  image: string
-  line: string
-}
-
-export type XScript = {
-  agendaIndex: number
-  scenes: XScriptScene[]
-  measure: string
-  toCheck: string[]
-}
-
-export type XAvoidItem = {
-  title: string
-  reason: string
-  evidence: XEvidence[]
-}
-
-export type XCreatorToContact = {
-  handle: string
-  reason: string
-  approach: string
-  caution: string | null
-}
-
-export type XConversation = {
-  url: string
-  reason: string
-  draftReply: string
-  caution: string | null
 }
 
 export type XSynthesisDocument = {
   writtenAt: string
   conclusions: XConclusion[]
+  publicQuotes: string[] | null
   promiseGap: string | null
   gaps: XGap[]
-  agenda: XAgendaItem[]
-  scripts: XScript[]
-  avoid: XAvoidItem[]
-  creatorsToContact: XCreatorToContact[]
-  conversations: XConversation[]
+  saturated: XSaturatedItem[] | null
 }
 
 export type XRoundDocumentData = {

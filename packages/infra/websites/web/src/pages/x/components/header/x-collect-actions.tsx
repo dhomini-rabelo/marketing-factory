@@ -20,8 +20,8 @@ export function XCollectActions({ rounds }: XCollectActionsProps) {
   const choice = chooseXPrompt(rounds, { startNew: false })
 
   return (
-    <div data-secao="coleta" className="flex flex-wrap items-start gap-3 sm:ml-auto">
-      <div>
+    <div data-secao="coleta" className="grid w-full grid-cols-2 items-start gap-3 sm:ml-auto sm:flex sm:w-auto">
+      <div className="min-w-0 sm:w-56">
         {isDisabled ? (
           <XDisabledCopyButton label="Copiar prompt" />
         ) : (

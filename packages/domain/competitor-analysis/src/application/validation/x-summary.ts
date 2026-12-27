@@ -3,6 +3,7 @@ import type { XInput } from '@domain/competitor-analysis/application/types/x-inp
 import { toXReferenceKey } from '@domain/competitor-analysis/application/utils/x-url'
 import {
   checkItemsLimit,
+  checkOptionalText,
   checkTextField,
 } from '@domain/competitor-analysis/application/validation/field-issues'
 import {
@@ -20,9 +21,10 @@ export function checkXEvidenceUrls(input: {
   field: string
   urls: string[]
   maxItems: number
+  maxUrlLength?: number
   knownKeys: Set<string>
 }): (FieldIssue | null)[] {
-  const { field, urls, maxItems, knownKeys } = input
+  const { field, urls, maxItems, maxUrlLength = X_MAX_LENGTH.LINK, knownKeys } = input
 
   return [
     checkXMinItems({ field, count: urls.length, minItems: 1 }),
@@ -31,6 +33,7 @@ export function checkXEvidenceUrls(input: {
       const urlField = `${field}[${index}]`
 
       return (
+        checkTextField({ field: urlField, value: url, maxLength: maxUrlLength }) ??
         checkXLink({ field: urlField, value: url }) ??
         checkXReference({ field: urlField, isKnown: knownKeys.has(toXReferenceKey(url)) })
       )
@@ -54,7 +57,7 @@ export function checkXSummary(input: {
         value: item.claim,
         maxLength: X_MAX_LENGTH.INTERPRETATION,
       }),
-      checkTextField({
+      checkOptionalText({
         field: `summary[${index}].useForUs`,
         value: item.useForUs,
         maxLength: X_MAX_LENGTH.INTERPRETATION,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { XMissingReason, XStage, XStageStatus } from '@/api/models/x'
 import { XIndicatorNote, XIndicatorUnit } from '@/api/models/x-indicators'
 
 import {
@@ -13,8 +14,15 @@ import {
   X_YIELD_HINT,
 } from '../utils/format-x-number'
 import { formatXDate } from '../utils/format-x-date'
-import { countXCollectDays, describeXCollectTime, X_COLLECT_RISK } from '../utils/x-collect-time'
-import { buildIndicator, COMPETITOR_NAMES } from './x-util-fixtures'
+import { formatXPosition } from '../utils/x-posts'
+import {
+  countXCollectDays,
+  countXMissingCollectDays,
+  describeXCollectTime,
+  X_COLLECT_RISK,
+} from '../utils/x-collect-time'
+import { buildCoverage, buildPostIndicator } from './x-competitor-fixtures'
+import { buildIndicator, buildStages, COMPETITOR_NAMES } from './x-util-fixtures'
 
 describe('X numbers', () => {
   it('writes an unknown value as not shown, never as zero or a dash', () => {
@@ -87,17 +95,77 @@ describe('X dates and collect time', () => {
     expect(formatXDate('2020-05')).toBe('05/2020')
   })
 
-  it('takes up to 9 days with 6 competitors, rounding up', () => {
-    expect(countXCollectDays(6)).toBe(9)
-    expect(countXCollectDays(1)).toBe(3)
+  it('takes up to 13 days with 6 competitors, rounding up', () => {
+    expect(countXCollectDays(6)).toBe(13)
+    expect(countXCollectDays(1)).toBe(4)
+  })
+
+  it('counts only the stages that are still missing', () => {
+    const pilot = {
+      name: 'tl;dv',
+      reason: XMissingReason.PARTIAL,
+      stages: {
+        ...buildStages(XStageStatus.DONE),
+        [XStage.REPUTATION]: XStageStatus.NOT_STARTED,
+        [XStage.PEOPLE]: XStageStatus.INTERRUPTED,
+      },
+    }
+
+    expect(
+      countXMissingCollectDays({
+        competitors: [pilot],
+        creators: null,
+        category: null,
+        synthesis: null,
+      }),
+    ).toBe(2)
+  })
+
+  it('counts everything in a round with nothing saved', () => {
+    const competitors = COMPETITOR_NAMES.map((name) => ({
+      name,
+      reason: XMissingReason.NOT_SAVED,
+      stages: null,
+    }))
+
+    expect(COMPETITOR_NAMES).toHaveLength(6)
+    expect(
+      countXMissingCollectDays({
+        competitors,
+        creators: XMissingReason.NOT_SAVED,
+        category: XMissingReason.NOT_SAVED,
+        synthesis: XMissingReason.NOT_SAVED,
+      }),
+    ).toBe(13)
   })
 
   it('starts by the first competitor and warns about the account risk', () => {
     expect(describeXCollectTime(COMPETITOR_NAMES)).toBe(
-      'Primeiro o piloto: só tl;dv, 2 dias. Depois, até 9 dias, com até 300 posts por dia.',
+      'Primeiro o piloto: só tl;dv, 2 dias. Depois, até 13 dias, com até 300 posts por dia.',
     )
     expect(X_COLLECT_RISK).toBe(
       'Ir devagar não garante que o X não bloqueie ou suspenda a conta.',
     )
+  })
+})
+
+describe('X post position', () => {
+  const indicator = (quarter: 1 | 3, quarterRank: number) =>
+    buildPostIndicator(1, { quarter, quarterRank })
+
+  it('names the months of the quarter instead of its number', () => {
+    expect(formatXPosition(indicator(3, 1), buildCoverage(3))).toBe(
+      'Post com mais interação de jun a set de 2026',
+    )
+  })
+
+  it('keeps both years when the quarter crosses them and ranks the other posts', () => {
+    expect(formatXPosition(indicator(1, 2), buildCoverage(1))).toBe(
+      '2º post com mais interação de dez de 2025 a mar de 2026',
+    )
+  })
+
+  it('falls back to the quarter number without the searched dates', () => {
+    expect(formatXPosition(indicator(3, 1))).toBe('Post com mais interação no trimestre 3')
   })
 })

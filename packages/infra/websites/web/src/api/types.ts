@@ -23,7 +23,7 @@ export type SeoRoundsResponse = { rounds: SeoRoundSummary[] }
 export type TiktokRoundsResponse = { rounds: TiktokRoundSummary[] }
 
 export type SearchSnapshotsResponse = { snapshots: SearchSnapshotSummary[] }
-export type XRoundsResponse = { rounds: XRoundSummary[] }
+export type XRoundsResponse = { collectionFormat: number; rounds: XRoundSummary[] }
 
 export type CompetitorsApprovalResponse = { approval: CompetitorApproval }
 

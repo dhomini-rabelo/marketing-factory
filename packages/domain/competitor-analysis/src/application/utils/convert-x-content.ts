@@ -35,6 +35,7 @@ export function convertXSignals(
     sourceUrl: THIRD_PARTY_SIGNAL_ORIGINS.includes(signal.origin)
       ? toXThirdPartyUrl(signal.sourceUrl)
       : signal.sourceUrl,
+    itemUrl: signal.itemUrl === null ? null : toXThirdPartyUrl(signal.itemUrl),
   }))
 }
 

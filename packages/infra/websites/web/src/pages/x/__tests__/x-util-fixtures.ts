@@ -1,4 +1,9 @@
-import type { XSynthesisDocument } from '@/api/models/x-round-document'
+import {
+  XCertainty,
+  type XConclusion,
+  XConclusionChapter,
+  type XSynthesisDocument,
+} from '@/api/models/x-round-document'
 import {
   type XRound,
   type XRoundSummary,
@@ -44,10 +49,35 @@ export function buildCompetitor(overrides: Partial<XCompetitor> = {}): XCompetit
     mentions: [],
     representatives: [],
     signals: [],
-    profile: { url: null },
+    summary: [],
+    themes: [],
+    events: [],
+    brandReplySearch: null,
+    period: { start: '2025-12-02', end: '2026-12-01' },
+    recent: {
+      start: null,
+      end: null,
+      oldestPostRead: null,
+      reachedLimit: false,
+      wasInterrupted: false,
+      isContinuous: true,
+    },
+    representativeSearch: { queries: [], profilesOpened: 0 },
     limits: { postsSeen: 0, notes: null, missing: [] },
     positioning: { promise: null, audience: null, proof: null, difference: null },
     ...overrides,
+    profile: {
+      url: null,
+      website: null,
+      joinedAt: null,
+      followers: null,
+      following: null,
+      totalPosts: null,
+      countsApproximate: false,
+      handleSource: null,
+      handleEvidence: null,
+      ...overrides.profile,
+    },
   } as XCompetitor
 }
 
@@ -93,17 +123,24 @@ export function buildRound(overrides: Partial<XRound> = {}): XRound {
   }
 }
 
+export const HEADLINE_CONCLUSION: XConclusion = {
+  title: 'Conclusão do alto do capítulo',
+  support: 'Apoio do alto',
+  chapter: XConclusionChapter.POSTS,
+  certainty: XCertainty.MEDIUM,
+  certaintyReason: 'Amostra pequena',
+  limit: 'Limite do alto',
+  evidence: [],
+}
+
 export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSynthesisDocument {
   return {
     writtenAt: '2026-12-20T12:00:00.000Z',
     conclusions: [],
+    publicQuotes: [],
     promiseGap: null,
     gaps: [],
-    agenda: [],
-    scripts: [],
-    avoid: [],
-    creatorsToContact: [],
-    conversations: [],
+    saturated: [],
     ...overrides,
   }
 }

@@ -72,6 +72,12 @@ function rowOf(section: HTMLElement, label: string) {
 }
 
 describe('X overview: what performs above the normal', () => {
+  it('titles the block below the heading of the chapter part', async () => {
+    const section = await renderPerformance()
+
+    expect(within(section).getByRole('heading', { level: 4, name: 'O que rende acima do normal' })).toBeVisible()
+  })
+
   it('orders the openings by yield, keeping the ones seen only among the strongest', async () => {
     const section = await renderPerformance()
 

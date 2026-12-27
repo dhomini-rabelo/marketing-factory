@@ -1,3 +1,9 @@
+import { cn } from '@/layout/utils/styles'
+import {
+  X_EMPTY_CARD_CLASS_NAME,
+  X_TABLE_HEAD_CELL_CLASS_NAME,
+} from '@/pages/x/components/competitor/x-table-class-names'
+import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { XStage } from '@/api/models/x'
 import { XReason } from '@/pages/x/components/common/x-reason'
@@ -21,7 +27,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
   const { indicators } = useXRound()
 
   if (!indicators) {
-    return <p className="text-ink-2">{X_LOAD_FAILED}</p>
+    return <p className={X_EMPTY_CARD_CLASS_NAME}>{X_LOAD_FAILED}</p>
   }
 
   const rows = listXGroupRows(competitor, cut, indicators)
@@ -29,21 +35,22 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
   if (rows.length === 0) {
     const stage = competitor.stages[XStage.RECENT]
 
-    return <XReason field="groups" stage={stage} limits={competitor.limits} />
+    return <XReason field="groups" stage={stage} limits={competitor.limits} isCard />
   }
 
   const scale = getXYieldScale(rows)
 
   return (
-    <div className="overflow-x-auto rounded-2 bg-card shadow-1">
-      <table className="w-full text-[13px] max-sm:block">
+    <XTableCard>
+      <div className="overflow-x-auto">
+      <table className="w-full text-[12.5px] max-sm:block">
         <thead className="max-sm:sr-only">
-          <tr className="text-left text-xs text-ink-2">
-            <th scope="col" className="px-3.5 py-2">
+          <tr className="text-left">
+            <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'pl-3.5')}>
               {X_GROUP_CUTS[cut].label}
             </th>
             {X_GROUP_COLUMNS.map(({ measure, label }) => (
-              <th key={measure} scope="col" className="px-2.5 py-2">
+              <th key={measure} scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'px-2.5')}>
                 {label}
               </th>
             ))}
@@ -55,6 +62,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
           ))}
         </tbody>
       </table>
-    </div>
+      </div>
+    </XTableCard>
   )
 }

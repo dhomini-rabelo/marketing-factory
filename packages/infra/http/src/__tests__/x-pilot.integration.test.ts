@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { CompetitorHttp } from '@infra/http/presenters/competitor-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
@@ -8,6 +9,7 @@ import type {
 } from '@infra/http/presenters/x-round-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import { buildXFilledCompetitor } from '@infra/http/__tests__/utils/x-document-payloads'
 import {
   buildXCompetitor,
   buildXPost,
@@ -35,6 +37,11 @@ const oldStrongPost = buildXPost({
   likes: 1000,
   source: 'search',
 })
+
+const oldPartialCollection = readFileSync(
+  new URL('./fixtures/x-tldv-partial.json', import.meta.url),
+  'utf8',
+)
 
 const validProject = {
   name: 'Demo',
@@ -207,6 +214,94 @@ describe('x routes pilot', () => {
     })
     expect(rankedPost?.multiple).toBeCloseTo(1000 / 60, 1)
     expect(findMedian(indicators.body)).toEqual(before)
+  })
+
+  function saveOldCollection() {
+    app.database
+      .prepare(
+        'INSERT INTO x_round_competitors (id, round_id, normalized_name, name, data, saved_at) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      .run('tldv-old', roundId, 'tl;dv', 'tl;dv', oldPartialCollection, '2026-12-26T18:05:41.710Z')
+  }
+
+  function completeReputationAndPeople(old: XCompetitorHttp) {
+    const filled = buildXFilledCompetitor(period)
+    const [{ speaker, brandResponse }] = filled.mentions
+    const eventId = 'launch'
+
+    return {
+      ...old,
+      stages: { ...old.stages, reputation: 'done', people: 'done' },
+      posts: old.posts.map((post) => ({ ...post, isReply: post.source === 'search' })),
+      mentions: old.mentions.map((mention, index) => ({
+        ...mention,
+        speaker,
+        brandResponse,
+        eventId: index === 0 ? eventId : null,
+      })),
+      mentionSearches: old.mentionSearches.map((search) => ({
+        ...search,
+        purpose: 'brand',
+        start: period.start,
+        end: period.end,
+        reachedLimit: false,
+        outcome: 'found',
+      })),
+      brandReplySearch: {
+        query: 'from:tldview filter:replies',
+        start: period.start,
+        end: period.end,
+        status: 'done',
+        resultsRead: 0,
+        valid: 0,
+        reachedLimit: false,
+        outcome: 'confirmed_empty',
+      },
+      events: [
+        {
+          id: eventId,
+          kind: 'launch',
+          date: old.mentions[0].publishedAt,
+          title: 'Lançamento citado nas menções',
+          evidenceUrls: [old.mentions[0].url],
+        },
+      ],
+      representatives: filled.representatives,
+      representativeSearch: { queries: ['tl;dv founder'], profilesOpened: 3 },
+    }
+  }
+
+  it('resumes an old collection by completing reputation and people without losing the posts', async () => {
+    saveOldCollection()
+    const old = (await readCompetitor()).body
+
+    expect(old.stages).toMatchObject({ reputation: 'not_started', people: 'not_started' })
+
+    const resumed = await sendJson({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: competitorPath(),
+      body: completeReputationAndPeople(old),
+    })
+
+    expect(resumed).toMatchObject({ status: 200, body: {} })
+
+    const competitor = (await readCompetitor()).body
+
+    expect(competitor.stages).toMatchObject({ reputation: 'done', people: 'done' })
+    expect(competitor.posts).toEqual(
+      old.posts.map((post) => ({ ...post, isReply: post.source === 'search' })),
+    )
+    expect(competitor.signals).toEqual(old.signals)
+    expect(competitor.mentions.map(({ url }) => url)).toEqual(old.mentions.map(({ url }) => url))
+    expect(competitor.mentions[0]).toMatchObject({
+      speaker: { relation: 'customer' },
+      brandResponse: { status: 'none_public' },
+      eventId: 'launch',
+    })
+    expect(competitor.events.map(({ id }) => id)).toEqual(['launch'])
+    expect(competitor.representatives.map(({ handle }) => handle)).toEqual(['raphael'])
+    expect((await readRound()).body.savedCompetitorsCount).toBe(1)
   })
 
   it('replaces the competitor when it is saved again', async () => {

@@ -1,9 +1,10 @@
 import { UseCase, createID } from '@domain/base'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCompetitorInput } from '@domain/competitor-analysis/application/types/x-competitor-input'
 import { findXExpectedCompetitor } from '@domain/competitor-analysis/application/use-cases/x/find-x-expected-competitor'
 import { resolveXRound } from '@domain/competitor-analysis/application/use-cases/x/resolve-x-round'
 import { convertXCompetitor } from '@domain/competitor-analysis/application/use-cases/x/save-x-competitor/convert-x-competitor'
+import { fillXCompetitorDefaults } from '@domain/competitor-analysis/application/utils/fill-x-competitor-defaults'
 import { listXSignalTopics } from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
 import { validateXCompetitor } from '@domain/competitor-analysis/application/validation/x-competitor/validate-x-competitor'
 import {
@@ -15,7 +16,7 @@ interface Payload {
   projectId: string
   roundId: string
   name: string
-  data: XInput<XCompetitorDocument>
+  data: XCompetitorInput
 }
 
 type Response = {
@@ -36,7 +37,7 @@ export class SaveXCompetitorUseCase implements UseCase<Payload, Response> {
     const documents = await this.repos.xRound.listDocuments(round.id)
 
     const data = convertXCompetitor({
-      data: payload.data,
+      data: fillXCompetitorDefaults(payload.data),
       savedDocuments: savedCompetitors.map((item) => item.props.data),
     })
 

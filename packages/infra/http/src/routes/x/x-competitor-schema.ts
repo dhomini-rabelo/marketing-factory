@@ -3,6 +3,9 @@ import {
   xFlag,
   xLimitsSchema,
   xMetricsSchema,
+  xNullishFlag,
+  xNullishNumber,
+  xNullishText,
   xNumber,
   xOptionalNumber,
   xOptionalText,
@@ -38,6 +41,7 @@ const stagesSchema = z.object({
   inside: xText,
   conversations: xText,
   mentions: xText,
+  reputation: xNullishText,
   people: xText,
 })
 
@@ -96,6 +100,15 @@ const postSchema = z.object({
   promise: xOptionalText,
   whyItWorked: xOptionalText,
   video: xVideoSchema.nullable(),
+  isReply: xNullishFlag,
+  replyTo: z
+    .object({
+      url: xText,
+      text: xNullishText,
+      textPt: xNullishText,
+      publishedAt: xNullishText,
+    })
+    .nullish(),
 })
 
 const mentionSchema = z.object({
@@ -108,13 +121,42 @@ const mentionSchema = z.object({
   rivals: xTextList,
   metrics: xMetricsSchema,
   metricsApproximate: xFlag,
+  speaker: z.object({ interest: xText, relation: xText, evidence: xNullishText }).nullish(),
+  switch: z
+    .object({ from: xText, to: xNullishText, reason: xNullishText, status: xText })
+    .nullish(),
+  brandResponse: z
+    .object({
+      status: xText,
+      by: xNullishText,
+      date: xNullishText,
+      url: xNullishText,
+      text: xNullishText,
+      textPt: xNullishText,
+    })
+    .nullish(),
+  eventId: xNullishText,
 })
 
-const mentionSearchSchema = z.object({
+const brandReplySearchSchema = z.object({
   query: xText,
   status: xText,
   resultsRead: xNumber,
   valid: xNumber,
+  start: xNullishText,
+  end: xNullishText,
+  reachedLimit: xNullishFlag,
+  outcome: xNullishText,
+})
+
+const mentionSearchSchema = brandReplySearchSchema.extend({ purpose: xNullishText })
+
+const eventSchema = z.object({
+  id: xText,
+  kind: xText,
+  date: xText,
+  title: xText,
+  evidenceUrls: xTextList,
 })
 
 const positioningClaimSchema = z.object({ text: xText, evidenceUrls: xTextList }).nullable()
@@ -126,14 +168,36 @@ const positioningSchema = z.object({
   difference: positioningClaimSchema,
 })
 
-const representativePostSchema = postSchema.pick({
-  url: true,
-  publishedAt: true,
-  text: true,
-  textTruncated: true,
-  format: true,
-  metrics: true,
-  metricsApproximate: true,
+const representativePostSchema = postSchema
+  .pick({
+    url: true,
+    publishedAt: true,
+    text: true,
+    textTruncated: true,
+    format: true,
+    metrics: true,
+    metricsApproximate: true,
+  })
+  .extend({
+    source: xNullishText,
+    about: xNullishText,
+    textPt: xNullishText,
+    theme: xNullishText,
+    opening: xNullishText,
+    language: xNullishText,
+    isThread: xNullishFlag,
+    video: xVideoSchema.nullish(),
+    opened: xNullishFlag,
+    repliesRead: xNullishNumber,
+    whyItWorked: xNullishText,
+  })
+
+const personReadingSchema = z.object({
+  start: xText,
+  end: xText,
+  originalsRead: xNumber,
+  reachedLimit: xFlag,
+  isContinuous: xFlag,
 })
 
 const representativeSchema = z.object({
@@ -148,6 +212,8 @@ const representativeSchema = z.object({
   evidence: xText,
   evidenceUrl: xOptionalText,
   foundVia: xText,
+  roleType: xNullishText,
+  reading: personReadingSchema.nullish(),
   posts: z.array(representativePostSchema),
 })
 
@@ -165,6 +231,8 @@ export const xCompetitorBodySchema = z.object({
   signals: z.array(xSignalSchema),
   mentions: z.array(mentionSchema),
   mentionSearches: z.array(mentionSearchSchema),
+  brandReplySearch: brandReplySearchSchema.nullish(),
+  events: z.array(eventSchema).nullish(),
   positioning: positioningSchema,
   summary: z.array(xSummaryItemSchema),
   representatives: z.array(representativeSchema),

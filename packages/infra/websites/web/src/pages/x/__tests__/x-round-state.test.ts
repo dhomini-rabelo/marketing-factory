@@ -93,7 +93,17 @@ describe('getXBanner', () => {
       competitors: [
         buildCompetitor({
           mentionSearches: [
-            { query: 'tldv', status: XSearchStatus.INTERRUPTED, resultsRead: 1, valid: 0 },
+            {
+              query: 'tldv',
+              status: XSearchStatus.INTERRUPTED,
+              resultsRead: 1,
+              valid: 0,
+              purpose: null,
+              start: null,
+              end: null,
+              reachedLimit: null,
+              outcome: null,
+            },
           ],
         }),
       ],
@@ -105,7 +115,7 @@ describe('getXBanner', () => {
   it('lists the missing stages while the pilot runs', () => {
     expect(getXBanner(runningPilot, [runningPilot])).toEqual({
       kind: XBannerKind.PILOT_RUNNING,
-      text: 'Piloto em andamento: faltam menções, quem fala pela empresa do tl;dv.',
+      text: 'Piloto em andamento. Ainda falta ler, sobre o tl;dv: menções e quem fala pela empresa.',
     })
   })
 
@@ -161,10 +171,6 @@ describe('describeXEmptyCreators', () => {
         status: XSearchStatus.INTERRUPTED,
       })),
     }) as unknown as XCreatorsDocument
-
-  it('says they were not collected yet', () => {
-    expect(describeXEmptyCreators(null)).toBe('Ainda não coletado')
-  })
 
   it('treats an empty complete search as a result', () => {
     expect(describeXEmptyCreators(creators(XCollectionStatus.COMPLETE, 0))).toBe(

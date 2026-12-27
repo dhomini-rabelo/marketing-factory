@@ -1,6 +1,6 @@
 import { FieldIssue } from '@domain/projects'
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCategoryInput } from '@domain/competitor-analysis/application/types/x-category-input'
 import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-url'
 import {
   checkItemsLimit,
@@ -16,6 +16,10 @@ import {
   checkXPostUrl,
   checkXUnique,
 } from '@domain/competitor-analysis/application/validation/x-fields'
+import {
+  checkXCategoryPosts,
+  checkXCategoryTerms,
+} from '@domain/competitor-analysis/application/validation/x-category/posts-and-terms'
 import { checkXLimits } from '@domain/competitor-analysis/application/validation/x-limits'
 import { checkXMetrics } from '@domain/competitor-analysis/application/validation/x-metrics'
 import {
@@ -29,19 +33,18 @@ import {
 import { checkXSignals } from '@domain/competitor-analysis/application/validation/x-signals'
 import { XSignalOrigin } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
-  XCategoryDocument,
   XCategorySearchKind,
   XContentLanguage,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
-const EXPECTED_SEARCHES = 6
-const MAX_SIGNALS = 80
+const EXPECTED_SEARCHES = 8
+const MAX_SIGNALS = 120
 const MAX_REQUESTS = 40
 const REQUEST_WINDOW_DAYS = 30
 const ISO_DATE_LENGTH = 10
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
 
-type Document = XInput<XCategoryDocument>
+type Document = XCategoryInput
 
 export function validateXCategory(input: { data: Document; topicsInUse: string[] }): void {
   const { data, topicsInUse } = input
@@ -61,7 +64,9 @@ export function validateXCategory(input: { data: Document; topicsInUse: string[]
       maxItems: MAX_SIGNALS,
       isKnownSource: () => true,
     }),
+    ...checkXCategoryPosts(data.posts),
     ...checkRequests(data),
+    ...checkXCategoryTerms(data),
     ...checkXLimits(data.limits),
   ])
 }

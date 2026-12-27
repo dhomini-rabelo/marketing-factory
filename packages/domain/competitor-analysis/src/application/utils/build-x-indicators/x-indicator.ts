@@ -1,3 +1,4 @@
+import type { XMentionGroup } from '@domain/competitor-analysis/application/utils/get-x-mention-group'
 import type { XCompetitorData } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import type { XRoundDocument } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
@@ -34,6 +35,12 @@ export type XPostIndicator = {
   ageDays: number
   interactionsPerThousandViews: number | null
   amongStrongest: boolean
+}
+
+export type XMentionIndicator = {
+  competitor: string
+  url: string
+  group: XMentionGroup
 }
 
 export type XIndicatorsReading = {

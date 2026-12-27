@@ -3,7 +3,7 @@ import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XQuote } from '@/pages/x/components/common/x-quote'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 
 type XCreatorsQuestionVideoProps = {
   url: string
@@ -28,7 +28,7 @@ export function XCreatorsQuestionVideo({ url, signals, handle }: XCreatorsQuesti
         <button
           type="button"
           className="justify-self-start font-semibold text-brand underline"
-          onClick={() => goTo(X_CREATORS_TAB, buildXPostFocusKey(url))}
+          onClick={() => goTo(X_CREATORS_DESTINATION, buildXPostFocusKey(url))}
         >
           Abrir o vídeo de @{handle}
         </button>

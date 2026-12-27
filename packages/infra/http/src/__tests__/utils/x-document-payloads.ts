@@ -63,6 +63,7 @@ export function buildXSignal(input: {
     date: '2026-12-10',
     sourceUrl,
     brandReplied,
+    itemUrl: null,
   }
 }
 
@@ -115,6 +116,17 @@ export function buildXFilledCompetitor(period: XPeriod) {
         rivals: ['Otter.ai'],
         metrics,
         metricsApproximate: false,
+        speaker: { interest: 'none_declared', relation: 'customer', evidence: null },
+        switch: null,
+        brandResponse: {
+          status: 'none_public',
+          by: null,
+          date: null,
+          url: null,
+          text: null,
+          textPt: null,
+        },
+        eventId: null,
       },
     ],
     representatives: [
@@ -130,6 +142,14 @@ export function buildXFilledCompetitor(period: XPeriod) {
         evidence: 'A empresa o apresenta como fundador',
         evidenceUrl: buildXPostUrl('tldview', '105'),
         foundVia: 'read_posts',
+        roleType: 'founder',
+        reading: {
+          start: period.start,
+          end: period.end,
+          originalsRead: 1,
+          reachedLimit: false,
+          isContinuous: true,
+        },
         posts: [
           {
             url: REPRESENTATIVE_POST_URL,
@@ -139,6 +159,17 @@ export function buildXFilledCompetitor(period: XPeriod) {
             format: 'text',
             metrics,
             metricsApproximate: false,
+            source: 'recent',
+            about: 'product',
+            textPt: 'Como construímos o tl;dv',
+            theme: null,
+            opening: 'other',
+            language: 'en',
+            isThread: false,
+            video: null,
+            opened: false,
+            repliesRead: 0,
+            whyItWorked: null,
           },
         ],
       },
@@ -147,7 +178,7 @@ export function buildXFilledCompetitor(period: XPeriod) {
 }
 
 function buildXCreatorSearches() {
-  return Array.from({ length: 24 }, (_, index) => ({
+  return Array.from({ length: 16 }, (_, index) => ({
     query: `term ${Math.floor(index / 2) + 1} filter:videos`,
     half: (index % 2) + 1,
     status: 'done',
@@ -192,7 +223,6 @@ export function buildXCreators() {
         type: 'ai_curator',
         typeReason: 'Publica listas de ferramentas',
         angle: 'Listas curtas',
-        fitForUs: 'Público de times remotos',
         videos: [
           openedVideo,
           {
@@ -235,6 +265,8 @@ export function buildXCategory() {
     { kind: 'problem', language: 'pt' },
     { kind: 'problem', language: 'en' },
     { kind: 'problem', language: 'en' },
+    { kind: 'problem', language: 'pt' },
+    { kind: 'problem', language: 'en' },
     { kind: 'recent_request', language: 'pt' },
     { kind: 'recent_request', language: 'en' },
   ].map((search, index) => ({
@@ -252,6 +284,22 @@ export function buildXCategory() {
     signals: [
       buildXSignal({ id: 'g1', origin: 'category', sourceUrl: buildXPostUrl('dani', '960') }),
     ],
+    posts: [
+      {
+        url: buildXPostUrl('dani', '960'),
+        publishedAt: '2026-08-12',
+        text: 'I lose half of the meeting taking notes',
+        textPt: 'Perco metade da reunião anotando',
+        textTruncated: false,
+        language: 'en',
+        theme: 'Anotação manual',
+        opening: 'situation',
+        format: 'text',
+        metrics,
+        metricsApproximate: false,
+      },
+    ],
+    terms: [{ term: 'taking notes', language: 'en', quoteUrls: [buildXPostUrl('dani', '960')] }],
     requests: [
       {
         url: REQUEST_URL,
@@ -271,7 +319,7 @@ export function buildXCategory() {
 export function buildXSynthesis() {
   const evidence = [
     { kind: 'post', url: VIDEO_POST_URL },
-    { kind: 'post', url: REPRESENTATIVE_POST_URL },
+    { kind: 'person_post', url: REPRESENTATIVE_POST_URL },
     { kind: 'video', url: CREATOR_VIDEO_URL },
     { kind: 'mention', url: MENTION_URL },
     { kind: 'signal', source: 'competitor', competitor: 'tl;dv', id: 's1' },
@@ -286,47 +334,35 @@ export function buildXSynthesis() {
     writtenAt: X_COLLECTED_AT,
     conclusions: [
       {
+        chapter: 'posts',
         title: 'Vídeo curto vence',
         support: 'Os vídeos têm mais interações',
-        forUs: 'Gravar demos curtas',
+        certainty: 'medium',
+        certaintyReason: 'Só uma empresa lida',
         limit: 'Amostra pequena',
         evidence,
       },
+      {
+        chapter: 'category',
+        title: 'Pedem indicação',
+        support: 'Há pedido recente',
+        certainty: 'low',
+        certaintyReason: 'Um post só',
+        limit: 'Amostra pequena',
+        evidence: [{ kind: 'category_post', url: REQUEST_URL }],
+      },
     ],
+    publicQuotes: [MENTION_URL],
     promiseGap: 'Ninguém promete português',
     gaps: [
-      { title: 'Português', why: 'Há perguntas', strength: 'strong', evidence: documentSignals },
-    ],
-    agenda: [
       {
-        title: 'Demo em português',
-        format: 'video',
-        durationSeconds: 45,
-        opening: 'demo',
-        successSignal: 'Respostas com pergunta',
+        title: 'Português',
+        why: 'Há perguntas',
+        strength: 'strong',
+        couldBeWrong: 'A busca pode não ter achado a resposta',
         evidence: documentSignals,
       },
     ],
-    scripts: [
-      {
-        agendaIndex: 0,
-        scenes: [0, 1, 2].map((index) => ({
-          startSecond: index * 10,
-          endSecond: (index + 1) * 10,
-          image: 'Tela do produto',
-          line: 'Fala da cena',
-        })),
-        measure: 'Interações em 7 dias',
-        toCheck: ['Suporte a português'],
-      },
-    ],
-    avoid: [{ title: 'Sorteio', reason: 'Atrai quem não compra', evidence: documentSignals }],
-    creatorsToContact: [
-      { handle: CREATOR_HANDLE, reason: 'Fala do tema', approach: 'Responder', caution: null },
-    ],
-    conversations: [
-      { url: REQUEST_URL, reason: 'Pede indicação', draftReply: 'Posso ajudar', caution: null },
-      { url: MENTION_URL, reason: 'Compara', draftReply: 'Obrigado', caution: 'Não vender' },
-    ],
+    saturated: [{ title: 'Sorteio', why: 'Todas fazem', evidence: documentSignals }],
   }
 }

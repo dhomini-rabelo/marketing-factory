@@ -26,6 +26,7 @@ function buildSignal(id: string, topic: string): XSignal {
     date: '2026-05-11',
     sourceUrl: `https://x.com/someone/status/${id}`,
     brandReplied: null,
+    itemUrl: null,
   }
 }
 
@@ -79,6 +80,14 @@ function cellsOf(row: HTMLElement) {
 }
 
 describe('X overview: what the audience says about each one', () => {
+  it('names the block without repeating a title above the audience replies', async () => {
+    const section = await renderAudience()
+
+    expect(
+      within(section).queryByRole('heading', { name: 'O que o público diz de cada um' }),
+    ).not.toBeInTheDocument()
+  })
+
   it('ranks the topics said about the competitors and leads with the most frequent', async () => {
     const section = await renderAudience()
     await within(section).findByRole('table')
@@ -88,20 +97,21 @@ describe('X overview: what the audience says about each one', () => {
       .map((header) => header.textContent)
 
     expect(labels).toEqual(['Bot na reunião', 'Preço', 'Total'])
-    expect(section).toHaveTextContent('Bot na reunião é o assunto mais frequente: 4 sinais.')
-    expect(section).toHaveTextContent('6 sinais · clique num número para ler as frases')
+    expect(section).toHaveTextContent('Bot na reunião é o assunto mais frequente: 4 respostas.')
+    expect(section).toHaveTextContent('6 respostas · clique num número para ler as frases')
   })
 
-  it('totals each topic and each competitor, keeping the focus target of the proofs', async () => {
-    const section = await renderAudience()
+  it('totals each topic and each competitor, counting only replies, never mentions', async () => {
+    const mention = { ...buildSignal('9', 'Preço'), origin: XSignalOrigin.MENTION }
+    const section = await renderAudience([
+      { ...tldv, signals: [...tldv.signals, mention] },
+      fathom,
+    ])
     await within(section).findByRole('table')
 
     expect(cellsOf(rowOf(section, 'Preço')).at(-1)).toBe('2')
     expect(cellsOf(rowOf(section, 'Total')).slice(0, 2)).toEqual(['3', '3'])
     expect(cellsOf(rowOf(section, 'Total')).at(-1)).toBe('6')
-    expect(
-      section.querySelector('[data-indicator="all/signals/topic/Pre%C3%A7o/count"]'),
-    ).toHaveTextContent('2')
   })
 
   it('opens exactly the phrases counted in the cell, whatever the case of the topic', async () => {
@@ -123,11 +133,11 @@ describe('X overview: what the audience says about each one', () => {
     )
 
     expect(screen.getByRole('dialog', { name: 'Preço · Fathom' })).toHaveTextContent(
-      '3 sinais gravados, nenhum sobre este assunto',
+      'Respostas gravadas: 3, nenhuma sobre este assunto',
     )
   })
 
-  it('never shows zero for a competitor that was not collected', async () => {
+  it('keeps a competitor that was not collected out of the columns and names it below', async () => {
     const skipped = buildCompetitor({
       name: 'Otter',
       stages: buildStages(XStageStatus.DONE, {
@@ -140,8 +150,9 @@ describe('X overview: what the audience says about each one', () => {
 
     const cells = cellsOf(rowOf(section, 'Preço'))
 
-    expect(cells[2]).toBe('–ainda não coletado')
-    expect(cells[3]).toBe('–ainda não coletado')
+    expect(cells).toHaveLength(3)
+    expect(within(section).queryByRole('columnheader', { name: /Otter|Grain/ })).not.toBeInTheDocument()
+    expect(within(section).getByText(/^Faltam: .*Otter/)).toBeVisible()
     expect(within(section).queryByRole('button', { name: /Otter|Grain/ })).not.toBeInTheDocument()
   })
 

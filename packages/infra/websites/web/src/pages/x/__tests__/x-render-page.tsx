@@ -21,7 +21,7 @@ export function buildCompetitorsList(
 }
 
 export function buildIndicators(overrides: Partial<XIndicators> = {}): XIndicators {
-  return { roundId: 'round-1', previousRoundId: null, indicators: [], posts: [], ...overrides }
+  return { roundId: 'round-1', previousRoundId: null, indicators: [], posts: [], mentions: [], ...overrides }
 }
 
 export function buildRoundRoutes(round: XRound, indicators = buildIndicators()): MockRoutes {
@@ -59,7 +59,7 @@ export function renderXRounds(rounds: XRound[], options: RenderRoundsOptions = {
   return renderXRoutes(
     Object.assign(
       {
-        [roundsRoute]: { body: { rounds: summaries } },
+        [roundsRoute]: { body: { collectionFormat: 2, rounds: summaries } },
         [competitorsRoute]: { body: buildCompetitorsList(approval) },
       },
       ...roundRoutes,

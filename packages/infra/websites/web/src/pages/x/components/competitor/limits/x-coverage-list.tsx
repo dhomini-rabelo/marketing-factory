@@ -20,7 +20,7 @@ export function XCoverageList({ competitor }: XCoverageListProps) {
     <div className="grid gap-2">
       <h4 className="font-bold">Cobertura da busca</h4>
       {isNotRead && (
-        <XReason field="coverage" stage={stages[XStage.BEST]} limits={limits} />
+        <XReason field="coverage" stage={stages[XStage.BEST]} limits={limits} isCard />
       )}
       {!isNotRead && (
         <ul aria-label="Cobertura da busca" className="grid gap-2 md:grid-cols-2">

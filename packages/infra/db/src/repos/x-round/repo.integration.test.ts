@@ -2,9 +2,12 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ID, createID } from '@domain/base'
 import {
   XCollectionStatus,
+  XCompetitorDocument,
   XRound,
+  XRoundDocumentData,
   XRoundDocumentKind,
   XRoundProps,
+  XStageStatus,
   XTool,
 } from '@domain/competitor-analysis'
 import {
@@ -14,6 +17,7 @@ import {
   makeXCreatorsDocument,
   makeXRound,
   makeXRoundDocument,
+  makeXSignal,
   makeXSynthesisDocument,
 } from '@domain/competitor-analysis/application/__tests__/factories/x-round'
 import { Project, ProjectPhase, ProjectPlatform } from '@domain/projects'
@@ -115,6 +119,33 @@ describe('SqliteXRoundRepository', () => {
     expect(await repository.findCompetitor({ roundId: round.id, normalizedName: 'beta' })).toBeNull()
   })
 
+  it('reads a competitor saved before the reputation stage as partial, with the new fields empty', async () => {
+    const round = await createRound()
+    const document = makeXCompetitorDocument()
+    const {
+      brandReplySearch: _brandReplySearch,
+      events: _events,
+      stages: { reputation: _reputation, ...oldStages },
+      ...oldDocument
+    } = document
+    const competitor = makeXCompetitorData({
+      roundId: round.id,
+      name: 'Acme',
+      data: { ...oldDocument, stages: oldStages } as XCompetitorDocument,
+    })
+    await repository.saveCompetitor(competitor)
+
+    const found = await repository.findCompetitor({ roundId: round.id, normalizedName: 'acme' })
+
+    expect(found?.props.data).toEqual({
+      ...document,
+      status: XCollectionStatus.PARTIAL,
+      stages: { ...document.stages, reputation: XStageStatus.NOT_STARTED },
+      brandReplySearch: null,
+      events: [],
+    })
+  })
+
   it('replaces the competitor saved again, keeping its id and its place in the list', async () => {
     const round = await createRound()
     const first = makeXCompetitorData({ roundId: round.id, name: 'Acme' })
@@ -178,6 +209,84 @@ describe('SqliteXRoundRepository', () => {
     expect(listed.map((document) => document.props)).toEqual(
       documents.map((document) => document.props),
     )
+  })
+
+  async function saveAndReadOld<Kind extends XRoundDocumentKind>(kind: Kind, old: object) {
+    const round = await createRound()
+    await repository.saveDocument(
+      makeXRoundDocument({
+        kind,
+        roundId: round.id,
+        data: old as XRoundDocumentData[Kind],
+      }),
+    )
+    const [found] = await repository.listDocuments(round.id)
+    const stored = temp.database.prepare('SELECT data FROM x_round_documents').pluck().get()
+
+    return { data: found.props.data, stored: JSON.parse(stored as string) }
+  }
+
+  function makeOldSignal() {
+    const { itemUrl: _itemUrl, ...signal } = makeXSignal()
+
+    return signal
+  }
+
+  it('reads creators saved before the item url with it empty, keeping what is stored', async () => {
+    const old = { ...makeXCreatorsDocument(), signals: [makeOldSignal()] }
+
+    const { data, stored } = await saveAndReadOld(XRoundDocumentKind.CREATORS, old)
+
+    expect(data).toEqual({ ...old, signals: [{ ...old.signals[0], itemUrl: null }] })
+    expect(stored).toEqual(old)
+  })
+
+  it('reads a category saved before the posts and terms as not read, keeping what is stored', async () => {
+    const { posts: _posts, terms: _terms, ...category } = makeXCategoryDocument()
+    const old = { ...category, signals: [makeOldSignal()] }
+
+    const { data, stored } = await saveAndReadOld(XRoundDocumentKind.CATEGORY, old)
+
+    expect(data).toEqual({
+      ...old,
+      signals: [{ ...old.signals[0], itemUrl: null }],
+      posts: null,
+      terms: null,
+    })
+    expect(stored).toEqual(old)
+  })
+
+  it('reads a synthesis of the previous format without inventing chapter or certainty', async () => {
+    const conclusion = {
+      title: 'Conclusão antiga',
+      support: 'Apoio',
+      forUs: 'Para nós',
+      limit: 'Limite',
+      evidence: [],
+    }
+    const gap = { title: 'Espaço antigo', why: 'Motivo', strength: 'strong', evidence: [] }
+    const old = {
+      writtenAt: '2026-12-20T12:00:00.000Z',
+      conclusions: [conclusion],
+      promiseGap: null,
+      gaps: [gap],
+      agenda: [],
+      scripts: [],
+      avoid: [],
+      creatorsToContact: [],
+      conversations: [],
+    }
+
+    const { data, stored } = await saveAndReadOld(XRoundDocumentKind.SYNTHESIS, old)
+
+    expect(data).toEqual({
+      ...old,
+      conclusions: [{ ...conclusion, chapter: null, certainty: null, certaintyReason: null }],
+      gaps: [{ ...gap, couldBeWrong: null }],
+      publicQuotes: null,
+      saturated: null,
+    })
+    expect(stored).toEqual(old)
   })
 
   it('replaces the document of the same kind, keeping its id, only in its round', async () => {

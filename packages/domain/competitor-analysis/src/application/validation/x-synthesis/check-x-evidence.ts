@@ -28,6 +28,12 @@ type EvidenceCheck = {
 
 const CHECKS_BY_KIND: Record<XEvidenceKind, (input: EvidenceCheck) => (FieldIssue | null)[]> = {
   [XEvidenceKind.POST]: (input) => [checkUrlEvidence(input, input.references.postKeys)],
+  [XEvidenceKind.PERSON_POST]: (input) => [
+    checkUrlEvidence(input, input.references.personPostKeys),
+  ],
+  [XEvidenceKind.CATEGORY_POST]: (input) => [
+    checkUrlEvidence(input, input.references.categoryPostKeys),
+  ],
   [XEvidenceKind.VIDEO]: (input) => [checkUrlEvidence(input, input.references.videoKeys)],
   [XEvidenceKind.MENTION]: (input) => [checkUrlEvidence(input, input.references.mentionKeys)],
   [XEvidenceKind.SIGNAL]: checkSignalEvidence,

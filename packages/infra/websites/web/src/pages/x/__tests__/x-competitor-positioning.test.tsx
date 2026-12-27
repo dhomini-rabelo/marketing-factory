@@ -16,7 +16,7 @@ describe('aba do concorrente: posicionamento', () => {
     const { section, user } = await openXCompetitor(competitor)
     const positioning = section('Posicionamento')
 
-    expect(positioning.getByText('Leitura do bot')).toBeInTheDocument()
+    expect(positioning.getByText('Interpretação da coleta')).toBeInTheDocument()
     expect(positioning.getByText('Times de vendas')).toBeInTheDocument()
     expect(positioning.getByText('Milhões de reuniões')).toBeInTheDocument()
     expect(positioning.getByText('Plano grátis')).toBeInTheDocument()
@@ -26,7 +26,7 @@ describe('aba do concorrente: posicionamento', () => {
     expect(positioning.getByText('Grave e resuma')).toBeVisible()
   })
 
-  it('linha sem registro abre com o motivo gravado', async () => {
+  it('o que falta vira uma linha, com o motivo gravado', async () => {
     const competitor = buildFoundCompetitor({
       limits: {
         postsSeen: 0,
@@ -34,13 +34,14 @@ describe('aba do concorrente: posicionamento', () => {
         missing: [{ field: 'positioning', reason: 'Perfil sem posts de produto' }],
       },
     })
-    const { section, user } = await openXCompetitor(competitor)
+    const { section } = await openXCompetitor(competitor)
     const positioning = section('Posicionamento')
 
-    expect(positioning.getAllByText('sem registro')).toHaveLength(4)
-
-    await user.click(positioning.getByText('Promessa:'))
-
-    expect(positioning.getAllByText('Perfil sem posts de produto')[0]).toBeVisible()
+    expect(
+      positioning.getByText(
+        'Os posts lidos não deixam claro: promessa, público, prova, diferença.',
+      ),
+    ).toBeVisible()
+    expect(positioning.getByText('Perfil sem posts de produto')).toBeVisible()
   })
 })

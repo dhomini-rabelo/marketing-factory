@@ -186,7 +186,7 @@ describe('buildXIndicators', () => {
     })
   })
 
-  it('keeps the 18 strongest, breaking ties by newest and then smallest status number', () => {
+  it('keeps the 12 strongest, breaking ties by newest and then smallest status number', () => {
     const tied = Array.from({ length: 19 }, (_, index) => makeXPost(index + 1))
     const newest = makeXPost(99, { publishedAt: '2026-12-02' })
 
@@ -194,7 +194,7 @@ describe('buildXIndicators', () => {
 
     expect(findPost(ranked, newest)?.quarterRank).toBe(1)
     expect(findPost(ranked, tied[0])?.quarterRank).toBe(2)
-    expect(ranked.posts.filter((post) => post.amongStrongest)).toHaveLength(18)
+    expect(ranked.posts.filter((post) => post.amongStrongest)).toHaveLength(12)
     expect(findPost(ranked, tied[18])?.amongStrongest).toBe(false)
   })
 
@@ -270,6 +270,10 @@ describe('buildXIndicators', () => {
       rivals: [],
       metrics: makeXMetrics(),
       metricsApproximate: false,
+      speaker: null,
+      switch: null,
+      brandResponse: null,
+      eventId: null,
     }
 
     const counted = build([competitor('Acme', { signals, mentions: [mention] })])
@@ -338,7 +342,7 @@ describe('buildXIndicators', () => {
   })
 
   it('returns nothing for a round without documents', () => {
-    expect(build([])).toEqual({ indicators: [], posts: [] })
+    expect(build([])).toEqual({ indicators: [], posts: [], mentions: [] })
   })
 
   describe('compared with a previous round', () => {

@@ -39,12 +39,8 @@ export function convertXSynthesis(input: {
     ...data,
     conclusions: data.conclusions.map(convertItem),
     gaps: data.gaps.map(convertItem),
-    agenda: data.agenda.map(convertItem),
-    avoid: data.avoid.map(convertItem),
-    conversations: data.conversations.map((conversation) => ({
-      ...conversation,
-      url: convertUrl(conversation.url, context),
-    })),
+    saturated: data.saturated.map(convertItem),
+    publicQuotes: convertXEvidenceUrls(data.publicQuotes, context.thirdPartyUrls),
   }
 }
 
@@ -57,6 +53,7 @@ function listThirdPartyUrls(
 
   return [
     ...competitors.flatMap((competitor) => competitor.props.data.mentions),
+    ...(category?.data.posts ?? []),
     ...(category?.data.requests ?? []),
     ...(creators?.data.outOfFilter ?? []),
   ].map((item) => item.url)

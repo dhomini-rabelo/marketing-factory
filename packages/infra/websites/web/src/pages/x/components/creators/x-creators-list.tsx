@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useEffect, useState } from 'react'
 import type { XCreator, XCreatorsDocument } from '@/api/models/x-round-document'
 import { XCreatorCard } from '@/pages/x/components/creators/x-creator-card'
@@ -9,6 +10,7 @@ import {
   type XCreatorsListSelection,
 } from '@/pages/x/components/creators/x-creators-list-filters'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   buildXCreatorFocusKey,
@@ -21,7 +23,7 @@ import {
   type XCreatorsFilter,
 } from '@/pages/x/utils/x-creators'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
-import { X_CREATOR_TYPE_LABELS } from '@/pages/x/utils/x-labels'
+import { X_CREATOR_TYPE_LABELS, X_LANGUAGE_LABELS } from '@/pages/x/utils/x-labels'
 
 type XCreatorsListProps = {
   creators: XCreatorsDocument
@@ -55,12 +57,13 @@ function isFocusedBy(creator: XCreator, focusKey: string): boolean {
 
 export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsListProps) {
   const { round } = useXRound()
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const competitorNames = round.expectedCompetitors.map((competitor) => competitor.name)
   const target = creators.creators.find((creator) => isFocusedBy(creator, focusKey ?? ''))
   const [local, setLocal] = useState({ selection: X_EMPTY_SELECTION, request: focusRequest })
   const isHiddenByFilter = Boolean(
-    filter && target && !matchesXCreatorFilter(target, filter, competitorNames),
+    filter && target && !matchesXCreatorFilter(target, filter),
   )
 
   if (local.request !== focusRequest) {
@@ -78,7 +81,7 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
   const visible = sortXCreatorsByFollowers(creators.creators).filter(
     (creator) =>
       matchesSelection(creator, selection, competitorNames) &&
-      (!filter || matchesXCreatorFilter(creator, filter, competitorNames)),
+      (!filter || matchesXCreatorFilter(creator, filter)),
   )
 
   useEffect(() => {
@@ -111,14 +114,14 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
       />
       {filter && (
         <p className="text-[13px]">
-          Filtro da matriz: {X_CREATOR_TYPE_LABELS[filter.type]} · {filter.tool}{' '}
+          Filtro da matriz: {X_CREATOR_TYPE_LABELS[filter.type]} · {X_LANGUAGE_LABELS[filter.language]}{' '}
           <button type="button" className="font-semibold text-brand underline" onClick={onClearFilter}>
             limpar filtro
           </button>
         </p>
       )}
       <p className="text-xs text-ink-3">Sem aviso não quer dizer espontâneo.</p>
-      {visible.length === 0 && <p className="text-ink-2">Nenhum criador com este filtro</p>}
+      {visible.length === 0 && <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhum criador com este filtro</p>}
       <ul aria-label="Cartões de criadores" className="grid items-start gap-3 md:grid-cols-2">
         {visible.map((creator) => (
           <XCreatorCard key={creator.handle} creator={creator} limits={creators.limits} />

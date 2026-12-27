@@ -8,6 +8,7 @@ const PER_THOUSAND_KEY_SUFFIX = 'PerThousandViews'
 export const X_NOT_SHOWN = 'não mostrado'
 export const X_NOT_CALCULATED = 'não calculado'
 export const X_LOAD_FAILED = 'não foi possível carregar'
+export const X_CHANGE_NOTE = 'entre parênteses, a mudança desde a rodada anterior'
 export const X_YIELD_HINT = '1× = o normal da conta'
 export const X_NOT_COMPARABLE_HINT = 'não comparável com a rodada anterior'
 

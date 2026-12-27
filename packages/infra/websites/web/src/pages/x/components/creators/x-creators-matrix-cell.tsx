@@ -1,7 +1,7 @@
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { X_CREATORS_LIST_FOCUS_KEY, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
-import { X_CREATOR_TYPE_LABELS } from '@/pages/x/utils/x-labels'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATOR_TYPE_LABELS, X_LANGUAGE_LABELS } from '@/pages/x/utils/x-labels'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 
 const X_MATRIX_LEVEL_CLASS_NAMES: Record<number, string> = {
   1: 'bg-brand-soft text-brand-deep',
@@ -29,13 +29,13 @@ export function XCreatorsMatrixCell({
     return <span className="text-ink-3">·</span>
   }
 
-  const label = `${X_CREATOR_TYPE_LABELS[filter.type]}, ${filter.tool}: ${count}`
+  const label = `${X_CREATOR_TYPE_LABELS[filter.type]}, ${X_LANGUAGE_LABELS[filter.language]}: ${count}`
 
   const level = Math.min(count, STRONGEST_LEVEL)
 
   function showCreators() {
     onSelect(filter)
-    goTo(X_CREATORS_TAB, X_CREATORS_LIST_FOCUS_KEY)
+    goTo(X_CREATORS_DESTINATION, X_CREATORS_LIST_FOCUS_KEY)
   }
 
   return (

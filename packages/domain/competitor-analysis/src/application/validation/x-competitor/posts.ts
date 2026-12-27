@@ -16,6 +16,7 @@ import {
   checkXForbidden,
   checkXLabel,
   checkXNumber,
+  checkXOptionalDate,
   checkXOptionalLink,
   checkXOptionalOption,
   checkXPostUrl,
@@ -37,15 +38,17 @@ import {
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 
 const MAX_THEMES = 8
-const MAX_POSTS = 55
+const MAX_POSTS = 70
 const MAX_OPENED_POSTS = 18
 const MAX_LINKS = 3
 const MAX_MENTIONED_COMPETITORS = 10
 const MIN_THREAD_LENGTH = 2
+const MAX_REPLY_TO_TEXT_LENGTH = 280
 const MAX_POSTS_BY_SOURCE = {
   [XPostSource.RECENT]: 30,
   [XPostSource.SEARCH]: 24,
   [XPostSource.PINNED]: 1,
+  [XPostSource.REPLY]: 15,
 }
 
 type Document = XInput<XCompetitorDocument>
@@ -87,6 +90,7 @@ export function checkXPosts(data: Document): (FieldIssue | null)[] {
         ...checkPostContent(field, post),
         ...checkPostReading(field, post, themes),
         ...checkPostLinks(field, post),
+        ...checkPostReply(field, post),
         checkPostWindow(field, post, data),
         ...(post.opened ? [] : checkClosedPost(field, post)),
       ]
@@ -238,6 +242,44 @@ function checkPostLinks(field: string, post: Post): (FieldIssue | null)[] {
         }),
       ]
     }),
+  ]
+}
+
+function checkPostReply(field: string, post: Post): (FieldIssue | null)[] {
+  const { replyTo } = post
+  const isReplyIssue = checkXForbidden({
+    field: `${field}.isReply`,
+    isForbidden: post.source === XPostSource.REPLY && post.isReply !== true,
+    options: ['true'],
+  })
+
+  if (!replyTo) {
+    return [isReplyIssue]
+  }
+
+  return [
+    isReplyIssue,
+    checkXForbidden({
+      field: `${field}.replyTo`,
+      isForbidden: post.isReply === false,
+      options: ['null'],
+    }),
+    checkXPostUrl({
+      field: `${field}.replyTo.url`,
+      value: replyTo.url,
+      maxLength: X_MAX_LENGTH.SHORT_LINK,
+    }),
+    checkOptionalText({
+      field: `${field}.replyTo.text`,
+      value: replyTo.text,
+      maxLength: MAX_REPLY_TO_TEXT_LENGTH,
+    }),
+    checkOptionalText({
+      field: `${field}.replyTo.textPt`,
+      value: replyTo.textPt,
+      maxLength: MAX_REPLY_TO_TEXT_LENGTH,
+    }),
+    checkXOptionalDate({ field: `${field}.replyTo.publishedAt`, value: replyTo.publishedAt }),
   ]
 }
 

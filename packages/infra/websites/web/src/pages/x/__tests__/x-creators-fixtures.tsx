@@ -13,9 +13,10 @@ import {
   type XCreatorVideo,
   XVideoApproach,
 } from '@/api/models/x-round-document'
+import { XChapterContext } from '@/pages/x/contexts/x-chapter-context'
 import { XNavigationContext } from '@/pages/x/contexts/x-navigation-context'
 import { XRoundContext } from '@/pages/x/contexts/x-round-context'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 import { buildIndicators, PROJECT_ID } from './x-render-page'
 import { buildRound, buildSummary } from './x-util-fixtures'
 
@@ -44,7 +45,6 @@ export function buildCreator(overrides: Partial<XCreator> = {}): XCreator {
     followers: null,
     followersApproximate: false,
     angle: null,
-    fitForUs: null,
     typeReason: 'Publica aulas',
     language: XContentLanguage.PT,
     type: XCreatorType.EDUCATOR,
@@ -91,14 +91,15 @@ export function renderXSection(section: ReactElement, options: RenderSectionOpti
     >
       <XNavigationContext.Provider
         value={{
-          tab: X_CREATORS_TAB,
-          focusKey,
+          companyName: null,
+          focusTarget:
+            focusKey === null ? null : { ...X_CREATORS_DESTINATION, key: focusKey },
           focusRequest: 0,
-          openTab: vi.fn(),
+          selectCompany: vi.fn(),
           goTo,
         }}
       >
-        {section}
+        <XChapterContext.Provider value="creators">{section}</XChapterContext.Provider>
       </XNavigationContext.Provider>
     </XRoundContext.Provider>,
   )

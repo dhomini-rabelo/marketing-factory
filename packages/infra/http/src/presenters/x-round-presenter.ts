@@ -1,16 +1,18 @@
-import type {
-  GetXIndicatorsUseCase,
-  GetXRoundUseCase,
-  ListXRoundsUseCase,
-  XCategoryDocument,
-  XCompetitorData,
-  XCompetitorDocument,
-  XCreatorsDocument,
-  XIndicator,
-  XPostIndicator,
-  XRound,
-  XRoundSummary,
-  XSynthesisDocument,
+import {
+  X_COLLECTION_FORMAT,
+  type GetXIndicatorsUseCase,
+  type GetXRoundUseCase,
+  type ListXRoundsUseCase,
+  type XCategoryDocument,
+  type XCompetitorData,
+  type XCompetitorDocument,
+  type XCreatorsDocument,
+  type XIndicator,
+  type XMentionIndicator,
+  type XPostIndicator,
+  type XRound,
+  type XRoundSummary,
+  type XSynthesisDocument,
 } from '@domain/competitor-analysis'
 import type { XRoundSection } from '@infra/http/routes/x/parse-x-round-include'
 
@@ -28,6 +30,11 @@ export type XRoundSummaryHttp = Omit<XRoundSummary, 'round'> & {
   expectedCompetitorsCount: number
 }
 
+export type XRoundListHttp = {
+  collectionFormat: number
+  rounds: XRoundSummaryHttp[]
+}
+
 export type XCompetitorHttp = XCompetitorDocument & { name: string }
 
 export type XRoundHttp = XRoundSummaryHttp & {
@@ -42,6 +49,7 @@ export type XIndicatorsHttp = {
   previousRoundId: string | null
   indicators: XIndicator[]
   posts: XPostIndicator[]
+  mentions: XMentionIndicator[]
 }
 
 export class XRoundPresenter {
@@ -64,8 +72,11 @@ export class XRoundPresenter {
     }
   }
 
-  static toListHttp(result: ListXRoundsResult): { rounds: XRoundSummaryHttp[] } {
-    return { rounds: result.rounds.map((summary) => XRoundPresenter.toSummaryHttp(summary)) }
+  static toListHttp(result: ListXRoundsResult): XRoundListHttp {
+    return {
+      collectionFormat: X_COLLECTION_FORMAT,
+      rounds: result.rounds.map((summary) => XRoundPresenter.toSummaryHttp(summary)),
+    }
   }
 
   static toCompetitorHttp(competitor: XCompetitorData): XCompetitorHttp {
@@ -92,6 +103,7 @@ export class XRoundPresenter {
       previousRoundId: result.previousRoundId?.toString() ?? null,
       indicators: result.indicators,
       posts: result.posts,
+      mentions: result.mentions,
     }
   }
 }

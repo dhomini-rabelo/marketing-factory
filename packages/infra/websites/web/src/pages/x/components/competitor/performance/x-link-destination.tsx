@@ -15,15 +15,17 @@ export function XLinkDestination({ competitor }: XLinkDestinationProps) {
 
   return (
     <div className="grid gap-2">
-      <XPlacementLine competitor={competitor} />
-      <h4 className="font-bold">Ofertas citadas</h4>
-      {offers.length === 0 && (
-        <XReason
-          field="offers"
-          stage={competitor.stages[XStage.INSIDE]}
-          limits={competitor.limits}
-        />
-      )}
+      <div className="grid gap-1 rounded-3 bg-card p-3 text-[13px] shadow-1">
+        <XPlacementLine competitor={competitor} />
+        <h4 className="font-bold">Ofertas citadas</h4>
+        {offers.length === 0 && (
+          <XReason
+            field="offers"
+            stage={competitor.stages[XStage.INSIDE]}
+            limits={competitor.limits}
+          />
+        )}
+      </div>
       {offers.length > 0 && (
         <div className="rounded-2 bg-card shadow-1">
           {offers.map(({ offer, posts }) => (

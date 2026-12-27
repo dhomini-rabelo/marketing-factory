@@ -43,6 +43,8 @@ export function makeXPost(number: number, overrides: Partial<XPost> = {}): XPost
     promise: null,
     whyItWorked: null,
     video: null,
+    isReply: false,
+    replyTo: null,
     ...overrides,
   }
 }

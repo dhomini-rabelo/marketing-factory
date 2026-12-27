@@ -10,6 +10,8 @@ import {
   XProfileStatus,
   XSearchCheckStatus,
   XSearchMethod,
+  XSearchOutcome,
+  XSearchStatus,
   XSignal,
   XSignalKind,
   XSignalOrigin,
@@ -53,6 +55,7 @@ export function makeXSignal(overrides: Partial<XSignal> = {}): XSignal {
     date: '2026-12-01',
     sourceUrl: 'https://x.com/i/status/1',
     brandReplied: null,
+    itemUrl: null,
     ...overrides,
   }
 }
@@ -93,6 +96,7 @@ export function makeXCompetitorDocument(
       inside: XStageStatus.DONE,
       conversations: XStageStatus.DONE,
       mentions: XStageStatus.DONE,
+      reputation: XStageStatus.DONE,
       people: XStageStatus.DONE,
     },
     recent: {
@@ -118,6 +122,17 @@ export function makeXCompetitorDocument(
     signals: [],
     mentions: [],
     mentionSearches: [],
+    brandReplySearch: {
+      query: 'from:acme filter:replies',
+      status: XSearchStatus.DONE,
+      resultsRead: 0,
+      valid: 0,
+      start: null,
+      end: null,
+      reachedLimit: false,
+      outcome: XSearchOutcome.CONFIRMED_EMPTY,
+    },
+    events: [],
     positioning: { promise: null, audience: null, proof: null, difference: null },
     summary: [],
     representatives: [],
@@ -159,14 +174,33 @@ export function makeXCreatorsDocument(
   }
 }
 
+type NonNullFields<Item> = { [Key in keyof Item]: NonNullable<Item[Key]> }
+
+type CompleteCategory = Omit<XCategoryDocument, 'posts' | 'terms'> & {
+  posts: NonNullable<XCategoryDocument['posts']>
+  terms: NonNullable<XCategoryDocument['terms']>
+}
+
+type CompleteSynthesis = Omit<
+  XSynthesisDocument,
+  'conclusions' | 'publicQuotes' | 'gaps' | 'saturated'
+> & {
+  conclusions: NonNullFields<XSynthesisDocument['conclusions'][number]>[]
+  publicQuotes: string[]
+  gaps: NonNullFields<XSynthesisDocument['gaps'][number]>[]
+  saturated: NonNullable<XSynthesisDocument['saturated']>
+}
+
 export function makeXCategoryDocument(
-  overrides: Partial<XCategoryDocument> = {},
-): XCategoryDocument {
+  overrides: Partial<CompleteCategory> = {},
+): CompleteCategory {
   return {
     collectedAt: COLLECTED_AT,
     status: XCollectionStatus.COMPLETE,
     searches: [],
     signals: [],
+    posts: [],
+    terms: [],
     requests: [],
     limits: { postsSeen: 0, notes: null, missing: [] },
     ...overrides,
@@ -174,18 +208,15 @@ export function makeXCategoryDocument(
 }
 
 export function makeXSynthesisDocument(
-  overrides: Partial<XSynthesisDocument> = {},
-): XSynthesisDocument {
+  overrides: Partial<CompleteSynthesis> = {},
+): CompleteSynthesis {
   return {
     writtenAt: COLLECTED_AT,
     conclusions: [],
     promiseGap: null,
     gaps: [],
-    agenda: [],
-    scripts: [],
-    avoid: [],
-    creatorsToContact: [],
-    conversations: [],
+    publicQuotes: [],
+    saturated: [],
     ...overrides,
   }
 }

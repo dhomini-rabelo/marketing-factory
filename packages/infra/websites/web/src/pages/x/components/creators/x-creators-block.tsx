@@ -22,8 +22,8 @@ export function XCreatorsBlock({
 
   return (
     <section ref={ref} aria-labelledby={titleId} className="grid min-w-0 gap-2">
-      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-        <h3 id={titleId} className="text-base font-bold">
+      <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 border-b border-line pb-1">
+        <h3 id={titleId} className="text-[18px] font-extrabold">
           {title}
         </h3>
         {isReading && <XSeal kind="reading" />}

@@ -3,17 +3,30 @@ import { describe, expect, it } from 'vitest'
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
 import { type XPost, XPostFormat, XPostSource } from '@/api/models/x-competitor'
 import type { XPostIndicator } from '@/api/models/x-indicators'
-import { type XConclusion, XEvidenceKind } from '@/api/models/x-round-document'
+import {
+  type XConclusion,
+  XEvidenceKind,
+  XCertainty,
+  XConclusionChapter,
+} from '@/api/models/x-round-document'
 import {
   buildFoundCompetitor,
   buildPost,
+  NAME,
   buildPostIndicator,
   postUrl,
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildIndicator,
+  buildRound,
+  buildStages,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 import { orderXPosts, XPostOrder } from '@/pages/x/utils/x-all-posts'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const SECTION = 'Todos os posts'
 
@@ -62,6 +75,39 @@ describe('todos os posts do concorrente no X', () => {
 
     expect(multiple).toHaveTextContent(/^1,0× sobre o normal de hoje$/)
     expect(within(multiple).getByText('sobre o normal de hoje')).toHaveClass('sm:sr-only')
+  })
+
+  it('sem o normal da conta, destaca o texto do post e explica o motivo uma vez', async () => {
+    const posts = buildPosts(2)
+    const competitor = buildFoundCompetitor({ posts })
+    const { tab } = await openXCompetitor(competitor, {
+      posts: buildAmounts(2, { multiple: null }),
+      indicators: [
+        buildIndicator({
+          key: buildXCompetitorKey(NAME, 'medianInteractions'),
+          value: null,
+          sample: 0,
+        }),
+      ],
+    })
+    const element = tab.getByRole('region', { name: SECTION })
+
+    expect(
+      within(element).getAllByText(
+        'Sem comparação com o normal da conta: são precisos 3 posts recentes para calcular, e a coleta não leu nenhum.',
+      ),
+    ).toHaveLength(1)
+    for (const row of listRows(element)) {
+      expect(within(row).getByText('sem comparação').tagName).toBe('SPAN')
+      expect(row.querySelector('summary [lang]')).toHaveClass('font-bold')
+      expect(row.querySelector('summary')?.textContent).not.toContain('não calculado')
+    }
+  })
+
+  it('com o normal da conta calculado, não explica a falta de comparação', async () => {
+    const { element } = await open(buildPosts(1))
+
+    expect(element.textContent).not.toContain('Sem comparação com o normal da conta')
   })
 
   it('põe cada post numa linha com formato, tema e abertura em células próprias', async () => {
@@ -136,8 +182,8 @@ describe('todos os posts do concorrente no X', () => {
 
     expect(first.textContent).toContain('thread')
     expect(first.textContent).toContain('menos de 7 dias: fora da mediana')
-    expect(first.textContent).toContain('Não foi aberto: ficou fora dos 18 mais fortes')
-    expect(second.textContent).toContain('O bot não gravou o motivo')
+    expect(first.textContent).toContain('Não foi aberto: ficou fora dos 12 mais fortes')
+    expect(second.textContent).toContain('A coleta não anotou o motivo')
   })
 
   it('leva o post aberto até os posts por dentro', async () => {
@@ -159,17 +205,19 @@ describe('todos os posts do concorrente no X', () => {
     const conclusion: XConclusion = {
       title: 'Post fraco',
       support: 'Publicam',
-      forUs: 'Evitar',
+      chapter: XConclusionChapter.POSTS,
+      certainty: XCertainty.MEDIUM,
+      certaintyReason: 'Amostra pequena',
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(1) }],
     }
-    const synthesis = buildSynthesis({ conclusions: [conclusion] })
+    const synthesis = buildSynthesis({ conclusions: [HEADLINE_CONCLUSION, conclusion] })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
       indicators: buildIndicators({ posts: buildAmounts(12) }),
     })
     const card = within(await screen.findByRole('article', { name: 'Post fraco' }))
 
-    await user.click(card.getByText('Posts, sinais e limite'))
+    await user.click(card.getByRole('button', { name: /^\d+ provas?$/ }))
     await user.click(card.getByRole('button', { name: /Post numero 1/ }))
 
     const element = screen.getByRole('region', { name: SECTION })

@@ -8,12 +8,13 @@ import { XSeal } from '@/pages/x/components/common/x-seal'
 import { XCreatorBestVideo } from '@/pages/x/components/creators/x-creator-best-video'
 import { XCreatorVideo } from '@/pages/x/components/creators/x-creator-video'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXFocusTarget } from '@/pages/x/hooks/use-x-focus-target'
 import { formatXCount } from '@/pages/x/utils/format-x-number'
 import { buildXCreatorFocusKey, summarizeXDisclosure } from '@/pages/x/utils/x-creators'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_CREATOR_TYPE_LABELS, X_DISCLOSURE_LABELS, X_LANGUAGE_LABELS } from '@/pages/x/utils/x-labels'
-import { X_CREATORS_TAB } from '@/pages/x/utils/x-tab'
+import { X_CREATORS_DESTINATION } from '@/pages/x/utils/x-destination'
 
 type XCreatorCardProps = {
   creator: XCreator
@@ -22,7 +23,8 @@ type XCreatorCardProps = {
 
 export function XCreatorCard({ creator, limits }: XCreatorCardProps) {
   const { handle, name, videos } = creator
-  const { goTo, focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { goTo, focusRequest } = useXNavigation()
   const { ref } = useXFocusTarget<HTMLLIElement>(buildXCreatorFocusKey(handle))
   const videosRef = useRef<HTMLDetailsElement>(null)
   const hasTargetVideo = videos.some((video) => buildXPostFocusKey(video.url) === focusKey)
@@ -47,10 +49,6 @@ export function XCreatorCard({ creator, limits }: XCreatorCardProps) {
           {X_LANGUAGE_LABELS[creator.language]} · {X_CREATOR_TYPE_LABELS[creator.type]}
         </p>
         <div>
-          <strong>Conversa com o Cally?</strong>{' '}
-          {creator.fitForUs ?? <XReason field="creators.fitForUs" limits={limits} />}
-        </div>
-        <div>
           <strong>Ângulo</strong> <XSeal kind="hypothesis" />{' '}
           {creator.angle ?? <XReason field="creators.angle" limits={limits} />}
         </div>
@@ -59,7 +57,7 @@ export function XCreatorCard({ creator, limits }: XCreatorCardProps) {
           <strong>Publicidade:</strong> {X_DISCLOSURE_LABELS[disclosure]}
           {videos.some((video) => video.hasAffiliateLink) && ', com link de afiliado'}
           {declared && (
-            <XProofButton onClick={() => goTo(X_CREATORS_TAB, buildXPostFocusKey(declared.url))}>
+            <XProofButton onClick={() => goTo(X_CREATORS_DESTINATION, buildXPostFocusKey(declared.url))}>
               Prova: {declared.disclosureEvidence ?? 'ver o vídeo'}
             </XProofButton>
           )}

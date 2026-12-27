@@ -8,8 +8,10 @@ import { XAllPostsFilters } from '@/pages/x/components/competitor/all-posts/x-al
 import {
   X_TABLE_CLASS_NAME,
   X_TABLE_HEADER_CLASS_NAME,
+  X_EMPTY_CARD_CLASS_NAME,
 } from '@/pages/x/components/competitor/x-table-class-names'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
+import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import {
   filterXPosts,
@@ -20,6 +22,7 @@ import {
 } from '@/pages/x/utils/x-all-posts'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
+import { explainXMissingNormal } from '@/pages/x/utils/x-posts'
 
 type XAllPostsSectionProps = {
   competitor: XCompetitor
@@ -27,7 +30,8 @@ type XAllPostsSectionProps = {
 
 export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   const { indicators } = useXRound()
-  const { focusKey, focusRequest } = useXNavigation()
+  const focusKey = useXFocusKey()
+  const { focusRequest } = useXNavigation()
   const [selection, setSelection] = useState(X_EMPTY_POST_SELECTION)
   const [order, setOrder] = useState(XPostOrder.HIGHEST_MULTIPLE)
   const [isExpanded, setIsExpanded] = useState(false)
@@ -41,11 +45,12 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   const stage = competitor.stages[XStage.INSIDE]
   const isReasonShown =
     competitor.posts.length === 0 || hasXGap('posts', stage, competitor.limits)
+  const missingNormal = explainXMissingNormal(competitor, indicators)
 
   if (handledRequest !== focusRequest) {
     setHandledRequest(focusRequest)
     const isTarget = competitor.posts.some(
-      (post) => !post.opened && buildXPostFocusKey(post.url) === focusKey,
+      (post) => buildXPostFocusKey(post.url) === focusKey,
     )
 
     if (isTarget) {
@@ -57,7 +62,14 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   return (
     <section aria-label="Todos os posts" className="grid gap-3">
       <h3 className="text-base font-bold">Todos os posts</h3>
-      {isReasonShown && <XReason field="posts" stage={stage} limits={competitor.limits} />}
+      {isReasonShown && (
+        <XReason
+          field="posts"
+          stage={stage}
+          limits={competitor.limits}
+          isCard={competitor.posts.length === 0}
+        />
+      )}
       {competitor.posts.length > 0 && (
         <XAllPostsFilters
           posts={competitor.posts}
@@ -68,7 +80,7 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
         />
       )}
       {competitor.posts.length > 0 && posts.length === 0 && (
-        <p>
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           Nenhum post com esses filtros{' '}
           <button
             type="button"
@@ -78,6 +90,9 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
             limpar filtros
           </button>
         </p>
+      )}
+      {posts.length > 0 && missingNormal && (
+        <p className="text-sm text-ink-2">{missingNormal}</p>
       )}
       {posts.length > 0 && (
         <div className={X_TABLE_CLASS_NAME}>

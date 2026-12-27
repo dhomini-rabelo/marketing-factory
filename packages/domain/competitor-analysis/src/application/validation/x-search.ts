@@ -17,12 +17,16 @@ import {
 
 export function checkXSearch(input: {
   field: string
-  search: XInput<XMentionSearch>
+  search: XInput<Pick<XMentionSearch, 'query' | 'status' | 'resultsRead' | 'valid'>>
 }): (FieldIssue | null)[] {
   const { field, search } = input
 
   return [
-    checkTextField({ field: `${field}.query`, value: search.query, maxLength: X_MAX_LENGTH.NAME }),
+    checkTextField({
+      field: `${field}.query`,
+      value: search.query,
+      maxLength: X_MAX_LENGTH.SHORT_TEXT,
+    }),
     checkOption({
       field: `${field}.status`,
       value: search.status,

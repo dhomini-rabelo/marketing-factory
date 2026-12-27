@@ -43,7 +43,19 @@ export function explainXMissing(input: XMissingReasonInput): string {
     return `Nada encontrado. Termos: ${search.terms.join(', ')}. Resultados lidos: ${search.resultsRead}`
   }
 
-  return 'O bot não gravou o motivo'
+  return 'A coleta não anotou o motivo'
+}
+
+export function explainXNotCalculated(
+  field: string,
+  stage: XStageStatus,
+  limits: XLimits,
+  lacking: string,
+): string {
+  const hasRecordedReason =
+    stage !== XStageStatus.DONE || limits.missing.some((item) => item.field === field)
+
+  return hasRecordedReason ? explainXMissing({ field, stage, limits }) : lacking
 }
 
 export function hasXGap(field: string, stage: XStageStatus, limits: XLimits): boolean {

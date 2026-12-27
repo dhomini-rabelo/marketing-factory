@@ -4,9 +4,11 @@ import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import { X_DEMO_COMPANIES } from './x-demo/companies'
 
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
+const FIRST_COMPETITOR = X_DEMO_COMPANIES[0].name
 const TSX_BIN = join(PACKAGE_ROOT, 'node_modules', '.bin', 'tsx')
 
 type RoundBody = {
@@ -19,6 +21,14 @@ type RoundBody = {
 type IndicatorsBody = {
   previousRoundId: string | null
   indicators: { value: unknown }[]
+}
+
+type CompetitorBody = {
+  stages: Record<string, string>
+  posts: unknown[]
+  mentions: unknown[]
+  signals: unknown[]
+  representatives: unknown[]
 }
 
 describe('seed-demo-x script', () => {
@@ -80,6 +90,19 @@ describe('seed-demo-x script', () => {
     const { round } = await seedAndReadRound('piloto')
 
     expect(round).toMatchObject({ tool: 'example', status: 'partial', savedCompetitorsCount: 1 })
+  })
+
+  it('writes the partial scenario in the old format, with every mention and no people yet', async () => {
+    const { path, round } = await seedAndReadRound('parcial')
+    const competitor = await get<CompetitorBody>(`${path}/competitors/${encodeURIComponent(FIRST_COMPETITOR)}`)
+
+    expect(round).toMatchObject({ status: 'partial', savedCompetitorsCount: 1, creators: null, synthesis: null })
+    expect(competitor.stages).toMatchObject({ mentions: 'done', people: 'not_started' })
+    expect(competitor.stages).not.toHaveProperty('reputation', 'done')
+    expect(competitor.posts).toHaveLength(3)
+    expect(competitor.mentions).toHaveLength(36)
+    expect(competitor.signals).toHaveLength(28)
+    expect(competitor.representatives).toEqual([])
   })
 
   it('writes the old sample as a partial claude-code round', async () => {
