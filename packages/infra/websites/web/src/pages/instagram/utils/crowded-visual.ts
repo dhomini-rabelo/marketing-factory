@@ -7,9 +7,6 @@ import {
 import { BEST_MINIMUM, describeOption } from './comparison-labels'
 import { formatAmount, formatCount, formatRatio } from './format'
 
-const NO_CROWDED_ITEM =
-  'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal.'
-
 const KIND_LABELS: Record<InstagramCrowdedItem['kind'], string> = {
   subject: 'assunto',
   opening: 'abertura',
@@ -47,11 +44,14 @@ function describeUndecided(undecided: number): string {
   return ` ${items} menos de ${BEST_MINIMUM} vídeos.`
 }
 
+function describeDenial({ withSubject, withOpening }: InstagramCrowdedCoverage): string {
+  return `Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal, entre os ${formatCount(withSubject)} vídeos com assunto anotado e os ${formatCount(withOpening)} com abertura anotada.`
+}
+
 export function describeNoCrowdedItem(coverage: InstagramCrowdedCoverage): string {
-  const { comparableVideos, undecided } = coverage
-  const canDeny =
-    comparableVideos >= BEST_MINIMUM && undecided === 0 && !isCoveragePartial(coverage)
-  if (canDeny) return NO_CROWDED_ITEM
+  const { withSubject, withOpening, undecided } = coverage
+  const canDeny = Math.min(withSubject, withOpening) >= BEST_MINIMUM && undecided === 0
+  if (canDeny) return describeDenial(coverage)
 
   return `Poucos posts para concluir: ${describeCrowdedCoverage(coverage)}${undecided > 0 ? describeUndecided(undecided) : ''}`
 }

@@ -831,14 +831,14 @@ describe('crowded subjects and openings in question 7.2', () => {
       'Poucos posts para concluir: 8 vídeos de marca comparáveis; 0 com assunto e 0 com abertura anotados.',
     ],
     [
-      'videos without subject',
-      { comparableVideos: 8, withSubject: 7, withOpening: 8, undecided: 0 },
-      'Poucos posts para concluir: 8 vídeos de marca comparáveis; 7 com assunto e 8 com abertura anotados.',
+      '4 videos with subject',
+      { comparableVideos: 8, withSubject: 4, withOpening: 8, undecided: 0 },
+      'Poucos posts para concluir: 8 vídeos de marca comparáveis; 4 com assunto e 8 com abertura anotados.',
     ],
     [
-      'videos without opening',
-      { comparableVideos: 8, withSubject: 8, withOpening: 3, undecided: 0 },
-      'Poucos posts para concluir: 8 vídeos de marca comparáveis; 8 com assunto e 3 com abertura anotados.',
+      '4 videos with opening',
+      { comparableVideos: 8, withSubject: 8, withOpening: 4, undecided: 0 },
+      'Poucos posts para concluir: 8 vídeos de marca comparáveis; 8 com assunto e 4 com abertura anotados.',
     ],
     [
       'an item without typical result',
@@ -846,9 +846,24 @@ describe('crowded subjects and openings in question 7.2', () => {
       'Poucos posts para concluir: 8 vídeos de marca comparáveis; 8 com assunto e 8 com abertura anotados. 1 item de 4 marcas ou mais tem menos de 5 vídeos.',
     ],
     [
-      'full coverage',
+      '5 annotated videos of each',
       { comparableVideos: 5, withSubject: 5, withOpening: 5, undecided: 0 },
-      'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal.',
+      'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal, entre os 5 vídeos com assunto anotado e os 5 com abertura anotada.',
+    ],
+    [
+      '5 annotated videos among more comparable ones',
+      { comparableVideos: 8, withSubject: 5, withOpening: 5, undecided: 0 },
+      'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal, entre os 5 vídeos com assunto anotado e os 5 com abertura anotada.',
+    ],
+    [
+      'one video without opening among 40',
+      { comparableVideos: 40, withSubject: 40, withOpening: 39, undecided: 0 },
+      'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal, entre os 40 vídeos com assunto anotado e os 39 com abertura anotada.',
+    ],
+    [
+      'one video without subject among 40',
+      { comparableVideos: 40, withSubject: 39, withOpening: 40, undecided: 0 },
+      'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal, entre os 39 vídeos com assunto anotado e os 40 com abertura anotada.',
     ],
   ])('says in one line that nothing is crowded with %s', async (_case, crowdedCoverage, text) => {
     renderPage({ subjects: buildSubjects({ crowdedCoverage }) })
