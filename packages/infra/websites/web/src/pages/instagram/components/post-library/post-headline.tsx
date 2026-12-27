@@ -8,14 +8,14 @@ type PostHeadlineProps = {
 export function PostHeadline({ post }: PostHeadlineProps) {
   const headline = describeHeadline(post)
 
-  if (!headline) return <p className="text-[13px] text-ink-3">primeira frase não medida</p>
+  if (!headline) return <span className="text-[13px] text-ink-3">primeira frase não medida</span>
 
   return (
-    <div>
-      <p className="text-[10.5px] text-ink-3">{headline.source}</p>
-      <p className="line-clamp-2 break-words text-[13.5px] font-semibold leading-snug">
+    <>
+      <span className="block text-[10.5px] text-ink-3">{headline.source}</span>
+      <span className="line-clamp-2 break-words text-[13.5px] font-semibold leading-snug">
         {headline.isQuote ? `“${headline.text}”` : headline.text}
-      </p>
-    </div>
+      </span>
+    </>
   )
 }

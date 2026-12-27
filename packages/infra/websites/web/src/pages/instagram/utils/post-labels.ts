@@ -176,7 +176,9 @@ function markCutText(text: string, limit: number): string {
 
 export function describeCaption(post: LabeledPost): string | null {
   const { caption } = post.facts
-  return caption ? showHiddenAccounts(markCutText(caption, CAPTION_LENGTH_LIMIT)) : null
+  if (!caption) return null
+  const excerpt = [...caption].slice(0, CAPTION_LENGTH_LIMIT).join('')
+  return showHiddenAccounts(markCutText(excerpt, CAPTION_LENGTH_LIMIT))
 }
 
 function describeFirstSentence(sentence: string): string {

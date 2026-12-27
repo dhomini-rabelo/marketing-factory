@@ -1,0 +1,267 @@
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it } from 'vitest'
+import { mockApi } from '@/__tests__/utils/mock-api'
+import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import {
+  InstagramFormat,
+  InstagramTopic,
+  InstagramTopicOrigin,
+  type InstagramPostDetail,
+} from '@/api/models/instagram'
+import { API_ROUTES } from '@/api/routes'
+import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
+import {
+  buildInstagramCollectedLinks,
+  buildInstagramLibrary,
+  buildInstagramPost,
+  buildInstagramPostDetail,
+  buildInstagramProfile,
+  buildInstagramTopicSummary,
+} from '@/pages/instagram/utils/__tests__/instagram-factory'
+
+const PROJECT_ID = 'p1'
+const COLLECTION_ID = 'c1'
+const CODE = 'DhA4AwBBTsq'
+const LONG_CAPTION = `${'palavra '.repeat(60)}fim da legenda`
+
+const libraryRoute = `GET ${API_ROUTES.instagram.library(PROJECT_ID, COLLECTION_ID)}`
+const linksRoute = `GET ${API_ROUTES.instagram.links(PROJECT_ID, COLLECTION_ID)}`
+const postRoute = `GET ${API_ROUTES.instagram.post({ projectId: PROJECT_ID, collectionId: COLLECTION_ID, code: CODE })}`
+
+const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
+
+const library = buildInstagramLibrary({
+  topics: [buildInstagramTopicSummary({ topic: InstagramTopic.AI_MEETING_NOTES, posts: 1 })],
+  topicOrder: [InstagramTopic.AI_MEETING_NOTES],
+  posts: [buildInstagramPost({ code: CODE, account: 'conta' })],
+})
+
+const baseDetail = buildInstagramPostDetail({ code: CODE, account: 'conta' })
+
+const filledDetail = buildInstagramPostDetail({
+  ...baseDetail,
+  publicPageViews: { value: 61805, readAt: '2026-12-24T14:19:00.000Z', reason: null },
+  videoTabViews: {
+    value: 70000,
+    readAt: '2026-12-23T10:00:00.000Z',
+    reason: null,
+    handle: 'conta',
+  },
+  facts: {
+    ...baseDetail.facts,
+    likes: 2489,
+    comments: 27,
+    durationSeconds: 26.1,
+    caption: LONG_CAPTION,
+    ending: 'o gênio some',
+  },
+  claudeReading: {
+    openingType: 'encenação',
+    opening: 'Homem com caneca diante do notebook',
+    structure: 'pedido, resposta e virada',
+    whyItWorked: 'Hipótese: a situação é conhecida',
+    comparedWith: null,
+  },
+  notMeasured: {
+    'facts.whatHappens': 'não descrito nesta leitura',
+    'claudeReading.comparedWith': 'não comparado nesta leitura',
+  },
+  topics: [
+    {
+      topic: InstagramTopic.AI_MEETING_NOTES,
+      confirmed: true,
+      reason: 'leitura de teste da conta',
+      origin: InstagramTopicOrigin.VIDEO_TAB,
+      source: 'tldv.io',
+    },
+  ],
+})
+
+const emptyDetail = buildInstagramPostDetail({
+  ...baseDetail,
+  format: InstagramFormat.VIDEO,
+  publicPageViews: { value: null, readAt: null, reason: 'a página pública não trouxe' },
+  videoTabViews: { value: null, readAt: null, reason: null, handle: null },
+  followers: { value: null, readAt: null, reason: 'perfil fechado', source: baseDetail.link },
+  viewsPerFollower: null,
+  viewsPerFollowerReason: null,
+  facts: {
+    ...baseDetail.facts,
+    likes: null,
+    caption: null,
+    speech: null,
+  },
+  claudeReading: {
+    openingType: null,
+    opening: null,
+    structure: null,
+    whyItWorked: null,
+    comparedWith: null,
+  },
+  notMeasured: {
+    'facts.likes': 'curtidas escondidas',
+    'facts.caption': 'a página pública não trouxe a legenda',
+    'claudeReading.opening': 'o vídeo não veio',
+    'claudeReading.structure': 'o vídeo não veio',
+  },
+})
+
+function mockLibrary(detail: InstagramPostDetail, links = buildInstagramCollectedLinks()) {
+  return mockApi({
+    [libraryRoute]: () => ({ body: library }),
+    [linksRoute]: () => ({ body: links }),
+    [postRoute]: () => ({ body: detail }),
+  })
+}
+
+function renderLibrary() {
+  renderWithProviders(<PostLibrary collectionId={COLLECTION_ID} />, {
+    initialEntry: `/projects/${PROJECT_ID}`,
+    routePath: '/projects/:projectId',
+  })
+}
+
+async function openFirstPost() {
+  const user = userEvent.setup()
+  const [openButton] = await screen.findAllByRole('button', { name: 'abrir o post' })
+  await user.click(openButton)
+  return user
+}
+
+async function findPageSection() {
+  return within(await screen.findByRole('region', { name: 'Lido na página' }))
+}
+
+function findReadingSection() {
+  return within(screen.getByRole('region', { name: 'Leitura do Claude' }))
+}
+
+function readField(section: ReturnType<typeof within>, label: string) {
+  return section.getByText(label).nextElementSibling?.textContent
+}
+
+describe('PostDetail', () => {
+  it('fetches the post only after it is opened', async () => {
+    const api = mockLibrary(filledDetail)
+    const postPath = postRoute.replace('GET ', '')
+    renderLibrary()
+    await screen.findAllByRole('button', { name: 'abrir o post' })
+
+    expect(screen.queryByRole('region', { name: 'Lido na página' })).not.toBeInTheDocument()
+    expect(api.requestsTo('GET', postPath)).toHaveLength(0)
+
+    await openFirstPost()
+
+    expect(await findPageSection()).toBeTruthy()
+    expect(api.requestsTo('GET', postPath)).toHaveLength(1)
+  })
+
+  it('separates what was read from the reading and dates both view counts', async () => {
+    mockLibrary(filledDetail)
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    expect(readField(page, 'Visualizações na página pública (sem login)')).toBe(
+      '61,8 millido em 24/12/2026 na página pública do post',
+    )
+    expect(readField(page, 'Visualizações na aba com login')).toBe(
+      '70 millido em 23/12/2026 na aba de vídeos de @conta',
+    )
+    expect(readField(page, 'Curtidas')).toBe('2.489')
+    expect(readField(page, 'Comentários')).toBe('27')
+    expect(readField(page, 'Duração')).toBe('26 s')
+    expect(readField(page, 'Como termina')).toBe('o gênio some')
+    expect(readField(page, 'O que acontece no vídeo')).toBe('não medido: não descrito nesta leitura')
+    expect(readField(page, 'Achado por')).toBe('pela conta @tldv.ioleitura de teste da conta')
+    expect(page.queryByText(/Vídeo não assistido/)).not.toBeInTheDocument()
+
+    const reading = findReadingSection()
+    expect(readField(reading, 'Estrutura do vídeo')).toBe('pedido, resposta e virada')
+    expect(readField(reading, 'Hipótese sobre o desempenho')).toBe('A situação é conhecida')
+    expect(readField(reading, 'Com que foi comparado')).toBe(
+      'não medido: não comparado nesta leitura',
+    )
+    expect(page.queryByText('Estrutura do vídeo')).not.toBeInTheDocument()
+  })
+
+  it('shows an excerpt of the caption outside the competitor accounts', async () => {
+    mockLibrary(filledDetail)
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    const caption = readField(page, 'Trecho da legenda') ?? ''
+    expect(caption.length).toBeLessThanOrEqual(301)
+    expect(caption).toMatch(/…$/)
+    expect(caption).not.toContain('fim da legenda')
+  })
+
+  it('shows the whole caption of a competitor account', async () => {
+    const profiles = [buildInstagramProfile({ handle: 'conta', competitorId: 'concorrente' })]
+    mockLibrary(filledDetail, buildInstagramCollectedLinks({ profiles }))
+    renderLibrary()
+    await openFirstPost()
+
+    expect(await screen.findByText(LONG_CAPTION)).toBeInTheDocument()
+    expect(screen.getByText('Legenda')).toBeInTheDocument()
+  })
+
+  it('says that the video was not watched and why each field is empty', async () => {
+    mockLibrary(emptyDetail)
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    expect(page.getByText(/Vídeo não assistido/)).toBeInTheDocument()
+    expect(readField(page, 'Visualizações na página pública (sem login)')).toBe(
+      'não medido: a página pública não trouxe',
+    )
+    expect(readField(page, 'Visualizações na aba com login')).toBe('não medido')
+    expect(readField(page, 'Seguidores')).toBe('não medido: perfil fechado')
+    expect(readField(page, 'Curtidas')).toBe('não medido: curtidas escondidas')
+    expect(readField(page, 'Trecho da legenda')).toBe(
+      'não medido: a página pública não trouxe a legenda',
+    )
+    expect(readField(page, 'Como começa')).toBe('não medido: o vídeo não veio')
+    expect(readField(page, 'O que se diz')).toBe(
+      'não medido: a fala só é guardada nas contas de concorrente',
+    )
+    expect(readField(findReadingSection(), 'Estrutura do vídeo')).toBe(
+      'não medido: o vídeo não veio',
+    )
+  })
+
+  it('keeps the library on screen when only the post fails, and retries', async () => {
+    let attempts = 0
+    mockApi({
+      [libraryRoute]: () => ({ body: library }),
+      [linksRoute]: () => ({ body: buildInstagramCollectedLinks() }),
+      [postRoute]: () => {
+        attempts += 1
+        return attempts === 1 ? serverError : { body: filledDetail }
+      },
+    })
+    renderLibrary()
+    const user = await openFirstPost()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o post.')
+    expect(screen.getAllByRole('link').length).toBeGreaterThan(0)
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await findPageSection()).toBeTruthy()
+  })
+
+  it('closes the opened post', async () => {
+    mockLibrary(filledDetail)
+    renderLibrary()
+    const user = await openFirstPost()
+    await findPageSection()
+
+    await user.click(screen.getByRole('button', { name: 'fechar o post' }))
+
+    expect(screen.queryByRole('region', { name: 'Lido na página' })).not.toBeInTheDocument()
+  })
+})
