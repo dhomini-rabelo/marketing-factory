@@ -32,6 +32,11 @@ export function CompetitorsSection() {
         title="No TikTok"
         note="O que páginas fora do TikTok contam sobre as marcas. View, curtida e impressão não são cadastro nem venda."
       >
+        {round.data.scriptVersion === undefined && (
+          <p className="text-[12.5px] font-semibold text-attention">
+            esta rodada não coletou o TikTok dos concorrentes
+          </p>
+        )}
         <CompetitorsTiktokTable />
       </ChapterPart>
       <ChapterPart

@@ -444,6 +444,16 @@ describe('TikTok creators chapter, profiles with a watched video', () => {
     expect(screen.queryByText(/Criadores do Brasil achados/)).not.toBeInTheDocument()
   })
 
+  it('says nothing about creators of Brazil on a round of script version 2, which has no TikTok One', () => {
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<CreatorsSection />, {
+      data: { scriptVersion: 2, creators: { ...data.creators, foundInBrazil: 3 } },
+    })
+
+    expect(screen.queryByText(/Criadores do Brasil achados/)).not.toBeInTheDocument()
+  })
+
   it('says there is no opening written down instead of quoting nothing', () => {
     const creator = makeTiktokCreator({ handle: '@mute' })
 

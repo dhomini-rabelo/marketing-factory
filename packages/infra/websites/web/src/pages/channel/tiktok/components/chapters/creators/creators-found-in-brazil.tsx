@@ -1,18 +1,14 @@
 import { TiktokQueryStatus } from '@/api/models/tiktok-round-data'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
-
-const TIKTOK_ONE_BLOCK = 'A'
+import { getRoundScript } from '@/pages/channel/tiktok/utils/round-script'
 
 export function CreatorsFoundInBrazil() {
   const { round } = useTiktokRound()
   const { queries } = round.data
   const { foundInBrazil, searchedWords } = round.data.creators
-  const toolQueries = SCRIPT_BLOCKS.find((block) => block.id === TIKTOK_ONE_BLOCK)?.queries ?? []
-  const brazilToolQueries = toolQueries.filter(({ country }) => country === 'Brasil')
+  const { brazilCreatorSearches } = getRoundScript(round.data)
   const wasSearched = queries.some(
-    (query) =>
-      query.status === TiktokQueryStatus.DONE && brazilToolQueries.some(({ number }) => number === query.number),
+    (query) => query.status === TiktokQueryStatus.DONE && brazilCreatorSearches.includes(query.number),
   )
 
   if (!wasSearched) return null

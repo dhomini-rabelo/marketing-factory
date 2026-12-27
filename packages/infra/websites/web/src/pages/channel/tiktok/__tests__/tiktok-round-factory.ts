@@ -27,6 +27,7 @@ import {
 } from '@/api/models/tiktok-round-data'
 
 const QUERY_TOTAL = 33
+const SECOND_SCRIPT_QUERY_TOTAL = 51
 
 let sequence = 0
 
@@ -216,11 +217,14 @@ export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): T
 
   return {
     collectedAt: '2026-12-24',
-    queries: Array.from({ length: QUERY_TOTAL }, (_, offset) => ({
-      number: offset + 1,
-      status: TiktokQueryStatus.DONE,
-      reason: null,
-    })),
+    queries: Array.from(
+      { length: overrides.scriptVersion === 2 ? SECOND_SCRIPT_QUERY_TOTAL : QUERY_TOTAL },
+      (_, offset) => ({
+        number: offset + 1,
+        status: TiktokQueryStatus.DONE,
+        reason: null,
+      }),
+    ),
     notCollected: [],
     web: {
       pages: [firstSource.url, secondSource.url, study.url, video.evidence.url].map((url) => ({

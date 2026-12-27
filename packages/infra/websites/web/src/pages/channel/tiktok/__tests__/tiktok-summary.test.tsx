@@ -106,6 +106,44 @@ describe('summary chapter', () => {
     expect(coverage).toHaveTextContent('Consultas que faltam: 3, 4, 5')
   })
 
+  it.each([
+    {
+      scriptVersion: 2 as const,
+      total: 51,
+      ownBlock: 'Perfis das marcas',
+      lastBlock: 'Anúncios da tl;dv',
+      otherBlock: 'TikTok One',
+    },
+    {
+      scriptVersion: undefined,
+      total: 33,
+      ownBlock: 'TikTok One',
+      lastBlock: 'Creator Search Insights',
+      otherBlock: 'Perfis das marcas',
+    },
+  ])(
+    'counts a partial round out of the $total queries of its own script',
+    ({ scriptVersion, total, ownBlock, lastBlock, otherBlock }) => {
+      const queries = Array.from({ length: 20 }, (_, offset) => ({
+        number: offset + 1,
+        status: TiktokQueryStatus.DONE,
+        reason: null,
+      }))
+      const missing = Array.from({ length: total - 20 }, (_, offset) => offset + 21)
+      renderTiktokRound(<SummarySection />, { data: makeData({ scriptVersion, queries }) })
+
+      const coverage = screen.getByRole('region', { name: 'Quanto foi coletado' })
+      expect(coverage).toHaveTextContent(`20 de ${total}consultas feitas`)
+      expect(coverage).toHaveTextContent(ownBlock)
+      expect(coverage).toHaveTextContent(lastBlock)
+      expect(coverage).not.toHaveTextContent(otherBlock)
+      expect(within(coverage).getByText('Consultas que faltam:').closest('p')).toHaveTextContent(
+        `Consultas que faltam: ${missing.join(', ')}`,
+        { normalizeWhitespace: true },
+      )
+    },
+  )
+
   it('takes the reader from the shortcuts to each part of the chapter', async () => {
     const scrollIntoView = vi.fn()
     Element.prototype.scrollIntoView = scrollIntoView

@@ -5,7 +5,7 @@ import { TiktokQueryStatus, type TiktokRoundData } from '@/api/models/tiktok-rou
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { makeTiktokRoundData } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { TiktokRoundContext, type TiktokRoundContextValue } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
+import { getRoundScript, listNumbers } from '@/pages/channel/tiktok/utils/round-script'
 
 type TiktokRoundDetailsOptions = {
   data?: Partial<TiktokRoundData>
@@ -25,7 +25,11 @@ export function makeTiktokRoundDetails({ data, round }: TiktokRoundDetailsOption
   const done = new Set(
     roundData.queries.filter((query) => query.status === TiktokQueryStatus.DONE).map((query) => query.number),
   )
-  const numbers = SCRIPT_BLOCKS.flatMap((block) => block.queries.map((query) => query.number))
+  const blocks = getRoundScript(roundData).blocks.map(({ title, first, last }) => ({
+    title,
+    numbers: listNumbers(first, last),
+  }))
+  const numbers = blocks.flatMap((block) => block.numbers)
   const missingQueries = numbers.filter((number) => !reported.has(number))
 
   return {
@@ -37,10 +41,10 @@ export function makeTiktokRoundDetails({ data, round }: TiktokRoundDetailsOption
     done: done.size,
     total: numbers.length,
     missingQueries,
-    blocks: SCRIPT_BLOCKS.map((block) => ({
+    blocks: blocks.map((block) => ({
       block: block.title,
-      done: block.queries.filter((query) => done.has(query.number)).length,
-      total: block.queries.length,
+      done: block.numbers.filter((number) => done.has(number)).length,
+      total: block.numbers.length,
     })),
     data: roundData,
     ...round,

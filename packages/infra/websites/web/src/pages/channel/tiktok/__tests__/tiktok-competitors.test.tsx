@@ -93,6 +93,22 @@ describe('competitors on TikTok', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Não foi possível carregar os concorrentes do projeto')
   })
 
+  it('says a round without script version did not collect the TikTok of the competitors and keeps the table', () => {
+    renderChapter({ onTikTok: [brandOnTiktok] })
+
+    expect(screen.getByText('esta rodada não coletou o TikTok dos concorrentes')).toBeInTheDocument()
+    expect(findRow('Concorrentes no TikTok', 'Acme')).toBeInTheDocument()
+  })
+
+  it('does not say the TikTok of the competitors went uncollected on a round of script version 2', () => {
+    renderTiktokRound(<CompetitorsSection />, {
+      data: { scriptVersion: 2, competitors: makeStudy({ onTikTok: [brandOnTiktok] }) },
+    })
+
+    expect(screen.queryByText('esta rodada não coletou o TikTok dos concorrentes')).not.toBeInTheDocument()
+    expect(findRow('Concorrentes no TikTok', 'Acme')).toBeInTheDocument()
+  })
+
   it('keeps the part titles and notes free of counts and claims the study did not make', () => {
     renderChapter({}, [makeCompetitor('Ghost')])
 
