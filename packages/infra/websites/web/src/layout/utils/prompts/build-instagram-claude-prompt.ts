@@ -113,6 +113,10 @@ const CALCULATION_RULES = `REGRAS DE CÁLCULO (para as respostas)
 - Fontes que discordam: as duas versões, no máximo medium. Data ou amostra que a página não diz: "não informada".
 - Quem usa, decide e paga: some por cargo, setor e porte, sem ligar a um trecho; quem avalia não é necessariamente quem compra. Com menos de 5 relatos com cargo em 2 fontes: "não dá para dizer quem decide" (ou "paga"), com o total lido.`
 
+const RECORDING_RULES = `EM TODA GRAVAÇÃO
+- Os exemplos de corpo deste texto mostram só o formato: os valores são inventados, não os envie nem os copie.
+- Resposta 409 por valor já gravado: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.`
+
 const PACE = `PARA NÃO ENCHER A CONVERSA
 São cerca de 15 lotes de vídeos, e as imagens não cabem todas em uma conversa. Se puder usar subagentes, entregue um lote a cada um, um por vez, e receba de volta só a confirmação do que foi gravado e a lista das páginas que ele abriu, com o endereço de cada uma, que vão em pages da sessão (sem ela, o limite de ${INSTAGRAM_PAGE_LIMITS.claudeInstagram} é contado a menos): os limites de páginas e os 5 segundos valem para a soma. Se não puder, grave cada lote e siga. Antes da análise, releia o que está gravado, não a conversa. Se a conversa encher, peça para a pessoa copiar o prompt de novo no app e colar em uma conversa nova.`
 
@@ -199,10 +203,11 @@ O Grok normalmente grava direto no app. Só quando ele não alcançou o app a pe
 - Um bloco é uma sessão: PUT ${path}/steps/1/sessions/{número da sessão escrito no bloco}, com o corpo em JSON. collectionStartedAt é a data da linha "coleta:" do bloco.
 - Sessão que o app já tem não se reenvia com outro valor: resposta 409 por valor divergente significa que o gravado vale.
 - CONTA vira registro profile, HASHTAG vira hashtag, LINK, MARCACAO e ITEM viram link, VIDEO preenche openedVideo do link dele, NÃO MEDIDO vai em notMeasured, AVISO em notice e FALTA em missing. Cada linha PAGINA entra em pages, com number (o pg), url (o link) e place "instagram". Bloco sem nenhuma linha PAGINA: cada pg citado entra em pages, uma vez só, com number (o pg), place "instagram" e url igual ao endereço do Instagram que aquela linha leu (a aba de vídeos, as marcações ou a hashtag).
+- ABA vira registro profile: autor vira handle, seguidores vira followers, data vira followersReadAt, o url do pg vira followersSource e idioma vira language. Cada ITEM é um link com origin "video-tab", format "video", source o handle da ABA do mesmo pg, position o n e videoTabViews o views_aba_com_login. tema e videos da ABA não têm campo: deixe de fora e diga à pessoa.
 - Linha CRIADOR não entra na sessão: é um PUT ${path}/creators/{@ de autor, sem o @ e em minúsculas}, depois das sessões, como em GRAVE CADA CRIADOR. data_hora vira readAt e foundAt; idioma_falado vira language, sem trocar; achado_por, fonte e link viram kind, source e url de foundThrough; ligacoes vira connections, cada uma com o link dela em url e data_hora em readAt ("nenhuma" é [], "não visto" é null); parceria_paga vira hasPartnershipNotice ("sim" é true, "não" é false, "não visto" é null); aba vira profileUnavailable ("aberta" é false, "fechada ou removida" é true, "não aberta" é null). Todo campo vazio leva motivo em notMeasured.
 - Ids das marcas para competitorId: GET ${buildInstagramCompetitorsUrl(input)}. Conta confirmada leva competitorId e confirmationEvidence; o @ vai sem o @.
 - Números viram inteiros (129K vira 129000; 8.210 vira 8210; 1,2 mi vira 1200000). recordCount é o número de itens de records, e end é true.
-Exemplo do corpo de uma sessão da etapa 1 (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplo do corpo de uma sessão da etapa 1:
 ${JSON.stringify(example)}`
 }
 
@@ -223,7 +228,7 @@ PUT ${path}/steps/2/sessions/${session}, ao fim de cada lote e antes de parar. U
 - missing: o que ainda falta ler, com part e reason. Lista vazia quando não faltar leitura.
 - records leva o registro profile de cada marca confirmada (como no exemplo da etapa 1), com competitorId, confirmationEvidence e os followers lidos (com followersReadAt e followersSource), e o de conta trocada ou corrigida.
 - collectionStartedAt é o startedAt da coleta; step é 2; readAt é a data e a hora, com o fuso.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplo do corpo:
 ${JSON.stringify(example)}`
 }
 
@@ -249,8 +254,8 @@ PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código é 
 - topics: obrigatório fora das sete contas, com topic (o código do tema), confirmed, reason (sempre preenchido), origin ("hashtag", "video-tab", "tagged" ou "web-search") e source (a hashtag sem #, o @ sem @ ou o endereço achado). Cada tema uma vez por post. Post que não trata do tema buscado nem de outro dos 24: grave com o tema buscado e confirmed false, com o porquê; ele fica fora do acervo e conta como conferido e descartado.
 - claudeReading.tone: ${listOptions(Object.values(InstagramTone))}. usesHumor: true ou false. videoKind: ${listOptions(Object.values(InstagramVideoKind))}. Sem o que medir, null com o motivo.
 - Post apagado ou indisponível: unavailableSince com a data.
-- Resposta 409 INSTAGRAM_PART_ALREADY_SAVED: o que já está gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+- facts.mentionedBrands: marca concorrente vai com o id usado em competitorId, escrito igual ("fireflies.ai", nunca "Fireflies"): é assim que a ficha acha quem a cita.
+Exemplo do corpo:
 ${JSON.stringify(example)}`
 }
 
@@ -268,8 +273,7 @@ PUT ${path}/posts/{código}/comments, um por post, depois de gravar o post (sem 
 - number é a chave do comentário: número já gravado não recebe outro comentário (409). Comentário novo usa o número seguinte ao último.
 - Tire os @nomes do text antes de gravar. text, subject, toolMentioned e o motivo não aceitam @: nome de ferramenta vai sem @. Nunca grave quem escreveu.
 - Sem login os comentários não apareceram: "comments": null e o motivo em notMeasured.comments. Apareceu a lista e ela está vazia: "comments": [], sem motivo.
-- Resposta 409: o gravado vale; tire o que foi apontado e reenvie o resto.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplo do corpo:
 ${JSON.stringify(example)}`
 }
 
@@ -290,8 +294,7 @@ ${INSTAGRAM_CREATOR_FOUND_THROUGH_RULE}
 ${INSTAGRAM_CREATOR_CONNECTIONS_RULE}
 - hasPartnershipNotice (aviso de parceria no vídeo): sem login é null, com o motivo. Na linha CRIADOR de um bloco do Grok, lida com login, vale o que ela diz.
 - Motivo obrigatório em notMeasured para cada um destes que ficar vazio, contando o que já está gravado: accountType, area, areaDetail, audience, profileUnavailable, followers, connections e hasPartnershipNotice. Campo preenchido no envio não leva motivo, e nenhum motivo leva @.
-- Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplo do corpo:
 ${JSON.stringify(example)}`
 }
 
@@ -312,8 +315,7 @@ PUT ${path}/external-pages, uma página por chamada, logo depois de ler, inclusi
 - sample, publishedAt, market ou isSelfDeclared vazio: null e o motivo em notMeasured["facts.{id}.{campo}"]. figure null não pede motivo. Campo preenchido não leva motivo.
 - Fato sobre uma das marcas leva brand: {"competitorId", "fields"}, que enche a ficha dela; fields, um ou mais de: ${listOptions(Object.values(InstagramSheetField))}.
 - Nenhum motivo leva @ de pessoa. Em "review" e "conversation", publisher, statement, excerpt, figure e sample também não.
-- Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplo do corpo:
 ${JSON.stringify(example)}`
 }
 
@@ -326,12 +328,12 @@ Antes: GET ${path}/answers. Grave uma pergunta por vez, em PUT ${path}/answers/{
 - state: ${listOptions(Object.values(InstagramAnswerState))}. Com conclusão: answers (market ${listOptions(Object.values(InstagramExternalMarket))}), certainty (level ${listOptions(Object.values(InstagramCertaintyLevel))}; reason) e ao menos uma fonte. shortAnswer: só nas centrais com conclusão; nas demais, null.
 - "unanswered": answers [] e certainty null; cada item de unanswered[] tem step 1, 2 ou null (nenhuma etapa responde). Não substitui conclusão (409). step 2 deixa a etapa 2 aberta.
 - sources, só o que está gravado: posts (código), facts (id), creators e profiles (@ sem @; perfil precisa de followers), comments ({postCode, number}).
-- Todo "N de M" (também "dos" e "das") em answers, shortAnswer, patterns e findings precisa de um item em counts (group: os N códigos; total: os M) ou estar no figure ou sample de um fato citado. countId: o id de uma contagem, ou null.
+- Todo "N de M" (também "dos" e "das") precisa de apoio. Em answers, shortAnswer e patterns: um item em counts (group: os N códigos; total: os M) ou o figure ou sample de um fato citado; em findings, só no counts do próprio achado. countId: o id de uma contagem, ou null.
 - Fontes de um dono só: level low, salvo só páginas "brand-site" ou "official-rule". Nenhum texto leva @ antes de letra.
-- visuals: [] ou itens {kind, title, note} mais: "table": columns [{label, width: null}], rows [{id, cells, source: {post}, {fact}, {creator}, {profile} ou null}]; "bars": sample, bars [{label, value, display, note}]; "comparison": sides, dois de {label, entries [{tag, title, detail}]}; "quotes": quotes [{id, source: {post} ou {fact}, text (null com fact), translation, context}]; "videos": postCodes.
+- visuals: [] ou itens {kind, title, note} mais: "table": columns [{label, width: null}], rows [{id, cells, source: {post}, {fact}, {creator}, {profile} ou null}]; "bars": sample, bars [{label, value, display, note}]; "comparison": sides, dois de {label, entries [{tag, title, detail}]}; "quotes": quotes [{id, source: {post} ou {fact}, text (null com fact), translation, context}] (context: só o site e o assunto); "videos": postCodes.
 - findings: até 6, cada um com um post ou mais. questionIds: respostas gravadas com conclusão que sustentam o paragraph.
 - Resposta 400: corrija o campo de fields (se faltar a fonte, grave-a antes), sem inventar.
-Exemplos (só o formato: os valores são inventados, não os envie nem os copie):
+Exemplos:
 Central: ${JSON.stringify(buildInstagramAnswerExample(codes))}
 Sem resposta: ${JSON.stringify(buildInstagramUnansweredExample())}
 Resumo: ${JSON.stringify(buildInstagramSummaryExample(codes))}`
@@ -364,6 +366,7 @@ O que o Grok leu na etapa 1 está gravado no app. Se ele entregou em texto, os b
     INSTAGRAM_VALUE_RULES,
     INSTAGRAM_PERSONAL_DATA_RULES,
     INSTAGRAM_CONTENT_RULES,
+    RECORDING_RULES,
     describeSessionRecording(input),
     describePostRecording(input),
     describeCommentsRecording(input),

@@ -258,6 +258,40 @@ describe('instagram claude prompt', () => {
     expect(prompt).toContain('parceria_paga vira hasPartnershipNotice')
   })
 
+  it('forbids the job and the company of whoever wrote a review or a comment', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain(
+      'De quem escreveu avaliação, conversa ou comentário, nunca nome, @, cargo, empresa nem foto, em nenhum campo',
+    )
+    expect(prompt).toContain('translation, context}] (context: só o site e o assunto)')
+  })
+
+  it('supports the count of a finding only by its own counts', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('em findings, só no counts do próprio achado')
+    expect(prompt).not.toContain('patterns e findings precisa')
+  })
+
+  it('asks for the exact competitor id in the mentioned brands', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain(
+      'facts.mentionedBrands: marca concorrente vai com o id usado em competitorId, escrito igual ("fireflies.ai", nunca "Fireflies")',
+    )
+  })
+
+  it('records the video tab lines of a pasted grok block', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain(
+      'ABA vira registro profile: autor vira handle, seguidores vira followers, data vira followersReadAt, o url do pg vira followersSource e idioma vira language',
+    )
+    expect(prompt).toContain('origin "video-tab", format "video", source o handle da ABA do mesmo pg')
+    expect(prompt).toContain('tema e videos da ABA não têm campo: deixe de fora e diga à pessoa')
+  })
+
   it('stays under the size ceiling', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection: null })
 
