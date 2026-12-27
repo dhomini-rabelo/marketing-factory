@@ -67,6 +67,7 @@ function XCompanyPosts({ competitor, isCapped }: XCompanyPostsProps) {
             label={`O que rendeu em ${name}`}
             columns={X_PERSON_POST_COLUMNS}
             hasActionColumn
+            isStackedOnMobile
           >
             {visibleItems.map(({ person, post }) => (
               <XPersonPost key={post.url} person={person} post={post} signals={signals} />

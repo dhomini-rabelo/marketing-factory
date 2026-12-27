@@ -259,11 +259,11 @@ describe('quem fala pela empresa no X', () => {
       'Abrir',
     ])
     expect(rows.map((row) => cellTexts(row)[5])).toEqual([
-      '32',
-      '31',
-      '12',
-      '11',
-      'não mostrado',
+      'Interações: 32',
+      'Interações: 31',
+      'Interações: 12',
+      'Interações: 11',
+      'Interações: não mostrado',
     ])
   })
 
@@ -305,6 +305,28 @@ describe('quem fala pela empresa no X', () => {
     await user.click(posts.getByRole('button', { name: 'Detalhes do post de Pessoa 1' }))
 
     expect(posts.getByText(/Post aberto pela coleta/)).toBeVisible()
+  })
+
+  it('empilha cada post que rendeu no celular, com o texto na largura toda', async () => {
+    const { element, user } = await open({
+      representatives: [buildPerson(1, { posts: [buildPersonPost(11)] })],
+    })
+    const region = within(element).getByRole('region', { name: `O que rendeu em ${NAME}` })
+    const toggle = within(region).getByRole('button', { name: 'Detalhes do post de Pessoa 1' })
+    const row = toggle.closest('tr') as HTMLElement
+
+    expect(region.querySelector('table')).toHaveClass('max-sm:block', 'max-sm:min-w-0')
+    expect(region.querySelector('thead')).toHaveClass('max-sm:sr-only')
+    for (const label of ['Data:', 'Formato:', 'Visualizações:', 'Interações:']) {
+      expect(within(row).getByText(label)).toHaveClass('sm:hidden')
+    }
+    expect(row).toHaveClass('max-sm:grid')
+    expect(row.children[1]).toHaveClass('max-sm:col-span-2', 'max-sm:max-w-none')
+    expect(row.nextElementSibling).not.toHaveClass('max-sm:block')
+
+    await user.click(toggle)
+
+    expect(row.nextElementSibling).toHaveClass('max-sm:block')
   })
 
   it('conta como cada pessoa trata a empresa', async () => {
