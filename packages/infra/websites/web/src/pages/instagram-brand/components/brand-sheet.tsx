@@ -5,7 +5,11 @@ import { BrandPostList } from '@/pages/instagram-brand/components/brand-post-lis
 import { BrandShortcuts } from '@/pages/instagram-brand/components/brand-shortcuts'
 import { BrandSummary } from '@/pages/instagram-brand/components/brand-summary'
 import { BrandUnmeasuredList } from '@/pages/instagram-brand/components/brand-unmeasured-list'
-import { describeMentioningCount, describeOwnPostsCount } from '@/pages/instagram-brand/utils/brand-sheet-labels'
+import {
+  describeMentioningCount,
+  describeOwnPostsCount,
+  NO_MENTIONING_POSTS,
+} from '@/pages/instagram-brand/utils/brand-sheet-labels'
 import { BRAND_SHEET_SECTIONS } from '@/pages/instagram-brand/utils/brand-sheet-sections'
 
 export function BrandSheet({ sheet }: { sheet: InstagramBrandSheet }) {
@@ -22,14 +26,14 @@ export function BrandSheet({ sheet }: { sheet: InstagramBrandSheet }) {
         title="Posts da conta"
         note={describeOwnPostsCount(sheet.posts.own.length)}
       >
-        <BrandPostList posts={sheet.posts.own} />
+        <BrandPostList posts={sheet.posts.own} emptyText="0 posts gravados" />
       </Section>
       <Section
         id={BRAND_SHEET_SECTIONS.mentioning.id}
         title={`Outras contas que citam a ${name}`}
         note={describeMentioningCount(sheet.posts.mentioning.length)}
       >
-        <BrandPostList posts={sheet.posts.mentioning} />
+        <BrandPostList posts={sheet.posts.mentioning} emptyText={NO_MENTIONING_POSTS} />
       </Section>
       <Section id={BRAND_SHEET_SECTIONS.outside.id} title="Fora do Instagram">
         <BrandOutsideFacts facts={sheet.outside} />

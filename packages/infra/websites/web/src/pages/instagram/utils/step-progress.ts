@@ -70,16 +70,44 @@ function describeUsage({ used, limit }: InstagramPageUsage) {
   return `${used} de ${limit} páginas`
 }
 
+export type SavedExternalPages = {
+  count: number | undefined
+  isError: boolean
+}
+
+function describeExternalPages({
+  usage,
+  saved,
+}: {
+  usage: InstagramPageUsage
+  saved: SavedExternalPages
+}) {
+  if (saved.count === undefined) {
+    return saved.isError
+      ? 'não foi possível contar as páginas fora do Instagram'
+      : 'contando as páginas fora do Instagram'
+  }
+  if (saved.count <= usage.used) return `${describeUsage(usage)} fora do Instagram`
+
+  return formatAmount({
+    value: saved.count,
+    singular: 'página fora do Instagram gravada',
+    plural: 'páginas fora do Instagram gravadas',
+  })
+}
+
 function describePages({
   pages,
   destination,
+  savedExternalPages,
 }: {
   pages: InstagramCollectionProgress['pages']
   destination: StepDestination
+  savedExternalPages: SavedExternalPages
 }) {
   if (destination === StepDestination.GROK) return `${describeUsage(pages.grok)} do Grok`
 
-  return `${describeUsage(pages.claudeInstagram)} do Instagram sem login · ${describeUsage(pages.external)} fora do Instagram`
+  return `${describeUsage(pages.claudeInstagram)} do Instagram sem login · ${describeExternalPages({ usage: pages.external, saved: savedExternalPages })}`
 }
 
 function describeMissingPart({ part, reason }: InstagramMissingPart) {
@@ -117,10 +145,12 @@ export function summarizeStepProgress({
   progress,
   stepNumber,
   destination,
+  savedExternalPages,
 }: {
   progress: InstagramCollectionProgress | null
   stepNumber: number
   destination: StepDestination
+  savedExternalPages: SavedExternalPages
 }): StepProgressSummary | null {
   const step = findStep(progress, stepNumber)
   if (!progress || !step) return null
@@ -129,7 +159,7 @@ export function summarizeStepProgress({
   const sessions = step.sessions === 1 ? '1 sessão' : `${step.sessions} sessões`
 
   return {
-    usage: `${sessions} · ${describePages({ pages: progress.pages, destination })}`,
+    usage: `${sessions} · ${describePages({ pages: progress.pages, destination, savedExternalPages })}`,
     awaitingSummary: describeAwaitingPosts(awaitingPosts),
     missingSummary: describeMissing({ step, destination }),
     missing: step.missing,

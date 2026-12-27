@@ -5,6 +5,7 @@ const MINIMUM_WATCHED_VIDEOS = 5
 const MINIMUM_COMMENTS = 20
 const NO_ACCOUNT_SAVED = 'nenhuma conta desta marca foi gravada nesta coleta'
 const NO_POSTS_SAVED = '0 posts gravados'
+export const NO_MENTIONING_POSTS = '0 posts de outras contas com esta marca anotada'
 
 export const SHEET_FIELD_LABELS: Record<InstagramSheetField, string> = {
   [InstagramSheetField.SITE]: 'Site',
@@ -29,16 +30,16 @@ export function describeOwnPostsCount(count: number): string {
 export function describeMentioningCount(count: number): string {
   return formatAmount({
     value: count,
-    singular: 'post gravado de outra conta',
-    plural: 'posts gravados de outras contas',
+    singular: 'post de outra conta com esta marca anotada',
+    plural: 'posts de outras contas com esta marca anotada',
   })
 }
 
 export function describeOpening({ openingType, count, watched }: InstagramBrandSheet['opening']): string {
   const watchedVideos = formatAmount({
     value: watched,
-    singular: 'vídeo assistido',
-    plural: 'vídeos assistidos',
+    singular: 'vídeo com tipo de abertura anotado',
+    plural: 'vídeos com tipo de abertura anotado',
   })
   if (openingType === null) {
     return `sem conclusão: ${watchedVideos}; a conclusão pede ${MINIMUM_WATCHED_VIDEOS}`
@@ -65,7 +66,7 @@ export function listUnmeasured(sheet: InstagramBrandSheet): UnmeasuredItem[] {
   const items = [
     { what: 'Seguidores', reason: sheet.followers.value === null ? sheet.followers.reason : null },
     { what: 'Posts da conta', reason: sheet.posts.own.length === 0 ? ownPostsReason : null },
-    { what: 'Quem cita', reason: sheet.posts.mentioning.length === 0 ? NO_POSTS_SAVED : null },
+    { what: 'Quem cita', reason: sheet.posts.mentioning.length === 0 ? NO_MENTIONING_POSTS : null },
     {
       what: 'Abertura mais usada',
       reason: sheet.opening.openingType === null ? describeOpening(sheet.opening) : null,

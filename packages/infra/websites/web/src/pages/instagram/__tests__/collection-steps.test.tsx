@@ -17,6 +17,7 @@ import {
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
+  buildInstagramExternalPages,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
 
 const PROJECT_ID = 'p1'
@@ -26,6 +27,7 @@ const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
 const progressRoute = `GET ${API_ROUTES.instagram.collection(PROJECT_ID, COLLECTION_ID)}`
 const linksRoute = `GET ${API_ROUTES.instagram.links(PROJECT_ID, COLLECTION_ID)}`
+const externalPagesRoute = `GET ${API_ROUTES.instagram.externalPages(PROJECT_ID, COLLECTION_ID)}`
 const UNSAVED_ANSWERS = { part: 'respostas', reason: 'sem resposta em 1.1 e 7.3' }
 
 type StepInput = Partial<InstagramCollectionProgress['steps'][number]>
@@ -52,7 +54,18 @@ function buildRoutes(progress: InstagramCollectionProgress | null): MockRoutes {
     },
     [progressRoute]: { body: progress },
     [linksRoute]: { body: buildInstagramCollectedLinks() },
+    [externalPagesRoute]: { body: buildInstagramExternalPages({ pages: [] }) },
   }
+}
+
+function buildSavedPages(count: number) {
+  const [page] = buildInstagramExternalPages().pages
+  const pages = Array.from({ length: count }, (_, index) => ({
+    ...page,
+    url: `https://example.com/${index}`,
+  }))
+
+  return buildInstagramExternalPages({ pages })
 }
 
 function renderSteps(routes: MockRoutes) {
@@ -299,7 +312,7 @@ describe('CollectionSteps', () => {
     expect(second.queryByText(/Falta no Claude Code/)).not.toBeInTheDocument()
     expect(screen.queryByText('O que falta no Claude Code')).not.toBeInTheDocument()
     expect(
-      second.getByText(
+      await second.findByText(
         '0 sessões · 0 de 500 páginas do Instagram sem login · 0 de 100 páginas fora do Instagram',
       ),
     ).toBeInTheDocument()
@@ -373,6 +386,36 @@ describe('CollectionSteps', () => {
     },
   )
 
+  it.each([
+    {
+      list: 'holds more pages than the sessions listed',
+      reply: { body: buildSavedPages(106) },
+      external: '106 páginas fora do Instagram gravadas',
+    },
+    {
+      list: 'is still loading',
+      reply: () => new Promise<never>(() => {}),
+      external: 'contando as páginas fora do Instagram',
+    },
+    {
+      list: 'failed to load',
+      reply: { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } },
+      external: 'não foi possível contar as páginas fora do Instagram',
+    },
+  ])('should describe the pages outside Instagram when the list $list', async ({ reply, external }) => {
+    const progress = buildInstagramCollectionProgress({ steps: buildSteps({}) })
+    renderSteps({ ...buildRoutes(progress), [externalPagesRoute]: reply })
+    const second = await findProgressStep('Etapa 2: Claude Code', /^0 sessões · 0 de 500/)
+
+    expect(
+      await second.findByText(
+        `0 sessões · 0 de 500 páginas do Instagram sem login · ${external}`,
+        {},
+        { timeout: 4000 },
+      ),
+    ).toBeInTheDocument()
+  })
+
   it('should show what the second step still has to do on a partial collection', async () => {
     const progress = buildInstagramCollectionProgress({
       steps: buildSteps(
@@ -395,7 +438,7 @@ describe('CollectionSteps', () => {
     expect(second.getByText('Parou no meio')).toBeInTheDocument()
     expect(second.getByText('É a próxima')).toBeInTheDocument()
     expect(
-      second.getByText(
+      await second.findByText(
         '2 sessões · 90 de 500 páginas do Instagram sem login · 12 de 100 páginas fora do Instagram',
       ),
     ).toBeInTheDocument()

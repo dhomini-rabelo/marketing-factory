@@ -7,6 +7,7 @@ import {
   COLLECTION_STEPS,
   StepDestination,
 } from '@/pages/instagram/utils/collection-steps'
+import { useCollectionExternalPages } from '@/pages/instagram/hooks/use-collection-external-pages'
 import { listStepSituations, summarizeStepProgress } from '@/pages/instagram/utils/step-progress'
 
 type CollectionStepsBoardProps = {
@@ -17,6 +18,11 @@ type CollectionStepsBoardProps = {
 export function CollectionStepsBoard({ projectId, collection }: CollectionStepsBoardProps) {
   const [hasAccepted, setHasAccepted] = useState(false)
   const progress = collection?.progress ?? null
+  const externalPages = useCollectionExternalPages().state
+  const savedExternalPages = {
+    count: externalPages.data?.pages.length,
+    isError: externalPages.isError,
+  }
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-3">
@@ -51,6 +57,7 @@ export function CollectionStepsBoard({ projectId, collection }: CollectionStepsB
               progress,
               stepNumber: step.number,
               destination: step.destination,
+              savedExternalPages,
             })}
           />
         ))}

@@ -101,6 +101,11 @@ describe('Instagram brand sheet page', () => {
     expect(within(posts).getByText('0 posts gravados.')).toBeInTheDocument()
     expect(within(unmeasured).getByText('nenhuma conta desta marca foi gravada nesta coleta')).toBeInTheDocument()
     expect(within(unmeasured).getByText('o perfil não foi gravado nesta coleta')).toBeInTheDocument()
+    const mentioning = await findSection('Outras contas que citam a tl;dv')
+    const noMention = '0 posts de outras contas com esta marca anotada'
+    expect(within(mentioning).getByText(noMention)).toBeInTheDocument()
+    expect(within(mentioning).getByText(`${noMention}.`)).toBeInTheDocument()
+    expect(within(unmeasured).getByText('Quem cita').closest('li')).toHaveTextContent(noMention)
   })
 
   it('should list unmeasured outside fields with the reason and show the measured ones with source', async () => {
@@ -139,7 +144,7 @@ describe('Instagram brand sheet page', () => {
 
     const summary = await findSection('tl;dv no Instagram')
 
-    expect(within(summary).getByText('pergunta, em 4 de 6 vídeos assistidos')).toBeInTheDocument()
+    expect(within(summary).getByText('pergunta, em 4 de 6 vídeos com tipo de abertura anotado')).toBeInTheDocument()
     expect(summary).toHaveTextContent('pergunta: 15 de 25')
   })
 

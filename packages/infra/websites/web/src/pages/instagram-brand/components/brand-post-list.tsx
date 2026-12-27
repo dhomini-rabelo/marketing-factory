@@ -7,9 +7,14 @@ function describeViews(views: number | null) {
   return formatAmount({ value: views, singular: 'visualização', plural: 'visualizações' })
 }
 
-export function BrandPostList({ posts }: { posts: InstagramSheetPost[] }) {
+type BrandPostListProps = {
+  posts: InstagramSheetPost[]
+  emptyText: string
+}
+
+export function BrandPostList({ posts, emptyText }: BrandPostListProps) {
   if (posts.length === 0) {
-    return <p className="rounded-3 border border-line bg-card p-4 text-[13.5px]">0 posts gravados.</p>
+    return <p className="rounded-3 border border-line bg-card p-4 text-[13.5px]">{emptyText}.</p>
   }
 
   return (
