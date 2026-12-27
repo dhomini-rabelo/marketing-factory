@@ -4,7 +4,7 @@ import type { TiktokRoundDetails, TiktokRoundSummary } from '../../src/api/model
 
 const SEED_MODULE_OUTSIDE_TYPECHECK = '../../../../http/scripts/seed-demo-tiktok'
 
-export type TiktokVariant = 'complete' | 'twoRounds' | 'partial' | 'edgeCases'
+export type TiktokVariant = 'complete' | 'twoRounds' | 'partial' | 'edgeCases' | 'pages' | 'pagesEdge'
 
 type TiktokSeed = {
   saveTiktokRound: (apiUrl: string, projectId: string, variant: TiktokVariant) => Promise<void>
@@ -47,11 +47,17 @@ export async function createTiktokProjectViaApi(
   return { projectId, rounds: await listTiktokRoundsViaApi(request, projectId) }
 }
 
+function isFaviconRequest(url: string) {
+  return URL.canParse(url) && new URL(url).pathname === '/favicon.ico'
+}
+
 export function watchConsoleErrors(page: Page): string[] {
   const errors: string[] = []
 
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(`${message.text()} ${message.location().url}`)
+    const { url } = message.location()
+
+    if (message.type() === 'error' && !isFaviconRequest(url)) errors.push(`${message.text()} ${url}`)
   })
   page.on('pageerror', (error) => errors.push(error.message))
 
