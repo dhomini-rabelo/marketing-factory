@@ -124,6 +124,16 @@ const READ_PROFILES_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
   },
 }
 
+const THIRD_PARTY_VIDEOS_SENTENCE =
+  'Li a página de 5 vídeos de outras pessoas sobre três concorrentes: 2 sobre a Otter, 2 sobre a Fireflies e 1 sobre a tl;dv, publicados entre 2023 e 2025. Foram achados por busca na web e não mostram com que frequência saem.'
+const THIRD_PARTY_VIDEOS_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'Criador de fora que fale de anotador de reunião com IA: o mais próximo é um vídeo sobre o gravador Plaud, sem o tamanho de quem postou':
+    {
+      item: 'Quantos vídeos de outras pessoas saem por mês sobre cada marca',
+      searchedIn: 'nenhuma busca de marca no TikTok foi salva nesta rodada',
+    },
+}
+
 const BRAND_PROFILES: TiktokProfile[] = [
   {
     item: 1,
@@ -476,6 +486,21 @@ function buildPostingConclusions(posts: TiktokPost[]): TiktokConclusion[] {
   ]
 }
 
+function buildReadCreators(creators: TiktokRoundData['creators']): TiktokRoundData['creators'] {
+  const opening = rewriteUnknowns(creators.opening, THIRD_PARTY_VIDEOS_UNKNOWN_REWRITES)
+
+  return {
+    ...creators,
+    opening: opening && {
+      ...opening,
+      answers: {
+        ...opening.answers,
+        [TiktokMarket.ABROAD]: `${THIRD_PARTY_VIDEOS_SENTENCE} ${opening.answers[TiktokMarket.ABROAD]}`,
+      },
+    },
+  }
+}
+
 export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
   const base = buildVersionTwoRound(round)
   const posts = JSON.parse(readFileSync(PAGES_POSTS_PATH, 'utf8')) as TiktokPost[]
@@ -491,6 +516,7 @@ export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
       conclusions: [...buildPostingConclusions(posts), ...keptConclusions],
     },
     competitors: buildReadCompetitors(base.competitors, posts),
+    creators: buildReadCreators(base.creators),
     content: { ...base.content, opening: rewriteUnknowns(base.content.opening, READ_PROFILES_UNKNOWN_REWRITES) },
     tiktokPages: {
       pages: BRAND_PROFILES.filter((profile) => profile.account !== undefined).map((profile) => ({

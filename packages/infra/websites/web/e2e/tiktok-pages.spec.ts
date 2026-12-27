@@ -26,6 +26,8 @@ const BRAZIL_BY_MONTH = 'Vídeos de terceiros por mês: Brasil'
 const REPEATED_CREATOR = '@exemplo.criador1'
 const UGC_NOT_SEARCHED = 'não coletado: nenhuma busca de marca salva'
 const BRAND_NOT_SEARCHED = 'não coletado: nenhuma busca desta marca salva'
+const THIRD_PARTY_VIDEOS_SENTENCE =
+  'Li a página de 5 vídeos de outras pessoas sobre três concorrentes: 2 sobre a Otter, 2 sobre a Fireflies e 1 sobre a tl;dv, publicados entre 2023 e 2025. Foram achados por busca na web e não mostram com que frequência saem.'
 const OUTSIDE_TIKTOK_CRITERIA =
   /^Lido fora do TikTok: \d+ criador(es)? confirmados?, \d+ citados? em sites e \d+ valor(es)? de pagamento$/
 const COMPETITORS_WEB_DETAILS =
@@ -339,6 +341,7 @@ test('without brand searches the creators chapter says so and keeps the web read
   await openRound(page, projectId)
 
   const creators = chapterOf(page, 'Criadores')
+  await expectText(creators, THIRD_PARTY_VIDEOS_SENTENCE)
   const ugc = creators.locator('#criadores-ugc')
   await expectText(ugc, UGC_NOT_SEARCHED)
   const table = ugc.getByRole('table', { name: UGC_TABLE })

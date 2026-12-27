@@ -54,6 +54,8 @@ const RESET_DATABASE_SQL = [
   'DELETE FROM projects',
 ].join('; ')
 
+const THIRD_PARTY_VIDEOS_SENTENCE =
+  'Li a página de 5 vídeos de outras pessoas sobre três concorrentes: 2 sobre a Otter, 2 sobre a Fireflies e 1 sobre a tl;dv, publicados entre 2023 e 2025. Foram achados por busca na web e não mostram com que frequência saem.'
 const run = promisify(execFile)
 const PACKAGE_ROOT = join(__dirname, '..')
 const TSX_BIN = join(PACKAGE_ROOT, 'node_modules', '.bin', 'tsx')
@@ -652,6 +654,29 @@ describe('seed-demo script', () => {
           certainty: 'baixa',
         })
         expect(data.tiktokPages).toMatchObject({ searches: [], insideVideos: [] })
+      })
+
+      it('tells in the creators opening about the videos of other people found by web search with --tiktok-paginas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const { opening } = data.creators
+        expect(opening?.answers.abroad).toContain(THIRD_PARTY_VIDEOS_SENTENCE)
+        expect(opening?.answers.brazil).not.toContain(THIRD_PARTY_VIDEOS_SENTENCE)
+        expect(opening?.unknowns.filter((unknown) => unknown.item.includes('Plaud'))).toEqual([])
+        expect(opening?.unknowns).toContainEqual({
+          item: 'Quantos vídeos de outras pessoas saem por mês sobre cada marca',
+          searchedIn: 'nenhuma busca de marca no TikTok foi salva nesta rodada',
+        })
+      })
+
+      it('keeps the videos of real brands out of the invented --tiktok-paginas-bordas round', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        expect(data.creators.opening?.answers.abroad).not.toContain(THIRD_PARTY_VIDEOS_SENTENCE)
       })
 
       it('states in those conclusions the numbers of the posts saved with --tiktok-paginas', async () => {
