@@ -1,5 +1,6 @@
 import { CollectionHeader } from '@/pages/instagram/components/collection-header/collection-header'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
+import { Questions } from '@/pages/instagram/components/questions/questions'
 import { useInstagramCollectionId } from '@/pages/instagram/hooks/use-instagram-collection-id'
 
 export function ResearchContent() {
@@ -9,6 +10,7 @@ export function ResearchContent() {
     <div data-coleta={state.collectionId} className="grid grid-cols-[minmax(0,1fr)] content-start gap-8">
       <CollectionHeader />
       <PostLibrary collectionId={state.collectionId} />
+      <Questions />
     </div>
   )
 }

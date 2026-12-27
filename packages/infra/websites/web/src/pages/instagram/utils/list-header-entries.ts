@@ -12,8 +12,8 @@ import {
   countOutOfLibrary,
   NO_CONFIRMED_COMPETITOR,
 } from './library-counts'
+import { RESEARCH_QUESTION_COUNT } from './research-questions'
 
-const QUESTION_COUNT = 27
 const ANSWERED_QUESTION_COUNT = 0
 const NO_CLASSIFIED_CREATOR = 'não medido: nenhuma conta foi classificada como criador nesta coleta'
 
@@ -67,7 +67,7 @@ export function listHeaderEntries(input: HeaderEntriesInput): string[] {
       singular: 'página fora do Instagram',
       plural: 'páginas fora do Instagram',
     }),
-    `${ANSWERED_QUESTION_COUNT} de ${QUESTION_COUNT} perguntas com resposta`,
+    `${ANSWERED_QUESTION_COUNT} de ${RESEARCH_QUESTION_COUNT} perguntas com resposta`,
     ...(counts.latestReadAt ? [`lido em ${formatDate(counts.latestReadAt)}`] : []),
   ]
 }
