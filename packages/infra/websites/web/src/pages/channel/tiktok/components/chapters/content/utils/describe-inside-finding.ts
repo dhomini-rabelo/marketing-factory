@@ -1,8 +1,7 @@
-import { ORIGIN_PHRASES } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { isMoreSavedThanLiked, type InsideVideoReading } from '@/pages/channel/tiktok/utils/inside-videos'
 import { joinNames } from '@/pages/channel/tiktok/utils/number-format'
 import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
-import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
+import { VIDEO_ORIGINS, ORIGIN_PHRASES } from '@/pages/channel/tiktok/utils/video-origin'
 
 export function describeInsideFinding(videos: InsideVideoReading[]): string {
   if (videos.length === 0) return 'Nenhum vídeo foi visto por dentro ainda.'

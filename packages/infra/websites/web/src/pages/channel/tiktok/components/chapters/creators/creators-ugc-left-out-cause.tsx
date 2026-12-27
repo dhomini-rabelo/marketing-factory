@@ -1,8 +1,6 @@
-import {
-  describeAccount,
-  describeLeftOutCause,
-} from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
+import { describeLeftOutCause } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { LeftOutCause, type LeftOutVideo } from '@/pages/channel/tiktok/utils/brand-ugc'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 
 type CreatorsUgcLeftOutCauseProps = { cause: LeftOutCause; videos: LeftOutVideo[] }
 

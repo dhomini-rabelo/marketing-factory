@@ -1,14 +1,14 @@
 import {
-  describeAccount,
   describeUgcOrigin,
-  describeUgcViews,
   writeUgcCaption,
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { findCreatorFollowers } from '@/pages/channel/tiktok/components/chapters/creators/utils/find-creator-followers'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import type { UgcVideo } from '@/pages/channel/tiktok/utils/brand-ugc'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 import { formatDay } from '@/pages/channel/tiktok/utils/number-format'
+import { describeUgcViews } from '@/pages/channel/tiktok/utils/post-views'
 
 export function CreatorsUgcVideo({ video }: { video: UgcVideo }) {
   const { round } = useTiktokRound()

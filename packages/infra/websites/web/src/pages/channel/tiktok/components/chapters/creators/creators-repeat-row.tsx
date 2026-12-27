@@ -1,7 +1,7 @@
 import { CreatorsMonthCell } from '@/pages/channel/tiktok/components/chapters/creators/creators-month-cell'
 import { nameUgcBrand } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-frequency'
 import { describeCreatorCountries } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-repeat'
-import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 import type { RepeatCreator } from '@/pages/channel/tiktok/utils/repeat-creators'
 import { countUgcByMonth, type UgcCalendar } from '@/pages/channel/tiktok/utils/ugc-months'
 

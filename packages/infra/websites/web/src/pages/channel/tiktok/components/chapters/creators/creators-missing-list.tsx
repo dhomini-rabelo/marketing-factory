@@ -1,7 +1,7 @@
 import type { TiktokRealCreator } from '@/api/models/tiktok-round-data'
 import { CreatorsMissingItem } from '@/pages/channel/tiktok/components/chapters/creators/creators-missing-item'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 

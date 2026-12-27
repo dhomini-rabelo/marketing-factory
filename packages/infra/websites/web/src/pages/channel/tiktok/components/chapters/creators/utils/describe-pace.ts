@@ -1,10 +1,7 @@
-import {
-  describeUgcViews,
-  ORIGIN_PHRASES,
-} from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { SAVED_PROFILE_LIMIT } from '@/pages/channel/tiktok/components/chapters/creators/utils/list-paced-creators'
 import type { TiktokHypothesis, TiktokMissing } from '@/api/models/tiktok-round-data'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { describeUgcViews } from '@/pages/channel/tiktok/utils/post-views'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import type { MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import type { CreatorReading, CreatorVideo } from '@/pages/channel/tiktok/utils/creator-readings'
 import { countCreatorTypes } from '@/pages/channel/tiktok/utils/creator-types'
@@ -21,7 +18,7 @@ import {
 } from '@/pages/channel/tiktok/utils/number-format'
 import { PaidDisclosure } from '@/pages/channel/tiktok/utils/paid-disclosure'
 import { isMissing, readListed } from '@/pages/channel/tiktok/utils/round-values'
-import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
+import { VIDEO_ORIGINS, ORIGIN_PHRASES } from '@/pages/channel/tiktok/utils/video-origin'
 
 const NO_CREATORS = 'não coletado: nenhum perfil de criador salvo'
 const PLURAL_POSTS_FROM = 2

@@ -1,5 +1,5 @@
 import type { TiktokCreator } from '@/api/models/tiktok-round-data'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { describeFormat } from '@/pages/channel/tiktok/utils/annotated-items'
 import { isMissing, isWebUrl, readListed } from '@/pages/channel/tiktok/utils/round-values'
 

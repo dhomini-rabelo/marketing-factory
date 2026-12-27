@@ -13,20 +13,13 @@ import {
   joinNames,
 } from '@/pages/channel/tiktok/utils/number-format'
 import { describeDisclosure, PaidDisclosure } from '@/pages/channel/tiktok/utils/paid-disclosure'
-import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
-import { VIDEO_ORIGINS, VideoOrigin } from '@/pages/channel/tiktok/utils/video-origin'
+import { ORIGIN_PHRASES, VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
 
 export const UGC_NOT_SEARCHED = 'não coletado: nenhuma busca de marca salva'
 export const BRAND_NOT_SEARCHED = 'não coletado: nenhuma busca desta marca salva'
 export const UGC_READ_NOTE =
   'achados nas buscas salvas do TikTok, que não mostram todos os vídeos. Por isso cada número é "pelo menos", com certeza média.'
-
-export const ORIGIN_PHRASES: Record<VideoOrigin, string> = {
-  [VideoOrigin.BRAZIL]: 'do Brasil',
-  [VideoOrigin.ABROAD]: 'do exterior',
-  [VideoOrigin.UNCONFIRMED]: 'com país não confirmado',
-}
 
 const ACCOUNT_NOTES: Record<TiktokAccountConfirmation, string | null> = {
   [TiktokAccountConfirmation.CONFIRMED]: null,
@@ -174,14 +167,6 @@ export function describeNothingFound(brand: BrandUgc): string {
   if (brand.searches.length === 0) return BRAND_NOT_SEARCHED
 
   return `nenhum vídeo de terceiros achado nas buscas feitas: ${joinNames(describeSearchTerms(brand))}`
-}
-
-export function describeAccount(account: string): string {
-  return `@${account.replace(/^@/, '')}`
-}
-
-export function describeUgcViews({ views }: TiktokPost): string {
-  return isMissing(views) ? 'visualizações: sem dado' : `${describeViews(views)} visualizações`
 }
 
 function describeCountry({ origin, post }: UgcVideo): string[] {

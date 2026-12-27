@@ -1,6 +1,6 @@
 import type { TiktokChapterOpening } from '@/api/models/tiktok-round-data'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 export function OpeningUnknowns({ unknowns }: { unknowns: TiktokChapterOpening['unknowns'] }) {
   const { state, actions } = useCappedItems(unknowns)

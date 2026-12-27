@@ -1,5 +1,5 @@
 import type { TiktokCompetitorAd } from '@/api/models/tiktok-round-data'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { EvidenceLine } from '@/pages/channel/tiktok/components/shared/evidence-line'
 
 export function CompetitorsAdProof({ ad }: { ad: TiktokCompetitorAd }) {

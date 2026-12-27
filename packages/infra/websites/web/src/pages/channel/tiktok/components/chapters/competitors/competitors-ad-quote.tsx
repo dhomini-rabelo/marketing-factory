@@ -1,5 +1,5 @@
 import { TiktokCallToAction, type TiktokCompetitorAd } from '@/api/models/tiktok-round-data'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { describeFormat } from '@/pages/channel/tiktok/utils/annotated-items'

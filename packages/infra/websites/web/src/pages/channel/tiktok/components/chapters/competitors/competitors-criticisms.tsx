@@ -4,7 +4,7 @@ import { listRepeatedCriticisms } from '@/pages/channel/tiktok/components/chapte
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { describeWebAbsence, NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 export function CompetitorsCriticisms() {

@@ -1,8 +1,8 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
 import { ABSENCE_CLASSES } from '@/pages/channel/tiktok/components/chapters/content/content-class-names'
-import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import { type CategorySearch } from '@/pages/channel/tiktok/utils/category-searches'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 import {
   describeBrand,
   summarizeSearchAccounts,

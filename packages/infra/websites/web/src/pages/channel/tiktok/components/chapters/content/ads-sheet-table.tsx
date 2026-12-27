@@ -1,7 +1,7 @@
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { AdsResult } from '@/pages/channel/tiktok/components/chapters/content/ads-result'
 import { AdsSheetDetail } from '@/pages/channel/tiktok/components/chapters/content/ads-sheet-detail'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'

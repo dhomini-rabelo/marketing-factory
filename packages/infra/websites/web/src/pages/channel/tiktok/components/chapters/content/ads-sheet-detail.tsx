@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import type { TiktokHypothesis } from '@/api/models/tiktok-round-data'
 import { AdsResult } from '@/pages/channel/tiktok/components/chapters/content/ads-result'
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { EvidenceView } from '@/pages/channel/tiktok/components/shared/evidence-view'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import type { SheetItem } from '@/pages/channel/tiktok/utils/inside-videos'

@@ -1,7 +1,7 @@
 import { CreatorsPaceStack } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace-stack'
 import { describeCreatorPlace } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-pace'
-import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import type { CreatorReading } from '@/pages/channel/tiktok/utils/creator-readings'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 
 export function CreatorsPaceAccount({ creator }: { creator: CreatorReading }) {
   const account = describeAccount(creator.account)

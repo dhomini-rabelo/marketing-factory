@@ -3,7 +3,7 @@ import { ChannelMeasureRow } from '@/pages/channel/tiktok/components/chapters/ch
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 

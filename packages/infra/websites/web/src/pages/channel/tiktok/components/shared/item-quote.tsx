@@ -1,4 +1,4 @@
-import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import { quoteOpening } from '@/pages/channel/tiktok/utils/quote-opening'
 import { describeFormat, type AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
 import { isWebUrl } from '@/pages/channel/tiktok/utils/round-values'
 

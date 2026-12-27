@@ -5,7 +5,7 @@ import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { ValueText } from '@/pages/channel/tiktok/components/shared/value-text'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 const COLUMNS = [
   { label: 'Perfil e vídeo assistido' },

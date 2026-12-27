@@ -6,10 +6,10 @@ import {
   type CategoryVideo,
   type RepeatedAccount,
 } from '@/pages/channel/tiktok/utils/category-searches'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatCount, joinNames } from '@/pages/channel/tiktok/utils/number-format'
 import { groupPosts } from '@/pages/channel/tiktok/utils/post-groups'
-import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 
 const NAMED_ACCOUNTS = 3
 const NAMED_FORMATS = 3

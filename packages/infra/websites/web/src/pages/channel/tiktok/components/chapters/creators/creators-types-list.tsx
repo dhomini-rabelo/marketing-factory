@@ -2,7 +2,7 @@ import type { TiktokCreator } from '@/api/models/tiktok-round-data'
 import { ItemQuote } from '@/pages/channel/tiktok/components/shared/item-quote'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { listVideoItems } from '@/pages/channel/tiktok/utils/annotated-items'
 import { countCreatorTypes } from '@/pages/channel/tiktok/utils/creator-types'
 

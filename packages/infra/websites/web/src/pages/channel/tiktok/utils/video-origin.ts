@@ -69,6 +69,12 @@ function nameCountry(country: string): string {
   return REGION_CODE.test(country) ? (regionNames.of(country.toUpperCase()) ?? country) : country
 }
 
+export const ORIGIN_PHRASES: Record<VideoOrigin, string> = {
+  [VideoOrigin.BRAZIL]: 'do Brasil',
+  [VideoOrigin.ABROAD]: 'do exterior',
+  [VideoOrigin.UNCONFIRMED]: 'com país não confirmado',
+}
+
 export function readVideoOrigin(study: TiktokPagesStudy, videoId: string): OriginReading {
   const country = findInformedCountry(study, videoId)
 

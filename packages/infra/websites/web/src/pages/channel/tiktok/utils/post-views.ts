@@ -1,4 +1,4 @@
-import type { TiktokValue } from '@/api/models/tiktok-round-data'
+import type { TiktokPost, TiktokValue } from '@/api/models/tiktok-round-data'
 import { describeMissing, isMissing } from '@/pages/channel/tiktok/utils/round-values'
 
 export type ViewCount = { amount: number; isRounded: boolean }
@@ -41,4 +41,8 @@ export function describeViews(views: TiktokValue): string {
   return count.isRounded
     ? `cerca de ${ROUNDED_FORMAT.format(count.amount)}`
     : count.amount.toLocaleString('pt-BR')
+}
+
+export function describeUgcViews({ views }: TiktokPost): string {
+  return isMissing(views) ? 'visualizações: sem dado' : `${describeViews(views)} visualizações`
 }

@@ -2,7 +2,7 @@ import type { TiktokExpression, TiktokMarket } from '@/api/models/tiktok-round-d
 import { describeEmptyQuotes } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WebEvidence } from '@/pages/channel/tiktok/components/shared/web-evidence'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 
 const toBareText = (text: string) => text.replace(/^[\s"'“”‘’]+|[\s"'“”‘’.]+$/g, '').toLowerCase()

@@ -1,7 +1,7 @@
 import { CreatorsPaceRow } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import type { CreatorReading } from '@/pages/channel/tiktok/utils/creator-readings'
 import { VIDEO_ORIGIN_LABELS, VideoOrigin } from '@/pages/channel/tiktok/utils/video-origin'
 

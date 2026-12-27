@@ -7,9 +7,9 @@ import {
   type TiktokRoundData,
   type TiktokValue,
 } from '@/api/models/tiktok-round-data'
-import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
+import { describeAccount } from '@/pages/channel/tiktok/utils/describe-account'
 import { findPageReadDay } from '@/pages/channel/tiktok/utils/page-read-day'
 import { readPaidDisclosure, type DisclosureReading } from '@/pages/channel/tiktok/utils/paid-disclosure'
 import { toCalendarDate } from '@/pages/channel/tiktok/utils/post-dates'

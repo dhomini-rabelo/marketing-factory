@@ -1,7 +1,7 @@
 import { DataTable, type Column } from '@/pages/channel/tiktok/components/data-table'
 import { OpenTableRow, type OpenRow } from '@/pages/channel/tiktok/components/shared/open-table-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 
 export type { OpenRow }
 
