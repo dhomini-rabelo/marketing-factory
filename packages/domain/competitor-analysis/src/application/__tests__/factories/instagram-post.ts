@@ -44,6 +44,7 @@ export function makeInstagramPost(overrides: Partial<InstagramPost> = {}): Insta
       ending: some.string(),
       speechLanguage: 'en',
       speech: [],
+      asksForWordComment: false,
     },
     claudeReading: {
       openingType: some.string(),

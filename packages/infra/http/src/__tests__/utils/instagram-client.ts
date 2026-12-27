@@ -203,6 +203,7 @@ export function makeFullPost(code: string, overrides: Record<string, unknown> = 
       ending: 'Asks to follow',
       speechLanguage: 'en',
       speech: [],
+      asksForWordComment: false,
     },
     claudeReading: {
       openingType: 'command',

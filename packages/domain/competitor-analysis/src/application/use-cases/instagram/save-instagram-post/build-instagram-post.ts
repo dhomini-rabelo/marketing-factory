@@ -21,6 +21,7 @@ const EMPTY_FACTS: InstagramPostFacts = {
   ending: null,
   speechLanguage: null,
   speech: null,
+  asksForWordComment: null,
 }
 
 const EMPTY_CLAUDE_READING: InstagramClaudeReading = {

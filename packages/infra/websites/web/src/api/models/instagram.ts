@@ -248,6 +248,7 @@ export type InstagramPostFacts = {
   whatHappens: string | null
   ending: string | null
   speechLanguage: string | null
+  asksForWordComment: boolean | null
   likesReadAt: string | null
   commentsReadAt: string | null
 }

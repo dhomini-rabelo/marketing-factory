@@ -53,6 +53,7 @@ const factsSchema = z.strictObject({
   ending: optionalTextSchema,
   speechLanguage: optionalTextSchema,
   speech: z.array(speechSegmentSchema).nullable().optional(),
+  asksForWordComment: z.boolean().nullable().optional(),
 })
 
 const claudeReadingSchema = z.strictObject({

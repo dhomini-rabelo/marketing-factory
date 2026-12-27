@@ -62,6 +62,7 @@ export interface InstagramPostFacts {
   ending: string | null;
   speechLanguage: string | null;
   speech: InstagramSpeechSegment[] | null;
+  asksForWordComment: boolean | null;
 }
 
 export interface InstagramClaudeReading {

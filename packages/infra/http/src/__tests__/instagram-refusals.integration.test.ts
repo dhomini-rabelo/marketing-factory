@@ -105,6 +105,52 @@ describe('instagram refusals', () => {
     expect(library.body.posts[0]?.facts).not.toHaveProperty('speech')
   })
 
+  it.each([true, false])(
+    'keeps %s as the word comment request and gives it back in the detail and the library',
+    async (asksForWordComment) => {
+      const post = makeFullPost(CODE)
+
+      const saved = await sendPost(target, CODE, {
+        ...post,
+        facts: { ...post.facts, asksForWordComment },
+      })
+      const detail = await readPost(target, CODE)
+      const library = await readLibrary(target)
+
+      expect(saved.status).toBe(201)
+      expect(detail.body.facts.asksForWordComment).toBe(asksForWordComment)
+      expect(library.body.posts[0]?.facts.asksForWordComment).toBe(asksForWordComment)
+    },
+  )
+
+  it('refuses an empty word comment request without reason and saves nothing', async () => {
+    const post = makeFullPost(CODE)
+
+    const refused = await sendPost<ErrorBody>(target, CODE, {
+      ...post,
+      facts: { ...post.facts, asksForWordComment: null },
+    })
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.fields).toMatchObject([
+      { field: 'facts.asksForWordComment', code: 'NOT_MEASURED_WITHOUT_REASON' },
+    ])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
+  it('refuses a word comment request that is not a boolean', async () => {
+    const post = makeFullPost(CODE)
+
+    const refused = await sendPost<ErrorBody>(target, CODE, {
+      ...post,
+      facts: { ...post.facts, asksForWordComment: 'yes' },
+    })
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toContain('facts.asksForWordComment')
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
   it('refuses an empty speech of a creator without reason and saves nothing', async () => {
     const post = makeFullPost(CODE)
 

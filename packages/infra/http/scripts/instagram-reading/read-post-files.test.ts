@@ -128,11 +128,17 @@ describe('readPostFiles', () => {
       accountType: null,
       language: 'pt',
       publishedAtSource: 'link-code',
-      facts: { publicPageViews: null, speech: null, speechLanguage: 'en' },
+      facts: {
+        publicPageViews: null,
+        speech: null,
+        speechLanguage: 'en',
+        asksForWordComment: null,
+      },
     })
     expect(hashtag.notMeasured).toMatchObject({
       accountType: 'a leitura não separa criador de empresa',
       'facts.publicPageViews': 'a página pública não trouxe',
+      'facts.asksForWordComment': 'a leitura não anotou se o post pede uma palavra',
       'claudeReading.opening': 'leitura visual não feita',
     })
   })

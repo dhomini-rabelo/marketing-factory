@@ -121,6 +121,7 @@ export async function saveInstagramPostViaApi(
         ending: 'Convite para testar',
         speechLanguage: post.language,
         speech,
+        asksForWordComment: false,
       },
       claudeReading: {
         openingType: 'problema',

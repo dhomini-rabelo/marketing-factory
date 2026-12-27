@@ -40,7 +40,8 @@ export type InstagramPostTopicRecord = {
 
 type StoredPostData = {
   accountType: string | null
-  facts: InstagramPostFacts
+  facts: Omit<InstagramPostFacts, 'asksForWordComment'> &
+    Partial<Pick<InstagramPostFacts, 'asksForWordComment'>>
   claudeReading: InstagramClaudeReading
   followersReadAt: string | null
   publicPageViewsReadAt: string | null
@@ -69,7 +70,7 @@ export class InstagramPostMapper {
       format: toEnumMember(InstagramFormat, record.format),
       readAt: new Date(record.readAt),
       unavailableSince: toDate(record.unavailableSince),
-      facts: data.facts,
+      facts: { ...data.facts, asksForWordComment: data.facts.asksForWordComment ?? null },
       claudeReading: data.claudeReading,
       followersReadAt: toDate(data.followersReadAt),
       publicPageViewsReadAt: toDate(data.publicPageViewsReadAt),

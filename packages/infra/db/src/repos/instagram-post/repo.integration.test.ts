@@ -73,6 +73,7 @@ describe('SqliteInstagramPostRepository', () => {
       ending: 'Ending',
       speechLanguage: 'pt',
       speech: [{ startSeconds: 0, endSeconds: 2.5, text: 'Speech' }],
+      asksForWordComment: false,
     },
     claudeReading: {
       openingType: 'question',
@@ -180,6 +181,21 @@ describe('SqliteInstagramPostRepository', () => {
     ).rejects.toThrow()
 
     await expect(sut.findPost(stored.post)).resolves.toStrictEqual(stored)
+  })
+
+  it('reads a row saved without the word comment request as unmeasured', async () => {
+    const post = buildPost('AAA')
+    const { asksForWordComment: _asksForWordComment, ...legacyFacts } = post.facts
+    await sut.savePost({
+      post: { ...post, facts: legacyFacts as InstagramPost['facts'] },
+      topics: [buildTopic('AAA')],
+    })
+
+    const found = await sut.findPost(post)
+    const [listed] = await sut.listPosts(collection.id)
+
+    expect(found?.post.facts.asksForWordComment).toBeNull()
+    expect(listed?.post.facts.asksForWordComment).toBeNull()
   })
 
   it('returns nothing for another collection or an unknown code', async () => {

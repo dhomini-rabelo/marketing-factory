@@ -49,6 +49,7 @@ export function buildInstagramPost(
       whatHappens: null,
       ending: null,
       speechLanguage: 'pt',
+      asksForWordComment: false,
       likesReadAt: '2026-12-20T12:00:00.000Z',
       commentsReadAt: '2026-12-20T12:00:00.000Z',
     },

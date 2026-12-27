@@ -233,6 +233,7 @@ function buildFacts(file: PostFile) {
     ending: file.final ?? null,
     speechLanguage: file.idioma_fala?.idioma ?? null,
     speech: null,
+    asksForWordComment: null,
   }
 }
 
@@ -294,6 +295,7 @@ function readReasons(file: PostFile): Record<string, string> {
     'facts.ending': visualReason,
     'facts.speechLanguage': translated['facts.speech'] ?? 'fala não transcrita nesta leitura',
     'facts.speech': 'conta não confirmada como concorrente: a fala não é guardada',
+    'facts.asksForWordComment': 'a leitura não anotou se o post pede uma palavra',
     'claudeReading.openingType': 'não classificado nesta leitura',
     'claudeReading.opening': visualReason,
     'claudeReading.structure': visualReason,

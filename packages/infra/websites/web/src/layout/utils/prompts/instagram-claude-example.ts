@@ -63,6 +63,7 @@ export function buildInstagramPostExample({ readDate }: { readDate: string }) {
       ending: 'como termina',
       speechLanguage: 'pt',
       speech: [{ startSeconds: 0, endSeconds: 3, text: 'primeira frase falada' }],
+      asksForWordComment: false,
     },
     claudeReading: {
       openingType: 'pergunta',

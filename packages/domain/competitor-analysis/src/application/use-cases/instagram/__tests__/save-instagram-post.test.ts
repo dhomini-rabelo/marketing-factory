@@ -60,6 +60,7 @@ const facts = (overrides: Partial<InstagramPostFacts> = {}): Partial<InstagramPo
   ending: 'asks to comment',
   speechLanguage: 'en',
   speech: SPEECH,
+  asksForWordComment: true,
   ...overrides,
 })
 
@@ -451,6 +452,78 @@ describe('SaveInstagramPostUseCase', () => {
       expect(postRepository.states).toEqual([])
     },
   )
+
+  it.each([true, false])(
+    'saves %s as the answer to whether the post asks for a word comment',
+    async (asksForWordComment) => {
+      const { post } = await save(delivery({ facts: facts({ asksForWordComment }) }))
+
+      expect(post.facts.asksForWordComment).toBe(asksForWordComment)
+      expect(postRepository.states[0]?.post.facts.asksForWordComment).toBe(asksForWordComment)
+    },
+  )
+
+  it('saves an unmeasured word comment request with its reason', async () => {
+    const { post } = await save(
+      delivery({
+        facts: facts({ asksForWordComment: null }),
+        notMeasured: { 'facts.asksForWordComment': 'video not seen' },
+      }),
+    )
+
+    expect(post.facts.asksForWordComment).toBeNull()
+    expect(post.notMeasured).toEqual({ 'facts.asksForWordComment': 'video not seen' })
+  })
+
+  it('asks why the word comment request is empty and saves nothing', async () => {
+    const issues = await refusedIssues(delivery({ facts: facts({ asksForWordComment: null }) }))
+
+    expect(issues).toEqual([
+      {
+        field: 'facts.asksForWordComment',
+        code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON,
+      },
+    ])
+    expect(postRepository.states).toEqual([])
+  })
+
+  it('fills an unmeasured word comment request with false and drops its reason', async () => {
+    await save(
+      delivery({
+        facts: facts({ asksForWordComment: null }),
+        notMeasured: { 'facts.asksForWordComment': 'video not seen' },
+      }),
+    )
+
+    const { post } = await save(completion({ facts: { asksForWordComment: false } }))
+
+    expect(post.facts.asksForWordComment).toBe(false)
+    expect(post.notMeasured).toEqual({})
+  })
+
+  it('refuses to turn a saved false word comment request into true', async () => {
+    await save(delivery({ facts: facts({ asksForWordComment: false }) }))
+    const stored = postRepository.states
+
+    const fields = await conflictingFields(completion({ facts: { asksForWordComment: true } }))
+
+    expect(fields).toEqual(['facts.asksForWordComment'])
+    expect(postRepository.states).toEqual(stored)
+  })
+
+  it('keeps a saved false word comment request when it arrives unmeasured', async () => {
+    await save(delivery({ facts: facts({ asksForWordComment: false }) }))
+
+    const { post } = await save(
+      completion({
+        facts: { asksForWordComment: null },
+        notMeasured: { 'facts.asksForWordComment': 'video not seen' },
+      }),
+    )
+
+    expect(post.facts.asksForWordComment).toBe(false)
+    expect(post.notMeasured).toEqual({})
+  })
 
   it('accepts a post without topic only from a competitor account', async () => {
     const withoutTopic = delivery({
