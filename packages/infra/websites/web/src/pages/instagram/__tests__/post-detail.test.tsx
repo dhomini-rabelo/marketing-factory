@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
@@ -116,7 +116,7 @@ function mockLibrary(detail: InstagramPostDetail, links = buildInstagramCollecte
 }
 
 function renderLibrary() {
-  renderWithProviders(<PostLibrary collectionId={COLLECTION_ID} />, {
+  return renderWithProviders(<PostLibrary collectionId={COLLECTION_ID} />, {
     initialEntry: `/projects/${PROJECT_ID}`,
     routePath: '/projects/:projectId',
   })
@@ -311,6 +311,55 @@ describe('PostDetail', () => {
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
     expect(await findPageSection()).toBeTruthy()
+  })
+
+  it('keeps the opened post on screen when reading it again fails', async () => {
+    let isApiDown = false
+    mockApi({
+      [libraryRoute]: () => ({ body: library }),
+      [linksRoute]: () => ({ body: buildInstagramCollectedLinks() }),
+      [postRoute]: () => (isApiDown ? serverError : { body: filledDetail }),
+    })
+    const { queryClient } = renderLibrary()
+    await openFirstPost()
+    await findPageSection()
+
+    isApiDown = true
+    await act(async () => {
+      await queryClient.refetchQueries()
+      await new Promise((resolve) => setTimeout(resolve))
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(readField(await findPageSection(), 'Curtidas')).toBe('2.489')
+  })
+
+  it('never shows the data of a post as the data of another one', async () => {
+    const otherCode = 'DhB5BxxCCur'
+    const otherPostRoute = `GET ${API_ROUTES.instagram.post({ projectId: PROJECT_ID, collectionId: COLLECTION_ID, code: otherCode })}`
+    mockApi({
+      [libraryRoute]: () => ({
+        body: buildInstagramLibrary({
+          ...library,
+          topics: [buildInstagramTopicSummary({ topic: InstagramTopic.AI_MEETING_NOTES, posts: 2 })],
+          posts: [...library.posts, buildInstagramPost({ code: otherCode, account: 'outra' })],
+        }),
+      }),
+      [linksRoute]: () => ({ body: buildInstagramCollectedLinks() }),
+      [postRoute]: () => ({ body: filledDetail }),
+      [otherPostRoute]: () => serverError,
+    })
+    renderLibrary()
+    const user = await openFirstPost()
+    await findPageSection()
+    const [otherOpenButton] = screen.getAllByRole('button', { name: 'abrir o post' })
+    const otherRow = within(otherOpenButton.closest('li')!)
+
+    await user.click(otherOpenButton)
+
+    expect(await otherRow.findByRole('alert')).toHaveTextContent('Não foi possível carregar o post.')
+    expect(otherRow.queryByRole('region', { name: 'Lido na página' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('region', { name: 'Lido na página' })).toHaveLength(1)
   })
 
   it('closes the opened post', async () => {

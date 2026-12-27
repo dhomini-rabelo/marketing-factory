@@ -19,7 +19,7 @@ export function PostLibrary({ collectionId }: PostLibraryProps) {
   })
 
   if (state.isLoading) return <PostLibraryLoading />
-  if (state.isError) return <PostLibraryError onRetry={() => actions.refetch()} />
+  if (state.isError && !state.data) return <PostLibraryError onRetry={() => actions.refetch()} />
   if (!state.data) return null
   if (state.data.totalPosts === 0) return <PostLibraryEmpty />
 

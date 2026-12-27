@@ -20,7 +20,7 @@ export function PostDetail({ code }: PostDetailProps) {
   })
 
   if (state.isLoading) return <PostDetailLoading />
-  if (state.isError) return <PostDetailError onRetry={() => actions.refetch()} />
+  if (state.isError && !state.data) return <PostDetailError onRetry={() => actions.refetch()} />
   if (!state.data) return null
 
   return <PostDetailContent post={state.data} />

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import {
   InstagramLanguage,
@@ -133,6 +133,24 @@ describe('PostLibrary', () => {
 
     await screen.findByRole('alert', {}, { timeout: 5000 })
     expect(requestsTo('GET', path!).length).toBeGreaterThan(requestsBefore)
+  })
+
+  it('should keep the library on screen when reading it again fails', async () => {
+    let isApiDown = false
+    const { queryClient } = renderPostLibrary({
+      [libraryRoute]: () =>
+        isApiDown ? serverError : { body: buildLibrary(buildThemePosts(InstagramTopic.AI_TOOLS, 1)) },
+    })
+    await screen.findAllByRole('button', { name: 'abrir o post' })
+
+    isApiDown = true
+    await act(async () => {
+      await queryClient.refetchQueries()
+      await new Promise((resolve) => setTimeout(resolve))
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button', { name: 'abrir o post' }).length).toBeGreaterThan(0)
   })
 
   it('should show an empty state for a collection without posts', async () => {
