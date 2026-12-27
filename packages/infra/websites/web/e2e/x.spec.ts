@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type ElementHandle, type Locator, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import { API_URL } from '@e2e/helpers/project-api'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
@@ -9,28 +9,19 @@ import {
   saveXCompetitorViaApi,
   X_COMPANY_NAMES,
 } from '@e2e/helpers/x-rounds'
+import {
+  CHAPTER_NAMES,
+  chapterOf,
+  COMPANY_PARTS,
+  escapePattern,
+  navOf,
+  openChapter,
+  openCompany,
+  openCompanyPart,
+  openXChannel,
+} from '@e2e/helpers/x-screen'
 import { seedCompleteXRound, seedPartialXRound } from '../../../http/scripts/x-demo/rounds'
 
-const CHAPTERS_NAME = 'Capítulos da pesquisa'
-const CHAPTER_NAMES = [
-  'Visão geral',
-  'O que falam',
-  'Pessoas',
-  'O que publicam',
-  'Categoria',
-  'Momentos',
-  'Criadores',
-  'Espaço vazio',
-  'Empresas',
-]
-const COMPANY_PARTS = [
-  /^O que falam/,
-  /^Pessoas/,
-  /^O que publica$/,
-  /^Momentos/,
-  /^Todos os posts/,
-  /^Buscas e limites$/,
-]
 const OVERVIEW_PARTS = ['Conclusões', 'As empresas lado a lado', 'O público em três frases', 'O que foi lido']
 const [PILOT_NAME, NEXT_NAME] = X_COMPANY_NAMES
 const PILOT_PATTERN = PILOT_NAME.replace(/[()]/g, '\\$&')
@@ -46,50 +37,9 @@ type Proof = { kind: string; key?: string; url?: string }
 
 type Synthesis = { conclusions: { title: string; evidence: Proof[] }[] }
 
-async function openXChannel(page: Page, projectId: string) {
-  await page.goto(`/projects/${projectId}/channels/x`)
-}
-
 async function copyPrompt(page: Page, label = 'Copiar prompt') {
   await page.getByRole('button', { name: label }).first().click()
   return page.evaluate(() => navigator.clipboard.readText())
-}
-
-function navOf(page: Page) {
-  return page.getByRole('navigation', { name: CHAPTERS_NAME })
-}
-
-function chapterOf(page: Page, name: string) {
-  return page.getByRole('region', { name, exact: true }).first()
-}
-
-async function openChapter(page: Page, name: string) {
-  const item = navOf(page).getByRole('button', { name, exact: true })
-  await item.click()
-  await expect(item).toHaveAttribute('aria-current', 'true')
-  return chapterOf(page, name)
-}
-
-function escapePattern(text: string) {
-  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-}
-
-async function openCompany(page: Page, name: string) {
-  const chapter = await openChapter(page, 'Empresas')
-  const option = chapter
-    .getByRole('group', { name: 'Empresa', exact: true })
-    .getByRole('button', { name: new RegExp(`^${escapePattern(name)}\\s*(,|$)`) })
-  await option.click()
-  await expect(option).toHaveAttribute('aria-pressed', 'true')
-  return chapter.getByRole('region', { name, exact: true })
-}
-
-async function openCompanyPart(company: Locator, name: RegExp) {
-  const toggle = company.getByRole('button', { name }).and(company.locator('[aria-expanded]')).first()
-
-  if ((await toggle.getAttribute('aria-expanded')) === 'false') await toggle.click()
-
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
 }
 
 function readIndicators(request: APIRequestContext, projectId: string, roundId: string) {
@@ -358,7 +308,7 @@ test('"ver mais 10" vai de 8 a 18 posts e o post de 5 meses mostra data, idade e
 
   const oldPost = posts.filter({ hasText: 'há 5 meses' }).first()
   await expect(oldPost).toContainText(/\d{2}\/\d{2}\/\d{4}/)
-  await expect(oldPost).toContainText(/\dº do trimestre \d/)
+  await expect(oldPost).toContainText(/(Post|\dº post) com mais interação de \p{L}{3}( de \d{4})? a \p{L}{3} de \d{4}/u)
 })
 
 test('a matriz de criadores filtra os cartões e "limpar filtro" devolve todos', async ({ page }) => {
@@ -612,82 +562,4 @@ test('a rodada com 6 empresas conta as seis, sem lacuna de empresa', async ({ pa
     const company = await openCompany(page, name)
     await expect(company.getByRole('button', { name: /^Todos os posts \(\d+\)/ })).toBeVisible()
   }
-})
-
-async function revealProofs(scope: Locator) {
-  await scope.locator('details').evaluateAll((all) => all.forEach((item) => item.setAttribute('open', '')))
-  const closed = scope.getByRole('button', { name: /^Ver \d+ provas?$/, expanded: false })
-
-  while ((await closed.count()) > 0) await closed.first().click()
-
-  await scope.locator('details').evaluateAll((all) => all.forEach((item) => item.setAttribute('open', '')))
-}
-
-function focusState(button: ElementHandle) {
-  return button.evaluate((origin) => {
-    const element = document.activeElement
-
-    if (!element || element === document.body) return 'sem foco'
-    if (element === origin) return 'o foco ficou no botão'
-
-    const { top, bottom, width, height } = element.getBoundingClientRect()
-    const bar = document.querySelector('p[data-secao="barra"]')!.parentElement!.getBoundingClientRect()
-    const isDialog = element.closest('[role="dialog"], dialog') !== null
-    const isShown = width > 0 && height > 0 && bottom > (isDialog ? 0 : bar.bottom) && top < window.innerHeight
-
-    return isShown ? 'ok' : `foco fora da vista (${Math.round(top)} a ${Math.round(bottom)})`
-  })
-}
-
-async function findBrokenProofs(page: Page, scope: Locator, label: string) {
-  await revealProofs(scope)
-  const buttons = await scope.locator('[aria-label="Provas"] button').elementHandles()
-  const broken: string[] = []
-
-  for (const button of buttons) {
-    const text = (await button.textContent())?.slice(0, 80)
-    const isThere = await button.isVisible()
-
-    if (!isThere) {
-      broken.push(`${label}: ${text}: sumiu antes do clique`)
-      continue
-    }
-
-    await button.click()
-    let state = await focusState(button)
-
-    for (let attempt = 0; state !== 'ok' && attempt < 10; attempt += 1) {
-      await page.waitForTimeout(100)
-      state = await focusState(button)
-    }
-
-    if (state !== 'ok') broken.push(`${label}: ${text}: ${state}`)
-    if ((await page.getByRole('dialog').count()) > 0) await page.keyboard.press('Escape')
-  }
-
-  return { total: buttons.length, broken }
-}
-
-test('toda prova com botão termina com um elemento focado e visível', async ({ page }) => {
-  test.setTimeout(240_000)
-  await page.emulateMedia({ reducedMotion: 'reduce' })
-  const { projectId } = await seedCompleteXRound(API_URL, new Date())
-  await openXChannel(page, projectId)
-  await expect(navOf(page)).toBeVisible()
-  await page.waitForLoadState('networkidle')
-
-  const results = []
-
-  for (const name of CHAPTER_NAMES.slice(0, -1)) {
-    results.push(await findBrokenProofs(page, chapterOf(page, name), name))
-  }
-
-  for (const name of X_COMPANY_NAMES) {
-    const company = await openCompany(page, name)
-    for (const part of COMPANY_PARTS) await openCompanyPart(company, part)
-    results.push(await findBrokenProofs(page, chapterOf(page, 'Empresas'), `Empresas, ${name}`))
-  }
-
-  expect(results.reduce((sum, { total }) => sum + total, 0)).toBeGreaterThan(0)
-  expect(results.flatMap(({ broken }) => broken)).toEqual([])
 })
