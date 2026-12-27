@@ -9,18 +9,22 @@ const PAGE_LINE = /^PAGINA (\d+) (\S+)/
 const STEP = 2
 const SESSION = 1
 
-export function readClaudePages(folderPath: string, collectionStartedAt: string): SessionBlock {
+export function readClaudePages(
+  folderPath: string,
+  collectionStartedAt: string,
+  profiles: NonNullable<SessionBlock['records']>,
+): SessionBlock {
   return {
     collectionStartedAt,
     step: STEP,
     session: SESSION,
     readAt: readLatestReading(folderPath),
     pages: readOpenedPages(folderPath),
-    records: [],
+    records: profiles,
     notMeasured: [],
     notice: null,
     missing: [],
-    recordCount: 0,
+    recordCount: profiles.length,
     end: true,
   }
 }

@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -34,14 +34,23 @@ const FIRST_PAGE = 'https://example.com/avaliacoes'
 const SECOND_PAGE = 'https://example.com/outras-avaliacoes'
 const CREATORS_FILE = 'criadores.json'
 const EXTERNAL_PAGES_FILE = 'paginas-de-fora.json'
+const BRANDS_FILE = 'marcas.json'
+const ANSWERS_FILE = 'respostas.json'
+const SUMMARY_FILE = 'resumo.json'
+const COMPETITOR_PLACEHOLDER = 'concorrente-exemplo'
+const BRAND_HANDLE = 'marca.exemplo'
+const MENTION_POST = 'DmArCa-0001'
 
 type CreatorListing = { creators: { handle: string }[] }
 type ExternalPageListing = { pages: { url: string }[] }
+type AnswerListing = { answers: { questionId: string; answers: { text: string }[] }[] }
+type SummaryReading = { summary: { title: string } | null }
 
 describe('load-instagram-reading script', () => {
   let app: TestApp
   let projectId: string
   let folderPath: string
+  let competitorId: string
 
   beforeAll(async () => {
     app = await createTestApp()
@@ -52,11 +61,14 @@ describe('load-instagram-reading script', () => {
   })
 
   beforeEach(async () => {
+    app.database.exec('DELETE FROM instagram_summaries; DELETE FROM instagram_answers')
     resetInstagramData(app)
     projectId = (await openInstagramTarget(app)).projectId
     app.database.exec('DELETE FROM instagram_collections')
     folderPath = mkdtempSync(join(tmpdir(), 'instagram-reading-'))
     cpSync(FIXTURES_FOLDER, folderPath, { recursive: true })
+    competitorId = await readCompetitorId()
+    replaceInFile(BRANDS_FILE, COMPETITOR_PLACEHOLDER, competitorId)
   })
 
   afterEach(() => {
@@ -68,6 +80,16 @@ describe('load-instagram-reading script', () => {
       cwd: PACKAGE_ROOT,
       env: { ...process.env, API_URL: apiUrl },
     })
+  }
+
+  async function readCompetitorId() {
+    const response = await sendJson<{ competitors: { id: string }[] }>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${projectId}/competitors`,
+    })
+
+    return response.body.competitors[0].id
   }
 
   async function listCollections() {
@@ -86,6 +108,30 @@ describe('load-instagram-reading script', () => {
     return { app, projectId, collectionId: collection.id }
   }
 
+  async function sendToCollection<Body>(method: 'GET' | 'PUT', path: string, body?: unknown) {
+    const { collectionId } = await findTarget()
+
+    return sendJson<Body>({
+      baseUrl: app.baseUrl,
+      method,
+      path: `/projects/${projectId}/channels/instagram/collections/${collectionId}/${path}`,
+      body,
+    })
+  }
+
+  async function readAnswered() {
+    return {
+      answers: (await sendToCollection<AnswerListing>('GET', 'answers')).body.answers,
+      summary: (await sendToCollection<SummaryReading>('GET', 'summary')).body.summary,
+    }
+  }
+
+  async function readSheet() {
+    const response = await sendToCollection('GET', `competitors/${competitorId}/sheet`)
+
+    return JSON.stringify(response.body)
+  }
+
   async function readStored() {
     const target = await findTarget()
 
@@ -100,6 +146,8 @@ describe('load-instagram-reading script', () => {
       ],
       creators: await readStoredCreators(target),
       externalPages: (await readExternalPages<ExternalPageListing>(target)).body.pages,
+      ...(await readAnswered()),
+      sheet: await readSheet(),
     }
   }
 
@@ -111,6 +159,43 @@ describe('load-instagram-reading script', () => {
     })
 
     return response.body.creators
+  }
+
+  function replaceInFile(fileName: string, searched: string, replacement: string) {
+    const path = join(folderPath, fileName)
+
+    writeFileSync(path, readFileSync(path, 'utf8').replaceAll(searched, replacement))
+  }
+
+  function removeFiles(...fileNames: string[]) {
+    fileNames.forEach((fileName) => rmSync(join(folderPath, fileName)))
+  }
+
+  async function startRecordingProxy() {
+    const requests: string[] = []
+    const server = createServer((request, response) => {
+      const chunks: Buffer[] = []
+      request.on('data', (chunk: Buffer) => chunks.push(chunk))
+      request.on('end', async () => {
+        requests.push(`${request.method} ${request.url?.split('/instagram/')[1]}`)
+        const forwarded = await fetch(`${app.baseUrl}${request.url}`, {
+          method: request.method,
+          headers: { 'Content-Type': 'application/json' },
+          body: chunks.length > 0 ? Buffer.concat(chunks).toString('utf8') : undefined,
+        })
+        response.writeHead(forwarded.status, { 'Content-Type': 'application/json' })
+        response.end(await forwarded.text())
+      })
+    })
+
+    return { server, requests, url: await listen(server) }
+  }
+
+  async function listen(server: Server) {
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const { port } = server.address() as AddressInfo
+
+    return `http://127.0.0.1:${port}`
   }
 
   function changeFirstEntry(fileName: string, changes: Record<string, unknown>) {
@@ -138,7 +223,7 @@ describe('load-instagram-reading script', () => {
     ])
     expect(progress.pages.grok.used).toBe(2)
     expect(progress.pages.claudeInstagram.used).toBe(3)
-    expect(progress.posts).toMatchObject({ total: 1, discarded: 1 })
+    expect(progress.posts).toMatchObject({ total: 2, discarded: 1 })
     expect(links.links).toHaveLength(3)
   })
 
@@ -148,7 +233,7 @@ describe('load-instagram-reading script', () => {
     const { creators, externalPages, progress } = await readStored()
     expect(creators.map(({ handle }) => handle).sort()).toEqual([SECOND_CREATOR, FIRST_CREATOR])
     expect(externalPages.map(({ url }) => url).sort()).toEqual([FIRST_PAGE, SECOND_PAGE])
-    expect(progress.posts).toMatchObject({ total: 1 })
+    expect(progress.posts).toMatchObject({ total: 2 })
     expect(stdout.indexOf('Posts enviados')).toBeLessThan(stdout.indexOf('Criadores:'))
     expect(stdout).toContain('Criadores: 2 criados, 0 completados\nCriadores recusados (0):\n')
     expect(stdout).toContain(
@@ -220,7 +305,7 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain(`Posts enviados (1):\n- ${HASHTAG_POST}\n`)
     expect(stdout).toContain(`Posts recusados (1):\n- ${CREATOR_POST}: PUT `)
     expect(stdout).toContain('respondeu 400')
-    expect((await readProgress(await findTarget())).body.posts).toMatchObject({ total: 1 })
+    expect((await readProgress(await findTarget())).body.posts).toMatchObject({ total: 2 })
   })
 
   it('lists a creator and a page the API refuses with the reason and sends the others', async () => {
@@ -241,9 +326,8 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain('respondeu 400')
   })
 
-  it('loads only the posts when the folder has no creators nor external pages', async () => {
-    rmSync(join(folderPath, CREATORS_FILE))
-    rmSync(join(folderPath, EXTERNAL_PAGES_FILE))
+  it('loads only the posts when the folder has none of the optional files', async () => {
+    removeFiles(CREATORS_FILE, EXTERNAL_PAGES_FILE, BRANDS_FILE, ANSWERS_FILE, SUMMARY_FILE)
 
     const { stdout } = await runLoad()
 
@@ -253,7 +337,124 @@ describe('load-instagram-reading script', () => {
     expect(progress.posts).toMatchObject({ total: 1 })
     expect(stdout).not.toContain('Criadores')
     expect(stdout).not.toContain('Páginas de fora')
+    expect(stdout).not.toContain('marca')
+    expect(stdout).not.toContain('Respostas')
+    expect(stdout).not.toContain('Resumo')
   })
+
+  it('sends the brands on the pages, the mentioning post, the answers and the summary', async () => {
+    const proxy = await startRecordingProxy()
+
+    const { stdout } = await runLoad({ apiUrl: proxy.url })
+    proxy.server.close()
+
+    const writes = proxy.requests
+      .filter((request) => request.startsWith('PUT '))
+      .map((request) => request.replace(/collections\/[^/]+\//, ''))
+    const order = [
+      'PUT steps/2/sessions/1',
+      'PUT external-pages',
+      `PUT posts/${MENTION_POST}`,
+      'PUT answers/1.2',
+      'PUT answers/2.3',
+      'PUT summary',
+    ].map((request) => writes.lastIndexOf(request))
+    expect(order).not.toContain(-1)
+    expect(order).toEqual([...order].sort((first, second) => first - second))
+    expect(stdout).toContain('Perfis de marca enviados: 1\n')
+    expect(stdout).toContain(
+      `Posts com marca citada enviados (1):\n- ${MENTION_POST}\nPosts com marca citada recusados (0):`,
+    )
+    expect(stdout).toContain('Respostas enviadas (2):\n- 1.2\n- 2.3\n')
+    expect(stdout).toContain('Respostas recusadas (0):\nResumo: enviado\n')
+    const { answers, summary, sheet } = await readStored()
+    expect(answers.map(({ questionId }) => questionId).sort()).toEqual(['1.2', '2.3'])
+    expect(summary?.title).toBe('O que a leitura de exemplo mostra')
+    expect(sheet).toContain(BRAND_HANDLE)
+    expect(sheet).toContain(FIRST_PAGE)
+  })
+
+  it('adds the brand profile to the session already stored, without a new page', async () => {
+    const brandsPath = join(folderPath, BRANDS_FILE)
+    const brands = readFileSync(brandsPath, 'utf8')
+    removeFiles(BRANDS_FILE, ANSWERS_FILE, SUMMARY_FILE)
+    await runLoad()
+    const before = await readStored()
+    writeFileSync(brandsPath, brands)
+
+    const { stdout } = await runLoad()
+
+    const after = await readStored()
+    expect(before.sheet).not.toContain(BRAND_HANDLE)
+    expect(after.sheet).toContain(BRAND_HANDLE)
+    expect(after.progress.steps.map(({ sessions }) => sessions)).toEqual([1, 1])
+    expect(after.progress.pages).toEqual(before.progress.pages)
+    expect(stdout).not.toContain('respondeu 409')
+  })
+
+  it('keeps the answer and the summary changed in the app between two loads', async () => {
+    await runLoad()
+    const [first] = (JSON.parse(readFileSync(join(folderPath, ANSWERS_FILE), 'utf8')) as {
+      answers: { body: object }[]
+    }).answers
+    const { body } = JSON.parse(readFileSync(join(folderPath, SUMMARY_FILE), 'utf8')) as {
+      body: object
+    }
+    await sendToCollection('PUT', 'answers/1.2', {
+      ...first.body,
+      answers: [{ market: 'brazil', text: 'Texto corrigido no app' }],
+    })
+    await sendToCollection('PUT', 'summary', { ...body, title: 'Título corrigido no app' })
+
+    const { stdout } = await runLoad()
+
+    const { answers, summary } = await readAnswered()
+    const changed = answers.find(({ questionId }) => questionId === '1.2')
+    expect(changed?.answers.map(({ text }) => text)).toEqual(['Texto corrigido no app'])
+    expect(summary?.title).toBe('Título corrigido no app')
+    expect(stdout).toContain(
+      'Respostas enviadas (0):\nRespostas que já estavam no app, não trocadas (2):\n- 1.2\n- 2.3\n',
+    )
+    expect(stdout).toContain('Resumo: já estava no app, não trocado')
+  })
+
+  it.each([
+    {
+      fileName: ANSWERS_FILE,
+      searched: '"level": "low"',
+      replacement: '"level": "certain"',
+      field: 'answers.0.body.certainty.level',
+    },
+    {
+      fileName: SUMMARY_FILE,
+      searched: '"postCodes"',
+      replacement: '"posts"',
+      field: 'body.findings.0.postCodes',
+    },
+    {
+      fileName: BRANDS_FILE,
+      searched: '"fields": ["price"]',
+      replacement: '"fields": []',
+      field: 'facts.1.1-a.fields',
+    },
+    {
+      fileName: BRANDS_FILE,
+      searched: '"1.1-a"',
+      replacement: '"9.9-z"',
+      field: 'facts.9.9-z',
+    },
+  ])(
+    'stops before sending anything, naming $field of $fileName',
+    async ({ fileName, searched, replacement, field }) => {
+      replaceInFile(fileName, searched, replacement)
+
+      await expect(runLoad()).rejects.toMatchObject({
+        code: 1,
+        stderr: expect.stringContaining(field),
+      })
+      expect(await listCollections()).toEqual([])
+    },
+  )
 
   it('stops at the first post the API fails on, with a non-zero exit', async () => {
     const postRequests: string[] = []

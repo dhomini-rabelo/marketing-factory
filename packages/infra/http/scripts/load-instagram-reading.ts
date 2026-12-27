@@ -1,11 +1,14 @@
 import { InstagramOpenedBy } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import type { InstagramCollectionHttp } from '@infra/http/presenters/instagram-collection-presenter'
+import { type AnswerEntry, readAnswers } from './instagram-reading/read-answers'
+import { markPageFacts, readBrands } from './instagram-reading/read-brands'
 import { readClaudePages } from './instagram-reading/read-claude-pages'
 import { readCreators } from './instagram-reading/read-creators'
 import { readExternalPages } from './instagram-reading/read-external-pages'
 import { type SessionBlock, readGrokLinks } from './instagram-reading/read-grok-links'
 import { type PostFilesReading, readPostFiles } from './instagram-reading/read-post-files'
+import { readSummary } from './instagram-reading/read-summary'
 import { ApiRefusalError, deliverJson, sendJson } from './send-json'
 
 const USAGE = 'Uso: API_URL=<url> load-instagram-reading.ts <pasta-da-leitura> <id-do-projeto>'
@@ -43,10 +46,13 @@ if (!apiUrl) {
 }
 
 const grok = readGrokLinks(folderPath)
-const claudeBlock = readClaudePages(folderPath, grok.collectionStartedAt)
+const brands = readBrands(folderPath)
+const claudeBlock = readClaudePages(folderPath, grok.collectionStartedAt, brands?.profiles ?? [])
 const postFiles = readPostFiles(folderPath)
 const creators = readCreators(folderPath)
-const externalPages = readExternalPages(folderPath)
+const externalPages = markPageFacts(readExternalPages(folderPath), brands?.facts ?? {})
+const answers = readAnswers(folderPath)
+const summary = readSummary(folderPath)
 
 const collectionPath = await openCollection(apiUrl, grok.collectionStartedAt)
 await sendSession(apiUrl, grok.block)
@@ -58,6 +64,11 @@ console.log(
 )
 await sendSession(apiUrl, claudeBlock)
 console.log(`Páginas abertas pelo Claude: ${claudeBlock.pages?.length ?? 0}`)
+
+if (brands) {
+  console.log(`Perfis de marca enviados: ${brands.profiles.length}`)
+}
+
 const postResults = await sendPosts(apiUrl, postFiles.posts)
 printSummary(postResults, {
   ...postFiles,
@@ -72,6 +83,20 @@ if (creators) {
 if (externalPages) {
   const results = await sendExternalPages(apiUrl, externalPages)
   printDeliveryReport(EXTERNAL_PAGE_REPORT, results)
+}
+
+if (brands) {
+  const { sent, refused } = await sendPosts(apiUrl, brands.mentions)
+  printList('Posts com marca citada enviados', sent.map(readKey))
+  printList('Posts com marca citada recusados', refused.map(describe))
+}
+
+if (answers) {
+  await sendAnswers(apiUrl, answers)
+}
+
+if (summary) {
+  await sendSummary(apiUrl, summary)
 }
 
 async function openCollection(url: string, startedAt: string): Promise<string> {
@@ -113,6 +138,45 @@ function sendExternalPages(url: string, pages: NonNullable<ReturnType<typeof rea
   return sendEach(url, deliveries)
 }
 
+async function sendAnswers(url: string, entries: AnswerEntry[]) {
+  const path = `${collectionPath}/answers`
+  const { answers: stored } = await sendJson<{ answers: { questionId: string }[] }>(
+    url,
+    'GET',
+    path,
+    undefined,
+  )
+  const storedIds = new Set(stored.map(({ questionId }) => questionId))
+  const isStored = ({ questionId }: AnswerEntry) => storedIds.has(questionId)
+  const deliveries = entries
+    .filter((entry) => !isStored(entry))
+    .map(({ questionId, body }) => ({ key: questionId, path: `answers/${questionId}`, body }))
+
+  const { sent, refused } = await sendEach(url, deliveries)
+
+  printList('Respostas enviadas', sent.map(readKey))
+  printList(
+    'Respostas que já estavam no app, não trocadas',
+    entries.filter(isStored).map(({ questionId }) => questionId),
+  )
+  printList('Respostas recusadas', refused.map(describe))
+}
+
+async function sendSummary(url: string, body: NonNullable<ReturnType<typeof readSummary>>) {
+  const path = `${collectionPath}/summary`
+  const { summary: stored } = await sendJson<{ summary: unknown }>(url, 'GET', path, undefined)
+
+  if (stored) {
+    console.log('Resumo: já estava no app, não trocado')
+    return
+  }
+
+  const { refused } = await sendEach(url, [{ key: 'resumo', path: 'summary', body }])
+  const [refusal] = refused
+
+  console.log(refusal ? `Resumo recusado: ${refusal.reason}` : 'Resumo: enviado')
+}
+
 async function sendEach(url: string, deliveries: Delivery[]): Promise<DeliveryResults> {
   const results: DeliveryResults = { sent: [], refused: [] }
 
@@ -138,7 +202,7 @@ function printSummary({ sent, refused }: DeliveryResults, reading: PostFilesRead
   )
   const awaiting = reading.awaiting.map(({ code, reason }) => ({ key: code, reason }))
 
-  const sentCodes = sent.map(({ key }) => key)
+  const sentCodes = sent.map(readKey)
 
   printList('Posts enviados', sentCodes)
   printList('Posts aguardando leitura', awaiting.map(describe))
@@ -154,6 +218,10 @@ function printDeliveryReport(labels: typeof CREATOR_REPORT, { sent, refused }: D
     `${labels.title}: ${createdCount} ${labels.created}, ${completedCount} ${labels.completed}`,
   )
   printList(labels.refused, refused.map(describe))
+}
+
+function readKey({ key }: { key: string }) {
+  return key
 }
 
 function describe({ key, reason }: Refusal) {

@@ -1,0 +1,15 @@
+{
+  "body": {
+    "title": "O que a leitura de exemplo mostra",
+    "paragraph": "Um resumo inventado para os testes.",
+    "questionIds": ["1.2"],
+    "findings": [
+      {
+        "title": "As avaliações falam de preço",
+        "detail": null,
+        "postCodes": ["DgFw8w-xrJD"],
+        "counts": []
+      }
+    ]
+  }
+}

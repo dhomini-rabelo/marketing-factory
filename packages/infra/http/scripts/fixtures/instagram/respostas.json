@@ -1,0 +1,38 @@
+{
+  "answers": [
+    {
+      "questionId": "1.2",
+      "body": {
+        "state": "answered",
+        "answers": [{ "market": "brazil", "text": "O preço aparece nas avaliações lidas." }],
+        "shortAnswer": null,
+        "certainty": { "level": "low", "reason": "Uma fonte só" },
+        "sources": {
+          "posts": ["DgFw8w-xrJD"],
+          "facts": ["1.1-a"],
+          "creators": [],
+          "profiles": ["marca.exemplo"],
+          "comments": []
+        },
+        "counts": [],
+        "patterns": [],
+        "visuals": [],
+        "unanswered": []
+      }
+    },
+    {
+      "questionId": "2.3",
+      "body": {
+        "state": "unanswered",
+        "answers": [],
+        "shortAnswer": null,
+        "certainty": null,
+        "sources": { "posts": [], "facts": [], "creators": [], "profiles": [], "comments": [] },
+        "counts": [],
+        "patterns": [],
+        "visuals": [],
+        "unanswered": [{ "item": "Quem paga", "reason": "Nenhuma página diz", "step": null }]
+      }
+    }
+  ]
+}

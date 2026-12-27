@@ -1,0 +1,71 @@
+{
+  "facts": {
+    "1.1-a": {
+      "competitorId": "concorrente-exemplo",
+      "fields": ["price"]
+    }
+  },
+  "profiles": [
+    {
+      "type": "profile",
+      "handle": "marca.exemplo",
+      "competitorId": "concorrente-exemplo",
+      "confirmationEvidence": "https://example.com/marca",
+      "language": "en",
+      "followers": 1500,
+      "followersReadAt": "2026-12-24",
+      "followersSource": "https://www.instagram.com/marca.exemplo/"
+    }
+  ],
+  "mentions": [
+    {
+      "code": "DmArCa-0001",
+      "body": {
+        "link": "https://www.instagram.com/p/DmArCa-0001/",
+        "readAt": "2026-12-24T00:00:00-03:00",
+        "account": "criadora.exemplo",
+        "publishedAt": "2026-11-20",
+        "publishedAtSource": "link-code",
+        "format": "video",
+        "facts": {
+          "mentionedBrands": ["Marca Exemplo"]
+        },
+        "topics": [
+          {
+            "topic": "ai-meeting-notes",
+            "confirmed": true,
+            "reason": "A legenda cita a ferramenta",
+            "origin": "tagged",
+            "source": "marca.exemplo"
+          }
+        ],
+        "notMeasured": {
+          "accountType": "não anotado na leitura",
+          "language": "não anotado na leitura",
+          "facts.asksForWordComment": "não anotado na leitura",
+          "facts.caption": "não anotado na leitura",
+          "facts.captionHashtags": "não anotado na leitura",
+          "facts.comments": "não anotado na leitura",
+          "facts.durationSeconds": "não anotado na leitura",
+          "facts.ending": "não anotado na leitura",
+          "facts.firstSentence": "não anotado na leitura",
+          "facts.followers": "não anotado na leitura",
+          "facts.likes": "não anotado na leitura",
+          "facts.publicPageViews": "não anotado na leitura",
+          "facts.screenText": "não anotado na leitura",
+          "facts.speech": "não anotado na leitura",
+          "facts.speechLanguage": "não anotado na leitura",
+          "facts.whatHappens": "não anotado na leitura",
+          "claudeReading.comparedWith": "não anotado na leitura",
+          "claudeReading.opening": "não anotado na leitura",
+          "claudeReading.openingType": "não anotado na leitura",
+          "claudeReading.structure": "não anotado na leitura",
+          "claudeReading.tone": "não anotado na leitura",
+          "claudeReading.usesHumor": "não anotado na leitura",
+          "claudeReading.videoKind": "não anotado na leitura",
+          "claudeReading.whyItWorked": "não anotado na leitura"
+        }
+      }
+    }
+  ]
+}
