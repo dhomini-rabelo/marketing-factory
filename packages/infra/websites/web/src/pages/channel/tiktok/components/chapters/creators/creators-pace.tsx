@@ -1,4 +1,6 @@
+import { CreatorsBrazilFound } from '@/pages/channel/tiktok/components/chapters/creators/creators-brazil-found'
 import { CreatorsPaceGroup } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace-group'
+import { CreatorsPaceTypes } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace-types'
 import {
   describeCutNote,
   describePaceFinding,
@@ -26,6 +28,7 @@ export function CreatorsPace() {
   return (
     <ChapterPart id="criadores-ritmo" title="Criadores com ritmo" note="para saber quem publica sempre, não só uma vez">
       <FindingLine>{describePaceFinding(creators)}</FindingLine>
+      <CreatorsBrazilFound />
       {cutNote && <p className="text-[12px] text-ink-3">{cutNote}</p>}
       <ReadNote readDays={readDays}>perfis salvos do TikTok. A contagem para na véspera da leitura.</ReadNote>
       {creators.length > 0 &&
@@ -36,6 +39,7 @@ export function CreatorsPace() {
             creators={creators.filter((creator) => creator.origin.origin === origin)}
           />
         ))}
+      <CreatorsPaceTypes creators={creators} />
     </ChapterPart>
   )
 }

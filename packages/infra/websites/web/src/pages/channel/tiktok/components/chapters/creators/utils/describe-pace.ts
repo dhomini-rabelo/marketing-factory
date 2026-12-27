@@ -7,6 +7,7 @@ import type { TiktokHypothesis, TiktokMissing } from '@/api/models/tiktok-round-
 import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import type { MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import type { CreatorReading, CreatorVideo } from '@/pages/channel/tiktok/utils/creator-readings'
+import { countCreatorTypes } from '@/pages/channel/tiktok/utils/creator-types'
 import {
   describePeriod,
   describeUnmeasured,
@@ -87,6 +88,27 @@ export function describePaceFinding(creators: CreatorReading[]): string {
   if (saved.length === 0) return describeUnknownPace(creators.length)
 
   return `${describeSavedProfiles(saved)} ${describeTopPace(saved)}`
+}
+
+export function describeBrazilCreators(found: { total: number; terms: string[] } | null): string {
+  if (found === null) return 'Criadores do Brasil: não coletado, nenhuma busca do TikTok salva.'
+  if (found.total === 0) return 'Nenhum criador do Brasil com país confirmado nas buscas salvas.'
+
+  const prefix = found.terms.length === 1 ? 'com o termo' : 'com os termos'
+  const terms = joinNames(found.terms.map((term) => `"${term}"`))
+
+  return `Criadores do Brasil achados: pelo menos ${formatNumber(found.total)}, ${prefix} ${terms}.`
+}
+
+export function describeCreatorTypes(creators: CreatorReading[]): string[] {
+  const notes = creators.flatMap(({ note }) => (note?.type ? [note] : []))
+  const total = formatCount(creators.length, 'criador', 'criadores')
+  const untyped = creators.length - notes.length
+  const counted = countCreatorTypes(notes).map(({ type, count }) => `${type}: ${count} de ${total}`)
+
+  if (untyped === 0) return counted
+
+  return [...counted, formatCount(untyped, 'criador sem tipo anotado', 'criadores sem tipo anotado')]
 }
 
 export function describeCutNote(creators: CreatorReading[]): string | null {

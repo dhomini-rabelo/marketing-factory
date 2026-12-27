@@ -9,6 +9,7 @@ import {
   type TiktokPost,
 } from '@/api/models/tiktok-round-data'
 import {
+  makeTiktokAnnotationEvidence,
   makeTiktokContentSheet,
   makeTiktokCreator,
   makeTiktokInsideVideo,
@@ -488,5 +489,169 @@ describe('pace table inside the creators chapter', () => {
 
     expect(document.querySelector('#criadores-ritmo')).toBeNull()
     expect(screen.queryByText('Criadores com ritmo')).not.toBeInTheDocument()
+  })
+})
+
+const SECOND_TERM = 'ata de reunião review'
+const EXAMPLE_TYPE_LINE = 'tipos inventados, para mostrar o formato da tela.'
+
+function addSearch(study: TiktokPagesStudy, term: string): TiktokPagesStudy {
+  const [first] = study.searches
+
+  return {
+    ...study,
+    searches: [...study.searches, makeTiktokVideoSearch({ ...first, item: first.item + 1, term })],
+  }
+}
+
+function makeNote(handle: string, type: string) {
+  return makeTiktokCreator({ handle: `@${handle}`, type, evidence: makeTiktokAnnotationEvidence() })
+}
+
+function findTypesPart(): HTMLElement {
+  return screen.getByRole('region', { name: 'Tipos de criador que falam da categoria' })
+}
+
+function findTypesGroup(label: string): HTMLElement {
+  return within(findTypesPart()).getByText(label).parentElement as HTMLElement
+}
+
+function listLines(element: HTMLElement): (string | null)[] {
+  return within(element).getAllByRole('listitem').map((line) => line.textContent)
+}
+
+describe('creators from Brazil found in the searches', () => {
+  it('says at least how many were found and with which term', () => {
+    renderPace([
+      { account: 'ana', country: 'BR' },
+      { account: 'bob', country: 'US' },
+    ])
+
+    expect(
+      screen.getByText('Criadores do Brasil achados: pelo menos 1, com o termo "ata de reunião".'),
+    ).toBeInTheDocument()
+  })
+
+  it('names every term that brought one, below the finding and never the written total', () => {
+    const study = addSearch(makeCreatorsStudy([{ account: 'ana', country: 'BR' }]), SECOND_TERM)
+    const data = makeData(study)
+
+    renderTiktokRound(<CreatorsPace />, {
+      data: { ...data, creators: { ...data.creators, foundInBrazil: 8, searchedWords: ['escrita'] } },
+    })
+
+    const line = screen.getByText(
+      'Criadores do Brasil achados: pelo menos 1, com os termos "ata de reunião" e "ata de reunião review".',
+    )
+
+    expect(line.previousElementSibling).toHaveTextContent(/^Perfis salvos: 1 do Brasil/)
+    expect(document.getElementById('criadores-ritmo')).not.toHaveTextContent('escrita')
+    expect(screen.queryByText(/Criadores do Brasil achados: 8/)).not.toBeInTheDocument()
+  })
+
+  it('says when no search has a creator with confirmed Brazil', () => {
+    renderPace([{ account: 'bob', country: 'US' }])
+
+    expect(
+      screen.getByText('Nenhum criador do Brasil com país confirmado nas buscas salvas.'),
+    ).toBeInTheDocument()
+  })
+
+  it('says nothing was collected when no search was saved', () => {
+    const study = makeCreatorsStudy([{ account: 'ana', country: 'BR' }])
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, searches: [] }) })
+
+    expect(
+      screen.getByText('Criadores do Brasil: não coletado, nenhuma busca do TikTok salva.'),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('creator types in the pace part', () => {
+  it('counts each type inside its own group, without adding them up', () => {
+    renderPace(
+      [
+        { account: 'ana', country: 'BR' },
+        { account: 'bia', country: 'BR' },
+        { account: 'bob', country: 'US' },
+      ],
+      [makeNote('ana', 'professor de produtividade'), makeNote('bob', 'professor de produtividade')],
+    )
+
+    expect(
+      within(findTypesPart()).getByText('Tipos de criador que falam da categoria'),
+    ).toBeInTheDocument()
+    expect(listLines(findTypesGroup('Brasil'))).toEqual([
+      'professor de produtividade: 1 de 2 criadores',
+      '1 criador sem tipo anotado',
+    ])
+    expect(listLines(findTypesGroup('Exterior'))).toEqual([
+      'professor de produtividade: 1 de 1 criador',
+    ])
+    expect(within(findTypesPart()).queryByText('País não confirmado')).not.toBeInTheDocument()
+    expect(findTypesPart()).not.toHaveTextContent('2 de 3')
+    expect(findTypesPart()).not.toHaveTextContent(EXAMPLE_TYPE_LINE)
+  })
+
+  it('counts the creators of a group that have no type', () => {
+    renderPace(
+      [
+        { account: 'ana', country: 'BR' },
+        { account: 'bob', country: 'US' },
+        { account: 'bel', country: 'US' },
+      ],
+      [makeNote('ana', 'professor')],
+    )
+
+    expect(listLines(findTypesGroup('Exterior'))).toEqual(['2 criadores sem tipo anotado'])
+  })
+
+  it('says no type was noted in the round', () => {
+    renderPace([{ account: 'ana', country: 'BR' }], [makeNote('ana', '')])
+
+    expect(findTypesPart()).toHaveTextContent('não coletado: nenhum tipo de criador anotado')
+    expect(within(findTypesPart()).queryByRole('listitem')).not.toBeInTheDocument()
+  })
+
+  it('warns when the types are made up', () => {
+    renderPace([{ account: 'ana' }], [makeTiktokCreator({ handle: '@ana', evidence: { origin: 'example', statement: 'inventado' } })])
+
+    expect(findTypesPart()).toHaveTextContent(EXAMPLE_TYPE_LINE)
+  })
+
+  it('leaves the part out when there is no creator', () => {
+    renderPace([])
+
+    expect(screen.queryByRole('region', { name: 'Tipos de criador que falam da categoria' })).toBeNull()
+  })
+
+  it('comes after the three groups', () => {
+    renderPace([{ account: 'ana', country: 'BR' }])
+
+    const tables = screen.getAllByRole('table')
+    const lastTable = tables[tables.length - 1]
+
+    expect(lastTable.compareDocumentPosition(findTypesPart())).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+})
+
+describe('parts read outside TikTok in a versioned round', () => {
+  it('no longer repeats the watched profiles and the written types', () => {
+    const data = makeData(makeCreatorsStudy([{ account: 'ana' }]), [makeNote('ana', 'professor')])
+
+    renderTiktokRound(<CreatorsSection />, { data })
+
+    const background = document.getElementById('criadores-fora') as HTMLElement
+    const parts = [...background.querySelectorAll('[id^="criadores-"]')].map((part) => part.id)
+
+    expect(parts).toEqual([
+      'criadores-reais',
+      'criadores-faltando',
+      'criadores-pagamentos',
+      'criadores-web',
+    ])
+    expect(document.getElementById('criadores-perfis')).toBeNull()
+    expect(document.getElementById('criadores-tipos')).toBeNull()
   })
 })
