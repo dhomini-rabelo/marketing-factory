@@ -121,6 +121,13 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `because a search of that item has the post in videoIds` | post citado em `videoIds` de uma busca tem o `item` dela em `seenIn`. A recusa sai em `posts[].seenIn` |
 | `RULE_BROKEN` | `repeats the brand` | um registro por marca em `brandMentions` de cada post, sem diferenciar maiúsculas nem espaços nas pontas. A recusa sai do segundo em diante, em `posts[].brandMentions[].brand` |
 | `RULE_BROKEN` | `repeats the profile of the brand` | um perfil por marca em `profiles`, sem diferenciar maiúsculas nem espaços nas pontas. Perfis de creator (`{ "creator": true }`) podem repetir. A recusa sai do segundo em diante, em `profiles[].owner.brand` |
+| `RULE_BROKEN` | `keep a single creator profile per item` | um perfil de creator por `item`. A recusa sai do segundo em diante, em `profiles[].item` |
+| `RULE_BROKEN` | `keep a single search per item` | uma busca por `item`, de marca ou da categoria. A recusa sai do segundo em diante, em `searches[].item`. `pages` pode repetir o item: vale a leitura mais recente |
+| `RULE_BROKEN` | `keep a single video seen inside per item` | um vídeo por dentro por `item`. A recusa sai do segundo em diante, em `insideVideos[].item` |
+| `RULE_BROKEN` | `keep a single record of each video seen inside` | cada `videoId` aparece uma vez em `insideVideos`, mesmo em itens diferentes. A recusa sai do segundo em diante, em `insideVideos[].videoId` |
+| `RULE_BROKEN` | `is a search of the category` | nas buscas da categoria (itens 19 a 24), `brand` é `null`. A recusa sai em `searches[].brand` |
+| `RULE_BROKEN` | `is a search of a brand` | nas buscas de marca (itens 7 a 18), `brand` vai preenchida. A recusa sai em `searches[].brand` |
+| `RULE_BROKEN` | `because insideVideos has this post in that item` | o post de um vídeo por dentro tem o `item` dele em `seenIn`. A recusa sai em `posts[].seenIn` |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -293,7 +300,7 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
-| `item` | inteiro de 1 a 44 | item do roteiro |
+| `item` | inteiro de 1 a 44 | item do roteiro. Cada item tem um perfil de creator só |
 | `owner` | objeto | `{ "brand": "nome da marca" }` ou `{ "creator": true }`. Cada marca tem um perfil só |
 | `account` | texto | a conta, sem `@`; pode ser omitido só com `not-found` |
 | `confirmation` | opção | `confirmed`, `unconfirmed`, `not-found`; obrigatório na marca; omita no criador |
@@ -329,17 +336,17 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
-| `item` | inteiro de 7 a 24 | item do roteiro |
+| `item` | inteiro de 7 a 24 | item do roteiro, uma busca por item: 7 a 18 são buscas de marca e 19 a 24, da categoria |
 | `term` | texto | o que foi buscado |
-| `brand` | texto ou `null` | a marca buscada, escrita como em `profiles[].owner.brand`, mesmo quando há menos de 6 perfis (a API só confere com os 6); `null` na busca da categoria |
+| `brand` | texto ou `null` | a marca buscada, escrita como em `profiles[].owner.brand`, mesmo quando há menos de 6 perfis (a API só confere com os 6); obrigatória nos itens 7 a 18; `null` nos itens 19 a 24, da categoria |
 | `videoIds` | lista de textos só com dígitos | na ordem da página; pode ser vazia. Cada vídeo daqui tem o `item` desta busca em `seenIn` |
 
 #### `insideVideos[]`
 
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
-| `item` | inteiro de 25 a 36 | item do roteiro |
-| `videoId` | texto só com dígitos | um post de `posts` |
+| `item` | inteiro de 25 a 36 | item do roteiro, um vídeo por item; o post tem este item em `seenIn` |
+| `videoId` | texto só com dígitos | um post de `posts`; cada vídeo entra uma vez só |
 | `country` | valor ou ausência | código do lugar informado |
 | `paidLabelSeen` | booleano ou ausência | o rótulo de publicidade foi visto |
 | `sheet` | ficha | a mesma [ficha](#ficha-sheet) dos outros capítulos |
