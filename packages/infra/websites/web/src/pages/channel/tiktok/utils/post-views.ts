@@ -5,8 +5,8 @@ export type ViewCount = { amount: number; isRounded: boolean }
 
 const WHOLE_NUMBER = /^(\d+|\d{1,3}(,\d{3})+|\d{1,3}(\.\d{3})+)$/
 const THOUSAND_SEPARATORS = /[.,]/g
-const ABBREVIATED_NUMBER = /^(\d+(?:[.,]\d+)?)([km])$/i
-const THOUSAND_SUFFIX = 'k'
+const ABBREVIATED_NUMBER = /^(\d+(?:[.,]\d+)?)\s*(k|mil|m|mi)$/i
+const THOUSAND_SUFFIXES = ['k', 'mil']
 const THOUSAND = 1000
 const MILLION = 1_000_000
 const ROUNDED_FORMAT = new Intl.NumberFormat('pt-BR', { notation: 'compact' })
@@ -25,7 +25,7 @@ export function readViews(views: TiktokValue): ViewCount | null {
   if (abbreviated === null) return null
 
   const value = Number(abbreviated[1].replace(',', '.'))
-  const isThousand = abbreviated[2].toLowerCase() === THOUSAND_SUFFIX
+  const isThousand = THOUSAND_SUFFIXES.includes(abbreviated[2].toLowerCase())
   const multiplier = isThousand ? THOUSAND : MILLION
 
   return { amount: Math.round(value * multiplier), isRounded: true }

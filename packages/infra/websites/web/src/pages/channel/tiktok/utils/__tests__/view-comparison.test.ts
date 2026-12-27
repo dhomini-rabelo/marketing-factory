@@ -88,6 +88,21 @@ describe('view comparison', () => {
     expect(comparison.isTooFewToCompare).toBe(true)
   })
 
+  it('keeps the three most viewed videos written with mil and mi in the median', () => {
+    const lower = [100, 200, 300, 400, 500, 600, 700, 800, 900, 950]
+    const texts = [...lower.map(String), '137,2 mil', '1,2\u00a0mi', '45,1 mil']
+    const posts = texts.map((views, index) =>
+      makeTiktokPost({ videoId: makeVideoId('2026-12-01T12:00:00-03:00', index + 1), views }),
+    )
+
+    const comparison = compareViews(posts)
+
+    expect(comparison.measuredTotal).toBe(13)
+    expect(comparison.withoutViewsTotal).toBe(0)
+    expect(comparison.median).toBe(700)
+    expect(comparison.aboveNormalIds).toEqual(posts.slice(-3).map((post) => post.videoId))
+  })
+
   it('has no median without any view', () => {
     const comparison = compareViews([])
 
