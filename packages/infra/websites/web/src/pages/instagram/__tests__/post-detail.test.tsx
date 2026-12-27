@@ -4,9 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
+  InstagramEndingType,
   InstagramFormat,
+  InstagramProductMoment,
+  InstagramSpeechOrText,
   InstagramTopic,
   InstagramTopicOrigin,
+  InstagramWhoAppears,
   type InstagramPostDetail,
 } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
@@ -199,7 +203,9 @@ describe('PostDetail', () => {
     expect(readField(page, 'Comentários')).toBe('27')
     expect(readField(page, 'Duração')).toBe('26 s')
     expect(readField(page, 'Como termina')).toBe('o gênio some')
-    expect(readField(page, 'O que acontece no vídeo')).toBe('não medido: não descrito nesta leitura')
+    expect(readField(page, 'O que acontece no vídeo')).toBe(
+      'não medido: não descrito nesta leitura',
+    )
     expect(readField(page, 'Achado por')).toBe('pela conta @tldv.ioleitura de teste da conta')
     expect(page.queryByText(/Vídeo não assistido/)).not.toBeInTheDocument()
 
@@ -210,6 +216,62 @@ describe('PostDetail', () => {
       'não medido: não comparado nesta leitura',
     )
     expect(page.queryByText('Estrutura do vídeo')).not.toBeInTheDocument()
+  })
+
+  it('shows the product, who appears, speech, ending and subjects of the reading', async () => {
+    mockLibrary(
+      buildInstagramPostDetail({
+        ...filledDetail,
+        claudeReading: {
+          ...filledDetail.claudeReading,
+          productMoment: InstagramProductMoment.ONLY_AT_END,
+          whoAppears: InstagramWhoAppears.HANDS_ONLY,
+          speechOrText: InstagramSpeechOrText.SPEECH_AND_TEXT,
+          endingType: InstagramEndingType.NO_ASK,
+          narrowSubjects: ['gravar reunião', 'ata por e-mail'],
+        },
+      }),
+    )
+    renderLibrary()
+    await openFirstPost()
+    await findPageSection()
+    const reading = findReadingSection()
+
+    expect(readField(reading, 'Produto no vídeo')).toBe('produto só no fim')
+    expect(readField(reading, 'Quem aparece')).toBe('só mãos')
+    expect(readField(reading, 'Fala ou texto')).toBe('fala e texto na tela')
+    expect(readField(reading, 'Tipo de final')).toBe('termina sem pedido')
+    expect(readField(reading, 'Assuntos')).toBe('gravar reunião; ata por e-mail')
+  })
+
+  it('says why each classification of an old post is empty', async () => {
+    const reason = 'não classificado nesta leitura'
+    mockLibrary(
+      buildInstagramPostDetail({
+        ...filledDetail,
+        notMeasured: {
+          'claudeReading.productMoment': reason,
+          'claudeReading.whoAppears': reason,
+          'claudeReading.speechOrText': reason,
+          'claudeReading.endingType': reason,
+          'claudeReading.narrowSubjects': reason,
+        },
+      }),
+    )
+    renderLibrary()
+    await openFirstPost()
+    await findPageSection()
+    const reading = findReadingSection()
+
+    for (const label of [
+      'Produto no vídeo',
+      'Quem aparece',
+      'Fala ou texto',
+      'Tipo de final',
+      'Assuntos',
+    ]) {
+      expect(readField(reading, label)).toBe(`não medido: ${reason}`)
+    }
   })
 
   it('shows an excerpt of the caption outside the competitor accounts', async () => {
@@ -412,7 +474,9 @@ describe('PostDetail', () => {
       [libraryRoute]: () => ({
         body: buildInstagramLibrary({
           ...library,
-          topics: [buildInstagramTopicSummary({ topic: InstagramTopic.AI_MEETING_NOTES, posts: 2 })],
+          topics: [
+            buildInstagramTopicSummary({ topic: InstagramTopic.AI_MEETING_NOTES, posts: 2 }),
+          ],
           posts: [...library.posts, buildInstagramPost({ code: otherCode, account: 'outra' })],
         }),
       }),
@@ -428,7 +492,9 @@ describe('PostDetail', () => {
 
     await user.click(otherOpenButton)
 
-    expect(await otherRow.findByRole('alert')).toHaveTextContent('Não foi possível carregar o post.')
+    expect(await otherRow.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar o post.',
+    )
     expect(otherRow.queryByRole('region', { name: 'Lido na página' })).not.toBeInTheDocument()
     expect(screen.getAllByRole('region', { name: 'Lido na página' })).toHaveLength(1)
   })

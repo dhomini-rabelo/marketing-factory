@@ -4,8 +4,11 @@ import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
   InstagramOpeningType,
+  InstagramLanguage,
   InstagramProductMoment,
   type InstagramComparisons,
+  type InstagramLanguageSummary,
+  type InstagramSubjectGap,
   type InstagramOptionComparison,
   type InstagramProductGroup,
 } from '@/api/models/instagram'
@@ -440,6 +443,248 @@ describe('videos with and without the product in question 5.2', () => {
     expect(
       account.getByText('Nenhum vídeo com o momento do produto anotado; 12 sem essa anotação.'),
     ).toBeInTheDocument()
+    expect(account.queryByRole('table')).not.toBeInTheDocument()
+  })
+})
+
+function buildLanguage(
+  overrides: Partial<InstagramLanguageSummary> = {},
+): InstagramLanguageSummary {
+  return {
+    language: InstagramLanguage.PORTUGUESE,
+    readPosts: 12,
+    watchedVideos: 0,
+    brandPosts: 0,
+    rows: [],
+    ...overrides,
+  }
+}
+
+function buildGap(overrides: Partial<InstagramSubjectGap> = {}): InstagramSubjectGap {
+  return {
+    subject: 'avisar da gravação',
+    mentions: 6,
+    sources: [
+      { kind: 'page', reference: 'https://example.com/forum', mentions: 4 },
+      { kind: 'post', reference: 'post2', mentions: 2 },
+    ],
+    offer: ['post1'],
+    handledBy: ['tldv'],
+    typicalTimesNormal: null,
+    missing: [],
+    ...overrides,
+  }
+}
+
+function buildSubjects(
+  overrides: Partial<InstagramComparisons['subjects']> = {},
+): InstagramComparisons['subjects'] {
+  return {
+    names: [],
+    libraryPosts: 64,
+    classifiedPosts: 10,
+    gaps: [],
+    closest: [],
+    crowded: [],
+    ...overrides,
+  }
+}
+
+describe('tone by language in question 5.5', () => {
+  it('shows each language with the total and an example in each row', async () => {
+    const example = { code: 'post1', link: 'https://example.com/post1' }
+    renderPage({
+      languages: [
+        buildLanguage({
+          watchedVideos: 8,
+          brandPosts: 5,
+          rows: [
+            { kind: 'format', option: 'carousel', count: 2, example },
+            { kind: 'tone', option: 'didactic', count: 3, example },
+            { kind: 'video-kind', option: 'talking-head', count: 1, example },
+            { kind: 'who-appears', option: 'hands-only', count: 4, example },
+          ],
+        }),
+      ],
+    })
+
+    const table = within(
+      within(await findAccount('5.5')).getByRole('table', { name: 'Posts em português' }),
+    )
+
+    for (const name of [
+      'formato carrossel 2 de 5 posts de marca ver post ↗',
+      'tom didático 3 de 8 vídeos assistidos ver post ↗',
+      'tipo de vídeo pessoa falando para a câmera 1 de 8 vídeos assistidos ver post ↗',
+      'quem aparece só mãos 4 de 8 vídeos assistidos ver post ↗',
+    ]) {
+      expect(table.getByRole('row', { name })).toBeInTheDocument()
+    }
+  })
+
+  it('says in one line for each language that no video has the annotations', async () => {
+    renderPage({
+      languages: [
+        buildLanguage({ watchedVideos: 1 }),
+        buildLanguage({
+          language: InstagramLanguage.ENGLISH,
+          watchedVideos: 7,
+          brandPosts: 3,
+          rows: [
+            {
+              kind: 'format',
+              option: 'video',
+              count: 3,
+              example: { code: 'post1', link: 'https://example.com/post1' },
+            },
+          ],
+        }),
+      ],
+    })
+
+    const account = within(await findAccount('5.5'))
+
+    expect(
+      account.getByText(
+        '1 vídeo assistido, nenhum com tom, tipo de vídeo ou quem aparece anotado.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      account.getByText(
+        '7 vídeos assistidos, nenhum com tom, tipo de vídeo ou quem aparece anotado.',
+      ),
+    ).toBeInTheDocument()
+    expect(account.getByRole('table', { name: 'Posts em inglês' })).toBeInTheDocument()
+    expect(account.queryByRole('table', { name: 'Posts em português' })).not.toBeInTheDocument()
+  })
+})
+
+describe('subjects with little offer in question 7.1', () => {
+  it('shows demand, sources, offer, who treats it and the result of each subject', async () => {
+    renderPage({ subjects: buildSubjects({ gaps: [buildGap()] }) })
+
+    const account = within(await findAccount('7.1'))
+    const gap = account.getByRole('listitem')
+
+    for (const text of [
+      'Procura: 6 menções em 2 fontes',
+      'Oferta: 1 de 64 posts do acervo',
+      'Quem já trata: @tldv',
+      'Resultado típico: poucos posts para concluir',
+    ]) {
+      expect(within(gap).getByText(text)).toBeInTheDocument()
+    }
+    expect(within(gap).getByRole('link', { name: 'ver página ↗' })).toHaveAttribute(
+      'href',
+      'https://example.com/forum',
+    )
+    expect(
+      await account.findByRole('button', { name: 'avisar da gravação: ver o post no acervo' }),
+    ).toBeInTheDocument()
+    expect(
+      account.getByRole('button', {
+        name: 'comentários sobre avisar da gravação: ver o post no acervo',
+      }),
+    ).toBeInTheDocument()
+    expect(account.getByText('10 de 64 posts do acervo com assunto anotado')).toBeInTheDocument()
+  })
+
+  it('shows the closest subjects and what each one still misses', async () => {
+    renderPage({
+      subjects: buildSubjects({
+        closest: [
+          buildGap({
+            subject: 'resumo em áudio',
+            mentions: 1,
+            sources: [{ kind: 'post', reference: 'post1', mentions: 1 }],
+            missing: ['mentions', 'sources', 'offer-too-large'],
+          }),
+          buildGap({ subject: 'ata por e-mail', missing: ['offer-not-measured'] }),
+        ],
+      }),
+    })
+
+    const account = within(await findAccount('7.1'))
+
+    expect(account.getByText('Nenhum espaço vazio com evidência suficiente.')).toBeInTheDocument()
+    expect(account.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      'resumo em áudio: tem 1 menção, são precisas 5; tem 1 fonte, são precisas 2; aparece em mais de 5% do acervo',
+      'ata por e-mail: falta anotar o assunto de 54 posts do acervo',
+    ])
+  })
+
+  it('says that the library is too small when every post has a subject', async () => {
+    renderPage({
+      subjects: buildSubjects({
+        libraryPosts: 12,
+        classifiedPosts: 12,
+        closest: [buildGap({ missing: ['offer-not-measured'] })],
+      }),
+    })
+
+    const account = within(await findAccount('7.1'))
+
+    expect(account.getByRole('listitem')).toHaveTextContent('o acervo tem menos de 20 posts')
+  })
+
+  it('says in one line that no subject has demand', async () => {
+    renderPage({ subjects: buildSubjects() })
+
+    const account = within(await findAccount('7.1'))
+
+    expect(
+      account.getByText(
+        'Nenhum espaço vazio com evidência suficiente. Nenhum assunto com procura anotada. 10 de 64 posts do acervo com assunto anotado.',
+      ),
+    ).toBeInTheDocument()
+  })
+})
+
+describe('crowded subjects and openings in question 7.2', () => {
+  it('shows each crowded item with its brands and videos', async () => {
+    renderPage({
+      subjects: buildSubjects({
+        crowded: [
+          {
+            kind: 'opening',
+            name: InstagramOpeningType.QUESTION,
+            brands: ['tl;dv', 'Otter', 'Fathom', 'Fireflies'],
+            videos: ['post1', 'post2'],
+            typicalTimesNormal: 0.8,
+          },
+        ],
+      }),
+    })
+
+    const account = within(await findAccount('7.2'))
+
+    expect(
+      account.getByRole('row', {
+        name: 'pergunta abertura tl;dv, Otter, Fathom, Fireflies 2 0,8',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      await account.findByRole('button', {
+        name: 'abertura pergunta: ver os 2 posts no acervo',
+      }),
+    ).toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      1,
+      'Poucos posts para concluir: 1 vídeo de marca comparável. Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal.',
+    ],
+    [5, 'Nenhum assunto ou abertura usado por 4 marcas ou mais com resultado até o normal.'],
+  ])('says in one line that nothing is crowded with %i comparable videos', async (count, text) => {
+    renderPage({
+      bestAgainstCommon: buildBestAgainstCommon([], count, 0),
+      subjects: buildSubjects(),
+    })
+
+    const account = within(await findAccount('7.2'))
+
+    expect(account.getByText(text)).toBeInTheDocument()
     expect(account.queryByRole('table')).not.toBeInTheDocument()
   })
 })

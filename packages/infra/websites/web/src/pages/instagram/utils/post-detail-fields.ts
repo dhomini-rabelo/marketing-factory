@@ -3,6 +3,7 @@ import {
   type InstagramMeasuredNumber,
   type InstagramPostDetail,
 } from '@/api/models/instagram'
+import { describeOption, PRODUCT_MOMENT_LABELS } from './comparison-labels'
 import { formatCount, formatDate } from './format'
 import {
   describeCaption,
@@ -178,6 +179,58 @@ export function listPageFields({ post, isCompetitorAccount }: PageFieldsInput): 
   ]
 }
 
+function listClassificationFields(post: InstagramPostDetail): DetailField[] {
+  const { productMoment, whoAppears, speechOrText, endingType } = post.claudeReading
+
+  return [
+    {
+      label: 'Produto no vídeo',
+      value: describeValue({
+        post,
+        field: 'claudeReading.productMoment',
+        value: productMoment && PRODUCT_MOMENT_LABELS[productMoment],
+      }),
+    },
+    {
+      label: 'Quem aparece',
+      value: describeValue({
+        post,
+        field: 'claudeReading.whoAppears',
+        value: whoAppears && describeOption('who-appears', whoAppears),
+      }),
+    },
+    {
+      label: 'Fala ou texto',
+      value: describeValue({
+        post,
+        field: 'claudeReading.speechOrText',
+        value: speechOrText && describeOption('speech-or-text', speechOrText),
+      }),
+    },
+    {
+      label: 'Tipo de final',
+      value: describeValue({
+        post,
+        field: 'claudeReading.endingType',
+        value: endingType && describeOption('ending', endingType),
+      }),
+    },
+  ]
+}
+
+function describeSubjectsField(post: InstagramPostDetail): DetailField {
+  const { narrowSubjects } = post.claudeReading
+
+  return {
+    label: 'Assuntos',
+    value: describeValue({
+      post,
+      field: 'claudeReading.narrowSubjects',
+      value: narrowSubjects && (narrowSubjects.join('; ') || 'nenhum assunto'),
+    }),
+  }
+}
+
 export function listReadingFields({ post, codes }: ReadingFieldsInput): DetailField[] {
   const { claudeReading } = post
 
@@ -206,6 +259,8 @@ export function listReadingFields({ post, codes }: ReadingFieldsInput): DetailFi
         value: claudeReading.openingType,
       }),
     },
+    ...(isVideo(post) ? listClassificationFields(post) : []),
+    describeSubjectsField(post),
     {
       label: 'Com que foi comparado',
       value: describeValue({
