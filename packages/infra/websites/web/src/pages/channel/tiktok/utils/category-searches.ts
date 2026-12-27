@@ -15,7 +15,9 @@ import { describeMissing } from '@/pages/channel/tiktok/utils/round-values'
 
 export type SearchLanguage = 'português' | 'inglês'
 
-export type CategoryVideo = { post: TiktokPost; position: number; day: number; brand: string | null }
+export type AccountBrand = { name: string; isUnconfirmed: boolean }
+
+export type CategoryVideo = { post: TiktokPost; position: number; day: number; brand: AccountBrand | null }
 
 export type CategorySearch = {
   item: number
@@ -25,11 +27,11 @@ export type CategorySearch = {
   absence: string | null
 }
 
-export type RepeatedAccount = { account: string; searchTotal: number }
+export type RepeatedAccount = { account: string; brand: AccountBrand | null; searchTotal: number }
 
 type PlannedSearch = { item: number; term: string; language: SearchLanguage }
 
-type SearchAccount = { account: string; brand: string | null }
+type SearchAccount = { account: string; brand: AccountBrand | null }
 
 const PLANNED_SEARCHES: PlannedSearch[] = [
   { item: 19, term: 'ata de reunião', language: 'português' },
@@ -47,15 +49,16 @@ function isSameText(left: string, right: string): boolean {
   return left.trim().toLocaleLowerCase('pt-BR') === right.trim().toLocaleLowerCase('pt-BR')
 }
 
-function findBrand(study: TiktokPagesStudy, account: string): string | null {
+function findBrand(study: TiktokPagesStudy, account: string): AccountBrand | null {
   for (const profile of study.profiles) {
     if (!('brand' in profile.owner)) continue
     if (profile.confirmation === TiktokAccountConfirmation.NOT_FOUND) continue
     if (profile.account?.toLowerCase() !== account.toLowerCase()) continue
 
-    const isUnconfirmed = profile.confirmation === TiktokAccountConfirmation.UNCONFIRMED
-
-    return isUnconfirmed ? `${profile.owner.brand} (${UNCONFIRMED_ACCOUNT})` : profile.owner.brand
+    return {
+      name: profile.owner.brand,
+      isUnconfirmed: profile.confirmation === TiktokAccountConfirmation.UNCONFIRMED,
+    }
   }
 
   return null
@@ -121,6 +124,20 @@ export function listSearchAccounts(videos: CategoryVideo[]): SearchAccount[] {
   return [...accounts.values()]
 }
 
+export function describeBrand({ name, isUnconfirmed }: AccountBrand): string {
+  return isUnconfirmed ? `${name} (${UNCONFIRMED_ACCOUNT})` : name
+}
+
+function describeMention({ account, brand }: RepeatedAccount): string {
+  const name = `@${account.replace(/^@/, '')}`
+
+  if (brand === null) return name
+
+  const note = brand.isUnconfirmed ? `, ${UNCONFIRMED_ACCOUNT}` : ''
+
+  return `${name} (marca ${brand.name}${note})`
+}
+
 export function summarizeSearchAccounts(videos: CategoryVideo[]) {
   const accounts = listSearchAccounts(videos)
   const videoCount = formatCount(videos.length, 'vídeo', 'vídeos')
@@ -148,9 +165,9 @@ export function listRepeatedAccounts(searches: CategorySearch[]): RepeatedAccoun
   const totals = new Map<string, RepeatedAccount>()
 
   for (const { videos } of searches) {
-    for (const { account } of listSearchAccounts(videos ?? [])) {
+    for (const { account, brand } of listSearchAccounts(videos ?? [])) {
       const key = account.toLowerCase()
-      const total = totals.get(key) ?? { account, searchTotal: 0 }
+      const total = totals.get(key) ?? { account, brand, searchTotal: 0 }
 
       totals.set(key, { ...total, searchTotal: total.searchTotal + 1 })
     }
@@ -164,10 +181,17 @@ export function listRepeatedAccounts(searches: CategorySearch[]): RepeatedAccoun
 function describeMostSeen(repeated: RepeatedAccount[], savedTotal: number): string {
   const [{ searchTotal }] = repeated
   const tied = repeated.filter((entry) => entry.searchTotal === searchTotal)
-  const names = tied.slice(0, NAMED_ACCOUNTS).map(({ account }) => `@${account.replace(/^@/, '')}`)
-  const verb = names.length === 1 ? 'é' : 'são'
+  const names = tied.slice(0, NAMED_ACCOUNTS).map(describeMention)
+  const verb = tied.length === 1 ? 'é' : 'são'
+  const leftOut = tied.length - names.length
 
-  return `Quem mais aparece ${verb} ${joinNames(names)}, em ${searchTotal} das ${savedTotal} buscas salvas.`
+  if (leftOut === 0) {
+    return `Quem mais aparece ${verb} ${joinNames(names)}, em ${searchTotal} das ${savedTotal} buscas salvas.`
+  }
+
+  const everyone = joinNames([...names, `mais ${formatCount(leftOut, 'conta', 'contas')}`])
+
+  return `Quem mais aparece ${verb} ${everyone}, em ${searchTotal} buscas cada, das ${savedTotal} salvas.`
 }
 
 export function describeSearchFinding(searches: CategorySearch[]): string {

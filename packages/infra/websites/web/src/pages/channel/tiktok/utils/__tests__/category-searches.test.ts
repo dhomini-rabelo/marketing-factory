@@ -131,8 +131,8 @@ describe('listCategorySearches', () => {
     })
 
     expect(first.videos?.map(({ brand }) => brand)).toEqual([
-      'tl;dv',
-      'Otter (conta não confirmada)',
+      { name: 'tl;dv', isUnconfirmed: false },
+      { name: 'Otter', isUnconfirmed: true },
       null,
     ])
   })
@@ -156,9 +156,9 @@ describe('repeated accounts and the finding line', () => {
     const searches = savedSearches(['zeca', 'zeca', 'bia', 'ana'], ['zeca', 'Bia', 'ana'], ['zeca'])
 
     expect(listRepeatedAccounts(searches)).toEqual([
-      { account: 'zeca', searchTotal: 3 },
-      { account: 'ana', searchTotal: 2 },
-      { account: 'bia', searchTotal: 2 },
+      { account: 'zeca', brand: null, searchTotal: 3 },
+      { account: 'ana', brand: null, searchTotal: 2 },
+      { account: 'bia', brand: null, searchTotal: 2 },
     ])
   })
 
@@ -166,13 +166,28 @@ describe('repeated accounts and the finding line', () => {
     ['none saved', [], 'Ainda não sabemos quem aparece na busca: nenhuma das 6 buscas foi coletada.'],
     ['one account on top', [['ana'], ['ana', 'bia'], ['ana']], 'Quem mais aparece é @ana, em 3 das 3 buscas salvas.'],
     ['a tie', [['ana', 'bia'], ['bia', 'ana']], 'Quem mais aparece são @ana e @bia, em 2 das 2 buscas salvas.'],
-    ['a tie of four', [['d', 'c', 'b', 'a'], ['a', 'b', 'c', 'd']], 'Quem mais aparece são @a, @b e @c, em 2 das 2 buscas salvas.'],
+    ['a tie of four', [['d', 'c', 'b', 'a'], ['a', 'b', 'c', 'd']], 'Quem mais aparece são @a, @b, @c e mais 1 conta, em 2 buscas cada, das 2 salvas.'],
+    ['a tie of five', [['a', 'b', 'c', 'd', 'e'], ['a', 'b', 'c', 'd', 'e']], 'Quem mais aparece são @a, @b, @c e mais 2 contas, em 2 buscas cada, das 2 salvas.'],
     ['nobody repeats', [['ana'], ['bia']], 'Nenhuma conta aparece em mais de uma das 2 buscas salvas.'],
     ['one saved', [['ana']], 'Só 1 das 6 buscas foi salva; ainda não dá para ver quem se repete.'],
     ['all empty', [[], []], 'Nenhum vídeo achado nas 2 buscas salvas.'],
     ['the only one empty', [[]], 'Nenhum vídeo achado na única busca salva.'],
   ])('writes the finding for %s', (_, accountLists, finding) => {
     expect(describeSearchFinding(savedSearches(...(accountLists as string[][])))).toBe(finding)
+  })
+
+  it.each([
+    [TiktokAccountConfirmation.CONFIRMED, '@otter.ai (marca Otter)'],
+    [TiktokAccountConfirmation.UNCONFIRMED, '@otter.ai (marca Otter, conta não confirmada)'],
+  ])('cites the brand of the most seen account when it is %s', (confirmation, mention) => {
+    const profile = makeTiktokProfile({ owner: { brand: 'Otter' }, account: 'otter.ai', confirmation })
+    const searches = read({
+      posts: [post(FIRST, 'otter.ai'), post(SECOND, 'otter.ai')],
+      profiles: [profile],
+      searches: [search(19, [FIRST]), search(20, [SECOND])],
+    })
+
+    expect(describeSearchFinding(searches)).toBe(`Quem mais aparece é ${mention}, em 2 das 2 buscas salvas.`)
   })
 
   it('reads the days from the pages of the saved searches only', () => {

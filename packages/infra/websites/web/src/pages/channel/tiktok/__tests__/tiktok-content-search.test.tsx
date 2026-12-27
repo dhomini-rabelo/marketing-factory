@@ -149,6 +149,15 @@ describe('TikTok category search', () => {
     expect(readCells(readRows()[0]).slice(2)).toEqual(['1 vídeo de 1 conta@ana', 'formato: sem dado', 'sem dado'])
   })
 
+  it('says how many videos were left out of the median', () => {
+    const missing = { missing: 'não apareceu' }
+    const posts = [post(1, 'ana'), post(2, 'bia', { views: missing }), post(3, 'caio', { views: missing })]
+
+    renderSearch({ posts, searches: [search(19, posts)] })
+
+    expect(readCells(readRows()[0])[4]).toBe('mediana de 12.0002 sem visualização, fora da conta')
+  })
+
   it('lists each video in the page order with its link, country and caption', () => {
     const posts = [
       post(2, 'bia', { views: '154.600' }),

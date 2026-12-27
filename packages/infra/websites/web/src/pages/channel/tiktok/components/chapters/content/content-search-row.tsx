@@ -1,11 +1,14 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import {
+  describeBrand,
   summarizeSearchAccounts,
   summarizeSearchFormats,
   type CategorySearch,
 } from '@/pages/channel/tiktok/utils/category-searches'
 import { describeMedian } from '@/pages/channel/tiktok/utils/describe-readings'
+import { formatNumber } from '@/pages/channel/tiktok/utils/number-format'
+import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
 
 const ABSENCE_CLASSES = 'italic text-attention'
 const CELL_CLASSES = 'py-2 pr-2 align-top'
@@ -18,6 +21,7 @@ export function ContentSearchRow({ search }: { search: CategorySearch }) {
   const { total, firstAccounts } = summarizeSearchAccounts(videos ?? [])
   const formats = summarizeSearchFormats(videos ?? [])
   const median = describeMedian(posts)
+  const { withoutViewsTotal } = compareViews(posts)
 
   return (
     <tr className="border-t border-line">
@@ -37,7 +41,7 @@ export function ContentSearchRow({ search }: { search: CategorySearch }) {
             <p>{total}</p>
             <ul className="break-words text-ink-3">
               {firstAccounts.map(({ account, brand }) => (
-                <li key={account}>{brand ? `@${account} · marca ${brand}` : `@${account}`}</li>
+                <li key={account}>{brand ? `@${account} · marca ${describeBrand(brand)}` : `@${account}`}</li>
               ))}
             </ul>
           </td>
@@ -54,7 +58,18 @@ export function ContentSearchRow({ search }: { search: CategorySearch }) {
             )}
           </td>
           <td className={CELL_CLASSES}>
-            {median === 'sem dado' ? <span className={ABSENCE_CLASSES}>{median}</span> : `mediana de ${median}`}
+            {median === 'sem dado' ? (
+              <span className={ABSENCE_CLASSES}>{median}</span>
+            ) : (
+              <>
+                <p>mediana de {median}</p>
+                {withoutViewsTotal > 0 && (
+                  <p className="text-[11.5px] text-ink-3">
+                    {formatNumber(withoutViewsTotal)} sem visualização, fora da conta
+                  </p>
+                )}
+              </>
+            )}
           </td>
         </>
       )}
