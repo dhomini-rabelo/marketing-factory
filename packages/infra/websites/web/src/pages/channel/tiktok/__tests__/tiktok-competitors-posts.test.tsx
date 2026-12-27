@@ -409,3 +409,139 @@ describe('competitors brand by brand', () => {
     expect(screen.queryByRole('list', { name: LIST_TITLE })).not.toBeInTheDocument()
   })
 })
+
+const MOST_VIEWED_TITLE = 'Os mais vistos'
+const ABOVE_NORMAL_TITLE = 'Fora da curva (3 vezes a mediana ou mais)'
+
+function listPostsOf(title: string) {
+  return within(screen.getByRole('list', { name: title })).getAllByRole('listitem')
+}
+
+function makePostsWithViews(total: number, views: TiktokPost['views'] = '1500') {
+  return Array.from({ length: total }, (_, offset) =>
+    makePost(`2026-11-${String(offset + 1).padStart(2, '0')}T12:00:00-03:00`, { views }),
+  )
+}
+
+describe('competitors most viewed, themes and formats', () => {
+  it('shows the five most viewed and the videos three times the median or more', () => {
+    renderChapter()
+
+    expect(screen.getByText('O mais visto tem 137.200 visualizações.')).toBeInTheDocument()
+    expect(listPostsOf(MOST_VIEWED_TITLE)).toHaveLength(5)
+    expect(listPostsOf(MOST_VIEWED_TITLE)[0]).toHaveTextContent('137.200 views')
+    expect(
+      screen.getByText(
+        '11 vídeos tiveram 3 vezes a mediana ou mais. Mediana de 2.970, sobre 48 vídeos.',
+      ),
+    ).toBeInTheDocument()
+    expect(listPostsOf(ABOVE_NORMAL_TITLE)[0]).toHaveTextContent('137.200 views')
+    expect(screen.getByRole('button', { name: 'ver mais 6' })).toBeInTheDocument()
+    expect(screen.queryByText(/fora da mediana/)).not.toBeInTheDocument()
+  })
+
+  it('compares nothing for a brand with too few videos', async () => {
+    renderChapter()
+
+    await chooseBrand('Otter')
+
+    expect(screen.getByText('poucos vídeos para comparar')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: ABOVE_NORMAL_TITLE })).not.toBeInTheDocument()
+    expect(listPostsOf(MOST_VIEWED_TITLE)).toHaveLength(5)
+  })
+
+  it('says that no video stood out', async () => {
+    renderChapter()
+
+    await chooseBrand('Fireflies')
+
+    expect(
+      screen.getByText(
+        'Nenhum vídeo teve 3 vezes a mediana ou mais. Mediana de 928,5, sobre 10 vídeos.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: ABOVE_NORMAL_TITLE })).not.toBeInTheDocument()
+  })
+
+  it('keeps an old pinned video among the most viewed without making the account look active', async () => {
+    renderChapter()
+
+    await chooseBrand('Tactiq')
+
+    const [first] = listPostsOf(MOST_VIEWED_TITLE)
+
+    expect(first).toHaveTextContent('1.500.000 views')
+    expect(first).toHaveTextContent('fixado')
+    expect(screen.getByText(/parada há 148 dias/)).toBeInTheDocument()
+  })
+
+  it.each([
+    [1, '1 vídeo sem visualização ficou fora da mediana.'],
+    [2, '2 vídeos sem visualização ficaram fora da mediana.'],
+  ])('says that %d videos without views stayed out of the median', (total, sentence) => {
+    const missing = Array.from({ length: total }, (_, offset) =>
+      makePost(`2026-10-0${offset + 1}T12:00:00-03:00`, {
+        views: { missing: 'a página não mostrou' },
+      }),
+    )
+
+    renderPosts([...makePostsWithViews(10), ...missing])
+
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'Nenhum vídeo teve 3 vezes a mediana ou mais. Mediana de 1.500, sobre 10 vídeos.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('counts the themes over every video read, with the median and an example link', () => {
+    const theme = (text: string) => ({ kind: TiktokStatementKind.HYPOTHESIS as const, text })
+    const posts = makePostsWithViews(20).map((post, offset) => {
+      if (offset < 9) return { ...post, theme: theme('Vendas'), views: offset ? '100' : '200' }
+
+      if (offset < 13) return { ...post, theme: theme('Reuniões'), views: '900' }
+
+      return { ...post, theme: { missing: 'sem dado: link colado' } }
+    })
+
+    renderPosts(posts)
+
+    const table = screen.getByRole('table', { name: 'Temas dos vídeos' })
+    const [, leader, second] = within(table).getAllByRole('row')
+
+    expect(leader).toHaveTextContent('Vendas9 de 20100')
+    expect(within(leader).getByRole('link', { name: 'abrir no TikTok' })).toHaveAttribute(
+      'href',
+      posts[0].url,
+    )
+    expect(second).toHaveTextContent('Reuniões4 de 20900')
+    expect(
+      screen.getByText(
+        'O tema com a maior mediana é “Reuniões”: 900 visualizações em 4 vídeos.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByText('7 vídeos sem tema classificado ficaram fora da tabela.'),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'Formatos dos vídeos' })).toHaveTextContent(
+      'Demonstração20 de 20',
+    )
+    expect(screen.getByText(/^O formato com a maior mediana é “Demonstração”/)).toBeInTheDocument()
+    expect(screen.getByText(/^Formato é uma hipótese pela legenda/)).toBeInTheDocument()
+  })
+
+  it('says that nothing was classified and that there are no views instead of empty tables', () => {
+    const missing = { missing: 'sem dado: link colado' }
+
+    renderPosts(
+      makePostsWithViews(2, missing).map((post) => ({ ...post, theme: missing, format: missing })),
+    )
+
+    expect(screen.getByText('tema não classificado nos 2 vídeos lidos')).toBeInTheDocument()
+    expect(screen.getByText('formato não classificado nos 2 vídeos lidos')).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Temas dos vídeos' })).not.toBeInTheDocument()
+    expect(screen.getByText('sem dado', { selector: 'p' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: MOST_VIEWED_TITLE })).not.toBeInTheDocument()
+  })
+})
