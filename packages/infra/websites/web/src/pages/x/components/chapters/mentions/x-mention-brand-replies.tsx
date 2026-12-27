@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XMentionGroup, type XCompetitor } from '@/api/models/x'
@@ -68,11 +69,12 @@ function XCompanyReplies({
   const posts = competitor.posts.filter((post) => !post.isRepost)
   const separatedCount = posts.filter((post) => post.isReply !== null).length
   const unknownCount = posts.length - separatedCount
+  const listRef = useRef<HTMLDivElement>(null)
   const {
-    ref: listRef,
     state: { visibleItems, isCollapsed },
     actions: { showAll },
   } = useXCappedPosts(
+    listRef,
     pairs,
     (pair) => pair.reply.url ?? pair.original.url ?? '',
     true,

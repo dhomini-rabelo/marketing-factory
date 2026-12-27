@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import type { XRepresentativePost } from '@/api/models/x-competitor'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XMetricList } from '@/pages/x/components/common/x-metric-list'
@@ -12,11 +13,11 @@ type XPersonalPostsProps = {
 }
 
 export function XPersonalPosts({ name, posts, isCapped }: XPersonalPostsProps) {
+  const ref = useRef<HTMLDivElement>(null)
   const {
-    ref,
     state: { visibleItems, isCollapsed },
     actions: { showAll },
-  } = useXCappedPosts(posts, (post) => post.url, isCapped)
+  } = useXCappedPosts(ref, posts, (post) => post.url, isCapped)
 
   return (
     <div ref={ref} className="grid gap-1.5">

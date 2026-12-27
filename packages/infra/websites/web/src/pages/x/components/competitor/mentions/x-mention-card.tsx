@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/layout/utils/styles'
 import type { XCompetitor } from '@/api/models/x'
 import { XBrandResponseStatus, XSpeakerInterest, type XMention } from '@/api/models/x-competitor'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
@@ -70,7 +71,10 @@ export function XMentionCard({
         {seals.map(({ text, isAttention }) => (
           <li
             key={text}
-            className={`rounded-full border border-line px-2 py-0.5 text-xs ${isAttention ? 'text-attention' : 'text-ink-2'}`}
+            className={cn(
+              'rounded-full border border-line px-2 py-0.5 text-xs',
+              isAttention ? 'text-attention' : 'text-ink-2',
+            )}
           >
             {text}
           </li>

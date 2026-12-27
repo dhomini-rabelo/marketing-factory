@@ -1,8 +1,11 @@
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { useXHiddenColumns } from '@/pages/x/hooks/use-x-hidden-columns'
 
 export function XTableCard({ children }: { children: ReactNode }) {
-  const { ref, hasHiddenColumns } = useXHiddenColumns()
+  const ref = useRef<HTMLDivElement>(null)
+  const {
+    state: { hasHiddenColumns },
+  } = useXHiddenColumns(ref)
 
   return (
     <div

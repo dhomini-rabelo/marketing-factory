@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState, type RefObject } from 'react'
 
-export function useXHiddenColumns() {
-  const ref = useRef<HTMLDivElement>(null)
+export function useXHiddenColumns(ref: RefObject<HTMLDivElement | null>) {
   const [hasHiddenColumns, setHasHiddenColumns] = useState(false)
 
   useEffect(() => {
@@ -24,7 +23,7 @@ export function useXHiddenColumns() {
     observer.observe(table)
 
     return () => observer.disconnect()
-  }, [])
+  }, [ref])
 
-  return { ref, hasHiddenColumns }
+  return { state: { hasHiddenColumns }, actions: {} }
 }

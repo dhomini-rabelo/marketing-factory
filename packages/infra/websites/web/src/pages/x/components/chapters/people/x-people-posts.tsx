@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { XShowAllPostsButton } from '@/pages/x/components/common/x-show-all-posts-button'
@@ -47,11 +48,11 @@ function XCompanyPosts({ competitor, isCapped }: XCompanyPostsProps) {
       (first, second) =>
         (getXInteractions(second.post) ?? -1) - (getXInteractions(first.post) ?? -1),
     )
+  const ref = useRef<HTMLDivElement>(null)
   const {
-    ref,
     state: { visibleItems, isCollapsed },
     actions: { showAll },
-  } = useXCappedPosts(rows, (row) => row.post.url, isCapped)
+  } = useXCappedPosts(ref, rows, (row) => row.post.url, isCapped)
 
   return (
     <div ref={ref} className="grid grid-cols-[minmax(0,1fr)] gap-1.5">

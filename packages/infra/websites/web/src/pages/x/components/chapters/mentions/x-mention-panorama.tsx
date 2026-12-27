@@ -94,77 +94,77 @@ export function XMentionPanorama({ competitors, entries }: XMentionPanoramaProps
   return (
     <XTableCard>
       <div className="overflow-x-auto">
-      <table className="w-full text-left text-[12.5px]">
-        <caption className="pb-2 text-left text-[15px] font-bold">Panorama</caption>
-        <thead>
-          <tr>
-            {['Empresa', 'Menções', ...columns.map((column) => column.title)].map((title) => (
-              <th key={title} scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
-                {title}
-              </th>
-            ))}
-            {showsUnchecked && (
-              <th scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
-                Interesse não conferido
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((competitor) => {
-            const { name, mentions, mentionSearches } = competitor
-            const isOpen = openCompany === name
+        <table className="w-full text-left text-[12.5px]">
+          <caption className="pb-2 text-left text-[15px] font-bold">Panorama</caption>
+          <thead>
+            <tr>
+              {['Empresa', 'Menções', ...columns.map((column) => column.title)].map((title) => (
+                <th key={title} scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
+                  {title}
+                </th>
+              ))}
+              {showsUnchecked && (
+                <th scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
+                  Interesse não conferido
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((competitor) => {
+              const { name, mentions, mentionSearches } = competitor
+              const isOpen = openCompany === name
 
-            return (
-              <Fragment key={name}>
-                <tr className="border-t border-line">
-                  <th scope="row" className="py-2 pr-2">
-                    <button
-                      type="button"
-                      aria-expanded={isOpen}
-                      onClick={() => setOpenCompany(isOpen ? null : name)}
-                      className="text-left font-semibold text-brand underline"
-                    >
-                      {name}
-                      <span className="sr-only">, buscas feitas</span>
-                    </button>
-                  </th>
-                  <td className="py-2 pr-2">{mentions.length || 'nenhuma lida'}</td>
-                  {columns.map((column) => {
-                    const cell = readCell(competitor, column)
+              return (
+                <Fragment key={name}>
+                  <tr className="border-t border-line">
+                    <th scope="row" className="py-2 pr-2">
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        onClick={() => setOpenCompany(isOpen ? null : name)}
+                        className="text-left font-semibold text-brand underline"
+                      >
+                        {name}
+                        <span className="sr-only">, buscas feitas</span>
+                      </button>
+                    </th>
+                    <td className="py-2 pr-2">{mentions.length || 'nenhuma lida'}</td>
+                    {columns.map((column) => {
+                      const cell = readCell(competitor, column)
 
-                    return (
-                      <td key={column.id} className="py-2 pr-2">
-                        {!cell ? (
-                          <span className="text-ink-3">não conferido</span>
+                      return (
+                        <td key={column.id} className="py-2 pr-2">
+                          {!cell ? (
+                            <span className="text-ink-3">não conferido</span>
+                          ) : (
+                            (cell.text ?? <XIndicatorValue indicatorKey={cell.key} />)
+                          )}
+                        </td>
+                      )
+                    })}
+                    {showsUnchecked && (
+                      <td className="py-2 pr-2">
+                        {mentions.length ? countUnchecked(mentions) : 'nenhuma lida'}
+                      </td>
+                    )}
+                  </tr>
+                  {isOpen && (
+                    <tr>
+                      <td colSpan={span} className="pb-3 text-xs text-ink-2">
+                        {mentionSearches.length > 0 ? (
+                          <XMentionSearches searches={mentionSearches} />
                         ) : (
-                          (cell.text ?? <XIndicatorValue indicatorKey={cell.key} />)
+                          'Nenhuma busca registrada.'
                         )}
                       </td>
-                    )
-                  })}
-                  {showsUnchecked && (
-                    <td className="py-2 pr-2">
-                      {mentions.length ? countUnchecked(mentions) : 'nenhuma lida'}
-                    </td>
+                    </tr>
                   )}
-                </tr>
-                {isOpen && (
-                  <tr>
-                    <td colSpan={span} className="pb-3 text-xs text-ink-2">
-                      {mentionSearches.length > 0 ? (
-                        <XMentionSearches searches={mentionSearches} />
-                      ) : (
-                        'Nenhuma busca registrada.'
-                      )}
-                    </td>
-                  </tr>
-                )}
-              </Fragment>
-            )
-          })}
-        </tbody>
-      </table>
+                </Fragment>
+              )
+            })}
+          </tbody>
+        </table>
       </div>
     </XTableCard>
   )

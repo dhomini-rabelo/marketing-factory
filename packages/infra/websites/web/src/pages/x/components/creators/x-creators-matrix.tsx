@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { XContentLanguage, type XCreatorsDocument, XCreatorType } from '@/api/models/x-round-document'
@@ -39,11 +40,11 @@ export function XCreatorsMatrix({ creators, selected, onSelect }: XCreatorsMatri
         <table aria-label={TITLE} className="w-full border-collapse text-left text-[12.5px]">
           <thead>
             <tr>
-              <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} sticky left-0 bg-card`}>
+              <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'sticky left-0 bg-card')}>
                 Tipo de criador
               </th>
               {languages.map((language) => (
-                <th key={language} scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} text-center`}>
+                <th key={language} scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'text-center')}>
                   {X_LANGUAGE_LABELS[language]}
                 </th>
               ))}

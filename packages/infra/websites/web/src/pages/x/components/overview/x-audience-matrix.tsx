@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import {
@@ -29,15 +30,15 @@ export function XAudienceMatrix({ rows, columns }: XAudienceMatrixProps) {
       <table className="w-full border-collapse">
         <thead>
           <tr>
-            <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} sticky left-0 bg-card text-left`}>
+            <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'sticky left-0 bg-card text-left')}>
               Assunto
             </th>
             {readColumns.map((column) => (
-              <th key={column.name} scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} ${X_AUDIENCE_CELL_CLASS_NAME}`}>
+              <th key={column.name} scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, X_AUDIENCE_CELL_CLASS_NAME)}>
                 {column.name}
               </th>
             ))}
-            <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} ${X_AUDIENCE_CELL_CLASS_NAME}`}>
+            <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, X_AUDIENCE_CELL_CLASS_NAME)}>
               Total
             </th>
           </tr>

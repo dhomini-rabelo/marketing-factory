@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { cn } from '@/layout/utils/styles'
 import { XSpeakerInterest, type XMention } from '@/api/models/x-competitor'
 import {
   X_MENTION_GRID_CLASS_NAME,
@@ -62,7 +63,7 @@ export function XMentionComparisons({
         {title} ({entries.length})
       </h4>
       <XRivalCounts entries={entries} showsCompany={showsCompany} />
-      <div className={`grid grid-cols-[minmax(0,1fr)] items-start gap-3 ${COLUMN_GRIDS[columns.length]}`}>
+      <div className={cn('grid grid-cols-[minmax(0,1fr)] items-start gap-3', COLUMN_GRIDS[columns.length])}>
         {columns.map((column) => (
           <div key={column.title} className="grid grid-cols-[minmax(0,1fr)] content-start gap-2">
             <h5 className="text-[13px] font-semibold text-ink-2">

@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCreatorsDocument } from '@/api/models/x-round-document'
@@ -38,10 +39,10 @@ export function XCreatorsTools({ creators }: XCreatorsToolsProps) {
                 <th scope="col" className={X_TABLE_HEAD_CELL_CLASS_NAME}>
                   Ferramenta
                 </th>
-                <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} text-right`}>
+                <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'text-right')}>
                   Vídeos
                 </th>
-                <th scope="col" className={`${X_TABLE_HEAD_CELL_CLASS_NAME} pr-0 text-right`}>
+                <th scope="col" className={cn(X_TABLE_HEAD_CELL_CLASS_NAME, 'pr-0 text-right')}>
                   Criadores
                 </th>
               </tr>
