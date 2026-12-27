@@ -2,7 +2,10 @@ import type { InstagramAnswerSources, InstagramComparisons } from '@/api/models/
 import { ComparisonBlock } from '@/pages/instagram/components/questions/comparisons/comparison-block'
 import { LibraryFilterButton } from '@/pages/instagram/components/questions/comparisons/library-filter-button'
 import { TableVisual } from '@/pages/instagram/components/questions/visuals/table-visual'
-import { PRODUCT_MOMENT_LABELS } from '@/pages/instagram/utils/comparison-labels'
+import {
+  describeUnannotated,
+  PRODUCT_MOMENT_LABELS,
+} from '@/pages/instagram/utils/comparison-labels'
 import { buildProductVisual } from '@/pages/instagram/utils/product-visual'
 
 const NO_SOURCES: InstagramAnswerSources = {
@@ -31,6 +34,9 @@ function ProductGroups({ product }: ProductGroupsProps) {
   return (
     <>
       <TableVisual visual={buildProductVisual(groups)} sources={NO_SOURCES} />
+      {unclassifiedVideos > 0 && (
+        <p className="text-[12.5px] text-ink-3">{describeUnannotated(unclassifiedVideos)}</p>
+      )}
       {groups.map(({ productMoment, videos }) => (
         <LibraryFilterButton
           key={productMoment}

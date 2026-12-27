@@ -3,7 +3,7 @@ import {
   type InstagramProductGroup,
   type InstagramTableVisual,
 } from '@/api/models/instagram'
-import { FEW_POSTS, PRODUCT_MOMENT_LABELS } from './comparison-labels'
+import { describeVideos, FEW_POSTS, PRODUCT_MOMENT_LABELS } from './comparison-labels'
 import { formatAmount, formatCount, formatRatio } from './format'
 
 const COLUMNS = [
@@ -27,6 +27,11 @@ function describeToolShare({ count, read, share }: InstagramProductGroup['toolCo
   return `${Math.round(share * 100)}% (${formatCount(count)} de ${formatCount(read)} lidos)`
 }
 
+function describeAverage(value: number | null, videos: number): string {
+  if (value === null) return FEW_POSTS
+  return `${formatRatio(value)} (${describeVideos(videos)})`
+}
+
 function listCells(group: InstagramProductGroup): string[] {
   const { typicalTimesNormal, commentsPerThousandViews } = group
 
@@ -34,8 +39,8 @@ function listCells(group: InstagramProductGroup): string[] {
     PRODUCT_MOMENT_LABELS[group.productMoment],
     formatCount(group.videos.length),
     formatCount(group.accounts),
-    typicalTimesNormal === null ? FEW_POSTS : formatRatio(typicalTimesNormal),
-    commentsPerThousandViews === null ? FEW_POSTS : formatRatio(commentsPerThousandViews),
+    describeAverage(typicalTimesNormal, group.comparableVideos),
+    describeAverage(commentsPerThousandViews, group.measuredCommentVideos),
     describeToolShare(group.toolComments),
   ]
 }

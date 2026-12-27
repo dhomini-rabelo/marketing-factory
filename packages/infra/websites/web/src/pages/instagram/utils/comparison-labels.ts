@@ -5,9 +5,10 @@ import {
   InstagramSpeechOrText,
   InstagramWhoAppears,
   type InstagramCharacteristic,
+  type InstagramComparisons,
   type InstagramReadingVerdict,
 } from '@/api/models/instagram'
-import { formatAmount, formatTimes } from './format'
+import { formatAmount, formatCount, formatTimes } from './format'
 
 export const FEW_POSTS = 'poucos posts para concluir'
 export const BEST_MINIMUM = 5
@@ -68,6 +69,31 @@ export function describeOption(characteristic: InstagramCharacteristic, option: 
 
 export function describeVideos(count: number): string {
   return formatAmount({ value: count, singular: 'vídeo', plural: 'vídeos' })
+}
+
+export function describeUnannotated(count: number): string {
+  return `${describeVideos(count)} sem essa anotação.`
+}
+
+const CHARACTERISTIC_LABELS: Record<InstagramCharacteristic, string> = {
+  opening: 'abertura',
+  duration: 'duração',
+  'who-appears': 'quem aparece',
+  'speech-or-text': 'fala ou texto',
+  ending: 'final',
+}
+
+export function describeUnannotatedCharacteristics({
+  comparableBrandVideos,
+  characteristics,
+}: InstagramComparisons['bestAgainstCommon']): string | null {
+  const missing = characteristics.flatMap(({ characteristic, best, common }) => {
+    const count = comparableBrandVideos - best.length - common.length
+    return count > 0 ? [`${CHARACTERISTIC_LABELS[characteristic]} ${formatCount(count)}`] : []
+  })
+
+  if (missing.length === 0) return null
+  return `Comparáveis sem a anotação: ${missing.join(', ')}.`
 }
 
 export function describeTypical(typicalTimesNormal: number | null): string {

@@ -511,6 +511,7 @@ export function buildInstagramComparisons(
       gaps: [],
       closest: [],
       crowded: [],
+      crowdedCoverage: { comparableVideos: 0, withSubject: 0, withOpening: 0, undecided: 0 },
     },
     ...overrides,
   }

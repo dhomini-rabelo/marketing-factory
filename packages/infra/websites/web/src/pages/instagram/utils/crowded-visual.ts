@@ -1,5 +1,6 @@
 import {
   InstagramVisualKind,
+  type InstagramCrowdedCoverage,
   type InstagramCrowdedItem,
   type InstagramTableVisual,
 } from '@/api/models/instagram'
@@ -16,15 +17,43 @@ const KIND_LABELS: Record<InstagramCrowdedItem['kind'], string> = {
 
 const COLUMNS = ['Item', 'Tipo', 'Marcas', 'Vídeos', 'Vezes o normal (marcas)']
 
-export function describeNoCrowdedItem(comparableVideos: number): string {
-  if (comparableVideos >= BEST_MINIMUM) return NO_CROWDED_ITEM
+export function isCoveragePartial({
+  comparableVideos,
+  withSubject,
+  withOpening,
+}: InstagramCrowdedCoverage): boolean {
+  return withSubject < comparableVideos || withOpening < comparableVideos
+}
 
+export function describeCrowdedCoverage({
+  comparableVideos,
+  withSubject,
+  withOpening,
+}: InstagramCrowdedCoverage): string {
   const videos = formatAmount({
     value: comparableVideos,
     singular: 'vídeo de marca comparável',
     plural: 'vídeos de marca comparáveis',
   })
-  return `Poucos posts para concluir: ${videos}. ${NO_CROWDED_ITEM}`
+  return `${videos}; ${formatCount(withSubject)} com assunto e ${formatCount(withOpening)} com abertura anotados.`
+}
+
+function describeUndecided(undecided: number): string {
+  const items = formatAmount({
+    value: undecided,
+    singular: 'item de 4 marcas ou mais tem',
+    plural: 'itens de 4 marcas ou mais têm',
+  })
+  return ` ${items} menos de ${BEST_MINIMUM} vídeos.`
+}
+
+export function describeNoCrowdedItem(coverage: InstagramCrowdedCoverage): string {
+  const { comparableVideos, undecided } = coverage
+  const canDeny =
+    comparableVideos >= BEST_MINIMUM && undecided === 0 && !isCoveragePartial(coverage)
+  if (canDeny) return NO_CROWDED_ITEM
+
+  return `Poucos posts para concluir: ${describeCrowdedCoverage(coverage)}${undecided > 0 ? describeUndecided(undecided) : ''}`
 }
 
 export function describeCrowdedItem({ kind, name }: InstagramCrowdedItem): string {

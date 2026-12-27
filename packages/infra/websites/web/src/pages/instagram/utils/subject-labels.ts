@@ -22,6 +22,15 @@ export function describeLibraryPosts(posts: number): string {
   return `${formatAmount({ value: posts, singular: 'post', plural: 'posts' })} do acervo`
 }
 
+export function describeHandledBy({ handledBy, offer }: InstagramSubjectGap): string {
+  if (handledBy.length > 0) return handledBy.map((account) => `@${account}`).join(', ')
+  return offer.length > 0 ? 'conta não identificada' : 'nenhuma conta do acervo'
+}
+
+export function buildPostLink(code: string): string {
+  return `https://www.instagram.com/p/${code}/`
+}
+
 export function describeAnnotation({ libraryPosts, classifiedPosts }: LibraryAnnotation): string {
   return `${classifiedPosts} de ${describeLibraryPosts(libraryPosts)} com assunto anotado`
 }

@@ -4,6 +4,8 @@ import { QuestionSourceLink } from '@/pages/instagram/components/questions/quest
 import {
   describeLanguageCount,
   describeLanguageOption,
+  describeMissingKinds,
+  describeReadPosts,
   describeUnannotatedVideos,
   LANGUAGE_KIND_LABELS,
 } from '@/pages/instagram/utils/language-rows'
@@ -18,11 +20,13 @@ type LanguageSummaryProps = {
 function LanguageSummary({ summary }: LanguageSummaryProps) {
   const { language, rows, watchedVideos } = summary
   const hasAnnotatedVideo = rows.some(({ kind }) => kind !== 'format')
+  const missingKinds = hasAnnotatedVideo ? describeMissingKinds(summary) : null
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-1.5 text-[12.5px] text-ink-2">
-      <p className="font-bold text-ink">Em {LANGUAGE_LABELS[language]}</p>
+      <p className="font-bold text-ink">{describeReadPosts(summary)}</p>
       {!hasAnnotatedVideo && <p>{describeUnannotatedVideos(watchedVideos)}</p>}
+      {missingKinds && <p>{missingKinds}</p>}
       {rows.length > 0 && (
         <div className="overflow-x-auto rounded-3 bg-card p-3 shadow-1">
           <table

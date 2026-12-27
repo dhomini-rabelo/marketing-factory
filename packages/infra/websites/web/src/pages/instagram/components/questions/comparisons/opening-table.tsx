@@ -110,8 +110,9 @@ export function OpeningTable({ openings, comparison }: OpeningTableProps) {
         </table>
       </div>
       <p className="text-ink-3">
-        Melhores, comuns e vezes o normal contam só vídeos das marcas: os dos criadores são
-        escolhidos entre os mais vistos e aumentariam os melhores.
+        Melhores, comuns e vezes o normal contam só vídeos das marcas. Nas colunas de criadores e
+        empresas, o Instagram tende a mostrar os vídeos que já foram bem, e parte deles foi
+        escolhida por ser a mais vista.
         {unclassifiedVideos > 0 &&
           ` ${describeVideos(unclassifiedVideos)} ${unclassifiedVideos === 1 ? 'ficou' : 'ficaram'} fora.`}
       </p>

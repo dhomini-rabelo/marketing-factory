@@ -6,6 +6,7 @@ import {
   describeOption,
   describeShortComparison,
   describeTypical,
+  describeUnannotatedCharacteristics,
   describeVideos,
   FEW_POSTS,
   VERDICT_LABELS,
@@ -41,8 +42,10 @@ function describeDominantBrand({ dominantBrand }: ReadOption): string | null {
   return `${dominantBrand.count} de ${dominantBrand.total} são da ${dominantBrand.name}`
 }
 
-function describeNoDifference(option: ReadOption): string {
-  const numbers = `${describeVideos(option.videos.length)}, ${option.best.length} entre os melhores, ${describeTypical(option.typicalTimesNormal)}`
+function describeNumbers(option: ReadOption): string {
+  const typical =
+    option.typicalTimesNormal === null ? '' : `, ${describeTypical(option.typicalTimesNormal)}`
+  const numbers = `${describeVideos(option.videos.length)}, ${option.best.length} entre os melhores${typical}`
   const brand = describeDominantBrand(option)
   return `${option.label} (${numbers})${brand ? `, ${brand}` : ''}`
 }
@@ -60,10 +63,12 @@ export function CharacteristicReadings({ comparison }: CharacteristicReadingsPro
   const conclusive = options.filter(({ verdict }) => verdict === 'more' || verdict === 'less')
   const noDifference = options.filter(({ verdict }) => verdict === 'no-clear-difference')
   const fewPosts = options.filter(({ verdict }) => verdict === 'few-posts')
+  const unannotated = describeUnannotatedCharacteristics(comparison)
 
   return (
     <div className="grid gap-2 text-[12.5px] text-ink-2">
       <p>{isShort ? describeShortComparison(totals) : describeComparisonTotals(totals)}</p>
+      {unannotated && <p>{unannotated}</p>}
       {conclusive.map((option) => (
         <div key={option.id} className="grid gap-1 rounded-3 bg-card p-3 shadow-1">
           <p className="tabular-nums">
@@ -79,14 +84,11 @@ export function CharacteristicReadings({ comparison }: CharacteristicReadingsPro
         </div>
       ))}
       {noDifference.length > 0 && (
-        <p>sem diferença clara: {noDifference.map(describeNoDifference).join('; ')}</p>
+        <p>sem diferença clara: {noDifference.map(describeNumbers).join('; ')}</p>
       )}
       {fewPosts.length > 0 && (
         <p>
-          {FEW_POSTS}:{' '}
-          {fewPosts
-            .map(({ label, videos }) => `${label} (${describeVideos(videos.length)})`)
-            .join(', ')}
+          {FEW_POSTS}: {fewPosts.map(describeNumbers).join('; ')}
         </p>
       )}
     </div>

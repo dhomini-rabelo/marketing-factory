@@ -4,8 +4,10 @@ import { LibraryFilterButton } from '@/pages/instagram/components/questions/comp
 import { TableVisual } from '@/pages/instagram/components/questions/visuals/table-visual'
 import {
   buildCrowdedVisual,
+  describeCrowdedCoverage,
   describeCrowdedItem,
   describeNoCrowdedItem,
+  isCoveragePartial,
 } from '@/pages/instagram/utils/crowded-visual'
 
 const NO_SOURCES: InstagramAnswerSources = {
@@ -21,19 +23,18 @@ type CrowdedListProps = {
 }
 
 function CrowdedList({ comparisons }: CrowdedListProps) {
-  const { crowded } = comparisons.subjects
+  const { crowded, crowdedCoverage } = comparisons.subjects
 
   if (crowded.length === 0) {
-    return (
-      <p className="text-[12.5px] text-ink-2">
-        {describeNoCrowdedItem(comparisons.bestAgainstCommon.comparableBrandVideos)}
-      </p>
-    )
+    return <p className="text-[12.5px] text-ink-2">{describeNoCrowdedItem(crowdedCoverage)}</p>
   }
 
   return (
     <>
       <TableVisual visual={buildCrowdedVisual(crowded)} sources={NO_SOURCES} />
+      {isCoveragePartial(crowdedCoverage) && (
+        <p className="text-[12.5px] text-ink-3">{describeCrowdedCoverage(crowdedCoverage)}</p>
+      )}
       {crowded.map((item) => (
         <LibraryFilterButton
           key={`${item.kind}-${item.name}`}

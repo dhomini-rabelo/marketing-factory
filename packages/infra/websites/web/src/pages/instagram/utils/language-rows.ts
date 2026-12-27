@@ -6,8 +6,8 @@ import {
   type InstagramLanguageSummary,
 } from '@/api/models/instagram'
 import { describeOption, describeVideos } from './comparison-labels'
-import { formatAmount } from './format'
-import { FORMAT_LABELS } from './post-labels'
+import { formatAmount, formatCount } from './format'
+import { FORMAT_LABELS, LANGUAGE_LABELS } from './post-labels'
 
 export const LANGUAGE_KIND_LABELS: Record<InstagramLanguageRow['kind'], string> = {
   format: 'formato',
@@ -15,6 +15,8 @@ export const LANGUAGE_KIND_LABELS: Record<InstagramLanguageRow['kind'], string> 
   'video-kind': 'tipo de vídeo',
   'who-appears': 'quem aparece',
 }
+
+const ANNOTATED_KINDS = ['tone', 'video-kind', 'who-appears'] as const
 
 const TONE_LABELS: Record<InstagramTone, string> = {
   [InstagramTone.HUMOR]: 'humor',
@@ -52,11 +54,33 @@ export function describeLanguageOption({ kind, option }: InstagramLanguageRow): 
 }
 
 export function describeLanguageCount(
-  { kind, count }: InstagramLanguageRow,
-  { brandPosts, watchedVideos }: InstagramLanguageSummary,
+  { kind, count, total }: InstagramLanguageRow,
+  { watchedVideos }: InstagramLanguageSummary,
 ): string {
-  if (kind !== 'format') return `${count} de ${describeWatched(watchedVideos)}`
-  return `${count} de ${formatAmount({ value: brandPosts, singular: 'post de marca', plural: 'posts de marca' })}`
+  if (kind === 'format') {
+    return `${count} de ${formatAmount({ value: total, singular: 'post de marca', plural: 'posts de marca' })}`
+  }
+  if (total >= watchedVideos) return `${count} de ${describeWatched(total)}`
+
+  const annotated = formatAmount({
+    value: total,
+    singular: 'vídeo anotado',
+    plural: 'vídeos anotados',
+  })
+  return `${count} de ${annotated} · ${formatCount(watchedVideos - total)} sem essa anotação`
+}
+
+export function describeReadPosts({ language, readPosts }: InstagramLanguageSummary): string {
+  const posts = formatAmount({ value: readPosts, singular: 'post lido', plural: 'posts lidos' })
+  return `Em ${LANGUAGE_LABELS[language]}: ${posts} do acervo e das marcas`
+}
+
+export function describeMissingKinds({ rows }: InstagramLanguageSummary): string | null {
+  const annotated = new Set(rows.map(({ kind }) => kind))
+  const missing = ANNOTATED_KINDS.filter((kind) => !annotated.has(kind))
+
+  if (missing.length === 0) return null
+  return `Sem anotação em nenhum vídeo assistido: ${missing.map((kind) => LANGUAGE_KIND_LABELS[kind]).join(', ')}.`
 }
 
 export function describeUnannotatedVideos(watchedVideos: number): string {
