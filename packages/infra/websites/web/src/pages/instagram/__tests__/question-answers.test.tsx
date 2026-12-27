@@ -17,6 +17,7 @@ import { Questions } from '@/pages/instagram/components/questions/questions'
 import {
   buildInstagramAnswer,
   buildInstagramCollectionSummary,
+  buildInstagramComparisons,
   buildInstagramCreators,
   buildInstagramExternalPages,
   buildInstagramLibrary,
@@ -57,6 +58,9 @@ function renderRoutes(answersReply: Parameters<typeof mockApi>[0][string]) {
     },
     [`GET ${API_ROUTES.competitors.list('p1')}`]: competitorsReply,
     [`GET ${API_ROUTES.instagram.answers('p1', 'c1')}`]: answersReply,
+    [`GET ${API_ROUTES.instagram.comparisons('p1', 'c1')}`]: {
+      body: buildInstagramComparisons(),
+    },
   })
 
   const page = (
@@ -151,9 +155,7 @@ describe('Question answers', () => {
     const { user } = await renderAnswers([buildInstagramAnswer({ patterns: [pattern] })])
     const question = within(findQuestion('1.1'))
 
-    await user.click(
-      await question.findByRole('button', { name: 'ver os 2 posts desta resposta' }),
-    )
+    await user.click(await question.findByRole('button', { name: 'ver os 2 posts desta resposta' }))
 
     expect(screen.getByRole('heading', { name: '2 posts com este filtro' })).toBeInTheDocument()
     expect(scrollIntoView).toHaveBeenCalledTimes(1)
@@ -256,7 +258,9 @@ describe('Question answers', () => {
 
     expect(figure.getByRole('columnheader', { name: 'Fonte' })).toBeInTheDocument()
     expect(figure.getAllByRole('link')).toHaveLength(1)
-    expect(figure.getByRole('row', { name: /Com fonte/ })).toContainElement(figure.getByRole('link'))
+    expect(figure.getByRole('row', { name: /Com fonte/ })).toContainElement(
+      figure.getByRole('link'),
+    )
     expect(figure.getByText('por mês')).toBeInTheDocument()
   })
 

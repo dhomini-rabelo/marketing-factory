@@ -12,6 +12,7 @@ import { API_ROUTES } from '@/api/routes'
 import { Questions } from '@/pages/instagram/components/questions/questions'
 import {
   buildInstagramCollectionSummary,
+  buildInstagramComparisons,
   buildInstagramCreators,
   buildInstagramExternalPage,
   buildInstagramExternalPages,
@@ -41,6 +42,7 @@ const creatorsRoute = `GET ${API_ROUTES.instagram.creators('p1', 'c1')}`
 
 const libraryRoute = `GET ${API_ROUTES.instagram.library('p1', 'c1')}`
 const answersRoute = `GET ${API_ROUTES.instagram.answers('p1', 'c1')}`
+const comparisonsRoute = `GET ${API_ROUTES.instagram.comparisons('p1', 'c1')}`
 
 const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
 
@@ -63,12 +65,20 @@ function renderWithRoute(pagesReply: Parameters<typeof mockApi>[0][string]) {
     [creatorsRoute]: { body: buildInstagramCreators({ creators: [] }) },
     [libraryRoute]: { body: buildInstagramLibrary() },
     [answersRoute]: { body: { answers: [] } },
+    [comparisonsRoute]: { body: buildInstagramComparisons() },
   })
 
   return renderWithProviders(<Questions />, {
     initialEntry: '/projects/p1',
     routePath: '/projects/:projectId',
   })
+}
+
+function readTextWithoutAccount(item: HTMLElement): string | null {
+  const copy = item.cloneNode(true) as HTMLElement
+  copy.querySelectorAll('[aria-label^="Conta do app"]').forEach((block) => block.remove())
+
+  return copy.textContent
 }
 
 function findQuestion(id: string): HTMLElement {
@@ -149,7 +159,7 @@ describe('Questions', () => {
         `${id}${question}${MARKS}${['6.1', '6.4'].includes(id) ? NO_CREATORS : ''}`,
     )
 
-    const shownTexts = screen.getAllByRole('listitem').map((item) => item.textContent)
+    const shownTexts = screen.getAllByRole('listitem').map(readTextWithoutAccount)
 
     expect(screen.getAllByText('ainda sem resposta no app')).toHaveLength(27)
     expect(shownTexts.sort()).toEqual(expectedTexts.sort())

@@ -1,12 +1,12 @@
-import { useQuery } from "@tanstack/react-query";
-import { QUERY_KEYS } from "@/api/query-keys";
-import { getInstagramComparisons } from "@/api/requests/instagram";
+import { useQuery } from '@tanstack/react-query'
+import { QUERY_KEYS } from '@/api/query-keys'
+import { getInstagramComparisons } from '@/api/requests/instagram'
 
 type UseInstagramComparisonsDataInput = {
-  projectId: string;
-  collectionId: string;
-  enabled: boolean;
-};
+  projectId: string
+  collectionId: string
+  enabled: boolean
+}
 
 export function useInstagramComparisonsData({
   projectId,
@@ -17,7 +17,7 @@ export function useInstagramComparisonsData({
     queryKey: QUERY_KEYS.instagramComparisons(projectId, collectionId),
     queryFn: () => getInstagramComparisons(projectId, collectionId),
     enabled,
-  });
+  })
 
   return {
     state: {
@@ -29,5 +29,5 @@ export function useInstagramComparisonsData({
     actions: {
       refetch: query.refetch,
     },
-  };
+  }
 }
