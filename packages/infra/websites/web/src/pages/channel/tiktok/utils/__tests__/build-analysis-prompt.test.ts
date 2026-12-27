@@ -112,3 +112,90 @@ describe('the analysis request copied by the user', () => {
     expect(prompt).toContain('Os vídeos descritos por outras pessoas não servem para comparar formatos.')
   })
 })
+
+describe('the analysis request of a script version 2 round', () => {
+  const pagesPrompt = buildAnalysisPrompt({ projectId: 'project-1', apiUrl: 'http://localhost:3333/', scriptVersion: 2 })
+
+  it('reads the saved pages and keeps TikTok closed (AC-004, CB-061)', () => {
+    expect(pagesPrompt).toContain(
+      'Leia as páginas do TikTok que eu salvei, analise as minhas anotações, pesquise o mercado na web e grave a rodada no app.',
+    )
+    expect(pagesPrompt).toContain('Pasta das páginas salvas: {escreva o caminho}')
+    expect(pagesPrompt).toContain('**Não abra o TikTok.** Você lê só os arquivos que eu salvei e os links que eu colei')
+    expect(pagesPrompt).toContain('Leia cada arquivo como texto. Não o abra no navegador')
+    expect(pagesPrompt).toContain('não entram em web.pages')
+    expect(pagesPrompt).toContain('As páginas salvas não contam nas 110 páginas nem nas 84 buscas')
+  })
+
+  it('never turns a missing value into a number (RT-002, RT-012)', () => {
+    expect(pagesPrompt).toContain('não escreva 0')
+    expect(pagesPrompt).toContain('{ "missing": "link colado, sem a legenda" }')
+  })
+
+  it('records the videos seen inside and the suggested creators (RT-020, RT-049)', () => {
+    expect(pagesPrompt).toContain('`insideVideos[]`')
+    expect(pagesPrompt).toContain('`creators.fromTool`')
+    expect(pagesPrompt).toContain('nunca o número do vídeo')
+  })
+
+  it('asks for the list of the second stage after a partial round (AC-059)', () => {
+    expect(pagesPrompt).toContain('até 12 vídeos (itens 25 a 36) e até 8 criadores (itens 37 a 44)')
+    expect(pagesPrompt).toContain('A lista não entra no limite de 10 linhas da resposta.')
+  })
+
+  it('follows the script of 51 items and records version 2 (RT-052, PR-039)', () => {
+    expect(pagesPrompt).toContain('O total é 51')
+    expect(pagesPrompt).toContain('`scriptVersion: 2`')
+    expect(pagesPrompt).toContain('vai de 1 a 51')
+    expect(pagesPrompt).toContain('6 anúncios por mercado')
+    expect(pagesPrompt).not.toContain('12 anúncios por mercado')
+    expect(pagesPrompt).not.toContain('TikTok One')
+    expect(pagesPrompt).not.toContain('O total é 33')
+    expect(pagesPrompt).not.toContain('meeting notes')
+  })
+
+  it('sets the certainty of what comes from saved pages and keeps no commenter identity (PR-018, RT-046)', () => {
+    expect(pagesPrompt).toContain('número calculado de um perfil confirmado cuja leitura cobre o período')
+    expect(pagesPrompt).toContain('contagem de busca salva, que não mostra tudo')
+    expect(pagesPrompt).toContain('a conclusão que cita conta não confirmada')
+    expect(pagesPrompt).toContain('De quem comentou, não grave nome, conta, foto nem link')
+  })
+
+  it('asks the chapters in the order of the screen (AC-037)', () => {
+    const chapters = pagesPrompt
+      .split('\n')
+      .filter((line) => /^\| [1-7]\. /.test(line))
+      .map((line) => line.split('|')[1].trim())
+
+    expect(chapters).toEqual([
+      '1. Concorrentes',
+      '2. Criadores',
+      '3. Conteúdo',
+      '4. Canal',
+      '5. Clientes',
+      '6. Mercado',
+      '7. Oportunidades',
+    ])
+  })
+
+  it('fills every marker with the project and the address of the API', () => {
+    expect(pagesPrompt).toContain(`POST ${roundsUrl}\n`)
+    expect(pagesPrompt).not.toContain('{{')
+  })
+
+  it.each([
+    ['AC-040', 'quem avalia não é necessariamente quem compra'],
+    ['AC-041', 'a diferença entre a menor e a maior'],
+    ['AC-042', 'Google Meet, Zoom, Teams e ChatGPT'],
+    ['AC-043', 'não é parecer jurídico'],
+    ['AC-044', 'motivos de troca por mercado'],
+    ['AC-045', 'até 20 expressões por mercado'],
+    ['AC-046', 'preços e limite do plano grátis'],
+    ['AC-047', 'três quadros'],
+    ['AC-048', 'Quantas pessoas o TikTok alcança'],
+    ['AC-049', 'Casos de software'],
+    ['AC-050', 'quanto se paga'],
+  ])('still asks for what %s requires', (_criterion, sentence) => {
+    expect(pagesPrompt).toContain(sentence)
+  })
+})
