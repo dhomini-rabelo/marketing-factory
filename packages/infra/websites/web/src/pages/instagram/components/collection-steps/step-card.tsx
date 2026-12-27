@@ -7,14 +7,12 @@ import { StepSituation, type StepProgressSummary } from '@/pages/instagram/utils
 
 const SITUATION_LABELS: Record<StepSituation, string> = {
   [StepSituation.SAVED]: '✓ Gravou',
-  [StepSituation.SAVED_WHAT_FITS]: '✓ Gravou o que o app guarda',
   [StepSituation.STOPPED]: 'Parou no meio',
   [StepSituation.NEXT]: 'É a próxima',
 }
 
 const SITUATION_CLASSES: Record<StepSituation, string> = {
   [StepSituation.SAVED]: 'bg-ink text-card',
-  [StepSituation.SAVED_WHAT_FITS]: 'bg-ink text-card',
   [StepSituation.STOPPED]: 'border border-attention text-attention',
   [StepSituation.NEXT]: 'border border-brand text-brand',
 }

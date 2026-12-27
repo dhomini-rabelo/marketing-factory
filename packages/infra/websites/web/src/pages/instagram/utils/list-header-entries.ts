@@ -1,8 +1,10 @@
 import type { Competitor } from '@/api/models/competitor'
-import type {
-  InstagramCollectedLinks,
-  InstagramCollectionProgress,
-  InstagramLibrary,
+import {
+  InstagramAnswerState,
+  type InstagramAnswer,
+  type InstagramCollectedLinks,
+  type InstagramCollectionProgress,
+  type InstagramLibrary,
 } from '@/api/models/instagram'
 import { formatAmount, formatDate } from './format'
 import {
@@ -13,7 +15,6 @@ import {
 } from './library-counts'
 import { RESEARCH_QUESTION_COUNT } from './research-questions'
 
-const ANSWERED_QUESTION_COUNT = 0
 const NO_CLASSIFIED_CREATOR = 'não medido: nenhuma conta foi classificada como criador nesta coleta'
 
 type HeaderEntriesInput = {
@@ -21,6 +22,7 @@ type HeaderEntriesInput = {
   library: InstagramLibrary
   links: InstagramCollectedLinks
   competitors: Competitor[]
+  answers: InstagramAnswer[]
 }
 
 function describeCompetitors({ library, links, competitors }: HeaderEntriesInput): string {
@@ -51,6 +53,9 @@ function describeCreators(library: InstagramLibrary): string {
 export function listHeaderEntries(input: HeaderEntriesInput): string[] {
   const { progress, library } = input
   const counts = countLibrary(library)
+  const answeredCount = input.answers.filter(
+    ({ state }) => state !== InstagramAnswerState.UNANSWERED,
+  ).length
 
   return [
     describeCompetitors(input),
@@ -66,7 +71,7 @@ export function listHeaderEntries(input: HeaderEntriesInput): string[] {
       singular: 'página fora do Instagram',
       plural: 'páginas fora do Instagram',
     }),
-    `${ANSWERED_QUESTION_COUNT} de ${RESEARCH_QUESTION_COUNT} perguntas com resposta`,
+    `${answeredCount} de ${RESEARCH_QUESTION_COUNT} perguntas com resposta`,
     ...(counts.latestReadAt ? [`lido em ${formatDate(counts.latestReadAt)}`] : []),
   ]
 }

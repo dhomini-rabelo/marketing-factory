@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest'
 import type { Competitor } from '@/api/models/competitor'
 import { CompetitorRole } from '@/api/models/competitor'
 import {
+  InstagramAnswerState,
+  type InstagramAnswer,
   InstagramAccountType,
   InstagramCollectionStatus,
   InstagramLanguage,
@@ -15,6 +17,7 @@ import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { CollectionHeader } from '@/pages/instagram/components/collection-header/collection-header'
 import {
+  buildInstagramAnswer,
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
@@ -57,6 +60,7 @@ function buildCompetitor(overrides: Partial<Competitor> = {}): Competitor {
 }
 
 type CollectionRoutesInput = {
+  answers?: InstagramAnswer[]
   collectionId: string
   library?: InstagramLibrary
   externalPages?: number
@@ -70,6 +74,7 @@ function buildCollectionRoutes({
   externalPages = 0,
   discardedPosts = 0,
   competitorAccounts = {},
+  answers = [],
 }: CollectionRoutesInput): MockRoutes {
   const profiles = Object.entries(competitorAccounts).map(([handle, competitorId]) =>
     buildInstagramProfile({ handle, competitorId }),
@@ -90,6 +95,7 @@ function buildCollectionRoutes({
     [`GET ${API_ROUTES.instagram.links(PROJECT_ID, collectionId)}`]: {
       body: buildInstagramCollectedLinks({ profiles }),
     },
+    [`GET ${API_ROUTES.instagram.answers(PROJECT_ID, collectionId)}`]: { body: { answers } },
   }
 }
 
@@ -160,6 +166,21 @@ describe('CollectionHeader', () => {
     ])
     const picker = screen.getByRole('button', { name: /Coleta de 20\/12\/2026 · a última/ })
     expect(picker).toHaveTextContent('parcial')
+  })
+
+  it.each([
+    { answered: 24, unanswered: 3 },
+    { answered: 27, unanswered: 0 },
+  ])('should count $answered questions with an answer', async ({ answered, unanswered }) => {
+    const answers = [
+      ...Array.from({ length: answered }, (_, index) => buildInstagramAnswer({ questionId: `a${index}` })),
+      ...Array.from({ length: unanswered }, (_, index) =>
+        buildInstagramAnswer({ questionId: `u${index}`, state: InstagramAnswerState.UNANSWERED }),
+      ),
+    ]
+    renderHeader(buildSingleCollectionRoutes({ answers }))
+
+    expect(await findMeasures()).toContain(`${answered} de 27 perguntas com resposta`)
   })
 
   it('should open on the latest collection and switch to another one', async () => {

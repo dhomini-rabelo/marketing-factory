@@ -2,15 +2,19 @@ import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes, useLocation } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
+import { InstagramAnswerState } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { InstagramPage } from '@/pages/instagram/page'
 import {
+  buildInstagramAnswer,
+  buildInstagramAnswers,
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
   buildInstagramLibrary,
+  buildInstagramSummaryResponse,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
 
 const PROJECT_ID = 'p1'
@@ -33,6 +37,8 @@ function buildCollectionRoutes(collectionId: string): MockRoutes {
     [`GET ${API_ROUTES.instagram.collection(PROJECT_ID, collectionId)}`]: { body: buildInstagramCollectionProgress() },
     [`GET ${API_ROUTES.instagram.library(PROJECT_ID, collectionId)}`]: { body: buildInstagramLibrary() },
     [`GET ${API_ROUTES.instagram.links(PROJECT_ID, collectionId)}`]: { body: buildInstagramCollectedLinks() },
+    [`GET ${API_ROUTES.instagram.answers(PROJECT_ID, collectionId)}`]: { body: { answers: [] } },
+    [`GET ${API_ROUTES.instagram.summary(PROJECT_ID, collectionId)}`]: { body: { summary: null } },
   }
 }
 
@@ -197,6 +203,7 @@ describe('InstagramPage', () => {
 const SHORTCUTS = [
   { shortcut: 'Etapas', section: 'Etapas da coleta' },
   { shortcut: 'Acervo', section: 'Acervo de posts por tema' },
+  { shortcut: 'Resumo', section: 'Resumo' },
   { shortcut: 'Mercado', section: 'Mercado' },
   { shortcut: 'Clientes', section: 'Clientes' },
   { shortcut: 'Concorrentes', section: 'Concorrentes' },
@@ -327,5 +334,98 @@ describe('InstagramPage research shortcuts', () => {
     scrollPage()
 
     expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+  })
+})
+
+const answersRoute = `GET ${API_ROUTES.instagram.answers(PROJECT_ID, 'latest')}`
+const summaryRoute = `GET ${API_ROUTES.instagram.summary(PROJECT_ID, 'latest')}`
+
+function listSectionNames(container: HTMLElement) {
+  return [...container.querySelectorAll('[data-collection] > section, [data-collection] > div > section')].map(
+    (section) => section.getAttribute('aria-label'),
+  )
+}
+
+describe('InstagramPage findings and summary', () => {
+  it('should put the findings above the steps, the library, the summary and the chapters', async () => {
+    const view = renderInstagramPage({
+      ...collectedRoutes,
+      [summaryRoute]: { body: buildInstagramSummaryResponse() },
+    })
+
+    const findings = within(await screen.findByRole('region', { name: /post.* real mostra|posts reais mostram/ }))
+    expect(findings.getByText('O humor de escritório aparece')).toBeInTheDocument()
+    expect(findings.getByRole('link', { name: '@conta ↗' })).toHaveAttribute(
+      'href',
+      'https://www.instagram.com/p/post1/',
+    )
+    const names = listSectionNames(view.container)
+    expect(names[0]).toMatch(/mostra/)
+    expect(names.indexOf('Etapas da coleta')).toBe(1)
+    expect(names.indexOf('Resumo')).toBeGreaterThan(1)
+    expect(names.indexOf('Resumo')).toBeLessThan(names.indexOf('Mercado'))
+    const shortcuts = await findShortcuts()
+    expect(shortcuts.getAllByRole('button').map((button) => button.textContent).slice(0, 4)).toEqual([
+      'Achados',
+      'Etapas',
+      'Acervo',
+      'Resumo',
+    ])
+    expect(screen.getByText('O que a pesquisa mostrou')).toBeInTheDocument()
+  })
+
+  it('should start on the steps while no finding was recorded', async () => {
+    const view = renderInstagramPage(collectedRoutes)
+
+    expect(await screen.findByText('As 9 respostas centrais')).toBeInTheDocument()
+    expect(listSectionNames(view.container)[0]).toBe('Etapas da coleta')
+    const shortcuts = await findShortcuts()
+    expect(shortcuts.queryByRole('button', { name: 'Achados' })).not.toBeInTheDocument()
+  })
+
+  it('should show each central answer with its market, certainty, sample and chapter', async () => {
+    renderInstagramPage({ ...collectedRoutes, [answersRoute]: { body: buildInstagramAnswers() } })
+
+    const summary = within(await screen.findByRole('region', { name: 'Resumo' }))
+    const [first, second] = await summary.findAllByRole('listitem')
+    expect(first).toHaveTextContent('Quem vende já usa aplicativo de ata.')
+    expect(first).toHaveTextContent('Brasil e exterior · certeza média · amostra: 1 post e 1 página')
+    expect(second).toHaveTextContent('ainda sem resposta no app')
+  })
+
+  it('should lead a central question without answer to its chapter', async () => {
+    const scrolled: string[] = []
+    const answer = buildInstagramAnswer({
+      state: InstagramAnswerState.UNANSWERED,
+      shortAnswer: null,
+      certainty: null,
+      answers: [],
+      unanswered: [{ item: 'Mercado', reason: 'nenhuma página compara', step: 2 }],
+    })
+    const view = renderInstagramPage({ ...collectedRoutes, [answersRoute]: { body: { answers: [answer] } } })
+    const summary = within(await screen.findByRole('region', { name: 'Resumo' }))
+    const [first] = await summary.findAllByRole('listitem')
+    Element.prototype.scrollIntoView = function scrollIntoView() {
+      scrolled.push(this.id)
+    }
+
+    await view.user.click(within(first).getByRole('button', { name: 'Mercado' }))
+
+    expect(first).toHaveTextContent('sem resposta: nenhuma página compara')
+    expect(scrolled).toEqual(['mercado'])
+  })
+
+  it('should warn that the summary did not load and recover on retry', async () => {
+    let attempts = 0
+    const view = renderInstagramPage({
+      ...collectedRoutes,
+      [answersRoute]: () => (++attempts === 1 ? serverError : { body: { answers: [] } }),
+    })
+
+    const summary = within(await screen.findByRole('region', { name: 'Resumo' }))
+    const alert = await summary.findByRole('alert')
+    await view.user.click(within(alert).getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await summary.findByText('As 9 respostas centrais')).toBeInTheDocument()
   })
 })

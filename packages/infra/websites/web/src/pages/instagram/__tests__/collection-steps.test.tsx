@@ -26,7 +26,7 @@ const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
 const progressRoute = `GET ${API_ROUTES.instagram.collection(PROJECT_ID, COLLECTION_ID)}`
 const linksRoute = `GET ${API_ROUTES.instagram.links(PROJECT_ID, COLLECTION_ID)}`
-const UNSAVED_ANSWERS = { part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }
+const UNSAVED_ANSWERS = { part: 'respostas', reason: 'sem resposta em 1.1 e 7.3' }
 
 type StepInput = Partial<InstagramCollectionProgress['steps'][number]>
 
@@ -284,7 +284,7 @@ describe('CollectionSteps', () => {
     const progress = buildInstagramCollectionProgress({
       steps: buildSteps(
         { status: InstagramStepStatus.DONE, sessions: 4 },
-        { missing: [UNSAVED_ANSWERS] },
+        {},
       ),
     })
     renderSteps(buildRoutes(progress))
@@ -305,7 +305,7 @@ describe('CollectionSteps', () => {
     ).toBeInTheDocument()
   })
 
-  it('should say the second step saved what the app keeps when only the answers are left', async () => {
+  it('should show the second step as stopped when only the answers are left', async () => {
     const progress = buildInstagramCollectionProgress({
       steps: buildSteps(
         { status: InstagramStepStatus.DONE, sessions: 4 },
@@ -315,31 +315,11 @@ describe('CollectionSteps', () => {
     renderSteps(buildRoutes(progress))
     const second = await findProgressStep('Etapa 2: Claude Code', /^3 sessões ·/)
 
-    expect(second.getByText('✓ Gravou o que o app guarda')).toBeInTheDocument()
-    expect(
-      second.getByText(
-        'O app ainda não guarda as 27 respostas, os comentários e o conteúdo das páginas de fora. Eles ficam em uma pasta no seu computador.',
-      ),
-    ).toBeInTheDocument()
-    expect(second.queryByText('Parou no meio')).not.toBeInTheDocument()
-    expect(second.queryByText(/Falta no Claude Code/)).not.toBeInTheDocument()
-    expect(screen.queryByText('É a próxima')).not.toBeInTheDocument()
-    expect(screen.queryByText('O que falta no Claude Code')).not.toBeInTheDocument()
-  })
-
-  it('should keep the first step as next when the second one saved what the app keeps', async () => {
-    const progress = buildInstagramCollectionProgress({
-      steps: buildSteps(
-        { status: InstagramStepStatus.HALF, sessions: 1 },
-        { status: InstagramStepStatus.HALF, sessions: 1, missing: [UNSAVED_ANSWERS] },
-      ),
-    })
-    renderSteps(buildRoutes(progress))
-    const first = await findProgressStep('Etapa 1: Grok', /^1 sessão · 0 de 120/)
-    const second = await findStep('Etapa 2: Claude Code')
-
-    expect(first.getByText('É a próxima')).toBeInTheDocument()
-    expect(second.queryByText('É a próxima')).not.toBeInTheDocument()
+    expect(second.getByText('Parou no meio')).toBeInTheDocument()
+    expect(second.getByText('É a próxima')).toBeInTheDocument()
+    expect(second.getByText('Falta no Claude Code: respostas — sem resposta em 1.1 e 7.3.')).toBeInTheDocument()
+    expect(second.queryByText(/O app ainda não guarda/)).not.toBeInTheDocument()
+    expect(screen.getByText('respostas: sem resposta em 1.1 e 7.3')).toBeInTheDocument()
   })
 
   it.each([
@@ -362,14 +342,14 @@ describe('CollectionSteps', () => {
       first: { status: InstagramStepStatus.DONE, sessions: 4 },
       awaitingRead: 0,
       summary: null,
-      secondMarks: ['✓ Gravou o que o app guarda'],
+      secondMarks: ['Parou no meio', 'É a próxima'],
     },
     {
       firstStep: 'stopped half way',
       first: { status: InstagramStepStatus.HALF, sessions: 1 },
       awaitingRead: 0,
       summary: null,
-      secondMarks: ['✓ Gravou o que o app guarda'],
+      secondMarks: ['Parou no meio'],
     },
   ])(
     'should tell the second step apart with the first one $firstStep and $awaitingRead posts waiting to be read',
@@ -385,12 +365,11 @@ describe('CollectionSteps', () => {
       renderSteps(buildRoutes(progress))
       const second = await findProgressStep('Etapa 2: Claude Code', /^3 sessões ·/)
 
-      const shownMarks = ['✓ Gravou o que o app guarda', 'Parou no meio', 'É a próxima'].filter(
+      const shownMarks = ['Parou no meio', 'É a próxima'].filter(
         (mark) => second.queryByText(mark),
       )
       expect(shownMarks).toEqual(secondMarks)
       expect(second.queryByText(/ainda esperam? leitura/)?.textContent ?? null).toBe(summary)
-      expect(Boolean(second.queryByText(/O app ainda não guarda/))).toBe(awaitingRead === 0)
     },
   )
 
@@ -421,10 +400,12 @@ describe('CollectionSteps', () => {
       ),
     ).toBeInTheDocument()
     expect(
-      second.getByText('Falta no Claude Code: vídeos — a conversa acabou.'),
+      second.getByText(
+        'Falta no Claude Code: vídeos — a conversa acabou; respostas — sem resposta em 1.1 e 7.3.',
+      ),
     ).toBeInTheDocument()
     expect(screen.getByText('vídeos: a conversa acabou')).toBeInTheDocument()
-    expect(screen.queryByText(/^respostas:/)).not.toBeInTheDocument()
+    expect(screen.getByText('respostas: sem resposta em 1.1 e 7.3')).toBeInTheDocument()
   })
 
   it('should mark both steps as saved and none as next on a complete collection', async () => {

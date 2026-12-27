@@ -1,28 +1,29 @@
 import { useEffect, useRef, useState } from 'react'
-import { RESEARCH_SECTIONS } from '@/pages/instagram/utils/research-sections'
+import type { ResearchSection } from '@/pages/instagram/utils/research-sections'
 
 const ACTIVATION_OFFSET = 100
 const BOTTOM_TOLERANCE = 8
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ', 'Tab'])
 
-function findCurrentSectionId() {
+function findCurrentSectionId(sections: ResearchSection[]) {
   const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - BOTTOM_TOLERANCE
-  if (isAtBottom) return RESEARCH_SECTIONS[RESEARCH_SECTIONS.length - 1].id
+  if (isAtBottom) return sections[sections.length - 1].id
 
-  const passed = RESEARCH_SECTIONS.filter(({ id }) => {
+  const passed = sections.filter(({ id }) => {
     const section = document.getElementById(id)
     return section && section.getBoundingClientRect().top <= ACTIVATION_OFFSET
   })
-  return (passed[passed.length - 1] ?? RESEARCH_SECTIONS[0]).id
+  return (passed[passed.length - 1] ?? sections[0]).id
 }
 
-export function useCurrentSection() {
-  const [currentSectionId, setCurrentSectionId] = useState(RESEARCH_SECTIONS[0].id)
+export function useCurrentSection(sections: ResearchSection[]) {
+  const [chosenSectionId, setCurrentSectionId] = useState<string | null>(null)
+  const currentSectionId = chosenSectionId ?? sections[0].id
   const isKeepingChosenSectionRef = useRef(false)
 
   useEffect(() => {
     const update = () => {
-      if (!isKeepingChosenSectionRef.current) setCurrentSectionId(findCurrentSectionId())
+      if (!isKeepingChosenSectionRef.current) setCurrentSectionId(findCurrentSectionId(sections))
     }
     const release = () => {
       isKeepingChosenSectionRef.current = false
@@ -46,7 +47,7 @@ export function useCurrentSection() {
       window.removeEventListener('keydown', releaseOnScrollKey)
       window.removeEventListener('pointerdown', releaseOnScrollbar)
     }
-  }, [])
+  }, [sections])
 
   function handleChooseSection(sectionId: string) {
     isKeepingChosenSectionRef.current = true

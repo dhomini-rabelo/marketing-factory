@@ -1,10 +1,11 @@
 import { cn } from '@/layout/utils/styles'
 import { useCurrentSection } from '@/pages/instagram/hooks/use-current-section'
-import { RESEARCH_SECTIONS } from '@/pages/instagram/utils/research-sections'
+import { useResearchSections } from '@/pages/instagram/hooks/use-research-sections'
 import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
 
 export function ResearchShortcuts() {
-  const { state, actions } = useCurrentSection()
+  const sections = useResearchSections()
+  const { state, actions } = useCurrentSection(sections)
 
   function handleShortcutClick(sectionId: string) {
     actions.chooseSection(sectionId)
@@ -17,7 +18,7 @@ export function ResearchShortcuts() {
       className="sticky top-0 z-20 -mx-9 flex h-12 items-stretch gap-3 overflow-x-auto border-b border-line bg-bg px-9 shadow-1"
     >
       <span className="flex items-center whitespace-nowrap text-[11px] font-bold uppercase text-ink-3">Ir para</span>
-      {RESEARCH_SECTIONS.map(({ id, label }) => (
+      {sections.map(({ id, label }) => (
         <button
           key={id}
           type="button"

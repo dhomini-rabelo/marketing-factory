@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
+import { useInstagramAnswersData } from '@/layout/hooks/api/use-instagram-answers-data'
 import { useInstagramCollectionData } from '@/layout/hooks/api/use-instagram-collection-data'
 import { useInstagramLibraryData } from '@/layout/hooks/api/use-instagram-library-data'
 import { useInstagramLinksData } from '@/layout/hooks/api/use-instagram-links-data'
@@ -16,7 +17,8 @@ export function CollectionMeasures() {
   const library = useInstagramLibraryData(input)
   const links = useInstagramLinksData(input)
   const competitors = useCompetitorsData(projectId)
-  const requests = [progress, library, links, competitors]
+  const answers = useInstagramAnswersData(input)
+  const requests = [progress, library, links, competitors, answers]
 
   function handleRetry() {
     requests.filter((request) => request.state.isError).forEach((request) => request.actions.refetch())
@@ -26,7 +28,7 @@ export function CollectionMeasures() {
   if (requests.some((request) => request.state.isError && !request.state.data)) {
     return <CollectionMeasuresError onRetry={handleRetry} />
   }
-  if (!progress.state.data || !library.state.data || !links.state.data || !competitors.state.data) {
+  if (!progress.state.data || !library.state.data || !links.state.data || !competitors.state.data || !answers.state.data) {
     return null
   }
 
@@ -35,6 +37,7 @@ export function CollectionMeasures() {
     library: library.state.data,
     links: links.state.data,
     competitors: competitors.state.data.competitors,
+    answers: answers.state.data.answers,
   })
 
   return (
