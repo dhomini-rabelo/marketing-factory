@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { TiktokMarket, TiktokQueryStatus, TiktokTone } from '@domain/competitor-analysis'
+import {
+  TiktokAccountConfirmation,
+  TiktokMarket,
+  TiktokQueryStatus,
+  TiktokTone,
+  type TiktokProfile,
+} from '@domain/competitor-analysis'
 import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
-import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
+import { buildTiktokPages, buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
 import { parseTiktokRoundBody } from '@infra/http/routes/tiktok/parse-tiktok-round-body'
 import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
 
@@ -21,6 +27,14 @@ function listRejections(body: unknown) {
 
 function reject(path: BodyPath, value: unknown) {
   return listRejections(changeBody(path, value))
+}
+
+function buildBodyWithPages() {
+  return buildTiktokRoundBody({ scriptVersion: 2 })
+}
+
+function rejectPages(path: BodyPath, value: unknown) {
+  return listRejections(changeBody(path, value, buildBodyWithPages()))
 }
 
 const competitorAd = ['competitors', 'ads', 0]
@@ -43,8 +57,24 @@ describe('parseTiktokRoundBody', () => {
     expect(parseTiktokRoundBody(body)).toEqual(body)
   })
 
-  it('accepts the second script version', () => {
-    const body = buildTiktokRoundBody({ scriptVersion: 2 })
+  it('accepts the second script version with its pages', () => {
+    const body = buildBodyWithPages()
+
+    expect(body.tiktokPages).toBeDefined()
+    expect(parseTiktokRoundBody(body)).toEqual(body)
+  })
+
+  it('accepts pages with the five lists empty', () => {
+    const body = buildTiktokRoundBody({
+      scriptVersion: 2,
+      tiktokPages: buildTiktokPages({
+        pages: [],
+        profiles: [],
+        posts: [],
+        searches: [],
+        insideVideos: [],
+      }),
+    })
 
     expect(parseTiktokRoundBody(body)).toEqual(body)
   })
@@ -385,6 +415,233 @@ describe('parseTiktokRoundBody', () => {
   it('reports a body that is not an object', () => {
     expect(listRejections(undefined)).toEqual([
       { field: 'body', code: 'REQUIRED', message: 'body is required' },
+    ])
+  })
+})
+
+const page = ['tiktokPages', 'pages', 0]
+const profile = ['tiktokPages', 'profiles', 0]
+const post = ['tiktokPages', 'posts', 0]
+const insideVideo = ['tiktokPages', 'insideVideos', 0]
+const fullLinkProblem =
+  'must be the full link of the video, such as https://www.tiktok.com/@account/video/7720299344687205655, open the short link and copy the address'
+
+function withProfile(overrides: Partial<TiktokProfile>) {
+  const profileRecord = { ...buildTiktokPages().profiles[0], ...overrides }
+
+  return rejectPages(profile, profileRecord)
+}
+
+const notFound = {
+  account: undefined,
+  followers: undefined,
+  proofUrl: undefined,
+  confirmation: TiktokAccountConfirmation.NOT_FOUND,
+  searchedIn: ['site oficial'],
+}
+
+describe('parseTiktokRoundBody with the TikTok pages', () => {
+  it.each([
+    ['a brand not found', notFound],
+    ['an unconfirmed account', { confirmation: TiktokAccountConfirmation.UNCONFIRMED, proofUrl: undefined }],
+    ['a creator', { owner: { creator: true as const }, confirmation: undefined, proofUrl: undefined }],
+  ])('accepts %s', (_case, overrides) => {
+    expect(withProfile(overrides)).toEqual([])
+  })
+
+  it('accepts pasted links without a file name', () => {
+    const pastedLinks = { item: 1, source: 'pasted-links', readAt: '2026-12-24T00:10:00Z' }
+
+    expect(rejectPages(page, pastedLinks)).toEqual([])
+  })
+
+  it.each([
+    ['a file page without its name', [...page, 'fileName'], undefined, 'tiktokPages.pages[0].fileName'],
+    ['a brand without confirmation', [...profile, 'confirmation'], undefined, 'tiktokPages.profiles[0].confirmation'],
+    ['a confirmed account without proof', [...profile, 'proofUrl'], undefined, 'tiktokPages.profiles[0].proofUrl'],
+    ['a found brand without account', [...profile, 'account'], undefined, 'tiktokPages.profiles[0].account'],
+    ['an account without followers', [...profile, 'followers'], undefined, 'tiktokPages.profiles[0].followers'],
+    ['views without the item read', [...post, 'viewsItem'], undefined, 'tiktokPages.posts[0].viewsItem'],
+  ])('requires the field of %s', (_case, path, value, field) => {
+    expect(rejectPages(path, value)).toContainEqual({
+      field,
+      code: 'REQUIRED',
+      message: `${field} is required`,
+    })
+  })
+
+  it.each([
+    ['absent', undefined],
+    ['empty', []],
+  ])('requires where a brand not found was searched when the list is %s', (_case, searchedIn) => {
+    expect(withProfile({ ...notFound, searchedIn })).toEqual([
+      expect.objectContaining({ field: 'tiktokPages.profiles[0].searchedIn', code: 'REQUIRED' }),
+    ])
+  })
+
+  it('accepts views that are missing without the item read', () => {
+    const postRecord = {
+      ...buildTiktokPages().posts[0],
+      views: { missing: 'not shown' },
+      viewsItem: undefined,
+    }
+
+    expect(rejectPages(post, postRecord)).toEqual([])
+  })
+
+  it.each([
+    [
+      'a file name on pasted links',
+      () => rejectPages([...page, 'source'], 'pasted-links'),
+      'tiktokPages.pages[0].fileName',
+    ],
+    [
+      'a confirmation on a creator',
+      () => withProfile({ owner: { creator: true }, proofUrl: undefined, confirmation: TiktokAccountConfirmation.UNCONFIRMED }),
+      'tiktokPages.profiles[0].confirmation',
+    ],
+    [
+      'a proof without a confirmed account',
+      () => withProfile({ confirmation: TiktokAccountConfirmation.UNCONFIRMED }),
+      'tiktokPages.profiles[0].proofUrl',
+    ],
+    [
+      'where it was searched on a found account',
+      () => withProfile({ searchedIn: ['site oficial'] }),
+      'tiktokPages.profiles[0].searchedIn',
+    ],
+  ])('refuses %s', (_case, listPageRejections, field) => {
+    expect(listPageRejections()).toEqual([
+      { field, code: 'INVALID_FORMAT', message: `${field} must be left out in this item` },
+    ])
+  })
+
+  it.each(['2026-12-24', '2026-12-24T00:10:00'])('refuses the reading time %s', (readAt) => {
+    expect(rejectPages([...page, 'readAt'], readAt)).toEqual([
+      {
+        field: 'tiktokPages.pages[0].readAt',
+        code: 'INVALID_FORMAT',
+        message:
+          'tiktokPages.pages[0].readAt must be a date and time with time zone, such as 2026-12-24T00:10:00-03:00',
+      },
+    ])
+  })
+
+  it.each(['2026-12-24T00:10:00-03:00', '2026-12-24T03:10:00Z'])(
+    'accepts the reading time %s',
+    (readAt) => {
+      expect(rejectPages([...page, 'readAt'], readAt)).toEqual([])
+    },
+  )
+
+  it('refuses a video number sent as a number', () => {
+    expect(rejectPages([...insideVideo, 'videoId'], 77)).toEqual([
+      {
+        field: 'tiktokPages.insideVideos[0].videoId',
+        code: 'INVALID_FORMAT',
+        message: 'tiktokPages.insideVideos[0].videoId must be of type string',
+      },
+    ])
+  })
+
+  it('refuses a video number with letters', () => {
+    expect(rejectPages([...insideVideo, 'videoId'], '77a')).toEqual([
+      {
+        field: 'tiktokPages.insideVideos[0].videoId',
+        code: 'INVALID_FORMAT',
+        message:
+          'tiktokPages.insideVideos[0].videoId must be the video number as text, only digits',
+      },
+    ])
+  })
+
+  it('returns a video number of 19 digits unchanged', () => {
+    const data = parseTiktokRoundBody(buildBodyWithPages())
+
+    expect(data.tiktokPages?.posts[0].videoId).toBe('7720299344687205655')
+  })
+
+  it('lists only the short link among three posts and asks for the full link', () => {
+    const fullPost = buildTiktokPages().posts[0]
+    const posts = [fullPost, { ...fullPost, url: 'https://vm.tiktok.com/ZMabc/' }, fullPost]
+
+    expect(rejectPages(['tiktokPages', 'posts'], posts)).toEqual([
+      {
+        field: 'tiktokPages.posts[1].url',
+        code: 'INVALID_FORMAT',
+        message: `tiktokPages.posts[1].url ${fullLinkProblem}`,
+      },
+    ])
+  })
+
+  it('lists both the short link and the absent video number', () => {
+    const postRecord = {
+      ...buildTiktokPages().posts[0],
+      url: 'https://vm.tiktok.com/ZMabc/',
+      videoId: undefined,
+    }
+
+    expect(rejectPages(post, postRecord).map(({ field }) => field)).toEqual([
+      'tiktokPages.posts[0].videoId',
+      'tiktokPages.posts[0].url',
+    ])
+  })
+
+  it('accepts a caption of 200 characters', () => {
+    expect(rejectPages([...post, 'caption'], 'a'.repeat(200))).toEqual([])
+  })
+
+  it.each([
+    ['a caption', [...post, 'caption'], 'tiktokPages.posts[0].caption'],
+    [
+      'a comment question',
+      [...insideVideo, 'commentQuestions', 0],
+      'tiktokPages.insideVideos[0].commentQuestions[0]',
+    ],
+  ])('refuses %s of 201 characters', (_case, path, field) => {
+    expect(rejectPages(path, 'a'.repeat(201))).toEqual([
+      { field, code: 'TOO_LONG', message: `${field} must have at most 200 characters` },
+    ])
+  })
+
+  it.each([
+    ['a total of posts on a profile', [...profile, 'postsIn28Days'], 'tiktokPages.profiles[0].postsIn28Days'],
+    ['a publication date on a post', [...post, 'publishedAt'], 'tiktokPages.posts[0].publishedAt'],
+    ['an author on a video seen inside', [...insideVideo, 'author'], 'tiktokPages.insideVideos[0].author'],
+  ])('refuses %s as unknown', (_case, path, field) => {
+    expect(rejectPages(path, 'any')).toEqual([
+      expect.objectContaining({ field, code: 'UNKNOWN_FIELD' }),
+    ])
+  })
+
+  it('refuses a sixth comment question', () => {
+    const questions = Array.from({ length: 6 }, () => 'Funciona em português?')
+
+    expect(rejectPages([...insideVideo, 'commentQuestions'], questions)).toEqual([
+      expect.objectContaining({
+        field: 'tiktokPages.insideVideos[0].commentQuestions',
+        code: 'TOO_MANY',
+      }),
+    ])
+  })
+
+  it('refuses a thirteenth video seen inside', () => {
+    const videos = Array.from({ length: 13 }, () => buildTiktokPages().insideVideos[0])
+
+    expect(rejectPages(['tiktokPages', 'insideVideos'], videos)).toEqual([
+      expect.objectContaining({ field: 'tiktokPages.insideVideos', code: 'TOO_MANY' }),
+    ])
+  })
+
+  it.each([
+    ['pages', 45, 44],
+    ['searches', 25, 24],
+    ['insideVideos', 37, 36],
+  ])('refuses an item of %s out of its range', (list, item, maximum) => {
+    const field = `tiktokPages.${list}[0].item`
+
+    expect(rejectPages(['tiktokPages', list, 0, 'item'], item)).toEqual([
+      { field, code: 'INVALID_FORMAT', message: `${field} must be at most ${maximum}` },
     ])
   })
 })

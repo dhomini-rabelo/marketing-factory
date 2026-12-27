@@ -171,6 +171,28 @@ export enum TiktokGapMissing {
   CONTENT = 'conteúdo',
 }
 
+export enum TiktokPageSource {
+  FILE = 'file',
+  PASTED_LINKS = 'pasted-links',
+}
+
+export enum TiktokAccountConfirmation {
+  CONFIRMED = 'confirmed',
+  UNCONFIRMED = 'unconfirmed',
+  NOT_FOUND = 'not-found',
+}
+
+export enum TiktokPostKind {
+  VIDEO = 'video',
+  PHOTO = 'photo',
+}
+
+export enum TiktokBrandMentionAnswer {
+  YES = 'yes',
+  NO = 'no',
+  UNKNOWN = 'unknown',
+}
+
 export type TiktokMissing = { missing: string }
 
 export type TiktokValue = string | TiktokMissing
@@ -618,8 +640,80 @@ export type TiktokOpportunitiesStudy = TiktokChapter & {
   tests: TiktokTestSuggestion[]
 }
 
+export type TiktokSavedPage = {
+  item: number
+  source: TiktokPageSource
+  fileName?: string
+  readAt: string
+}
+
+export type TiktokProfileOwner = { brand: string } | { creator: true }
+
+export type TiktokProfile = {
+  item: number
+  owner: TiktokProfileOwner
+  account?: string
+  confirmation?: TiktokAccountConfirmation
+  proofUrl?: string
+  searchedIn?: string[]
+  followers?: TiktokValue
+  videoTotal?: number
+}
+
+export type TiktokBrandMention = {
+  brand: string
+  about: TiktokBrandMentionAnswer
+  reason: string
+}
+
+export type TiktokPost = {
+  videoId: string
+  account: string
+  kind: TiktokPostKind
+  url: string
+  seenIn: number[]
+  views: TiktokValue
+  viewsItem?: number
+  caption: TiktokValue
+  hashtags: string[]
+  pinned: boolean
+  theme: TiktokHypothesis | TiktokMissing
+  format: TiktokHypothesis | TiktokMissing
+  hook: TiktokHypothesis | TiktokMissing
+  language: TiktokHypothesis | TiktokMissing
+  brandMentions?: TiktokBrandMention[]
+}
+
+export type TiktokVideoSearch = {
+  item: number
+  term: string
+  brand: string | null
+  videoIds: string[]
+}
+
+export type TiktokInsideVideo = {
+  item: number
+  videoId: string
+  country: TiktokValue
+  paidLabelSeen: boolean | TiktokMissing
+  sheet: TiktokContentSheet
+  likes: TiktokValue
+  saves: TiktokValue
+  comments: TiktokValue
+  commentQuestions: string[]
+}
+
+export type TiktokPagesStudy = {
+  pages: TiktokSavedPage[]
+  profiles: TiktokProfile[]
+  posts: TiktokPost[]
+  searches: TiktokVideoSearch[]
+  insideVideos: TiktokInsideVideo[]
+}
+
 export type TiktokRoundData = {
   scriptVersion?: 2
+  tiktokPages?: TiktokPagesStudy
   collectedAt: string
   queries: TiktokQuery[]
   notCollected: TiktokNotCollected[]

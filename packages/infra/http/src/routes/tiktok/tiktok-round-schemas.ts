@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import {
+  TiktokAccountConfirmation,
+  TiktokBrandMentionAnswer,
   TiktokBrandStatus,
   TiktokCallToAction,
   TiktokCertainty,
@@ -13,6 +15,8 @@ import {
   TiktokMeasureTopic,
   TiktokMediaFormat,
   TiktokOpeningKind,
+  TiktokPageSource,
+  TiktokPostKind,
   TiktokPromiseReach,
   TiktokQueryStatus,
   TiktokReachTopic,
@@ -27,6 +31,7 @@ import {
   TiktokVideoGroup,
   TiktokVideoType,
   TiktokYesNo,
+  readTiktokVideoNumber,
 } from '@domain/competitor-analysis'
 import { isRealDate } from '@infra/http/routes/seo/seo-schemas'
 
@@ -38,6 +43,17 @@ const MAX_CONCLUSIONS = 7
 const MAX_GAPS = 5
 const MIN_CONCLUSIONS_WITHOUT_EXPLANATION = 5
 const MAX_URL_LENGTH = 500
+const MAX_CAPTION_LENGTH = 200
+const MAX_COMMENT_QUESTION_LENGTH = 200
+const MAX_COMMENT_QUESTIONS = 5
+const MAX_INSIDE_VIDEOS = 12
+const FIRST_PAGE_ITEM = 1
+const LAST_PAGE_ITEM = 44
+const FIRST_SEARCH_ITEM = 7
+const LAST_SEARCH_ITEM = 24
+const FIRST_INSIDE_VIDEO_ITEM = 25
+const LAST_INSIDE_VIDEO_ITEM = 36
+const DIGITS_ONLY = /^\d+$/
 
 export const MISSING_SHAPE = '{ missing }'
 
@@ -55,6 +71,14 @@ function isBlank(value: string | null) {
 
 function addRequiredIssue(context: z.RefinementCtx, field: string) {
   context.addIssue({ code: 'custom', path: [field], params: { code: 'REQUIRED' } })
+}
+
+function addLeftOutIssue(context: z.RefinementCtx, field: string) {
+  context.addIssue({
+    code: 'custom',
+    path: [field],
+    params: { code: 'INVALID_FORMAT', problem: 'must be left out in this item' },
+  })
 }
 
 function requireText(context: z.RefinementCtx, field: string, value: string | null) {
@@ -713,6 +737,163 @@ const opportunitiesStudySchema = z
   })
   .strict()
 
+const pageItemSchema = z.number().int().min(FIRST_PAGE_ITEM).max(LAST_PAGE_ITEM)
+
+const videoIdSchema = z.string().refine((value) => DIGITS_ONLY.test(value), {
+  params: { code: 'INVALID_FORMAT', problem: 'must be the video number as text, only digits' },
+})
+
+const videoUrlSchema = urlSchema.refine((url) => readTiktokVideoNumber(url) !== null, {
+  params: {
+    code: 'INVALID_FORMAT',
+    problem:
+      'must be the full link of the video, such as https://www.tiktok.com/@account/video/7720299344687205655, open the short link and copy the address',
+  },
+})
+
+const savedPageSchema = z
+  .object({
+    item: pageItemSchema,
+    source: z.enum(TiktokPageSource),
+    fileName: requiredTextSchema.optional(),
+    readAt: z.iso.datetime({ offset: true }),
+  })
+  .strict()
+  .superRefine(({ source, fileName }, context) => {
+    const isFile = source === TiktokPageSource.FILE
+
+    if (isFile && fileName === undefined) {
+      addRequiredIssue(context, 'fileName')
+    }
+
+    if (!isFile && fileName !== undefined) {
+      addLeftOutIssue(context, 'fileName')
+    }
+  })
+
+const profileOwnerSchema = z.union([
+  z.object({ brand: requiredTextSchema }).strict(),
+  z.object({ creator: z.literal(true) }).strict(),
+])
+
+const profileSchema = z
+  .object({
+    item: pageItemSchema,
+    owner: profileOwnerSchema,
+    account: requiredTextSchema.optional(),
+    confirmation: z.enum(TiktokAccountConfirmation).optional(),
+    proofUrl: urlSchema.optional(),
+    searchedIn: z.array(requiredTextSchema).optional(),
+    followers: valueSchema.optional(),
+    videoTotal: countSchema.optional(),
+  })
+  .strict()
+  .superRefine(({ owner, account, confirmation, proofUrl, searchedIn, followers }, context) => {
+    const isBrand = 'brand' in owner
+    const isConfirmed = confirmation === TiktokAccountConfirmation.CONFIRMED
+    const isNotFound = confirmation === TiktokAccountConfirmation.NOT_FOUND
+
+    if (isBrand && confirmation === undefined) {
+      addRequiredIssue(context, 'confirmation')
+    }
+
+    if (!isBrand && confirmation !== undefined) {
+      addLeftOutIssue(context, 'confirmation')
+    }
+
+    if (isConfirmed && proofUrl === undefined) {
+      addRequiredIssue(context, 'proofUrl')
+    }
+
+    if (!isConfirmed && proofUrl !== undefined) {
+      addLeftOutIssue(context, 'proofUrl')
+    }
+
+    if (isNotFound && !searchedIn?.length) {
+      addRequiredIssue(context, 'searchedIn')
+    }
+
+    if (!isNotFound && searchedIn !== undefined) {
+      addLeftOutIssue(context, 'searchedIn')
+    }
+
+    if (!isNotFound && account === undefined) {
+      addRequiredIssue(context, 'account')
+    }
+
+    if (account !== undefined && followers === undefined) {
+      addRequiredIssue(context, 'followers')
+    }
+  })
+
+const brandMentionSchema = z
+  .object({
+    brand: requiredTextSchema,
+    about: z.enum(TiktokBrandMentionAnswer),
+    reason: requiredTextSchema,
+  })
+  .strict()
+
+const postSchema = z
+  .object({
+    videoId: videoIdSchema,
+    account: requiredTextSchema,
+    kind: z.enum(TiktokPostKind),
+    url: videoUrlSchema,
+    seenIn: z.array(pageItemSchema),
+    views: valueSchema,
+    viewsItem: pageItemSchema.optional(),
+    caption: orMissingSchema(requiredTextSchema.max(MAX_CAPTION_LENGTH)),
+    hashtags: z.array(requiredTextSchema),
+    pinned: z.boolean(),
+    theme: orMissingSchema(hypothesisSchema),
+    format: orMissingSchema(hypothesisSchema),
+    hook: orMissingSchema(hypothesisSchema),
+    language: orMissingSchema(hypothesisSchema),
+    brandMentions: z.array(brandMentionSchema).optional(),
+  })
+  .strict()
+  .superRefine(({ views, viewsItem }, context) => {
+    if (typeof views === 'string' && viewsItem === undefined) {
+      addRequiredIssue(context, 'viewsItem')
+    }
+  })
+
+const videoSearchSchema = z
+  .object({
+    item: z.number().int().min(FIRST_SEARCH_ITEM).max(LAST_SEARCH_ITEM),
+    term: requiredTextSchema,
+    brand: requiredTextSchema.nullable(),
+    videoIds: z.array(videoIdSchema),
+  })
+  .strict()
+
+const insideVideoSchema = z
+  .object({
+    item: z.number().int().min(FIRST_INSIDE_VIDEO_ITEM).max(LAST_INSIDE_VIDEO_ITEM),
+    videoId: videoIdSchema,
+    country: valueSchema,
+    paidLabelSeen: orMissingSchema(z.boolean()),
+    sheet: contentSheetSchema,
+    likes: valueSchema,
+    saves: valueSchema,
+    comments: valueSchema,
+    commentQuestions: z
+      .array(requiredTextSchema.max(MAX_COMMENT_QUESTION_LENGTH))
+      .max(MAX_COMMENT_QUESTIONS),
+  })
+  .strict()
+
+const tiktokPagesSchema = z
+  .object({
+    pages: z.array(savedPageSchema),
+    profiles: z.array(profileSchema),
+    posts: z.array(postSchema),
+    searches: z.array(videoSearchSchema),
+    insideVideos: z.array(insideVideoSchema).max(MAX_INSIDE_VIDEOS),
+  })
+  .strict()
+
 export const tiktokRoundBodySchema = z
   .object({
     scriptVersion: z.literal(2).optional(),
@@ -728,6 +909,7 @@ export const tiktokRoundBodySchema = z
     content: contentStudySchema,
     creators: creatorsStudySchema,
     opportunities: opportunitiesStudySchema,
+    tiktokPages: tiktokPagesSchema.optional(),
   })
   .strict() satisfies z.ZodType<TiktokRoundData>
 

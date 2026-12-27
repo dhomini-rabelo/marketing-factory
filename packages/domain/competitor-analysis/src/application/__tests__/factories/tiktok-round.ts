@@ -28,9 +28,23 @@ import {
   TiktokVideoType,
   TiktokWebEvidence,
   TiktokYesNo,
+  TiktokAccountConfirmation,
+  TiktokBrandMentionAnswer,
+  TiktokPageSource,
+  TiktokPostKind,
+  TiktokInsideVideo,
+  TiktokPagesStudy,
+  TiktokPost,
+  TiktokProfile,
+  TiktokSavedPage,
+  TiktokVideoSearch,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 
 const QUERY_TOTAL = 33
+const PAGE_VIDEO_ID = '7720299344687205655'
+const PAGE_BRAND = 'tl;dv'
+const PAGE_ACCOUNT = 'tldv.io'
+const PAGE_READ_AT = '2026-12-24T00:10:00-03:00'
 
 export function makeTiktokQueries(total: number = QUERY_TOTAL): TiktokQuery[] {
   return Array.from({ length: total }, (_, offset) => ({
@@ -207,6 +221,95 @@ export function makeTiktokStudy(overrides: Partial<TiktokStudy> = {}): TiktokStu
   }
 }
 
+export function makeTiktokSavedPage(overrides: Partial<TiktokSavedPage> = {}): TiktokSavedPage {
+  return {
+    item: 1,
+    source: TiktokPageSource.FILE,
+    fileName: 'tiktok-page.html',
+    readAt: PAGE_READ_AT,
+    ...overrides,
+  }
+}
+
+export function makeTiktokProfile(overrides: Partial<TiktokProfile> = {}): TiktokProfile {
+  return {
+    item: 1,
+    owner: { brand: PAGE_BRAND },
+    account: PAGE_ACCOUNT,
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://tldv.io',
+    followers: '12,3 mil',
+    ...overrides,
+  }
+}
+
+export function makeTiktokPost(overrides: Partial<TiktokPost> = {}): TiktokPost {
+  const post = {
+    videoId: PAGE_VIDEO_ID,
+    account: PAGE_ACCOUNT,
+    kind: TiktokPostKind.VIDEO,
+    seenIn: [1, 7],
+    views: '1,2 mil',
+    viewsItem: 7,
+    caption: 'Sua ata pronta em um minuto',
+    hashtags: ['reuniao'],
+    pinned: false,
+    theme: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Produtividade' },
+    format: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Demonstração' },
+    hook: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Pergunta direta' },
+    language: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Português' },
+    brandMentions: [
+      { brand: PAGE_BRAND, about: TiktokBrandMentionAnswer.YES, reason: 'Cita a marca' },
+    ],
+    ...overrides,
+  }
+
+  return {
+    ...post,
+    url: overrides.url ?? `https://www.tiktok.com/@${post.account}/${post.kind}/${post.videoId}`,
+  }
+}
+
+export function makeTiktokVideoSearch(
+  overrides: Partial<TiktokVideoSearch> = {},
+): TiktokVideoSearch {
+  return {
+    item: 7,
+    term: PAGE_BRAND,
+    brand: PAGE_BRAND,
+    videoIds: [PAGE_VIDEO_ID],
+    ...overrides,
+  }
+}
+
+export function makeTiktokInsideVideo(
+  overrides: Partial<TiktokInsideVideo> = {},
+): TiktokInsideVideo {
+  return {
+    item: 25,
+    videoId: PAGE_VIDEO_ID,
+    country: 'BR',
+    paidLabelSeen: false,
+    sheet: makeTiktokContentSheet(),
+    likes: '120',
+    saves: '15',
+    comments: '8',
+    commentQuestions: ['Funciona em português?'],
+    ...overrides,
+  }
+}
+
+export function makeTiktokPages(overrides: Partial<TiktokPagesStudy> = {}): TiktokPagesStudy {
+  return {
+    pages: [1, 7, 25].map((item) => makeTiktokSavedPage({ item })),
+    profiles: [makeTiktokProfile()],
+    posts: [makeTiktokPost()],
+    searches: [makeTiktokVideoSearch()],
+    insideVideos: [makeTiktokInsideVideo()],
+    ...overrides,
+  }
+}
+
 export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
   const conclusionId = some.string()
   const crossReadingId = some.string()
@@ -345,6 +448,7 @@ export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): T
         },
       ],
     },
+    ...(overrides.scriptVersion === 2 ? { tiktokPages: makeTiktokPages() } : {}),
     ...overrides,
   }
 }

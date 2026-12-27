@@ -9,6 +9,7 @@ export * from '@domain/competitor-analysis/enterprise/entities/seo-round-documen
 export * from '@domain/competitor-analysis/enterprise/entities/tiktok-round'
 export * from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 export * from '@domain/competitor-analysis/enterprise/entities/tiktok-round-script'
+export * from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
 export * from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 export * from '@domain/competitor-analysis/enterprise/entities/x-round'
 export * from '@domain/competitor-analysis/enterprise/entities/x-round-document'

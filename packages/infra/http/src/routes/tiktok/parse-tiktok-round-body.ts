@@ -152,6 +152,14 @@ function describeValueIssue(issue: BodyIssue, path: PropertyKey[]): FieldIssueHt
     return buildFieldIssue(path, 'INVALID_FORMAT', 'must be a valid link')
   }
 
+  if (issue.code === 'invalid_format' && issue.format === 'datetime') {
+    return buildFieldIssue(
+      path,
+      'INVALID_FORMAT',
+      'must be a date and time with time zone, such as 2026-12-24T00:10:00-03:00',
+    )
+  }
+
   return buildFieldIssue(path, 'INVALID_FORMAT', 'must be a date in YYYY-MM-DD')
 }
 
@@ -176,6 +184,10 @@ function describeCustomIssue(issue: z.core.$ZodIssueCustom, path: PropertyKey[])
     const { limit, unit } = issue.params
 
     return buildFieldIssue(path, 'TOO_LONG', `must have at most ${limit} ${unit}`)
+  }
+
+  if (issue.params?.code === 'INVALID_FORMAT') {
+    return buildFieldIssue(path, 'INVALID_FORMAT', String(issue.params.problem))
   }
 
   return buildFieldIssue(path, 'INVALID_FORMAT', 'must be a real date in YYYY-MM-DD')

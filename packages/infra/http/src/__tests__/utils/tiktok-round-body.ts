@@ -22,9 +22,23 @@ import {
   TiktokVideoType,
   TiktokWebEvidence,
   TiktokYesNo,
+  TiktokAccountConfirmation,
+  TiktokBrandMentionAnswer,
+  TiktokPageSource,
+  TiktokPostKind,
+  TiktokInsideVideo,
+  TiktokPagesStudy,
+  TiktokPost,
+  TiktokProfile,
+  TiktokSavedPage,
+  TiktokVideoSearch,
 } from '@domain/competitor-analysis'
 
 const QUERY_TOTAL = 33
+const PAGE_VIDEO_ID = '7720299344687205655'
+const PAGE_BRAND = 'tl;dv'
+const PAGE_ACCOUNT = 'tldv.io'
+const PAGE_READ_AT = '2026-12-24T00:10:00-03:00'
 const READ_AT = '2026-12-01'
 const HELP_CENTER_URL = 'https://example.com/help-center'
 const REVIEW_URL = 'https://example.com/review'
@@ -80,6 +94,95 @@ export function buildTiktokQueries(total: number = QUERY_TOTAL): TiktokQuery[] {
     status: TiktokQueryStatus.DONE,
     reason: null,
   }))
+}
+
+function buildTiktokSavedPage(overrides: Partial<TiktokSavedPage> = {}): TiktokSavedPage {
+  return {
+    item: 1,
+    source: TiktokPageSource.FILE,
+    fileName: 'tiktok-page.html',
+    readAt: PAGE_READ_AT,
+    ...overrides,
+  }
+}
+
+function buildTiktokProfile(overrides: Partial<TiktokProfile> = {}): TiktokProfile {
+  return {
+    item: 1,
+    owner: { brand: PAGE_BRAND },
+    account: PAGE_ACCOUNT,
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://tldv.io',
+    followers: '12,3 mil',
+    ...overrides,
+  }
+}
+
+function buildTiktokPost(overrides: Partial<TiktokPost> = {}): TiktokPost {
+  const post = {
+    videoId: PAGE_VIDEO_ID,
+    account: PAGE_ACCOUNT,
+    kind: TiktokPostKind.VIDEO,
+    seenIn: [1, 7],
+    views: '1,2 mil',
+    viewsItem: 7,
+    caption: 'Sua ata pronta em um minuto',
+    hashtags: ['reuniao'],
+    pinned: false,
+    theme: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Produtividade' },
+    format: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Demonstração' },
+    hook: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Pergunta direta' },
+    language: { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Português' },
+    brandMentions: [
+      { brand: PAGE_BRAND, about: TiktokBrandMentionAnswer.YES, reason: 'Cita a marca' },
+    ],
+    ...overrides,
+  }
+
+  return {
+    ...post,
+    url: overrides.url ?? `https://www.tiktok.com/@${post.account}/${post.kind}/${post.videoId}`,
+  }
+}
+
+function buildTiktokVideoSearch(
+  overrides: Partial<TiktokVideoSearch> = {},
+): TiktokVideoSearch {
+  return {
+    item: 7,
+    term: PAGE_BRAND,
+    brand: PAGE_BRAND,
+    videoIds: [PAGE_VIDEO_ID],
+    ...overrides,
+  }
+}
+
+function buildTiktokInsideVideo(
+  overrides: Partial<TiktokInsideVideo> = {},
+): TiktokInsideVideo {
+  return {
+    item: 25,
+    videoId: PAGE_VIDEO_ID,
+    country: 'BR',
+    paidLabelSeen: false,
+    sheet: buildContentSheet(),
+    likes: '120',
+    saves: '15',
+    comments: '8',
+    commentQuestions: ['Funciona em português?'],
+    ...overrides,
+  }
+}
+
+export function buildTiktokPages(overrides: Partial<TiktokPagesStudy> = {}): TiktokPagesStudy {
+  return {
+    pages: [1, 7, 25].map((item) => buildTiktokSavedPage({ item })),
+    profiles: [buildTiktokProfile()],
+    posts: [buildTiktokPost()],
+    searches: [buildTiktokVideoSearch()],
+    insideVideos: [buildTiktokInsideVideo()],
+    ...overrides,
+  }
 }
 
 export function buildTiktokRoundBody(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
@@ -332,6 +435,7 @@ export function buildTiktokRoundBody(overrides: Partial<TiktokRoundData> = {}): 
         },
       ],
     },
+    ...(overrides.scriptVersion === 2 ? { tiktokPages: buildTiktokPages() } : {}),
     ...overrides,
   }
 }
