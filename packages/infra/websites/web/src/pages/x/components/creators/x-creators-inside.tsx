@@ -16,7 +16,7 @@ export function XCreatorsInside({ creators }: XCreatorsInsideProps) {
   return (
     <XCreatorsBlock title={TITLE} subtitle={opened.length > 0 ? `${opened.length} abertos` : ''}>
       <XPartState
-        what="vídeo aberto pelo bot"
+        what="vídeo aberto pela coleta"
         stage={toXCreatorsStage(creators)}
         hasData={opened.length > 0}
       >

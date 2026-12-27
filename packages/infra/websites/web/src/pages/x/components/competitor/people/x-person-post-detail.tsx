@@ -35,7 +35,7 @@ function listFields(post: XRepresentativePost): [string, string][] {
     ['Achado em', post.source && X_PERSON_POST_SOURCE_LABELS[post.source]],
     ...(post.video ? listVideoFields(post.video) : []),
     ['Por que rendeu', post.whyItWorked ?? 'não registrado'],
-    ['Post aberto pelo bot', post.opened === null ? null : toYesNo(post.opened)],
+    ['Post aberto pela coleta', post.opened === null ? null : toYesNo(post.opened)],
     ['Respostas lidas', post.repliesRead === null ? null : String(post.repliesRead)],
   ]
 

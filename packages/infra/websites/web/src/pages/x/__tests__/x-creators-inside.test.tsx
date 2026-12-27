@@ -68,8 +68,8 @@ describe('melhores vídeos por dentro', () => {
   })
 
   it.each([
-    [XCollectionStatus.COMPLETE, 'Procuramos e não achamos vídeo aberto pelo bot.'],
-    [XCollectionStatus.PARTIAL, 'Leitura interrompida. Vai mostrar vídeo aberto pelo bot.'],
+    [XCollectionStatus.COMPLETE, 'Procuramos e não achamos vídeo aberto pela coleta.'],
+    [XCollectionStatus.PARTIAL, 'Leitura interrompida. Vai mostrar vídeo aberto pela coleta.'],
   ])('says why there is no opened video when the collection is %s', (status, text) => {
     renderXSection(<XCreatorsInside creators={buildCreatorsDocument({ status })} />)
 

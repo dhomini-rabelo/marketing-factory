@@ -25,7 +25,7 @@ describe('X posts: what each one promises', () => {
     const card = within(within(section).getByRole('group', { name: 'tl;dv' }))
 
     expect(within(section).getByText('Todos vendem o resumo.')).toBeVisible()
-    expect(card.getByText('Leitura do bot')).toBeVisible()
+    expect(card.getByText('Interpretação da coleta')).toBeVisible()
     expect(card.getByText('Resumo pronto')).toBeVisible()
     expect(card.getByText('Times de vendas')).toBeVisible()
     expect(card.getByText('Os posts lidos não deixam claro: prova, diferença.')).toBeVisible()

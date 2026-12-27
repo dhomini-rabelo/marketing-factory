@@ -296,6 +296,17 @@ describe('quem fala pela empresa no X', () => {
     expect(why).not.toBeVisible()
   })
 
+  it('diz nos detalhes se a coleta abriu o post', async () => {
+    const { element, user } = await open({
+      representatives: [buildPerson(1, { posts: [buildPersonPost(11, { opened: true })] })],
+    })
+    const posts = table(element, `O que rendeu em ${NAME}`)
+
+    await user.click(posts.getByRole('button', { name: 'Detalhes do post de Pessoa 1' }))
+
+    expect(posts.getByText(/Post aberto pela coleta/)).toBeVisible()
+  })
+
   it('conta como cada pessoa trata a empresa', async () => {
     const recent = buildPersonPost(11, {
       source: XPersonPostSource.RECENT,

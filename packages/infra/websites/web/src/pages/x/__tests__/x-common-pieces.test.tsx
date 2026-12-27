@@ -323,7 +323,7 @@ describe('common texts', () => {
       </>,
     )
 
-    expect(screen.getByText('Leitura do bot')).toBeInTheDocument()
+    expect(screen.getByText('Interpretação da coleta')).toBeInTheDocument()
     expect(screen.getByText('Hipótese')).toBeInTheDocument()
   })
 

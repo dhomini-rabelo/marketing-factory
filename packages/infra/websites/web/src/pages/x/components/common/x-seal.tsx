@@ -5,7 +5,7 @@ type XSealProps = {
 }
 
 const SEALS: Record<XSealKind, string> = {
-  reading: 'Leitura do bot',
+  reading: 'Interpretação da coleta',
   hypothesis: 'Hipótese',
 }
 
