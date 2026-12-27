@@ -40,6 +40,7 @@ const pagesRoute = `GET ${API_ROUTES.instagram.externalPages('p1', 'c1')}`
 const creatorsRoute = `GET ${API_ROUTES.instagram.creators('p1', 'c1')}`
 
 const libraryRoute = `GET ${API_ROUTES.instagram.library('p1', 'c1')}`
+const answersRoute = `GET ${API_ROUTES.instagram.answers('p1', 'c1')}`
 
 const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
 
@@ -61,6 +62,7 @@ function renderWithRoute(pagesReply: Parameters<typeof mockApi>[0][string]) {
     [pagesRoute]: pagesReply,
     [creatorsRoute]: { body: buildInstagramCreators({ creators: [] }) },
     [libraryRoute]: { body: buildInstagramLibrary() },
+    [answersRoute]: { body: { answers: [] } },
   })
 
   return renderWithProviders(<Questions />, {

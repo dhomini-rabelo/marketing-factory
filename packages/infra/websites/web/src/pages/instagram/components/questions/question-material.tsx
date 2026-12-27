@@ -1,9 +1,11 @@
 import type { ComponentType } from 'react'
 import { CreatorLists } from '@/pages/instagram/components/creators/creator-lists'
 import { CreatorSummary } from '@/pages/instagram/components/creators/creator-summary'
+import { QuestionBrandLinks } from '@/pages/instagram/components/questions/question-brand-links'
 import { QuestionPages } from '@/pages/instagram/components/questions/question-pages'
 
-const CREATOR_MATERIAL: Partial<Record<string, ComponentType>> = {
+const EXTRA_MATERIAL: Partial<Record<string, ComponentType>> = {
+  '3.1': QuestionBrandLinks,
   '6.1': CreatorSummary,
   '6.4': CreatorLists,
 }
@@ -13,11 +15,11 @@ type QuestionMaterialProps = {
 }
 
 export function QuestionMaterial({ questionId }: QuestionMaterialProps) {
-  const CreatorMaterial = CREATOR_MATERIAL[questionId]
+  const ExtraMaterial = EXTRA_MATERIAL[questionId]
 
   return (
     <>
-      {CreatorMaterial && <CreatorMaterial />}
+      {ExtraMaterial && <ExtraMaterial />}
       <QuestionPages questionId={questionId} />
     </>
   )

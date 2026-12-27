@@ -9,7 +9,7 @@ import { describeMissing } from './post-labels'
 
 const ISO_DATES = /(\d{4})-(\d{2})-(\d{2})/g
 
-const MARKET_LABELS: Record<InstagramExternalMarket, string> = {
+export const MARKET_LABELS: Record<InstagramExternalMarket, string> = {
   [InstagramExternalMarket.BRAZIL]: 'Brasil',
   [InstagramExternalMarket.ABROAD]: 'exterior',
   [InstagramExternalMarket.BOTH]: 'Brasil e exterior',
@@ -32,7 +32,10 @@ export function describeFactMarket({ fact, notMeasured }: FactMarketInput): stri
   return `mercado: ${market}`
 }
 
-export function describeExcerpt({ excerpt, excerptKind }: InstagramExternalFact): string {
+export function describeExcerpt({
+  excerpt,
+  excerptKind,
+}: Pick<InstagramExternalFact, 'excerpt' | 'excerptKind'>): string {
   return excerptKind === InstagramExternalExcerptKind.QUOTE
     ? `“${excerpt}”`
     : `Em outras palavras: ${excerpt}`
