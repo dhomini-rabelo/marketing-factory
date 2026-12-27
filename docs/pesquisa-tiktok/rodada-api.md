@@ -343,6 +343,8 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `country` | valor ou ausência | código do lugar informado |
 | `paidLabelSeen` | booleano ou ausência | o rótulo de publicidade foi visto |
 | `sheet` | ficha | a mesma [ficha](#ficha-sheet) dos outros capítulos |
+| `opening` | texto, até 200 caracteres, pode ser vazio | abertura do vídeo, como em `ads[].opening` |
+| `callToAction` | [chamada](#ficha-sheet) | o que o vídeo pede a quem assiste, como em `ads[].callToAction` |
 | `likes` | valor ou ausência | curtidas, como vistas |
 | `saves` | valor ou ausência | salvamentos, como vistos |
 | `comments` | valor ou ausência | número de comentários, como visto |

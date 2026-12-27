@@ -895,6 +895,8 @@ const insideVideoSchema = z
     country: valueSchema,
     paidLabelSeen: orMissingSchema(z.boolean()),
     sheet: contentSheetSchema,
+    opening: openingSchema,
+    callToAction: callToActionSchema,
     likes: valueSchema,
     saves: valueSchema,
     comments: valueSchema,

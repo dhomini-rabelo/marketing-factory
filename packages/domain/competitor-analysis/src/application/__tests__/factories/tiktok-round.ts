@@ -291,6 +291,8 @@ export function makeTiktokInsideVideo(
     country: 'BR',
     paidLabelSeen: false,
     sheet: makeTiktokContentSheet(),
+    opening: some.string(),
+    callToAction: some.valueBetween(...Object.values(TiktokCallToAction)),
     likes: '120',
     saves: '15',
     comments: '8',

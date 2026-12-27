@@ -292,6 +292,8 @@ export function makeTiktokInsideVideo(
     country: 'BR',
     paidLabelSeen: false,
     sheet: makeTiktokContentSheet(),
+    opening: 'Ainda anotando à mão?',
+    callToAction: TiktokCallToAction.FREE_TRIAL,
     likes: '120',
     saves: '15',
     comments: '8',

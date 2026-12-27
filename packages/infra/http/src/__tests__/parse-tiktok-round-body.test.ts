@@ -598,6 +598,11 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
       [...insideVideo, 'commentQuestions', 0],
       'tiktokPages.insideVideos[0].commentQuestions[0]',
     ],
+    [
+      'the opening of a video seen inside',
+      [...insideVideo, 'opening'],
+      'tiktokPages.insideVideos[0].opening',
+    ],
   ])('refuses %s of 201 characters', (_case, path, field) => {
     expect(rejectPages(path, 'a'.repeat(201))).toEqual([
       { field, code: 'TOO_LONG', message: `${field} must have at most 200 characters` },
@@ -611,6 +616,15 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
   ])('refuses %s as unknown', (_case, path, field) => {
     expect(rejectPages(path, 'any')).toEqual([
       expect.objectContaining({ field, code: 'UNKNOWN_FIELD' }),
+    ])
+  })
+
+  it.each(['opening', 'callToAction'])('refuses a video seen inside without %s', (name) => {
+    expect(rejectPages([...insideVideo, name], undefined)).toEqual([
+      expect.objectContaining({
+        field: `tiktokPages.insideVideos[0].${name}`,
+        code: 'REQUIRED',
+      }),
     ])
   })
 

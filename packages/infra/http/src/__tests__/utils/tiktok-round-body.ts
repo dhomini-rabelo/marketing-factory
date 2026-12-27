@@ -166,6 +166,8 @@ function buildTiktokInsideVideo(
     country: 'BR',
     paidLabelSeen: false,
     sheet: buildContentSheet(),
+    opening: 'Ainda anotando à mão?',
+    callToAction: TiktokCallToAction.FREE_TRIAL,
     likes: '120',
     saves: '15',
     comments: '8',

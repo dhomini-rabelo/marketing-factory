@@ -1,6 +1,7 @@
 import {
   TiktokBrandMention,
   TiktokBrandMentionAnswer,
+  TiktokCallToAction,
   TiktokContentSheet,
   TiktokInsideVideo,
   TiktokMediaFormat,
@@ -228,6 +229,8 @@ export function buildExampleSearchPages(
     country,
     paidLabelSeen,
     sheet: EXAMPLE_SHEET,
+    opening: `Abertura de exemplo ${video}`,
+    callToAction: TiktokCallToAction.FREE_TRIAL,
     likes: String(80 + video * 12),
     saves: String(9 + video),
     comments: String(3 + video),

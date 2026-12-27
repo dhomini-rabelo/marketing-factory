@@ -697,6 +697,8 @@ export type TiktokInsideVideo = {
   country: TiktokValue
   paidLabelSeen: boolean | TiktokMissing
   sheet: TiktokContentSheet
+  opening: string
+  callToAction: TiktokListed<TiktokCallToAction>
   likes: TiktokValue
   saves: TiktokValue
   comments: TiktokValue
