@@ -229,7 +229,7 @@ function listDocumentGaps(chapter: XChapterId, { missing }: XRound): string[] {
   return gaps
 }
 
-function joinNames(names: string[]): string {
+export function joinNames(names: string[]): string {
   const last = names[names.length - 1]
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${last}` : last
 }

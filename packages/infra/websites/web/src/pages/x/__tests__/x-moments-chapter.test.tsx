@@ -200,6 +200,21 @@ describe('X moments', () => {
     ).toBeInTheDocument()
   })
 
+  it('names in one line every company whose search hit the ceiling', () => {
+    const competitors = [NAME, 'Fathom', 'Fireflies'].map((name) =>
+      TLDV({ name, mentionSearches: [{ reachedLimit: true }] as XCompetitor['mentionSearches'] }),
+    )
+
+    renderXChapter(<XMomentsChapter />, buildRound({ competitors }))
+
+    expect(screen.getAllByText(/mais resultado do que foi lido/)).toHaveLength(1)
+    expect(
+      screen.getByText(
+        `Em ${NAME}, Fathom e Fireflies, as buscas tinham mais resultado do que foi lido.`,
+      ),
+    ).toBeInTheDocument()
+  })
+
   it.each([
     [XStageStatus.NOT_STARTED, /Ainda não lido\. Vai mostrar acontecimentos/],
     [XStageStatus.INTERRUPTED, /Leitura interrompida\. Vai mostrar acontecimentos/],

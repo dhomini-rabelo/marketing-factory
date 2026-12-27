@@ -1,6 +1,7 @@
 import { type XCompetitor, type XIndicators, XStage, XStageStatus } from '@/api/models/x'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { joinNames } from '@/pages/x/utils/x-chapter-gaps'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
 import { explainXMissing } from '@/pages/x/utils/x-missing-reason'
 import { formatXMonth, listXMentionMonths, type XMentionMonth } from '@/pages/x/utils/x-moments'
@@ -72,18 +73,24 @@ function XCompanyMonths({
 
 export function XMentionsByMonth({ competitors }: XMentionsByMonthProps) {
   const { indicators, areIndicatorsFailed } = useXRound()
-  const cutCompanies = competitors.filter((competitor) =>
-    competitor.mentionSearches.some((search) => search.reachedLimit === true),
-  )
+  const cutNames = competitors
+    .filter((competitor) =>
+      competitor.mentionSearches.some((search) => search.reachedLimit === true),
+    )
+    .map((competitor) => competitor.name)
 
   return (
     <section className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <h3 className="font-brand text-[18px] font-extrabold">Menções por mês</h3>
       <div className="grid gap-0.5 text-[12px] text-ink-3">
         <p>Conta as menções lidas, não toda a conversa. A leitura tem teto.</p>
-        {cutCompanies.map(({ name }) => (
-          <p key={name}>Em {name}, a busca tinha mais resultado do que foi lido.</p>
-        ))}
+        {cutNames.length > 0 && (
+          <p>
+            Em {joinNames(cutNames)},{' '}
+            {cutNames.length > 1 ? 'as buscas tinham' : 'a busca tinha'} mais resultado do que foi
+            lido.
+          </p>
+        )}
       </div>
       {indicators ? (
         <XCompanyMonths competitors={competitors} indicators={indicators} />
