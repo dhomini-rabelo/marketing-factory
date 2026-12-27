@@ -71,6 +71,9 @@ export function buildInstagramPostExample({ readDate }: { readDate: string }) {
       structure: 'desenrolar em 1 ou 2 frases',
       whyItWorked: 'por que pode ter funcionado, com o que foi visto',
       comparedWith: null,
+      tone: 'didactic',
+      usesHumor: false,
+      videoKind: 'demo',
     },
     notMeasured: {
       'facts.followers': 'a página pública não mostrou os seguidores',

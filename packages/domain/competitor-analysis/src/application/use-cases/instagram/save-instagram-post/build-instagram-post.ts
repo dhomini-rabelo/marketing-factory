@@ -30,6 +30,9 @@ const EMPTY_CLAUDE_READING: InstagramClaudeReading = {
   structure: null,
   whyItWorked: null,
   comparedWith: null,
+  tone: null,
+  usesHumor: null,
+  videoKind: null,
 }
 
 export function buildInstagramPost(input: {

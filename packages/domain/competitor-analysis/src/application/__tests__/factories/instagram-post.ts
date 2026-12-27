@@ -6,7 +6,9 @@ import {
   InstagramPost,
   InstagramPostTopic,
   InstagramPublishedAtSource,
+  InstagramTone,
   InstagramTopicOrigin,
+  InstagramVideoKind,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { InstagramLanguage } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
 import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
@@ -52,6 +54,9 @@ export function makeInstagramPost(overrides: Partial<InstagramPost> = {}): Insta
       structure: some.string(),
       whyItWorked: some.string(),
       comparedWith: some.string(),
+      tone: InstagramTone.DIDACTIC,
+      usesHumor: false,
+      videoKind: InstagramVideoKind.DEMO,
     },
     followersReadAt: readAt,
     publicPageViewsReadAt: readAt,

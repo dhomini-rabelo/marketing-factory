@@ -10,8 +10,10 @@ import {
   InstagramPostState,
   InstagramPostTopic,
   InstagramPublishedAtSource,
+  InstagramTone,
   InstagramTopic,
   InstagramTopicOrigin,
+  InstagramVideoKind,
 } from '@domain/competitor-analysis'
 import { Project, ProjectPhase, ProjectPlatform } from '@domain/projects'
 import { createTempDatabase, TempDatabase } from '@infra/db/__tests__/temp-database'
@@ -81,6 +83,9 @@ describe('SqliteInstagramPostRepository', () => {
       structure: 'Structure',
       whyItWorked: 'Why',
       comparedWith: null,
+      tone: InstagramTone.HUMOR,
+      usesHumor: true,
+      videoKind: InstagramVideoKind.TALKING_HEAD,
     },
     followersReadAt: new Date('2026-12-23T11:00:00.000Z'),
     publicPageViewsReadAt: new Date('2026-12-24T11:00:00.000Z'),
@@ -196,6 +201,34 @@ describe('SqliteInstagramPostRepository', () => {
 
     expect(found?.post.facts.asksForWordComment).toBeNull()
     expect(listed?.post.facts.asksForWordComment).toBeNull()
+  })
+
+  it('reads a row saved without the video classification as unmeasured with its reason', async () => {
+    const post = buildPost('AAA')
+    const {
+      tone: _tone,
+      usesHumor: _usesHumor,
+      videoKind: _videoKind,
+      ...legacyReading
+    } = post.claudeReading
+    await sut.savePost({
+      post: { ...post, claudeReading: legacyReading as InstagramPost['claudeReading'] },
+      topics: [buildTopic('AAA')],
+    })
+
+    const found = await sut.findPost(post)
+
+    expect(found?.post.claudeReading).toMatchObject({
+      tone: null,
+      usesHumor: null,
+      videoKind: null,
+    })
+    expect(found?.post.notMeasured).toStrictEqual({
+      ...post.notMeasured,
+      'claudeReading.tone': 'não classificado nesta leitura',
+      'claudeReading.usesHumor': 'não classificado nesta leitura',
+      'claudeReading.videoKind': 'não classificado nesta leitura',
+    })
   })
 
   it('returns nothing for another collection or an unknown code', async () => {

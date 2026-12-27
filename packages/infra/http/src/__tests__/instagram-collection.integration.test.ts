@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { INSTAGRAM_QUESTION_IDS } from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import type { ChannelAnalysisHttp } from '@infra/http/presenters/channel-analysis-presenter'
 import type {
@@ -161,6 +162,9 @@ describe('instagram collection routes', () => {
         'claudeReading.structure': 'not watched yet',
         'claudeReading.whyItWorked': 'not watched yet',
         'claudeReading.comparedWith': 'not watched yet',
+        'claudeReading.tone': 'not classified yet',
+        'claudeReading.usesHumor': 'not classified yet',
+        'claudeReading.videoKind': 'not classified yet',
       },
     })
     const second = await sendPost(target, code, {
@@ -303,7 +307,12 @@ describe('instagram collection routes', () => {
           step: 2,
           status: 'not-started',
           sessions: 0,
-          missing: [{ part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }],
+          missing: [
+            {
+              part: 'respostas',
+              reason: `perguntas sem resposta gravada ou que esperam esta etapa: ${INSTAGRAM_QUESTION_IDS.join(', ')}`,
+            },
+          ],
         },
       ],
       pages: {

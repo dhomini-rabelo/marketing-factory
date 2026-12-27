@@ -105,6 +105,36 @@ describe('instagram refusals', () => {
     expect(library.body.posts[0]?.facts).not.toHaveProperty('speech')
   })
 
+  it('keeps the tone, humor and kind of the video and gives them back in the detail', async () => {
+    const post = makeFullPost(CODE)
+    const classification = { tone: 'humor', usesHumor: true, videoKind: 'talking-head' }
+
+    const saved = await sendPost(target, CODE, {
+      ...post,
+      claudeReading: { ...post.claudeReading, ...classification },
+    })
+    const detail = await readPost(target, CODE)
+
+    expect(saved.status).toBe(201)
+    expect(detail.body.claudeReading).toMatchObject(classification)
+  })
+
+  it.each([
+    { field: 'tone', value: null },
+    { field: 'videoKind', value: 'vlog' },
+  ])('refuses $value as $field of the video and saves nothing', async ({ field, value }) => {
+    const post = makeFullPost(CODE)
+
+    const refused = await sendPost<ErrorBody>(target, CODE, {
+      ...post,
+      claudeReading: { ...post.claudeReading, [field]: value },
+    })
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toEqual([`claudeReading.${field}`])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
   it.each([true, false])(
     'keeps %s as the word comment request and gives it back in the detail and the library',
     async (asksForWordComment) => {

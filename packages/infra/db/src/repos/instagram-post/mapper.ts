@@ -13,6 +13,14 @@ import {
 } from '@domain/competitor-analysis'
 import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
+const VIDEO_CLASSIFICATION_FIELDS = ['tone', 'usesHumor', 'videoKind'] as const
+const UNCLASSIFIED_REASON = 'não classificado nesta leitura'
+
+type VideoClassificationField = (typeof VIDEO_CLASSIFICATION_FIELDS)[number]
+
+type StoredClaudeReading = Omit<InstagramClaudeReading, VideoClassificationField> &
+  Partial<Pick<InstagramClaudeReading, VideoClassificationField>>
+
 export type InstagramPostRecord = {
   collectionId: string
   code: string
@@ -42,7 +50,7 @@ type StoredPostData = {
   accountType: string | null
   facts: Omit<InstagramPostFacts, 'asksForWordComment'> &
     Partial<Pick<InstagramPostFacts, 'asksForWordComment'>>
-  claudeReading: InstagramClaudeReading
+  claudeReading: StoredClaudeReading
   followersReadAt: string | null
   publicPageViewsReadAt: string | null
   likesReadAt: string | null
@@ -51,6 +59,14 @@ type StoredPostData = {
 
 function toDate(value: string | null): Date | null {
   return value === null ? null : new Date(value)
+}
+
+function explainUnclassifiedFields(claudeReading: StoredClaudeReading): Record<string, string> {
+  return Object.fromEntries(
+    VIDEO_CLASSIFICATION_FIELDS.filter((field) => claudeReading[field] === undefined).map(
+      (field) => [`claudeReading.${field}`, UNCLASSIFIED_REASON],
+    ),
+  )
 }
 
 export class InstagramPostMapper {
@@ -71,12 +87,20 @@ export class InstagramPostMapper {
       readAt: new Date(record.readAt),
       unavailableSince: toDate(record.unavailableSince),
       facts: { ...data.facts, asksForWordComment: data.facts.asksForWordComment ?? null },
-      claudeReading: data.claudeReading,
+      claudeReading: {
+        ...data.claudeReading,
+        tone: data.claudeReading.tone ?? null,
+        usesHumor: data.claudeReading.usesHumor ?? null,
+        videoKind: data.claudeReading.videoKind ?? null,
+      },
       followersReadAt: toDate(data.followersReadAt),
       publicPageViewsReadAt: toDate(data.publicPageViewsReadAt),
       likesReadAt: toDate(data.likesReadAt),
       commentsReadAt: toDate(data.commentsReadAt),
-      notMeasured: JSON.parse(record.notMeasured) as Record<string, string>,
+      notMeasured: {
+        ...explainUnclassifiedFields(data.claudeReading),
+        ...(JSON.parse(record.notMeasured) as Record<string, string>),
+      },
     }
   }
 

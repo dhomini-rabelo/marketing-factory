@@ -21,7 +21,9 @@ import {
   InstagramClaudeReading,
   InstagramPostFacts,
   InstagramPublishedAtSource,
+  InstagramTone,
   InstagramTopicOrigin,
+  InstagramVideoKind,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { InstagramLanguage } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
 import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
@@ -72,6 +74,9 @@ const claudeReading = (
   structure: 'problem and demonstration',
   whyItWorked: 'common pain',
   comparedWith: 'twice the usual views',
+  tone: InstagramTone.HUMOR,
+  usesHumor: true,
+  videoKind: InstagramVideoKind.SKIT,
   ...overrides,
 })
 
@@ -624,6 +629,50 @@ describe('SaveInstagramPostUseCase', () => {
       expect(postRepository.states[0]?.post).toEqual(post)
     },
   )
+
+  it.each(['tone', 'usesHumor', 'videoKind'] as const)(
+    'asks why %s of the video is empty and saves nothing',
+    async (field) => {
+      const issues = await refusedIssues(
+        delivery({ claudeReading: claudeReading({ [field]: null }) }),
+      )
+
+      expect(issues).toEqual([
+        {
+          field: `claudeReading.${field}`,
+          code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON,
+        },
+      ])
+      expect(postRepository.states).toEqual([])
+    },
+  )
+
+  it('completes the video classification of an older post and drops its reasons', async () => {
+    const reason = 'não classificado nesta leitura'
+    await save(
+      delivery({
+        claudeReading: claudeReading({ tone: null, usesHumor: null, videoKind: null }),
+        notMeasured: {
+          'claudeReading.tone': reason,
+          'claudeReading.usesHumor': reason,
+          'claudeReading.videoKind': reason,
+        },
+      }),
+    )
+
+    const { post } = await save(
+      completion({
+        claudeReading: {
+          tone: InstagramTone.HUMOR,
+          usesHumor: false,
+          videoKind: InstagramVideoKind.SKIT,
+        },
+      }),
+    )
+
+    expect(post.claudeReading).toEqual(claudeReading({ usesHumor: false }))
+    expect(post.notMeasured).toEqual({})
+  })
 
   it('accepts a post without topic only from a competitor account', async () => {
     const withoutTopic = delivery({

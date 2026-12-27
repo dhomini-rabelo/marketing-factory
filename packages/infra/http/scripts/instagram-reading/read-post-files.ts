@@ -196,6 +196,9 @@ function buildPostDelivery(file: PostFile, authors: Map<string, string>): PostDe
     structure: file.estrutura ?? null,
     whyItWorked: file.por_que_funcionou ?? null,
     comparedWith: null,
+    tone: null,
+    usesHumor: null,
+    videoKind: null,
   }
 
   return {
@@ -315,6 +318,9 @@ function readReasons(file: PostFile): Record<string, string> {
     'claudeReading.structure': visualReason,
     'claudeReading.whyItWorked': visualReason,
     'claudeReading.comparedWith': 'não comparado nesta leitura',
+    'claudeReading.tone': 'não classificado nesta leitura',
+    'claudeReading.usesHumor': 'não classificado nesta leitura',
+    'claudeReading.videoKind': 'não classificado nesta leitura',
     ...translated,
   }
 }

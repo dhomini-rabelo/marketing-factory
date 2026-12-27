@@ -4,8 +4,10 @@ import {
   InstagramFormat,
   InstagramLanguage,
   InstagramPublishedAtSource,
+  InstagramTone,
   InstagramTopic,
   InstagramTopicOrigin,
+  InstagramVideoKind,
 } from '@domain/competitor-analysis'
 import {
   dateOrInstantSchema,
@@ -58,6 +60,9 @@ const claudeReadingSchema = z.strictObject({
   structure: optionalTextSchema,
   whyItWorked: optionalTextSchema,
   comparedWith: optionalTextSchema,
+  tone: z.enum(InstagramTone).nullable().optional(),
+  usesHumor: z.boolean().nullable().optional(),
+  videoKind: z.enum(InstagramVideoKind).nullable().optional(),
 })
 
 export const instagramPostDeliverySchema = z.strictObject({

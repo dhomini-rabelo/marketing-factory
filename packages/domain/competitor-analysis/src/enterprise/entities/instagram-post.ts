@@ -41,6 +41,25 @@ export enum InstagramViewsPerFollowerReason {
   FOLLOWERS_IS_ZERO = "followers-is-zero",
 }
 
+export enum InstagramTone {
+  HUMOR = "humor",
+  DIDACTIC = "didactic",
+  COMMERCIAL = "commercial",
+  INSPIRING = "inspiring",
+  OTHER = "other",
+}
+
+export enum InstagramVideoKind {
+  SKIT = "skit",
+  TUTORIAL = "tutorial",
+  DEMO = "demo",
+  TESTIMONIAL = "testimonial",
+  TALKING_HEAD = "talking-head",
+  COMPARISON = "comparison",
+  LIST = "list",
+  OTHER = "other",
+}
+
 export interface InstagramSpeechSegment {
   startSeconds: number;
   endSeconds: number;
@@ -71,6 +90,9 @@ export interface InstagramClaudeReading {
   structure: string | null;
   whyItWorked: string | null;
   comparedWith: string | null;
+  tone: InstagramTone | null;
+  usesHumor: boolean | null;
+  videoKind: InstagramVideoKind | null;
 }
 
 export interface InstagramPost {
