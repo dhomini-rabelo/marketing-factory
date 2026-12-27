@@ -1,3 +1,4 @@
+import { normalizeInstagramHandle } from "@domain/competitor-analysis/application/utils/normalize-instagram-handle";
 import { calculateMedian } from "@domain/competitor-analysis/application/utils/calculate-median";
 import { readPostCodeDate } from "@domain/competitor-analysis/application/utils/read-post-code";
 import {
@@ -193,7 +194,8 @@ function isOfAnotherAccount(
     (post) =>
       post.code === link.code &&
       post.account !== null &&
-      post.account !== link.source,
+      normalizeInstagramHandle(post.account) !==
+        normalizeInstagramHandle(link.source),
   );
 }
 

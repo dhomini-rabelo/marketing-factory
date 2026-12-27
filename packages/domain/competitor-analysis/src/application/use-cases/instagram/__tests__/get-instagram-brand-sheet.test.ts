@@ -148,6 +148,24 @@ describe('GetInstagramBrandSheetUseCase', () => {
     expect((await readSheet()).followers.reason).toBe('the profile hides the number')
   })
 
+  it('does not deny a saved profile that brought no followers and no reason', async () => {
+    sessionRepository.profiles = [
+      makeInstagramProfile({
+        collectionId: collection.id,
+        handle: HANDLE,
+        competitorId: createID(competitorId),
+        followers: null,
+        followersReadAt: null,
+        notMeasured: {},
+      }),
+    ]
+
+    const sheet = await readSheet()
+
+    expect(sheet.accounts).toEqual([HANDLE])
+    expect(sheet.followers.reason).toBe('a leitura do perfil não trouxe os seguidores')
+  })
+
   it('tells that the profile was not saved when no profile of the brand exists', async () => {
     const sheet = await readSheet()
 
@@ -198,6 +216,15 @@ describe('GetInstagramBrandSheetUseCase', () => {
       count: 3,
       watched: 5,
     })
+  })
+
+  it('does not elect one opening when two are tied as the most used', async () => {
+    addProfile()
+    await addVideos(['question', 'question', 'command', 'command', 'story'])
+
+    const { opening } = await readSheet()
+
+    expect(opening).toEqual({ openingType: null, count: 2, watched: 5 })
   })
 
   it('tells only the total read with 19 comments', async () => {

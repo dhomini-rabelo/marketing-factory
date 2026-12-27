@@ -2,6 +2,8 @@ import type {
   InstagramSheetOpening,
   InstagramSheetPost,
 } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-brand-sheet/instagram-brand-sheet'
+import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
+import { removeRepeated } from '@domain/competitor-analysis/application/utils/remove-repeated'
 import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import { InstagramFormat } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import type { InstagramPost } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
@@ -14,8 +16,9 @@ export function selectBrandPosts(input: {
   competitorName: string
 }): { own: InstagramPost[]; mentioning: InstagramPost[] } {
   const name = normalizeCompetitorName(input.competitorName)
+  const accounts = input.accounts.map(normalizeInstagramHandle)
   const isOwn = (post: InstagramPost) =>
-    post.account !== null && input.accounts.includes(post.account)
+    post.account !== null && accounts.includes(normalizeInstagramHandle(post.account))
   const doesMentionBrand = (post: InstagramPost) =>
     post.facts.mentionedBrands?.some((brand) => normalizeCompetitorName(brand) === name) ?? false
   const newestFirst = [...input.posts].sort(
@@ -52,9 +55,10 @@ export function describeBrandOpening(posts: InstagramPost[]): InstagramSheetOpen
 
   const countOf = (openingType: string) =>
     openingTypes.filter((other) => other === openingType).length
-  const [mostUsed] = [...new Set(openingTypes)].sort(
-    (left, right) => countOf(right) - countOf(left) || left.localeCompare(right),
+  const count = Math.max(...openingTypes.map(countOf))
+  const mostUsed = removeRepeated(openingTypes).filter(
+    (openingType) => countOf(openingType) === count,
   )
 
-  return { openingType: mostUsed, count: countOf(mostUsed), watched }
+  return { openingType: mostUsed.length === 1 ? mostUsed[0] : null, count, watched }
 }

@@ -1,4 +1,5 @@
 import { ID, UseCase, createID } from '@domain/base'
+import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
 import { InstagramPartAlreadySavedError } from '@domain/competitor-analysis/application/errors/instagram-part-already-saved-error'
 import type { InstagramPostState } from '@domain/competitor-analysis/application/repositories/instagram-post'
@@ -96,6 +97,9 @@ export class SaveInstagramPostUseCase implements UseCase<Payload, Response> {
   private async isCompetitorAccount(collectionId: ID, account: string | null): Promise<boolean> {
     const profiles = await this.repos.instagramSession.listProfiles(collectionId)
 
-    return profiles.some((profile) => profile.handle === account && profile.competitorId !== null)
+    return profiles.some(
+      (profile) =>
+        normalizeInstagramHandle(profile.handle) === account && profile.competitorId !== null,
+    )
   }
 }

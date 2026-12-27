@@ -1,3 +1,4 @@
+import { normalizeInstagramHandle } from "@domain/competitor-analysis/application/utils/normalize-instagram-handle";
 import {
   InstagramLink,
   InstagramLinkOrigin,
@@ -16,7 +17,9 @@ export function readAccountTab({ post, links }: Input): InstagramLink[] {
     .filter(
       (link) =>
         link.origin === InstagramLinkOrigin.VIDEO_TAB &&
-        link.source === post.account,
+        post.account !== null &&
+        normalizeInstagramHandle(link.source) ===
+          normalizeInstagramHandle(post.account),
     )
     .sort((left, right) => left.position - right.position);
 }

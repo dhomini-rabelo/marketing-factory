@@ -3,6 +3,7 @@ import type { InstagramPost } from '@domain/competitor-analysis/enterprise/entit
 import type { InstagramProfile } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
 
 const PROFILE_NOT_SAVED = 'o perfil não foi gravado nesta coleta'
+const FOLLOWERS_NOT_READ = 'a leitura do perfil não trouxe os seguidores'
 
 export function describeBrandFollowers(input: {
   profiles: InstagramProfile[]
@@ -29,7 +30,9 @@ export function describeBrandFollowers(input: {
   const savedReason = input.profiles.find((profile) => profile.notMeasured.followers)?.notMeasured
     .followers
 
-  return { value: null, readAt: null, source: null, reason: savedReason ?? PROFILE_NOT_SAVED }
+  const missingReason = input.profiles.length === 0 ? PROFILE_NOT_SAVED : FOLLOWERS_NOT_READ
+
+  return { value: null, readAt: null, source: null, reason: savedReason ?? missingReason }
 }
 
 function toReading(input: { value: number | null; readAt: Date | null; source: string | null }) {

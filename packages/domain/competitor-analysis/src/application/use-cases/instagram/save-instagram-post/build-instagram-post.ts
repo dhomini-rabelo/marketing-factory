@@ -1,4 +1,5 @@
 import { ID } from '@domain/base'
+import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
 import type { InstagramPostDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
 import type {
   InstagramClaudeReading,
@@ -49,7 +50,7 @@ export function buildInstagramPost(input: {
     collectionId,
     code,
     link: delivery.link,
-    account: delivery.account ?? null,
+    account: delivery.account ? normalizeInstagramHandle(delivery.account) : null,
     accountType: delivery.accountType ?? null,
     language: delivery.language ?? null,
     publishedAt: new Date(delivery.publishedAt),

@@ -359,6 +359,15 @@ describe('SaveInstagramPostUseCase', () => {
     })
   })
 
+  it('saves the account in lower case and without the at sign', async () => {
+    registerCompetitorAccount()
+
+    const { post } = await save(delivery({ account: `@${ACCOUNT.toUpperCase()}`, topics: [] }))
+
+    expect(post.account).toBe(ACCOUNT)
+    await expect(save(completion({ account: ACCOUNT }))).resolves.toBeDefined()
+  })
+
   it('keeps the number and its date when a later reading comes empty', async () => {
     await save(delivery())
 

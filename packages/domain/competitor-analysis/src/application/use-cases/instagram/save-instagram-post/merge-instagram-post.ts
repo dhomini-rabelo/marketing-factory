@@ -4,6 +4,7 @@ import {
   keepReasonsOfEmptyFields,
   mergeMeasuredFields,
 } from '@domain/competitor-analysis/application/utils/merge-measured-fields'
+import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
 import { readMeasuredFields } from '@domain/competitor-analysis/application/validation/instagram-post'
 import type {
   InstagramPost,
@@ -106,5 +107,12 @@ function completeStoredPost(stored: InstagramPost, incoming: InstagramPost) {
 function readIdentity(post: InstagramPost) {
   const { account, accountType, language, publishedAt, publishedAtSource, format } = post
 
-  return { account, accountType, language, publishedAt, publishedAtSource, format }
+  return {
+    account: account && normalizeInstagramHandle(account),
+    accountType,
+    language,
+    publishedAt,
+    publishedAtSource,
+    format,
+  }
 }
