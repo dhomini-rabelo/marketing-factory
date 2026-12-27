@@ -1,5 +1,6 @@
 import { apiFetch } from '@/api/client'
 import type {
+  InstagramComparisons,
   InstagramAnswers,
   InstagramBrandSheet,
   InstagramCollectedLinks,
@@ -44,6 +45,13 @@ export function getInstagramLibrary(
   collectionId: string,
 ): Promise<InstagramLibrary> {
   return apiFetch<InstagramLibrary>(API_ROUTES.instagram.library(projectId, collectionId))
+}
+
+export function getInstagramComparisons(
+  projectId: string,
+  collectionId: string,
+): Promise<InstagramComparisons> {
+  return apiFetch<InstagramComparisons>(API_ROUTES.instagram.comparisons(projectId, collectionId))
 }
 
 export function getInstagramCreators(
