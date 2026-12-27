@@ -17,16 +17,47 @@ export const VIDEO_ORIGIN_LABELS: Record<VideoOrigin, string> = {
 export type OriginReading = { origin: VideoOrigin; country: string | null }
 
 const BRAZIL_SPELLINGS = ['br', 'brasil', 'brazil']
+const COUNTRY_ALIASES = ['usa', 'estados unidos da america', 'inglaterra', 'holanda']
+const NOT_COUNTRY_CODES = ['EU', 'EZ', 'QO', 'UN', 'XA', 'XB', 'ZZ']
+const NAME_LOCALES = ['pt-BR', 'pt-PT', 'en']
+const NAME_STYLES = ['long', 'short'] as const
+const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ']
 const REGION_CODE = /^[a-z]{2}$/i
 const regionNames = new Intl.DisplayNames('pt-BR', { type: 'region' })
+const countrySpellings = listCountrySpellings()
+
+function normalizeSpelling(text: string): string {
+  return text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase()
+}
+
+function listCountrySpellings(): Set<string> {
+  const codes = LETTERS.flatMap((first) => LETTERS.map((second) => first + second)).filter(
+    (code) => !NOT_COUNTRY_CODES.includes(code),
+  )
+  const names = NAME_LOCALES.flatMap((locale) =>
+    NAME_STYLES.flatMap((style) => {
+      const display = new Intl.DisplayNames(locale, { type: 'region', style, fallback: 'none' })
+
+      return codes.flatMap((code) => {
+        const name = display.of(code)
+
+        return name ? [code, name] : []
+      })
+    }),
+  )
+
+  return new Set([...names, ...COUNTRY_ALIASES].map(normalizeSpelling))
+}
 
 function findInformedCountry(study: TiktokPagesStudy, videoId: string): string | null {
   const informed = study.insideVideos
     .filter((inside) => inside.videoId === videoId)
     .map((inside) => inside.country)
-    .find((country) => typeof country === 'string')
+    .filter((country) => typeof country === 'string')
+    .map((country) => country.trim())
+    .find((country) => countrySpellings.has(normalizeSpelling(country)))
 
-  return informed?.trim() || null
+  return informed ?? null
 }
 
 function nameCountry(country: string): string {

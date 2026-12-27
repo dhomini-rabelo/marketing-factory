@@ -43,6 +43,33 @@ describe('video origin', () => {
     })
   })
 
+  it.each(['EUA', 'USA', 'Reino Unido', 'United Kingdom', 'Inglaterra', 'mexico', ' Japão '])(
+    'recognizes %s as a country abroad',
+    (country) => {
+      expect(readOriginOf(country).origin).toBe(VideoOrigin.ABROAD)
+    },
+  )
+
+  it.each([
+    'sem dado',
+    'Sem dados',
+    'não informado',
+    'desconhecido',
+    'não dá para saber',
+    'N/A',
+    '-',
+    'XX',
+    'ZZ',
+    'União Europeia',
+    'São Paulo, Brasil',
+  ])('never counts %s as abroad, because it is not a country', (text) => {
+    expect(readOriginOf(text)).toEqual({ origin: VideoOrigin.UNCONFIRMED, country: null })
+  })
+
+  it('takes the country from a later record when an earlier text is not a country', () => {
+    expect(readOriginOf('sem dado', 'US').country).toBe('Estados Unidos')
+  })
+
   it('leaves the country unconfirmed when the video page does not inform it', () => {
     const unconfirmed = { origin: VideoOrigin.UNCONFIRMED, country: null }
 
