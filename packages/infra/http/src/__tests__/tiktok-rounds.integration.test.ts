@@ -6,6 +6,8 @@ import {
   TiktokCompetitorAd,
   TiktokEvidenceWarning,
   TiktokMarket,
+  TiktokPageSource,
+  TiktokPagesStudy,
   TiktokPost,
   TiktokStatementKind,
   TiktokVideoGroup,
@@ -894,6 +896,57 @@ describe('tiktok round routes', () => {
 
     expect(created.status).toBe(201)
     expect(read.body.data.tiktokPages?.posts).toEqual(posts)
+  })
+
+  function toPastedLinks(study: TiktokPagesStudy): TiktokPagesStudy {
+    const notInTheLink = { missing: 'O link colado não traz esse dado' }
+
+    return {
+      ...study,
+      pages: study.pages.map(({ item, readAt }) => ({
+        item,
+        readAt,
+        source: TiktokPageSource.PASTED_LINKS,
+      })),
+      posts: study.posts.map((post) => ({
+        ...post,
+        caption: notInTheLink,
+        hashtags: [],
+        theme: notInTheLink,
+        format: notInTheLink,
+        hook: notInTheLink,
+        language: notInTheLink,
+      })),
+    }
+  }
+
+  async function saveAndReadNumbers(tiktokPages: TiktokPagesStudy) {
+    const created = await createRound(buildTiktokRoundBody({ scriptVersion: 2, tiktokPages }))
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+
+    return read.body.data.tiktokPages?.posts.map(({ videoId, views, pinned }) => ({
+      videoId,
+      views,
+      pinned,
+    }))
+  }
+
+  it('returns the same video numbers for the saved file and for the pasted links', async () => {
+    const counts = [
+      { views: '326', pinned: true },
+      { views: '30,2 mil', pinned: false },
+      { views: { missing: 'A página não mostrou o número' }, pinned: false },
+    ]
+    const posts = buildThreePosts().map((post, index) => ({ ...post, ...counts[index] }))
+    const fromFile = buildTiktokPages({ posts })
+
+    const fileNumbers = await saveAndReadNumbers(fromFile)
+    const pastedNumbers = await saveAndReadNumbers(toPastedLinks(fromFile))
+
+    expect(fileNumbers).toEqual(posts.map(({ videoId }, index) => ({ videoId, ...counts[index] })))
+    expect(pastedNumbers).toEqual(fileNumbers)
   })
 
   const [savedPost] = buildTiktokPages().posts
