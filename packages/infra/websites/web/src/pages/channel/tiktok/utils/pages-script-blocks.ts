@@ -17,7 +17,7 @@ const CLAUDE_LIST_LINK = 'link da lista do Claude'
 const VIDEO_COUNT = 12
 const CREATOR_COUNT = 8
 
-const PROFILE_SCROLL = 'role até passar de 90 dias, sem contar os fixados, ou até parar de carregar'
+const PROFILE_SCROLL = 'role até o último vídeo ter mais de 90 dias (abra-o em outra aba para ver a data) ou até o fim do perfil, sem contar os fixados'
 const SEARCH_SCROLL = 'role até parar de carregar, no máximo 10 vezes'
 const VIDEO_SCROLL = 'abra os comentários, sem rolar tudo'
 

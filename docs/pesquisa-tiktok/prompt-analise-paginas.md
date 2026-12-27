@@ -30,7 +30,7 @@ Trabalhe como quem faz uma pesquisa de marketing pesada para entender o mercado 
 - O número no nome (`item-07-...`) é o `item`. Cada arquivo vira um registro em `pages`, com `source: "file"`, `fileName` e `readAt` (data em que salvei, com fuso; se eu não disser, use a do arquivo e me avise).
 - Arquivo sem links de vídeo: diga o nome dele e peça os links completos, a data da leitura, as visualizações e quais estão fixados. Links colados usam `source: "pasted-links"`, sem `fileName`. Legenda, tema, formato, gancho e idioma vão como `{ "missing": "link colado, sem a legenda" }`; hashtags, `[]`.
 - Dado ausente nunca vira número: não escreva 0, não estime e não complete. Use `{ "missing": "motivo" }`. Sem total de vídeos, omita `videoTotal` e não diga que o perfil foi lido inteiro.
-- Vídeo em várias páginas: um registro, todos os itens em `seenIn`, visualização da leitura mais recente e `viewsItem` dela.
+- Vídeo em várias páginas: um registro, todos os itens em `seenIn`, visualização da leitura mais recente que a mostre e `viewsItem` dela. Só use ausência se nenhuma leitura mostrar.
 - Não envie data do post, frequência, mediana nem totais: o app calcula.
 - Conta: `confirmed` só com `proofUrl` que a prove; senão `unconfirmed`. Não achada: `not-found` com `searchedIn`, e o item vai como `done`.
 
@@ -41,7 +41,7 @@ Cada vídeo dos itens 25 a 36 vai em `insideVideos[]`.
 - O post existe em `posts` com o item em `seenIn`.
 - `opening` é copiado da minha folha, até 200 caracteres, e vai `""` se não anotei.
 - `callToAction` é a chamada anotada, ou `"não dá para saber"`; não deduza da legenda.
-- `country` só do lugar informado na página, nunca do idioma.
+- `country` só do lugar informado na página, nunca do idioma: grave só o código do país (`BR`, `US`). Se a página mostrar a cidade, grave o país dela.
 - `paidLabelSeen` só se o selo foi conferido; senão `{ "missing": "publi não conferida" }`.
 - `commentQuestions`: até 5, sem autor.
 
@@ -58,7 +58,7 @@ Os perfis dos itens 37 a 44 vão em `creators.fromTool`, até 4 do Brasil e 4 do
 
 ### Duas etapas
 
-Se eu entreguei só os itens 1 a 24, grave a rodada parcial e termine com a lista da segunda etapa: até 12 vídeos (itens 25 a 36) e até 8 criadores (itens 37 a 44), cada um com o número do item, o link completo e o motivo. Prefira UGC das marcas, vídeos acima do normal e criadores do Brasil. A lista não entra no limite de 10 linhas da resposta.
+Se eu entreguei só os itens 1 a 24, grave a rodada parcial e termine com a lista da segunda etapa: até 12 vídeos (itens 25 a 36) e até 8 criadores (itens 37 a 44), cada um com o número do item, o link completo e o motivo. Prefira UGC das marcas, vídeos acima do normal e criadores do Brasil. Para cada criador da lista, inclua entre os 12 um vídeo dele. A lista não entra no limite de 10 linhas da resposta.
 
 Na segunda etapa, grave com PUT na mesma rodada, com tudo o que já estava nela.
 
@@ -106,7 +106,8 @@ As contas e os números são inventados: não os copie.
         "kind": "video",
         "url": "https://www.tiktok.com/@exemplo.pessoa/video/7719174640519335189",
         "seenIn": [7, 25],
-        "views": { "missing": "a página não mostra" },
+        "views": "12 mil",
+        "viewsItem": 7,
         "caption": "Testei uma ferramenta de ata",
         "hashtags": [],
         "pinned": false,
@@ -250,6 +251,7 @@ Guarde os achados num arquivo de rascunho fora do git assim que cada frente fech
 **Regras de contagem:**
 
 - Brasil e exterior nunca se somam.
+- Post sem país informado é "país não confirmado": não o conte como Brasil nem exterior, e diga isso no texto. Idioma não prova país.
 - Em cada contagem, separe anúncio de vídeo de criador e dê um exemplo literal com link.
 - Os anúncios da Biblioteca Comercial são da Europa: ficam na ficha do concorrente e fora das contagens de Brasil e exterior.
 - "Não dá para saber" é contado à parte.
@@ -269,7 +271,7 @@ A rodada tem data, contagem de consultas por bloco, lista do que não foi coleta
 |---|---|---|
 | 1. Concorrentes | Quem já disputa esse cliente, e prometendo o quê? | situação de cada um no TikTok; ficha dos 6; até 3 anúncios da Europa, só da tl;dv (item 51), com abertura, tema, formato, tom e link; três quadros: promessas (todos, vários, só um, não achado em nenhum), atendimento ao Brasil e críticas vistas em 3 ou mais marcas |
 | 2. Criadores | Com quem vale falar, e quanto se paga? | criadores reais da web, com tamanho e data, e à parte os que não têm os dois; até 4 do Brasil e 4 do exterior dos perfis salvos, com usuário, país, faixas, tipo, se já fez vídeo patrocinado, motivo e o vídeo assistido; citados na web; quanto se paga |
-| 3. Conteúdo | Do que a categoria fala e como? | vídeos reais descritos; vídeos vetados; temas buscados, com a marca "muita busca, poucos vídeos" e se aparecem nos itens anotados; até 6 anúncios por mercado e os vídeos de criador, com a ficha inteira; até 5 hashtags por mercado; até 3 aberturas literais por tom; estudos de formato em separado; um texto por mercado, de até 400 palavras, com o que a rodada sugere e o que não permite concluir |
+| 3. Conteúdo | Do que a categoria fala e como? | vídeos reais descritos; vídeos vetados; temas buscados, com a marca "muita busca, poucos vídeos" e se aparecem nos itens anotados; até 6 anúncios por mercado e os vídeos de criador, com a ficha inteira; até 3 aberturas literais por tom; estudos de formato em separado; um texto por mercado, de até 400 palavras, com o que a rodada sugere e o que não permite concluir |
 | 4. Canal | Quem está no TikTok e software vende ali? | alcance, idade, busca e assuntos em alta; casos de software; o que os estudos medem sobre frequência, duração, horário e primeiros segundos, e o que não provam |
 | 5. Clientes | Capítulo de apoio ao TikTok: o que os clientes querem, do que reclamam e com que palavras? | desejos, queixas e motivos de troca por mercado, com frase, produto, data, link e em quantas das 6 marcas foi visto; até 20 expressões por mercado |
 | 6. Mercado | Capítulo de apoio ao TikTok: quem usa, qual o tamanho e o que existe no lugar? | uso por situação, setor, regime e porte, com o aviso de que quem avalia não é necessariamente quem compra; estimativas de tamanho lado a lado, com a diferença entre a menor e a maior; o que usam no lugar; regras do Brasil, com o aviso de que não é parecer jurídico |
@@ -279,7 +281,7 @@ A rodada tem data, contagem de consultas por bloco, lista do que não foi coleta
 
 **Espaços vazios:** até 5, cada um ligado a uma linha da leitura cruzada, dizendo se falta promessa ou conteúdo, onde foi procurado, o que confirmaria e quem pode conferir. Não crie espaço vazio de conteúdo num mercado sem anotações.
 
-**Sugestões:** até 3 formatos para testar e até 3 criadores do Brasil para procurar, com o motivo, a evidência e a conclusão de onde saíram. Sem evidência para três, traga menos e explique.
+**Sugestões:** até 3 formatos para testar e até 3 criadores para procurar, de preferência do Brasil, com o motivo, a evidência e a conclusão de onde saíram. Em `creatorsToContact`, `title` é só a conta, como `@conta`, igual à de `posts`. Sem evidência para três, traga menos e explique.
 
 **Testes na conta do Cally:** até 3, ligados aos formatos sugeridos. `formatTitle` leva o título do formato sugerido que o teste põe à prova, copiado igual. Cada um tem formato, tema, tom, abertura de exemplo, a dor ou o espaço vazio de onde saiu, os itens que o inspiraram (`inspiredByIds` aceita também o `videoId` de `posts`, inclusive o de um vídeo por dentro; nunca o de vídeo vetado), quantas publicações fazer, que número comparar nas estatísticas da conta e o que ainda não se sabe. Muda uma coisa por vez, funciona sem histórico na conta e não promete resultado. Vídeo vetado nunca vira sugestão nem teste.
 
@@ -292,9 +294,9 @@ O formato completo está em docs/pesquisa-tiktok/rodada-api.md. Leia antes de mo
 Envie `scriptVersion: 2` sempre, também no PUT.
 
 1. Veja as rodadas que já existem: GET {{API_URL}}/projects/{{PROJECT_ID}}/channels/tiktok/rounds
-2. Se eu disser que estou completando uma rodada, abra-a em GET {{API_URL}}/projects/{{PROJECT_ID}}/channels/tiktok/rounds/{id da rodada},
+2. Se eu disser que estou completando uma rodada, ou se já existe rodada `partial` com `total` 51 e eu entreguei itens que faltam nela, abra-a em GET {{API_URL}}/projects/{{PROJECT_ID}}/channels/tiktok/rounds/{id da rodada},
    junte os blocos novos ao que já está lá e grave com PUT no mesmo endereço. O PUT troca a
-   rodada inteira: envie também o que não mudou.
+   rodada inteira: envie também o que não mudou. Se houver mais de uma, ou dúvida se é a mesma coleta, pergunte.
 3. Senão, crie uma rodada nova com POST {{API_URL}}/projects/{{PROJECT_ID}}/channels/tiktok/rounds
    Para reaproveitar evidência da rodada anterior, copie-a com a data de leitura original e o
    aviso "reaproveitado". Em estudo, marque reused: true e, se a página saiu do ar, offline: true.
@@ -307,12 +309,12 @@ Envie `scriptVersion: 2` sempre, também no PUT.
 
 **O que a API cobra.** Confira antes de enviar.
 
-- **Texto obrigatório não aceita branco.** Quando faltar o dado, use o texto da tabela de ausência. Em `note` de hashtag sem nada a anotar, escreva "sem nota".
+- **Texto obrigatório não aceita branco.** Quando faltar o dado, use o texto da tabela de ausência. `content.hashtags` vai com `brazil` e `abroad` vazios: o roteiro não coleta hashtags.
 - **Conclusão** precisa de ao menos 2 fontes distintas: endereço de página da web, sem o aviso "visto só na busca", ou número de consulta das anotações com `example: false`. Duas evidências da mesma página ou consulta valem 1. Evidência de exemplo é recusada em conclusão. Com menos de 5 conclusões, preencha `summary.explanation`.
 - **Evidência da web:** o endereço precisa estar em `web.pages` com `opened: true`, salvo com o aviso "visto só na busca" ou "reaproveitado". Estudo precisa de página com `opened: true` ou de `reused: true`.
 - **Ficha curta** (anúncio da Biblioteca, em `competitors.ads`): `pain` e `promise` levam `{ "kind": "hypothesis", "text": "não dá para saber" }`; `callToAction`, `humor`, `speaker` e `productEarly` levam `"não dá para saber"`; `onScreenText` vai `""`.
 - **Consulta** vai de 1 a 51 em `queryNumber`. Criador citado numa página é evidência `web`, nunca anotação com consulta 0.
-- **`id` sem repetir** em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, o vídeo de cada item de `creators.fromTool`, `opportunities.crossReading` e `opportunities.gaps`. Use também `id` diferentes entre `content.ads`, `content.describedVideos`, `competitors.ads` e os vídeos de criador, porque `inspiredByIds` aponta para as quatro listas.
+- **`id` sem repetir** em cada lista: `summary.conclusions`, `content.ads`, `content.describedVideos`, `competitors.ads`, o vídeo de cada item de `creators.fromTool`, `opportunities.crossReading` e `opportunities.gaps`. Use também `id` diferentes entre `content.ads`, `content.describedVideos`, `competitors.ads`, os vídeos de criador e `tiktokPages.posts[].videoId`, porque `inspiredByIds` aponta para as cinco listas. Nunca use o número de um vídeo salvo como `id` nas outras quatro.
 - **Máximos:** 7 conclusões e 5 espaços vazios na rodada, não por mercado; 8 linhas de leitura cruzada por mercado; 3 formatos, 3 criadores a procurar e 3 testes; 6 anúncios por mercado e 3 por concorrente, em `competitors.ads` só da tl;dv (item 51); 4 criadores no Brasil e 4 no exterior; 110 páginas (endereços distintos), 9 por concorrente, e 84 buscas.
 - **Tamanho dos textos:** abertura, texto na tela, frase de cliente e tradução até 200 caracteres; a leitura de cada mercado (`suggests` mais `cannotConclude`) até 400 palavras; link só `http` ou `https`, até 500 caracteres.
 - **`confirmed: true`** em criador exige `size`, `sizeDate` e `evidence` de página aberta, sem o aviso "visto só na busca".

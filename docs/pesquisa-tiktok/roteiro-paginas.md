@@ -4,7 +4,7 @@ São até 51 itens em oito blocos: 44 páginas do TikTok que você salva e 7 con
 
 **Primeira etapa:** itens 1 a 24. Já bastam para ver o que os concorrentes postam e quem fala deles. Entregue ao Claude: ele grava a rodada parcial e devolve a lista de até 12 vídeos e 8 criadores.
 
-**Segunda etapa:** itens 25 a 51, com essa lista.
+**Segunda etapa:** itens 25 a 51, com essa lista. Na segunda etapa, diga ao Claude que está completando a rodada.
 
 **Tempo:** cerca de 2h12, por estimativa ainda sem medida.
 

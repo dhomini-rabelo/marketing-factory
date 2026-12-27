@@ -55,6 +55,7 @@ describe('JSON example of prompt-analise-paginas.md', () => {
     expect(response.status).toBe(201)
     expect(tiktokPages.profiles).toHaveLength(1)
     expect(tiktokPages.posts).toHaveLength(2)
+    expect(tiktokPages.posts[1]).toMatchObject({ seenIn: [7, 25], views: '12 mil', viewsItem: 7 })
     expect(tiktokPages.searches).toHaveLength(1)
     expect(tiktokPages.insideVideos).toHaveLength(1)
   })

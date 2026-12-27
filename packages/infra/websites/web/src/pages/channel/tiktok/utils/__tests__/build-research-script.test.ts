@@ -209,6 +209,19 @@ describe('the script of 51 items', () => {
     expect(pagesScript).toContain('entregue só os que terminou')
   })
 
+  it('tells the user to say that the second stage completes the round', () => {
+    expect(pagesScript).toContain('Na segunda etapa, diga ao Claude que está completando a rodada.')
+  })
+
+  it.each([...itemsBetween(1, 6), ...itemsBetween(37, 44)])(
+    'item $number says how to check 90 days without a date in the profile grid',
+    ({ note }) => {
+      expect(note).toContain('abra-o em outra aba para ver a data')
+      expect(note).toContain('até o fim do perfil')
+      expect(note).not.toContain('passar de 90 dias')
+    },
+  )
+
   it('lets an item be marked as not seen, with the reason, and go on', () => {
     expect(pagesScript).toContain('escreva "não consegui ver" e o motivo, e siga para o próximo')
   })

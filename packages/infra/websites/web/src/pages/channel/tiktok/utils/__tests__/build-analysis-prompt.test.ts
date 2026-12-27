@@ -183,6 +183,51 @@ describe('the analysis request of a script version 2 round', () => {
     expect(pagesPrompt).not.toContain('{{')
   })
 
+  it('completes the partial round in the second stage instead of creating another one', () => {
+    expect(pagesPrompt).toContain(
+      'ou se já existe rodada `partial` com `total` 51 e eu entreguei itens que faltam nela, abra-a',
+    )
+    expect(pagesPrompt).toContain('Se houver mais de uma, ou dúvida se é a mesma coleta, pergunte.')
+  })
+
+  it('keeps the views already read when a later page does not show them', () => {
+    expect(pagesPrompt).toContain('visualização da leitura mais recente que a mostre')
+    expect(pagesPrompt).toContain('Só use ausência se nenhuma leitura mostrar.')
+  })
+
+  it('records the country as the code of the country, not as a city', () => {
+    expect(pagesPrompt).toContain('grave só o código do país (`BR`, `US`)')
+    expect(pagesPrompt).toContain('Se a página mostrar a cidade, grave o país dela.')
+  })
+
+  it('lists one video of each suggested creator among the videos of the second stage', () => {
+    expect(pagesPrompt).toContain('Para cada criador da lista, inclua entre os 12 um vídeo dele.')
+  })
+
+  it('asks for no hashtag list, which the script does not collect', () => {
+    expect(pagesPrompt).toContain('`content.hashtags` vai com `brazil` e `abroad` vazios')
+    expect(pagesPrompt).not.toContain('hashtags por mercado')
+    expect(pagesPrompt).not.toContain('Em `note` de hashtag')
+  })
+
+  it('keeps a post without country out of Brazil and abroad (AC-008, RT-044)', () => {
+    expect(pagesPrompt).toContain(
+      'Post sem país informado é "país não confirmado": não o conte como Brasil nem exterior, e diga isso no texto. Idioma não prova país.',
+    )
+  })
+
+  it('names each suggested creator only by the account, preferably from Brazil (AC-006)', () => {
+    expect(pagesPrompt).toContain('até 3 criadores para procurar, de preferência do Brasil')
+    expect(pagesPrompt).toContain('Em `creatorsToContact`, `title` é só a conta, como `@conta`, igual à de `posts`.')
+  })
+
+  it('counts the saved posts among the lists that cannot repeat an id', () => {
+    expect(pagesPrompt).toContain(
+      '`competitors.ads`, os vídeos de criador e `tiktokPages.posts[].videoId`, porque `inspiredByIds` aponta para as cinco listas.',
+    )
+    expect(pagesPrompt).toContain('Nunca use o número de um vídeo salvo como `id` nas outras quatro.')
+  })
+
   it.each([
     ['AC-040', 'quem avalia não é necessariamente quem compra'],
     ['AC-041', 'a diferença entre a menor e a maior'],
