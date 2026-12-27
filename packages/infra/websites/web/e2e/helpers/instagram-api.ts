@@ -1,0 +1,139 @@
+import { expect, type APIRequestContext, type APIResponse } from '@playwright/test'
+import { API_URL } from '@e2e/helpers/project-api'
+
+const HTTP_OK = 200
+const HTTP_CREATED = 201
+
+export type CollectionInput = {
+  startedAt: string
+  startNew?: boolean
+}
+
+export type SessionInput = {
+  step: 1 | 2
+  number: number
+  readAt: string
+  records: object[]
+  missing?: { part: string; reason: string }[]
+}
+
+export type PostInput = {
+  code: string
+  account: string
+  accountType: 'brand' | 'creator'
+  language: 'pt' | 'en'
+  publishedAt: string
+  topic: string
+  likes: number
+  firstSentence: string
+  speech?: string
+}
+
+export function instagramCollectionsUrl(projectId: string): string {
+  return `${API_URL}/projects/${projectId}/channels/instagram/collections`
+}
+
+export function reelUrl(code: string): string {
+  return `https://www.instagram.com/reel/${code}/`
+}
+
+export async function findCompetitorIdViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  name: string,
+): Promise<string> {
+  const response = await request.get(`${API_URL}/projects/${projectId}/competitors`)
+  expect(response.status()).toBe(HTTP_OK)
+  const { competitors } = (await response.json()) as { competitors: { id: string; name: string }[] }
+  return competitors.find((competitor) => competitor.name === name)!.id
+}
+
+export async function openInstagramCollectionViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  input: CollectionInput,
+): Promise<string> {
+  const response = await request.post(instagramCollectionsUrl(projectId), {
+    data: { openedBy: 'grok-login-reading', ...input },
+  })
+  await expectStatus(response, HTTP_CREATED)
+  return ((await response.json()) as { id: string }).id
+}
+
+export async function saveInstagramSessionViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  collection: { id: string; startedAt: string },
+  session: SessionInput,
+): Promise<void> {
+  const url = `${instagramCollectionsUrl(projectId)}/${collection.id}/steps/${session.step}/sessions/${session.number}`
+  const response = await request.put(url, {
+    data: {
+      collectionStartedAt: collection.startedAt,
+      step: session.step,
+      session: session.number,
+      readAt: session.readAt,
+      pages: [{ number: 1, url: 'https://www.instagram.com/explore/tags/meetingminutes/', place: 'instagram' }],
+      records: session.records,
+      notMeasured: [],
+      notice: null,
+      missing: session.missing ?? [],
+      recordCount: session.records.length,
+      end: true,
+    },
+  })
+  await expectStatus(response, HTTP_CREATED)
+}
+
+export async function saveInstagramPostViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  collectionId: string,
+  post: PostInput,
+): Promise<void> {
+  const speech = post.speech ? { speech: [{ startSeconds: 0, endSeconds: 4, text: post.speech }] } : {}
+  const response = await request.put(`${instagramCollectionsUrl(projectId)}/${collectionId}/posts/${post.code}`, {
+    data: {
+      link: reelUrl(post.code),
+      readAt: `${post.publishedAt}T12:00:00-03:00`,
+      account: post.account,
+      accountType: post.accountType,
+      language: post.language,
+      publishedAt: post.publishedAt,
+      publishedAtSource: 'post-page',
+      format: 'video',
+      topics: [
+        { topic: post.topic, confirmed: true, reason: 'O vídeo trata do tema', origin: 'hashtag', source: 'meetingminutes' },
+      ],
+      facts: {
+        followers: 1200,
+        publicPageViews: null,
+        likes: post.likes,
+        comments: 12,
+        durationSeconds: 31,
+        firstSentence: post.firstSentence,
+        caption: 'Legenda do vídeo de exemplo',
+        captionHashtags: ['meetingminutes'],
+        mentionedBrands: ['Cally'],
+        screenText: 'Texto na tela do exemplo',
+        whatHappens: 'A pessoa mostra a ata pronta',
+        ending: 'Convite para testar',
+        speechLanguage: post.language,
+        ...speech,
+      },
+      claudeReading: {
+        openingType: 'problema',
+        opening: 'Abre pelo problema da ata',
+        structure: 'Problema, demonstração e convite',
+        whyItWorked: 'Mostra o resultado cedo',
+        comparedWith: 'Acima do normal da conta',
+      },
+      notMeasured: { 'facts.publicPageViews': 'A página pública não mostra' },
+    },
+  })
+  await expectStatus(response, HTTP_CREATED)
+}
+
+async function expectStatus(response: APIResponse, status: number): Promise<void> {
+  expect(response.status(), await response.text()).toBe(status)
+}
