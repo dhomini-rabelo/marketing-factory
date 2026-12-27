@@ -10,10 +10,14 @@ export const CREATORS_CHAPTER = {
   ],
 }
 
-export const BRAND_UGC_CHAPTER = {
-  note: 'quem faz vídeo sobre as marcas',
-  shortcuts: [
-    { id: 'criadores-ugc', label: 'UGC por marca' },
-    { id: 'criadores-fora', label: 'Lido fora do TikTok' },
-  ],
+export function describeBrandUgcChapter(hasRepeatPart: boolean) {
+  return {
+    note: 'quem faz vídeo sobre as marcas',
+    shortcuts: [
+      { id: 'criadores-ugc', label: 'UGC por marca' },
+      { id: 'criadores-frequencia', label: 'Vídeos por mês' },
+      ...(hasRepeatPart ? [{ id: 'criadores-repetem', label: 'Quem repete' }] : []),
+      { id: 'criadores-fora', label: 'Lido fora do TikTok' },
+    ],
+  }
 }

@@ -5,7 +5,6 @@ import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
   TiktokAccountConfirmation,
   TiktokBrandMentionAnswer,
-  TiktokStatementKind,
   type TiktokPagesStudy,
   type TiktokPost,
 } from '@/api/models/tiktok-round-data'
@@ -22,6 +21,7 @@ import {
 import { CreatorsSection } from '@/pages/channel/tiktok/components/chapters/creators/creators-section'
 
 const { YES, NO, UNKNOWN } = TiktokBrandMentionAnswer
+const NOT_SEARCHED = 'não coletado: nenhuma busca de marca salva'
 const { UNCONFIRMED, NOT_FOUND } = TiktokAccountConfirmation
 
 const SEAL = makeVideoId('2026-10-05T12:00:00Z')
@@ -131,6 +131,10 @@ function renderChapter(
   })
 }
 
+function findPart(id: string) {
+  return document.getElementById(id) as HTMLElement
+}
+
 function findRow(brand: string) {
   const table = screen.getByRole('table', { name: 'UGC por marca' })
 
@@ -191,7 +195,7 @@ describe('brand UGC in the creators chapter', () => {
   it('keeps the table and the account warnings when no brand search was saved', () => {
     renderChapter(makeStudy({ searches: [], posts: [] }))
 
-    expect(screen.getByText('não coletado: nenhuma busca de marca salva')).toHaveClass(
+    expect(within(findPart('criadores-ugc')).getByText(NOT_SEARCHED)).toHaveClass(
       'italic',
       'text-attention',
     )
@@ -385,5 +389,290 @@ describe('brand UGC in the creators chapter', () => {
     expect(document.getElementById('criadores-fora')).toBeNull()
     expect(screen.getByText('quem publica, quanto se paga e quem a web cita')).toBeInTheDocument()
     PART_IDS.forEach((id) => expect(document.getElementById(id)).not.toBeNull())
+  })
+})
+
+const MONTH_HEADERS = [
+  'antes de jul/26',
+  'jul/26',
+  'ago/26',
+  'set/26',
+  'out/26',
+  'nov/26',
+  'dez/26, até 23/12',
+]
+const MONTH_TABLE = 'Vídeos de terceiros por mês:'
+const EMPTY_GROUP = 'nenhum vídeo achado neste grupo nas buscas feitas'
+
+function makeBrandStudy(dates: string[], overrides: Partial<TiktokPagesStudy> = {}) {
+  const videoIds = dates.map((date, position) => makeVideoId(date, position + 1))
+
+  return makeStudy({
+    posts: videoIds.map((videoId, position) => creatorPost(videoId, `conta${position}`)),
+    searches: [search('tl;dv', 7, videoIds)],
+    insideVideos: [
+      makeTiktokInsideVideo({ videoId: videoIds[0], country: 'BR' }),
+      makeTiktokInsideVideo({ videoId: videoIds[1] ?? '1', country: 'AU' }),
+    ],
+    ...overrides,
+  })
+}
+
+function findMonthCells(table: string, name: string) {
+  const header = within(screen.getByRole('table', { name: table })).getByRole('rowheader', {
+    name: new RegExp(`^${name}`),
+  })
+
+  return within(header.closest('tr') as HTMLElement)
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
+}
+
+function listShortcuts() {
+  return screen.getAllByRole('button').map((button) => button.textContent)
+}
+
+describe('brand UGC by month in the creators chapter', () => {
+  it('puts the months and the repeating creators after the brand UGC', () => {
+    renderChapter()
+
+    expect(listShortcuts()).toEqual(
+      expect.arrayContaining(['UGC por marca', 'Vídeos por mês', 'Quem repete']),
+    )
+    expect(
+      [...document.querySelectorAll('[id^="criadores-"]')].map((part) => part.id).slice(0, 4),
+    ).toEqual(['criadores-ugc', 'criadores-frequencia', 'criadores-repetem', 'criadores-fora'])
+  })
+
+  it('opens with the last month of the brand with most videos, group by group', () => {
+    renderChapter(
+      makeBrandStudy([
+        '2026-12-02T12:00:00Z',
+        '2026-12-03T12:00:00Z',
+        '2026-12-04T12:00:00Z',
+      ]),
+    )
+
+    expect(
+      screen.getByText(
+        'Em dez/26, até 23/12, a tl;dv teve pelo menos 1 vídeo de terceiros no Brasil, 1 no exterior e 1 com país não confirmado.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('warns in the opening when the leading brand account is unconfirmed', () => {
+    const videoId = makeVideoId('2026-12-05T12:00:00Z')
+
+    renderChapter(
+      makeStudy({
+        posts: [creatorPost(videoId, 'dani', { brandMentions: [about('Otter')] })],
+        searches: [search('Otter', 9, [videoId])],
+        insideVideos: [],
+      }),
+    )
+
+    expect(
+      screen.getByText(
+        'Em dez/26, até 23/12, a Otter (conta não confirmada) teve pelo menos 1 vídeo de terceiros com país não confirmado, nenhum achado no Brasil e nenhum achado no exterior.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says that the last month has no third party video', () => {
+    renderChapter(makeBrandStudy(['2026-10-02T12:00:00Z']))
+
+    expect(
+      screen.getByText('Nenhum vídeo de terceiros achado em dez/26, até 23/12.'),
+    ).toBeInTheDocument()
+  })
+
+  it('shows one board per group, with the months up to the day before the reading', () => {
+    renderChapter()
+
+    const table = screen.getByRole('table', { name: `${MONTH_TABLE} Brasil` })
+
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Marca', ...MONTH_HEADERS])
+    expect(screen.getByRole('table', { name: `${MONTH_TABLE} Exterior` })).toBeInTheDocument()
+    expect(
+      screen.getByRole('table', { name: `${MONTH_TABLE} País não confirmado` }),
+    ).toBeInTheDocument()
+  })
+
+  it('counts each group on its own board, without adding them up', () => {
+    renderChapter()
+
+    const none = 'nenhum achado'
+
+    expect(findMonthCells(`${MONTH_TABLE} Brasil`, 'tl;dv')).toEqual([
+      none,
+      none,
+      none,
+      none,
+      'pelo menos 11 conta',
+      none,
+      none,
+    ])
+    expect(findMonthCells(`${MONTH_TABLE} Exterior`, 'tl;dv')).toEqual([
+      none,
+      none,
+      none,
+      none,
+      none,
+      'pelo menos 11 conta',
+      none,
+    ])
+  })
+
+  it('keeps videos older than the six months in their own column', () => {
+    renderChapter(makeBrandStudy(['2026-05-10T12:00:00Z', '2026-07-10T12:00:00Z']))
+
+    expect(findMonthCells(`${MONTH_TABLE} Brasil`, 'tl;dv')[0]).toBe('pelo menos 11 conta')
+    expect(findMonthCells(`${MONTH_TABLE} Exterior`, 'tl;dv')[1]).toBe('pelo menos 11 conta')
+  })
+
+  it('replaces the table of a group without any video by a sentence', () => {
+    renderChapter(makeBrandStudy(['2026-12-02T12:00:00Z']))
+
+    expect(screen.queryByRole('table', { name: `${MONTH_TABLE} Exterior` })).not.toBeInTheDocument()
+    expect(within(findPart('criadores-frequencia')).getAllByText(EMPTY_GROUP)).toHaveLength(2)
+  })
+
+  it('leaves a brand without search out of the boards and names it below', () => {
+    renderChapter()
+
+    const table = screen.getByRole('table', { name: `${MONTH_TABLE} Brasil` })
+
+    expect(within(table).queryByText('Tactiq')).not.toBeInTheDocument()
+    expect(within(table).getByText('Fathom')).toBeInTheDocument()
+    expect(screen.getByText('Sem busca salva: Tactiq.')).toBeInTheDocument()
+  })
+
+  it('tells when each brand was read only if the days differ', () => {
+    renderChapter()
+
+    expect(within(findPart('criadores-frequencia')).queryByText(/^lida em/)).not.toBeInTheDocument()
+  })
+
+  it('tells the reading day of each brand when they differ', () => {
+    renderChapter(
+      makeStudy({
+        pages: [
+          makeTiktokSavedPage({ item: 7 }),
+          makeTiktokSavedPage({ item: 9, readAt: '2026-12-22T10:00:00-03:00' }),
+        ],
+      }),
+    )
+
+    const table = screen.getByRole('table', { name: `${MONTH_TABLE} País não confirmado` })
+
+    expect(within(table).getByRole('rowheader', { name: /^Otter/ })).toHaveTextContent(
+      'lida em 22/12/2026',
+    )
+  })
+
+  it('leaves the videos of the reading day out of the months and says so', () => {
+    renderChapter(makeBrandStudy(['2026-12-24T02:00:00Z', '2026-12-24T12:00:00Z']))
+
+    expect(findMonthCells(`${MONTH_TABLE} Exterior`, 'tl;dv').at(-1)).toBe('nenhum achado')
+    expect(
+      within(findPart('criadores-frequencia')).getByText(
+        'Mais 1 vídeo de 24/12 fica fora dos meses: a contagem para na véspera da leitura.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('shows only the sentence and hides who repeats when no brand search was saved', () => {
+    renderChapter(makeStudy({ searches: [], posts: [] }))
+
+    const part = findPart('criadores-frequencia')
+
+    expect(within(part).getByText(NOT_SEARCHED)).toBeInTheDocument()
+    expect(within(part).queryByRole('table')).not.toBeInTheDocument()
+    expect(document.getElementById('criadores-repetem')).toBeNull()
+    expect(listShortcuts()).not.toContain('Quem repete')
+  })
+
+  it('lists who made more than one video about a brand, by month and country', () => {
+    const [first, second, third] = [
+      '2026-10-05T12:00:00Z',
+      '2026-10-20T12:00:00Z',
+      '2026-12-01T12:00:00Z',
+    ].map((date, position) => makeVideoId(date, position + 1))
+
+    renderChapter(
+      makeStudy({
+        posts: [first, second, third].map((videoId) => creatorPost(videoId, 'ana.cria')),
+        searches: [search('tl;dv', 7, [first, second, third])],
+        insideVideos: [first, second].map((videoId) =>
+          makeTiktokInsideVideo({ videoId, country: 'BR' }),
+        ),
+      }),
+    )
+
+    const none = 'nenhum achado'
+    const part = findPart('criadores-repetem')
+    const table = within(part).getByRole('table', { name: 'Criadores que repetem' })
+
+    expect(
+      within(part).getByText(
+        '1 criador fez mais de um vídeo sobre a mesma marca nas buscas salvas.',
+      ),
+    ).toBeInTheDocument()
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((header) => header.textContent),
+    ).toEqual(['Criador', 'Marca', ...MONTH_HEADERS, 'Países'])
+    expect(within(table).getByRole('link', { name: '@ana.cria' })).toHaveAttribute(
+      'href',
+      'https://www.tiktok.com/@ana.cria',
+    )
+    expect(findMonthCells('Criadores que repetem', '@ana.cria')).toEqual([
+      'tl;dv',
+      none,
+      none,
+      none,
+      none,
+      'pelo menos 2',
+      none,
+      'pelo menos 1',
+      '2 no Brasil, 1 com país não confirmado',
+    ])
+  })
+
+  it('warns that a repeating creator has a video from the reading day', () => {
+    const [first, second] = ['2026-12-01T12:00:00Z', '2026-12-24T12:00:00Z'].map(
+      (date, position) => makeVideoId(date, position + 1),
+    )
+
+    renderChapter(
+      makeStudy({
+        posts: [first, second].map((videoId) => creatorPost(videoId, 'ana.cria')),
+        searches: [search('tl;dv', 7, [first, second])],
+      }),
+    )
+
+    expect(
+      within(findPart('criadores-repetem')).getByText(
+        'Mais 1 vídeo de 24/12 fica fora dos meses: a contagem para na véspera da leitura.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says that nobody repeated a brand', () => {
+    renderChapter()
+
+    const part = findPart('criadores-repetem')
+
+    expect(
+      within(part).getByText(
+        'Nenhum criador com mais de um vídeo sobre a mesma marca nas buscas feitas.',
+      ),
+    ).toBeInTheDocument()
+    expect(within(part).queryByRole('table')).not.toBeInTheDocument()
   })
 })

@@ -1,4 +1,3 @@
-import type { TiktokPagesStudy } from '@/api/models/tiktok-round-data'
 import { CreatorsUgcLeftOut } from '@/pages/channel/tiktok/components/chapters/creators/creators-ugc-left-out'
 import { CreatorsUgcTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-ugc-table'
 import {
@@ -7,13 +6,9 @@ import {
 } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
-import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { listBrandReadings } from '@/pages/channel/tiktok/utils/brand-readings'
-import { listBrandUgc } from '@/pages/channel/tiktok/utils/brand-ugc'
+import type { BrandUgc } from '@/pages/channel/tiktok/utils/brand-ugc'
 
-export function CreatorsUgc({ study }: { study: TiktokPagesStudy }) {
-  const { competitors } = useTiktokRound()
-  const brands = listBrandUgc(study, listBrandReadings(study, competitors))
+export function CreatorsUgc({ brands }: { brands: BrandUgc[] }) {
   const finding = describeUgcFinding(brands)
 
   return (
