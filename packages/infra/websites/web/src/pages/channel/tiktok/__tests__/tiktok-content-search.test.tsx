@@ -1,15 +1,18 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   TiktokQueryStatus,
   TiktokStatementKind,
+  TiktokVideoGroup,
+  type TiktokDescribedVideo,
   type TiktokPagesStudy,
   type TiktokPost,
   type TiktokRoundData,
 } from '@/api/models/tiktok-round-data'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
+  makeTiktokRoundData,
   makeTiktokInsideVideo,
   makeTiktokPages,
   makeTiktokPost,
@@ -18,7 +21,9 @@ import {
   makeTiktokVideoSearch,
   makeVideoId,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { ContentCategoryHashtags } from '@/pages/channel/tiktok/components/chapters/content/content-category-hashtags'
 import { ContentSearch } from '@/pages/channel/tiktok/components/chapters/content/content-search'
+import { ContentSection } from '@/pages/channel/tiktok/components/chapters/content/content-section'
 
 function videoId(sequence: number) {
   return makeVideoId('2026-04-03T12:00:00Z', sequence)
@@ -193,5 +198,200 @@ describe('TikTok category search', () => {
     await userEvent.click(screen.getByRole('button', { name: 'ver mais 2', hidden: true }))
 
     expect(within(list).getAllByRole('listitem')).toHaveLength(7)
+  })
+})
+
+function renderHashtags(study: Partial<TiktokPagesStudy>) {
+  const tiktokPages = makeTiktokPages({ posts: [], searches: [], profiles: [], insideVideos: [], ...study })
+
+  return renderTiktokRound(<ContentCategoryHashtags />, { data: { scriptVersion: 2, tiktokPages } })
+}
+
+describe('TikTok category hashtags', () => {
+  it('renders nothing for a round without saved pages', () => {
+    const { container } = renderTiktokRound(<ContentCategoryHashtags />)
+
+    expect(container).toBeEmptyDOMElement()
+  })
+
+  it('shows one box per search language and warns about the search left out', () => {
+    const posts = [post(1, 'ana', { hashtags: ['ata', 'ia'] }), post(2, 'bia', { hashtags: ['Ata'] })]
+
+    renderHashtags({ posts, searches: [search(19, posts), search(21, posts, 'pauta de reunião')] })
+
+    expect(screen.getByRole('heading', { name: 'Hashtags mais usadas' })).toBeInTheDocument()
+    expect(screen.getByText('nas legendas dos vídeos que aparecem nas buscas da categoria')).toBeInTheDocument()
+
+    const portuguese = screen.getByRole('region', { name: 'Buscas em português' })
+    const english = screen.getByRole('region', { name: 'Buscas em inglês' })
+
+    expect(within(portuguese).getAllByRole('listitem').map((item) => item.textContent)).toEqual([
+      '#ata em 2 dos 2 vídeos com hashtag',
+      '#ia em 1 dos 2 vídeos com hashtag',
+    ])
+
+    const absence = within(english).getByText('não coletado: nenhuma busca em inglês salva')
+
+    expect(absence).toHaveClass('italic', 'text-attention')
+    expect(screen.getByText('1 busca com termo diferente do roteiro fica fora destas contagens.')).toBeInTheDocument()
+    expect(screen.getByText('O idioma da busca não prova o país de quem publicou.')).toBeInTheDocument()
+  })
+})
+
+const NEW_ORDER = [
+  'conteudo-busca',
+  'conteudo-hashtags',
+  'leitura',
+  'temas',
+  'comunicacao',
+  'formatos',
+  'anuncios',
+  'conteudo-fora',
+]
+
+const NEW_LABELS = [
+  'Busca da categoria',
+  'Hashtags',
+  'Leitura curta',
+  'Temas',
+  'Comunicação',
+  'Formatos e resultado',
+  'Anúncios',
+  'Lido fora do TikTok',
+]
+
+function describedVideo(id: string, group = TiktokVideoGroup.WORK): TiktokDescribedVideo {
+  const [video] = makeTiktokRoundData().content.describedVideos
+
+  return { ...video, id, group, banned: null }
+}
+
+function renderChapter(content: Partial<TiktokRoundData['content']> = {}, data: Partial<TiktokRoundData> = {}) {
+  return renderTiktokRound(<ContentSection />, {
+    data: {
+      scriptVersion: 2,
+      tiktokPages: makeTiktokPages(),
+      content: { ...makeTiktokRoundData().content, ...content },
+      ...data,
+    },
+  })
+}
+
+function readPartIds() {
+  return [...document.querySelectorAll('[id]')].map((element) => element.id)
+}
+
+function readShortcuts() {
+  const navigation = screen.getByRole('navigation', { name: /^Partes/ })
+
+  return within(navigation).getAllByRole('button').map((button) => button.textContent)
+}
+
+function readSummary() {
+  return document.querySelector('#conteudo-fora summary')?.textContent
+}
+
+describe('TikTok content chapter with saved pages', () => {
+  it('orders the parts and the shortcuts from the search to what was read outside', () => {
+    renderChapter()
+
+    expect(screen.getByText('o que aparece na busca e o que há dentro dos vídeos')).toBeInTheDocument()
+    expect(readPartIds().filter((id) => NEW_ORDER.includes(id))).toEqual(NEW_ORDER)
+    expect(readShortcuts()).toEqual(NEW_LABELS)
+
+    const background = document.getElementById('conteudo-fora') as HTMLElement
+
+    for (const id of ['conteudo-videos', 'conteudo-vetados', 'conteudo-estudos']) {
+      expect(background).toContainElement(document.getElementById(id))
+    }
+  })
+
+  it('keeps what was read outside TikTok closed until its shortcut is used', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    renderChapter()
+
+    const background = document.getElementById('conteudo-fora') as HTMLDetailsElement
+
+    expect(background).not.toHaveAttribute('open')
+
+    await userEvent.click(screen.getByRole('button', { name: 'Lido fora do TikTok' }))
+
+    expect(background).toHaveAttribute('open')
+  })
+
+  it('sums up described videos, banned ones apart, and studies', () => {
+    const [study] = makeTiktokRoundData().content.studies
+
+    renderChapter({
+      describedVideos: [
+        describedVideo('a'),
+        describedVideo('b'),
+        describedVideo('c', TiktokVideoGroup.BANNED),
+      ],
+      studies: [study],
+    })
+
+    expect(readSummary()).toBe('Lido fora do TikTok: 2 vídeos descritos, 1 vetado e 1 estudo, sem formato vencedor')
+  })
+
+  it('does not claim there is no winning format without studies', () => {
+    renderChapter({
+      describedVideos: [
+        describedVideo('a'),
+        describedVideo('b', TiktokVideoGroup.BANNED),
+        describedVideo('c', TiktokVideoGroup.BANNED),
+      ],
+      studies: [],
+    })
+
+    expect(readSummary()).toBe('Lido fora do TikTok: 1 vídeo descrito, 2 vetados e 0 estudos')
+  })
+
+  it('places the studies at the end of the chapter in the formats warning', () => {
+    renderChapter()
+
+    expect(
+      screen.getByText(
+        'Nem a leitura abaixo nem os estudos publicados, no fim do capítulo, provam qual formato é melhor para o seu produto. Elas medem coisas diferentes e não se somam.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('hides the trending hashtags the new script does not collect', () => {
+    renderChapter({ hashtags: { brazil: [], abroad: [] } })
+
+    expect(screen.queryByRole('region', { name: 'Hashtags em alta: Brasil' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Hashtags em alta' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the trending hashtags when the round has any', () => {
+    const { evidence } = describedVideo('a')
+
+    renderChapter({ hashtags: { brazil: [], abroad: [{ tag: '#notes', note: 'em alta', evidence }] } })
+
+    expect(screen.getByRole('region', { name: 'Hashtags em alta: Exterior' })).toHaveTextContent('#notes')
+    expect(screen.getByRole('region', { name: 'Hashtags em alta: Brasil' })).toBeInTheDocument()
+  })
+
+  it('leaves a round without version as it was', () => {
+    renderChapter({ hashtags: { brazil: [], abroad: [] } }, { scriptVersion: undefined, tiktokPages: undefined })
+
+    expect(screen.queryByText('o que aparece na busca e o que há dentro dos vídeos')).not.toBeInTheDocument()
+    expect(readShortcuts()).toEqual([
+      'Vídeos reais',
+      'Vídeos vetados',
+      'Estudos',
+      'Leitura curta',
+      'Temas',
+      'Comunicação',
+      'Formatos e resultado',
+      'Anúncios e vídeos',
+    ])
+    expect(readPartIds()).not.toContain('conteudo-busca')
+    expect(readPartIds()).not.toContain('conteudo-hashtags')
+    expect(readPartIds()).not.toContain('conteudo-fora')
+    expect(readPartIds().indexOf('conteudo-estudos')).toBeLessThan(readPartIds().indexOf('leitura'))
+    expect(screen.getByRole('region', { name: 'Hashtags em alta: Brasil' })).toBeInTheDocument()
+    expect(screen.getByText(/os estudos publicados acima provam/)).toBeInTheDocument()
   })
 })

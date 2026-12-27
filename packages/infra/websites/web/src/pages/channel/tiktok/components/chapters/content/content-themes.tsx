@@ -8,6 +8,7 @@ import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair
 import { TallyList } from '@/pages/channel/tiktok/components/shared/tally-list'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { MARKETS } from '@/pages/channel/tiktok/utils/markets'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 import { tallySheets } from '@/pages/channel/tiktok/utils/tally-sheets'
@@ -15,6 +16,7 @@ import { tallySheets } from '@/pages/channel/tiktok/utils/tally-sheets'
 export function ContentThemes() {
   const { round } = useTiktokRound()
   const { themes, hashtags } = round.data.content
+  const showsHashtags = readTiktokPages(round.data) === null || MARKETS.some((market) => hashtags[market].length > 0)
   const evidences = MARKETS.flatMap((market) => {
     const searched = themes[market]
 
@@ -43,7 +45,9 @@ export function ContentThemes() {
         partir da ficha.
       </p>
       <ContentSearchedThemes />
-      <MarketPair title="Hashtags em alta">{(market) => <ContentHashtags market={market} />}</MarketPair>
+      {showsHashtags && (
+        <MarketPair title="Hashtags em alta">{(market) => <ContentHashtags market={market} />}</MarketPair>
+      )}
     </ChapterPart>
   )
 }
