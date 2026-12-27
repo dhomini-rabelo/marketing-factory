@@ -223,6 +223,29 @@ describe('instagram collection routes', () => {
     })
   })
 
+  it('completes a saved empty list of mentioned brands and then protects the names', async () => {
+    const target = await openTargetOfProject()
+    const code = 'DgFw8w-xrJD'
+    const post = makeFullPost(code)
+    const withBrands = (mentionedBrands: string[]) => ({
+      ...post,
+      facts: { ...post.facts, mentionedBrands },
+    })
+
+    const first = await sendPost(target, code, withBrands([]))
+    const completed = await sendPost(target, code, withBrands(['Fathom']))
+    const emptied = await sendPost<ErrorBody>(target, code, withBrands([]))
+    const replaced = await sendPost<ErrorBody>(target, code, withBrands(['Otter']))
+    const detail = await readPost(target, code)
+
+    expect(first.status).toBe(201)
+    expect(completed.status).toBe(200)
+    expect(completed.body.facts.mentionedBrands).toEqual(['Fathom'])
+    expect(emptied.status).toBe(409)
+    expect(replaced.status).toBe(409)
+    expect(detail.body.facts.mentionedBrands).toEqual(['Fathom'])
+  })
+
   it('refuses a value left out without the reason and saves nothing', async () => {
     const target = await openTargetOfProject()
     const code = 'DgFw8w-xrJD'

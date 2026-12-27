@@ -8,6 +8,7 @@ import { normalizeInstagramHandle } from '@domain/competitor-analysis/applicatio
 import { readMeasuredFields } from '@domain/competitor-analysis/application/validation/instagram-post'
 import type {
   InstagramPost,
+  InstagramPostFacts,
   InstagramPostTopic,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 
@@ -55,7 +56,10 @@ function completeStoredPost(stored: InstagramPost, incoming: InstagramPost) {
     incoming: readIdentity(incoming),
   })
   const { followers, publicPageViews, likes, comments, ...fixedFacts } = incoming.facts
-  const facts = mergeMeasuredFields({ stored: stored.facts, incoming: fixedFacts })
+  const facts = mergeMeasuredFields({
+    stored: releaseEmptyBrandList(stored.facts, fixedFacts.mentionedBrands),
+    incoming: fixedFacts,
+  })
   const claudeReading = mergeMeasuredFields({
     stored: stored.claudeReading,
     incoming: incoming.claudeReading,
@@ -102,6 +106,16 @@ function completeStoredPost(stored: InstagramPost, incoming: InstagramPost) {
       ...claudeReading.conflictingFields.map((field) => `claudeReading.${field}`),
     ],
   }
+}
+
+function releaseEmptyBrandList(
+  stored: InstagramPostFacts,
+  incomingBrands: string[] | null | undefined,
+): InstagramPostFacts {
+  const isStoredListEmpty = stored.mentionedBrands?.length === 0
+  const doesIncomingNameBrands = (incomingBrands?.length ?? 0) > 0
+
+  return isStoredListEmpty && doesIncomingNameBrands ? { ...stored, mentionedBrands: null } : stored
 }
 
 function readIdentity(post: InstagramPost) {

@@ -321,6 +321,38 @@ describe('SaveInstagramPostUseCase', () => {
     expect(postRepository.states).toEqual(stored)
   })
 
+  it('completes a saved empty list of mentioned brands with the brands noted later', async () => {
+    await save(delivery())
+
+    const { post } = await save(completion({ facts: { mentionedBrands: ['Fathom'] } }))
+
+    expect(post.facts.mentionedBrands).toEqual(['Fathom'])
+    expect(post.facts.captionHashtags).toEqual(['ainotetaker'])
+  })
+
+  it.each<[string, string[]]>([
+    ['another list', ['Otter']],
+    ['an empty list', []],
+  ])('refuses to replace saved mentioned brands with %s', async (_description, mentionedBrands) => {
+    await save(delivery({ facts: facts({ mentionedBrands: ['Fathom'] }) }))
+    const stored = postRepository.states
+
+    const fields = await conflictingFields(completion({ facts: { mentionedBrands } }))
+
+    expect(fields).toEqual(['facts.mentionedBrands'])
+    expect(postRepository.states).toEqual(stored)
+  })
+
+  it('keeps refusing to fill a saved empty list of caption hashtags', async () => {
+    await save(delivery({ facts: facts({ captionHashtags: [] }) }))
+
+    const fields = await conflictingFields(
+      completion({ facts: { captionHashtags: ['ainotetaker'] } }),
+    )
+
+    expect(fields).toEqual(['facts.captionHashtags'])
+  })
+
   const newNumbers = { followers: 60000, publicPageViews: 990000, likes: 55000, comments: 8200 }
 
   it('replaces the numbers and their dates with a later reading', async () => {
