@@ -19,6 +19,7 @@ import {
   TiktokStatementKind,
 } from '@domain/competitor-analysis'
 import { buildExampleAdQueries, buildExampleAds, buildExampleCategoryPages } from './seed-demo-tiktok-category'
+import { buildExampleSuggestions } from './seed-demo-tiktok-opportunities'
 import { buildExampleCreatorPages } from './seed-demo-tiktok-creators'
 import { buildExampleSearchPages, buildVideoId } from './seed-demo-tiktok-ugc'
 
@@ -849,10 +850,19 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
 
   const insideVideos = [...searchPages.insideVideos, ...categoryPages.insideVideos]
   const exampleItems = EXAMPLE_BRAND_PROFILES.map((profile) => profile.item)
+  const posts = [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts, ...creatorPages.posts]
+  const { content, opportunities } = addExampleAnnotations({ base, original: round, insideVideos })
+  const suggestions = buildExampleSuggestions({
+    ads: content.ads,
+    posts,
+    brandAccounts: EXAMPLE_BRAND_PROFILES.flatMap(({ account }) => account ?? []),
+    metric: round.opportunities.tests[0].metric,
+  })
 
   return {
     ...base,
-    ...addExampleAnnotations({ base, original: round, insideVideos }),
+    content,
+    opportunities: { ...opportunities, ...suggestions },
     creators: { ...base.creators, fromTool: creatorPages.fromTool },
     queries: [
       ...base.queries.filter(
@@ -866,7 +876,7 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
     tiktokPages: {
       pages: [...profilePages, ...searchPages.pages, ...categoryPages.pages, ...creatorPages.pages],
       profiles: [...EXAMPLE_BRAND_PROFILES, ...creatorPages.profiles],
-      posts: [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts, ...creatorPages.posts],
+      posts,
       searches: [...searchPages.searches, ...categoryPages.searches],
       insideVideos,
     },

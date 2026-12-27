@@ -1015,6 +1015,54 @@ describe('seed-demo script', () => {
         },
       )
 
+      it('suggests three formats, two creators and three tests marked as examples in --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const { formats, creatorsToContact, tests } = data.opportunities
+        expect(formats.map((format) => [format.title, format.conclusionId])).toEqual([
+          ['Demonstração na tela', 'c-2'],
+          ['Pessoa falando para a câmera', 'c-4'],
+          ['Carrossel de imagens', 'c-3'],
+        ])
+        expect(creatorsToContact.map((creator) => creator.title)).toEqual(['@exemplo.criador1', '@exemplo.criador2'])
+        expect([...formats, ...creatorsToContact, ...tests].map((suggestion) => suggestion.evidence)).toEqual(
+          Array(8).fill({ origin: 'example', statement: 'Sugestão inventada para mostrar a tela.' }),
+        )
+        const texts = [...formats, ...creatorsToContact].flatMap(({ reason, proof }) => [reason, proof])
+        expect(texts.filter((text) => !text.startsWith('Exemplo:') || /\d/.test(text))).toEqual([])
+        expect(tests.map((test) => [test.title, test.formatTitle])).toEqual(
+          formats.map((format) => [format.title, format.title]),
+        )
+        expect(tests.map(({ theme, tone, publications, from, accountHistory }) => ({ theme, tone, publications, from, accountHistory }))).toEqual(
+          Array(3).fill({
+            theme: 'ata e resumo sem trabalho',
+            tone: 'informal',
+            publications: 3,
+            from: { type: 'pain', id: 'x-4' },
+            accountHistory: null,
+          }),
+        )
+        const posts = data.tiktokPages?.posts ?? []
+        const brandAccounts = (data.tiktokPages?.profiles ?? []).flatMap((profile) =>
+          'brand' in profile.owner ? [profile.account] : [],
+        )
+        const describeSource = (id: string) => {
+          const ad = data.content.ads.find((candidate) => candidate.id === id)
+          if (ad) return `ad:${ad.market}`
+          const post = posts.find((candidate) => candidate.videoId === id)
+          if (!post) return 'unknown'
+          if (brandAccounts.includes(post.account)) return 'post:brand'
+          return post.brandMentions?.some((mention) => mention.about === 'yes') ? 'post:ugc' : 'post:other'
+        }
+        expect(tests.map((test) => test.inspiredByIds.map(describeSource))).toEqual([
+          ['ad:brazil', 'post:brand'],
+          ['post:ugc'],
+          ['post:brand'],
+        ])
+      })
+
       it('leaves the search themes out of the real --tiktok-paginas round', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
 
@@ -1022,6 +1070,7 @@ describe('seed-demo script', () => {
 
         const { data } = round
         expect(data.content.themes.brazil).toEqual({ missing: 'não coletados nesta rodada' })
+        expect(data.opportunities).toMatchObject({ formats: [], creatorsToContact: [], tests: [] })
         expect(round.missingQueries).toEqual(expect.arrayContaining([47, 48, 49, 50]))
         expect(data.notCollected).toEqual([
           {
