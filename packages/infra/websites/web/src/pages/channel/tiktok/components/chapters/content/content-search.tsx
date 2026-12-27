@@ -6,11 +6,8 @@ import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
-import {
-  describeSearchFinding,
-  listCategorySearches,
-  listSearchReadDays,
-} from '@/pages/channel/tiktok/utils/category-searches'
+import { listCategorySearches, listSearchReadDays } from '@/pages/channel/tiktok/utils/category-searches'
+import { describeSearchFinding } from '@/pages/channel/tiktok/utils/describe-category-searches'
 
 const COLUMNS = [
   { label: 'Busca', width: 240 },

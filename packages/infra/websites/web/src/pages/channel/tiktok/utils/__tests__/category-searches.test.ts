@@ -1,3 +1,4 @@
+import { describeSearchFinding } from '@/pages/channel/tiktok/utils/describe-category-searches'
 import { describe, expect, it } from 'vitest'
 import {
   TiktokAccountConfirmation,
@@ -15,7 +16,6 @@ import {
   makeVideoId,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import {
-  describeSearchFinding,
   listCategorySearches,
   listRepeatedAccounts,
   listSearchReadDays,

@@ -1,12 +1,12 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
 import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
+import { type CategorySearch } from '@/pages/channel/tiktok/utils/category-searches'
 import {
   describeBrand,
   summarizeSearchAccounts,
   summarizeSearchFormats,
-  type CategorySearch,
-} from '@/pages/channel/tiktok/utils/category-searches'
+} from '@/pages/channel/tiktok/utils/describe-category-searches'
 import { describeMedian } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
