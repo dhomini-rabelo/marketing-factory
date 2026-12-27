@@ -6,11 +6,15 @@ import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { describeContentCoverage, readContentCoverage } from '@/pages/channel/tiktok/utils/cross-reading'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
+import { isExample } from '@/pages/channel/tiktok/utils/round-values'
 
 const MISSING_LABELS: Record<TiktokGapMissing, string> = {
   [TiktokGapMissing.PROMISE]: 'falta promessa',
   [TiktokGapMissing.CONTENT]: 'falta conteúdo',
 }
+
+const ALL_EXAMPLE_TEXT = 'itens anotados inventados.'
+const PART_EXAMPLE_TEXT = 'parte dos itens anotados é inventada.'
 
 function ContentBase({ crossReadingId }: { crossReadingId: string }) {
   const { round } = useTiktokRound()
@@ -19,14 +23,16 @@ function ContentBase({ crossReadingId }: { crossReadingId: string }) {
   if (!row) return null
 
   const evidences = listAnnotatedItems(round.data, row.market).map((item) => item.evidence)
-  const itemsSource = readTiktokPages(round.data) === null ? 'nas ferramentas do TikTok' : 'no TikTok'
+  const hasSavedPages = readTiktokPages(round.data) !== null
+  const itemsSource = hasSavedPages ? 'no TikTok' : 'nas ferramentas do TikTok'
+  const isPartlyReal = hasSavedPages && !evidences.every(isExample)
 
   return (
     <>
       <p className="text-[11.5px] text-ink-3">
         Base: itens anotados {itemsSource}: {describeContentCoverage(readContentCoverage(round.data, row))}
       </p>
-      <ExampleLine evidences={evidences}>itens anotados inventados.</ExampleLine>
+      <ExampleLine evidences={evidences}>{isPartlyReal ? PART_EXAMPLE_TEXT : ALL_EXAMPLE_TEXT}</ExampleLine>
     </>
   )
 }

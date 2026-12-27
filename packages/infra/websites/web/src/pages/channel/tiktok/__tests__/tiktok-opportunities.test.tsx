@@ -668,3 +668,33 @@ describe('opportunities chapter: suggestions and tests', () => {
     expect(card.getAllByText('exemplo', { exact: true })).toHaveLength(2)
   })
 })
+
+describe('opportunities chapter of a round with saved pages: example warnings', () => {
+  function renderAnnotated(examples: boolean[]) {
+    renderOpportunities({
+      opportunities: { gaps: [makeGap({ missing: TiktokGapMissing.CONTENT })] },
+      ads: examples.map((example) =>
+        makeAdAbout('pricing', { evidence: makeTiktokAnnotationEvidence({ example }) }),
+      ),
+      tiktokPages: makeTiktokPages({ insideVideos: [] }),
+    })
+
+    return screen.getByRole('article', { name: 'nobody promises the next step' })
+  }
+
+  it('says only part is invented when example and real items are together', () => {
+    const gap = renderAnnotated([true, false])
+
+    expect(screen.getByText('Parte dos anúncios e vídeos anotados é de exemplo.')).toBeInTheDocument()
+    expect(screen.queryByText('Os anúncios e vídeos anotados são de exemplo.')).not.toBeInTheDocument()
+    expect(gap).toHaveTextContent('exemplo parte dos itens anotados é inventada.')
+    expect(gap).not.toHaveTextContent('itens anotados inventados')
+  })
+
+  it('keeps the warning about all of them when every item is an example', () => {
+    const gap = renderAnnotated([true, true])
+
+    expect(screen.getByText('Os anúncios e vídeos anotados são de exemplo.')).toBeInTheDocument()
+    expect(gap).toHaveTextContent('exemplo itens anotados inventados.')
+  })
+})
