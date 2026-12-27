@@ -18,6 +18,7 @@ import { setCompetitorsApproval } from '@infra/http/routes/competitor/set-compet
 import { getDocument } from '@infra/http/routes/document/get-document'
 import { listDocuments } from '@infra/http/routes/document/list-documents'
 import { saveDocument } from '@infra/http/routes/document/save-document'
+import { getInstagramBrandSheet } from '@infra/http/routes/instagram/get-brand-sheet'
 import { getInstagramCollection } from '@infra/http/routes/instagram/get-collection'
 import { getInstagramLibrary } from '@infra/http/routes/instagram/get-library'
 import { getInstagramPost } from '@infra/http/routes/instagram/get-post'
@@ -100,6 +101,10 @@ app.put(
 app.get(
   '/projects/:id/channels/instagram/collections/:collectionId/external-pages',
   listInstagramExternalPages,
+)
+app.get(
+  '/projects/:id/channels/instagram/collections/:collectionId/competitors/:competitorId/sheet',
+  getInstagramBrandSheet,
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/library', getInstagramLibrary)
 app.get('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', getInstagramPost)

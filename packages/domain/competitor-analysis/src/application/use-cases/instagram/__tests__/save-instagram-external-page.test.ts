@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createID } from '@domain/base'
 import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
+import { makeCompetitor } from '@domain/competitor-analysis/application/__tests__/factories/competitor'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
+import { InMemoryCompetitorRepository } from '@domain/competitor-analysis/application/__tests__/repositories/competitor'
 import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
 import { InMemoryInstagramExternalPageRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-external-page'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
@@ -17,6 +19,7 @@ import {
   InstagramExternalExcerptKind,
   InstagramExternalMarket,
   InstagramExternalPageKind,
+  InstagramSheetField,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-external-page'
 import { FieldErrorCode, FieldsValidationError, Project } from '@domain/projects'
 
@@ -59,6 +62,7 @@ describe('SaveInstagramExternalPageUseCase', () => {
   let projectRepository: InMemoryProjectRepository
   let collectionRepository: InMemoryInstagramCollectionRepository
   let pageRepository: InMemoryInstagramExternalPageRepository
+  let competitorRepository: InMemoryCompetitorRepository
   let project: Project
   let collection: InstagramCollection
   let sut: SaveInstagramExternalPageUseCase
@@ -106,6 +110,7 @@ describe('SaveInstagramExternalPageUseCase', () => {
     projectRepository = new InMemoryProjectRepository()
     collectionRepository = new InMemoryInstagramCollectionRepository()
     pageRepository = new InMemoryInstagramExternalPageRepository()
+    competitorRepository = new InMemoryCompetitorRepository()
     project = makeProject()
     projectRepository.items.push(project)
     collection = makeInstagramCollection({ projectId: project.id })
@@ -114,6 +119,7 @@ describe('SaveInstagramExternalPageUseCase', () => {
       project: projectRepository,
       instagramCollection: collectionRepository,
       instagramExternalPage: pageRepository,
+      competitor: competitorRepository,
     })
   })
 
@@ -128,7 +134,7 @@ describe('SaveInstagramExternalPageUseCase', () => {
       kind: InstagramExternalPageKind.STUDY,
       publisher: 'Example Research',
       unavailableReason: null,
-      facts: [fact()],
+      facts: [fact({ brand: null })],
       notMeasured: {},
     })
     expect(pageRepository.pages).toEqual([page])
@@ -443,5 +449,91 @@ describe('SaveInstagramExternalPageUseCase', () => {
       response: { code: 'PROJECT_NOT_FOUND' },
     })
     expect(pageRepository.pages).toEqual([])
+  })
+
+  describe('brand of a fact', () => {
+    const brand = (competitorId: string, fields = [InstagramSheetField.PRICE]) => ({
+      competitorId,
+      fields,
+    })
+    const addCompetitor = (name: string, projectId = project.id) => {
+      const competitor = makeCompetitor({ name, projectId })
+
+      competitorRepository.items.push(competitor)
+
+      return competitor.id.toValue()
+    }
+    const storedBrand = () => pageRepository.pages[0]?.facts[0]?.brand
+
+    it('keeps the brand of a fact with each sheet field once', async () => {
+      const competitorId = addCompetitor('Fathom')
+      const fields = [InstagramSheetField.PRICE, InstagramSheetField.PRICE]
+
+      await save(delivery({ facts: [fact({ brand: brand(competitorId, fields) })] }))
+
+      expect(storedBrand()).toEqual(brand(competitorId))
+    })
+
+    it('completes a fact saved without a brand', async () => {
+      const competitorId = addCompetitor('Fathom')
+      await save(delivery())
+
+      const { wasCreated } = await save(
+        delivery({ facts: [fact({ brand: brand(competitorId) })] }),
+      )
+
+      expect(wasCreated).toBe(false)
+      expect(storedBrand()).toEqual(brand(competitorId))
+    })
+
+    it('keeps the saved brand when it arrives again or does not arrive', async () => {
+      const competitorId = addCompetitor('Fathom')
+      const branded = delivery({ facts: [fact({ brand: brand(competitorId) })] })
+      await save(branded)
+
+      await save(branded)
+      await save(delivery({ facts: [fact({ brand: null })] }))
+
+      expect(storedBrand()).toEqual(brand(competitorId))
+    })
+
+    it('adds the new sheet fields of the same brand', async () => {
+      const competitorId = addCompetitor('Fathom')
+      await save(delivery({ facts: [fact({ brand: brand(competitorId) })] }))
+
+      await save(
+        delivery({
+          facts: [fact({ brand: brand(competitorId, [InstagramSheetField.FREE_PLAN]) })],
+        }),
+      )
+
+      expect(storedBrand()?.fields).toEqual([
+        InstagramSheetField.PRICE,
+        InstagramSheetField.FREE_PLAN,
+      ])
+    })
+
+    it('refuses another brand for a saved fact', async () => {
+      const first = addCompetitor('Fathom')
+      const second = addCompetitor('Otter')
+      await save(delivery({ facts: [fact({ brand: brand(first) })] }))
+
+      const fields = await conflictingFields(delivery({ facts: [fact({ brand: brand(second) })] }))
+
+      expect(fields).toEqual(['facts.reach.brand'])
+      expect(storedBrand()?.competitorId).toBe(first)
+    })
+
+    it('refuses the brand of another project', async () => {
+      const competitorId = addCompetitor('Fathom', createID())
+
+      const issues = await refusedIssues(
+        delivery({ facts: [fact({ brand: brand(competitorId) })] }),
+      )
+
+      expect(issues).toEqual([
+        { field: 'facts[0].brand.competitorId', code: FieldErrorCode.INVALID_OPTION },
+      ])
+    })
   })
 })

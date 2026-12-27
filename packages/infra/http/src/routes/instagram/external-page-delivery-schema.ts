@@ -4,6 +4,7 @@ import {
   InstagramExternalExcerptKind,
   InstagramExternalMarket,
   InstagramExternalPageKind,
+  InstagramSheetField,
 } from '@domain/competitor-analysis'
 import { instantSchema, nameSchema } from '@infra/http/routes/instagram/instagram-schemas'
 
@@ -20,10 +21,16 @@ const MAX_PUBLISHED_AT = 100
 const MAX_QUESTION_ID = 10
 const MAX_REASON_FIELD = 150
 const MAX_REASON = 300
+const MAX_COMPETITOR_ID = 200
 
 function makeOptionalTextSchema(maxLength: number) {
   return z.string().max(maxLength).nullable().optional()
 }
+
+const brandSchema = z.strictObject({
+  competitorId: nameSchema.max(MAX_COMPETITOR_ID),
+  fields: z.array(z.enum(InstagramSheetField)).min(1),
+})
 
 const factSchema = z.strictObject({
   id: nameSchema.max(MAX_FACT_ID),
@@ -36,6 +43,7 @@ const factSchema = z.strictObject({
   market: z.enum(InstagramExternalMarket).nullable().optional(),
   isSelfDeclared: z.boolean().nullable().optional(),
   questionIds: z.array(z.string().max(MAX_QUESTION_ID)).max(INSTAGRAM_QUESTION_IDS.length),
+  brand: brandSchema.nullable().optional(),
 })
 
 export const instagramExternalPageDeliverySchema = z.strictObject({

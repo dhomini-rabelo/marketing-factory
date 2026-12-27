@@ -6,6 +6,7 @@ import type {
 } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-external-page/instagram-external-page-delivery'
 import type {
   InstagramExternalFact,
+  InstagramExternalFactBrand,
   InstagramExternalPage,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-external-page'
 
@@ -39,5 +40,10 @@ function buildFact(fact: InstagramExternalFactDelivery): InstagramExternalFact {
     market: fact.market ?? null,
     isSelfDeclared: fact.isSelfDeclared ?? null,
     questionIds: [...new Set(fact.questionIds)],
+    brand: buildBrand(fact.brand ?? null),
   }
+}
+
+function buildBrand(brand: InstagramExternalFactBrand | null): InstagramExternalFactBrand | null {
+  return brand && { competitorId: brand.competitorId, fields: [...new Set(brand.fields)] }
 }

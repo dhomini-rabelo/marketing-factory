@@ -128,6 +128,23 @@ function checkFact(input: {
   ]
 }
 
+export function checkInstagramExternalFactBrands(input: {
+  facts: InstagramExternalFact[]
+  competitorIds: string[]
+}): void {
+  validateFieldIssues(
+    input.facts.map((fact, position) =>
+      fact.brand
+        ? checkOption({
+            field: `facts[${position}].brand.competitorId`,
+            value: fact.brand.competitorId,
+            options: input.competitorIds,
+          })
+        : null,
+    ),
+  )
+}
+
 function checkRepeatedIds(facts: InstagramExternalFact[]): (FieldIssue | null)[] {
   const ids = facts.map((fact) => fact.id)
 

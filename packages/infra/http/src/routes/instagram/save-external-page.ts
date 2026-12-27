@@ -3,6 +3,7 @@ import { SaveInstagramExternalPageUseCase } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import { InstagramExternalPagePresenter } from '@infra/http/presenters/instagram-external-page-presenter'
 import {
+  competitorRepository,
   instagramCollectionRepository,
   instagramExternalPageRepository,
   projectRepository,
@@ -12,6 +13,7 @@ import { instagramCollectionParamsSchema } from '@infra/http/routes/instagram/in
 
 const saveInstagramExternalPageUseCase = new SaveInstagramExternalPageUseCase({
   project: projectRepository,
+  competitor: competitorRepository,
   instagramCollection: instagramCollectionRepository,
   instagramExternalPage: instagramExternalPageRepository,
 })

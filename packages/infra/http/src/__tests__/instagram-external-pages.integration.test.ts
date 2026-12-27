@@ -22,6 +22,7 @@ const fact = {
   market: 'abroad',
   isSelfDeclared: false,
   questionIds: ['3.1'],
+  brand: null,
 }
 
 const secondFact = {

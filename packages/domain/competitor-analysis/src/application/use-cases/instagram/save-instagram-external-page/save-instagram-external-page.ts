@@ -6,10 +6,14 @@ import { buildInstagramExternalPage } from '@domain/competitor-analysis/applicat
 import type { InstagramExternalPageDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-external-page/instagram-external-page-delivery'
 import { mergeInstagramExternalPage } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-external-page/merge-instagram-external-page'
 import {
+  checkInstagramExternalFactBrands,
   validateInstagramExternalPage,
   validateInstagramExternalPageDelivery,
 } from '@domain/competitor-analysis/application/validation/instagram-external-page'
-import type { InstagramExternalPage } from '@domain/competitor-analysis/enterprise/entities/instagram-external-page'
+import type {
+  InstagramExternalFact,
+  InstagramExternalPage,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-external-page'
 
 interface Payload {
   projectId: string
@@ -23,7 +27,7 @@ export class SaveInstagramExternalPageUseCase implements UseCase<Payload, Respon
   constructor(
     private readonly repos: Pick<
       CompetitorAnalysisRepos,
-      'project' | 'instagramCollection' | 'instagramExternalPage'
+      'project' | 'competitor' | 'instagramCollection' | 'instagramExternalPage'
     >,
   ) {}
 
@@ -42,8 +46,21 @@ export class SaveInstagramExternalPageUseCase implements UseCase<Payload, Respon
     })
 
     validateInstagramExternalPageDelivery(delivered)
+    await this.checkBrands({ projectId, facts: delivered.facts })
 
     return this.savePage(delivered)
+  }
+
+  private async checkBrands(input: {
+    projectId: ID
+    facts: InstagramExternalFact[]
+  }): Promise<void> {
+    const competitors = await this.repos.competitor.listByProject(input.projectId)
+
+    checkInstagramExternalFactBrands({
+      facts: input.facts,
+      competitorIds: competitors.map((competitor) => competitor.id.toValue()),
+    })
   }
 
   private async savePage(delivered: InstagramExternalPage): Promise<Response> {

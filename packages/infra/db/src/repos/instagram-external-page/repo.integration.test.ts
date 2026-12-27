@@ -7,6 +7,7 @@ import {
   InstagramExternalPage,
   InstagramExternalPageKind,
   InstagramOpenedBy,
+  InstagramSheetField,
 } from '@domain/competitor-analysis'
 import { Project, ProjectPhase, ProjectPlatform } from '@domain/projects'
 import { createTempDatabase, TempDatabase } from '@infra/db/__tests__/temp-database'
@@ -62,6 +63,7 @@ describe('SqliteInstagramExternalPageRepository', () => {
         market: InstagramExternalMarket.BOTH,
         isSelfDeclared: false,
         questionIds: ['4.2', '5.3'],
+        brand: { competitorId: 'fathom', fields: [InstagramSheetField.PRICE] },
       },
       {
         id: 'study-price',
@@ -74,6 +76,7 @@ describe('SqliteInstagramExternalPageRepository', () => {
         market: null,
         isSelfDeclared: null,
         questionIds: [],
+        brand: null,
       },
     ],
     notMeasured: { 'facts.study-price.market': 'not said' },
@@ -96,6 +99,15 @@ describe('SqliteInstagramExternalPageRepository', () => {
     await sut.save(page)
 
     expect(await sut.find(page)).toEqual(page)
+  })
+
+  it('reads a fact saved before the brand existed as without brand', async () => {
+    const facts = buildPage().facts.map((fact) => ({ ...fact, brand: undefined }))
+    await sut.save(buildPage({ facts: facts as unknown as InstagramExternalPage['facts'] }))
+
+    const page = await sut.find(buildPage())
+
+    expect(page?.facts.map((fact) => fact.brand)).toEqual([null, null])
   })
 
   it('reads back a page that did not open', async () => {

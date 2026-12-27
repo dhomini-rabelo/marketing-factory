@@ -22,6 +22,7 @@ export function makeInstagramExternalFact(
     market: InstagramExternalMarket.ABROAD,
     isSelfDeclared: false,
     questionIds: ['1.2'],
+    brand: null,
     ...overrides,
   }
 }

@@ -22,6 +22,23 @@ export enum InstagramExternalMarket {
   BOTH = 'both',
 }
 
+export enum InstagramSheetField {
+  SITE = 'site',
+  PRICE = 'price',
+  FREE_PLAN = 'free-plan',
+  DECLARED_USE = 'declared-use',
+  CHROME_EXTENSION = 'chrome-extension',
+  APP_STORE = 'app-store',
+  TRUSTPILOT = 'trustpilot',
+  COMMISSION = 'commission',
+  CREATOR_PAY = 'creator-pay',
+}
+
+export interface InstagramExternalFactBrand {
+  competitorId: string
+  fields: InstagramSheetField[]
+}
+
 export interface InstagramExternalFact {
   id: string
   statement: string
@@ -33,6 +50,7 @@ export interface InstagramExternalFact {
   market: InstagramExternalMarket | null
   isSelfDeclared: boolean | null
   questionIds: string[]
+  brand: InstagramExternalFactBrand | null
 }
 
 export interface InstagramExternalPage {

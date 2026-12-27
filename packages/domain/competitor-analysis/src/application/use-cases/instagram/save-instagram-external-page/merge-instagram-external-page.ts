@@ -5,6 +5,7 @@ import {
 import { readInstagramExternalFactFields } from '@domain/competitor-analysis/application/validation/instagram-external-page'
 import type {
   InstagramExternalFact,
+  InstagramExternalFactBrand,
   InstagramExternalPage,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-external-page'
 
@@ -72,17 +73,38 @@ function mergeFacts(
       return
     }
 
-    const { questionIds, ...content } = incoming
+    const { questionIds, brand, ...content } = incoming
     const merge = mergeMeasuredFields<InstagramExternalFact>({ stored: saved, incoming: content })
+
+    const brandMerge = mergeBrand(saved.brand, brand)
+    const conflicts = brandMerge.isOtherBrand
+      ? [...merge.conflictingFields, 'brand']
+      : merge.conflictingFields
 
     facts.set(incoming.id, {
       ...merge.merged,
       questionIds: [...new Set([...saved.questionIds, ...questionIds])],
+      brand: brandMerge.brand,
     })
-    conflictingFields.push(
-      ...merge.conflictingFields.map((field) => `facts.${incoming.id}.${field}`),
-    )
+    conflictingFields.push(...conflicts.map((field) => `facts.${incoming.id}.${field}`))
   })
 
   return { facts: [...facts.values()], conflictingFields }
+}
+
+function mergeBrand(
+  saved: InstagramExternalFactBrand | null,
+  delivered: InstagramExternalFactBrand | null,
+): { brand: InstagramExternalFactBrand | null; isOtherBrand: boolean } {
+  if (!saved || !delivered) {
+    return { brand: saved ?? delivered, isOtherBrand: false }
+  }
+
+  if (saved.competitorId !== delivered.competitorId) {
+    return { brand: saved, isOtherBrand: true }
+  }
+
+  const fields = [...new Set([...saved.fields, ...delivered.fields])]
+
+  return { brand: { competitorId: saved.competitorId, fields }, isOtherBrand: false }
 }

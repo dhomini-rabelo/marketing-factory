@@ -5,6 +5,7 @@ import {
   InstagramExternalMarket,
   InstagramExternalPage,
   InstagramExternalPageKind,
+  InstagramSheetField,
 } from '@domain/competitor-analysis'
 import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
@@ -20,8 +21,11 @@ type StoredExternalPageData = {
   kind: string
   publisher: string | null
   unavailableReason: string | null
-  facts: InstagramExternalFact[]
+  facts: StoredExternalFact[]
 }
+
+type StoredExternalFact = Omit<InstagramExternalFact, 'brand'> &
+  Partial<Pick<InstagramExternalFact, 'brand'>>
 
 export class InstagramExternalPageMapper {
   static toDomain(record: InstagramExternalPageRecord): InstagramExternalPage {
@@ -38,6 +42,7 @@ export class InstagramExternalPageMapper {
         ...fact,
         excerptKind: toEnumMember(InstagramExternalExcerptKind, fact.excerptKind),
         market: fact.market === null ? null : toEnumMember(InstagramExternalMarket, fact.market),
+        brand: toBrand(fact.brand ?? null),
       })),
       notMeasured: JSON.parse(record.notMeasured) as Record<string, string>,
     }
@@ -54,4 +59,13 @@ export class InstagramExternalPageMapper {
       notMeasured: JSON.stringify(notMeasured),
     }
   }
+}
+
+function toBrand(brand: InstagramExternalFact['brand']): InstagramExternalFact['brand'] {
+  return (
+    brand && {
+      competitorId: brand.competitorId,
+      fields: brand.fields.map((field) => toEnumMember(InstagramSheetField, field)),
+    }
+  )
 }
