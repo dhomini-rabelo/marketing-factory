@@ -29,12 +29,19 @@ export function describeUnreadWindow(reading: ProfileReading): string {
   return `lido desde ${formatDayMonth(oldestUnpinned.day)}`
 }
 
+function describeLastPostDay(day: number, readDay: number): string {
+  const readYear = formatDay(readDay).slice(-'AAAA'.length)
+
+  return formatDay(day).endsWith(readYear) ? formatDayMonth(day) : formatDay(day)
+}
+
 export function describeStillness(rhythm: PostingRhythm): string {
   const stillness = '0 posts em 84 dias'
 
   if (rhythm.lastPost === null || rhythm.daysWithoutPost === null) return stillness
 
-  const lastDay = formatDayMonth(rhythm.lastPost.day)
+  const readDay = rhythm.last84Days.lastDay + 1
+  const lastDay = describeLastPostDay(rhythm.lastPost.day, readDay)
   const stoppedFor = formatCount(rhythm.daysWithoutPost, 'dia', 'dias')
 
   return `${stillness}, último em ${lastDay}, parada há ${stoppedFor}`

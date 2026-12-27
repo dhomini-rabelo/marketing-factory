@@ -99,6 +99,21 @@ describe('reading descriptions', () => {
     )
   })
 
+  it('adds the year when the last post is from another year than the reading', () => {
+    expect(describeStillness(findMeasuredBrand('Fireflies').rhythm)).toBe(
+      '0 posts em 84 dias, último em 07/03/2024, parada há 1.021 dias',
+    )
+  })
+
+  it('takes the year of the reading, not of the eve, on a reading of the first day of the year', () => {
+    const { rhythm } = findMeasuredBrand('MeetGeek')
+    const readOnNewYear = { firstDay: 20_735, lastDay: 20_818, count: 0 }
+
+    expect(describeStillness({ ...rhythm, last84Days: readOnNewYear })).toBe(
+      '0 posts em 84 dias, último em 28/05/2026, parada há 209 dias',
+    )
+  })
+
   it('writes one day in the singular and only the count without a last post', () => {
     const { rhythm } = findMeasuredBrand('MeetGeek')
 
