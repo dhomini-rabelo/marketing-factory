@@ -1,10 +1,10 @@
 import { AdsSheetDetail } from '@/pages/channel/tiktok/components/chapters/content/ads-sheet-detail'
+import { ABSENCE_CLASSES } from '@/pages/channel/tiktok/components/chapters/content/content-class-names'
 import type { InsideVideoReading } from '@/pages/channel/tiktok/utils/inside-videos'
 import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 
 const SHOWN_QUESTIONS = 5
-const ABSENCE_CLASSES = 'italic text-attention'
 
 export function ContentInsideDetail({ video }: { video: InsideVideoReading }) {
   const { inside, post, item } = video

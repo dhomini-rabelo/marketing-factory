@@ -1,4 +1,5 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
+import { ABSENCE_CLASSES } from '@/pages/channel/tiktok/components/chapters/content/content-class-names'
 import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import { type CategorySearch } from '@/pages/channel/tiktok/utils/category-searches'
@@ -11,7 +12,6 @@ import { describeMedian } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
 
-const ABSENCE_CLASSES = 'italic text-attention'
 const CELL_CLASSES = 'py-2 pr-2 align-top'
 const VALUE_COLUMNS = ['who', 'formats', 'views']
 

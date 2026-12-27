@@ -1,4 +1,5 @@
 import type { TiktokValue } from '@/api/models/tiktok-round-data'
+import { ABSENCE_CLASSES } from '@/pages/channel/tiktok/components/chapters/content/content-class-names'
 import { ContentInsideDetail } from '@/pages/channel/tiktok/components/chapters/content/content-inside-detail'
 import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
 import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
@@ -11,8 +12,6 @@ import { describeDisclosure, PaidDisclosure } from '@/pages/channel/tiktok/utils
 import { readPostSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
 import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { isMissing, readListed } from '@/pages/channel/tiktok/utils/round-values'
-
-const ABSENCE_CLASSES = 'italic text-attention'
 
 export function ContentInsideRow({ video }: { video: InsideVideoReading }) {
   const { inside, post, origin, disclosure, item } = video
