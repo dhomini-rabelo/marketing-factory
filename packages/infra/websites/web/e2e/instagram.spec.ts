@@ -8,6 +8,7 @@ import {
   saveInstagramPostViaApi,
   saveInstagramSessionViaApi,
 } from '@e2e/helpers/instagram-api'
+import { createInstagramComparisonsDemoProjectViaApi } from '@e2e/helpers/instagram-comparisons-api'
 import {
   approveCompetitorsViaApi,
   createProjectViaApi,
@@ -21,6 +22,10 @@ import {
   INSTAGRAM_DEMO_CODES,
   INSTAGRAM_DEMO_PAGES,
 } from '../../../http/scripts/seed-demo-instagram'
+import {
+  INSTAGRAM_COMPARISONS_DEMO_PAGE_URL,
+  INSTAGRAM_COMPARISONS_DEMO_SUBJECT,
+} from '../../../http/scripts/seed-demo-instagram-comparisons'
 
 const COMPETITOR_NAME = 'Fireflies'
 const COMPETITOR_HANDLE = 'fireflies_ai'
@@ -324,9 +329,177 @@ test('filtra o acervo pelos posts da resposta 5.1 e limpa o filtro', async ({ pa
   await expect(library.getByText(/^4 posts reais em /)).toBeVisible()
 })
 
+test('mostra na 5.3 o que aparece mais entre os melhores e abre o acervo pela abertura', async ({ page, request }) => {
+  await openInstagramComparisonsDemo(page, request)
+  const comparison = findComparison(page, '5.3')
+
+  await expect(
+    comparison.getByText('20 vídeos de marca comparáveis (20 assistidos): 6 entre os melhores e 14 entre os comuns.'),
+  ).toBeVisible()
+  await expect(
+    comparison.getByText(
+      'abertura pergunta: aparece mais entre os melhores. 5 de 6 entre os melhores, 2 de 14 entre os comuns. Resultado típico: 2,6 vezes o normal. 4 de 7 são da Ata Clara.',
+    ),
+  ).toBeVisible()
+  const openings = comparison.getByRole('table', { name: 'Como os vídeos abrem' })
+  await expect(openings.getByRole('row', { name: /^pergunta / })).toContainText(
+    '7 vídeos · 5 de 6 entre os melhores · 2 de 14 entre os comuns · 2,6 vezes o normal',
+  )
+  await expect(openings.getByText('Ata Clara: 4 · Nota Viva: 3')).toBeVisible()
+
+  await openings.getByRole('button', { name: 'abertura pergunta: ver os 7 posts no acervo' }).click()
+
+  const library = page.getByRole('region', { name: 'Acervo de posts por tema' })
+  await expect(library.getByText('7 posts com este filtro')).toBeVisible()
+  await expect(library.getByRole('button', { name: 'abrir o post' })).toHaveCount(7)
+})
+
+test('compara na 5.2 os vídeos com e sem produto', async ({ page, request }) => {
+  await openInstagramComparisonsDemo(page, request)
+  const table = findComparison(page, '5.2').getByRole('table', { name: 'Vídeos com e sem o produto' })
+
+  for (const name of [
+    'sem produto 6 2 0,6 (5 vídeos) 10 (6 vídeos) não dá para dizer (0 comentários lidos)',
+    'produto só no fim 5 1 0,8 (5 vídeos) 20 (5 vídeos) não dá para dizer (0 comentários lidos)',
+    'produto antes do fim 11 3 1,8 (10 vídeos) 30 (11 vídeos) 40% (8 de 20 lidos)',
+  ]) {
+    await expect(table.getByRole('row', { name, exact: true })).toBeVisible()
+  }
+})
+
+test('separa na 5.5 português e inglês, com exemplo por linha', async ({ page, request }) => {
+  await openInstagramComparisonsDemo(page, request)
+  const comparison = findComparison(page, '5.5')
+  const languages = [
+    {
+      heading: 'Em português: 11 posts lidos do acervo e das marcas',
+      table: 'Posts em português',
+      rows: [
+        'formato vídeo 10 de 10 posts de marca',
+        'tom humor 6 de 11 vídeos assistidos',
+        'tom didático 5 de 11 vídeos assistidos',
+        'tipo de vídeo encenação 5 de 11 vídeos assistidos',
+        'tipo de vídeo demonstração 5 de 11 vídeos assistidos',
+        'tipo de vídeo pessoa falando para a câmera 1 de 11 vídeos assistidos',
+        'quem aparece uma pessoa 11 de 11 vídeos assistidos',
+      ],
+    },
+    {
+      heading: 'Em inglês: 11 posts lidos do acervo e das marcas',
+      table: 'Posts em inglês',
+      rows: [
+        'formato vídeo 10 de 10 posts de marca',
+        'tom didático 5 de 11 vídeos assistidos',
+        'tom comercial 5 de 11 vídeos assistidos',
+        'tom inspirador 1 de 11 vídeos assistidos',
+        'tipo de vídeo tutorial 5 de 11 vídeos assistidos',
+        'tipo de vídeo demonstração 5 de 11 vídeos assistidos',
+        'tipo de vídeo depoimento 1 de 11 vídeos assistidos',
+        'quem aparece uma pessoa 11 de 11 vídeos assistidos',
+      ],
+    },
+  ]
+
+  for (const language of languages) {
+    await expect(comparison.getByText(language.heading)).toBeVisible()
+    const table = comparison.getByRole('table', { name: language.table })
+    const examples = table.getByRole('link', { name: 'ver post ↗' })
+    await expect(examples).toHaveCount(language.rows.length)
+    for (const row of language.rows) {
+      await expect(
+        table.getByRole('row', { name: `${row} ver post ↗`, exact: true }).getByRole('link'),
+      ).toHaveAttribute('href', /^https:\/\/www\.instagram\.com\/reel\/[\w-]+\/$/)
+    }
+  }
+})
+
+test('mostra na 7.1 o assunto com pouca oferta e na 7.2 a abertura cheia', async ({ page, request }) => {
+  await openInstagramComparisonsDemo(page, request)
+  const scarce = findComparison(page, '7.1')
+  const gap = scarce.getByRole('list', { name: 'Assuntos com pouca oferta' }).getByRole('listitem')
+
+  await expect(gap).toHaveCount(1)
+  for (const text of [
+    INSTAGRAM_COMPARISONS_DEMO_SUBJECT,
+    'Procura: 5 menções em 2 fontes',
+    'Oferta: 1 de 22 posts do acervo',
+    'Quem já trata: @rita.atas.demo',
+    'Resultado típico: poucos posts para concluir',
+  ]) {
+    await expect(gap).toContainText(text)
+  }
+  const page3Mentions = gap.getByRole('paragraph').filter({ hasText: '3 menções' })
+  await expect(page3Mentions.getByRole('link', { name: 'ver página ↗' })).toHaveAttribute(
+    'href',
+    INSTAGRAM_COMPARISONS_DEMO_PAGE_URL,
+  )
+  await expect(scarce.getByText('22 de 22 posts do acervo com assunto anotado')).toBeVisible()
+
+  const crowded = findComparison(page, '7.2')
+  await expect(
+    crowded.getByRole('table', { name: 'Assuntos e aberturas cheios' }).getByRole('row', {
+      name: 'problema do público abertura Recaply, Meetloop, Nota Viva, Ata Clara 8 0,8',
+      exact: true,
+    }),
+  ).toBeVisible()
+
+  await crowded.getByRole('button', { name: 'abertura problema do público: ver os 8 posts no acervo' }).click()
+
+  const library = page.getByRole('region', { name: 'Acervo de posts por tema' })
+  await expect(library.getByText('8 posts com este filtro')).toBeVisible()
+  await expect(library.getByRole('button', { name: 'abrir o post' })).toHaveCount(8)
+})
+
+test('com a demonstração pequena, diz o que falta em cada comparação sem tabela vazia', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+
+  const product = findComparison(page, '5.2')
+  for (const name of [
+    'sem produto 0 0 poucos posts para concluir poucos posts para concluir não dá para dizer (0 comentários lidos)',
+    'produto antes do fim 4 3 poucos posts para concluir poucos posts para concluir não dá para dizer (2 comentários lidos)',
+  ]) {
+    await expect(product.getByRole('row', { name, exact: true })).toBeVisible()
+  }
+  await expect(
+    findComparison(page, '5.3').getByText(
+      'Poucos posts para concluir: 0 melhores e 0 comuns entre 0 vídeos de marca comparáveis (1 assistido). São precisos 5 de cada.',
+    ),
+  ).toBeVisible()
+  const languages = findComparison(page, '5.5')
+  await expect(languages.getByText('Em português: 2 posts lidos do acervo e das marcas')).toBeVisible()
+  await expect(languages.getByText('Em inglês: 2 posts lidos do acervo e das marcas')).toBeVisible()
+  const scarce = findComparison(page, '7.1')
+  await expect(scarce.getByText('Nenhum espaço vazio com evidência suficiente.')).toBeVisible()
+  await expect(scarce.getByRole('list', { name: 'Assuntos mais próximos' }).getByRole('listitem')).toHaveText([
+    'gravação: tem 1 menção, são precisas 5; tem 1 fonte, são precisas 2; o acervo tem menos de 20 posts',
+    'pedido do passo a passo: tem 1 menção, são precisas 5; tem 1 fonte, são precisas 2; o acervo tem menos de 20 posts',
+  ])
+  await expect(scarce.getByText('4 de 4 posts do acervo com assunto anotado')).toBeVisible()
+  await expect(
+    findComparison(page, '7.2').getByText(
+      'Poucos posts para concluir: 0 vídeos de marca comparáveis; 0 com assunto e 0 com abertura anotados.',
+    ),
+  ).toBeVisible()
+
+  const tables = page.getByRole('group', { name: /^Conta do app da pergunta/ }).getByRole('table')
+  await expect(tables).toHaveCount(4)
+  for (const table of await tables.all()) {
+    await expect(table.locator('tbody tr')).not.toHaveCount(0)
+  }
+})
+
 async function openInstagramDemo(page: Page, request: APIRequestContext): Promise<void> {
   const project = await createInstagramDemoProjectViaApi(request)
   await page.goto(`/projects/${project.id}/channels/instagram`)
+}
+
+async function openInstagramComparisonsDemo(page: Page, request: APIRequestContext): Promise<void> {
+  const project = await createInstagramComparisonsDemoProjectViaApi(request)
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+}
+
+function findComparison(page: Page, questionId: string): Locator {
+  return page.getByRole('group', { name: `Conta do app da pergunta ${questionId}` })
 }
 
 function findQuestion(page: Page, number: RegExp): Locator {
