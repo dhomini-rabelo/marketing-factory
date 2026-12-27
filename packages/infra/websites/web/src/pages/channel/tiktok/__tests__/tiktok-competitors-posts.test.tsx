@@ -1,9 +1,24 @@
 import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
-import { TiktokAccountConfirmation, type TiktokPagesStudy } from '@/api/models/tiktok-round-data'
+import {
+  TiktokAccountConfirmation,
+  TiktokPostKind,
+  TiktokStatementKind,
+  type TiktokPagesStudy,
+  type TiktokPost,
+  type TiktokProfile,
+} from '@/api/models/tiktok-round-data'
 import { makeMeasuredPages } from '@/pages/channel/tiktok/__tests__/measured-pages'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import {
+  makeTiktokPages,
+  makeTiktokPost,
+  makeTiktokProfile,
+  makeTiktokSavedPage,
+  makeVideoId,
+} from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { CompetitorsSection } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-section'
 
 const PART_TITLE = 'Quem posta, semana a semana'
@@ -162,5 +177,235 @@ describe('competitors posts week by week', () => {
         'o que fazem no TikTok, o que dizem nos próprios sites e o que os clientes reclamam',
       ),
     ).toBeInTheDocument()
+  })
+})
+
+const BRAND_PART_TITLE = 'Marca por marca'
+const LIST_TITLE = 'Os mais recentes'
+
+async function chooseBrand(brand: string) {
+  const group = screen.getByRole('group', { name: 'Escolher a marca' })
+
+  await userEvent.click(within(group).getByRole('button', { name: brand }))
+}
+
+function findTile(label: string) {
+  return screen.getByText(label, { selector: 'dt' }).closest('div') as HTMLElement
+}
+
+function listShownPosts() {
+  return within(screen.getByRole('list', { name: LIST_TITLE })).getAllByRole('listitem')
+}
+
+function makePost(publishedAt: string, overrides: Partial<TiktokPost> = {}): TiktokPost {
+  return makeTiktokPost({
+    videoId: makeVideoId(publishedAt),
+    seenIn: [1],
+    views: '1500',
+    viewsItem: 1,
+    ...overrides,
+  })
+}
+
+function renderPosts(posts: TiktokPost[], profile: Partial<TiktokProfile> = {}) {
+  return renderChapter(
+    makeTiktokPages({
+      pages: [makeTiktokSavedPage({ readAt: '2026-12-24T10:00:00-03:00' })],
+      profiles: [makeTiktokProfile(profile)],
+      posts,
+    }),
+  )
+}
+
+describe('competitors brand by brand', () => {
+  it('opens on the first measured brand with its rhythm, periods and busiest weekday', () => {
+    renderChapter()
+
+    expect(screen.getByRole('heading', { name: BRAND_PART_TITLE })).toBeInTheDocument()
+    expect(screen.getByText('escolha a marca')).toBeInTheDocument()
+    expect(screen.getByText(BRAND_PART_TITLE, { selector: ':not(h3)' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'tl;dv' })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText(/48 de 1\.185 vídeos carregados de @tldv\.io/)).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'tl;dv postou 24 vídeos nos últimos 84 dias, com post em 11 das 12 semanas.',
+      ),
+    ).toBeInTheDocument()
+    expect(findTile('Em 28 dias')).toHaveTextContent('12 vídeos')
+    expect(findTile('Em 28 dias')).toHaveTextContent('de 26/11/2026 a 23/12/2026')
+    expect(findTile('Em 84 dias')).toHaveTextContent('24 vídeos')
+    expect(findTile('Em 84 dias')).toHaveTextContent('de 01/10/2026 a 23/12/2026')
+    expect(findTile('Por semana')).toHaveTextContent('2post em 11 de 12 semanas')
+    expect(findTile('Último post')).toHaveTextContent('17/12/2026há 6 dias')
+    expect(findTile('Maior pausa')).toHaveTextContent('20 diasaté 27/08/2026')
+    expect(
+      screen.getByText('O dia mais usado é quinta-feira: 15 de 48 vídeos.'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByRole('list', { name: 'Vídeos de tl;dv por dia da semana' }),
+    ).toHaveTextContent('9seg9ter5qua15qui10sex0sáb0dom')
+  })
+
+  it('shows a stopped brand with the warning of an unconfirmed account in every sentence', async () => {
+    renderChapter()
+
+    await chooseBrand('MeetGeek')
+
+    expect(
+      screen.getByText(
+        'MeetGeek (conta não confirmada): 0 posts em 84 dias, último em 28/05, parada há 209 dias.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/vídeos carregados de @meetgeek/)).toHaveTextContent(
+      '· conta não confirmada',
+    )
+  })
+
+  it('says where a brand without an account was searched for', async () => {
+    renderChapter()
+
+    await chooseBrand('Fathom')
+
+    expect(screen.getByText('conta não encontrada', { selector: 'p' })).toBeInTheDocument()
+    expect(
+      screen.getByText(
+        'A conta da Fathom no TikTok não foi encontrada, então não há postagens para mostrar. Isso não quer dizer que a marca não poste.',
+      ),
+    ).toBeInTheDocument()
+    expect(screen.getByText('Procurado em: busca do TikTok, site da marca')).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: LIST_TITLE })).not.toBeInTheDocument()
+  })
+
+  it('says that the profile of a competitor was not saved', async () => {
+    renderChapter(makeMeasuredPages(), [makeCompetitor('Ghost')])
+
+    await chooseBrand('Ghost')
+
+    expect(screen.getByText('não coletado: perfil não salvo', { selector: 'p' })).toBeInTheDocument()
+    const brandPart = document.getElementById('concorrentes-marca') as HTMLElement
+
+    expect(within(brandPart).queryByText(/Procurado em:/)).not.toBeInTheDocument()
+  })
+
+  it('closes the list again when the brand changes', async () => {
+    renderChapter()
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 43' }))
+
+    expect(listShownPosts()).toHaveLength(48)
+
+    await chooseBrand('Otter')
+    await chooseBrand('tl;dv')
+
+    expect(listShownPosts()).toHaveLength(5)
+  })
+
+  it('lists the posts from the newest, with theme, format and link, and shows the rest on demand', async () => {
+    const days = ['03', '06', '01', '05', '02', '04']
+
+    renderPosts(days.map((day) => makePost(`2026-12-${day}T12:00:00-03:00`)))
+
+    expect(
+      screen.getByText('O mais recente é de 06/12/2026, com 1.500 visualizações.'),
+    ).toBeInTheDocument()
+    expect(listShownPosts()).toHaveLength(5)
+
+    const [newest] = listShownPosts()
+
+    expect(newest).toHaveTextContent('1.500 views06/12/2026vídeo')
+    expect(newest).toHaveTextContent('Sua ata pronta em um minuto')
+    expect(newest).toHaveTextContent('Tema: Produtividade · Formato: Demonstração · hipótese')
+    expect(within(newest).getByRole('link', { name: 'abrir no TikTok' })).toHaveAttribute(
+      'href',
+      `https://www.tiktok.com/@tldv.io/video/${makeVideoId('2026-12-06T12:00:00-03:00')}`,
+    )
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
+
+    expect(listShownPosts()).toHaveLength(6)
+    expect(listShownPosts()[5]).toHaveTextContent('01/12/2026')
+  })
+
+  it('warns about a post of the day of the reading and one still receiving views', () => {
+    renderPosts([
+      makePost('2026-12-24T08:00:00-03:00'),
+      makePost('2026-12-20T12:00:00-03:00'),
+      makePost('2026-11-01T12:00:00-03:00', { kind: TiktokPostKind.PHOTO, pinned: true }),
+    ])
+
+    const [today, recent, old] = listShownPosts()
+
+    expect(today).toHaveTextContent('ainda não contado no ritmo')
+    expect(today).toHaveTextContent('ainda recebendo visualizações')
+    expect(recent).not.toHaveTextContent('ainda não contado no ritmo')
+    expect(recent).toHaveTextContent('ainda recebendo visualizações')
+    expect(old).not.toHaveTextContent('ainda recebendo visualizações')
+    expect(old).toHaveTextContent('fotosfixado')
+  })
+
+  it('writes a rounded number as approximate', () => {
+    renderPosts([makePost('2026-12-01T12:00:00-03:00', { views: '137.2K' })])
+
+    expect(listShownPosts()[0]).toHaveTextContent('cerca de 137 mil views')
+    expect(
+      screen.getByText('O mais recente é de 01/12/2026, com cerca de 137 mil visualizações.'),
+    ).toBeInTheDocument()
+  })
+
+  it('says why a post has no views without repeating the words', () => {
+    renderPosts([
+      makePost('2026-12-02T12:00:00-03:00', { views: { missing: 'a página não mostrou' } }),
+      makePost('2026-12-01T12:00:00-03:00', { views: { missing: 'sem dado: link colado' } }),
+    ])
+
+    const [first, second] = listShownPosts()
+
+    expect(first).toHaveTextContent('sem dado: a página não mostrou02/12/2026')
+    expect(second).toHaveTextContent(/^sem dado: link colado01\/12\/2026/)
+    expect(screen.getByText('O mais recente é de 02/12/2026.')).toBeInTheDocument()
+  })
+
+  it('says that a post without caption and theme was not classified', () => {
+    const missing = { missing: 'sem dado: link colado' }
+    const theme = { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Produtividade' }
+
+    renderPosts([
+      makePost('2026-12-02T12:00:00-03:00', { caption: missing, theme: missing, format: missing }),
+      makePost('2026-12-01T12:00:00-03:00', { caption: missing, theme }),
+    ])
+
+    const [unclassified, themed] = listShownPosts()
+
+    expect(unclassified).toHaveTextContent('sem legenda: tema não classificado')
+    expect(unclassified).toHaveTextContent('Formato: sem dado: link colado')
+    expect(unclassified).not.toHaveTextContent('Tema:')
+    expect(unclassified).not.toHaveTextContent('hipótese')
+    expect(within(themed).getByText('sem legenda')).toBeInTheDocument()
+    expect(themed).toHaveTextContent('Tema: Produtividade · Formato: Demonstração · hipótese')
+  })
+
+  it('gives no number of 84 days when the videos loaded do not reach the start of the period', () => {
+    renderPosts([makePost('2026-12-01T12:00:00-03:00')], { videoTotal: 300 })
+
+    expect(
+      screen.getByText('tl;dv: lido desde 01/12, sem número de 84 dias nem de semanas.'),
+    ).toBeInTheDocument()
+    expect(findTile('Em 28 dias')).toHaveTextContent('lido desde 01/12')
+    expect(findTile('Em 84 dias')).toHaveTextContent('lido desde 01/12')
+    expect(findTile('Por semana')).toHaveTextContent('sem número')
+    expect(findTile('Por semana')).not.toHaveTextContent('de 12 semanas')
+    expect(findTile('Maior pausa')).toHaveTextContent('sem número')
+  })
+
+  it.each([
+    [0, 'tl;dv: nenhum vídeo no perfil.'],
+    [10, 'tl;dv: nenhum vídeo lido.'],
+  ])('shows no numbers for a profile of %d videos with none read', (videoTotal, sentence) => {
+    renderPosts([], { videoTotal })
+
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+    expect(screen.queryByText('Em 28 dias')).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /por dia da semana/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: LIST_TITLE })).not.toBeInTheDocument()
   })
 })

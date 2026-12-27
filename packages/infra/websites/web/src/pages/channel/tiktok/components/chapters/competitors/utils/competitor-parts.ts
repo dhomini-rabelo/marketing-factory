@@ -7,7 +7,10 @@ export const COMPETITOR_PARTS = [
   { id: 'anuncios-europa', label: 'Anúncios na Europa' },
 ]
 
-export const BRAND_POST_PARTS = [{ id: 'concorrentes-linha', label: 'Semana a semana' }]
+export const BRAND_POST_PARTS = [
+  { id: 'concorrentes-linha', label: 'Semana a semana' },
+  { id: 'concorrentes-marca', label: 'Marca por marca' },
+]
 
 export const COMPETITOR_CHAPTER = {
   note: 'o que fazem no TikTok, o que dizem nos próprios sites e o que os clientes reclamam',
