@@ -11,6 +11,8 @@ import {
   makePostTopic,
   makeSessionBlock,
   openInstagramTarget,
+  readLibrary,
+  readPost,
   resetInstagramData,
   sendPost,
   sendSessionBlock,
@@ -87,23 +89,33 @@ describe('instagram refusals', () => {
     expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
   })
 
-  it('refuses the speech of a creator and saves nothing', async () => {
+  it('keeps the speech of a creator and gives it back in the post detail only', async () => {
     await saveCompetitorProfile()
+    const post = makeFullPost(CODE)
+
+    const saved = await sendPost(target, CODE, {
+      ...post,
+      facts: { ...post.facts, speech },
+    })
+    const detail = await readPost(target, CODE)
+    const library = await readLibrary(target)
+
+    expect(saved.status).toBe(201)
+    expect(detail.body.facts.speech).toEqual(speech)
+    expect(library.body.posts[0]?.facts).not.toHaveProperty('speech')
+  })
+
+  it('refuses an empty speech of a creator without reason and saves nothing', async () => {
     const post = makeFullPost(CODE)
 
     const refused = await sendPost<ErrorBody>(target, CODE, {
       ...post,
-      facts: { ...post.facts, speech },
+      facts: { ...post.facts, speech: null },
     })
 
     expect(refused.status).toBe(400)
-    expect(refused.body.error.fields).toEqual([
-      {
-        field: 'facts.speech',
-        code: 'INVALID_OPTION',
-        message:
-          'facts.speech is only kept for posts of the competitor accounts, send the post without it',
-      },
+    expect(refused.body.error.fields).toMatchObject([
+      { field: 'facts.speech', code: 'NOT_MEASURED_WITHOUT_REASON' },
     ])
     expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
   })

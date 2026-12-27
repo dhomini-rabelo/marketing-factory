@@ -59,6 +59,7 @@ const facts = (overrides: Partial<InstagramPostFacts> = {}): Partial<InstagramPo
   whatHappens: 'she records a meeting',
   ending: 'asks to comment',
   speechLanguage: 'en',
+  speech: SPEECH,
   ...overrides,
 })
 
@@ -225,11 +226,13 @@ describe('SaveInstagramPostUseCase', () => {
     },
   )
 
-  it('drops the speech reason of a post from another account', async () => {
-    const { post } = await save(delivery({ notMeasured: { 'facts.speech': 'no file' } }))
+  it('keeps the speech reason of a post from another account', async () => {
+    const { post } = await save(
+      delivery({ facts: facts({ speech: null }), notMeasured: { 'facts.speech': 'no file' } }),
+    )
 
-    expect(post.notMeasured).toEqual({})
-    expect(postRepository.states[0]?.post.notMeasured).toEqual({})
+    expect(post.notMeasured).toEqual({ 'facts.speech': 'no file' })
+    expect(postRepository.states[0]?.post.notMeasured).toEqual({ 'facts.speech': 'no file' })
   })
 
   it.each([true, false])(
@@ -290,7 +293,7 @@ describe('SaveInstagramPostUseCase', () => {
     )
 
     expect(wasCreated).toBe(false)
-    expect(post.facts).toEqual({ ...facts(), speech: null })
+    expect(post.facts).toEqual(facts())
     expect(post.claudeReading).toEqual(claudeReading())
     expect(post.account).toBe(ACCOUNT)
     expect(post.notMeasured).toEqual({})
@@ -421,31 +424,38 @@ describe('SaveInstagramPostUseCase', () => {
   it('saves the speech of a post from a competitor account', async () => {
     registerCompetitorAccount()
 
-    const { post } = await save(delivery({ facts: facts({ speech: SPEECH }) }))
+    const { post } = await save(delivery())
 
     expect(post.facts.speech).toEqual(SPEECH)
   })
 
-  it('refuses the speech of a post from another account', async () => {
-    const issues = await refusedIssues(delivery({ facts: facts({ speech: SPEECH }) }))
+  it('saves the speech of a post from another account', async () => {
+    const { post } = await save(delivery())
 
-    expect(issues).toEqual([{ field: 'facts.speech', code: FieldErrorCode.INVALID_OPTION }])
-    expect(postRepository.states).toEqual([])
+    expect(post.facts.speech).toEqual(SPEECH)
+    expect(postRepository.states[0]?.post.facts.speech).toEqual(SPEECH)
   })
 
-  it('asks a competitor account why the speech is empty', async () => {
-    registerCompetitorAccount()
+  it.each(['a competitor account', 'another account'])(
+    'asks %s why the speech is empty',
+    async (owner) => {
+      if (owner === 'a competitor account') {
+        registerCompetitorAccount()
+      }
 
-    const issues = await refusedIssues(delivery())
+      const issues = await refusedIssues(delivery({ facts: facts({ speech: null }) }))
 
-    expect(issues).toEqual([
-      { field: 'facts.speech', code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON },
-    ])
-  })
+      expect(issues).toEqual([
+        { field: 'facts.speech', code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON },
+      ])
+      expect(postRepository.states).toEqual([])
+    },
+  )
 
   it('accepts a post without topic only from a competitor account', async () => {
     const withoutTopic = delivery({
       topics: [],
+      facts: facts({ speech: null }),
       notMeasured: { 'facts.speech': 'the video has no speech' },
     })
 

@@ -91,7 +91,8 @@ export async function saveInstagramPostViaApi(
   collectionId: string,
   post: PostInput,
 ): Promise<void> {
-  const speech = post.speech ? { speech: [{ startSeconds: 0, endSeconds: 4, text: post.speech }] } : {}
+  const speech = post.speech ? [{ startSeconds: 0, endSeconds: 4, text: post.speech }] : null
+  const speechReason = speech ? {} : { 'facts.speech': 'O vídeo do exemplo não teve a fala transcrita' }
   const response = await request.put(`${instagramCollectionsUrl(projectId)}/${collectionId}/posts/${post.code}`, {
     data: {
       link: reelUrl(post.code),
@@ -119,7 +120,7 @@ export async function saveInstagramPostViaApi(
         whatHappens: 'A pessoa mostra a ata pronta',
         ending: 'Convite para testar',
         speechLanguage: post.language,
-        ...speech,
+        speech,
       },
       claudeReading: {
         openingType: 'problema',
@@ -128,7 +129,7 @@ export async function saveInstagramPostViaApi(
         whyItWorked: 'Mostra o resultado cedo',
         comparedWith: 'Acima do normal da conta',
       },
-      notMeasured: { 'facts.publicPageViews': 'A página pública não mostra' },
+      notMeasured: { 'facts.publicPageViews': 'A página pública não mostra', ...speechReason },
     },
   })
   await expectStatus(response, HTTP_CREATED)

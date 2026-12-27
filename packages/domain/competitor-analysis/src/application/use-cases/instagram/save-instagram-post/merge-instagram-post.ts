@@ -4,10 +4,7 @@ import {
   keepReasonsOfEmptyFields,
   mergeMeasuredFields,
 } from '@domain/competitor-analysis/application/utils/merge-measured-fields'
-import {
-  SPEECH_FIELD,
-  readMeasuredFields,
-} from '@domain/competitor-analysis/application/validation/instagram-post'
+import { readMeasuredFields } from '@domain/competitor-analysis/application/validation/instagram-post'
 import type {
   InstagramPost,
   InstagramPostTopic,
@@ -27,21 +24,6 @@ export function mergeInstagramPost(
   })
 
   return { post: { ...post, notMeasured }, conflictingFields }
-}
-
-export function dropUnexpectedReasons(input: {
-  post: InstagramPost
-  isCompetitorAccount: boolean
-}): InstagramPost {
-  const { post, isCompetitorAccount } = input
-
-  if (isCompetitorAccount) {
-    return post
-  }
-
-  const { [SPEECH_FIELD]: _speechReason, ...notMeasured } = post.notMeasured
-
-  return { ...post, notMeasured }
 }
 
 export function mergeInstagramPostTopics(input: {

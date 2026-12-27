@@ -58,6 +58,7 @@ describe('validateInstagramPost', () => {
     'facts.followers',
     'facts.publicPageViews',
     'facts.caption',
+    'facts.speech',
     'claudeReading.whyItWorked',
   ])('asks why %s is empty', (field) => {
     const post = emptyField(makeInstagramPost(), field)
@@ -99,28 +100,23 @@ describe('validateInstagramPost', () => {
     expect(listIssues({ post, delivered })).toEqual([])
   })
 
-  it('asks why the speech is empty only of a competitor account', () => {
-    expect(listIssues({ isCompetitorAccount: true })).toEqual([
+  it('asks a competitor account why the speech is empty too', () => {
+    const post = emptyField(makeInstagramPost(), 'facts.speech')
+
+    expect(listIssues({ post, isCompetitorAccount: true })).toEqual([
       { field: 'facts.speech', code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON },
     ])
-    expect(listIssues({ isCompetitorAccount: false })).toEqual([])
   })
 
-  it('accepts the speech only of a competitor account', () => {
+  it.each([true, false])('accepts the speech with a competitor account %s', (isCompetitorAccount) => {
     const post = makeInstagramPost()
     const spoken = { ...post, facts: { ...post.facts, speech: SPEECH } }
 
-    expect(listIssues({ post: spoken, isCompetitorAccount: true })).toEqual([])
-    expect(listIssues({ post: spoken })).toEqual([
-      { field: 'facts.speech', code: FieldErrorCode.INVALID_OPTION },
-    ])
+    expect(listIssues({ post: spoken, isCompetitorAccount })).toEqual([])
   })
 
   it('accepts a post without topic only of a competitor account', () => {
-    const post = makeInstagramPost()
-    const spoken = { ...post, facts: { ...post.facts, speech: SPEECH } }
-
-    expect(listIssues({ post: spoken, topics: [], isCompetitorAccount: true })).toEqual([])
+    expect(listIssues({ topics: [], isCompetitorAccount: true })).toEqual([])
     expect(listIssues({ topics: [] })).toEqual([{ field: 'topics', code: FieldErrorCode.REQUIRED }])
   })
 

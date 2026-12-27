@@ -3,7 +3,6 @@ import { FieldErrorCode, FieldIssue } from '@domain/projects'
 import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
 const BODY_FIELD = 'body'
-const SPEECH_FIELD = 'facts.speech'
 const BYTES_PER_MEGABYTE = 1024 * 1024
 
 export type FieldIssueHttp = { field: string; code: string; message: string }
@@ -61,10 +60,6 @@ function buildFieldMessage(issue: FieldIssue): string {
 
   if (issue.code === FieldErrorCode.INVALID_OPTION && issue.variables?.length) {
     return `${issue.field} has an invalid option, use one of: ${issue.variables.join(', ')}`
-  }
-
-  if (issue.code === FieldErrorCode.INVALID_OPTION && issue.field === SPEECH_FIELD) {
-    return `${issue.field} is only kept for posts of the competitor accounts, send the post without it`
   }
 
   if (issue.code === FieldErrorCode.INVALID_OPTION) {

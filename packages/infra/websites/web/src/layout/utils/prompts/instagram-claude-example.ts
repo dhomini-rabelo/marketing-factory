@@ -62,6 +62,7 @@ export function buildInstagramPostExample({ readDate }: { readDate: string }) {
       whatHappens: 'o que acontece, quem aparece pelo papel, tom, humor e tipo de vídeo',
       ending: 'como termina',
       speechLanguage: 'pt',
+      speech: [{ startSeconds: 0, endSeconds: 3, text: 'primeira frase falada' }],
     },
     claudeReading: {
       openingType: 'pergunta',

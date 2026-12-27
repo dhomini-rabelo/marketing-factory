@@ -7,7 +7,6 @@ import { resolveInstagramCollection } from '@domain/competitor-analysis/applicat
 import { buildInstagramPost } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/build-instagram-post'
 import type { InstagramPostDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
 import {
-  dropUnexpectedReasons,
   mergeInstagramPost,
   mergeInstagramPostTopics,
 } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/merge-instagram-post'
@@ -67,15 +66,11 @@ export class SaveInstagramPostUseCase implements UseCase<Payload, Response> {
     const delivered = buildInstagramPost({ collectionId, code, delivery })
     const merged = this.mergeState(stored, delivered, delivery)
     const isCompetitorAccount = await this.isCompetitorAccount(collectionId, merged.post.account)
-    const state = {
-      ...merged,
-      post: dropUnexpectedReasons({ post: merged.post, isCompetitorAccount }),
-    }
 
-    validateInstagramPost({ ...state, delivered, isCompetitorAccount })
-    await this.repos.instagramPost.savePost(state)
+    validateInstagramPost({ ...merged, delivered, isCompetitorAccount })
+    await this.repos.instagramPost.savePost(merged)
 
-    return { ...state, wasCreated: !stored }
+    return { ...merged, wasCreated: !stored }
   }
 
   private mergeState(

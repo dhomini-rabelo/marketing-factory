@@ -6,8 +6,6 @@ import type {
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 
-export const SPEECH_FIELD = 'facts.speech'
-
 export function validateInstagramPost(input: {
   post: InstagramPost
   delivered: InstagramPost
@@ -15,10 +13,9 @@ export function validateInstagramPost(input: {
   isCompetitorAccount: boolean
 }): void {
   validateFieldIssues([
-    ...checkMissingReasons(input),
+    ...checkMissingReasons(input.post),
     ...checkReasonsOfMeasuredFields(input.delivered),
     ...checkReasonsOfUnknownFields(input.delivered),
-    checkSpeech(input),
     checkTopics(input),
   ])
 }
@@ -42,18 +39,12 @@ export function readMeasuredFields(post: InstagramPost): Record<string, unknown>
   }
 }
 
-function checkMissingReasons(input: {
-  post: InstagramPost
-  isCompetitorAccount: boolean
-}): FieldIssue[] {
-  const { post, isCompetitorAccount } = input
-
+function checkMissingReasons(post: InstagramPost): FieldIssue[] {
   return Object.entries(readMeasuredFields(post))
     .filter(([field, value]) => {
-      const isExpected = field !== SPEECH_FIELD || isCompetitorAccount
       const hasReason = Boolean(post.notMeasured[field]?.trim())
 
-      return value === null && isExpected && !hasReason
+      return value === null && !hasReason
     })
     .map(([field]) => ({ field, code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON }))
 }
@@ -76,15 +67,6 @@ function checkReasonsOfUnknownFields(delivered: InstagramPost): FieldIssue[] {
       code: FieldErrorCode.INVALID_OPTION,
       variables: fields,
     }))
-}
-
-function checkSpeech(input: {
-  post: InstagramPost
-  isCompetitorAccount: boolean
-}): FieldIssue | null {
-  const isForbidden = input.post.facts.speech !== null && !input.isCompetitorAccount
-
-  return isForbidden ? { field: SPEECH_FIELD, code: FieldErrorCode.INVALID_OPTION } : null
 }
 
 function checkTopics(input: {

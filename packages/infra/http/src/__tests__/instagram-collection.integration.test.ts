@@ -191,7 +191,6 @@ describe('instagram collection routes', () => {
       facts: {
         ...post.facts,
         followers: null,
-        speech: null,
         likesReadAt: post.readAt,
         commentsReadAt: post.readAt,
       },

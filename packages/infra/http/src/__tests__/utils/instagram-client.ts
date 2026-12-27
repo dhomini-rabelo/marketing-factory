@@ -202,6 +202,7 @@ export function makeFullPost(code: string, overrides: Record<string, unknown> = 
       whatHappens: 'Shows the tool',
       ending: 'Asks to follow',
       speechLanguage: 'en',
+      speech: [],
     },
     claudeReading: {
       openingType: 'command',
