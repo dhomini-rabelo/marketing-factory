@@ -313,9 +313,11 @@ describe('instagram claude prompt', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
 
     expect(prompt).toContain('Pule o que já está gravado e completo.')
+    expect(prompt).toContain('complete só o que está vazio, mesmo com motivo gravado')
     expect(prompt).toContain(
-      'em post já assistido, os campos productMoment, whoAppears, speechOrText, endingType e narrowSubjects',
+      'Em post já assistido, preencha claudeReading (openingType, tone, videoKind e o resto) pelo texto gravado',
     )
+    expect(prompt).toContain('reabrindo o vídeo na parte E (conta nos dois limites)')
     expect(prompt).toContain('só se repete para dar subject e subjectMentions a fato já gravado')
     expect(prompt).not.toContain('não repita id de fato')
   })

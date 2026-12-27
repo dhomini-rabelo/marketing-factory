@@ -183,7 +183,7 @@ function describeFolder(collection: InstagramPromptCollection | null) {
   return `PASTA LOCAL
 - Use uma pasta por coleta: ${name}. Ela fica fora do git: se estiver dentro de um repositório, confira que o git a ignora antes de gravar nela, e nunca a inclua em commit.
 - Ela serve só para o material temporário dos vídeos e para o que o app recusou.
-- Entrega que o app não aceitou (fora do ar ou erro) é guardada na pasta, gravada assim que o app voltar e então apagada. O app vale mais que a pasta.
+- Entrega que o app não aceitou (fora do ar ou erro) fica na pasta até o app voltar; grave-a e apague. O app vale mais que a pasta.
 - Não apague a pasta enquanto houver nela algo que o app não guardou.`
 }
 
@@ -241,11 +241,11 @@ function describePostRecording(input: InstagramPromptInput) {
   })
 
   return `GRAVE CADA POST
-PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código é o que vem depois de /p/ ou /reel/ no link. 201 é post novo; 200 completou um já gravado.
-- Antes de ler um post: GET ${path}/posts/{código}. 404 INSTAGRAM_POST_NOT_FOUND quer dizer que não está gravado. Se estiver, complete só o que está vazio, inclusive, em post já assistido, os campos productMoment, whoAppears, speechOrText, endingType e narrowSubjects.
+PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código vem depois de /p/ ou /reel/ no link. 201 é novo; 200 completou.
+- Antes de ler um post: GET ${path}/posts/{código}. 404 INSTAGRAM_POST_NOT_FOUND: não está gravado. Se estiver, complete só o que está vazio, mesmo com motivo gravado. Em post já assistido, preencha claudeReading (openingType, tone, videoKind e o resto) pelo texto gravado; o que ele não mostrar, reabrindo o vídeo na parte E (conta nos dois limites).
 - Obrigatórios: link, readAt (data e hora com fuso), publishedAt (ano-mês-dia ou data e hora), publishedAtSource ("link-code" quando calculada pelo código, "post-page" quando lida da página) e format ("video", "photo" ou "carousel").
 - account sem @, igual ao perfil gravado. accountType: "brand", "creator" ou "company". language: "pt", "en" ou "other".
-- Motivo obrigatório em campo vazio: todo campo sem valor (account, accountType, language, cada um de facts e de claudeReading) vai como null e com o motivo em notMeasured, na chave do campo ("facts.likes", "claudeReading.opening", "accountType"). Campo omitido conta como vazio. Não dê motivo a campo preenchido nem use chave que não seja nome de campo. Lista vazia ([]) é um valor: quer dizer que você olhou e não havia.
+- Motivo obrigatório em campo vazio: todo campo sem valor (account, accountType, language, cada um de facts e de claudeReading) vai como null e com o motivo em notMeasured, na chave do campo ("facts.likes", "claudeReading.opening", "accountType"). Campo omitido conta como vazio. Não dê motivo a campo preenchido nem use chave que não seja nome de campo. Lista vazia ([]) é um valor: você olhou e não havia.
 - A abertura (facts.firstSentence, claudeReading.openingType e claudeReading.opening) só é preenchida quando o vídeo foi visto. O mesmo vale para screenText, whatHappens, ending, speechLanguage, asksForWordComment, structure e whyItWorked. Não assistido: null e o motivo "não assistido".
 - openingType é um destes: "cena ou piada", "problema do público", "pergunta", "número ou resultado", "como fazer ou lista", "opinião", "produto na tela" ou "outro".
 - facts.publicPageViews, likes e comments vêm da página pública, como números inteiros. Curtidas ocultas: null, com o motivo "curtidas ocultas pela conta".
@@ -288,7 +288,7 @@ function describeCreatorRecording(input: InstagramPromptInput) {
   })
 
   return `GRAVE CADA CRIADOR
-PUT ${path}/creators/{@ do criador, sem o @ e em minúsculas}, um por criador. 201 é criador novo; 200 completou um já gravado. Conta de marca concorrente não é criador (400).
+PUT ${path}/creators/{@ do criador, sem o @ e em minúsculas}, um por criador. 201 é novo; 200 completou. Conta de marca concorrente não é criador (400).
 - Antes: GET ${path}/creators. No criador que o Grok já gravou, repita o language gravado (ele não se corrige depois: valor diferente é 409) e mande só o que falta. O que já está gravado, com valor ou com motivo, pode ser omitido.
 - Obrigatórios em todo envio: readAt (data e hora com fuso), language ("pt", "en" ou "other": o do vídeo que trouxe o criador ou, vindo de uma lista, o da lista) e foundThrough, com ao menos um caminho (ao completar, pode repetir o gravado).
 ${INSTAGRAM_CREATOR_FOUND_THROUGH_RULE}
