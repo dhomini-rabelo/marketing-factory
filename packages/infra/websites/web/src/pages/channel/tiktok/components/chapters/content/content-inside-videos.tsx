@@ -1,34 +1,16 @@
 import { ContentInsideGroup } from '@/pages/channel/tiktok/components/chapters/content/content-inside-group'
-import { ORIGIN_PHRASES } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
+import { describeInsideFinding } from '@/pages/channel/tiktok/components/chapters/content/utils/describe-inside-finding'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
 import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
-import { isMoreSavedThanLiked, listInsideVideos, type InsideVideoReading } from '@/pages/channel/tiktok/utils/inside-videos'
-import { joinNames } from '@/pages/channel/tiktok/utils/number-format'
+import { listInsideVideos } from '@/pages/channel/tiktok/utils/inside-videos'
 import { readInstantSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
-import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
 import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
 
 const PLANNED_VIDEOS = 12
-function describeInsideFinding(videos: InsideVideoReading[]): string {
-  if (videos.length === 0) return 'Nenhum vídeo foi visto por dentro ainda.'
-
-  const counts = VIDEO_ORIGINS.map(
-    (origin) => `${videos.filter((video) => video.origin.origin === origin).length} ${ORIGIN_PHRASES[origin]}`,
-  )
-  const seen = `Vistos por dentro: ${joinNames(counts)}.`
-  const mostSaved = videos.find((video) => isMoreSavedThanLiked(video.inside))
-
-  if (mostSaved === undefined) return seen
-
-  const { saves, likes } = mostSaved.inside
-
-  return `${seen} O de ${mostSaved.item.publisher} foi mais salvo (${describeViews(saves)}) do que curtido (${describeViews(likes)}).`
-}
-
 export function ContentInsideVideos() {
   const { round } = useTiktokRound()
   const study = readTiktokPages(round.data)
