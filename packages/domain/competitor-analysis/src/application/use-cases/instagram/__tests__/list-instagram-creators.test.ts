@@ -18,7 +18,10 @@ import { makePostCode } from '@domain/competitor-analysis/application/__tests__/
 import { ListInstagramCreatorsUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-creators/list-instagram-creators'
 import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
 import type { InstagramCreator } from '@domain/competitor-analysis/enterprise/entities/instagram-creator'
-import { InstagramLinkOrigin } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
+import {
+  InstagramFormat,
+  InstagramLinkOrigin,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import {
   InstagramPost,
   InstagramPostTopic,
@@ -96,6 +99,28 @@ describe('ListInstagramCreatorsUseCase', () => {
     return links
   }
 
+  function saveTabVideo(
+    views: number,
+    {
+      handle = HANDLE,
+      position = 6,
+      publishedAt = '2025-01-01T12:00:00Z',
+    }: { handle?: string; position?: number; publishedAt?: string } = {},
+  ) {
+    const link = makeInstagramLink({
+      collectionId: collection.id,
+      origin: InstagramLinkOrigin.VIDEO_TAB,
+      source: handle,
+      code: nextCode(publishedAt),
+      position,
+      videoTabViews: views,
+      readAt: TAB_READ_AT,
+    })
+    sessionRepository.links.push(link)
+
+    return link.code
+  }
+
   function savePost(
     overrides: Partial<InstagramPost> = {},
     topics: Partial<InstagramPostTopic>[] = [{}],
@@ -125,6 +150,11 @@ describe('ListInstagramCreatorsUseCase', () => {
     return creator
   }
 
+  function saveResult(views: number, handle: string) {
+    const code = saveTabVideo(views, { handle })
+    savePost({ account: handle, code, facts: facts({ publicPageViews: null }) })
+  }
+
   function saveMeasuredCreators(amount: number, language = InstagramLanguage.ENGLISH) {
     return Array.from({ length: amount }, (_, index) => {
       const handle = `${language}-${index}`
@@ -138,11 +168,31 @@ describe('ListInstagramCreatorsUseCase', () => {
     })
   }
 
-  it('answers without creators nor summary when nothing was saved', async () => {
+  const emptySummary = (language: string) => ({
+    language,
+    total: 0,
+    measured: 0,
+    medianViews: null,
+    aboveNormal: null,
+    belowNormal: null,
+    withoutResult: null,
+    withResult: 0,
+    medianTimesNormal: null,
+    connectionsMeasured: 0,
+    withConnection: null,
+  })
+
+  async function summarizeEnglish() {
+    const { summary } = await execute()
+
+    return summary.find(({ language }) => language === InstagramLanguage.ENGLISH)
+  }
+
+  it('answers without creators and with the three languages zeroed when nothing was saved', async () => {
     await expect(execute()).resolves.toEqual({
       collectionId: collection.id,
       creators: [],
-      summary: [],
+      summary: [emptySummary('pt'), emptySummary('en'), emptySummary('other')],
     })
   })
 
@@ -172,9 +222,8 @@ describe('ListInstagramCreatorsUseCase', () => {
     'compares with the normal a video found by %s',
     async (origin) => {
       saveCreator()
-      const [first] = saveTab([600, ...OLD_VIEWS])
-      sessionRepository.links[0] = { ...first, code: nextCode('2025-01-01T12:00:00Z') }
-      const code = sessionRepository.links[0].code
+      saveTab(OLD_VIEWS)
+      const code = saveTabVideo(600)
       savePost({ code, facts: facts({ publicPageViews: null }) }, [{ origin }])
 
       expect((await describeOnly()).videos).toEqual([{ code, timesNormal: 2, reason: null }])
@@ -203,6 +252,158 @@ describe('ListInstagramCreatorsUseCase', () => {
       ])
     },
   )
+
+  it('gives no result to a video published less than 7 days before the tab was read', async () => {
+    saveCreator()
+    saveTab(OLD_VIEWS)
+    const code = saveTabVideo(10, { publishedAt: '2026-12-24T12:00:00Z' })
+    savePost({ code, facts: facts({ publicPageViews: null }) })
+    sessionRepository.links.push(
+      ...[20, 30, 40].map((views, index) =>
+        makeInstagramLink({
+          collectionId: collection.id,
+          origin: InstagramLinkOrigin.VIDEO_TAB,
+          source: HANDLE,
+          code: nextCode('2026-12-25T12:00:00Z'),
+          position: index + 7,
+          videoTabViews: views,
+          readAt: TAB_READ_AT,
+        }),
+      ),
+    )
+
+    expect((await describeOnly()).videos).toEqual([
+      { code, timesNormal: null, reason: 'recent' },
+    ])
+  })
+
+  it('gives no result to a pinned video', async () => {
+    saveCreator()
+    saveTab(OLD_VIEWS)
+    const code = saveTabVideo(600)
+    saveTabVideo(100, { position: 7, publishedAt: '2025-02-01T12:00:00Z' })
+    savePost({ code, facts: facts({ publicPageViews: null }) })
+
+    expect((await describeOnly()).videos).toEqual([
+      { code, timesNormal: null, reason: 'pinned' },
+    ])
+  })
+
+  it('leaves recent, pinned and other accounts videos out of the habitual views', async () => {
+    saveCreator()
+    saveTabVideo(9_000, { position: 1, publishedAt: '2024-01-01T12:00:00Z' })
+    saveTabVideo(8_000, { position: 2, publishedAt: '2026-12-25T12:00:00Z' })
+    const joint = saveTabVideo(7_000, { position: 3, publishedAt: '2026-11-01T12:00:00Z' })
+    saveTab(OLD_VIEWS)
+    sessionRepository.links.slice(-5).forEach((link) => {
+      link.position += 3
+    })
+    savePost({ code: joint, account: 'someone-else' })
+
+    expect((await describeOnly()).habitualViews).toEqual({
+      median: 300,
+      lowest: 100,
+      highest: 500,
+      measuredVideos: 5,
+    })
+  })
+
+  it('takes as result of a creator the median of its videos', async () => {
+    const [first, ...others] = saveMeasuredCreators(5)
+    others.forEach(({ handle }) => savePost({ account: handle }))
+    ;[30, 600, 900].forEach((views, index) => {
+      const code = saveTabVideo(views, {
+        handle: first.handle,
+        position: index + 6,
+        publishedAt: `2025-01-0${3 - index}T12:00:00Z`,
+      })
+      savePost({ account: first.handle, code, facts: facts({ publicPageViews: null }) })
+    })
+
+    expect(await summarizeEnglish()).toMatchObject({
+      withResult: 1,
+      aboveNormal: 1,
+      belowNormal: 0,
+    })
+  })
+
+  it('compares in the video of a creator a code chosen from the tab of another', async () => {
+    saveCreator()
+    const code = saveTabVideo(9_000, {
+      handle: 'another-creator',
+      position: 1,
+      publishedAt: '2026-10-01T12:00:00Z',
+    })
+    savePost({ code, facts: facts({ publicPageViews: null }) })
+
+    expect((await describeOnly()).videos).toEqual([
+      { code, timesNormal: null, reason: 'video-tab-not-read' },
+    ])
+  })
+
+  it('does not count the origin of a topic that was not confirmed', async () => {
+    saveCreator()
+    saveTab(OLD_VIEWS)
+    const post = savePost({}, [
+      { origin: InstagramTopicOrigin.WEB_SEARCH },
+      {
+        topic: InstagramTopic.TRANSCRIPTION,
+        origin: InstagramTopicOrigin.HASHTAG,
+        confirmed: false,
+      },
+    ])
+
+    expect((await describeOnly()).videos).toEqual([
+      { code: post.code, timesNormal: null, reason: 'not-found-by-hashtag-or-tagged' },
+    ])
+  })
+
+  it.each([
+    'ai-meeting-notes',
+    'minutes-and-summary',
+    'transcription',
+    'meeting-tool-comparison',
+    'ai-recorders',
+    'recording-privacy',
+  ] as InstagramTopic[])('takes a video about %s as of the category', async (topic) => {
+    saveCreator()
+    const post = savePost({}, [{ topic }])
+
+    const creator = await describeOnly()
+
+    expect(creator.videos.map(({ code }) => code)).toEqual([post.code])
+    expect(creator.isInLibrary).toBe(true)
+  })
+
+  it.each([InstagramFormat.PHOTO, InstagramFormat.CAROUSEL])(
+    'keeps a %s out of the videos and of the library, but not out of the cited tools',
+    async (format) => {
+      saveCreator()
+      savePost({ format, facts: facts({ mentionedBrands: ['Fathom'] }) })
+
+      const creator = await describeOnly()
+
+      expect(creator).toMatchObject({ videos: [], isInLibrary: false, citedTools: ['Fathom'] })
+      expect((await summarizeEnglish())?.total).toBe(0)
+    },
+  )
+
+  it('does not list the account of a competitor saved as a creator before', async () => {
+    saveCreator()
+    savePost()
+    sessionRepository.profiles.push(
+      makeInstagramProfile({
+        collectionId: collection.id,
+        handle: '@NoteTaker',
+        competitorId: createID(),
+      }),
+    )
+
+    const listing = await execute()
+
+    expect(listing.creators).toEqual([])
+    expect(listing.summary.map(({ total }) => total)).toEqual([0, 0, 0])
+  })
 
   it('keeps the habitual views unmeasured with fewer than 5 videos', async () => {
     saveCreator()
@@ -267,7 +468,7 @@ describe('ListInstagramCreatorsUseCase', () => {
     const listing = await execute()
 
     expect(listing.creators[0]).toMatchObject({ videos: [], isInLibrary: false })
-    expect(listing.summary).toEqual([])
+    expect(listing.summary.map(({ total }) => total)).toEqual([0, 0, 0])
   })
 
   it('finds the posts, the tab and the profile of a handle written in another way', async () => {
@@ -359,59 +560,105 @@ describe('ListInstagramCreatorsUseCase', () => {
     saveCreator({ handle: 'listed-only' })
     savePost()
 
-    expect((await execute()).summary).toMatchObject([{ total: 1 }])
+    expect((await summarizeEnglish())?.total).toBe(1)
   })
 
   it('counts the creators but gives no number with 4 measured', async () => {
     saveMeasuredCreators(4).forEach(({ handle }) => savePost({ account: handle }))
 
-    expect((await execute()).summary).toEqual([
-      {
-        language: 'en',
-        total: 4,
-        measured: 4,
-        medianViews: null,
-        aboveNormal: null,
-        belowNormal: null,
-        withoutResult: null,
-        withConnection: null,
-      },
-    ])
+    expect(await summarizeEnglish()).toEqual({
+      language: 'en',
+      total: 4,
+      measured: 4,
+      medianViews: null,
+      aboveNormal: null,
+      belowNormal: null,
+      withoutResult: null,
+      withResult: 0,
+      medianTimesNormal: null,
+      connectionsMeasured: 3,
+      withConnection: 3,
+    })
   })
 
   it('gives the numbers of a language with 5 measured creators', async () => {
     const [above, below, equal, ...others] = saveMeasuredCreators(5)
-    const saveAt = (handle: string, views: number) => {
-      const code = nextCode('2025-01-01T12:00:00Z')
-      sessionRepository.links.push(
-        makeInstagramLink({
-          collectionId: collection.id,
-          origin: InstagramLinkOrigin.VIDEO_TAB,
-          source: handle,
-          code,
-          position: 6,
-          videoTabViews: views,
-          readAt: TAB_READ_AT,
-        }),
-      )
-      savePost({ account: handle, code, facts: facts({ publicPageViews: null }) })
-    }
-    saveAt(above.handle, 600)
-    saveAt(below.handle, 300)
-    saveAt(equal.handle, 900)
+    saveResult(600, above.handle)
+    saveResult(300, below.handle)
+    saveResult(900, equal.handle)
     others.forEach(({ handle }) => savePost({ account: handle }, [{ origin: InstagramTopicOrigin.WEB_SEARCH }]))
 
-    expect((await execute()).summary).toEqual([
-      {
-        language: 'en',
-        total: 5,
-        measured: 5,
-        medianViews: 900,
-        aboveNormal: 1,
-        belowNormal: 1,
-        withoutResult: 2,
-        withConnection: 4,
-      },
-    ])
+    expect(await summarizeEnglish()).toEqual({
+      language: 'en',
+      total: 5,
+      measured: 5,
+      medianViews: 900,
+      aboveNormal: 1,
+      belowNormal: 1,
+      withoutResult: 2,
+      withResult: 3,
+      medianTimesNormal: null,
+      connectionsMeasured: 4,
+      withConnection: 4,
+    })
+  })
+
+  it('keeps the numbers out with 6 creators and 4 of them measured', async () => {
+    saveMeasuredCreators(4).forEach(({ handle }) => savePost({ account: handle }))
+    ;['unmeasured-a', 'unmeasured-b'].forEach((handle) => {
+      saveCreator({ handle })
+      savePost({ account: handle })
+    })
+
+    expect(await summarizeEnglish()).toMatchObject({
+      total: 6,
+      measured: 4,
+      medianViews: null,
+      aboveNormal: null,
+      belowNormal: null,
+      withoutResult: null,
+    })
+  })
+
+  it('counts without result the creator that is not measured', async () => {
+    saveMeasuredCreators(5).forEach(({ handle }) => saveResult(600, handle))
+    saveCreator({ handle: 'unmeasured', connections: [] })
+    savePost({ account: 'unmeasured' })
+
+    expect(await summarizeEnglish()).toMatchObject({
+      total: 6,
+      measured: 5,
+      withoutResult: 1,
+      withResult: 5,
+      connectionsMeasured: 5,
+      withConnection: 4,
+    })
+  })
+
+  it('gives the typical result of the video about the tool with 5 results', async () => {
+    const creators = saveMeasuredCreators(5)
+    creators.forEach(({ handle }, index) => saveResult(300 * (index + 1) * (index + 1), handle))
+
+    expect(await summarizeEnglish()).toMatchObject({ withResult: 5, medianTimesNormal: 3 })
+  })
+
+  it('does not count an empty list of connections as a connection', async () => {
+    saveCreator({ connections: [] })
+    savePost()
+
+    expect(await summarizeEnglish()).toMatchObject({ connectionsMeasured: 1, withConnection: 0 })
+  })
+
+  it('says the connections were not measured instead of counting none', async () => {
+    saveMeasuredCreators(5).forEach(({ handle }) => savePost({ account: handle }))
+    creatorRepository.creators.forEach((creator) => {
+      creator.connections = null
+    })
+
+    expect(await summarizeEnglish()).toMatchObject({
+      measured: 5,
+      connectionsMeasured: 0,
+      withConnection: null,
+    })
   })
 })

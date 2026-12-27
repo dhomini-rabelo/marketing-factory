@@ -13,11 +13,13 @@ import {
   InstagramCreatorVideoExclusion,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-creator'
 import {
+  InstagramFormat,
   InstagramLink,
   InstagramLinkOrigin,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import {
   InstagramPost,
+  InstagramTimesNormalMark,
   InstagramTimesNormalReason,
   InstagramTopicOrigin,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
@@ -53,8 +55,12 @@ export type InstagramCreatorLastVideo = {
 export type InstagramCreatorVideo = {
   code: string
   timesNormal: number | null
-  reason: InstagramTimesNormalReason | InstagramCreatorVideoExclusion | null
+  reason: InstagramTimesNormalReason | InstagramCreatorVideoExclusionReason | null
 }
+
+type InstagramCreatorVideoExclusionReason =
+  | InstagramCreatorVideoExclusion
+  | InstagramTimesNormalMark
 
 export type InstagramDescribedCreator = {
   creator: InstagramCreator
@@ -236,6 +242,7 @@ function readCitedTools(libraryStates: InstagramPostState[]): Measure<string[]> 
 
 function readVideos(input: Input, libraryStates: InstagramPostState[]): InstagramCreatorVideo[] {
   return libraryStates
+    .filter(({ post }) => post.format === InstagramFormat.VIDEO)
     .filter(({ topics }) =>
       topics.some((entry) => entry.confirmed && INSTAGRAM_CATEGORY_TOPICS.includes(entry.topic)),
     )
@@ -262,10 +269,14 @@ function describeVideo(input: Input, { post, topics }: InstagramPostState): Inst
     links: input.links,
   })
 
+  if (metrics.timesNormalMark) {
+    return excludeVideo(post.code, metrics.timesNormalMark)
+  }
+
   return { code: post.code, timesNormal: metrics.timesNormal, reason: metrics.timesNormalReason }
 }
 
-function excludeVideo(code: string, reason: InstagramCreatorVideoExclusion): InstagramCreatorVideo {
+function excludeVideo(code: string, reason: InstagramCreatorVideoExclusionReason): InstagramCreatorVideo {
   return { code, timesNormal: null, reason }
 }
 

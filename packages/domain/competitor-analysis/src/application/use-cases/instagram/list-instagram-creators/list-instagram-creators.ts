@@ -71,7 +71,8 @@ export class ListInstagramCreatorsUseCase implements UseCase<Payload, Response> 
       hashtags,
       collectionStartedAt: collection.props.startedAt,
     })
-    const described = this.sortByHandle(creators).map((creator) =>
+    const listed = this.leaveCompetitorsOut(creators, profiles)
+    const described = this.sortByHandle(listed).map((creator) =>
       describeInstagramCreator({
         creator,
         states,
@@ -108,6 +109,17 @@ export class ListInstagramCreatorsUseCase implements UseCase<Payload, Response> 
       ...profile,
       handle: normalizeInstagramHandle(profile.handle),
     }))
+  }
+
+  private leaveCompetitorsOut(
+    creators: InstagramCreator[],
+    profiles: InstagramProfile[],
+  ): InstagramCreator[] {
+    const competitorHandles = new Set(
+      profiles.filter(({ competitorId }) => competitorId !== null).map(({ handle }) => handle),
+    )
+
+    return creators.filter(({ handle }) => !competitorHandles.has(handle))
   }
 
   private sortByHandle(creators: InstagramCreator[]): InstagramCreator[] {

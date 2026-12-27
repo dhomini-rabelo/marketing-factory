@@ -6,15 +6,28 @@ import {
   INSTAGRAM_COMPETITOR_HANDLE,
   InstagramTarget,
   makeCompetitorProfileRecord,
+  makeFullPost,
+  makeLinkRecord,
   makeSessionBlock,
   openInstagramTarget,
   resetInstagramData,
   sendCreator,
+  sendPost,
   sendSessionBlock,
 } from '@infra/http/__tests__/utils/instagram-client'
+import { makePostCode } from '@domain/competitor-analysis/application/__tests__/utils/make-post-code'
 
 const HANDLE = 'mpaige13'
 const VIDEO_URL = 'https://www.instagram.com/p/DgFw8w-xrJD/'
+
+const OLD_CODES = [
+  '2026-10-20',
+  '2026-10-19',
+  '2026-10-18',
+  '2026-10-17',
+  '2026-10-16',
+  '2025-01-01',
+].map((day, sequence) => makePostCode(`${day}T12:00:00Z`, sequence))
 
 const followers = {
   value: 56700,
@@ -90,14 +103,28 @@ describe('instagram creators', () => {
     })
   }
 
-  it('lists no creator nor summary of a collection without creators', async () => {
+  const emptySummary = (language: string) => ({
+    language,
+    total: 0,
+    measured: 0,
+    medianViews: null,
+    aboveNormal: null,
+    belowNormal: null,
+    withoutResult: null,
+    withResult: 0,
+    medianTimesNormal: null,
+    connectionsMeasured: 0,
+    withConnection: null,
+  })
+
+  it('lists no creator and the zeroed summary of a collection without creators', async () => {
     const response = await listCreators()
 
     expect(response.status).toBe(200)
     expect(response.body).toEqual({
       collectionId: target.collectionId,
       creators: [],
-      summary: [],
+      summary: [emptySummary('pt'), emptySummary('en'), emptySummary('other')],
     })
   })
 
@@ -130,7 +157,59 @@ describe('instagram creators', () => {
           },
         },
       ],
-      summary: [],
+      summary: [emptySummary('pt'), emptySummary('en'), emptySummary('other')],
+    })
+  })
+
+  it('lists a creator with its video tab, its video and the summary filled', async () => {
+    const codes = OLD_CODES.map((code, position) =>
+      makeLinkRecord(code, {
+        origin: 'video-tab',
+        source: HANDLE,
+        position: position + 1,
+        videoTabViews: position === 5 ? 600 : (position + 1) * 100,
+      }),
+    )
+    await sendSessionBlock(target, makeSessionBlock(1, { records: codes }))
+    await sendPost(
+      target,
+      OLD_CODES[5],
+      makeFullPost(OLD_CODES[5], {
+        account: HANDLE,
+        publishedAt: '2025-01-01T12:00:00.000Z',
+        facts: { ...makeFullPost(OLD_CODES[5]).facts, publicPageViews: 600 },
+      }),
+    )
+    await sendCreator(target, HANDLE, creator)
+
+    const response = await listCreators()
+
+    expect(response.status).toBe(200)
+    expect(response.body).toMatchObject({
+      creators: [
+        {
+          handle: HANDLE,
+          habitualViews: { median: 350, lowest: 100, highest: 600, measuredVideos: 6 },
+          lastVideo: {
+            publishedAt: '2026-10-20T12:00:00.000Z',
+            tabReadAt: '2026-12-26T11:00:00.000Z',
+          },
+          videos: [{ code: OLD_CODES[5], timesNormal: 2, reason: null }],
+          isInLibrary: true,
+        },
+      ],
+      summary: [
+        emptySummary('pt'),
+        {
+          ...emptySummary('en'),
+          total: 1,
+          measured: 1,
+          withResult: 1,
+          connectionsMeasured: 1,
+          withConnection: 1,
+        },
+        emptySummary('other'),
+      ],
     })
   })
 

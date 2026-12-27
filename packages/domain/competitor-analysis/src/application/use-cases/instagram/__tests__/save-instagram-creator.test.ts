@@ -272,6 +272,20 @@ describe('SaveInstagramCreatorUseCase', () => {
     expect(creator.connections?.map((item) => item.brand)).toEqual(['Fathom', 'Otter'])
   })
 
+  it('keeps apart the items that differ only by their kind', async () => {
+    await save(delivery())
+
+    const { creator } = await save(
+      delivery({
+        foundThrough: [foundThrough({ kind: InstagramCreatorFoundThroughKind.TAGGED })],
+        connections: [connection({ kind: InstagramCreatorConnectionKind.COUPON })],
+      }),
+    )
+
+    expect(creator.foundThrough.map((found) => found.kind)).toEqual(['hashtag', 'tagged'])
+    expect(creator.connections?.map((item) => item.kind)).toEqual(['tag', 'coupon'])
+  })
+
   it('keeps the saved item when the same item comes with another link and date', async () => {
     const first = await save(delivery())
 
