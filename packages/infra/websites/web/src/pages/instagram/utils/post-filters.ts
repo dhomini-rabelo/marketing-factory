@@ -8,6 +8,11 @@ export type SortKey = 'views' | 'viewsPerFollower' | 'timesNormal' | 'date'
 
 export type PostFilters = Record<FilterKey, string>
 
+export type PostSelection = {
+  filters: PostFilters
+  sort: SortKey
+}
+
 export type FilterOption = {
   value: string
   label: string
@@ -36,6 +41,8 @@ export const EMPTY_FILTERS: PostFilters = {
 }
 
 export const DEFAULT_SORT: SortKey = 'views'
+
+export const INITIAL_SELECTION: PostSelection = { filters: EMPTY_FILTERS, sort: DEFAULT_SORT }
 
 export const SORT_LABELS: Record<SortKey, string> = {
   views: 'visualizações',
@@ -88,6 +95,10 @@ export function sortPosts(posts: InstagramLibraryPost[], sort: SortKey): Instagr
 
 export function hasSortValue(post: InstagramLibraryPost, sort: SortKey): boolean {
   return SORT_VALUES[sort](post) !== null
+}
+
+export function isSelectionChanged({ filters, sort }: PostSelection): boolean {
+  return sort !== DEFAULT_SORT || Object.values(filters).some((value) => value !== ALL)
 }
 
 export function findLatestReadAt(posts: InstagramLibraryPost[]): string | null {

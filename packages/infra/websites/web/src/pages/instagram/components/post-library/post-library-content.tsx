@@ -1,11 +1,17 @@
+import { useState } from 'react'
+import { FilteredPosts } from '@/pages/instagram/components/post-library/filtered-posts'
+import { PostFiltersBar } from '@/pages/instagram/components/post-library/post-filters-bar'
 import { ThemeOverview } from '@/pages/instagram/components/post-library/theme-overview'
 import { Section } from '@/pages/instagram/components/section'
 import { usePostLibrary } from '@/pages/instagram/contexts/post-library-context'
 import { formatDate } from '@/pages/instagram/utils/format'
 import { countLibrary } from '@/pages/instagram/utils/library-counts'
+import { INITIAL_SELECTION, isSelectionChanged } from '@/pages/instagram/utils/post-filters'
 
 export function PostLibraryContent() {
   const { library } = usePostLibrary()
+  const [selection, setSelection] = useState(INITIAL_SELECTION)
+  const isFiltering = isSelectionChanged(selection)
   const counts = countLibrary(library)
   const readUntil = counts.latestReadAt ? `, lidos até ${formatDate(counts.latestReadAt)}` : ''
   const note = `${counts.posts} posts reais em ${counts.themesWithPosts} de ${counts.themes} temas${readUntil}`
@@ -18,7 +24,8 @@ export function PostLibraryContent() {
         </span>
         Cada post tem o link do original. O que não foi lido aparece como “não medido”.
       </p>
-      <ThemeOverview />
+      <PostFiltersBar selection={selection} onChange={setSelection} />
+      {isFiltering ? <FilteredPosts selection={selection} /> : <ThemeOverview />}
     </Section>
   )
 }
