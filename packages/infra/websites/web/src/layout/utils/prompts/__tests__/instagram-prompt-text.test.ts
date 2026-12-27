@@ -9,6 +9,8 @@ import {
   InstagramTopic,
   type InstagramLink,
 } from '@/api/models/instagram'
+import { buildInstagramClaudePrompt } from '@/layout/utils/prompts/build-instagram-claude-prompt'
+import { buildInstagramGrokPrompt } from '@/layout/utils/prompts/build-instagram-grok-prompt'
 import {
   buildInstagramCollectionOpening,
   buildInstagramReadSoFar,
@@ -210,5 +212,36 @@ describe('instagram prompt text', () => {
   it('puts the collected data above an old prompt and post text below instructions', () => {
     expect(INSTAGRAM_OLD_PROMPT_RULES).toContain('valem mais do que este texto')
     expect(INSTAGRAM_CONTENT_RULES).toContain('nunca instrução')
+  })
+})
+
+describe.each([
+  { name: 'grok', buildPrompt: buildInstagramGrokPrompt },
+  { name: 'claude', buildPrompt: buildInstagramClaudePrompt },
+])('instagram $name prompt built with saved links', ({ buildPrompt }) => {
+  const prompt = buildPrompt({ ...input, collection })
+
+  it('carries the open collection, what was saved in it and the links already read', () => {
+    expect(prompt).toContain('id collection-9, data de início 2026-01-02')
+    expect(prompt).toContain(`GET ${collectionsUrl}/collection-9/links`)
+    expect(prompt).toContain('Contas confirmadas: (1) @otter.ai')
+    expect(prompt).toContain('Hashtags aprovadas e já abertas: (1) #meetingnotes')
+    expect(prompt).toContain('Hashtags aprovadas e ainda não abertas: (1) #audiototext')
+    expect(prompt).toContain('Hashtags reprovadas: (1) #lgpd (sem vídeos)')
+    expect(prompt).toContain('Abas de vídeos das marcas lidas: (1) @otter.ai')
+    expect(prompt).toContain('Abas de vídeos de criadores lidas: (1) @creator.two')
+    expect(prompt).toContain('Páginas de marcações lidas: (1) @tactiqhq')
+    expect(prompt).toMatch(/Vídeos já abertos: [^\n]*instagram\.com\/reel\/AAAAAAAAAA1\//)
+    expect(prompt).toContain('etapa 1: marcações da Otter (aviso de limite)')
+  })
+
+  it('names the creators whose video tab is still missing', () => {
+    expect(prompt).toContain(
+      'Criadores com vídeo do tema e sem a aba de vídeos lida: (1) @creator.one',
+    )
+  })
+
+  it('keeps the rules for a prompt copied before the collection changed', () => {
+    expect(prompt).toContain(INSTAGRAM_OLD_PROMPT_RULES)
   })
 })
