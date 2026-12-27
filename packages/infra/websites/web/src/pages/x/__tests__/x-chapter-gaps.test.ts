@@ -186,4 +186,33 @@ describe('x chapter gaps', () => {
     expect(describeXMissingStep('gaps', round)).toBe('Falta a síntese.')
     expect(describeXMissingStep('mentions', buildRound())).toBe('Falta ler as empresas.')
   })
+
+  it('writes once a sentence that repeats for several companies', () => {
+    const names = ['Fireflies.ai', 'Otter.ai', 'Fathom']
+    const competitors = names.map((name) =>
+      buildCompetitor({
+        name,
+        stages: buildStages(XStageStatus.DONE, {
+          [XStage.PEOPLE]: XStageStatus.NOT_STARTED,
+        }),
+      }),
+    )
+    const round = buildRound({
+      competitors,
+      missing: {
+        competitors: competitors.map(({ name, stages }) => ({
+          name,
+          reason: XMissingReason.PARTIAL,
+          stages,
+        })),
+        category: null,
+        creators: null,
+        synthesis: null,
+      },
+    })
+
+    expect(listItems('people', round)).toEqual([
+      'O que publicam as pessoas de Fireflies.ai, Otter.ai e Fathom: ainda não lido',
+    ])
+  })
 })

@@ -202,6 +202,31 @@ function listDocumentGaps(chapter: XChapterId, { missing }: XRound): string[] {
   return gaps
 }
 
+function joinNames(names: string[]): string {
+  const last = names[names.length - 1]
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} e ${last}` : last
+}
+
+function groupByCompany(items: string[], names: string[]): string[] {
+  const longestFirst = [...names].sort((first, second) => second.length - first.length)
+  const groups = new Map<string, { parts: string[]; owners: string[] }>()
+
+  for (const item of new Set(items)) {
+    const owner = longestFirst.find((name) => item.includes(` de ${name}`))
+    const parts = owner === undefined ? [item] : item.split(` de ${owner}`)
+    const key = JSON.stringify(parts)
+    const group = groups.get(key) ?? { parts, owners: [] }
+
+    if (owner !== undefined) {
+      group.owners.push(owner)
+    }
+
+    groups.set(key, group)
+  }
+
+  return [...groups.values()].map(({ parts, owners }) => parts.join(` de ${joinNames(owners)}`))
+}
+
 export function listXChapterGaps(
   chapter: XChapterId,
   round: XRound,
@@ -220,7 +245,12 @@ export function listXChapterGaps(
     ...listDocumentGaps(chapter, round),
   ]
 
-  return [...new Set(items)].map((item) => ({ item, searchedIn: null }))
+  const names = competitors.map(({ name }) => name)
+
+  return groupByCompany(items, names).map((item) => ({
+    item,
+    searchedIn: null,
+  }))
 }
 
 export function describeXMissingStep(
