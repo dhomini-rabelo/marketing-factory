@@ -80,6 +80,8 @@ const EXAMPLE_NOT_COLLECTED: TiktokRoundData['notCollected'] = [
 const EXAMPLE_SUMMARY_CERTAINTY_ENDING =
   'Do TikTok, só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.'
 const EXAMPLE_NOT_SEARCHED_ITEM = 'Buscas da categoria e perfis de criadores no TikTok'
+const EXAMPLE_ABROAD_SUGGESTS =
+  'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os vídeos vistos por dentro nesta rodada são de exemplo, inventados. Não há anúncios nesta rodada.'
 const EXAMPLE_BRAZIL_CANNOT_CONCLUDE =
   'Não diz qual formato rende mais: só alguns vídeos sobre as marcas foram vistos por dentro. Não há anúncios nesta rodada.'
 const EXAMPLE_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
@@ -461,8 +463,8 @@ function buildPostingConclusions(posts: TiktokPost[]): TiktokConclusion[] {
       id: 'c-10',
       text: 'O maior vídeo entre os lidos é da Tactiq: 1,5 milhão de visualizações, publicado em 21/01/2024 e fixado no perfil. Um vídeo grande não mostra o que a conta costuma alcançar: a mediana dos vídeos lidos dela é 798,5.',
       markets: [TiktokMarket.ABROAD],
-      certainty: TiktokCertainty.MEDIUM,
-      evidences: [4, 1].map(buildProfileEvidence),
+      certainty: TiktokCertainty.LOW,
+      evidences: [4, 1, 2, 3, 5].map(buildProfileEvidence),
     },
     {
       id: 'c-11',
@@ -612,6 +614,10 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
         [TiktokMarket.BRAZIL]: {
           ...content.readings[TiktokMarket.BRAZIL],
           cannotConclude: EXAMPLE_BRAZIL_CANNOT_CONCLUDE,
+        },
+        [TiktokMarket.ABROAD]: {
+          ...content.readings[TiktokMarket.ABROAD],
+          suggests: EXAMPLE_ABROAD_SUGGESTS,
         },
       },
     },

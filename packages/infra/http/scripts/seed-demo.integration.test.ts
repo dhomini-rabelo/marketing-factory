@@ -642,8 +642,11 @@ describe('seed-demo script', () => {
         expect(conclusions.map((conclusion) => conclusion.id)).toEqual(['c-8', 'c-9', 'c-10', 'c-11', 'c-1', 'c-2', 'c-7'])
         expect(conclusions[2]).toMatchObject({
           text: 'O maior vídeo entre os lidos é da Tactiq: 1,5 milhão de visualizações, publicado em 21/01/2024 e fixado no perfil. Um vídeo grande não mostra o que a conta costuma alcançar: a mediana dos vídeos lidos dela é 798,5.',
-          certainty: 'média',
+          certainty: 'baixa',
         })
+        expect(
+          conclusions[2].evidences.map((evidence) => (evidence.origin === 'annotation' ? evidence.queryNumber : null)),
+        ).toEqual([4, 1, 2, 3, 5])
         expect(conclusions[3]).toMatchObject({
           text: 'Na tl;dv, os 7 vídeos lidos que falam de IA têm mediana de 11.300 visualizações, contra 2.089 dos outros 41. Na Tactiq foi o contrário: 622,5 contra 912,5. O assunto é hipótese pela legenda e não prova que falar de IA traz mais visualizações.',
           certainty: 'baixa',
@@ -753,6 +756,21 @@ describe('seed-demo script', () => {
         )
       })
 
+      it('shows each mentioned brand in the hashtags of the --tiktok-paginas-bordas search posts', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const mentioned = (data.tiktokPages?.posts ?? []).filter((post) => post.brandMentions?.length)
+        const unshown = mentioned.flatMap((post) =>
+          (post.brandMentions ?? [])
+            .filter(({ brand }) => !post.hashtags.includes(brand.replace(/[^a-z]/gi, '').toLowerCase()))
+            .map(({ brand }) => `${post.caption}: ${brand}`),
+        )
+        expect(mentioned).toHaveLength(12)
+        expect(unshown).toEqual([])
+      })
+
       it('does not say in the --tiktok-paginas-bordas round that nothing was searched or watched', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
 
@@ -765,7 +783,7 @@ describe('seed-demo script', () => {
           'só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.',
         )
         expect(JSON.stringify(data)).not.toMatch(
-          /buscas do TikTok não foram lidas|não foram vistos por dentro|Buscas, vídeos/,
+          /buscas do TikTok não foram lidas|não foram vistos por dentro|sem ver os vídeos por dentro|Buscas, vídeos/,
         )
       })
 

@@ -182,6 +182,10 @@ function readVideoIdOf(video: number): string {
   return buildVideoId(VIDEOS[video - 1].time, FIRST_SEQUENCE + video - 1)
 }
 
+function buildBrandHashtag({ brand }: TiktokBrandMention): string {
+  return brand.replace(/[^a-z]/gi, '').toLowerCase()
+}
+
 function buildSearchPost(video: number): TiktokPost {
   const { account, mentions, paidHashtag } = VIDEOS[video - 1]
   const videoId = readVideoIdOf(video)
@@ -199,7 +203,7 @@ function buildSearchPost(video: number): TiktokPost {
     views: String(1200 + video * 340),
     viewsItem: searchItems[0],
     caption: `Vídeo de exemplo ${video}`,
-    hashtags: paidHashtag ? ['publi'] : ['exemplo'],
+    hashtags: [paidHashtag ? 'publi' : 'exemplo', ...mentions.map(buildBrandHashtag)],
     pinned: false,
     theme: UNCLASSIFIED,
     format: UNCLASSIFIED,
