@@ -7,15 +7,41 @@ import {
   saveInstagramPostViaApi,
   saveInstagramSessionViaApi,
 } from '@e2e/helpers/instagram-api'
-import { approveCompetitorsViaApi, createProjectViaApi, saveCompetitorsViaApi } from '@e2e/helpers/project-api'
+import {
+  approveCompetitorsViaApi,
+  createProjectViaApi,
+  saveChannelViaApi,
+  saveCompetitorsViaApi,
+  type ChannelAnalysisInput,
+} from '@e2e/helpers/project-api'
+import { seoTabBar } from '@e2e/helpers/seo-tabs'
 
 const COMPETITOR_NAME = 'Fireflies'
 const COMPETITOR_HANDLE = 'fireflies_ai'
 const FIRST_STARTED_AT = '2026-03-10'
+const SECOND_STARTED_AT = '2026-04-20'
 const BRAND_CODE = 'DAAAAAAAAA1'
+const CREATOR_CODE = 'DBBBBBBBBB2'
+const CREATOR_HANDLE = 'maria.reunioes'
 const EMPTY_TEXT = 'Ainda não há coleta avançada do Instagram.'
+const ANALYSIS: ChannelAnalysisInput = {
+  score: 7,
+  rationale: 'O concorrente publica vídeos curtos sobre atas toda semana',
+  bestContent: { type: 'Vídeo curto', evidence: 'Os vídeos de ata puxam mais comentários', basis: 'fact' },
+  findings: [
+    {
+      competitor: COMPETITOR_NAME,
+      aspect: 'format',
+      kind: 'fact',
+      statement: 'Publica vídeos curtos',
+      url: 'https://fireflies.ai',
+      excerpt: 'Vídeos curtos sobre atas',
+      tool: 'browser',
+    },
+  ],
+}
 
-test('leva a coleta do Instagram dos prompts ao acervo gravado pela API', async ({ page, request }) => {
+test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca de coleta', async ({ page, request }) => {
   const project = await createProjectWithCompetitor(request)
   await page.goto(`/projects/${project.id}/channels/instagram`)
   await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
@@ -25,7 +51,7 @@ test('leva a coleta do Instagram dos prompts ao acervo gravado pela API', async 
   await page.getByRole('checkbox', { name: 'Li o aviso (libera o prompt do Grok)' }).check()
   expect(await copyPrompt(page, 'Copiar prompt 1')).toContain(instagramCollectionsUrl(project.id))
 
-  await saveFirstPartViaApi(request, project.id)
+  const collectionId = await saveFirstPartViaApi(request, project.id)
   await page.reload()
 
   await expect(page.getByText(EMPTY_TEXT)).toBeHidden()
@@ -42,6 +68,81 @@ test('leva a coleta do Instagram dos prompts ao acervo gravado pela API', async 
     'href',
     reelUrl(BRAND_CODE),
   )
+
+  await saveRestViaApi(request, project.id, collectionId)
+  await page.reload()
+
+  await expect(grok.getByText('✓ Gravou', { exact: true })).toBeVisible()
+  await expect(grok.getByText('Nada falta nesta etapa.')).toBeVisible()
+  const claude = page.getByRole('region', { name: 'Etapa 2: Claude Code' })
+  await expect(claude.getByText('✓ Gravou o que o app guarda')).toBeVisible()
+  await expect(measures).toContainText('2 posts no acervo')
+  await expect(page.getByText('2 posts reais em 2 de 24 temas')).toBeVisible()
+
+  await page.getByLabel('Idioma', { exact: true }).selectOption('pt')
+  await expect(page.getByText('1 post com este filtro')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'abrir o post' })).toHaveCount(1)
+
+  const post = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'abrir o post' }) })
+  await post.getByRole('button', { name: 'abrir o post' }).click()
+  const openPost = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'fechar o post' }) })
+  await expect(openPost.getByRole('region', { name: 'Lido na página' })).toContainText('Abre pelo problema da ata')
+  await expect(openPost.getByRole('region', { name: 'Leitura do Claude' })).toContainText('Mostra o resultado cedo')
+  await expect(openPost).toContainText(`@${CREATOR_HANDLE}`)
+  await expect(openPost.getByRole('link', { name: `instagram.com/reel/${CREATOR_CODE} ↗` })).toHaveAttribute(
+    'href',
+    reelUrl(CREATOR_CODE),
+  )
+
+  await page.getByRole('button', { name: 'limpar filtros e voltar aos temas' }).click()
+  await expect(page.getByText('1 post com este filtro')).toBeHidden()
+  await expect(page.getByLabel('Idioma', { exact: true })).not.toHaveValue('pt')
+
+  const secondCollectionId = await openInstagramCollectionViaApi(request, project.id, {
+    startedAt: SECOND_STARTED_AT,
+    startNew: true,
+  })
+  await page.reload()
+
+  const research = page.locator('[data-collection]')
+  await expect(research).toHaveAttribute('data-collection', secondCollectionId)
+  await expect(measures).toContainText('0 posts no acervo')
+  await expect(grok.getByText('É a próxima')).toBeVisible()
+
+  await page.getByRole('button', { name: / · a última/ }).click()
+  const dates = page.getByRole('listbox', { name: 'Coletas por data' })
+  await expect(dates.getByRole('option')).toHaveCount(2)
+  await dates.getByRole('option').filter({ hasNotText: 'a última' }).click()
+
+  await expect(research).toHaveAttribute('data-collection', collectionId)
+  await expect(page).toHaveURL(new RegExp(`\\?collection=${collectionId}$`))
+  await expect(measures).toContainText('2 posts no acervo')
+})
+
+test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ page, request }) => {
+  const project = await createProjectWithCompetitor(request)
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+
+  const menu = page.getByRole('navigation', { name: 'Projeto' })
+  await expect(menu.getByRole('link', { name: /Instagram/ })).toHaveAttribute('aria-current', 'page')
+  await expect(menu.getByRole('link', { name: /LinkedIn/ })).not.toHaveAttribute('aria-current', 'page')
+  const tabs = page.getByRole('navigation', { name: 'Abas do Instagram' })
+  await tabs.getByRole('link', { name: 'Análise inicial' }).click()
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/instagram/analise-inicial`)
+  await expect(page.getByText('Este canal ainda não foi coletado.')).toBeVisible()
+
+  await saveChannelViaApi(request, project.id, 'instagram', ANALYSIS)
+  await page.reload()
+  await expect(page.getByText(ANALYSIS.rationale)).toBeVisible()
+
+  await page.goto(`/projects/${project.id}/channels/youtube`)
+  await expect(page.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
+  await expect(page.getByText(EMPTY_TEXT)).toBeHidden()
+  await expect(tabs).toBeHidden()
+
+  await page.goto(`/projects/${project.id}/channels/seo`)
+  await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
+  await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
 async function createProjectWithCompetitor(request: APIRequestContext): Promise<{ id: string }> {
@@ -56,7 +157,7 @@ async function copyPrompt(page: Page, button: string): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText())
 }
 
-async function saveFirstPartViaApi(request: APIRequestContext, projectId: string): Promise<void> {
+async function saveFirstPartViaApi(request: APIRequestContext, projectId: string): Promise<string> {
   const competitorId = await findCompetitorIdViaApi(request, projectId, COMPETITOR_NAME)
   const id = await openInstagramCollectionViaApi(request, projectId, { startedAt: FIRST_STARTED_AT })
   await saveInstagramSessionViaApi(request, projectId, { id, startedAt: FIRST_STARTED_AT }, {
@@ -100,5 +201,44 @@ async function saveFirstPartViaApi(request: APIRequestContext, projectId: string
     likes: 340,
     firstSentence: 'Stop writing meeting minutes by hand',
     speech: 'Stop writing meeting minutes by hand',
+  })
+  return id
+}
+
+async function saveRestViaApi(request: APIRequestContext, projectId: string, id: string): Promise<void> {
+  const collection = { id, startedAt: FIRST_STARTED_AT }
+  await saveInstagramSessionViaApi(request, projectId, collection, {
+    step: 1,
+    number: 2,
+    readAt: `${FIRST_STARTED_AT}T11:00:00-03:00`,
+    records: [
+      {
+        type: 'link',
+        origin: 'hashtag',
+        source: 'transcricao',
+        position: 1,
+        format: 'video',
+        link: reelUrl(CREATOR_CODE),
+        videoTabViews: null,
+        videoTabViewsReason: 'Fora da aba de vídeos',
+        openedVideo: null,
+      },
+    ],
+  })
+  await saveInstagramSessionViaApi(request, projectId, collection, {
+    step: 2,
+    number: 1,
+    readAt: `${FIRST_STARTED_AT}T12:00:00-03:00`,
+    records: [],
+  })
+  await saveInstagramPostViaApi(request, projectId, id, {
+    code: CREATOR_CODE,
+    account: CREATOR_HANDLE,
+    accountType: 'creator',
+    language: 'pt',
+    publishedAt: FIRST_STARTED_AT,
+    topic: 'transcription',
+    likes: 120,
+    firstSentence: 'Como faço a ata em um minuto',
   })
 }
