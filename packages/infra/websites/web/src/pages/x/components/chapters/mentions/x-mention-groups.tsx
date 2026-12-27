@@ -78,7 +78,7 @@ export function XMentionGroups({
   if (!indicators) {
     return (
       <>
-        <p className="text-[13px] text-attention">
+        <p className="rounded-3 bg-card p-3 text-[13px] text-attention shadow-1">
           Não foi possível carregar os grupos. As menções aparecem por data.
         </p>
         <XMentionGroupSection

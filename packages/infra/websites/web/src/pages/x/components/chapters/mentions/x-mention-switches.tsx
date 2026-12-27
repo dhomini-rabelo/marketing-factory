@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XStage, XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XSwitchStatus, type XSwitch } from '@/api/models/x-competitor'
@@ -32,14 +33,18 @@ export function XMentionSwitches({ unchecked, ...section }: XMentionSwitchesProp
       isByTopic={false}
       renderCardContent={({ mention }) => mention.switch && <XSwitchPath {...mention.switch} />}
     >
-      {unchecked.length > 0 && (
-        <p className={X_EMPTY_CARD_CLASS_NAME}>
-          {entries.length === 0 && !showsCompany
-            ? 'Ainda não conferido'
-            : `Ainda não conferido: ${names}`}
-        </p>
+      {(unchecked.length > 0 || isInterrupted) && (
+        <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+          {unchecked.length > 0 && (
+            <p>
+              {entries.length === 0 && !showsCompany
+                ? 'Ainda não conferido'
+                : `Ainda não conferido: ${names}`}
+            </p>
+          )}
+          {isInterrupted && <p className="text-[12px] text-ink-3">leitura interrompida</p>}
+        </div>
       )}
-      {isInterrupted && <p className="text-[12px] text-ink-3">leitura interrompida</p>}
     </XMentionGroupSection>
   )
 }

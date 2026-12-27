@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { ReactNode } from 'react'
 import { type XCompetitor, XStageStatus } from '@/api/models/x'
@@ -56,7 +57,9 @@ export function XPostsBlocks({
   return (
     <>
       <XPostsPart part="promises" title="O que prometem">
-        {promiseGap && <p className="font-semibold">{promiseGap}</p>}
+        {promiseGap && (
+          <p className={cn(X_EMPTY_CARD_CLASS_NAME, 'font-semibold text-ink')}>{promiseGap}</p>
+        )}
         {competitors.map((competitor) => (
           <XCompanyGroup
             key={competitor.name}
@@ -86,8 +89,7 @@ export function XPostsBlocks({
                 name={competitor.name}
                 showsName={hasManyCompanies}
               >
-                {stopped && <p className="font-semibold">{stopped}</p>}
-                <XYearQuarters competitor={competitor} />
+                <XYearQuarters competitor={competitor} stoppedNote={stopped} />
               </XCompanyGroup>
             )
           })}

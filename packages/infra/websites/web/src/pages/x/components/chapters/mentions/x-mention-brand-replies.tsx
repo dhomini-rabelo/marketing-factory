@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XMentionGroup, type XCompetitor } from '@/api/models/x'
 import { XBrandResponseAuthor, XBrandResponseStatus } from '@/api/models/x-competitor'
@@ -86,21 +87,19 @@ function XCompanyReplies({
       className="grid scroll-mt-16 gap-2"
     >
       {showsName && <h5 className="text-[13px] font-semibold text-ink-2">{competitor.name}</h5>}
-      <XComplaintReplyRate name={competitor.name} complaints={complaints} />
-      {posts.length === 0 && <XReason field="replies" limits={competitor.limits} isCard />}
-      {posts.length > 0 && separatedCount === 0 && (
-        <p className={X_EMPTY_CARD_CLASS_NAME}>
-          Respostas da conta ainda não conferidas nos {posts.length} posts lidos.
-        </p>
-      )}
-      {pairs.length === 0 && separatedCount > 0 && (
-        <p className={X_EMPTY_CARD_CLASS_NAME}>
-          Nenhuma resposta da marca entre {separatedCount} posts conferidos.
-        </p>
-      )}
-      {separatedCount > 0 && unknownCount > 0 && (
-        <p className="text-xs text-ink-2">Posts da conta não conferidos: {unknownCount}</p>
-      )}
+      <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+        <XComplaintReplyRate name={competitor.name} complaints={complaints} />
+        {posts.length === 0 && <XReason field="replies" limits={competitor.limits} />}
+        {posts.length > 0 && separatedCount === 0 && (
+          <p>Respostas da conta ainda não conferidas nos {posts.length} posts lidos.</p>
+        )}
+        {pairs.length === 0 && separatedCount > 0 && (
+          <p>Nenhuma resposta da marca entre {separatedCount} posts conferidos.</p>
+        )}
+        {separatedCount > 0 && unknownCount > 0 && (
+          <p>Posts da conta não conferidos: {unknownCount}</p>
+        )}
+      </div>
       {pairs.length > 0 && (
         <div ref={listRef} className="grid grid-cols-[minmax(0,1fr)] gap-2">
           <ul aria-label="Respostas da marca" className="grid gap-3">
@@ -129,18 +128,14 @@ function XComplaintReplyRate({ name, complaints }: { name: string; complaints: X
 
   if (!indicators) {
     return (
-      <p className="text-[13px] text-ink-2">
+      <p>
         Taxa de resposta nas queixas: {areIndicatorsFailed ? X_LOAD_FAILED : 'carregando…'}
       </p>
     )
   }
 
   if (complaints.length === 0) {
-    return (
-      <p className={X_EMPTY_CARD_CLASS_NAME}>
-        Sem taxa de resposta: nenhuma queixa nas menções lidas.
-      </p>
-    )
+    return <p>Sem taxa de resposta: nenhuma queixa nas menções lidas.</p>
   }
 
   const statuses = complaints.map((entry) => entry.mention.brandResponse?.status)
@@ -153,7 +148,7 @@ function XComplaintReplyRate({ name, complaints }: { name: string; complaints: X
     const unchecked = complaints.length - checked
 
     return (
-      <p className="text-[13px] text-attention">
+      <p className="text-attention">
         {unchecked > 0
           ? `A taxa de resposta não aparece: ainda não se verificou se a empresa respondeu a ${unchecked} de ${complaints.length} queixas. A taxa só é calculada com pelo menos 80% das queixas verificadas.`
           : 'A taxa de resposta não aparece: a verificação das respostas não terminou.'}
@@ -162,7 +157,7 @@ function XComplaintReplyRate({ name, complaints }: { name: string; complaints: X
   }
 
   return (
-    <p className="text-[13px]">
+    <p className="text-ink">
       Taxa de resposta nas queixas:{' '}
       <strong>
         <XIndicatorValue indicatorKey={key} />

@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XMentionCard } from '@/pages/x/components/competitor/mentions/x-mention-card'
@@ -22,7 +23,7 @@ export function XOverviewQuotes() {
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-frases" title={TITLE}>
         {quotes.length === 0 && (
-          <p className="text-[13px] text-ink-2">
+          <p className={X_EMPTY_CARD_CLASS_NAME}>
             {round.synthesis
               ? 'A síntese não trouxe frases do público.'
               : 'As três frases entram com a síntese.'}
@@ -42,7 +43,7 @@ export function XOverviewQuotes() {
           </ul>
         )}
         {lost.map(({ url }) => (
-          <p key={url} className="text-[13px] text-ink-2">
+          <p key={url} className={X_EMPTY_CARD_CLASS_NAME}>
             Uma frase apontada pela síntese não está nas menções gravadas.{' '}
             <XExternalLink href={url}>Abrir no X</XExternalLink>
           </p>

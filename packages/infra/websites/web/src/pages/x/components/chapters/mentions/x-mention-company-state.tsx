@@ -27,10 +27,10 @@ export function XMentionCompanyState({ competitor }: XMentionCompanyStateProps) 
         stage={stage}
         hasData={hasMentions}
         searchFailure={searchFailure}
+        footnote={hasGap && <XReason field="mentions" stage={stage} limits={limits} />}
       >
         {null}
       </XPartState>
-      {hasGap && <XReason field="mentions" stage={stage} limits={limits} />}
     </div>
   )
 }

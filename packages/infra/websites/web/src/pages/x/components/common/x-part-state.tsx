@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { ReactNode } from 'react'
 import { XStageStatus } from '@/api/models/x'
@@ -10,6 +11,7 @@ type XPartStateProps = {
   hasData: boolean
   searchFailure?: XSearchFailure | null
   companies?: { read: number; total: number }
+  footnote?: ReactNode
   children: ReactNode
 }
 
@@ -19,13 +21,15 @@ export function XPartState({
   hasData,
   searchFailure = null,
   companies,
+  footnote,
   children,
 }: XPartStateProps) {
   if (!hasData) {
     return (
-      <p className={X_EMPTY_CARD_CLASS_NAME}>
-        {describeXEmptyPart(what, stage, searchFailure)}
-      </p>
+      <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+        <p>{describeXEmptyPart(what, stage, searchFailure)}</p>
+        {footnote}
+      </div>
     )
   }
 
@@ -36,9 +40,14 @@ export function XPartState({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-      {notes.length > 0 && <p className="text-[12px] text-ink-3">{notes.join(' · ')}</p>}
-      {searchFailure && (
-        <p className="text-[12px] text-attention">{X_SEARCH_FAILURE_TEXTS[searchFailure]}</p>
+      {(notes.length > 0 || searchFailure || footnote) && (
+        <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+          {notes.length > 0 && <p className="text-[12px] text-ink-3">{notes.join(' · ')}</p>}
+          {searchFailure && (
+            <p className="text-[12px] text-attention">{X_SEARCH_FAILURE_TEXTS[searchFailure]}</p>
+          )}
+          {footnote}
+        </div>
       )}
       {children}
     </div>

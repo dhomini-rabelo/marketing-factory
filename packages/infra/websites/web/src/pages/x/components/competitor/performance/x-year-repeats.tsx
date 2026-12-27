@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -13,13 +14,17 @@ export function XYearRepeats({ competitorName }: XYearRepeatsProps) {
   const focusKey = useXFocusKey()
 
   if (!indicators) {
-    return <p className="text-ink-2">{X_LOAD_FAILED}</p>
+    return <p className={X_EMPTY_CARD_CLASS_NAME}>{X_LOAD_FAILED}</p>
   }
 
   const repeats = listXYearRepeats(competitorName, indicators, focusKey)
 
   if (repeats.length === 0) {
-    return <p className="text-ink-2">Nada se repete entre os mais fortes de dois trimestres</p>
+    return (
+      <p className={X_EMPTY_CARD_CLASS_NAME}>
+        Nada se repete entre os mais fortes de dois trimestres
+      </p>
+    )
   }
 
   return (

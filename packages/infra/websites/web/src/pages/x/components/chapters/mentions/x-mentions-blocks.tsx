@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useState } from 'react'
 import { XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XMentionBrandReplies } from '@/pages/x/components/chapters/mentions/x-mention-brand-replies'
@@ -119,7 +120,7 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
             {counter}
           </p>
           {!indicators && !areIndicatorsFailed ? (
-            <p className="text-[13px] text-ink-2">Carregando os grupos…</p>
+            <p className={X_EMPTY_CARD_CLASS_NAME}>Carregando os grupos…</p>
           ) : (
             <XMentionGroups
               competitors={selectedCompetitors}

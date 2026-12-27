@@ -1,3 +1,4 @@
+import { cn } from '@/layout/utils/styles'
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
@@ -23,12 +24,18 @@ export function XComparison() {
   const { round, indicators } = useXRound()
   const unread = round.missing.competitors.filter((item) => !item.stages).map(({ name }) => name)
   const note = indicators?.previousRoundId ? X_CHANGE_NOTE : undefined
+  const unreadNote = unread.length > 0 && (
+    <p className="text-[13px] text-ink-2">Ainda não lidas: {unread.join(', ')}</p>
+  )
 
   return (
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-empresas" title={TITLE} note={note}>
         {round.competitors.length === 0 ? (
-          <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhuma empresa lida ainda.</p>
+          <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+            <p>Nenhuma empresa lida ainda.</p>
+            {unreadNote}
+          </div>
         ) : (
           <XTableCard>
             <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn>
@@ -36,10 +43,8 @@ export function XComparison() {
                 <XComparisonRow key={competitor.name} competitor={competitor} />
               ))}
             </DataTable>
+            {unreadNote}
           </XTableCard>
-        )}
-        {unread.length > 0 && (
-          <p className="text-[13px] text-ink-2">Ainda não lidas: {unread.join(', ')}</p>
         )}
         <XComparisonPosts />
       </ChapterPart>

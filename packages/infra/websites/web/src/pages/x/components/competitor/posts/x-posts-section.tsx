@@ -1,3 +1,5 @@
+import { cn } from '@/layout/utils/styles'
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { type XCompetitor, XStage } from '@/api/models/x'
@@ -45,18 +47,18 @@ export function XPostsSection({ competitor, isCompact = false }: XPostsSectionPr
 
   return (
     <section aria-label="Posts por dentro" className="grid gap-3">
-      {isReasonShown && (
-        <XReason
-          field="posts"
-          stage={stage}
-          limits={competitor.limits}
-          isCard={posts.length === 0}
-        />
+      {posts.length === 0 && isReasonShown && (
+        <XReason field="posts" stage={stage} limits={competitor.limits} isCard />
       )}
       {competitor.posts.length > 0 && (
-        <p className="text-[12px] text-ink-3">
-          Lemos a fundo {posts.length} dos {competitor.posts.length} posts coletados desta conta
-        </p>
+        <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
+          {posts.length > 0 && isReasonShown && (
+            <XReason field="posts" stage={stage} limits={competitor.limits} />
+          )}
+          <p className="text-[12px] text-ink-3">
+            Lemos a fundo {posts.length} dos {competitor.posts.length} posts coletados desta conta
+          </p>
+        </div>
       )}
       {pinned && (
         <div className="grid gap-1.5 rounded-2 bg-card px-3.5 py-3 shadow-1">

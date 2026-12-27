@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { XStageStatus } from '@/api/models/x'
+import { X_SEARCH_FAILURE_TEXTS, XSearchFailure } from '@/pages/x/utils/x-search-failure'
 
 const HINT = 'Role a tabela para o lado para ver o resto →'
 
@@ -47,6 +48,28 @@ describe('X table card', () => {
       </XPartState>,
     )
 
-    expect(screen.getByText(/pedidos de indicação/i)).toHaveClass('bg-card', 'rounded-3')
+    expect(screen.getByText(/pedidos de indicação/i).parentElement).toHaveClass(
+      'bg-card',
+      'rounded-3',
+    )
+  })
+
+  it('puts the search failure warning of a part with data inside a card', () => {
+    render(
+      <XPartState
+        what="menções"
+        stage={XStageStatus.DONE}
+        hasData
+        searchFailure={XSearchFailure.FAILED}
+        footnote={<p>Lacuna anotada</p>}
+      >
+        {null}
+      </XPartState>,
+    )
+
+    const warning = screen.getByText(X_SEARCH_FAILURE_TEXTS[XSearchFailure.FAILED])
+
+    expect(warning.parentElement).toHaveClass('bg-card', 'rounded-3')
+    expect(warning.parentElement).toContainElement(screen.getByText('Lacuna anotada'))
   })
 })

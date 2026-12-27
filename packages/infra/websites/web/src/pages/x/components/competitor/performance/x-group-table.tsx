@@ -1,5 +1,8 @@
 import { cn } from '@/layout/utils/styles'
-import { X_TABLE_HEAD_CELL_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
+import {
+  X_EMPTY_CARD_CLASS_NAME,
+  X_TABLE_HEAD_CELL_CLASS_NAME,
+} from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { XStage } from '@/api/models/x'
@@ -24,7 +27,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
   const { indicators } = useXRound()
 
   if (!indicators) {
-    return <p className="text-ink-2">{X_LOAD_FAILED}</p>
+    return <p className={X_EMPTY_CARD_CLASS_NAME}>{X_LOAD_FAILED}</p>
   }
 
   const rows = listXGroupRows(competitor, cut, indicators)
