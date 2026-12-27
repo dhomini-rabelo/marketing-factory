@@ -597,6 +597,57 @@ describe('seed-demo script', () => {
         ])
       })
 
+      it('saves the competitor posts read from their profile pages with --tiktok-paginas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        expect(rounds).toHaveLength(1)
+        const round = await readRound(projectId, rounds[0].id)
+        expect(round.status).toBe('partial')
+        expect(round.missingQueries).toHaveLength(41)
+        expect(round.data.tiktokPages?.posts).toHaveLength(193)
+        expect(round.data.tiktokPages?.profiles).toHaveLength(6)
+        expect(Buffer.byteLength(JSON.stringify(round.data))).toBeLessThan(BODY_LIMIT_BYTES)
+        expect(round.data.summary.conclusions).toContainEqual(
+          expect.objectContaining({
+            text: 'A Otter.ai voltou a postar em dezembro, com 3 vídeos; a tl;dv postou 10 no mesmo período, de 1º a 23 de dezembro.',
+            certainty: 'baixa',
+          }),
+        )
+
+        const competitors = await sendJson<{ competitors: CompetitorHttp[] }>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/competitors`,
+        })
+        expect(competitors.body.competitors.map((competitor) => competitor.name)).toEqual(COMPETITOR_NAMES)
+      })
+
+      it('saves the four invented brands with their edge states with --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const pages = data.tiktokPages
+        expect(pages?.profiles.map((profile) => profile.owner)).toEqual([
+          { brand: 'Marca A (exemplo)' },
+          { brand: 'Marca B (exemplo)' },
+          { brand: 'Marca C (exemplo)' },
+          { brand: 'Marca D (exemplo)' },
+        ])
+        expect(pages?.pages[1].source).toBe('pasted-links')
+        const postsPerItem = [1, 2, 3, 4].map((item) => pages?.posts.filter((post) => post.seenIn.includes(item)).length)
+        expect(postsPerItem).toEqual([20, 3, 0, 4])
+      })
+
+      it('rejects the two profile page variations together', async () => {
+        const flags = ['--aprovada', '--tiktok-paginas', '--tiktok-paginas-bordas']
+
+        await expect(runSeed(['--coleta', 'Bancada', ...flags])).rejects.toMatchObject({
+          code: 1,
+          stderr: expect.stringContaining('Use só uma variação de TikTok por vez'),
+        })
+      })
+
       it.each([
         [['--aprovada', '--tiktok', '--tiktok-parcial'], 'Use só uma variação de TikTok por vez'],
         [['--tiktok'], '--tiktok só vale junto com --coleta e --aprovada'],

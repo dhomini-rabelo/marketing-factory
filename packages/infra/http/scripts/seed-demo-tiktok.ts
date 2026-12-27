@@ -1,7 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import {
-  TiktokAd,
   TiktokEvidence,
   TiktokEvidenceWarning,
   TiktokMarket,
@@ -9,9 +8,10 @@ import {
 } from '@domain/competitor-analysis'
 import type { DemoChannelAnalysis } from './seed-demo-collection'
 import { subtractDays } from './seed-demo-seo'
+import { buildPagesEdgeRound, buildPagesRound, keepAnnotatedThemes } from './seed-demo-tiktok-pages'
 import { sendJson } from './send-json'
 
-export type TiktokVariant = 'complete' | 'twoRounds' | 'partial' | 'edgeCases'
+export type TiktokVariant = 'complete' | 'twoRounds' | 'partial' | 'edgeCases' | 'pages' | 'pagesEdge'
 
 const FIXTURES_DIRECTORY = fileURLToPath(new URL('./fixtures/tiktok/', import.meta.url))
 const PREVIOUS_ROUND_DAYS_BEFORE = 14
@@ -108,14 +108,6 @@ function isFromMissingQuery(evidence: TiktokEvidence): boolean {
   return evidence.origin === 'annotation' && PARTIAL_MISSING_QUERY_NUMBERS.includes(evidence.queryNumber)
 }
 
-function keepAnnotatedThemes<Row extends { contentTheme: string | null }>(rows: Row[], ads: TiktokAd[]): Row[] {
-  const annotatedThemes = ads.map((ad) => ad.sheet.theme.text)
-
-  return rows.map((row) =>
-    row.contentTheme && annotatedThemes.includes(row.contentTheme) ? row : { ...row, contentTheme: null },
-  )
-}
-
 function buildPartialContent(content: TiktokRoundData['content']): TiktokRoundData['content'] {
   const ads = content.ads.filter((ad) => !isFromMissingQuery(ad.evidence))
   const brazilThemes = content.themes[TiktokMarket.BRAZIL]
@@ -181,6 +173,8 @@ function listRounds(variant: TiktokVariant): TiktokRoundData[] {
 
   const round = readFixture('round.json')
   if (variant === 'partial') return [buildPartialRound(round)]
+  if (variant === 'pages') return [buildPagesRound(round)]
+  if (variant === 'pagesEdge') return [buildPagesEdgeRound(round)]
   if (variant === 'complete') return [round]
 
   const previous = buildPreviousRound(round)

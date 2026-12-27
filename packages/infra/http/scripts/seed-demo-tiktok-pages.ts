@@ -1,0 +1,517 @@
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import {
+  readTiktokVideoSeconds,
+  TiktokAccountConfirmation,
+  TiktokAd,
+  TiktokCertainty,
+  TiktokChapterId,
+  TiktokChapterOpening,
+  TiktokConclusion,
+  TiktokMarket,
+  TiktokPageSource,
+  TiktokPost,
+  TiktokPostKind,
+  TiktokProfile,
+  TiktokQueryStatus,
+  TiktokRoundData,
+  TiktokStatementKind,
+} from '@domain/competitor-analysis'
+
+const PAGES_POSTS_PATH = fileURLToPath(new URL('./fixtures/tiktok/pages-posts.json', import.meta.url))
+const PAGES_COLLECTED_AT = '2026-12-24'
+const PAGES_READ_AT = '2026-12-24T00:10:00-03:00'
+const PROFILE_QUERY_NUMBERS = [1, 2, 3, 4, 5, 6]
+const FIRST_OLD_THEME_QUERY = 30
+const LAST_OLD_THEME_QUERY = 33
+const THEME_QUERY_SHIFT = 17
+const DROPPED_CONCLUSION_ID = 'c-4'
+const OTTER_ACCOUNT = 'otter.ai'
+const TLDV_ACCOUNT = 'tldv.io'
+const DECEMBER_FIRST_DAY = '2026-12-01'
+const DECEMBER_LAST_READ_DAY = '2026-12-23'
+const BRASILIA_OFFSET_SECONDS = 3 * 60 * 60
+const VIDEO_ID_TIME_SHIFT = 32n
+
+const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas.'
+const OPPORTUNITIES_CERTAINTY_REASON =
+  'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo está vazia: os anúncios não foram coletados nesta rodada.'
+const INVENTED_PARTS_SENTENCE = ' As partes marcadas como exemplo, mais abaixo, são inventadas.'
+
+const VERSION_TWO_READINGS: TiktokRoundData['content']['readings'] = {
+  [TiktokMarket.BRAZIL]: {
+    suggests:
+      'Nos temas buscados, o assunto que mais se repete é ata e resumo sem trabalho, e a busca por "ata de reunião" é alta e tem poucos vídeos.',
+    cannotConclude:
+      'Não diz qual formato rende mais: os vídeos não foram vistos por dentro. Não há anúncios nem vídeos de criador nesta rodada.',
+  },
+  [TiktokMarket.ABROAD]: {
+    suggests: 'Os vídeos descritos por terceiros são a leitura de conteúdo deste mercado; não há anúncios nesta rodada.',
+    cannotConclude:
+      'Nada aqui indica que o que aparece lá funcione no Brasil, e não há temas buscados do exterior nesta rodada.',
+  },
+}
+
+const NOT_SEARCHED_REWRITES: Record<string, Partial<TiktokRoundData['web']['notSearched'][number]>> = {
+  'Páginas do TikTok': {
+    item: 'Buscas, vídeos e perfis de criadores no TikTok',
+    reason: 'não foram lidos nesta rodada',
+  },
+  'TikTok de Otter, Fireflies, Fathom e MeetGeek': {
+    item: 'Caso publicado de TikTok de Otter, Fireflies, Fathom e MeetGeek',
+  },
+}
+
+const NOT_COLLECTED: TiktokRoundData['notCollected'] = [
+  { item: 'Buscas, vídeos por dentro, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+]
+
+type Unknown = TiktokChapterOpening['unknowns'][number]
+
+const VERSION_TWO_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'Quantos vídeos sobre esses assuntos já existem no TikTok': {
+    searchedIn: 'as buscas do TikTok não foram lidas nesta rodada',
+  },
+  'O que as pessoas comentam nos vídeos': { searchedIn: 'os vídeos do TikTok não foram vistos por dentro' },
+}
+
+const UNREAD_PROFILES_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'O que Otter, Fireflies, Fathom e MeetGeek postam no próprio perfil': {
+    searchedIn: 'vagas, carreiras e portfólios',
+  },
+  'O que Otter, Fireflies, Fathom e MeetGeek publicam no TikTok, e com que resultado': {
+    searchedIn: 'vagas, carreiras e portfólios nas páginas abertas',
+  },
+}
+
+const READ_PROFILES_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'O que Otter, Fireflies, Fathom e MeetGeek fazem no TikTok': {
+    item: 'O que a Fathom faz no TikTok',
+    searchedIn: 'site da marca, vagas, carreiras, casos e portfólios',
+  },
+  'O que Otter, Fireflies, Fathom e MeetGeek postam no próprio perfil': {
+    item: 'O que a Fathom posta no próprio perfil',
+    searchedIn: 'site da marca, vagas, carreiras e portfólios',
+  },
+  'O que Otter, Fireflies, Fathom e MeetGeek publicam no TikTok, e com que resultado': {
+    item: 'O que a Fathom publica no TikTok, e que resultado os posts das outras marcas trouxeram',
+    searchedIn: 'site da marca, vagas, carreiras e portfólios; os perfis lidos mostram visualizações, não clientes',
+  },
+}
+
+const BRAND_PROFILES: TiktokProfile[] = [
+  {
+    item: 1,
+    owner: { brand: 'tl;dv' },
+    account: TLDV_ACCOUNT,
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://tldv.io/',
+    followers: '149899',
+    videoTotal: 1185,
+  },
+  {
+    item: 2,
+    owner: { brand: 'Otter.ai' },
+    account: OTTER_ACCOUNT,
+    confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+    followers: '1500',
+    videoTotal: 5,
+  },
+  {
+    item: 3,
+    owner: { brand: 'MeetGeek' },
+    account: 'meetgeek.ai',
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://meetgeek.ai/',
+    followers: '29',
+    videoTotal: 139,
+  },
+  {
+    item: 4,
+    owner: { brand: 'Tactiq' },
+    account: 'tactiqhq',
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://tactiq.io/',
+    followers: '4114',
+    videoTotal: 204,
+  },
+  {
+    item: 5,
+    owner: { brand: 'Fireflies.ai' },
+    account: 'firefliesai',
+    confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+    followers: '79',
+    videoTotal: 27,
+  },
+  {
+    item: 6,
+    owner: { brand: 'Fathom' },
+    confirmation: TiktokAccountConfirmation.NOT_FOUND,
+    searchedIn: ['site da marca'],
+  },
+]
+
+const EXAMPLE_BRAND_PROFILES: TiktokProfile[] = [
+  {
+    item: 1,
+    owner: { brand: 'Marca A (exemplo)' },
+    account: 'exemplo.marcaa',
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://example.com/marca-a',
+    followers: '12000',
+    videoTotal: 300,
+  },
+  {
+    item: 2,
+    owner: { brand: 'Marca B (exemplo)' },
+    account: 'exemplo.marcab',
+    confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+    followers: '830',
+  },
+  {
+    item: 3,
+    owner: { brand: 'Marca C (exemplo)' },
+    account: 'exemplo.marcac',
+    confirmation: TiktokAccountConfirmation.CONFIRMED,
+    proofUrl: 'https://example.com/marca-c',
+    followers: '15',
+    videoTotal: 0,
+  },
+  {
+    item: 4,
+    owner: { brand: 'Marca D (exemplo)' },
+    account: 'exemplo.marcad',
+    confirmation: TiktokAccountConfirmation.UNCONFIRMED,
+    followers: '410',
+    videoTotal: 4,
+  },
+]
+
+const EXAMPLE_A_DAYS = [
+  '2026-11-26',
+  '2026-11-27',
+  '2026-11-28',
+  '2026-11-30',
+  '2026-12-01',
+  '2026-12-02',
+  '2026-12-03',
+  '2026-12-04',
+  '2026-12-07',
+  '2026-12-08',
+  '2026-12-09',
+  '2026-12-10',
+  '2026-12-11',
+  '2026-12-14',
+  '2026-12-15',
+  '2026-12-16',
+  '2026-12-17',
+  '2026-12-18',
+  '2026-12-21',
+  '2026-12-23',
+]
+const EXAMPLE_A_FORMATS = [
+  { text: 'Demonstração na tela', count: 9 },
+  { text: 'Esquete de escritório', count: 6 },
+  { text: 'Relato de quem usa', count: 5 },
+].flatMap(({ text, count }) => Array<string>(count).fill(text))
+const EXAMPLE_A_POST_WITHOUT_VIEWS = 3
+const EXAMPLE_A_POST_WITH_SHORT_VIEWS = 7
+const EXAMPLE_B_DAYS = ['2026-12-02', '2026-12-09', '2026-12-15']
+const EXAMPLE_D_TIMES = [
+  '2026-12-03T12:00:00-03:00',
+  '2026-12-10T12:00:00-03:00',
+  '2026-12-20T12:00:00-03:00',
+  '2026-12-24T00:05:00-03:00',
+]
+const UNCLASSIFIED = { missing: 'não classificado nesta leitura' }
+const NOT_IN_PASTED_LINK = { missing: 'o link colado não traz este dado' }
+
+export function keepAnnotatedThemes<Row extends { contentTheme: string | null }>(rows: Row[], ads: TiktokAd[]): Row[] {
+  const annotatedThemes = ads.map((ad) => ad.sheet.theme.text)
+
+  return rows.map((row) =>
+    row.contentTheme && annotatedThemes.includes(row.contentTheme) ? row : { ...row, contentTheme: null },
+  )
+}
+
+function rewriteUnknowns(
+  opening: TiktokChapterOpening | null,
+  rewrites: Record<string, Partial<Unknown>>,
+): TiktokChapterOpening | null {
+  return (
+    opening && {
+      ...opening,
+      unknowns: opening.unknowns.map((unknown) => ({ ...unknown, ...rewrites[unknown.item] })),
+    }
+  )
+}
+
+function buildQueries(round: TiktokRoundData): TiktokRoundData['queries'] {
+  const profileQueries = PROFILE_QUERY_NUMBERS.map((number) => ({
+    number,
+    status: TiktokQueryStatus.DONE,
+    reason: null,
+  }))
+  const themeQueries = round.queries
+    .filter((query) => query.number >= FIRST_OLD_THEME_QUERY && query.number <= LAST_OLD_THEME_QUERY)
+    .map((query) => ({ ...query, number: query.number + THEME_QUERY_SHIFT }))
+
+  return [...profileQueries, ...themeQueries]
+}
+
+function buildContent(content: TiktokRoundData['content']): TiktokRoundData['content'] {
+  const brazilThemes = content.themes[TiktokMarket.BRAZIL]
+  const opening = content.opening && {
+    ...content.opening,
+    certaintyReason: content.opening.certaintyReason.replace(INVENTED_PARTS_SENTENCE, ''),
+  }
+
+  return {
+    ...content,
+    opening: rewriteUnknowns(opening, VERSION_TWO_UNKNOWN_REWRITES),
+    ads: [],
+    hashtags: { [TiktokMarket.BRAZIL]: [], [TiktokMarket.ABROAD]: [] },
+    themes: {
+      ...content.themes,
+      [TiktokMarket.BRAZIL]: Array.isArray(brazilThemes)
+        ? keepAnnotatedThemes(brazilThemes, []).map((theme) => ({
+            ...theme,
+            evidence:
+              theme.evidence.origin === 'annotation'
+                ? { ...theme.evidence, queryNumber: theme.evidence.queryNumber + THEME_QUERY_SHIFT }
+                : theme.evidence,
+          }))
+        : brazilThemes,
+    },
+    readings: VERSION_TWO_READINGS,
+  }
+}
+
+function buildSummary(summary: TiktokRoundData['summary']): TiktokRoundData['summary'] {
+  return {
+    ...summary,
+    opening: summary.opening && {
+      ...summary.opening,
+      certaintyReason: summary.opening.certaintyReason.replace(
+        'Nenhuma página do TikTok foi aberta.',
+        SUMMARY_CERTAINTY_ENDING,
+      ),
+    },
+  }
+}
+
+function buildVersionTwoRound(round: TiktokRoundData): TiktokRoundData {
+  const { competitors, creators, opportunities, web } = round
+
+  return {
+    ...round,
+    scriptVersion: 2,
+    collectedAt: PAGES_COLLECTED_AT,
+    queries: buildQueries(round),
+    notCollected: NOT_COLLECTED,
+    web: {
+      ...web,
+      notSearched: web.notSearched.map((entry) => ({ ...entry, ...NOT_SEARCHED_REWRITES[entry.item] })),
+    },
+    summary: buildSummary(round.summary),
+    competitors: {
+      ...competitors,
+      opening: rewriteUnknowns(competitors.opening, VERSION_TWO_UNKNOWN_REWRITES),
+      ads: [],
+    },
+    content: buildContent(round.content),
+    creators: { ...creators, fromTool: [], searchedWords: [], foundInBrazil: 0 },
+    opportunities: {
+      ...opportunities,
+      opening: rewriteUnknowns(
+        opportunities.opening && { ...opportunities.opening, certaintyReason: OPPORTUNITIES_CERTAINTY_REASON },
+        VERSION_TWO_UNKNOWN_REWRITES,
+      ),
+      crossReading: keepAnnotatedThemes(opportunities.crossReading, []),
+      formats: [],
+      creatorsToContact: [],
+      tests: [],
+    },
+  }
+}
+
+function readVideoDay(videoId: string): string {
+  const brasiliaSeconds = readTiktokVideoSeconds(videoId) - BRASILIA_OFFSET_SECONDS
+
+  return new Date(brasiliaSeconds * 1000).toISOString().slice(0, 10)
+}
+
+function countDecemberPosts(posts: TiktokPost[], account: string): number {
+  return posts.filter((post) => {
+    const day = readVideoDay(post.videoId)
+
+    return post.account === account && day >= DECEMBER_FIRST_DAY && day <= DECEMBER_LAST_READ_DAY
+  }).length
+}
+
+function buildProfileEvidence(item: number): TiktokConclusion['evidences'][number] {
+  const { account } = BRAND_PROFILES[item - 1]
+
+  return {
+    origin: 'annotation',
+    kind: TiktokStatementKind.FACT,
+    tool: 'Página do perfil no TikTok',
+    queryNumber: item,
+    collectedAt: PAGES_COLLECTED_AT,
+    url: `https://www.tiktok.com/@${account}`,
+    example: false,
+    chapterId: TiktokChapterId.COMPETITORS,
+  }
+}
+
+function buildPostingConclusions(posts: TiktokPost[]): TiktokConclusion[] {
+  return [
+    {
+      id: 'c-8',
+      text: 'A tl;dv posta quase toda semana; MeetGeek e Tactiq estão paradas.',
+      markets: [TiktokMarket.ABROAD],
+      certainty: TiktokCertainty.MEDIUM,
+      evidences: [1, 3, 4].map(buildProfileEvidence),
+    },
+    {
+      id: 'c-9',
+      text: `A Otter.ai voltou a postar em dezembro, com ${countDecemberPosts(posts, OTTER_ACCOUNT)} vídeos; a tl;dv postou ${countDecemberPosts(posts, TLDV_ACCOUNT)} no mesmo período, de 1º a 23 de dezembro.`,
+      markets: [TiktokMarket.ABROAD],
+      certainty: TiktokCertainty.LOW,
+      evidences: [2, 1].map(buildProfileEvidence),
+    },
+  ]
+}
+
+export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
+  const base = buildVersionTwoRound(round)
+  const posts = JSON.parse(readFileSync(PAGES_POSTS_PATH, 'utf8')) as TiktokPost[]
+  const keptConclusions = base.summary.conclusions.filter((conclusion) => conclusion.id !== DROPPED_CONCLUSION_ID)
+
+  return {
+    ...base,
+    summary: {
+      ...base.summary,
+      opening: rewriteUnknowns(base.summary.opening, READ_PROFILES_UNKNOWN_REWRITES),
+      conclusions: [...buildPostingConclusions(posts), ...keptConclusions],
+    },
+    competitors: {
+      ...base.competitors,
+      opening: rewriteUnknowns(base.competitors.opening, READ_PROFILES_UNKNOWN_REWRITES),
+    },
+    content: { ...base.content, opening: rewriteUnknowns(base.content.opening, READ_PROFILES_UNKNOWN_REWRITES) },
+    tiktokPages: {
+      pages: BRAND_PROFILES.filter((profile) => profile.account !== undefined).map((profile) => ({
+        item: profile.item,
+        source: TiktokPageSource.FILE,
+        fileName: `perfil-${profile.account}.html`,
+        readAt: PAGES_READ_AT,
+      })),
+      profiles: BRAND_PROFILES,
+      posts,
+      searches: [],
+      insideVideos: [],
+    },
+  }
+}
+
+function buildVideoId(time: string, sequence: number): string {
+  const seconds = BigInt(Date.parse(time) / 1000)
+
+  return String((seconds << VIDEO_ID_TIME_SHIFT) + BigInt(sequence))
+}
+
+function buildExamplePost(input: {
+  item: number
+  time: string
+  sequence: number
+  details?: Partial<TiktokPost>
+}): TiktokPost {
+  const { item, time, sequence, details } = input
+  const account = EXAMPLE_BRAND_PROFILES[item - 1].account as string
+  const videoId = buildVideoId(time, sequence)
+
+  return {
+    videoId,
+    account,
+    kind: TiktokPostKind.VIDEO,
+    url: `https://www.tiktok.com/@${account}/video/${videoId}`,
+    seenIn: [item],
+    views: String(900 + sequence * 130),
+    viewsItem: item,
+    caption: `Post de exemplo ${sequence}`,
+    hashtags: ['exemplo'],
+    pinned: false,
+    theme: { kind: TiktokStatementKind.HYPOTHESIS, text: 'ata e resumo sem trabalho' },
+    format: UNCLASSIFIED,
+    hook: UNCLASSIFIED,
+    language: { kind: TiktokStatementKind.HYPOTHESIS, text: 'português' },
+    ...details,
+  }
+}
+
+function buildExampleViews(index: number): Partial<TiktokPost> {
+  if (index === EXAMPLE_A_POST_WITHOUT_VIEWS) {
+    return { views: { missing: 'a página não mostrou o número' }, viewsItem: undefined }
+  }
+
+  return index === EXAMPLE_A_POST_WITH_SHORT_VIEWS ? { views: '137.2K' } : {}
+}
+
+function buildExamplePosts(): TiktokPost[] {
+  const coveredOnlyRecentDays = EXAMPLE_A_DAYS.map((day, index) =>
+    buildExamplePost({
+      item: 1,
+      time: `${day}T12:00:00-03:00`,
+      sequence: index + 1,
+      details: {
+        format: { kind: TiktokStatementKind.HYPOTHESIS, text: EXAMPLE_A_FORMATS[index] },
+        ...buildExampleViews(index),
+      },
+    }),
+  )
+  const pastedLinks = EXAMPLE_B_DAYS.map((day, index) =>
+    buildExamplePost({
+      item: 2,
+      time: `${day}T12:00:00-03:00`,
+      sequence: index + 1,
+      details: {
+        caption: NOT_IN_PASTED_LINK,
+        hashtags: [],
+        theme: NOT_IN_PASTED_LINK,
+        format: NOT_IN_PASTED_LINK,
+        hook: NOT_IN_PASTED_LINK,
+        language: NOT_IN_PASTED_LINK,
+      },
+    }),
+  )
+  const fewAndRecent = EXAMPLE_D_TIMES.map((time, index) =>
+    buildExamplePost({ item: 4, time, sequence: index + 1 }),
+  )
+
+  return [...coveredOnlyRecentDays, ...pastedLinks, ...fewAndRecent]
+}
+
+export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
+  const base = buildVersionTwoRound(round)
+
+  return {
+    ...base,
+    competitors: {
+      ...base.competitors,
+      opening: rewriteUnknowns(base.competitors.opening, UNREAD_PROFILES_UNKNOWN_REWRITES),
+    },
+    content: { ...base.content, opening: rewriteUnknowns(base.content.opening, UNREAD_PROFILES_UNKNOWN_REWRITES) },
+    tiktokPages: {
+      pages: EXAMPLE_BRAND_PROFILES.map(({ item, account }) =>
+        item === 2
+          ? { item, source: TiktokPageSource.PASTED_LINKS, readAt: PAGES_READ_AT }
+          : { item, source: TiktokPageSource.FILE, fileName: `perfil-${account}.html`, readAt: PAGES_READ_AT },
+      ),
+      profiles: EXAMPLE_BRAND_PROFILES,
+      posts: buildExamplePosts(),
+      searches: [],
+      insideVideos: [],
+    },
+  }
+}

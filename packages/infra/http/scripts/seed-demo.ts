@@ -237,6 +237,8 @@ const TIKTOK_VARIANT_FLAGS: Record<string, TiktokVariant> = {
   '--tiktok-rodadas': 'twoRounds',
   '--tiktok-parcial': 'partial',
   '--tiktok-bordas': 'edgeCases',
+  '--tiktok-paginas': 'pages',
+  '--tiktok-paginas-bordas': 'pagesEdge',
 }
 
 function readTiktokVariant(args: string[]): TiktokVariant | null {
@@ -245,7 +247,9 @@ function readTiktokVariant(args: string[]): TiktokVariant | null {
     .map(([, variant]) => variant)
 
   if (variants.length > 1) {
-    throw new Error('Use só uma variação de TikTok por vez: --tiktok, --tiktok-rodadas, --tiktok-parcial ou --tiktok-bordas')
+    throw new Error(
+      'Use só uma variação de TikTok por vez: --tiktok, --tiktok-rodadas, --tiktok-parcial, --tiktok-bordas, --tiktok-paginas ou --tiktok-paginas-bordas',
+    )
   }
   return variants[0] ?? null
 }
