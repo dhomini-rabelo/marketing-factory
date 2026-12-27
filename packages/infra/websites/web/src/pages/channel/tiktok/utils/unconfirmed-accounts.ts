@@ -10,18 +10,28 @@ import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 
 export type CitedProfile = TiktokProfile & { owner: { brand: string }; account: string }
 
-const PROFILE_LINK = /^https?:\/\/(?:www\.)?tiktok\.com\/@([^/?#]+)/i
+const TIKTOK_HOST = 'tiktok.com'
 
 function isUnconfirmedBrandAccount(profile: TiktokProfile): profile is CitedProfile {
   return (
     profile.confirmation === TiktokAccountConfirmation.UNCONFIRMED &&
     'brand' in profile.owner &&
-    profile.account !== undefined
+    Boolean(profile.account)
   )
 }
 
-function isSameAccount(left: string | undefined, right: string): boolean {
+function isSameAccount(left: string | null, right: string): boolean {
   return left?.toLowerCase() === right.toLowerCase()
+}
+
+function readLinkedAccount(url: string | null | undefined): string | null {
+  if (!url || !URL.canParse(url)) return null
+
+  const { hostname, pathname } = new URL(url)
+  const [, firstSegment = ''] = pathname.split('/')
+  const isTiktokHost = hostname === TIKTOK_HOST || hostname.endsWith(`.${TIKTOK_HOST}`)
+
+  return isTiktokHost && firstSegment.startsWith('@') ? firstSegment.slice(1) : null
 }
 
 function isQueryOfAccount(
@@ -47,9 +57,7 @@ function doesCite(
 ): boolean {
   if (evidence.origin === 'example') return false
 
-  const linkedAccount = evidence.url?.match(PROFILE_LINK)?.[1]
-
-  if (isSameAccount(linkedAccount, profile.account)) return true
+  if (isSameAccount(readLinkedAccount(evidence.url), profile.account)) return true
 
   return (
     evidence.origin === 'annotation' && isQueryOfAccount(study, evidence.queryNumber, profile)

@@ -4,6 +4,7 @@ import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import type { BrandReading, MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   describeMedian,
+  describePeriod,
   describeStillness,
   describeUnmeasured,
   describeUnreadWindow,
@@ -89,7 +90,22 @@ function MeasuredCells({ brand, measured }: { brand: BrandReading; measured: Mea
   )
 }
 
-function SummaryProfileRow({ brand }: { brand: BrandReading }) {
+function ReadPeriod({ measured }: { measured: MeasuredProfile }) {
+  return (
+    <>
+      <span className="block text-[11.5px] text-ink-3">
+        lida em {formatDay(measured.reading.readDay)}
+      </span>
+      <span className="block text-[11.5px] text-ink-3">
+        84 dias: {describePeriod(measured.rhythm.last84Days)}
+      </span>
+    </>
+  )
+}
+
+type SummaryProfileRowProps = { brand: BrandReading; showsReadPeriod: boolean }
+
+function SummaryProfileRow({ brand, showsReadPeriod }: SummaryProfileRowProps) {
   const { profile, measured } = brand
 
   return (
@@ -111,12 +127,17 @@ function SummaryProfileRow({ brand }: { brand: BrandReading }) {
         </td>
       )}
       <td className="py-2 pr-2">não coletado</td>
-      <td className="py-2 pr-2">{describeSample(brand)}</td>
+      <td className="py-2 pr-2">
+        {describeSample(brand)}
+        {showsReadPeriod && measured && <ReadPeriod measured={measured} />}
+      </td>
     </tr>
   )
 }
 
-export function SummaryProfileTable({ brands }: { brands: BrandReading[] }) {
+type SummaryProfileTableProps = { brands: BrandReading[]; showsReadPeriod: boolean }
+
+export function SummaryProfileTable({ brands, showsReadPeriod }: SummaryProfileTableProps) {
   const label =
     brands.length === 1 ? 'A marca no TikTok' : `As ${brands.length} marcas no TikTok`
 
@@ -124,7 +145,7 @@ export function SummaryProfileTable({ brands }: { brands: BrandReading[] }) {
     <div className="rounded-3 bg-card px-4 pb-1 pt-3 shadow-1">
       <WideTable label={label} columns={COLUMNS}>
         {brands.map((brand) => (
-          <SummaryProfileRow key={brand.key} brand={brand} />
+          <SummaryProfileRow key={brand.key} brand={brand} showsReadPeriod={showsReadPeriod} />
         ))}
       </WideTable>
     </div>

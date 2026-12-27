@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
+  TiktokAccountConfirmation,
   TiktokQueryStatus,
   type TiktokPagesStudy,
   type TiktokRoundData,
@@ -208,6 +209,17 @@ function keepItems(items: number[]): TiktokPagesStudy {
   return { ...study, profiles: study.profiles.filter((profile) => items.includes(profile.item)) }
 }
 
+function unconfirm(study: TiktokPagesStudy, item: number): TiktokPagesStudy {
+  return {
+    ...study,
+    profiles: study.profiles.map((profile) =>
+      profile.item === item
+        ? { ...profile, confirmation: TiktokAccountConfirmation.UNCONFIRMED }
+        : profile,
+    ),
+  }
+}
+
 function findRow(brand: string): HTMLElement {
   return screen.getByRole('rowheader', { name: new RegExp(`^${brand}`) }).closest('tr') as HTMLElement
 }
@@ -255,6 +267,50 @@ describe('brands side by side in the summary', () => {
     expect(part).toHaveTextContent(
       'lido em 24/12/2026 · só os vídeos que a página carregou (coluna “Amostra lida”). Zero posts quer dizer zero nessa amostra. As contagens param na véspera da leitura. 84 dias: de 01/10/2026 a 23/12/2026.',
     )
+  })
+
+  it('leaves the date and period out of the lines when every page was read on the same day', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(screen.getByRole('table', { name: 'As 6 marcas no TikTok' })).not.toHaveTextContent(
+      /lida em|84 dias: de/,
+    )
+  })
+
+  it('writes on each line when the page was read and the period counted when the days differ', () => {
+    const study = makeMeasuredPages()
+    const pages = study.pages.map((page) =>
+      page.item === 1 ? { ...page, readAt: '2026-12-27T10:00:00-03:00' } : page,
+    )
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData({ ...study, pages }) })
+
+    expect(readCells('tl;dv')[7]).toBe(
+      '48 de 1.185 vídeoslida em 27/12/202684 dias: de 04/10/2026 a 26/12/2026',
+    )
+    expect(readCells('Otter')[7]).toMatch(
+      /lida em 24\/12\/202684 dias: de 01\/10\/2026 a 23\/12\/2026$/,
+    )
+    expect(readCells('Fathom')[2]).toBe('nenhum vídeo')
+    const part = document.getElementById('resumo-marcas') as HTMLElement
+    expect(part).toHaveTextContent('lido entre 24/12/2026 e 27/12/2026')
+    expect(part).not.toHaveTextContent('As contagens param na véspera da leitura. 84 dias')
+  })
+
+  it.each([
+    {
+      sentenceOf: 'the only steady brand',
+      study: unconfirm(makeMeasuredPages(), 1),
+      sentence: /só a tl;dv \(conta não confirmada\) postou em quase toda semana/,
+    },
+    {
+      sentenceOf: 'the only brand read',
+      study: keepItems([3, 6]),
+      sentence: /^A MeetGeek \(conta não confirmada\) postou em \d+ das últimas 12 semanas\./,
+    },
+  ])('warns next to an unconfirmed name in the sentence of $sentenceOf', ({ study, sentence }) => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData(study) })
+
+    expect(screen.getByText(sentence)).toBeInTheDocument()
   })
 
   it('tells where a missing account was searched', () => {
@@ -355,6 +411,22 @@ describe('brands side by side in the summary', () => {
 
     expect(
       screen.getByText('Das 2 marcas, tl;dv e Tactiq postaram em quase toda semana das últimas 12.'),
+    ).toBeInTheDocument()
+  })
+
+  it('warns next to each unconfirmed name in a list of steady brands', () => {
+    const study = unconfirm(keepItems([1, 4]), 4)
+    const copied = study.posts
+      .filter((post) => post.account === 'tldv.io')
+      .map((post) => ({ ...post, account: 'tactiq', seenIn: [4], viewsItem: 4 }))
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, posts: [...study.posts, ...copied] }),
+    })
+
+    expect(
+      screen.getByText(
+        'Das 2 marcas, tl;dv e Tactiq (conta não confirmada) postaram em quase toda semana das últimas 12.',
+      ),
     ).toBeInTheDocument()
   })
 

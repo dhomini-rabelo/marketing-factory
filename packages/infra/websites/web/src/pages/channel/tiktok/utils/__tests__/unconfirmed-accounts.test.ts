@@ -50,6 +50,10 @@ describe('listCitedUnconfirmed', () => {
       way: 'a link without www and with capital letters',
       evidence: makeTiktokWebEvidence({ url: 'https://TikTok.com/@MeetGeek?lang=pt' }),
     },
+    {
+      way: 'a link on another tiktok subdomain',
+      evidence: makeTiktokWebEvidence({ url: 'https://m.tiktok.com/@meetgeek' }),
+    },
   ])('finds the unconfirmed account cited by $way', ({ evidence }) => {
     expect(listCitedAccounts([evidence])).toEqual(['meetgeek'])
   })
@@ -71,6 +75,9 @@ describe('listCitedUnconfirmed', () => {
         makeTiktokAnnotationEvidence({ queryNumber: 26 }),
         makeTiktokWebEvidence({ url: 'https://www.tiktok.com/@meetgeek.fans' }),
         makeTiktokWebEvidence({ url: 'https://example.com/@meetgeek' }),
+        makeTiktokWebEvidence({ url: 'https://eviltiktok.com/@meetgeek' }),
+        makeTiktokWebEvidence({ url: 'https://tiktok.com.example.com/@meetgeek' }),
+        makeTiktokWebEvidence({ url: 'tiktok.com/@meetgeek' }),
         { origin: 'example', statement: 'made up' },
         ...searches,
       ]),
