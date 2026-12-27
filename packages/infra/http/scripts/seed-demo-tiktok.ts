@@ -38,6 +38,12 @@ const PARTIAL_FORMAT_REASONS: Record<string, string> = {
 const PARTIAL_OPPORTUNITIES_CERTAINTY_REASON =
   'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo vem de anúncios de exemplo.'
 
+const TLDV_PROFILE_FINDING: DemoChannelAnalysis['findings'][number] = {
+  competitor: 'tl;dv',
+  aspect: 'format',
+  kind: 'hypothesis',
+  statement: 'O site parece apontar para o próprio perfil no TikTok.',
+}
 const INITIAL_ANALYSIS: DemoChannelAnalysis = {
   channel: 'tiktok',
   score: 4,
@@ -49,18 +55,47 @@ const INITIAL_ANALYSIS: DemoChannelAnalysis = {
     basis: 'hypothesis',
   },
   findings: [
-    {
-      competitor: 'tl;dv',
-      aspect: 'format',
-      kind: 'fact',
-      statement: 'O site publica um link para o próprio perfil no TikTok.',
-      url: 'https://example.com/tldv/tiktok',
-      excerpt: 'Siga no TikTok',
-      tool: 'busca',
-    },
+    TLDV_PROFILE_FINDING,
     { competitor: 'Fireflies.ai', aspect: 'topic', kind: 'hypothesis', statement: 'O assunto principal parece ser humor de reunião.' },
     { competitor: 'Otter.ai', aspect: 'frequency', kind: 'hypothesis', statement: 'A publicação parece irregular.' },
   ],
+}
+const PAGES_ANALYSIS: DemoChannelAnalysis = {
+  ...INITIAL_ANALYSIS,
+  rationale:
+    'Li o perfil de cinco dos seis concorrentes; o da Fathom não foi achado. A tl;dv, a Tactiq e a MeetGeek têm mais de 100 vídeos; a Fireflies e a Otter, em contas não confirmadas, têm 27 e 5.',
+  bestContent: {
+    ...INITIAL_ANALYSIS.bestContent,
+    evidence: 'Nenhum vídeo foi visto por dentro nesta rodada: é uma aposta a testar.',
+  },
+  findings: [
+    TLDV_PROFILE_FINDING,
+    {
+      competitor: 'Fireflies.ai',
+      aspect: 'topic',
+      kind: 'hypothesis',
+      statement: 'O assunto mais comum nos 10 vídeos lidos parece ser a própria ferramenta em uso.',
+    },
+    {
+      competitor: 'Otter.ai',
+      aspect: 'frequency',
+      kind: 'hypothesis',
+      statement: 'A publicação parece irregular: dos 5 vídeos lidos, 3 são de dezembro de 2026 e 2 de janeiro de 2024.',
+    },
+  ],
+}
+const PAGES_EDGE_ANALYSIS: DemoChannelAnalysis = {
+  ...INITIAL_ANALYSIS,
+  rationale:
+    'Rodada de exemplo: os perfis, as buscas, os vídeos e os anúncios do TikTok são inventados. A nota não vale como leitura do canal.',
+  bestContent: {
+    ...INITIAL_ANALYSIS.bestContent,
+    evidence: 'Os vídeos vistos por dentro nesta rodada são de exemplo, inventados.',
+  },
+}
+const VARIANT_ANALYSES: Partial<Record<TiktokVariant, DemoChannelAnalysis>> = {
+  pages: PAGES_ANALYSIS,
+  pagesEdge: PAGES_EDGE_ANALYSIS,
 }
 
 function readFixture(fileName: string): TiktokRoundData {
@@ -182,7 +217,7 @@ function listRounds(variant: TiktokVariant): TiktokRoundData[] {
 }
 
 export async function saveTiktokRound(apiUrl: string, projectId: string, variant: TiktokVariant): Promise<void> {
-  const { channel, ...analysis } = INITIAL_ANALYSIS
+  const { channel, ...analysis } = VARIANT_ANALYSES[variant] ?? INITIAL_ANALYSIS
   const channelPath = `/projects/${projectId}/channels/${channel}`
 
   await sendJson(apiUrl, 'PUT', channelPath, analysis)

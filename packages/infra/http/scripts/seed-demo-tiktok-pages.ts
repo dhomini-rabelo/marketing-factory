@@ -40,7 +40,8 @@ const DECEMBER_LAST_READ_DAY = '2026-12-23'
 const BRAZIL_COUNTRY = 'BR'
 const BRASILIA_OFFSET_SECONDS = 3 * 60 * 60
 
-const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas e temas do Creator Search Insights.'
+const SUMMARY_CERTAINTY_ENDING =
+  'Do TikTok, só foram lidos perfis de marcas e a página de 5 vídeos de outras pessoas.'
 const WEB_ONLY_BRANDS_SENTENCE =
   'Otter, Fireflies e Fathom só têm vaga que cita o TikTok, e da MeetGeek não achei nada.'
 const OPPORTUNITIES_CERTAINTY_REASON =
@@ -64,7 +65,7 @@ const VERSION_TWO_READINGS: TiktokRoundData['content']['readings'] = {
 
 const NOT_SEARCHED_REWRITES: Record<string, Partial<TiktokRoundData['web']['notSearched'][number]>> = {
   'Páginas do TikTok': {
-    item: 'Buscas, vídeos e perfis de criadores no TikTok',
+    item: 'Buscas e perfis de criadores no TikTok, e outros vídeos além dos 5 citados em Criadores',
     reason: 'não foram lidos nesta rodada',
   },
   'TikTok de Otter, Fireflies, Fathom e MeetGeek': {
@@ -73,8 +74,24 @@ const NOT_SEARCHED_REWRITES: Record<string, Partial<TiktokRoundData['web']['notS
 }
 
 const NOT_COLLECTED: TiktokRoundData['notCollected'] = [
-  { item: 'Buscas, vídeos por dentro, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+  {
+    item: 'Buscas, vídeos por dentro, perfis de criadores, anúncios e temas do Creator Search Insights',
+    reason: 'não coletados nesta rodada',
+  },
 ]
+const THEMES_NOT_COLLECTED = { missing: 'não coletados nesta rodada' }
+const BRAZIL_SUGGESTS_WITHOUT_THEMES =
+  'Sem temas buscados, anúncios nem vídeos vistos por dentro nesta rodada: não há leitura do que se fala no Brasil.'
+const CREATOR_SOURCE_REWRITES: Record<TiktokMarket, { sentence: string; rewrite: string }> = {
+  [TiktokMarket.BRAZIL]: {
+    sentence: 'Com tamanho de TikTok e data, só há 3 criadores',
+    rewrite: 'Em páginas fora do TikTok, achei só 3 criadores com tamanho de TikTok e data',
+  },
+  [TiktokMarket.ABROAD]: {
+    sentence: 'Há 12 criadores com tamanho de TikTok e data',
+    rewrite: 'Em páginas fora do TikTok, achei 12 criadores com tamanho de TikTok e data',
+  },
+}
 
 type Unknown = TiktokChapterOpening['unknowns'][number]
 
@@ -82,8 +99,12 @@ const EXAMPLE_NOT_COLLECTED: TiktokRoundData['notCollected'] = [
   { item: 'Anúncios da tl;dv', reason: 'não coletados nesta rodada' },
 ]
 const EXAMPLE_SUMMARY_CERTAINTY_ENDING =
-  'Do TikTok, só foram lidos perfis de marcas e de criadores, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.'
-const EXAMPLE_NOT_SEARCHED_ITEM = 'Perfis de criadores no TikTok além dos 4 salvos nesta rodada'
+  'Do TikTok, nada real foi lido nesta rodada: os perfis, as buscas, os vídeos por dentro e os anúncios são de exemplo, inventados.'
+const EXAMPLE_NOT_SEARCHED_ITEM = 'Perfis de criadores no TikTok além dos 4 de exemplo'
+const UNCOUNTED_VIDEOS_SENTENCE =
+  'a dúvida apareceu no que foi lido, mas não contamos os vídeos que já respondem a ela.'
+const EXAMPLE_COUNTED_VIDEOS_SENTENCE =
+  'a dúvida apareceu no que foi lido na web. Os vídeos e anúncios contados abaixo são de exemplo e não mostram quantos já respondem a ela.'
 const EXAMPLE_ABROAD_SUGGESTS =
   'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os 3 vídeos vistos por dentro e o anúncio desta rodada são de exemplo, inventados.'
 const EXAMPLE_BRAZIL_CANNOT_CONCLUDE =
@@ -357,6 +378,21 @@ function buildSummary(summary: TiktokRoundData['summary']): TiktokRoundData['sum
   }
 }
 
+function nameCreatorSource(opening: TiktokChapterOpening | null): TiktokChapterOpening | null {
+  const rewriteAnswer = (market: TiktokMarket, answer: string) =>
+    answer.replace(CREATOR_SOURCE_REWRITES[market].sentence, CREATOR_SOURCE_REWRITES[market].rewrite)
+
+  return (
+    opening && {
+      ...opening,
+      answers: {
+        [TiktokMarket.BRAZIL]: rewriteAnswer(TiktokMarket.BRAZIL, opening.answers[TiktokMarket.BRAZIL]),
+        [TiktokMarket.ABROAD]: rewriteAnswer(TiktokMarket.ABROAD, opening.answers[TiktokMarket.ABROAD]),
+      },
+    }
+  )
+}
+
 function buildVersionTwoRound(round: TiktokRoundData): TiktokRoundData {
   const { competitors, creators, opportunities, web } = round
 
@@ -386,7 +422,13 @@ function buildVersionTwoRound(round: TiktokRoundData): TiktokRoundData {
       ads: [],
     },
     content: buildContent(round.content),
-    creators: { ...creators, fromTool: [], searchedWords: [], foundInBrazil: 0 },
+    creators: {
+      ...creators,
+      opening: nameCreatorSource(creators.opening),
+      fromTool: [],
+      searchedWords: [],
+      foundInBrazil: 0,
+    },
     opportunities: {
       ...opportunities,
       opening: rewriteUnknowns(
@@ -532,6 +574,7 @@ export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
 
   return {
     ...base,
+    queries: base.queries.filter((query) => PROFILE_QUERY_NUMBERS.includes(query.number)),
     summary: {
       ...base.summary,
       opening: rewriteUnknowns(base.summary.opening, READ_PROFILES_UNKNOWN_REWRITES),
@@ -539,7 +582,18 @@ export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
     },
     competitors: buildReadCompetitors(base.competitors, posts),
     creators: buildReadCreators(base.creators),
-    content: { ...base.content, opening: rewriteUnknowns(base.content.opening, READ_PROFILES_UNKNOWN_REWRITES) },
+    content: {
+      ...base.content,
+      opening: rewriteUnknowns(base.content.opening, READ_PROFILES_UNKNOWN_REWRITES),
+      themes: { ...base.content.themes, [TiktokMarket.BRAZIL]: THEMES_NOT_COLLECTED },
+      readings: {
+        ...base.content.readings,
+        [TiktokMarket.BRAZIL]: {
+          ...base.content.readings[TiktokMarket.BRAZIL],
+          suggests: BRAZIL_SUGGESTS_WITHOUT_THEMES,
+        },
+      },
+    },
     tiktokPages: {
       pages: BRAND_PROFILES.filter((profile) => profile.account !== undefined).map((profile) => ({
         item: profile.item,
@@ -696,6 +750,13 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
       opening: rewriteUnknowns(
         opportunities.opening && {
           ...opportunities.opening,
+          answers: {
+            ...opportunities.opening.answers,
+            [TiktokMarket.BRAZIL]: opportunities.opening.answers[TiktokMarket.BRAZIL].replace(
+              UNCOUNTED_VIDEOS_SENTENCE,
+              EXAMPLE_COUNTED_VIDEOS_SENTENCE,
+            ),
+          },
           certaintyReason: EXAMPLE_OPPORTUNITIES_CERTAINTY_REASON,
         },
         EXAMPLE_UNKNOWN_REWRITES,
@@ -716,12 +777,13 @@ function listAnnotatedSheets(ads: TiktokAd[], insideVideos: TiktokInsideVideo[])
   return [...ads, ...videoSheets]
 }
 
-function crossAnnotatedThemes<Row extends { contentTheme: string | null }>(
-  rows: Row[],
-  originalRows: Row[],
-  annotated: AnnotatedSheet[],
-  market: TiktokMarket,
-): Row[] {
+function crossAnnotatedThemes<Row extends { contentTheme: string | null }>(input: {
+  rows: Row[]
+  originalRows: Row[]
+  annotated: AnnotatedSheet[]
+  market: TiktokMarket
+}): Row[] {
+  const { rows, originalRows, annotated, market } = input
   const restored = rows.map((row, index) => ({ ...row, contentTheme: originalRows[index].contentTheme }))
 
   return keepAnnotatedThemes(
@@ -730,11 +792,12 @@ function crossAnnotatedThemes<Row extends { contentTheme: string | null }>(
   )
 }
 
-function addExampleAnnotations(
-  base: TiktokRoundData,
-  original: TiktokRoundData,
-  insideVideos: TiktokInsideVideo[],
-): Pick<TiktokRoundData, 'content' | 'opportunities'> {
+function addExampleAnnotations(input: {
+  base: TiktokRoundData
+  original: TiktokRoundData
+  insideVideos: TiktokInsideVideo[]
+}): Pick<TiktokRoundData, 'content' | 'opportunities'> {
+  const { base, original, insideVideos } = input
   const ads = buildExampleAds(PAGES_COLLECTED_AT)
   const annotated = listAnnotatedSheets(ads, insideVideos)
   const brazilThemes = base.content.themes[TiktokMarket.BRAZIL]
@@ -749,14 +812,25 @@ function addExampleAnnotations(
         ...base.content.themes,
         [TiktokMarket.BRAZIL]:
           Array.isArray(brazilThemes) && Array.isArray(originalThemes)
-            ? crossAnnotatedThemes(brazilThemes, originalThemes, annotated, TiktokMarket.BRAZIL)
+            ? crossAnnotatedThemes({
+                rows: brazilThemes,
+                originalRows: originalThemes,
+                annotated,
+                market: TiktokMarket.BRAZIL,
+              })
             : brazilThemes,
       },
     },
     opportunities: {
       ...base.opportunities,
       crossReading: base.opportunities.crossReading.map(
-        (row, index) => crossAnnotatedThemes([row], [originalCrossReading[index]], annotated, row.market)[0],
+        (row, index) =>
+          crossAnnotatedThemes({
+            rows: [row],
+            originalRows: [originalCrossReading[index]],
+            annotated,
+            market: row.market,
+          })[0],
       ),
     },
   }
@@ -774,13 +848,16 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
   )
 
   const insideVideos = [...searchPages.insideVideos, ...categoryPages.insideVideos]
+  const exampleItems = EXAMPLE_BRAND_PROFILES.map((profile) => profile.item)
 
   return {
     ...base,
-    ...addExampleAnnotations(base, round, insideVideos),
+    ...addExampleAnnotations({ base, original: round, insideVideos }),
     creators: { ...base.creators, fromTool: creatorPages.fromTool },
     queries: [
-      ...base.queries,
+      ...base.queries.filter(
+        (query) => !PROFILE_QUERY_NUMBERS.includes(query.number) || exampleItems.includes(query.number),
+      ),
       ...searchPages.queries,
       ...categoryPages.queries,
       ...creatorPages.queries,

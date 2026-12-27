@@ -7986,7 +7986,7 @@
             "queryNumber": 30,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         },
         {
@@ -8001,7 +8001,7 @@
             "queryNumber": 31,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         },
         {
@@ -8016,7 +8016,7 @@
             "queryNumber": 33,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         },
         {
@@ -8031,7 +8031,7 @@
             "queryNumber": 30,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         },
         {
@@ -8046,7 +8046,7 @@
             "queryNumber": 31,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         },
         {
@@ -8063,7 +8063,7 @@
             "queryNumber": 33,
             "collectedAt": "2026-12-20",
             "url": null,
-            "example": false
+            "example": true
           }
         }
       ],

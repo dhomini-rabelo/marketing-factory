@@ -492,6 +492,15 @@ describe('seed-demo script', () => {
         return round.body
       }
 
+      async function readChannel(projectId: string | undefined) {
+        const channel = await sendJson<ChannelAnalysisHttp>({
+          baseUrl: app.baseUrl,
+          method: 'GET',
+          path: `/projects/${projectId}/channels/tiktok`,
+        })
+        return channel.body
+      }
+
       it('saves the complete round, the six competitors and the first research with --tiktok', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok')
 
@@ -607,7 +616,7 @@ describe('seed-demo script', () => {
         expect(rounds).toHaveLength(1)
         const round = await readRound(projectId, rounds[0].id)
         expect(round.status).toBe('partial')
-        expect(round.missingQueries).toHaveLength(41)
+        expect(round.missingQueries).toHaveLength(45)
         expect(round.data.tiktokPages?.posts).toHaveLength(193)
         expect(round.data.tiktokPages?.profiles).toHaveLength(6)
         expect(round.data.tiktokPages?.profiles.filter((profile) => 'creator' in profile.owner)).toEqual([])
@@ -932,10 +941,11 @@ describe('seed-demo script', () => {
         expect(data.notCollected).toEqual([
           { item: 'Anúncios da tl;dv', reason: 'não coletados nesta rodada' },
         ])
-        expect(data.web.notSearched[0].item).toBe('Perfis de criadores no TikTok além dos 4 salvos nesta rodada')
+        expect(data.web.notSearched[0].item).toBe('Perfis de criadores no TikTok além dos 4 de exemplo')
         expect(data.summary.opening?.certaintyReason).toContain(
-          'só foram lidos perfis de marcas e de criadores, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.',
+          'Do TikTok, nada real foi lido nesta rodada: os perfis, as buscas, os vídeos por dentro e os anúncios são de exemplo, inventados.',
         )
+        expect(data.summary.opening?.certaintyReason).not.toContain('foram lidos')
         expect(data.opportunities.opening?.certaintyReason).toBe(
           'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo conta só os vídeos e anúncios de exemplo desta rodada.',
         )
@@ -988,6 +998,131 @@ describe('seed-demo script', () => {
             }),
           ]),
         )
+      })
+
+      it.each(['--tiktok', '--tiktok-rodadas', '--tiktok-parcial', '--tiktok-paginas-bordas'])(
+        'marks the search themes nobody collected as examples with %s',
+        async (flag) => {
+          const { projectId, rounds } = await seedTiktok(flag)
+
+          const { data } = await readRound(projectId, rounds[0].id)
+
+          const themes = data.content.themes.brazil as TiktokTheme[]
+          expect(themes.length).toBeGreaterThan(0)
+          expect(themes.map((theme) => theme.evidence)).toEqual(
+            themes.map(() => expect.objectContaining({ example: true })),
+          )
+        },
+      )
+
+      it('leaves the search themes out of the real --tiktok-paginas round', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        const round = await readRound(projectId, rounds[0].id)
+
+        const { data } = round
+        expect(data.content.themes.brazil).toEqual({ missing: 'não coletados nesta rodada' })
+        expect(round.missingQueries).toEqual(expect.arrayContaining([47, 48, 49, 50]))
+        expect(data.notCollected).toEqual([
+          {
+            item: 'Buscas, vídeos por dentro, perfis de criadores, anúncios e temas do Creator Search Insights',
+            reason: 'não coletados nesta rodada',
+          },
+        ])
+        expect(data.content.readings.brazil.suggests).toBe(
+          'Sem temas buscados, anúncios nem vídeos vistos por dentro nesta rodada: não há leitura do que se fala no Brasil.',
+        )
+        expect(JSON.stringify(data.content)).not.toContain('ata de reunião')
+      })
+
+      it('counts the videos of other people among what was read in the --tiktok-paginas round', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        expect(data.summary.opening?.certaintyReason).toContain(
+          'Do TikTok, só foram lidos perfis de marcas e a página de 5 vídeos de outras pessoas.',
+        )
+        expect(data.web.notSearched[0]).toMatchObject({
+          item: 'Buscas e perfis de criadores no TikTok, e outros vídeos além dos 5 citados em Criadores',
+          reason: 'não foram lidos nesta rodada',
+        })
+      })
+
+      it.each(['--tiktok-paginas', '--tiktok-paginas-bordas'])(
+        'says the creators with a known size were found outside TikTok with %s',
+        async (flag) => {
+          const { projectId, rounds } = await seedTiktok(flag)
+
+          const { data } = await readRound(projectId, rounds[0].id)
+
+          expect(data.creators.opening?.answers.brazil).toContain(
+            'Em páginas fora do TikTok, achei só 3 criadores com tamanho de TikTok e data: dois falam de rotina',
+          )
+          expect(data.creators.opening?.answers.abroad).toContain(
+            'Em páginas fora do TikTok, achei 12 criadores com tamanho de TikTok e data, todos de IA',
+          )
+        },
+      )
+
+      it('does not say in the --tiktok-paginas-bordas round that no video was counted', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const answer = data.opportunities.opening?.answers.brazil
+        expect(answer).not.toContain('não contamos os vídeos')
+        expect(answer).toContain(
+          'São apostas: a dúvida apareceu no que foi lido na web. Os vídeos e anúncios contados abaixo são de exemplo e não mostram quantos já respondem a ela.',
+        )
+      })
+
+      it('marks as done only the profile queries that have a profile in --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const profileQueries = data.queries.filter((query) => query.number <= 6).map((query) => query.number)
+        expect(profileQueries).toEqual([1, 2, 3, 4])
+      })
+
+      it.each(['--tiktok', '--tiktok-parcial', '--tiktok-bordas', '--tiktok-paginas', '--tiktok-paginas-bordas'])(
+        'states no invented fact about a real brand in the channel analysis with %s',
+        async (flag) => {
+          const { projectId } = await seedTiktok(flag)
+
+          const channel = await readChannel(projectId)
+
+          expect(channel.findings.filter((finding) => finding.kind === 'fact')).toEqual([])
+          expect(JSON.stringify(channel)).not.toMatch(/example\.com|Siga no TikTok/)
+        },
+      )
+
+      it('writes the channel analysis of --tiktok-paginas after what the pages showed', async () => {
+        const { projectId } = await seedTiktok('--tiktok-paginas')
+
+        const channel = await readChannel(projectId)
+
+        expect(channel.rationale).toBe(
+          'Li o perfil de cinco dos seis concorrentes; o da Fathom não foi achado. A tl;dv, a Tactiq e a MeetGeek têm mais de 100 vídeos; a Fireflies e a Otter, em contas não confirmadas, têm 27 e 5.',
+        )
+        expect(channel.bestContent?.evidence).toBe(
+          'Nenhum vídeo foi visto por dentro nesta rodada: é uma aposta a testar.',
+        )
+        expect(channel.findings.map((finding) => finding.statement)).not.toContain(
+          'O assunto principal parece ser humor de reunião.',
+        )
+      })
+
+      it('says in the channel analysis of --tiktok-paginas-bordas that the TikTok data is invented', async () => {
+        const { projectId } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const channel = await readChannel(projectId)
+
+        expect(channel.rationale).toBe(
+          'Rodada de exemplo: os perfis, as buscas, os vídeos e os anúncios do TikTok são inventados. A nota não vale como leitura do canal.',
+        )
+        expect(channel.bestContent?.evidence).toBe('Os vídeos vistos por dentro nesta rodada são de exemplo, inventados.')
       })
 
       it('rejects the two profile page variations together', async () => {
