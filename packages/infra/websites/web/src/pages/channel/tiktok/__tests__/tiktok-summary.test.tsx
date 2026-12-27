@@ -1,7 +1,13 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { TiktokQueryStatus, type TiktokRoundData } from '@/api/models/tiktok-round-data'
+import { CompetitorRole, type Competitor } from '@/api/models/competitor'
+import {
+  TiktokQueryStatus,
+  type TiktokPagesStudy,
+  type TiktokRoundData,
+} from '@/api/models/tiktok-round-data'
+import { makeMeasuredPages } from '@/pages/channel/tiktok/__tests__/measured-pages'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
   makeTiktokAnnotationEvidence,
@@ -20,6 +26,22 @@ function makeData(overrides: Partial<TiktokRoundData> = {}): Partial<TiktokRound
       explanation: 'only one conclusion holds',
     },
     ...overrides,
+  }
+}
+
+function makeCompetitor(name: string): Competitor {
+  return {
+    id: name,
+    name,
+    role: CompetitorRole.MAIN,
+    marketFocus: 'US',
+    services: 'meeting notes',
+    features: 'recording',
+    audience: 'remote teams',
+    rationale: 'sells the same thing',
+    url: null,
+    incorrect: false,
+    qualifiedAt: '2026-12-01T00:00:00.000Z',
   }
 }
 
@@ -173,5 +195,236 @@ describe('summary chapter', () => {
     renderTiktokRound(<SummarySection />, { data: makeData() })
 
     expect(screen.queryByText(/apoiadas em exemplo/)).not.toBeInTheDocument()
+  })
+})
+
+function makeMeasuredData(study: TiktokPagesStudy = makeMeasuredPages()): Partial<TiktokRoundData> {
+  return makeData({ scriptVersion: 2, tiktokPages: study })
+}
+
+function keepItems(items: number[]): TiktokPagesStudy {
+  const study = makeMeasuredPages()
+
+  return { ...study, profiles: study.profiles.filter((profile) => items.includes(profile.item)) }
+}
+
+function findRow(brand: string): HTMLElement {
+  return screen.getByRole('rowheader', { name: new RegExp(`^${brand}`) }).closest('tr') as HTMLElement
+}
+
+function readCells(brand: string): (string | null)[] {
+  return within(findRow(brand))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
+}
+
+describe('brands side by side in the summary', () => {
+  it('shows one line per brand with its numbers and what was not collected', () => {
+    const study = makeMeasuredPages()
+    const [tldv, ...others] = study.profiles
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, profiles: [{ ...tldv, followers: '12.3K' }, ...others] }),
+    })
+
+    const table = screen.getByRole('table', { name: 'As 6 marcas no TikTok' })
+    expect(within(table).getAllByRole('rowheader')).toHaveLength(6)
+    expect(findRow('tl;dv')).toHaveTextContent('@tldv.io')
+    expect(readCells('tl;dv')).toEqual([
+      '12.3K',
+      expect.stringMatching(/^\d{2}\/12\/2026$/),
+      '12',
+      '24',
+      '2',
+      '2.970',
+      'não coletado',
+      '48 de 1.185 vídeos',
+    ])
+    expect(readCells('Otter')[0]).toBe('sem dado')
+    expect(readCells('Otter')[6]).toBe('não coletado')
+  })
+
+  it('says how many brands posted almost every week and what the sample covers', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    const part = document.getElementById('resumo-marcas') as HTMLElement
+    expect(within(part).getByRole('heading', { name: 'As 6 marcas lado a lado' })).toBeInTheDocument()
+    expect(part).toHaveTextContent(
+      'Das 5 marcas com o período lido, só a tl;dv postou em quase toda semana das últimas 12.',
+    )
+    expect(part).toHaveTextContent('Mediana é o vídeo do meio')
+    expect(part).toHaveTextContent(
+      'lido em 24/12/2026 · só os vídeos que a página carregou (coluna “Amostra lida”). Zero posts quer dizer zero nessa amostra. As contagens param na véspera da leitura. 84 dias: de 01/10/2026 a 23/12/2026.',
+    )
+  })
+
+  it('tells where a missing account was searched', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(readCells('Fathom')).toEqual([
+      'conta não encontrada: não há dado de postagens. Procurado em: busca do TikTok e site da marca',
+      'não coletado',
+      'nenhum vídeo',
+    ])
+  })
+
+  it('lists a competitor whose profile was not saved', () => {
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData(),
+      competitors: [makeCompetitor('Avoma')],
+    })
+
+    expect(readCells('Avoma')[0]).toBe('não coletado: perfil não salvo')
+  })
+
+  it('keeps the numbers of an unconfirmed account next to the warning', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(findRow('MeetGeek')).toHaveTextContent('conta não confirmada')
+    expect(readCells('MeetGeek')).toHaveLength(8)
+    expect(findRow('tl;dv')).not.toHaveTextContent('conta não confirmada')
+  })
+
+  it('tells since when a brand has stopped posting', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(readCells('Fireflies')[3]).toMatch(
+      /^0 posts em 84 dias, último em 07\/03(\/2024)?, parada há 1\.021 dias$/,
+    )
+  })
+
+  it('writes since when it was read instead of the number the load does not reach', () => {
+    const study = keepItems([1])
+    const loaded = study.posts.filter((post) => post.account === 'tldv.io').slice(0, 15)
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, posts: loaded }),
+    })
+
+    const cells = readCells('tl;dv')
+    expect(cells[2]).toBe('12')
+    expect(cells[3]).toMatch(/^lido desde \d{2}\/\d{2}$/)
+    expect(cells[4]).toBe('sem número')
+    expect(screen.getByText('Nenhuma marca teve as últimas 12 semanas lidas.')).toBeInTheDocument()
+  })
+
+  it('tells apart a profile without videos and one with only pinned videos read', () => {
+    const study = keepItems([1, 2])
+    const [tldv, otter] = study.profiles
+    const posts = study.posts
+      .filter((post) => post.account === 'otter.ai')
+      .slice(0, 2)
+      .map((post) => ({ ...post, pinned: true }))
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, profiles: [{ ...tldv, videoTotal: 0 }, otter], posts }),
+    })
+
+    expect(readCells('tl;dv')[1]).toBe('nenhum vídeo no perfil')
+    expect(readCells('tl;dv')[7]).toBe('nenhum vídeo')
+    expect(readCells('Otter')[1]).toBe('só vídeos fixados lidos')
+  })
+
+  it.each([
+    {
+      items: [1, 2],
+      base: 'every brand read and only one steady',
+      sentence: 'Das 2 marcas, só a tl;dv postou em quase toda semana das últimas 12.',
+    },
+    {
+      items: [3, 5],
+      base: 'no steady brand',
+      sentence: 'Das 2 marcas, nenhuma postou em quase toda semana das últimas 12.',
+    },
+    {
+      items: [5, 6],
+      base: 'a single brand read',
+      sentence: 'A Fireflies postou em 0 das últimas 12 semanas. É a única com o período lido.',
+    },
+  ])('writes the finding with $base', ({ items, sentence }) => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData(keepItems(items)) })
+
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+  })
+
+  it('names every steady brand when there is more than one', () => {
+    const study = keepItems([1, 4])
+    const copied = study.posts
+      .filter((post) => post.account === 'tldv.io')
+      .map((post) => ({ ...post, account: 'tactiq', seenIn: [4], viewsItem: 4 }))
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, posts: [...study.posts, ...copied] }),
+    })
+
+    expect(
+      screen.getByText('Das 2 marcas, tl;dv e Tactiq postaram em quase toda semana das últimas 12.'),
+    ).toBeInTheDocument()
+  })
+
+  it('writes in the singular when there is one brand', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData(keepItems([6])) })
+
+    expect(screen.getByRole('heading', { name: 'A marca no TikTok' })).toBeInTheDocument()
+    expect(screen.getByRole('table', { name: 'A marca no TikTok' })).toBeInTheDocument()
+  })
+
+  it('says no brand profile was saved', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData(keepItems([])) })
+
+    expect(screen.getByRole('heading', { name: 'As marcas lado a lado' })).toBeInTheDocument()
+    expect(screen.getByText('não coletado: nenhum perfil de marca salvo')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+  })
+
+  it('puts the table before the conclusions and a shortcut to it first', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    const table = screen.getByRole('table', { name: 'As 6 marcas no TikTok' })
+    const conclusion = screen.getByText('people forget the next step')
+    expect(table.compareDocumentPosition(conclusion)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    const [first] = within(screen.getByRole('navigation', { name: 'Partes do resumo' })).getAllByRole('button')
+    expect(first).toHaveTextContent('Marcas lado a lado')
+
+    await userEvent.click(first)
+
+    expect(scrollIntoView.mock.contexts).toEqual([document.getElementById('resumo-marcas')])
+    expect(screen.getByText('o que os concorrentes publicam no TikTok')).toBeInTheDocument()
+  })
+
+  it('has no table nor shortcut in a round without script version', () => {
+    renderTiktokRound(<SummarySection />, {
+      data: makeData({ tiktokPages: makeMeasuredPages() }),
+      competitors: [makeCompetitor('Avoma')],
+    })
+
+    expect(screen.queryByRole('table', { name: /no TikTok/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Marcas lado a lado' })).not.toBeInTheDocument()
+    expect(screen.queryByText('o que os concorrentes publicam no TikTok')).not.toBeInTheDocument()
+  })
+
+  it('warns under the conclusion that cites an unconfirmed account', () => {
+    const data = makeData()
+    const [conclusion] = data.summary?.conclusions ?? []
+    const citing = (id: string, text: string, queryNumber: number) => ({
+      ...conclusion,
+      id,
+      text,
+      evidences: [
+        { ...makeTiktokAnnotationEvidence({ queryNumber }), chapterId: conclusion.evidences[0].chapterId },
+      ],
+    })
+    renderTiktokRound(<SummarySection />, {
+      data: {
+        ...makeMeasuredData(),
+        summary: {
+          opening: null,
+          conclusions: [citing('a', 'cites meetgeek', 3), citing('b', 'cites tldv', 1)],
+          explanation: null,
+        },
+      },
+    })
+
+    const warning = 'cita MeetGeek (@meetgeek) · conta não confirmada'
+    expect(screen.getByText('cites meetgeek').closest('li')).toHaveTextContent(warning)
+    expect(screen.getByText('cites tldv').closest('li')).not.toHaveTextContent('conta não confirmada')
   })
 })
