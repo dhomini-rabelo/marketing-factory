@@ -123,7 +123,7 @@ function buildTiktokPost(overrides: Partial<TiktokPost> = {}): TiktokPost {
     videoId: PAGE_VIDEO_ID,
     account: PAGE_ACCOUNT,
     kind: TiktokPostKind.VIDEO,
-    seenIn: [1, 7],
+    seenIn: [1, 7, 25],
     views: '1,2 mil',
     viewsItem: 7,
     caption: 'Sua ata pronta em um minuto',

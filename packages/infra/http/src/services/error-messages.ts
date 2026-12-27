@@ -204,6 +204,41 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([brand]) =>
       `repeats the brand ${brand}, keep a single annotation per brand in the post`,
   },
+  [TiktokRoundRule.DUPLICATED_CREATOR_ITEM]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `repeats the item ${item}, keep a single creator profile per item of the script`,
+  },
+  [TiktokRoundRule.DUPLICATED_SEARCH_ITEM]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `repeats the item ${item}, keep a single search per item of the script`,
+  },
+  [TiktokRoundRule.DUPLICATED_INSIDE_VIDEO_ITEM]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `repeats the item ${item}, keep a single video seen inside per item of the script`,
+  },
+  [TiktokRoundRule.DUPLICATED_INSIDE_VIDEO]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([videoId]) =>
+      `repeats the video ${videoId}, keep a single record of each video seen inside and use the other item for another video`,
+  },
+  [TiktokRoundRule.CATEGORY_SEARCH_WITH_BRAND]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `must be null, because item ${item} is a search of the category, a brand is searched in the items 7 to 18`,
+  },
+  [TiktokRoundRule.BRAND_SEARCH_WITHOUT_BRAND]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `must be the brand searched, because item ${item} is a search of a brand, the category is searched in the items 19 to 24`,
+  },
+  [TiktokRoundRule.INSIDE_VIDEO_NOT_SEEN]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item]) =>
+      `must have the item ${item}, because insideVideos has this post in that item`,
+  },
   [TiktokRoundRule.DUPLICATED_BRAND_PROFILE]: {
     code: 'RULE_BROKEN',
     describeProblem: ([brand]) =>

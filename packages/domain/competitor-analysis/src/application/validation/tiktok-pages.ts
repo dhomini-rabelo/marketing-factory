@@ -2,6 +2,7 @@ import { TiktokRoundRule } from '@domain/competitor-analysis/application/errors/
 import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import {
   TiktokAccountConfirmation,
+  TiktokInsideVideo,
   TiktokPagesStudy,
   TiktokPost,
   TiktokProfile,
@@ -19,6 +20,7 @@ const MILLISECONDS_PER_SECOND = 1000
 const READING_SLACK_SECONDS = 86_400
 const EARLIEST_VIDEO_SECONDS = Date.UTC(2016, 0, 1) / MILLISECONDS_PER_SECOND
 const FIRST_SEARCH_ITEM = 7
+const LAST_BRAND_SEARCH_ITEM = 18
 const LAST_SEARCH_ITEM = 24
 const BRAND_PROFILE_TOTAL = 6
 
@@ -48,8 +50,13 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
     ...checkBrandMentions(data.tiktokPages),
     ...checkDuplicatedBrandMentions(data.tiktokPages.posts),
     ...checkDuplicatedBrandProfiles(data.tiktokPages.profiles),
+    ...checkDuplicatedCreatorItems(data.tiktokPages.profiles),
     ...checkSearchBrands(data.tiktokPages),
+    ...checkSearchBrandSlots(data.tiktokPages.searches),
+    ...checkDuplicatedSearchItems(data.tiktokPages.searches),
     ...checkSearchItemVideos(data.tiktokPages),
+    ...checkDuplicatedInsideVideos(data.tiktokPages.insideVideos),
+    ...checkInsideVideosSeen(data.tiktokPages),
   ]
 }
 
@@ -279,6 +286,78 @@ function checkDuplicatedBrandProfiles(profiles: TiktokProfile[]): FieldIssue[] {
   }))
 }
 
+function checkDuplicatedCreatorItems(profiles: TiktokProfile[]): FieldIssue[] {
+  const items = profiles.map(({ owner, item }) => ('creator' in owner ? item : null))
+
+  return listRepeatedPositions(items).map((position) => ({
+    field: `tiktokPages.profiles[${position}].item`,
+    code: TiktokRoundRule.DUPLICATED_CREATOR_ITEM,
+    variables: [String(profiles[position].item)],
+  }))
+}
+
+function checkSearchBrandSlots(searches: TiktokVideoSearch[]): FieldIssue[] {
+  return searches.flatMap(({ item, brand }, index) => {
+    const isBrandItem = item <= LAST_BRAND_SEARCH_ITEM
+
+    if (!isSearchItem(item) || isBrandItem === (brand !== null)) {
+      return []
+    }
+
+    return [
+      {
+        field: `tiktokPages.searches[${index}].brand`,
+        code: isBrandItem
+          ? TiktokRoundRule.BRAND_SEARCH_WITHOUT_BRAND
+          : TiktokRoundRule.CATEGORY_SEARCH_WITH_BRAND,
+        variables: [String(item)],
+      },
+    ]
+  })
+}
+
+function checkDuplicatedSearchItems(searches: TiktokVideoSearch[]): FieldIssue[] {
+  const items = searches.map(({ item }) => item)
+
+  return listRepeatedPositions(items).map((position) => ({
+    field: `tiktokPages.searches[${position}].item`,
+    code: TiktokRoundRule.DUPLICATED_SEARCH_ITEM,
+    variables: [String(items[position])],
+  }))
+}
+
+function checkDuplicatedInsideVideos(insideVideos: TiktokInsideVideo[]): FieldIssue[] {
+  const items = insideVideos.map(({ item }) => item)
+  const videoIds = insideVideos.map(({ videoId }) => videoId)
+  const repeatedItems = listRepeatedPositions(items).map((position) => ({
+    field: `tiktokPages.insideVideos[${position}].item`,
+    code: TiktokRoundRule.DUPLICATED_INSIDE_VIDEO_ITEM,
+    variables: [String(items[position])],
+  }))
+  const repeatedVideos = listRepeatedPositions(videoIds).map((position) => ({
+    field: `tiktokPages.insideVideos[${position}].videoId`,
+    code: TiktokRoundRule.DUPLICATED_INSIDE_VIDEO,
+    variables: [videoIds[position]],
+  }))
+
+  return [...repeatedItems, ...repeatedVideos]
+}
+
+function checkInsideVideosSeen({ pages, posts, insideVideos }: TiktokPagesStudy): FieldIssue[] {
+  const savedItems = new Set(pages.map((page) => page.item))
+
+  return posts.flatMap(({ videoId, seenIn }, index) =>
+    insideVideos
+      .filter((video) => video.videoId === videoId)
+      .filter(({ item }) => savedItems.has(item) && !seenIn.includes(item))
+      .map(({ item }) => ({
+        field: `tiktokPages.posts[${index}].seenIn`,
+        code: TiktokRoundRule.INSIDE_VIDEO_NOT_SEEN,
+        variables: [String(item)],
+      })),
+  )
+}
+
 function checkSearchBrands({ profiles, searches }: TiktokPagesStudy): FieldIssue[] {
   const profileBrands = listProfileBrands(profiles)
   const knownBrands = new Set(profileBrands.map(normalizeCompetitorName))
@@ -338,9 +417,9 @@ function listProfileBrands(profiles: TiktokProfile[]): string[] {
   return profiles.flatMap(({ owner }) => ('brand' in owner ? [owner.brand] : []))
 }
 
-function listRepeatedPositions(names: (string | null)[]): number[] {
-  return names.flatMap((name, position) =>
-    name === null || names.indexOf(name) === position ? [] : [position],
+function listRepeatedPositions(keys: (string | number | null)[]): number[] {
+  return keys.flatMap((key, position) =>
+    key === null || keys.indexOf(key) === position ? [] : [position],
   )
 }
 
