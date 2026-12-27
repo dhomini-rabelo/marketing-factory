@@ -81,6 +81,8 @@ function countOptions({
   posts: InstagramComparablePost[]
   read: (post: InstagramComparablePost) => string | null
 }): InstagramLanguageRow[] {
+  const total = posts.filter((post) => read(post) !== null).length
+
   return options.flatMap((option) => {
     const matching = sortByBestResult(posts.filter((post) => read(post) === option))
 
@@ -90,6 +92,6 @@ function countOptions({
 
     const { code, link } = matching[0].post
 
-    return [{ kind, option, count: matching.length, example: { code, link } }]
+    return [{ kind, option, count: matching.length, total, example: { code, link } }]
   })
 }

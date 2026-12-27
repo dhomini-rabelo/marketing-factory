@@ -64,6 +64,7 @@ export type InstagramLanguageRow = {
   kind: 'format' | 'tone' | 'video-kind' | 'who-appears'
   option: string
   count: number
+  total: number
   example: { code: string; link: string }
 }
 
@@ -99,6 +100,13 @@ export type InstagramCrowdedItem = {
   typicalTimesNormal: number
 }
 
+export type InstagramCrowdedCoverage = {
+  comparableVideos: number
+  withSubject: number
+  withOpening: number
+  undecided: number
+}
+
 export type InstagramComparisons = {
   collectionId: ID
   readAt: Date | null
@@ -119,5 +127,6 @@ export type InstagramComparisons = {
     gaps: InstagramSubjectGap[]
     closest: InstagramSubjectGap[]
     crowded: InstagramCrowdedItem[]
+    crowdedCoverage: InstagramCrowdedCoverage
   }
 }

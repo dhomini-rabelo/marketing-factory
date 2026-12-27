@@ -73,7 +73,7 @@ export class GetInstagramComparisonsUseCase implements UseCase<Payload, Response
       languages: summarizeLanguages(posts),
       subjects: {
         ...findSubjectGaps({ posts, readings, pages }),
-        crowded: findCrowdedItems(posts),
+        ...findCrowdedItems(posts),
       },
     }
   }

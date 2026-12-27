@@ -28,14 +28,14 @@ function makeVideos({
 
 describe('findCrowdedItems', () => {
   it('finds an opening and a subject used by 4 brands with typical result of 1', () => {
-    const items = findCrowdedItems(makeVideos({ narrowSubjects: [subject] }))
+    const { crowded } = findCrowdedItems(makeVideos({ narrowSubjects: [subject] }))
     const shared = {
       brands: ['Fathom', 'Fireflies', 'Otter', 'tl;dv'],
       videos: ['video-0', 'video-1', 'video-2', 'video-3', 'video-4'],
       typicalTimesNormal: 1,
     }
 
-    expect(items).toEqual([
+    expect(crowded).toEqual([
       { kind: 'subject', name: subject, ...shared },
       { kind: 'opening', name: InstagramOpeningType.QUESTION, ...shared },
     ])
@@ -46,28 +46,85 @@ describe('findCrowdedItems', () => {
     ['typical result of 1.01', { timesNormal: 1.01 }],
     ['4 videos', { brands: ['Fathom', 'Fireflies', 'Otter', 'tl;dv'] }],
   ])('finds nothing with %s', (_, input) => {
-    expect(findCrowdedItems(makeVideos(input))).toEqual([])
+    expect(findCrowdedItems(makeVideos(input)).crowded).toEqual([])
   })
 
   it('never takes the opening "other" as crowded', () => {
-    expect(findCrowdedItems(makeVideos({ openingType: InstagramOpeningType.OTHER }))).toEqual([])
+    const videos = makeVideos({ openingType: InstagramOpeningType.OTHER })
+
+    expect(findCrowdedItems(videos).crowded).toEqual([])
   })
 
   it('never takes a whole topic as crowded', () => {
-    const items = findCrowdedItems(
-      makeVideos({ openingType: InstagramOpeningType.OTHER, narrowSubjects: ['vendas'] }),
-    )
+    const videos = makeVideos({
+      openingType: InstagramOpeningType.OTHER,
+      narrowSubjects: ['vendas'],
+    })
 
-    expect(items).toEqual([])
+    expect(findCrowdedItems(videos).crowded).toEqual([])
   })
 
-  it('counts only the videos of brands that have a comparable result', () => {
-    const videos = makeVideos()
+  it('counts the brands of every post and the result of comparable videos only', () => {
     const creator = makeInstagramComparablePost({ timesNormal: 9 })
-    const recent = makeInstagramComparablePost({ brand: { competitorId: 'jamie', name: 'Jamie' } })
+    const recent = makeInstagramComparablePost({
+      post: { code: 'recent' },
+      brand: { competitorId: 'jamie', name: 'Jamie' },
+    })
 
-    expect(findCrowdedItems([...videos, creator, recent])).toEqual([
-      expect.objectContaining({ brands: ['Fathom', 'Fireflies', 'Otter', 'tl;dv'] }),
+    const { crowded } = findCrowdedItems([...makeVideos(), creator, recent])
+
+    expect(crowded).toEqual([
+      {
+        kind: 'opening',
+        name: InstagramOpeningType.QUESTION,
+        brands: ['Fathom', 'Fireflies', 'Jamie', 'Otter', 'tl;dv'],
+        videos: ['video-0', 'video-1', 'video-2', 'video-3', 'video-4'],
+        typicalTimesNormal: 1,
+      },
     ])
+  })
+
+  it('counts as undecided the items of 4 brands with fewer than 5 comparable videos', () => {
+    const videos = makeVideos({
+      brands: ['Fathom', 'Fireflies', 'Otter', 'tl;dv'],
+      narrowSubjects: [subject],
+    })
+
+    expect(findCrowdedItems(videos).crowdedCoverage).toEqual({
+      comparableVideos: 4,
+      withSubject: 4,
+      withOpening: 4,
+      undecided: 2,
+    })
+  })
+
+  it('does not count as undecided an item with 5 comparable videos or only 3 brands', () => {
+    const slow = makeVideos({ timesNormal: 2 })
+    const fewBrands = makeVideos({ brands: ['Fathom', 'Fireflies', 'Otter'] })
+
+    expect(findCrowdedItems(slow).crowdedCoverage.undecided).toBe(0)
+    expect(findCrowdedItems(fewBrands).crowdedCoverage.undecided).toBe(0)
+  })
+
+  it('says how many comparable brand videos have a subject and a valid opening', () => {
+    const brand = { competitorId: 'otter', name: 'Otter' }
+    const video = (overrides: Parameters<typeof makeInstagramComparablePost>[0]) =>
+      makeInstagramComparablePost({ brand, timesNormal: 1, ...overrides })
+
+    const { crowdedCoverage } = findCrowdedItems([
+      video({ reading: { openingType: null, narrowSubjects: null } }),
+      video({ reading: { openingType: 'problema', narrowSubjects: [] } }),
+      video({ reading: { narrowSubjects: null }, isWatchedVideo: false }),
+      video({ reading: { narrowSubjects: null } }),
+      video({ timesNormal: null }),
+      makeInstagramComparablePost({ timesNormal: 1 }),
+    ])
+
+    expect(crowdedCoverage).toEqual({
+      comparableVideos: 4,
+      withSubject: 1,
+      withOpening: 1,
+      undecided: 0,
+    })
   })
 })

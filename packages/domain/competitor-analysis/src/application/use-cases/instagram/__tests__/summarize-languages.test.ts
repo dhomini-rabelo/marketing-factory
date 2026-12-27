@@ -81,6 +81,7 @@ describe('summarizeLanguages', () => {
         kind: 'format',
         option: InstagramFormat.VIDEO,
         count: 1,
+        total: 1,
         example: { code: 'brand', link: makeLink('brand') },
       },
     ])
@@ -102,9 +103,29 @@ describe('summarizeLanguages', () => {
     const example = { code: 'strong', link: makeLink('strong') }
 
     expect(english.rows).toEqual([
-      { kind: 'tone', option: InstagramTone.HUMOR, count: 2, example },
-      { kind: 'video-kind', option: InstagramVideoKind.SKIT, count: 2, example },
-      { kind: 'who-appears', option: InstagramWhoAppears.ONE_PERSON, count: 2, example },
+      { kind: 'tone', option: InstagramTone.HUMOR, count: 2, total: 2, example },
+      { kind: 'video-kind', option: InstagramVideoKind.SKIT, count: 2, total: 2, example },
+      { kind: 'who-appears', option: InstagramWhoAppears.ONE_PERSON, count: 2, total: 2, example },
+    ])
+  })
+
+  it('bases each row on the posts with that note filled', () => {
+    const video = (code: string, tone: InstagramTone | null) =>
+      makeVideo(code, InstagramLanguage.ENGLISH, {
+        brand: tldv,
+        reading: { ...unclassified, tone },
+      })
+
+    const [, english] = summarizeLanguages([
+      video('humor', InstagramTone.HUMOR),
+      video('didactic', InstagramTone.DIDACTIC),
+      video('unclassified', null),
+    ])
+
+    expect(english.rows).toEqual([
+      expect.objectContaining({ kind: 'format', count: 3, total: 3 }),
+      expect.objectContaining({ kind: 'tone', option: InstagramTone.HUMOR, count: 1, total: 2 }),
+      expect.objectContaining({ kind: 'tone', option: InstagramTone.DIDACTIC, count: 1, total: 2 }),
     ])
   })
 })

@@ -801,6 +801,44 @@ describe('SaveInstagramPostUseCase', () => {
     expect(post.claudeReading.narrowSubjects).toEqual(['notes for sales calls', 'follow up'])
   })
 
+  it('refuses a narrow subject that names a person by handle and saves nothing', async () => {
+    const issues = await refusedIssues(
+      delivery({
+        claudeReading: claudeReading({
+          narrowSubjects: ['notes for sales calls', 'dica da @fulana'],
+        }),
+      }),
+    )
+
+    expect(issues).toEqual([
+      {
+        field: 'claudeReading.narrowSubjects[1]',
+        code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
+      },
+    ])
+    expect(postRepository.states).toEqual([])
+  })
+
+  it('completes a saved post whose narrow subject already names a handle', async () => {
+    await save(
+      delivery({
+        claudeReading: claudeReading({ endingType: null }),
+        notMeasured: { 'claudeReading.endingType': 'não classificado nesta leitura' },
+      }),
+    )
+    const [stored] = postRepository.states
+    stored.post.claudeReading.narrowSubjects = ['dica da @fulana']
+
+    const { post } = await save(
+      completion({ claudeReading: { endingType: InstagramEndingType.FREE_TRIAL } }),
+    )
+
+    expect(post.claudeReading).toMatchObject({
+      narrowSubjects: ['dica da @fulana'],
+      endingType: InstagramEndingType.FREE_TRIAL,
+    })
+  })
+
   it('accepts a video with no narrow subject without asking why', async () => {
     const { post } = await save(
       delivery({ claudeReading: claudeReading({ narrowSubjects: [] }) }),

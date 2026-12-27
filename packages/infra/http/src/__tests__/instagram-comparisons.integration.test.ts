@@ -150,8 +150,13 @@ describe('instagram comparisons', () => {
             ],
           },
         ],
+        crowded: [],
+        crowdedCoverage: { comparableVideos: 1, withSubject: 1, withOpening: 1, undecided: 0 },
       },
     })
+    expect(response.body.languages.flatMap(({ rows }) => rows)).toContainEqual(
+      expect.objectContaining({ kind: 'format', count: 1, total: 1 }),
+    )
     expect(response.body.languages.map(({ language }) => language)).toEqual(['pt', 'en'])
     expect(response.body.product.groups).toHaveLength(3)
   })

@@ -14,6 +14,7 @@ import {
 import { readPostCode } from '@domain/competitor-analysis/application/utils/read-post-code'
 import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
 import {
+  checkPersonHandlesInSubjects,
   checkRepeatedTopics,
   validateInstagramPost,
 } from '@domain/competitor-analysis/application/validation/instagram-post'
@@ -56,6 +57,7 @@ export class SaveInstagramPostUseCase implements UseCase<Payload, Response> {
     validateFieldIssues([
       isSamePost ? null : { field: 'link', code: CompetitorAnalysisErrorCode.INVALID_URL },
       ...checkRepeatedTopics(delivery.topics ?? []),
+      ...checkPersonHandlesInSubjects(delivery.claudeReading?.narrowSubjects ?? []),
     ])
   }
 

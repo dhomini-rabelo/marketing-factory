@@ -39,7 +39,7 @@ export function findSubjectGaps({
   posts: InstagramComparablePost[]
   readings: InstagramCommentReading[]
   pages: InstagramExternalPage[]
-}): Omit<InstagramComparisons['subjects'], 'crowded'> {
+}): Omit<InstagramComparisons['subjects'], 'crowded' | 'crowdedCoverage'> {
   const libraryPosts = posts.filter(({ isInLibrary }) => isInLibrary)
   const library: Library = {
     posts: libraryPosts,

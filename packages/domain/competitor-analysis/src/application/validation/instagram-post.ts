@@ -5,6 +5,7 @@ import {
   checkReasonsOfMeasuredFields,
   checkReasonsOfUnknownFields,
 } from '@domain/competitor-analysis/application/validation/measured-fields'
+import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
 import type {
   InstagramPost,
   InstagramPostTopic,
@@ -38,6 +39,12 @@ export function checkRepeatedTopics(topics: Pick<InstagramPostTopic, 'topic'>[])
 
     return isRepeated ? [{ field, code: CompetitorAnalysisErrorCode.DUPLICATED_NAME }] : []
   })
+}
+
+export function checkPersonHandlesInSubjects(subjects: string[]): (FieldIssue | null)[] {
+  return subjects.map((value, position) =>
+    checkPersonHandle({ field: `claudeReading.narrowSubjects[${position}]`, value }),
+  )
 }
 
 export function readMeasuredFields(post: InstagramPost): Record<string, unknown> {

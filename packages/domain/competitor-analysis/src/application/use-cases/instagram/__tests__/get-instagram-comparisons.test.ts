@@ -111,6 +111,7 @@ describe('GetInstagramComparisonsUseCase', () => {
         gaps: [],
         closest: [],
         crowded: [],
+        crowdedCoverage: { comparableVideos: 0, withSubject: 0, withOpening: 0, undecided: 0 },
       },
     })
     expect(comparisons.product.groups.flatMap(({ videos }) => videos)).toEqual([])
@@ -180,6 +181,7 @@ describe('GetInstagramComparisonsUseCase', () => {
       classifiedPosts: 2,
       gaps: [],
       closest: [{ subject: SUBJECT, mentions: 5, offer: [creatorPost.code] }],
+      crowdedCoverage: { comparableVideos: 0, withSubject: 0, withOpening: 0, undecided: 0 },
     })
   })
 
