@@ -10,8 +10,8 @@ const REPLIES_READ = 3
 const MENTION_SIGNAL_KINDS = [
   { stance: 'criticism', kinds: [...Array(6).fill('complaint'), 'objection'] },
   { stance: 'comparison', kinds: [...Array(7).fill('objection'), ...Array(2).fill('praise')] },
-  { stance: 'praise', kinds: Array(6).fill('praise') },
-  { stance: 'neutral', kinds: ['question', 'question', 'request'] },
+  { stance: 'praise', kinds: Array(5).fill('praise') },
+  { stance: 'neutral', kinds: ['question', 'question', 'request', 'praise'] },
 ] as const
 
 const SIGNAL_TOPICS: Record<string, string> = {
