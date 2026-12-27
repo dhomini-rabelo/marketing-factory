@@ -1,8 +1,24 @@
+import { describePeriod } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatCount } from '@/pages/channel/tiktok/utils/number-format'
+import { findWeekSpan } from '@/pages/channel/tiktok/utils/weekly-timeline'
 
-type CompetitorsWeekBarsProps = { weeklyCounts: (number | null)[]; highestCount: number }
+type CompetitorsWeekBarsProps = {
+  weeklyCounts: (number | null)[]
+  highestCount: number
+  readDay: number
+}
 
-export function CompetitorsWeekBars({ weeklyCounts, highestCount }: CompetitorsWeekBarsProps) {
+function describeWeek(readDay: number, index: number, count: number): string {
+  const period = describePeriod({ ...findWeekSpan(readDay, index), count })
+
+  return `Semana ${period}: ${formatCount(count, 'vídeo', 'vídeos')}`
+}
+
+export function CompetitorsWeekBars({
+  weeklyCounts,
+  highestCount,
+  readDay,
+}: CompetitorsWeekBarsProps) {
   const unreadWeeks = weeklyCounts.filter((count) => count === null).length
   const readCounts = weeklyCounts.filter((count) => count !== null)
 
@@ -19,8 +35,10 @@ export function CompetitorsWeekBars({ weeklyCounts, highestCount }: CompetitorsW
       {readCounts.map((count, index) => (
         <div
           key={index}
+          role="img"
           className="flex items-end"
-          title={`${formatCount(count, 'vídeo', 'vídeos')} na semana`}
+          aria-label={describeWeek(readDay, unreadWeeks + index, count)}
+          title={describeWeek(readDay, unreadWeeks + index, count)}
         >
           <div
             className="w-full bg-brand"

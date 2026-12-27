@@ -47,11 +47,22 @@ describe('weekly timeline', () => {
     const weeklyCounts = countWeeklyPosts(readMeasuredBrand('tl;dv'))
 
     expect(weeklyCounts).toHaveLength(52)
-    expect(weeklyCounts.slice(0, 28)).toEqual(Array(28).fill(null))
-    expect(weeklyCounts.slice(28)).not.toContain(null)
-    expect(sumWeeks(weeklyCounts)).toBe(48)
+    expect(weeklyCounts.slice(0, 29)).toEqual(Array(29).fill(null))
+    expect(weeklyCounts.slice(29)).not.toContain(null)
+    expect(sumWeeks(weeklyCounts)).toBe(47)
     expect(Math.max(...weeklyCounts.map((count) => count ?? 0))).toBe(7)
     expect(weeklyCounts.slice(-12)).toEqual([1, 1, 0, 2, 3, 1, 3, 1, 2, 2, 7, 1])
+  })
+
+  it('gives a number only to the weeks that start after the oldest loaded video', () => {
+    const weeklyCounts = countWeeklyPosts(
+      readPosts([
+        makeProfilePost('2026-12-20T12:00:00-03:00'),
+        makeProfilePost('2026-12-10T12:00:00-03:00'),
+      ]),
+    )
+
+    expect(weeklyCounts.slice(-3)).toEqual([null, null, 1])
   })
 
   it('has no unread week on a profile read whole', () => {
@@ -68,6 +79,7 @@ describe('weekly timeline', () => {
         makeProfilePost('2026-12-23T23:00:00-03:00'),
         makeProfilePost('2026-12-17T12:00:00-03:00'),
         makeProfilePost('2026-12-16T12:00:00-03:00'),
+        makeProfilePost('2026-12-01T12:00:00-03:00'),
       ]),
     )
 

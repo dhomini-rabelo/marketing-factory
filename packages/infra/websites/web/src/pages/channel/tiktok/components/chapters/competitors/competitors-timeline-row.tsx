@@ -1,23 +1,14 @@
 import { CompetitorsWeekBars } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-week-bars'
 import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { summarizeReadWeeks } from '@/pages/channel/tiktok/components/chapters/competitors/utils/summarize-read-weeks'
 import type { TimelineRow } from '@/pages/channel/tiktok/components/chapters/competitors/utils/timeline-rows'
 import { describeUnmeasured, UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
-import { formatCount } from '@/pages/channel/tiktok/utils/number-format'
 
 type CompetitorsTimelineRowProps = { row: TimelineRow; highestCount: number }
 
-function describeReadTotal(weeklyCounts: (number | null)[]): string {
-  const readCounts = weeklyCounts.filter((count) => count !== null)
-
-  if (readCounts.length === 0) return ''
-
-  const total = readCounts.reduce((sum, count) => sum + count, 0)
-
-  return formatCount(total, 'vídeo', 'vídeos')
-}
-
 export function CompetitorsTimelineRow({ row, highestCount }: CompetitorsTimelineRowProps) {
   const { brand, weeklyCounts } = row
+  const readTotal = weeklyCounts && summarizeReadWeeks(weeklyCounts)
 
   return (
     <li className="grid grid-cols-[96px_minmax(0,1fr)_72px] items-end gap-2">
@@ -27,15 +18,24 @@ export function CompetitorsTimelineRow({ row, highestCount }: CompetitorsTimelin
           <span className="text-[11.5px] font-bold text-ink-2">{UNCONFIRMED_ACCOUNT}</span>
         )}
       </span>
-      {weeklyCounts ? (
-        <CompetitorsWeekBars weeklyCounts={weeklyCounts} highestCount={highestCount} />
+      {weeklyCounts && brand.measured ? (
+        <CompetitorsWeekBars
+          weeklyCounts={weeklyCounts}
+          highestCount={highestCount}
+          readDay={brand.measured.reading.readDay}
+        />
       ) : (
         <span className="flex h-10 items-center text-[12px] text-ink-3">
           {brand.measured?.reading.hasNoVideos ? 'nenhum vídeo no perfil' : describeUnmeasured(brand)}
         </span>
       )}
       <span className="text-right text-[12px] text-ink-2">
-        {weeklyCounts && describeReadTotal(weeklyCounts)}
+        {readTotal && (
+          <>
+            <span className="block">{readTotal.videos}</span>
+            <span className="block whitespace-nowrap text-[11px] text-ink-3">{readTotal.weeks}</span>
+          </>
+        )}
       </span>
     </li>
   )

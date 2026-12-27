@@ -44,15 +44,23 @@ function describeLastPostTile({ rhythm }: MeasuredProfile): RhythmTile {
     return { label, value: NO_NUMBER }
   }
 
+  const value = formatDay(rhythm.lastPost.day)
+
+  if (rhythm.daysWithoutPost === 0) return { label, value }
+
   return {
     label,
-    value: formatDay(rhythm.lastPost.day),
-    detail: `há ${formatCount(rhythm.daysWithoutPost, 'dia', 'dias')}`,
+    value,
+    detail: formatCount(
+      rhythm.daysWithoutPost,
+      'dia completo sem post',
+      'dias completos sem post',
+    ),
   }
 }
 
 function describePauseTile({ rhythm }: MeasuredProfile): RhythmTile {
-  const label = 'Maior pausa'
+  const label = 'Maior pausa entre dois posts'
 
   if (rhythm.longestPause === null) return { label, value: NO_NUMBER }
 

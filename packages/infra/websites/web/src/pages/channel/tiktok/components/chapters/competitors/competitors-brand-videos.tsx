@@ -26,7 +26,7 @@ export function CompetitorsBrandVideos({ measured }: { measured: MeasuredProfile
         />
         <CompetitorsPostList
           title="Os mais recentes"
-          finding={describeRecentFinding(posts[0])}
+          finding={describeRecentFinding(posts[0], measured.rhythm.lastPost !== null)}
           posts={posts}
           readDay={readDay}
         />

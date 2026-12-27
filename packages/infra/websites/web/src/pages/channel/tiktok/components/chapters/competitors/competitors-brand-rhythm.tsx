@@ -6,7 +6,7 @@ import {
 import { listRhythmTiles } from '@/pages/channel/tiktok/components/chapters/competitors/utils/rhythm-tiles'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
 import type { MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
-import { countWeekdays } from '@/pages/channel/tiktok/utils/weekday-counts'
+import { countWeekdays, findWeekdayPeriod } from '@/pages/channel/tiktok/utils/weekday-counts'
 
 type CompetitorsBrandRhythmProps = { brand: string; measured: MeasuredProfile }
 
@@ -27,7 +27,13 @@ export function CompetitorsBrandRhythm({ brand, measured }: CompetitorsBrandRhyt
           </div>
         ))}
       </dl>
-      <CompetitorsWeekdays brand={brand} weekdays={countWeekdays(measured.reading)} />
+      {measured.rhythm.lastPost && (
+        <CompetitorsWeekdays
+          brand={brand}
+          weekdays={countWeekdays(measured.reading)}
+          period={findWeekdayPeriod(measured.reading)}
+        />
+      )}
     </div>
   )
 }

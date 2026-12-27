@@ -1,6 +1,7 @@
 import { describeMedian } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatCount } from '@/pages/channel/tiktok/utils/number-format'
 import type { PostGroup, PostGroupField } from '@/pages/channel/tiktok/utils/post-groups'
+import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
 
 export const GROUP_TEXTS: Record<
   PostGroupField,
@@ -29,9 +30,11 @@ export function describeLeadingGroup(groups: PostGroup[], field: PostGroupField)
 
   if (leader === undefined) return null
 
-  const videos = formatCount(leader.posts.length, 'vídeo', 'vídeos')
+  const { measuredTotal, withoutViewsTotal } = compareViews(leader.posts)
+  const videos = formatCount(measuredTotal, 'vídeo', 'vídeos')
+  const basis = withoutViewsTotal > 0 ? `, sobre ${videos} com visualização` : ` em ${videos}`
 
-  return `${GROUP_TEXTS[field].subject} com a maior mediana é “${leader.label}”: ${describeMedian(leader.posts)} visualizações em ${videos}.`
+  return `${GROUP_TEXTS[field].subject} com a maior mediana é “${leader.label}”: ${describeMedian(leader.posts)} visualizações${basis}.`
 }
 
 export function describeUnclassified(total: number, field: PostGroupField): string {

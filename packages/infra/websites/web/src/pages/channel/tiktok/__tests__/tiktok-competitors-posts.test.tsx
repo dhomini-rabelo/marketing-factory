@@ -63,6 +63,16 @@ function findBrandLine(brand: string) {
   return within(timeline).getByText(brand).closest('li') as HTMLElement
 }
 
+const WEEK_LABEL = /^Semana de /
+
+function listWeekBars(brand: string) {
+  return within(findBrandLine(brand)).getAllByRole('img', { name: WEEK_LABEL })
+}
+
+function listBarHeights(brand: string) {
+  return listWeekBars(brand).map((week) => (week.firstElementChild as HTMLElement).style.height)
+}
+
 describe('competitors posts week by week', () => {
   it('says who posted the most in the last 12 weeks and draws every brand on the same scale', () => {
     renderChapter()
@@ -76,8 +86,12 @@ describe('competitors posts week by week', () => {
     expect(screen.getByText(SHORTCUT)).toBeInTheDocument()
     expect(screen.getByText('o que postam, com que frequência e o que mais é visto')).toBeInTheDocument()
     expect(screen.getByText(/a barra mais alta vale 7 vídeos\./)).toBeInTheDocument()
-    expect(within(findBrandLine('tl;dv')).getByText('48 vídeos')).toBeInTheDocument()
-    expect(within(findBrandLine('Otter')).getByText('3 vídeos')).toBeInTheDocument()
+    expect(findBrandLine('tl;dv')).toHaveTextContent('47 vídeosem 23 semanas')
+    expect(findBrandLine('Otter')).toHaveTextContent('3 vídeosem 52 semanas')
+    expect(listBarHeights('tl;dv')).toContain('100%')
+    expect(new Set(listBarHeights('Otter'))).toEqual(
+      new Set(['0%', `${(1 / 7) * 100}%`, `${(2 / 7) * 100}%`]),
+    )
     expect(screen.getByText('há 52 semanas')).toBeInTheDocument()
     expect(screen.getByText('véspera da leitura')).toBeInTheDocument()
     expect(screen.getByText(/só os vídeos carregados\./)).toBeInTheDocument()
@@ -88,15 +102,25 @@ describe('competitors posts week by week', () => {
 
     expect(screen.getAllByText('não carregado')).toHaveLength(1)
     expect(within(findBrandLine('tl;dv')).getByText('não carregado')).toBeInTheDocument()
-    expect(within(findBrandLine('tl;dv')).getAllByTitle(/na semana$/)).toHaveLength(24)
-    expect(within(findBrandLine('Otter')).getAllByTitle(/na semana$/)).toHaveLength(52)
+    expect(listWeekBars('tl;dv')).toHaveLength(23)
+    expect(listWeekBars('Otter')).toHaveLength(52)
+  })
+
+  it('names each week bar with its dates and its number of videos', () => {
+    renderChapter()
+
+    const weeks = listWeekBars('tl;dv')
+
+    expect(weeks[0]).toHaveAccessibleName(/^Semana de 16\/07\/2026 a 22\/07\/2026: \d+ vídeos?$/)
+    expect(weeks[22]).toHaveAccessibleName('Semana de 17/12/2026 a 23/12/2026: 1 vídeo')
+    expect(weeks[22]).toHaveAttribute('title', 'Semana de 17/12/2026 a 23/12/2026: 1 vídeo')
   })
 
   it('says why a brand has no bars', () => {
     renderChapter(makeMeasuredPages(), [makeCompetitor('Ghost')])
 
     expect(within(findBrandLine('Fathom')).getByText('conta não encontrada')).toBeInTheDocument()
-    expect(within(findBrandLine('Fathom')).queryByTitle(/na semana$/)).not.toBeInTheDocument()
+    expect(within(findBrandLine('Fathom')).queryByRole('img', { name: WEEK_LABEL })).not.toBeInTheDocument()
     expect(
       within(findBrandLine('Ghost')).getByText('não coletado: perfil não salvo'),
     ).toBeInTheDocument()
@@ -108,7 +132,7 @@ describe('competitors posts week by week', () => {
     renderChapter(makeMeasuredPages({ profiles: [{ ...profiles[0], videoTotal: 0 }], posts: [] }))
 
     expect(within(findBrandLine('Otter')).getByText('nenhum vídeo no perfil')).toBeInTheDocument()
-    expect(within(findBrandLine('Otter')).queryByTitle(/na semana$/)).not.toBeInTheDocument()
+    expect(within(findBrandLine('Otter')).queryByRole('img', { name: WEEK_LABEL })).not.toBeInTheDocument()
   })
 
   it('warns beside the brand that the account was not confirmed', () => {
@@ -236,10 +260,12 @@ describe('competitors brand by brand', () => {
     expect(findTile('Em 84 dias')).toHaveTextContent('24 vídeos')
     expect(findTile('Em 84 dias')).toHaveTextContent('de 01/10/2026 a 23/12/2026')
     expect(findTile('Por semana')).toHaveTextContent('2post em 11 de 12 semanas')
-    expect(findTile('Último post')).toHaveTextContent('17/12/2026há 6 dias')
-    expect(findTile('Maior pausa')).toHaveTextContent('20 diasaté 27/08/2026')
+    expect(findTile('Último post')).toHaveTextContent('17/12/20266 dias completos sem post')
+    expect(findTile('Maior pausa entre dois posts')).toHaveTextContent('20 diasaté 27/08/2026')
     expect(
-      screen.getByText('O dia mais usado é quinta-feira: 15 de 48 vídeos.'),
+      screen.getByText(
+        'Nos vídeos lidos de 15/07/2026 a 17/12/2026, o dia mais usado é quinta-feira: 15 de 48 vídeos.',
+      ),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('list', { name: 'Vídeos de tl;dv por dia da semana' }),
@@ -285,6 +311,65 @@ describe('competitors brand by brand', () => {
     const brandPart = document.getElementById('concorrentes-marca') as HTMLElement
 
     expect(within(brandPart).queryByText(/Procurado em:/)).not.toBeInTheDocument()
+  })
+
+  it('keeps the warning of an unconfirmed account on a profile that was not saved', async () => {
+    const { pages } = makeMeasuredPages()
+
+    renderChapter(makeMeasuredPages({ pages: pages.filter((page) => page.item !== 3) }))
+
+    await chooseBrand('MeetGeek')
+
+    const brandPart = document.getElementById('concorrentes-marca') as HTMLElement
+
+    expect(within(brandPart).getByText('não coletado: perfil não salvo')).toBeInTheDocument()
+    expect(within(brandPart).getByText('conta não confirmada')).toBeInTheDocument()
+  })
+
+  it.each([
+    [
+      ['07', '08', '09'],
+      'Nos vídeos lidos de 07/12/2026 a 09/12/2026, não há um dia mais usado: segunda-feira, terça-feira e quarta-feira empatam, com 1 vídeo cada.',
+    ],
+    [
+      ['07', '08', '14', '15', '16'],
+      'Nos vídeos lidos de 07/12/2026 a 16/12/2026, não há um dia mais usado: segunda-feira e terça-feira empatam, com 2 vídeos cada.',
+    ],
+    [
+      ['07'],
+      'Só 1 vídeo entra na conta, de 07/12/2026 (segunda-feira): pouco para dizer qual é o dia mais usado.',
+    ],
+  ])('elects no busiest weekday from the videos of days %j', (days, sentence) => {
+    renderPosts(days.map((day) => makePost(`2026-12-${day}T12:00:00-03:00`)))
+
+    expect(screen.getByText(sentence)).toBeInTheDocument()
+    expect(screen.queryByText(/o dia mais usado é/)).not.toBeInTheDocument()
+  })
+
+  it('claims no last post and no weekday when only pinned videos were read', () => {
+    renderPosts(
+      [
+        makePost('2026-12-07T12:00:00-03:00', { pinned: true }),
+        makePost('2024-05-28T12:00:00-03:00', { pinned: true }),
+      ],
+      { videoTotal: 300 },
+    )
+
+    expect(findTile('Último post')).toHaveTextContent('sem número')
+    expect(
+      screen.getByText('O mais recente entre os lidos é de 07/12/2026, com 1.500 visualizações.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByText(/dia mais usado/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /por dia da semana/ })).not.toBeInTheDocument()
+  })
+
+  it.each([
+    ['2026-12-22', '22/12/20261 dia completo sem post'],
+    ['2026-12-23', '23/12/2026'],
+  ])('counts only complete days since the last post of %s', (date, text) => {
+    renderPosts([makePost(`${date}T12:00:00-03:00`)])
+
+    expect(findTile('Último post').textContent).toBe(`Último post${text}`)
   })
 
   it('closes the list again when the brand changes', async () => {
@@ -394,7 +479,7 @@ describe('competitors brand by brand', () => {
     expect(findTile('Em 84 dias')).toHaveTextContent('lido desde 01/12')
     expect(findTile('Por semana')).toHaveTextContent('sem número')
     expect(findTile('Por semana')).not.toHaveTextContent('de 12 semanas')
-    expect(findTile('Maior pausa')).toHaveTextContent('sem número')
+    expect(findTile('Maior pausa entre dois posts')).toHaveTextContent('sem número')
   })
 
   it.each([
@@ -529,6 +614,27 @@ describe('competitors most viewed, themes and formats', () => {
     )
     expect(screen.getByText(/^O formato com a maior mediana é “Demonstração”/)).toBeInTheDocument()
     expect(screen.getByText(/^Formato é uma hipótese pela legenda/)).toBeInTheDocument()
+  })
+
+  it('says how many videos without views stayed out of the median of a theme', () => {
+    const missing = { missing: 'a página não mostrou' }
+
+    renderPosts([
+      makePost('2026-12-03T12:00:00-03:00', { views: '9000' }),
+      makePost('2026-12-02T12:00:00-03:00', { views: missing }),
+      makePost('2026-12-01T12:00:00-03:00', { views: missing }),
+    ])
+
+    expect(
+      screen.getByText(
+        'O tema com a maior mediana é “Produtividade”: 9.000 visualizações, sobre 1 vídeo com visualização.',
+      ),
+    ).toBeInTheDocument()
+
+    const table = screen.getByRole('table', { name: 'Temas dos vídeos' })
+    const [, row] = within(table).getAllByRole('row')
+
+    expect(row).toHaveTextContent('3 de 39.0002 sem visualização, fora da conta')
   })
 
   it('says that nothing was classified and that there are no views instead of empty tables', () => {
