@@ -572,7 +572,13 @@ describe('SaveInstagramPostUseCase', () => {
     },
   )
 
-  it.each([
+  it.each<{
+    brought: string
+    arrived: Partial<InstagramPostDelivery>
+    speech: InstagramPostFacts['speech']
+    asksForWordComment: InstagramPostFacts['asksForWordComment']
+    reasons: Record<string, string>
+  }>([
     {
       brought: 'both values',
       arrived: { facts: { speech: SPEECH, asksForWordComment: false } },
