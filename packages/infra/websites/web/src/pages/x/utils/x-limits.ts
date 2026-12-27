@@ -55,6 +55,11 @@ const MISSING_FIELD_LABELS: Partial<Record<string, string>> = {
   'metrics.bookmarks': 'Salvos',
   'posts.metrics.views': 'Views dos posts',
   'posts.metrics.bookmarks': 'Salvos dos posts',
+  'posts.video': 'Vídeo dos posts',
+  'posts[pinned].metrics.views': 'Visualizações do post fixado',
+  'positioning.audience': 'Público-alvo no posicionamento',
+  'positioning.difference': 'Diferença para os concorrentes no posicionamento',
+  'recent.posts': 'Posts recentes',
 }
 
 export function getXMissingFieldLabel(field: string): string {

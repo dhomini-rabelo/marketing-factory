@@ -75,6 +75,10 @@ function findLabel(field: string): string | null {
   return label === field ? (EXTRA_FIELD_LABELS[field] ?? null) : label
 }
 
+function capitalize(label: string): string {
+  return `${label.charAt(0).toUpperCase()}${label.slice(1)}`
+}
+
 function mergeStages(statuses: XStageStatus[]): XStageStatus {
   const [first] = statuses
   return statuses.every((status) => status === first) ? first : XStageStatus.INTERRUPTED
@@ -105,7 +109,7 @@ export function describeXMissingSituation(
   const [root, detail] = field.split(/[.[]/)
   const stage = Object.values(XStage).find((item) => root === 'stages' && item === detail)
   const knownLabel = stage ? X_STAGE_LABELS[stage] : (findLabel(field) ?? findLabel(root))
-  const label = knownLabel ?? 'Parte da coleta'
+  const label = capitalize(knownLabel ?? 'Parte da coleta')
 
   if (!competitor || !knownLabel) {
     return { label, text: INCOMPLETE_TEXT }

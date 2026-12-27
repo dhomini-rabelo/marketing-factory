@@ -187,8 +187,12 @@ describe('x chapter gaps', () => {
     )
     const posts = listItems('posts', round)
 
-    expect(posts).toContain('Posicionamento de tl;dv: procuramos e não achamos posicionamento')
-    expect(posts).toContain('Posts de tl;dv: procuramos e não achamos posts')
+    expect(posts).toContain(
+      'Público-alvo no posicionamento de tl;dv: procuramos e não achamos público-alvo no posicionamento',
+    )
+    expect(posts).toContain(
+      'Visualizações do post fixado de tl;dv: procuramos e não achamos visualizações do post fixado',
+    )
     expect(posts.join(' ')).not.toMatch(/bio não declara|Veio zero|Ninguém/)
     expect(listItems('overview', round)).toContain(
       'Parte da coleta de tl;dv: leitura incompleta',

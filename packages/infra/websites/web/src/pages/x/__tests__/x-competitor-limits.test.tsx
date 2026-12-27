@@ -191,6 +191,33 @@ describe('ritmo e limites do concorrente no X', () => {
     expect(section.queryByText('Nada faltou')).toBeNull()
   })
 
+  it('diz qual parte falta em cada linha, sem repetir linha e começando em maiúscula', async () => {
+    const missing = [
+      'stages.people',
+      'recent.posts',
+      'searchCheck',
+      'posts.video',
+      'positioning.audience',
+      'positioning.difference',
+      'posts[pinned].metrics.views',
+    ].map((field) => ({ field, reason: 'não apareceu' }))
+    const { section } = await open({ limits: { postsSeen: 0, notes: null, missing } })
+
+    const list = section.getByRole('list', { name: 'O que faltou' })
+    const parts = within(list)
+      .getAllByRole('listitem')
+      .map((line) => line.textContent?.split(':')[0])
+    expect(parts).toEqual([
+      'Quem fala pela empresa',
+      'Posts recentes',
+      'Conferência da busca',
+      'Vídeo dos posts',
+      'Público-alvo no posicionamento',
+      'Diferença para os concorrentes no posicionamento',
+      'Visualizações do post fixado',
+    ])
+  })
+
   it('diz que nada faltou quando a lista está vazia', async () => {
     const { section } = await open()
 
