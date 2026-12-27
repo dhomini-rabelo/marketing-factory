@@ -26,7 +26,7 @@ export function ExpandableRow({
             className={cn(
               'break-words py-2 pr-2',
               position === 0 && 'font-bold',
-              isStacked && 'max-sm:block max-sm:py-1',
+              isStacked && 'max-sm:block max-sm:py-1 max-sm:[&>p]:inline',
             )}
           >
             {stackedLabels?.[position] && (

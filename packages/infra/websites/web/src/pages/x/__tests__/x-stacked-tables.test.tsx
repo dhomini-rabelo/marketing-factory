@@ -38,6 +38,7 @@ describe('tabelas do X no celular', () => {
     expectStackedTable(region)
     expectMobileLabels(row, ['Busca', 'Mais forte'])
     expect(row).toHaveClass('max-sm:block')
+    expect(within(row).getByText('Busca:').parentElement).toHaveClass('max-sm:[&>p]:inline')
 
     await user.click(within(row).getByRole('button', { name: 'melhores' }))
 
