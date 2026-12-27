@@ -7,18 +7,25 @@ import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XQuote } from '@/pages/x/components/common/x-quote'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { useXFocusTarget } from '@/pages/x/hooks/use-x-focus-target'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
 import { listXBrandReplyPairs, type XBrandReplyPair } from '@/pages/x/utils/x-brand-replies'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { buildXRepliesFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_VISIBLE_GROUP_CARDS, type XMentionEntry } from '@/pages/x/utils/x-mention-groups'
 
 type XMentionBrandRepliesProps = {
   competitors: XCompetitor[]
   entries: XMentionEntry[]
+  isFocusActive: boolean
 }
 
-export function XMentionBrandReplies({ competitors, entries }: XMentionBrandRepliesProps) {
+export function XMentionBrandReplies({
+  competitors,
+  entries,
+  isFocusActive,
+}: XMentionBrandRepliesProps) {
   return (
     <section aria-label="Como a empresa responde" className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <h4 className="text-[15px] font-bold">Como a empresa responde</h4>
@@ -32,6 +39,7 @@ export function XMentionBrandReplies({ competitors, entries }: XMentionBrandRepl
               entry.group === XMentionGroup.COMPLAINTS,
           )}
           showsName={competitors.length > 1}
+          isFocusActive={isFocusActive}
         />
       ))}
     </section>
@@ -42,10 +50,19 @@ type XCompanyRepliesProps = {
   competitor: XCompetitor
   complaints: XMentionEntry[]
   showsName: boolean
+  isFocusActive: boolean
 }
 
-function XCompanyReplies({ competitor, complaints, showsName }: XCompanyRepliesProps) {
+function XCompanyReplies({
+  competitor,
+  complaints,
+  showsName,
+  isFocusActive,
+}: XCompanyRepliesProps) {
   const [isExpanded, setIsExpanded] = useState(false)
+  const { ref } = useXFocusTarget<HTMLDivElement>(
+    isFocusActive ? buildXRepliesFocusKey(competitor.name) : '',
+  )
   const pairs = listXBrandReplyPairs(competitor)
   const posts = competitor.posts.filter((post) => !post.isRepost)
   const separatedCount = posts.filter((post) => post.isReply !== null).length
@@ -53,7 +70,12 @@ function XCompanyReplies({ competitor, complaints, showsName }: XCompanyRepliesP
   const visible = isExpanded ? pairs : pairs.slice(0, X_VISIBLE_GROUP_CARDS)
 
   return (
-    <div role="group" aria-label={`Respostas de ${competitor.name}`} className="grid gap-2">
+    <div
+      ref={ref}
+      role="group"
+      aria-label={`Respostas de ${competitor.name}`}
+      className="grid scroll-mt-16 gap-2"
+    >
       {showsName && <h5 className="text-[13px] font-semibold text-ink-2">{competitor.name}</h5>}
       <XComplaintReplyRate name={competitor.name} complaints={complaints} />
       {posts.length === 0 && <XReason field="replies" limits={competitor.limits} isCard />}

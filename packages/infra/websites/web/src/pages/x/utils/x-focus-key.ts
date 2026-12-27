@@ -11,3 +11,7 @@ export function buildXPostFocusKey(url: string): string {
 export function buildXIndicatorFocusKey(indicatorKey: string): string {
   return `indicator:${indicatorKey}`
 }
+
+export function buildXRepliesFocusKey(companyName: string): string {
+  return `replies:${companyName}`
+}

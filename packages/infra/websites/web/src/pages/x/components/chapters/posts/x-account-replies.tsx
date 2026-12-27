@@ -1,77 +1,81 @@
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
+import type { MouseEvent } from 'react'
 import type { XCompetitor } from '@/api/models/x'
-import { XExternalLink } from '@/pages/x/components/common/x-external-link'
-import { XQuote } from '@/pages/x/components/common/x-quote'
 import { XReason } from '@/pages/x/components/common/x-reason'
+import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
+import { listXBrandReplyPairs } from '@/pages/x/utils/x-brand-replies'
 import { X_CHAPTERS } from '@/pages/x/utils/x-chapters'
+import { buildXMentionsDestination } from '@/pages/x/utils/x-destination'
+import { buildXRepliesFocusKey } from '@/pages/x/utils/x-focus-key'
 
 type XAccountRepliesProps = {
   competitor: XCompetitor
 }
 
 export function XAccountReplies({ competitor }: XAccountRepliesProps) {
+  const { goTo } = useXNavigation()
   const posts = competitor.posts.filter((post) => !post.isRepost)
   const separated = posts.filter((post) => post.isReply !== null)
   const replies = separated.filter((post) => post.isReply)
   const unknownCount = posts.length - separated.length
+  const listedCount = listXBrandReplyPairs(competitor).length
+  const dates = replies.map((post) => post.publishedAt).sort()
 
-  if (posts.length === 0) {
+  function handleOpenList(event: MouseEvent) {
+    event.preventDefault()
+    goTo(buildXMentionsDestination(competitor.name), buildXRepliesFocusKey(competitor.name))
+  }
+
+  const describeReplies = () => {
+    if (replies.length === 0) {
+      return `Nenhuma resposta da conta entre ${separated.length} posts lidos.`
+    }
+
+    const [first] = dates
+    const last = dates[dates.length - 1]
+    const count =
+      replies.length === 1
+        ? '1 resposta da conta lida'
+        : `${replies.length} respostas da conta lidas`
+    const period =
+      formatXDate(first) === formatXDate(last)
+        ? `em ${formatXDate(first)}`
+        : `de ${formatXDate(first)} a ${formatXDate(last)}`
+
+    return `${count}, ${period}.`
+  }
+
+  if (posts.length === 0 && listedCount === 0) {
     return <XReason field="replies" limits={competitor.limits} isCard />
   }
 
-  if (separated.length === 0) {
-    return <p className={X_EMPTY_CARD_CLASS_NAME}>Respostas da conta ainda não separadas.</p>
-  }
-
   return (
-    <div className="grid gap-2">
-      {replies.length === 0 && (
-        <p className={X_EMPTY_CARD_CLASS_NAME}>
-          Nenhuma resposta da conta entre {separated.length} posts lidos.
-        </p>
+    <div className={X_EMPTY_CARD_CLASS_NAME}>
+      {posts.length === 0 && <XReason field="replies" limits={competitor.limits} />}
+      {posts.length > 0 && separated.length === 0 && (
+        <p>Respostas da conta ainda não separadas.</p>
       )}
-      {unknownCount > 0 && (
+      {separated.length > 0 && <p>{describeReplies()}</p>}
+      {separated.length > 0 && unknownCount > 0 && (
         <p className="text-[12px] text-ink-3">Posts sem essa separação: {unknownCount}</p>
       )}
-      <ul aria-label={`Respostas de ${competitor.name}`} className="grid gap-3">
-        {replies.map((post) => (
-          <li key={post.url} className="grid gap-3 rounded-2 bg-card px-3.5 py-3 shadow-1 md:grid-cols-2">
-            <div className="grid content-start gap-1.5">
-              <p className="text-xs font-semibold text-ink-2">Post respondido</p>
-              {post.replyTo?.text ? (
-                <XQuote text={post.replyTo.text} language={null} translation={post.replyTo.textPt} />
-              ) : (
-                <p className="text-ink-2">O post respondido não foi gravado</p>
-              )}
-              {post.replyTo && (
-                <p>
-                  <XExternalLink href={post.replyTo.url}>Abrir o post no X</XExternalLink>
-                </p>
-              )}
-            </div>
-            <div className="grid content-start gap-1.5">
-              <p className="text-xs font-semibold text-ink-2">
-                Resposta da conta · {formatXDate(post.publishedAt)}
-              </p>
-              <XQuote
-                text={post.text}
-                language={post.language}
-                translation={post.textPt}
-                isTruncated={post.textTruncated}
-              />
-              <p>
-                <XExternalLink href={post.url}>Abrir no X</XExternalLink>
-              </p>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p>
-        <a href={`#${X_CHAPTERS.mentions.anchor}`} className="font-semibold text-brand underline">
-          Como a empresa responde
-        </a>
-      </p>
+      {listedCount > replies.length && (
+        <p className="text-[12px] text-ink-3">
+          Com as achadas nas menções, a lista tem {listedCount}.
+        </p>
+      )}
+      {listedCount > 0 && (
+        <p>
+          <a
+            href={`#${X_CHAPTERS.mentions.anchor}`}
+            onClick={handleOpenList}
+            className="font-semibold text-brand underline"
+          >
+            Ver as respostas de {competitor.name}
+          </a>
+        </p>
+      )}
     </div>
   )
 }

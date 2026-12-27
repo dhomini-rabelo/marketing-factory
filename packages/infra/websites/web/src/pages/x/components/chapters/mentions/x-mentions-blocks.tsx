@@ -10,7 +10,11 @@ import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
-import { buildXIndicatorFocusKey, buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
+import {
+  buildXIndicatorFocusKey,
+  buildXPostFocusKey,
+  buildXRepliesFocusKey,
+} from '@/pages/x/utils/x-focus-key'
 import {
   filterXMentionEntries,
   listXMentionEntries,
@@ -42,21 +46,22 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
     (!focusTarget?.companyName || focusTarget.companyName === entry.competitor.name)
 
   const focusedCompany = focusTarget?.companyName
-  const isReplyRateHidden = Boolean(
+  const isReplyListHidden = Boolean(
     selection.company &&
       focusedCompany &&
       focusedCompany !== selection.company &&
-      focusKey ===
-        buildXIndicatorFocusKey(
-          buildXCompetitorKey(focusedCompany, 'mentions/replyRate/complaints'),
-        ),
+      (focusKey === buildXRepliesFocusKey(focusedCompany) ||
+        focusKey ===
+          buildXIndicatorFocusKey(
+            buildXCompetitorKey(focusedCompany, 'mentions/replyRate/complaints'),
+          )),
   )
 
   if (handledRequest !== focusRequest) {
     setHandledRequest(focusRequest)
 
     if (
-      isReplyRateHidden ||
+      isReplyListHidden ||
       entries.some((entry) => isFocused(entry) && !filtered.includes(entry))
     ) {
       setSelection(X_EMPTY_MENTION_SELECTION)
@@ -128,7 +133,11 @@ export function XMentionsBlocks({ competitors }: XMentionsBlocksProps) {
           )}
         </>
       )}
-      <XMentionBrandReplies competitors={selectedCompetitors} entries={entries} />
+      <XMentionBrandReplies
+        competitors={selectedCompetitors}
+        entries={entries}
+        isFocusActive={focusRequest !== dismissedRequest}
+      />
     </div>
   )
 }
