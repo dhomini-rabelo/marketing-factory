@@ -20,7 +20,7 @@ type TiktokFrameProps = {
 
 export function TiktokFrame({ projectId, analysis, competitors, items, status, children }: TiktokFrameProps) {
   return (
-    <div className="min-w-0 px-6 pb-16 pt-7 max-xl:[contain:inline-size] max-md:relative max-md:z-30 max-md:-ml-[248px] max-md:min-h-screen max-md:w-screen max-md:bg-bg max-md:px-3">
+    <div className="min-w-0 px-6 pb-16 pt-7 max-xl:[contain:inline-size] max-md:px-3">
       <div className="pb-4 max-md:overflow-x-auto">
         {analysis ? (
           <ChannelHeader

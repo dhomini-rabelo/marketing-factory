@@ -677,7 +677,7 @@ Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 | `gaps[].wouldConfirm` | texto | o que confirmaria |
 | `gaps[].whoCanCheck` | texto | quem pode conferir |
 | `formats` | lista, até 3 | formatos para testar |
-| `creatorsToContact` | lista, até 3 | criadores para procurar; mesmos campos de `formats` |
+| `creatorsToContact` | lista, até 3 | criadores para procurar; mesmos campos de `formats`, com o `title` só a conta, como `@conta`, igual à de `posts` |
 | `formats[].title` | texto | a sugestão |
 | `formats[].reason` | texto | motivo |
 | `formats[].proof` | texto | a prova, em uma frase |

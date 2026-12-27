@@ -1,10 +1,10 @@
 import { TiktokEvidenceMarket, TiktokMarket, type TiktokCrossReadingRow } from '@/api/models/tiktok-round-data'
 import { OpportunitiesClaimBlock } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-claim-block'
 import { describeEmptyQuotes } from '@/pages/channel/tiktok/components/chapters/customers/empty-quotes-text'
-import { DataTable } from '@/pages/channel/tiktok/components/data-table'
 import { ExpandableRow } from '@/pages/channel/tiktok/components/expandable-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
+import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
@@ -44,7 +44,7 @@ export function OpportunitiesCrossReadingTable({ market }: { market: TiktokMarke
       <p className="justify-self-start rounded-full bg-ink px-2.5 py-0.5 text-[11.5px] font-bold text-card">
         {MARKET_LABELS[market]}
       </p>
-      <DataTable label={`Leitura cruzada ${MARKET_LABELS[market]}`} columns={COLUMNS}>
+      <WideTable label={`Leitura cruzada ${MARKET_LABELS[market]}`} columns={COLUMNS}>
         {state.visibleItems.map((row) => {
           const customers = readCustomerVoice(row, describeEmptyQuotes(round, market))
 
@@ -77,7 +77,7 @@ export function OpportunitiesCrossReadingTable({ market }: { market: TiktokMarke
             </ExpandableRow>
           )
         })}
-      </DataTable>
+      </WideTable>
       {rows.length === 0 && (
         <p className="text-[12.5px] font-semibold text-attention">{describeWebAbsence(round)}</p>
       )}

@@ -16,7 +16,7 @@ export function StartOffer() {
   const { countLabel, blocks } = PAGES_RESEARCH_SCRIPT
 
   return (
-    <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 rounded-3 bg-card p-5 shadow-1">
+    <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6 rounded-3 bg-card p-5 shadow-1 max-md:grid-cols-[minmax(0,1fr)]">
       <div className="grid content-start gap-2">
         <h3 className="text-[16px] font-bold">Ao terminar a primeira rodada, você recebe:</h3>
         <ul className="list-disc pl-5 text-[13.5px] leading-relaxed">
