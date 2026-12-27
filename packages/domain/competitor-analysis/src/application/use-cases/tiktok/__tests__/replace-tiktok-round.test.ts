@@ -1,13 +1,22 @@
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
 import {
+  makeTiktokQueries,
   makeTiktokRound,
   makeTiktokRoundData,
 } from '@domain/competitor-analysis/application/__tests__/factories/tiktok-round'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
 import { InMemoryTiktokRoundRepository } from '@domain/competitor-analysis/application/__tests__/repositories/tiktok-round'
-import { TiktokRoundRejectedError } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
+import {
+  TiktokRoundRejectedError,
+  TiktokRoundRule,
+} from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
 import { ReplaceTiktokRoundUseCase } from '@domain/competitor-analysis/application/use-cases/tiktok/replace-tiktok-round'
-import { TiktokRound } from '@domain/competitor-analysis/enterprise/entities/tiktok-round'
+import {
+  TiktokRound,
+  TiktokRoundStatus,
+  getTiktokRoundStatus,
+} from '@domain/competitor-analysis/enterprise/entities/tiktok-round'
+import { TiktokRoundData } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 import { Project } from '@domain/projects'
 import { beforeEach, describe, expect, it } from 'vitest'
 
@@ -77,4 +86,61 @@ describe('ReplaceTiktokRoundUseCase', () => {
     await expect(promise).rejects.toBeInstanceOf(TiktokRoundRejectedError)
     expect(tiktokRoundRepository.rounds).toEqual([round, otherRound])
   })
+
+  function saveRound(data: TiktokRoundData) {
+    const savedRound = makeTiktokRound({ projectId: project.id, data })
+    tiktokRoundRepository.rounds = [savedRound]
+
+    return savedRound
+  }
+
+  function replace(savedRound: TiktokRound, data: TiktokRoundData) {
+    return sut.execute({
+      projectId: project.id.toValue(),
+      roundId: savedRound.id.toValue(),
+      data,
+    })
+  }
+
+  it.each([
+    { change: 'adding the version', saved: undefined, sent: 2 as const, variables: [] },
+    { change: 'omitting the version', saved: 2 as const, sent: undefined, variables: ['2'] },
+  ])(
+    'refuses $change of a saved round and keeps it whole',
+    async ({ saved, sent, variables }) => {
+      const data = makeTiktokRoundData({ scriptVersion: saved })
+      const savedRound = saveRound(data)
+
+      const promise = replace(savedRound, makeTiktokRoundData({ scriptVersion: sent }))
+
+      await expect(promise).rejects.toBeInstanceOf(TiktokRoundRejectedError)
+      await expect(promise).rejects.toMatchObject({
+        fields: [
+          { field: 'scriptVersion', code: TiktokRoundRule.SCRIPT_VERSION_CHANGED, variables },
+        ],
+      })
+      expect(tiktokRoundRepository.rounds).toEqual([savedRound])
+      expect(savedRound.props.data).toBe(data)
+    },
+  )
+
+  it.each([
+    { script: 'first', scriptVersion: undefined, total: 33 },
+    { script: 'second', scriptVersion: 2 as const, total: 51 },
+  ])(
+    'completes a partial round of the $script script with $total items',
+    async ({ scriptVersion, total }) => {
+      const savedRound = saveRound(
+        makeTiktokRoundData({ scriptVersion, queries: makeTiktokQueries(20) }),
+      )
+
+      const replaced = await replace(
+        savedRound,
+        makeTiktokRoundData({ scriptVersion, queries: makeTiktokQueries(total) }),
+      )
+
+      expect(getTiktokRoundStatus(replaced)).toBe(TiktokRoundStatus.COMPLETE)
+      expect(replaced.props.data.queries).toHaveLength(total)
+    },
+  )
 })

@@ -10,14 +10,15 @@ import {
   TiktokMarket,
   TiktokRoundData,
   TiktokVideoGroup,
+  TiktokAnnotationEvidence,
   TiktokWebEvidence,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
+import { getTiktokRoundScript } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-script'
 import type { FieldIssue } from '@domain/projects'
 
 const MAX_PAGES = 110
 const MAX_PAGES_PER_COMPETITOR = 9
 const MAX_SEARCHES = 84
-const MAX_ADS_PER_MARKET = 12
 const MAX_ADS_PER_BRAND = 3
 const MAX_CROSS_READING_ROWS_PER_MARKET = 8
 const MAX_CREATORS_PER_MARKET: Record<TiktokMarket, number> = {
@@ -25,6 +26,8 @@ const MAX_CREATORS_PER_MARKET: Record<TiktokMarket, number> = {
   [TiktokMarket.ABROAD]: 4,
 }
 const MIN_CONCLUSION_SOURCES = 2
+
+type LocatedEvidence = { field: string; evidence: TiktokWebEvidence | TiktokAnnotationEvidence }
 
 type LocatedWebEvidence = { field: string; evidence: TiktokWebEvidence }
 
@@ -34,6 +37,7 @@ type Reference = { field: string; id: string; knownIds: Set<string> }
 
 export function validateTiktokRound(data: TiktokRoundData): void {
   const issues = [
+    ...checkQueryRange(data),
     ...checkQueryNumbers(data),
     ...checkDuplicatedIds(data),
     ...checkInspirationIds(data),
@@ -58,6 +62,27 @@ export function validateTiktokRound(data: TiktokRoundData): void {
   if (issues.length > 0) {
     throw new TiktokRoundRejectedError(issues)
   }
+}
+
+function checkQueryRange(data: TiktokRoundData): FieldIssue[] {
+  const { queryTotal } = getTiktokRoundScript(data)
+  const reportedQueries = data.queries.map((query, index) => ({
+    field: `queries[${index}].number`,
+    number: query.number,
+  }))
+  const annotatedQueries = listEvidences(data, '').flatMap(({ field, evidence }) =>
+    evidence.origin === 'annotation'
+      ? [{ field: `${field}.queryNumber`, number: evidence.queryNumber }]
+      : [],
+  )
+
+  return [...reportedQueries, ...annotatedQueries]
+    .filter(({ number }) => number > queryTotal)
+    .map(({ field }) => ({
+      field,
+      code: TiktokRoundRule.QUERY_OUT_OF_SCRIPT,
+      variables: [String(queryTotal)],
+    }))
 }
 
 function checkQueryNumbers(data: TiktokRoundData): FieldIssue[] {
@@ -195,7 +220,7 @@ function checkListedPages(data: TiktokRoundData): FieldIssue[] {
     TiktokEvidenceWarning.REUSED,
   ]
 
-  return listWebEvidences(data, '')
+  return listWebEvidences(data)
     .filter(
       ({ evidence }) =>
         !openedUrls.has(normalizeUrl(evidence.url)) &&
@@ -209,12 +234,14 @@ function checkListedPages(data: TiktokRoundData): FieldIssue[] {
 }
 
 function checkAdsLimit(data: TiktokRoundData): FieldIssue[] {
+  const { maxAdsPerMarket } = getTiktokRoundScript(data)
+
   return checkGroupLimit({
     items: data.content.ads.map((ad, index) => ({
       field: `content.ads[${index}]`,
       group: ad.market,
       label: ad.market,
-      maxItems: MAX_ADS_PER_MARKET,
+      maxItems: maxAdsPerMarket,
     })),
     code: TiktokRoundRule.TOO_MANY_ADS,
   })
@@ -469,21 +496,27 @@ function checkTestFormats(data: TiktokRoundData): FieldIssue[] {
   )
 }
 
-function listWebEvidences(value: unknown, field: string): LocatedWebEvidence[] {
+function listWebEvidences(data: TiktokRoundData): LocatedWebEvidence[] {
+  return listEvidences(data, '').flatMap(({ field, evidence }) =>
+    evidence.origin === 'web' ? [{ field, evidence }] : [],
+  )
+}
+
+function listEvidences(value: unknown, field: string): LocatedEvidence[] {
   if (Array.isArray(value)) {
-    return value.flatMap((item, index) => listWebEvidences(item, `${field}[${index}]`))
+    return value.flatMap((item, index) => listEvidences(item, `${field}[${index}]`))
   }
 
   if (typeof value !== 'object' || value === null) {
     return []
   }
 
-  if ('origin' in value && value.origin === 'web') {
-    return [{ field, evidence: value as TiktokWebEvidence }]
+  if ('origin' in value && (value.origin === 'web' || value.origin === 'annotation')) {
+    return [{ field, evidence: value as LocatedEvidence['evidence'] }]
   }
 
   return Object.entries(value).flatMap(([key, child]) =>
-    listWebEvidences(child, field ? `${field}.${key}` : key),
+    listEvidences(child, field ? `${field}.${key}` : key),
   )
 }
 

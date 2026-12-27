@@ -16,7 +16,10 @@ import type {
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
-import { buildTiktokRoundBody } from '@infra/http/__tests__/utils/tiktok-round-body'
+import {
+  buildTiktokQueries,
+  buildTiktokRoundBody,
+} from '@infra/http/__tests__/utils/tiktok-round-body'
 
 const MEGABYTE = 1024 * 1024
 const UNKNOWN_ID = '00000000-0000-4000-8000-000000000000'
@@ -661,6 +664,91 @@ describe('tiktok round routes', () => {
     const created = await createRound(buildBodyWithAds(12, 3))
 
     expect(created.status).toBe(201)
+  })
+
+  it('refuses the seventh ad of a market in the second script, leaving European ads out', async () => {
+    await expectRejected({ ...buildBodyWithAds(7, 3), scriptVersion: 2 }, [
+      ['content.ads[6]', 'TOO_MANY', 'is above the limit of 6 ads for the market brazil'],
+    ])
+
+    const created = await createRound({ ...buildBodyWithAds(6, 3), scriptVersion: 2 })
+
+    expect(created.status).toBe(201)
+  })
+
+  it.each([
+    { script: 'first', scriptVersion: undefined, item: 34, total: 33 },
+    { script: 'second', scriptVersion: 2 as const, item: 52, total: 51 },
+  ])(
+    'refuses item $item in a round of the $script script',
+    async ({ scriptVersion, item, total }) => {
+      const queries = [...buildTiktokQueries(33), { ...buildTiktokQueries(1)[0], number: item }]
+
+      await expectRejected(buildTiktokRoundBody({ scriptVersion, queries }), [
+        ['queries[33].number', 'INVALID_FORMAT', `must be at most ${total}`],
+      ])
+    },
+  )
+
+  it.each([
+    {
+      change: 'adding the version',
+      saved: undefined,
+      sent: 2 as const,
+      problem: 'must be left out',
+    },
+    { change: 'omitting the version', saved: 2 as const, sent: undefined, problem: 'must stay 2' },
+  ])(
+    'refuses $change of a saved round and keeps the previous body',
+    async ({ saved, sent, problem }) => {
+      const body = buildTiktokRoundBody({ scriptVersion: saved })
+      const created = await createRound(body)
+
+      const refused = await replaceRound(
+        created.body.id,
+        buildTiktokRoundBody({ scriptVersion: sent, collectedAt: '2026-12-15' }),
+      )
+      const read = await readRound(created.body.id)
+
+      expectRejectionAnswer(refused, [['scriptVersion', 'RULE_BROKEN', problem]])
+      expect(read.body.data).toEqual(body)
+    },
+  )
+
+  it('opens a round saved before the script version without migrating it', async () => {
+    const data = buildTiktokRoundBody()
+    const savedAt = '2026-12-01T10:00:00.000Z'
+    app.database
+      .prepare(
+        'INSERT INTO tiktok_rounds (id, project_id, collected_at, created_at, saved_at, data) VALUES (?, ?, ?, ?, ?, ?)',
+      )
+      .run(UNKNOWN_ID, projectId, data.collectedAt, savedAt, savedAt, JSON.stringify(data))
+
+    const read = await readRound(UNKNOWN_ID)
+
+    expect(read.status).toBe(200)
+    expect(read.body.total).toBe(33)
+    expect(read.body.blocks.map(({ block, total }) => [block, total])).toEqual([
+      ['TikTok One', 16],
+      ['Biblioteca Comercial', 7],
+      ['Creative Center', 6],
+      ['Creator Search Insights', 4],
+    ])
+    expect(read.body.data).toEqual(data)
+    expect(read.body.data).not.toHaveProperty('scriptVersion')
+  })
+
+  it('counts the items done of a round of the second script over 51', async () => {
+    const created = await createRound(
+      buildTiktokRoundBody({ scriptVersion: 2, queries: buildTiktokQueries(20) }),
+    )
+
+    const list = await listRounds()
+    const read = await readRound(created.body.id)
+
+    expect(list.body.rounds).toMatchObject([{ status: 'partial', done: 20, total: 51 }])
+    expect(read.body).toMatchObject({ status: 'partial', done: 20, total: 51 })
+    expect(read.body.blocks).toHaveLength(8)
   })
 
   it.each<{ flaw: string; path: BodyPath; value: unknown; field: string }>([

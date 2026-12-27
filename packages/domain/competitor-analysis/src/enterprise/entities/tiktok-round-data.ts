@@ -619,6 +619,7 @@ export type TiktokOpportunitiesStudy = TiktokChapter & {
 }
 
 export type TiktokRoundData = {
+  scriptVersion?: 2
   collectedAt: string
   queries: TiktokQuery[]
   notCollected: TiktokNotCollected[]

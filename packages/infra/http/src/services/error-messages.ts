@@ -13,7 +13,7 @@ const WHOLE_DOCUMENT_PATH_SEGMENTS = ['/channels/x/rounds/', '/channels/tiktok/r
 export type FieldIssueHttp = { field: string; code: string; message: string }
 
 type TiktokRuleMessage = {
-  code: 'TOO_MANY' | 'RULE_BROKEN'
+  code: 'TOO_MANY' | 'RULE_BROKEN' | 'INVALID_FORMAT'
   describeProblem: (variables: string[]) => string
 }
 
@@ -108,6 +108,18 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
   [TiktokRoundRule.BANNED_INSPIRATION]: {
     code: 'RULE_BROKEN',
     describeProblem: ([id]) => `points to the vetoed video ${id}, remove it from the inspirations`,
+  },
+  [TiktokRoundRule.QUERY_OUT_OF_SCRIPT]: {
+    code: 'INVALID_FORMAT',
+    describeProblem: ([queryTotal]) => `must be at most ${queryTotal}`,
+  },
+  [TiktokRoundRule.SCRIPT_VERSION_CHANGED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([savedVersion]) => {
+      const requirement = savedVersion ? `must stay ${savedVersion}` : 'must be left out'
+
+      return `${requirement}, the script of a saved round does not change, send a new round instead`
+    },
   },
 }
 

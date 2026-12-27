@@ -15,7 +15,6 @@ import {
   TiktokOpeningKind,
   TiktokPromiseReach,
   TiktokQueryStatus,
-  TIKTOK_QUERY_TOTAL,
   TiktokReachTopic,
   TiktokRoundData,
   TiktokRuleOrigin,
@@ -117,7 +116,7 @@ const annotationEvidenceSchema = z
     origin: z.literal('annotation'),
     kind: z.enum(TiktokStatementKind),
     tool: requiredTextSchema,
-    queryNumber: z.number().int().min(1).max(TIKTOK_QUERY_TOTAL),
+    queryNumber: z.number().int().min(1),
     collectedAt: daySchema,
     url: urlSchema.nullable(),
     example: z.boolean(),
@@ -138,7 +137,7 @@ const webEvidencesSchema = z.array(webEvidenceSchema)
 
 const querySchema = z
   .object({
-    number: z.number().int().min(1).max(TIKTOK_QUERY_TOTAL),
+    number: z.number().int().min(1),
     status: z.enum(TiktokQueryStatus),
     reason: z.string().nullable(),
   })
@@ -716,6 +715,7 @@ const opportunitiesStudySchema = z
 
 export const tiktokRoundBodySchema = z
   .object({
+    scriptVersion: z.literal(2).optional(),
     collectedAt: daySchema,
     queries: z.array(querySchema),
     notCollected: z.array(notCollectedSchema),

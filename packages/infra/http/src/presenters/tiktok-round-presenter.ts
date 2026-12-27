@@ -1,9 +1,9 @@
 import {
   countDoneTiktokQueries,
+  getTiktokRoundScript,
   getTiktokRoundStatus,
   listMissingTiktokQueries,
   listTiktokBlockCoverage,
-  TIKTOK_QUERY_TOTAL,
   TiktokRound,
   TiktokRoundData,
   TiktokRoundStatus,
@@ -53,7 +53,7 @@ export class TiktokRoundPresenter {
       savedAt: props.savedAt.toISOString(),
       status: getTiktokRoundStatus(round),
       done: countDoneTiktokQueries(round),
-      total: TIKTOK_QUERY_TOTAL,
+      total: getTiktokRoundScript(props.data).queryTotal,
     }
   }
 }

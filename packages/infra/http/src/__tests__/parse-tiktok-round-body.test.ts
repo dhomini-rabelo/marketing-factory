@@ -43,6 +43,24 @@ describe('parseTiktokRoundBody', () => {
     expect(parseTiktokRoundBody(body)).toEqual(body)
   })
 
+  it('accepts the second script version', () => {
+    const body = buildTiktokRoundBody({ scriptVersion: 2 })
+
+    expect(parseTiktokRoundBody(body)).toEqual(body)
+  })
+
+  it('refuses a script version other than 2', () => {
+    expect(reject(['scriptVersion'], 3)).toEqual([
+      expect.objectContaining({ field: 'scriptVersion', code: 'INVALID_OPTION' }),
+    ])
+  })
+
+  it('refuses a null script version as required', () => {
+    expect(reject(['scriptVersion'], null)).toEqual([
+      { field: 'scriptVersion', code: 'REQUIRED', message: 'scriptVersion is required' },
+    ])
+  })
+
   it.each([
     ['a missing enum', ['content', 'ads', 0, 'market'], undefined, 'content.ads[0].market'],
     ['a null text', ['collectedAt'], null, 'collectedAt'],
@@ -308,7 +326,6 @@ describe('parseTiktokRoundBody', () => {
     ['a date out of shape', ['collectedAt'], '01/12/2026', 'must be a date in YYYY-MM-DD'],
     ['an impossible date', ['collectedAt'], '2026-02-30', 'must be a real date in YYYY-MM-DD'],
     ['a number below the range', ['queries', 0, 'number'], 0, 'must be at least 1'],
-    ['a number above the range', ['queries', 0, 'number'], 34, 'must be at most 33'],
     ['a wrong missing reason', ['content', 'ads', 0, 'likes'], { missing: 5 }, 'must be of type string'],
     ['no publication', ['opportunities', 'tests', 0, 'publications'], 0, 'must be at least 1'],
     [
@@ -316,12 +333,6 @@ describe('parseTiktokRoundBody', () => {
       [...competitorAd, 'evidence'],
       { ...annotation, queryNumber: 0 },
       'must be at least 1',
-    ],
-    [
-      'an annotation of a query past the last one',
-      [...competitorAd, 'evidence'],
-      { ...annotation, queryNumber: 34 },
-      'must be at most 33',
     ],
     [
       'an annotation of half a query',

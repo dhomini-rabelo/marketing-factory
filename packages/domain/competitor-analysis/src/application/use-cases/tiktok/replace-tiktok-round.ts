@@ -1,4 +1,8 @@
 import { UseCase, createID } from '@domain/base'
+import {
+  TiktokRoundRejectedError,
+  TiktokRoundRule,
+} from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
 import { requireTiktokRound } from '@domain/competitor-analysis/application/use-cases/tiktok/require-tiktok-round'
 import { validateTiktokRound } from '@domain/competitor-analysis/application/validation/tiktok-round'
@@ -26,6 +30,7 @@ export class ReplaceTiktokRoundUseCase implements UseCase<Payload, Response> {
 
     const round = await requireTiktokRound(this.repos, { projectId, roundId: payload.roundId })
 
+    this.requireSameScriptVersion(round, payload.data)
     validateTiktokRound(payload.data)
 
     return this.repos.tiktokRound.replace(
@@ -36,5 +41,21 @@ export class ReplaceTiktokRoundUseCase implements UseCase<Payload, Response> {
         savedAt: getNow(),
       }),
     )
+  }
+
+  private requireSameScriptVersion(round: TiktokRound, data: TiktokRoundData): void {
+    const savedVersion = round.props.data.scriptVersion
+
+    if (savedVersion === data.scriptVersion) {
+      return
+    }
+
+    throw new TiktokRoundRejectedError([
+      {
+        field: 'scriptVersion',
+        code: TiktokRoundRule.SCRIPT_VERSION_CHANGED,
+        variables: savedVersion === undefined ? [] : [String(savedVersion)],
+      },
+    ])
   }
 }

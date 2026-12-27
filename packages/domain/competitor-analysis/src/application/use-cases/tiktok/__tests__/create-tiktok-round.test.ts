@@ -6,6 +6,7 @@ import {
   makeTiktokCompetitorAd,
   makeTiktokCreator,
   makeTiktokDescribedVideo,
+  makeTiktokQueries,
   makeTiktokRealCreator,
   makeTiktokRoundData,
   makeTiktokStudy,
@@ -73,6 +74,10 @@ function withAds(count: number): TiktokRoundData {
   ]
 
   return data
+}
+
+function withSecondScriptAds(count: number): TiktokRoundData {
+  return { ...withAds(count), scriptVersion: 2 }
 }
 
 function withCompetitorAds(count: number): TiktokRoundData {
@@ -187,6 +192,12 @@ describe('CreateTiktokRoundUseCase', () => {
       build: withSearches,
     },
     { rule: TiktokRoundRule.TOO_MANY_ADS, limit: 12, field: 'content.ads[12]', build: withAds },
+    {
+      rule: TiktokRoundRule.TOO_MANY_ADS,
+      limit: 6,
+      field: 'content.ads[6]',
+      build: withSecondScriptAds,
+    },
     {
       rule: TiktokRoundRule.TOO_MANY_COMPETITOR_ADS,
       limit: 3,
@@ -694,5 +705,52 @@ describe('CreateTiktokRoundUseCase', () => {
       TiktokRoundRule.UNKNOWN_REFERENCE,
     ])
     expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  const queryPlaces = [
+    {
+      field: 'queries[33].number',
+      place: (data: TiktokRoundData, queryNumber: number) => {
+        data.queries = [
+          ...makeTiktokQueries(33),
+          { ...data.queries[0], number: queryNumber },
+        ]
+      },
+    },
+    {
+      field: 'competitors.ads[0].evidence.queryNumber',
+      place: (data: TiktokRoundData, queryNumber: number) => {
+        data.competitors.ads[0].evidence = makeTiktokAnnotationEvidence({ queryNumber })
+      },
+    },
+  ]
+
+  it.each(
+    queryPlaces.flatMap((queryPlace) => [
+      { ...queryPlace, scriptVersion: undefined, queryNumber: 34, queryTotal: '33' },
+      { ...queryPlace, scriptVersion: 2 as const, queryNumber: 52, queryTotal: '51' },
+    ]),
+  )(
+    'refuses query $queryNumber in $field, above the $queryTotal of the script',
+    async ({ field, place, scriptVersion, queryNumber, queryTotal }) => {
+      const data = makeTiktokRoundData({ scriptVersion })
+      place(data, queryNumber)
+
+      const fields = await listRejectedFields(data)
+
+      expect(fields).toEqual([
+        { field, code: TiktokRoundRule.QUERY_OUT_OF_SCRIPT, variables: [queryTotal] },
+      ])
+      expect(tiktokRoundRepository.rounds).toEqual([])
+    },
+  )
+
+  it.each(queryPlaces)('accepts query 34 in $field with the second script', async ({ place }) => {
+    const data = makeTiktokRoundData({ scriptVersion: 2 })
+    place(data, 34)
+
+    await create(data)
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
 })

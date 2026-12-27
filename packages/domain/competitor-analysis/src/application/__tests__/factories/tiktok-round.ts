@@ -15,6 +15,7 @@ import {
   TiktokGapMissing,
   TiktokMarket,
   TiktokMediaFormat,
+  TiktokQuery,
   TiktokQueryStatus,
   TiktokRealCreator,
   TiktokRoundData,
@@ -30,6 +31,14 @@ import {
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 
 const QUERY_TOTAL = 33
+
+export function makeTiktokQueries(total: number = QUERY_TOTAL): TiktokQuery[] {
+  return Array.from({ length: total }, (_, offset) => ({
+    number: offset + 1,
+    status: TiktokQueryStatus.DONE,
+    reason: null,
+  }))
+}
 
 export function makeTiktokUrl(): string {
   return `https://example.com/${some.string()}`
@@ -211,11 +220,7 @@ export function makeTiktokRoundData(overrides: Partial<TiktokRoundData> = {}): T
 
   return {
     collectedAt: '2026-12-24',
-    queries: Array.from({ length: QUERY_TOTAL }, (_, offset) => ({
-      number: offset + 1,
-      status: TiktokQueryStatus.DONE,
-      reason: null,
-    })),
+    queries: makeTiktokQueries(),
     notCollected: [],
     web: {
       pages: [firstSource.url, secondSource.url, study.url, video.evidence.url].map((url) => ({

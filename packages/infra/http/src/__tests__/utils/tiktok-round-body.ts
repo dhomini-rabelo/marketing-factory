@@ -11,6 +11,7 @@ import {
   TiktokGapMissing,
   TiktokMarket,
   TiktokMediaFormat,
+  TiktokQuery,
   TiktokQueryStatus,
   TiktokRoundData,
   TiktokSpeaker,
@@ -73,6 +74,14 @@ function buildContentSheet(): TiktokContentSheet {
   }
 }
 
+export function buildTiktokQueries(total: number = QUERY_TOTAL): TiktokQuery[] {
+  return Array.from({ length: total }, (_, offset) => ({
+    number: offset + 1,
+    status: TiktokQueryStatus.DONE,
+    reason: null,
+  }))
+}
+
 export function buildTiktokRoundBody(overrides: Partial<TiktokRoundData> = {}): TiktokRoundData {
   const helpCenter = () => buildWebEvidence(HELP_CENTER_URL, 'A central de ajuda descreve a ata')
   const review = () => buildWebEvidence(REVIEW_URL, 'Perco o fio da conversa quando anoto')
@@ -80,11 +89,7 @@ export function buildTiktokRoundBody(overrides: Partial<TiktokRoundData> = {}): 
 
   return {
     collectedAt: READ_AT,
-    queries: Array.from({ length: QUERY_TOTAL }, (_, offset) => ({
-      number: offset + 1,
-      status: TiktokQueryStatus.DONE,
-      reason: null,
-    })),
+    queries: buildTiktokQueries(),
     notCollected: [],
     web: {
       pages: [HELP_CENTER_URL, REVIEW_URL, STUDY_URL, VIDEO_URL].map((url) => ({
