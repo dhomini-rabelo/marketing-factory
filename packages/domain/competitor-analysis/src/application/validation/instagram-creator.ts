@@ -1,3 +1,4 @@
+import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
 import {
   checkOptionalUrl,
   checkTextField,
@@ -9,6 +10,7 @@ import {
   checkReasonsOfMeasuredFields,
   checkReasonsOfUnknownFields,
 } from '@domain/competitor-analysis/application/validation/measured-fields'
+import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
 import type {
   InstagramCreator,
   InstagramCreatorFollowers,
@@ -16,12 +18,16 @@ import type {
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 
 const MAX_PUBLISHED_NUMBER_LENGTH = 100
+const MAX_DESCRIPTION_LENGTH = 200
+const INSTAGRAM_HANDLE_PATTERN = /^[a-z0-9._]{1,30}$/
 
 export function validateInstagramCreatorDelivery(delivered: InstagramCreator): void {
   const isFoundThroughMissing = delivered.foundThrough.length === 0
 
   validateFieldIssues([
-    delivered.handle ? null : { field: 'handle', code: FieldErrorCode.REQUIRED },
+    checkHandle(delivered.handle),
+    ...checkDescription({ field: 'areaDetail', value: delivered.areaDetail }),
+    ...checkDescription({ field: 'audience', value: delivered.audience }),
     isFoundThroughMissing ? { field: 'foundThrough', code: FieldErrorCode.REQUIRED } : null,
     ...checkFollowers(delivered.followers),
     ...delivered.foundThrough.map((found, position) =>
@@ -64,6 +70,31 @@ export function readMeasuredCreatorFields(creator: InstagramCreator): Record<str
     connections: creator.connections,
     hasPartnershipNotice: creator.hasPartnershipNotice,
   }
+}
+
+function checkHandle(handle: string): FieldIssue | null {
+  if (!handle) {
+    return { field: 'handle', code: FieldErrorCode.REQUIRED }
+  }
+
+  if (!INSTAGRAM_HANDLE_PATTERN.test(handle)) {
+    return { field: 'handle', code: CompetitorAnalysisErrorCode.INVALID_HANDLE }
+  }
+
+  return null
+}
+
+function checkDescription(input: { field: string; value: string | null }): (FieldIssue | null)[] {
+  const { field, value } = input
+
+  if (value === null) {
+    return []
+  }
+
+  return [
+    checkTextField({ field, value, maxLength: MAX_DESCRIPTION_LENGTH }),
+    checkPersonHandle({ field, value }),
+  ]
 }
 
 function checkFollowers(followers: InstagramCreatorFollowers | null): (FieldIssue | null)[] {

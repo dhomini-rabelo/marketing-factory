@@ -304,6 +304,25 @@ describe('instagram creators', () => {
     expect(countStoredCreators()).toEqual({ creators: 0 })
   })
 
+  it('answers 400 saying what is wrong with the handle and with a text naming a person', async () => {
+    const response = await refuse({ ...creator, audience: 'ana@example.com' }, 'mpaige-13')
+
+    expect(response.status).toBe(400)
+    expect(response.body.error.fields).toEqual([
+      {
+        field: 'handle',
+        code: 'INVALID_HANDLE',
+        message: 'handle must have at most 30 letters, numbers, dots or underscores',
+      },
+      {
+        field: 'audience',
+        code: 'PERSON_HANDLE_NOT_ALLOWED',
+        message: 'audience must not have an e-mail or an @ handle, write it without them',
+      },
+    ])
+    expect(countStoredCreators()).toEqual({ creators: 0 })
+  })
+
   it('answers 400 on handle for the account of a competitor', async () => {
     const record = await makeCompetitorProfileRecord(target)
 

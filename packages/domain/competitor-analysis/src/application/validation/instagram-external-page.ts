@@ -11,6 +11,7 @@ import {
   checkReasonsOfMeasuredFields,
   checkReasonsOfUnknownFields,
 } from '@domain/competitor-analysis/application/validation/measured-fields'
+import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
 import {
   InstagramExternalFact,
   InstagramExternalPage,
@@ -19,7 +20,6 @@ import {
 import { INSTAGRAM_QUESTION_IDS } from '@domain/competitor-analysis/enterprise/entities/instagram-question'
 import { FieldErrorCode, FieldIssue } from '@domain/projects'
 
-const PERSON_HANDLE_PATTERN = /@[\p{L}\p{N}]/u
 const KINDS_WRITTEN_BY_PEOPLE = [
   InstagramExternalPageKind.REVIEW,
   InstagramExternalPageKind.CONVERSATION,
@@ -99,18 +99,14 @@ function checkFact(input: {
   kind: InstagramExternalPageKind
 }): (FieldIssue | null)[] {
   const { fact, field, kind } = input
-  const doesExcerptNamePerson =
-    KINDS_WRITTEN_BY_PEOPLE.includes(kind) && PERSON_HANDLE_PATTERN.test(fact.excerpt)
+  const isWrittenByPeople = KINDS_WRITTEN_BY_PEOPLE.includes(kind)
 
   return [
     checkRequiredWhen({ field: `${field}.id`, value: fact.id, isRequired: true }),
     checkRequiredWhen({ field: `${field}.statement`, value: fact.statement, isRequired: true }),
     checkRequiredWhen({ field: `${field}.excerpt`, value: fact.excerpt, isRequired: true }),
-    doesExcerptNamePerson
-      ? {
-          field: `${field}.excerpt`,
-          code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
-        }
+    isWrittenByPeople
+      ? checkPersonHandle({ field: `${field}.excerpt`, value: fact.excerpt })
       : null,
     ...fact.questionIds.map((questionId, position) =>
       checkOption({

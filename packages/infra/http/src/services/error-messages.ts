@@ -94,6 +94,14 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} is a competitor account, a brand is not saved as a creator`
   }
 
+  if (issue.code === CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED) {
+    return `${issue.field} must not have an e-mail or an @ handle, write it without them`
+  }
+
+  if (issue.code === CompetitorAnalysisErrorCode.INVALID_HANDLE) {
+    return `${issue.field} must have at most 30 letters, numbers, dots or underscores`
+  }
+
   if (issue.code === FieldErrorCode.INVALID_TITLE) {
     return `${issue.field} must contain letters or numbers`
   }

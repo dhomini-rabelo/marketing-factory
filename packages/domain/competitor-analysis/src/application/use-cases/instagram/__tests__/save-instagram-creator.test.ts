@@ -402,6 +402,46 @@ describe('SaveInstagramCreatorUseCase', () => {
     expect(issues).toEqual([{ field: 'handle', code: FieldErrorCode.REQUIRED }])
   })
 
+  it.each(['mpaige 13', 'mpaige13, other', 'mpaige-13', 'joão', 'a'.repeat(31)])(
+    'refuses the handle %j',
+    async (handle) => {
+      const issues = await refusedIssues(delivery(), handle)
+
+      expect(issues).toEqual([{ field: 'handle', code: CompetitorAnalysisErrorCode.INVALID_HANDLE }])
+      expect(creatorRepository.creators).toEqual([])
+    },
+  )
+
+  it('accepts a handle with dots, underscores, numbers and 30 characters', async () => {
+    const handle = `m.paige_13${'a'.repeat(20)}`
+
+    const { creator } = await save(delivery(), { handle })
+
+    expect(creator.handle).toBe(handle)
+  })
+
+  describe.each(['areaDetail', 'audience'] as const)('the text of %s', (field) => {
+    it.each([
+      ['blank', '   ', FieldErrorCode.REQUIRED],
+      ['an e-mail', 'ana@example.com', CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED],
+      ['an @ handle', 'fans of @mpaige13', CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED],
+      ['too long', 'a'.repeat(201), FieldErrorCode.TOO_LONG],
+    ])('is refused when it is %s', async (_label, value, code) => {
+      const issues = await refusedIssues(delivery({ [field]: value }))
+
+      expect(issues).toEqual([{ field, code }])
+      expect(creatorRepository.creators).toEqual([])
+    })
+
+    it('is accepted with 200 characters and an @ on its own', async () => {
+      const value = `tips @ work ${'a'.repeat(188)}`
+
+      const { creator } = await save(delivery({ [field]: value }))
+
+      expect(creator[field]).toBe(value)
+    })
+  })
+
   it('refuses the account of a competitor', async () => {
     sessionRepository.profiles = [
       makeInstagramProfile({
