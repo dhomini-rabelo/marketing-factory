@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { type XCompetitor, XMentionGroup, XStage, XStageStatus } from '@/api/models/x'
 import {
+  XBrandResponseAuthor,
+  XBrandResponseStatus,
   XCoverageStatus,
   XLinkDestination,
   XLinkPlacement,
@@ -261,6 +263,38 @@ describe('X chapter: what they publish', () => {
       replies.getByText('2 respostas da conta lidas, de 03/02/2026 a 20/05/2026.'),
     ).toBeVisible()
     expect(replies.getByText('Posts sem essa separação: 1')).toBeVisible()
+  })
+
+  it('tells why no post was read and still leads to a reply found in the mentions', async () => {
+    const { competitor } = buildReadingCompany(NAME, 8, [
+      [
+        XMentionGroup.COMPLAINTS,
+        {
+          brandResponse: {
+            status: XBrandResponseStatus.REPLIED,
+            by: XBrandResponseAuthor.COMPANY,
+            date: '2026-11-10T12:00:00.000Z',
+            url: postUrl(9),
+            text: 'Vamos ver isso',
+            textPt: null,
+          },
+        },
+      ],
+    ])
+    const part = await renderPosts({
+      ...competitor,
+      posts: [],
+      limits: {
+        ...competitor.limits,
+        missing: [{ field: 'replies', reason: 'A busca de respostas não abriu' }],
+      },
+    })
+    const replies = part('Respostas da conta')
+
+    expect(replies.getByText(/A busca de respostas não abriu/)).toBeVisible()
+    expect(replies.getByText('Com as achadas nas menções, a lista tem 1.')).toBeVisible()
+    expect(replies.getByRole('link', { name: `Ver as respostas de ${NAME}` })).toBeVisible()
+    expect(replies.queryByText(/ainda não separadas/)).not.toBeInTheDocument()
   })
 
   it('takes the link to the replies of that company, even behind another filter', async () => {
