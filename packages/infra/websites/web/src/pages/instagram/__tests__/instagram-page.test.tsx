@@ -1,6 +1,6 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
-import { Route, Routes } from 'react-router'
-import { describe, expect, it } from 'vitest'
+import { Route, Routes, useLocation } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
@@ -58,11 +58,23 @@ const analysisRoutes: MockRoutes = {
   [competitorsRoute]: { body: { approval: 'approved', competitors: [] } },
 }
 
+function AddressProbe() {
+  return <span data-testid="address-search">{useLocation().search}</span>
+}
+
 function renderInstagramPage(routes: MockRoutes, path = '') {
   const api = mockApi(routes)
   const view = renderWithProviders(
     <Routes>
-      <Route path="/projects/:projectId/channels/instagram/:tab?" element={<InstagramPage />} />
+      <Route
+        path="/projects/:projectId/channels/instagram/:tab?"
+        element={
+          <>
+            <InstagramPage />
+            <AddressProbe />
+          </>
+        }
+      />
     </Routes>,
     { initialEntry: `${PAGE_PATH}${path}` },
   )
@@ -179,5 +191,95 @@ describe('InstagramPage', () => {
 
     expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Pesquisa' })).toHaveAttribute('aria-current', 'page')
+  })
+})
+
+const SHORTCUTS = [
+  { shortcut: 'Etapas', section: 'Etapas da coleta' },
+  { shortcut: 'Acervo', section: 'Acervo de posts por tema' },
+  { shortcut: 'Mercado', section: 'Mercado' },
+  { shortcut: 'Clientes', section: 'Clientes' },
+  { shortcut: 'Concorrentes', section: 'Concorrentes' },
+  { shortcut: 'Canal', section: 'Canal' },
+  { shortcut: 'Conteúdo', section: 'Conteúdo' },
+  { shortcut: 'Criadores', section: 'Criadores' },
+  { shortcut: 'Oportunidades', section: 'Oportunidades' },
+]
+
+async function findShortcuts() {
+  return within(await screen.findByRole('navigation', { name: 'Atalhos da pesquisa' }))
+}
+
+describe('InstagramPage research shortcuts', () => {
+  const scrolledElements: Element[] = []
+
+  beforeEach(() => {
+    scrolledElements.length = 0
+    Element.prototype.scrollIntoView = function scrollIntoView() {
+      scrolledElements.push(this)
+    }
+  })
+
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    Reflect.deleteProperty(document.documentElement, 'scrollHeight')
+    vi.restoreAllMocks()
+  })
+
+  it('should list only the sections that exist on the page, apart from the tabs', async () => {
+    renderInstagramPage(collectedRoutes)
+
+    const shortcuts = await findShortcuts()
+    expect(shortcuts.getAllByRole('button').map((button) => button.textContent)).toEqual(
+      SHORTCUTS.map(({ shortcut }) => shortcut),
+    )
+    expect(shortcuts.queryByRole('link')).not.toBeInTheDocument()
+    expect(shortcuts.getByText('Ir para')).toBeInTheDocument()
+  })
+
+  it('should take each shortcut to its section and keep the collection in the address', async () => {
+    const view = renderInstagramPage(collectedRoutes, '?collection=older')
+    const shortcuts = await findShortcuts()
+    await screen.findByRole('region', { name: 'Acervo de posts por tema' })
+
+    for (const { shortcut, section } of SHORTCUTS) {
+      await view.user.click(shortcuts.getByRole('button', { name: shortcut }))
+
+      const target = document.activeElement as HTMLElement
+      expect(within(target).getByRole('heading', { level: 2, name: section })).toBeInTheDocument()
+      expect(scrolledElements.at(-1)).toBe(target)
+      expect(screen.getByTestId('address-search')).toHaveTextContent('?collection=older')
+      expect(getShownCollectionId(view.container)).toBe('older')
+    }
+  })
+
+  it.each(['{Enter}', ' '])('should take to the section with the keyboard using "%s"', async (key) => {
+    const view = renderInstagramPage(collectedRoutes, '?collection=older')
+    const shortcuts = await findShortcuts()
+
+    shortcuts.getByRole('button', { name: 'Conteúdo' }).focus()
+    await view.user.keyboard(key)
+
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'Conteúdo' }))
+    expect(scrolledElements).toEqual([document.activeElement])
+    expect(screen.getByTestId('address-search')).toHaveTextContent('?collection=older')
+  })
+
+  it('should mark the section being read while the page scrolls', async () => {
+    renderInstagramPage(collectedRoutes)
+    const shortcuts = await findShortcuts()
+    await screen.findByRole('region', { name: 'Acervo de posts por tema' })
+    const passedIds = ['etapas', 'acervo', 'mercado']
+    Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10_000 })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return { top: passedIds.includes(this.id) ? 0 : 500 } as DOMRect
+    })
+
+    act(() => {
+      window.dispatchEvent(new Event('scroll'))
+    })
+
+    expect(shortcuts.getByRole('button', { name: 'Mercado' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Etapas' })).not.toHaveAttribute('aria-current')
   })
 })

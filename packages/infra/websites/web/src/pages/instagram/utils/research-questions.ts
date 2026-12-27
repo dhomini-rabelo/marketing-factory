@@ -5,12 +5,14 @@ export type ResearchQuestion = {
 }
 
 export type ResearchChapter = {
+  id: string
   label: string
   questions: ResearchQuestion[]
 }
 
 export const RESEARCH_CHAPTERS: ResearchChapter[] = [
   {
+    id: 'mercado',
     label: 'Mercado',
     questions: [
       { id: '1.1', question: 'O que muda entre Brasil e exterior?', isCentral: true },
@@ -20,6 +22,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'clientes',
     label: 'Clientes',
     questions: [
       { id: '2.1', question: 'O que leva alguém a procurar a ferramenta, e o que faz desistir?', isCentral: true },
@@ -29,6 +32,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'concorrentes',
     label: 'Concorrentes',
     questions: [
       { id: '3.1', question: 'Como cada marca usa o Instagram, e qual é a aposta dela?', isCentral: true },
@@ -38,6 +42,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'canal',
     label: 'Canal',
     questions: [
       {
@@ -51,6 +56,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'conteudo',
     label: 'Conteúdo',
     questions: [
       { id: '5.1', question: 'De que assuntos se fala, e quais rendem?', isCentral: true },
@@ -61,6 +67,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'criadores',
     label: 'Criadores',
     questions: [
       {
@@ -73,6 +80,7 @@ export const RESEARCH_CHAPTERS: ResearchChapter[] = [
     ],
   },
   {
+    id: 'oportunidades',
     label: 'Oportunidades',
     questions: [
       { id: '7.1', question: 'O que as pessoas procuram e quase ninguém responde?', isCentral: true },

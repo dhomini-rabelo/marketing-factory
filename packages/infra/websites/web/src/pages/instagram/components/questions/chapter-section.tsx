@@ -13,7 +13,7 @@ export function ChapterSection({ chapter }: ChapterSectionProps) {
   const support = chapter.questions.filter((question) => !question.isCentral)
 
   return (
-    <Section title={chapter.label}>
+    <Section id={chapter.id} title={chapter.label}>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-3">
         {central.map((question) => (
           <CentralQuestion key={question.id} question={question} />
