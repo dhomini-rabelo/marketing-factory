@@ -45,7 +45,7 @@ export function CollectionPicker() {
         <ul
           role="listbox"
           aria-label="Coletas por data"
-          className="absolute z-10 mt-1 w-full rounded-2 bg-card p-1 shadow-2"
+          className="absolute z-30 mt-1 w-full rounded-2 bg-card p-1 shadow-2"
         >
           {collections.map((collection) => (
             <li

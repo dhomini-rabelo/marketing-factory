@@ -1,4 +1,4 @@
-import { expect, test, type APIRequestContext, type Page } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import {
   findCompetitorIdViaApi,
   instagramCollectionsUrl,
@@ -20,6 +20,7 @@ const COMPETITOR_NAME = 'Fireflies'
 const COMPETITOR_HANDLE = 'fireflies_ai'
 const FIRST_STARTED_AT = '2026-03-10'
 const SECOND_STARTED_AT = '2026-04-20'
+const THIRD_STARTED_AT = '2026-05-15'
 const BRAND_CODE = 'DAAAAAAAAA1'
 const CREATOR_CODE = 'DBBBBBBBBB2'
 const CREATOR_HANDLE = 'maria.reunioes'
@@ -123,6 +124,24 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await expect(measures).toContainText('2 posts no acervo')
 })
 
+test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({ page, request }) => {
+  const project = await createProjectWithCompetitor(request)
+  const oldestCollectionId = await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
+  for (const startedAt of [SECOND_STARTED_AT, THIRD_STARTED_AT]) {
+    await openInstagramCollectionViaApi(request, project.id, { startedAt, startNew: true })
+  }
+  await page.setViewportSize({ width: 1366, height: 768 })
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+
+  await page.getByRole('button', { name: / · a última/ }).click()
+  const options = page.getByRole('listbox', { name: 'Coletas por data' }).getByRole('option')
+  await expect(options).toHaveCount(3)
+  await clickAtCenter(page, options.nth(2))
+
+  await expect(page).toHaveURL(new RegExp(`\\?collection=${oldestCollectionId}$`))
+  await expect(page.locator('[data-collection]')).toHaveAttribute('data-collection', oldestCollectionId)
+})
+
 test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ page, request }) => {
   const project = await createProjectWithCompetitor(request)
   await page.goto(`/projects/${project.id}/channels/instagram`)
@@ -154,6 +173,11 @@ async function createProjectWithCompetitor(request: APIRequestContext): Promise<
   await saveCompetitorsViaApi(request, project.id, [{ name: COMPETITOR_NAME, role: 'main' }])
   await approveCompetitorsViaApi(request, project.id)
   return project
+}
+
+async function clickAtCenter(page: Page, target: Locator): Promise<void> {
+  const box = (await target.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
 }
 
 async function copyPrompt(page: Page, button: string): Promise<string> {
