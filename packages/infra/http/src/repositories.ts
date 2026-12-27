@@ -4,12 +4,14 @@ import {
   SqliteChannelAnalysisRepository,
   SqliteCompetitorRepository,
   SqliteDocumentRepository,
+  SqliteInstagramAnswerRepository,
   SqliteInstagramCollectionRepository,
   SqliteInstagramCommentReadingRepository,
   SqliteInstagramCreatorRepository,
   SqliteInstagramExternalPageRepository,
   SqliteInstagramPostRepository,
   SqliteInstagramSessionRepository,
+  SqliteInstagramSummaryRepository,
   SqliteLinkedinAnalysisRepository,
   SqliteLinkedinCompetitorRepository,
   SqlitePostImageRepository,
@@ -29,6 +31,7 @@ export const competitorRepository = new SqliteCompetitorRepository(database)
 export const seoRoundRepository = new SqliteSeoRoundRepository(database)
 export const linkedinCompetitorRepository = new SqliteLinkedinCompetitorRepository(database)
 export const linkedinAnalysisRepository = new SqliteLinkedinAnalysisRepository(database)
+export const instagramAnswerRepository = new SqliteInstagramAnswerRepository(database)
 export const instagramCollectionRepository = new SqliteInstagramCollectionRepository(database)
 export const instagramCommentReadingRepository = new SqliteInstagramCommentReadingRepository(
   database,
@@ -37,4 +40,5 @@ export const instagramCreatorRepository = new SqliteInstagramCreatorRepository(d
 export const instagramExternalPageRepository = new SqliteInstagramExternalPageRepository(database)
 export const instagramPostRepository = new SqliteInstagramPostRepository(database)
 export const instagramSessionRepository = new SqliteInstagramSessionRepository(database)
+export const instagramSummaryRepository = new SqliteInstagramSummaryRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)

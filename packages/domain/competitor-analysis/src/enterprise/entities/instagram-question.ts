@@ -27,3 +27,15 @@ export const INSTAGRAM_QUESTION_IDS = [
   '7.2',
   '7.3',
 ]
+
+export const INSTAGRAM_CENTRAL_QUESTION_IDS = [
+  '1.1',
+  '2.1',
+  '3.1',
+  '4.1',
+  '5.1',
+  '5.2',
+  '5.3',
+  '6.1',
+  '7.1',
+]

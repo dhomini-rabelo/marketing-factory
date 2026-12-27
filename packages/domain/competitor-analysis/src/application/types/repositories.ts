@@ -1,11 +1,13 @@
 import type { ChannelAnalysisRepository } from '@domain/competitor-analysis/application/repositories/channel-analysis'
 import type { CompetitorRepository } from '@domain/competitor-analysis/application/repositories/competitor'
+import type { InstagramAnswerRepository } from '@domain/competitor-analysis/application/repositories/instagram-answer'
 import type { InstagramCollectionRepository } from '@domain/competitor-analysis/application/repositories/instagram-collection'
 import type { InstagramCommentReadingRepository } from '@domain/competitor-analysis/application/repositories/instagram-comment-reading'
 import type { InstagramCreatorRepository } from '@domain/competitor-analysis/application/repositories/instagram-creator'
 import type { InstagramExternalPageRepository } from '@domain/competitor-analysis/application/repositories/instagram-external-page'
 import type { InstagramPostRepository } from '@domain/competitor-analysis/application/repositories/instagram-post'
 import type { InstagramSessionRepository } from '@domain/competitor-analysis/application/repositories/instagram-session'
+import type { InstagramSummaryRepository } from '@domain/competitor-analysis/application/repositories/instagram-summary'
 import type { LinkedinAnalysisRepository } from '@domain/competitor-analysis/application/repositories/linkedin-analysis'
 import type { LinkedinCompetitorRepository } from '@domain/competitor-analysis/application/repositories/linkedin-competitor'
 import type { SeoRoundRepository } from '@domain/competitor-analysis/application/repositories/seo-round'
@@ -15,12 +17,14 @@ export type CompetitorAnalysisRepos = {
   project: ProjectRepository
   channelAnalysis: ChannelAnalysisRepository
   competitor: CompetitorRepository
+  instagramAnswer: InstagramAnswerRepository
   instagramCollection: InstagramCollectionRepository
   instagramCommentReading: InstagramCommentReadingRepository
   instagramCreator: InstagramCreatorRepository
   instagramExternalPage: InstagramExternalPageRepository
   instagramPost: InstagramPostRepository
   instagramSession: InstagramSessionRepository
+  instagramSummary: InstagramSummaryRepository
   linkedinAnalysis: LinkedinAnalysisRepository
   linkedinCompetitor: LinkedinCompetitorRepository
   seoRound: SeoRoundRepository
