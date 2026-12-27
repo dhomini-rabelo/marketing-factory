@@ -10,10 +10,10 @@ import {
 import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
+import { findPageReadDay } from '@/pages/channel/tiktok/utils/page-read-day'
 import { readPaidDisclosure, type DisclosureReading } from '@/pages/channel/tiktok/utils/paid-disclosure'
-import { readInstantSeconds, toBrazilDay, toCalendarDate } from '@/pages/channel/tiktok/utils/post-dates'
+import { toCalendarDate } from '@/pages/channel/tiktok/utils/post-dates'
 import { readViews } from '@/pages/channel/tiktok/utils/post-views'
-import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 import { readVideoOrigin, VideoOrigin, type OriginReading } from '@/pages/channel/tiktok/utils/video-origin'
 
@@ -45,8 +45,8 @@ function listFirstSightings(insideVideos: TiktokInsideVideo[]): TiktokInsideVide
   return [...sightings.values()]
 }
 
-function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readAt: string }): SheetItem {
-  const { inside, post, readAt } = input
+function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readDay: number }): SheetItem {
+  const { inside, post, readDay } = input
 
   return {
     id: `inside-${inside.item}`,
@@ -63,7 +63,7 @@ function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readAt:
       kind: TiktokStatementKind.FACT,
       tool: 'TikTok',
       queryNumber: inside.item,
-      collectedAt: toCalendarDate(toBrazilDay(readInstantSeconds(readAt))),
+      collectedAt: toCalendarDate(readDay),
       url: post.url,
       example: false,
     },
@@ -72,16 +72,16 @@ function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readAt:
 
 function readInsideVideo(study: TiktokPagesStudy, inside: TiktokInsideVideo): InsideVideoReading | null {
   const post = study.posts.find((candidate) => candidate.videoId === inside.videoId)
-  const readAt = findPageReadAt(study.pages, inside.item)
+  const readDay = findPageReadDay(study.pages, inside.item)
 
-  if (post === undefined || readAt === null) return null
+  if (post === undefined || readDay === null) return null
 
   return {
     inside,
     post,
     origin: readVideoOrigin(study, inside.videoId),
     disclosure: readPaidDisclosure(study, post),
-    item: buildItem({ inside, post, readAt }),
+    item: buildItem({ inside, post, readDay }),
   }
 }
 

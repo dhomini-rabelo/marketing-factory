@@ -6,8 +6,8 @@ import {
   type TiktokRoundData,
   type TiktokVideoSearch,
 } from '@/api/models/tiktok-round-data'
-import { readInstantSeconds, readPostSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
-import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
+import { findPageReadDay } from '@/pages/channel/tiktok/utils/page-read-day'
+import { readPostSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
 import { describeMissing } from '@/pages/channel/tiktok/utils/round-values'
 
 export type SearchLanguage = 'português' | 'inglês'
@@ -138,7 +138,6 @@ export function listRepeatedAccounts(searches: CategorySearch[]): RepeatedAccoun
 export function listSearchReadDays(study: TiktokPagesStudy, searches: CategorySearch[]): number[] {
   return searches
     .filter(({ videos }) => videos !== null)
-    .map(({ item }) => findPageReadAt(study.pages, item))
-    .filter((readAt) => readAt !== null)
-    .map((readAt) => toBrazilDay(readInstantSeconds(readAt)))
+    .map(({ item }) => findPageReadDay(study.pages, item))
+    .filter((readDay) => readDay !== null)
 }

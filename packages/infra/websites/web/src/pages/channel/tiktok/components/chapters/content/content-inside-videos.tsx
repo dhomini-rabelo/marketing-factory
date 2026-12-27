@@ -6,8 +6,7 @@ import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { listInsideVideos } from '@/pages/channel/tiktok/utils/inside-videos'
-import { readInstantSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
-import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
+import { findPageReadDay } from '@/pages/channel/tiktok/utils/page-read-day'
 import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
 
 const PLANNED_VIDEOS = 12
@@ -18,11 +17,7 @@ export function ContentInsideVideos() {
   if (study === null) return null
 
   const videos = listInsideVideos(study)
-  const readDays = videos.flatMap((video) => {
-    const readAt = findPageReadAt(study.pages, video.inside.item)
-
-    return readAt === null ? [] : [toBrazilDay(readInstantSeconds(readAt))]
-  })
+  const readDays = videos.flatMap((video) => findPageReadDay(study.pages, video.inside.item) ?? [])
 
   return (
     <ChapterPart
