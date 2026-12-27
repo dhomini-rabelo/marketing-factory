@@ -26,9 +26,9 @@ export function CreatorConnectionSplit({ language }: CreatorConnectionSplitProps
       {others.length > 0 && (
         <details className="min-w-0">
           <summary className="cursor-pointer font-semibold text-brand">
-            Os demais, sem ligação vista ({others.length})
+            Os demais ({others.length})
           </summary>
-          <ul aria-label="Sem ligação vista" className="flex flex-wrap gap-x-3 gap-y-0.5 pt-1">
+          <ul aria-label="Demais criadores" className="flex flex-wrap gap-x-3 gap-y-0.5 pt-1">
             {others.map((creator) => (
               <CreatorConnectionItem key={creator.handle} creator={creator} />
             ))}

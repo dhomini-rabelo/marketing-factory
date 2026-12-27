@@ -306,7 +306,7 @@ describe('Creator summary in question 6.1', () => {
     ).toHaveTextContent(/^@ligada: Fathom$/)
     expect(
       within(portuguese).getByRole('list', {
-        name: 'Sem ligação vista',
+        name: 'Demais criadores',
         hidden: true,
       }),
     ).toHaveTextContent(/^@criadora: nenhum sinal visto$/)
