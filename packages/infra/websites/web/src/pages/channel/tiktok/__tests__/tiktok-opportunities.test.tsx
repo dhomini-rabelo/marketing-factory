@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
@@ -14,6 +14,7 @@ import {
   type TiktokDescribedVideo,
   type TiktokGap,
   type TiktokOpportunitiesStudy,
+  type TiktokPagesStudy,
   type TiktokSuggestion,
   type TiktokTestSuggestion,
   type TiktokWebResearch,
@@ -29,6 +30,9 @@ import {
   makeTiktokWebEvidence,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { OpportunitiesSection } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-section'
+import { ItemQuote } from '@/pages/channel/tiktok/components/shared/item-quote'
+import { makeInsidePages } from '@/pages/channel/tiktok/utils/__tests__/inside-pages'
+import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
 
 function makeRow(overrides: Partial<TiktokCrossReadingRow> = {}): TiktokCrossReadingRow {
   return {
@@ -83,6 +87,7 @@ type RenderOpportunitiesOptions = {
   describedVideos?: TiktokDescribedVideo[]
   openedPages?: TiktokWebResearch['pages']
   fromTool?: TiktokCreator[]
+  tiktokPages?: TiktokPagesStudy
 }
 
 function renderOpportunities({
@@ -91,11 +96,13 @@ function renderOpportunities({
   describedVideos = [],
   openedPages,
   fromTool = [],
+  tiktokPages,
 }: RenderOpportunitiesOptions = {}) {
   const base = makeTiktokRoundData()
 
   return renderTiktokRound(<OpportunitiesSection />, {
     data: {
+      ...(tiktokPages ? { scriptVersion: 2 as const, tiktokPages } : {}),
       summary: base.summary,
       web: { ...base.web, pages: openedPages ?? base.web.pages },
       content: { ...base.content, ads, describedVideos },
@@ -395,6 +402,57 @@ function makeTest(formatTitle: string, overrides: Partial<TiktokTestSuggestion> 
 function readCard(title: string) {
   return screen.getByRole('article', { name: title })
 }
+
+function makeSavedPagesAbout(theme: string, country: string): TiktokPagesStudy {
+  return makeInsidePages([
+    { country, sheet: makeTiktokContentSheet({ theme: { ...makeTiktokContentSheet().theme, text: theme } }) },
+  ])
+}
+
+describe('opportunities chapter: videos of the saved pages', () => {
+  const contentGap = makeGap({ title: 'no video about it', missing: TiktokGapMissing.CONTENT })
+
+  it('counts the theme of a Brazilian video and shows the content space', () => {
+    renderOpportunities({
+      opportunities: { gaps: [contentGap] },
+      tiktokPages: makeSavedPagesAbout(makeRow().contentTheme ?? '', 'BR'),
+    })
+
+    expect(readMarket('Brasil').getByText('1 de 1 item anotado')).toBeInTheDocument()
+    const content = screen.getByRole('article', { name: 'no video about it' })
+    expect(content).toHaveTextContent('Base: itens anotados no TikTok: 1 de 1 item anotado')
+    expect(content).not.toHaveTextContent('ferramentas')
+  })
+
+  it('keeps the content space hidden when no video belongs to the market', () => {
+    renderOpportunities({
+      opportunities: { gaps: [contentGap] },
+      tiktokPages: makeSavedPagesAbout('pricing', 'Portugal'),
+    })
+
+    expect(screen.queryByRole('article', { name: 'no video about it' })).not.toBeInTheDocument()
+  })
+})
+
+describe('quote of an annotated item', () => {
+  const [item] = listAnnotatedItems(
+    makeTiktokRoundData({ content: { ...makeTiktokRoundData().content, ads: [makeTiktokAd()] } }),
+    TiktokMarket.BRAZIL,
+  )
+
+  it('quotes the opening', () => {
+    render(<ItemQuote item={{ ...item, opening: 'Ainda anotando?' }} />)
+
+    expect(screen.getByText('“Ainda anotando?”')).toBeInTheDocument()
+  })
+
+  it('says that no opening was annotated instead of printing empty quotes', () => {
+    render(<ItemQuote item={{ ...item, opening: '' }} />)
+
+    expect(screen.getByText('sem abertura anotada')).toBeInTheDocument()
+    expect(screen.queryByText('“”')).not.toBeInTheDocument()
+  })
+})
 
 describe('opportunities chapter: suggestions and tests', () => {
   it('suggests up to 3 formats and 3 creators, each with reason, evidence and the conclusion it came from', () => {

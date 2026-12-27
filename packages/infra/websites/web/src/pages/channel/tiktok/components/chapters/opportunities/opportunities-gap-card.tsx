@@ -3,6 +3,7 @@ import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-li
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { describeContentCoverage, readContentCoverage } from '@/pages/channel/tiktok/utils/cross-reading'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 
@@ -18,11 +19,12 @@ function ContentBase({ crossReadingId }: { crossReadingId: string }) {
   if (!row) return null
 
   const evidences = listAnnotatedItems(round.data, row.market).map((item) => item.evidence)
+  const itemsSource = readTiktokPages(round.data) === null ? 'nas ferramentas do TikTok' : 'no TikTok'
 
   return (
     <>
       <p className="text-[11.5px] text-ink-3">
-        Base: itens anotados nas ferramentas do TikTok: {describeContentCoverage(readContentCoverage(round.data, row))}
+        Base: itens anotados {itemsSource}: {describeContentCoverage(readContentCoverage(round.data, row))}
       </p>
       <ExampleLine evidences={evidences}>itens anotados inventados.</ExampleLine>
     </>

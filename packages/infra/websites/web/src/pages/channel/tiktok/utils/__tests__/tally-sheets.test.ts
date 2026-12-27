@@ -16,6 +16,7 @@ import {
   makeTiktokCreator,
   makeTiktokRoundData,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { makeInsidePages } from '@/pages/channel/tiktok/utils/__tests__/inside-pages'
 import { listAnnotatedItems } from '@/pages/channel/tiktok/utils/annotated-items'
 import { tallyBy, tallySheets } from '@/pages/channel/tiktok/utils/tally-sheets'
 
@@ -168,5 +169,40 @@ describe('tally of the content sheets', () => {
 
     expect(countRows(tally.rows)).toEqual([['Acme', 1]])
     expect(tally.total).toBe(1)
+  })
+})
+
+function tallyInsideThemes(themes: string[]) {
+  const base = makeTiktokRoundData()
+  const round = makeTiktokRoundData({
+    scriptVersion: 2,
+    content: { ...base.content, ads: [] },
+    tiktokPages: makeInsidePages(
+      themes.map((theme) => ({ sheet: makeTiktokContentSheet({ theme: hypothesis(theme) }) })),
+    ),
+  })
+
+  return tallySheets(listAnnotatedItems(round, TiktokMarket.BRAZIL), 'theme')
+}
+
+describe('tally of the videos seen from the inside', () => {
+  it('calls 4 items a small sample and 5 not', () => {
+    expect(tallyInsideThemes(['minutes', 'minutes', 'minutes', 'minutes'])).toMatchObject({
+      total: 4,
+      isSmallSample: true,
+    })
+    expect(tallyInsideThemes(['minutes', 'minutes', 'minutes', 'minutes', 'minutes'])).toMatchObject({
+      total: 5,
+      isSmallSample: false,
+    })
+  })
+
+  it('marks what was seen once and never takes the theme of the post', () => {
+    const tally = tallyInsideThemes(['minutes', 'minutes', 'deadlines'])
+
+    expect(tally.rows.map((row) => [row.label, row.videoCount, row.adCount, row.isSeenOnce])).toEqual([
+      ['minutes', 2, 0, false],
+      ['deadlines', 1, 0, true],
+    ])
   })
 })

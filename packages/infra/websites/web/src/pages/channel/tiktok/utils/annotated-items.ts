@@ -7,6 +7,8 @@ import type {
   TiktokRoundData,
   TiktokValue,
 } from '@/api/models/tiktok-round-data'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
+import { listInsideItems } from '@/pages/channel/tiktok/utils/inside-videos'
 import { readListed } from '@/pages/channel/tiktok/utils/round-values'
 
 export type AnnotatedItem = {
@@ -55,7 +57,9 @@ export function listVideoItems(data: TiktokRoundData, market: TiktokMarket): Ann
 }
 
 export function listAnnotatedItems(data: TiktokRoundData, market: TiktokMarket): AnnotatedItem[] {
-  return [...listAdItems(data, market), ...listVideoItems(data, market)]
+  const videoItems = readTiktokPages(data) === null ? listVideoItems(data, market) : listInsideItems(data, market)
+
+  return [...listAdItems(data, market), ...videoItems]
 }
 
 export function describeFormat(item: Pick<AnnotatedItem, 'sheet'>): string {

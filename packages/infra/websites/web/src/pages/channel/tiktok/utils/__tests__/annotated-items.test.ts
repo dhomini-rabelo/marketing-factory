@@ -8,6 +8,7 @@ import {
   makeTiktokCreator,
   makeTiktokRoundData,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { makeInsidePages } from '@/pages/channel/tiktok/utils/__tests__/inside-pages'
 import {
   describeFormat,
   listAdItems,
@@ -37,6 +38,14 @@ function makeRoundWithBothMarkets() {
   })
 }
 
+function makeSavedPagesRound() {
+  return makeTiktokRoundData({
+    ...makeRoundWithBothMarkets(),
+    scriptVersion: 2,
+    tiktokPages: makeInsidePages([{ country: 'BR' }, { country: 'BR' }, { country: 'BR' }, { country: 'Portugal' }]),
+  })
+}
+
 describe('annotated items', () => {
   it('lists the ads of one market only, naming the advertiser as the publisher', () => {
     const items = listAdItems(makeRoundWithBothMarkets(), TiktokMarket.BRAZIL)
@@ -63,6 +72,29 @@ describe('annotated items', () => {
 
     expect(ids).toHaveLength(4)
     expect(ids).not.toContain('european-ad')
+  })
+
+  it('counts the ads and the videos seen from the inside in a round of saved pages', () => {
+    const base = makeSavedPagesRound()
+    const ads = [makeTiktokAd({ id: 'first-ad' }), makeTiktokAd({ id: 'second-ad' })]
+    const items = listAnnotatedItems({ ...base, content: { ...base.content, ads } }, TiktokMarket.BRAZIL)
+
+    expect(items).toHaveLength(5)
+    expect(items.filter((item) => item.source === 'ad')).toHaveLength(2)
+    expect(items.filter((item) => item.source === 'video')).toHaveLength(3)
+  })
+
+  it('takes the videos of the saved pages instead of the creator videos of the old tools', () => {
+    const round = makeSavedPagesRound()
+
+    const abroad = listAnnotatedItems(round, TiktokMarket.ABROAD).filter((item) => item.source === 'video')
+
+    expect(abroad.map((item) => item.publisher)).toEqual(['@creator4'])
+    expect(listAnnotatedItems(round, TiktokMarket.BRAZIL).map((item) => item.publisher)).not.toContain('@teacher')
+    expect(listAnnotatedItems(makeRoundWithBothMarkets(), TiktokMarket.BRAZIL).map((item) => item.publisher)).toContain(
+      '@teacher',
+    )
+    expect(listVideoItems(round, TiktokMarket.BRAZIL)).toMatchObject([{ publisher: '@teacher' }])
   })
 
   it('describes the format by the media and, when there is one, the video type', () => {
