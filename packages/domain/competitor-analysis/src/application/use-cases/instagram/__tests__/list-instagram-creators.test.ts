@@ -642,6 +642,19 @@ describe('ListInstagramCreatorsUseCase', () => {
     expect(await summarizeEnglish()).toMatchObject({ withResult: 5, medianTimesNormal: 3 })
   })
 
+  it('gives the typical result of the video about the tool from the fifth result on', async () => {
+    const creators = saveMeasuredCreators(5)
+    const saveResultOf = ({ handle }: { handle: string }, index: number) =>
+      saveResult(300 * (index + 1) * (index + 1), handle)
+    creators.slice(0, 4).forEach(saveResultOf)
+
+    expect(await summarizeEnglish()).toMatchObject({ withResult: 4, medianTimesNormal: null })
+
+    saveResultOf(creators[4]!, 4)
+
+    expect(await summarizeEnglish()).toMatchObject({ withResult: 5, medianTimesNormal: 3 })
+  })
+
   it('does not count an empty list of connections as a connection', async () => {
     saveCreator({ connections: [] })
     savePost()
