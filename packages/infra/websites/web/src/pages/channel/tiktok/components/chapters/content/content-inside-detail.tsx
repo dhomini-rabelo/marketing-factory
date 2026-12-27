@@ -1,5 +1,6 @@
 import { AdsSheetDetail } from '@/pages/channel/tiktok/components/chapters/content/ads-sheet-detail'
 import type { InsideVideoReading } from '@/pages/channel/tiktok/utils/inside-videos'
+import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { isMissing } from '@/pages/channel/tiktok/utils/round-values'
 
 const SHOWN_QUESTIONS = 5
@@ -7,7 +8,8 @@ const ABSENCE_CLASSES = 'italic text-attention'
 
 export function ContentInsideDetail({ video }: { video: InsideVideoReading }) {
   const { inside, post, item } = video
-  const sheetItem = isMissing(item.views) ? { ...item, views: { missing: 'sem dado' } } : item
+  const views = isMissing(item.views) ? { missing: 'sem dado' } : describeViews(item.views)
+  const sheetItem = { ...item, views }
   const questions = inside.commentQuestions.slice(0, SHOWN_QUESTIONS)
 
   return (

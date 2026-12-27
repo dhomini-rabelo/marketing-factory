@@ -354,7 +354,29 @@ describe('TikTok content chapter with saved pages', () => {
       studies: [],
     })
 
-    expect(readSummary()).toBe('Lido fora do TikTok: 1 vídeo descrito, 2 vetados e 0 estudos')
+    expect(readSummary()).toBe('Lido fora do TikTok: 1 vídeo descrito, 2 vetados e nenhum estudo achado')
+  })
+
+  it('says no described video was found when only the studies were read', () => {
+    const [study] = makeTiktokRoundData().content.studies
+
+    renderChapter({ describedVideos: [], studies: [study] })
+
+    expect(readSummary()).toBe(
+      'Lido fora do TikTok: nenhum vídeo descrito achado e 1 estudo, sem formato vencedor',
+    )
+  })
+
+  it.each([
+    [false, 'Lido fora do TikTok: não coletado: nenhuma página aberta'],
+    [true, 'Lido fora do TikTok: não achado nas páginas abertas'],
+  ])('shows no zero when nothing was read outside and a page was opened: %s', (opened, summary) => {
+    const { web } = makeTiktokRoundData()
+    const pages = web.pages.map((page) => ({ ...page, opened }))
+
+    renderChapter({ describedVideos: [], studies: [] }, { web: { ...web, pages } })
+
+    expect(readSummary()).toBe(summary)
   })
 
   it('places the studies at the end of the chapter in the formats warning', () => {

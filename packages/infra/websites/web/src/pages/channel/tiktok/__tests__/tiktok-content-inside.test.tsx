@@ -168,7 +168,7 @@ describe('TikTok videos seen inside', () => {
     await userEvent.click(screen.getByRole('button', { name: /^Ficha de @creator1/ }))
 
     expect(readField('Tema')).toHaveTextContent('meeting notes')
-    expect(readField('Visualizações')).toHaveTextContent('1,2 mil')
+    expect(readField('Visualizações')).toHaveTextContent(/^cerca de 1,2 mil$/)
     expect(screen.getByText('Sua ata pronta em um minuto', { exact: false })).toBeInTheDocument()
     expect(screen.getByText('Perguntas nos comentários (resumo do Claude, hipótese)')).toBeInTheDocument()
     const questions = within(screen.getByRole('list', { name: 'Perguntas nos comentários' })).getAllByRole('listitem')
