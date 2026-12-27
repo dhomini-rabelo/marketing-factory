@@ -32,6 +32,25 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'instagram', 'collections', collectionId, 'creators'] as const,
   instagramExternalPages: (projectId: string, collectionId: string) =>
     ['projects', projectId, 'instagram', 'collections', collectionId, 'external-pages'] as const,
+  instagramAnswers: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'answers'] as const,
+  instagramSummary: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'summary'] as const,
+  instagramBrandSheet: (params: {
+    projectId: string
+    collectionId: string
+    competitorId: string
+  }) =>
+    [
+      'projects',
+      params.projectId,
+      'instagram',
+      'collections',
+      params.collectionId,
+      'competitors',
+      params.competitorId,
+      'sheet',
+    ] as const,
   instagramPost: (params: { projectId: string; collectionId: string; code: string }) =>
     [
       'projects',

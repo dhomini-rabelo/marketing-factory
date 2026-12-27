@@ -29,6 +29,15 @@ import {
   InstagramAccountType,
   InstagramCommentKind,
   type InstagramCommentReading,
+  type InstagramAnswer,
+  type InstagramAnswers,
+  InstagramAnswerState,
+  type InstagramBrandSheet,
+  InstagramCertaintyLevel,
+  InstagramExternalMarket,
+  InstagramSheetField,
+  type InstagramSummary,
+  type InstagramSummaryResponse,
 } from '@/api/models/instagram'
 
 export function buildInstagramPost(
@@ -354,6 +363,116 @@ export function buildInstagramCommentReading(
     readCount: 1,
     totalCount: 27,
     notMeasured: {},
+    ...overrides,
+  }
+}
+
+export function buildInstagramAnswer(overrides: Partial<InstagramAnswer> = {}): InstagramAnswer {
+  return {
+    questionId: '1.1',
+    updatedAt: '2026-12-26T12:00:00.000Z',
+    state: InstagramAnswerState.ANSWERED,
+    answers: [
+      { market: InstagramExternalMarket.BOTH, text: 'Quem vende anota reunião com aplicativo.' },
+    ],
+    shortAnswer: 'Quem vende já usa aplicativo de ata.',
+    certainty: { level: InstagramCertaintyLevel.MEDIUM, reason: 'Só um post e uma página.' },
+    sources: {
+      posts: [{ code: 'post1', link: 'https://www.instagram.com/p/post1/', account: 'conta' }],
+      facts: [
+        {
+          id: 'fact1',
+          statement: 'Times comerciais gravam reuniões.',
+          excerpt: 'Times comerciais gravam reuniões.',
+          excerptKind: InstagramExternalExcerptKind.QUOTE,
+          figure: null,
+          sample: null,
+          publisher: 'Estudo',
+          url: 'https://example.com/estudo',
+          publishedAt: null,
+          readAt: '2026-12-20T12:00:00.000Z',
+          market: InstagramExternalMarket.BRAZIL,
+          isSelfDeclared: null,
+        },
+      ],
+      creators: [],
+      profiles: [],
+      comments: [],
+    },
+    counts: [],
+    patterns: [],
+    visuals: [],
+    unanswered: [],
+    ...overrides,
+  }
+}
+
+export function buildInstagramAnswers(
+  overrides: Partial<InstagramAnswers> = {},
+): InstagramAnswers {
+  return { answers: [buildInstagramAnswer()], ...overrides }
+}
+
+export function buildInstagramSummary(
+  overrides: Partial<InstagramSummary> = {},
+): InstagramSummary {
+  return {
+    title: 'O que a pesquisa mostrou',
+    paragraph: 'Quem vende já usa aplicativo de ata.',
+    questionIds: ['1.1'],
+    findings: [
+      {
+        title: 'O humor de escritório aparece',
+        detail: null,
+        posts: [{ code: 'post1', link: 'https://www.instagram.com/p/post1/', account: 'conta' }],
+        counts: [],
+      },
+    ],
+    updatedAt: '2026-12-26T12:00:00.000Z',
+    ...overrides,
+  }
+}
+
+export function buildInstagramSummaryResponse(
+  overrides: Partial<InstagramSummaryResponse> = {},
+): InstagramSummaryResponse {
+  return { summary: buildInstagramSummary(), ...overrides }
+}
+
+export function buildInstagramBrandSheet(
+  overrides: Partial<InstagramBrandSheet> = {},
+): InstagramBrandSheet {
+  return {
+    competitor: { id: 'tl;dv', name: 'tl;dv' },
+    accounts: ['tldv.io'],
+    followers: {
+      value: 154559,
+      readAt: '2026-12-24T12:00:00.000Z',
+      source: 'https://www.instagram.com/p/post1/',
+      reason: null,
+    },
+    posts: {
+      own: [
+        {
+          code: 'post1',
+          link: 'https://www.instagram.com/p/post1/',
+          account: 'tldv.io',
+          publishedAt: '2026-12-01T12:00:00.000Z',
+          views: 1000,
+        },
+      ],
+      mentioning: [],
+    },
+    opening: { openingType: null, count: 0, watched: 1 },
+    comments: { read: 0, kinds: null },
+    outside: Object.values(InstagramSheetField).map((field) => ({
+      field,
+      statement: null,
+      figure: null,
+      url: null,
+      readAt: null,
+      reason: 'nenhuma página gravada traz este dado',
+    })),
     ...overrides,
   }
 }

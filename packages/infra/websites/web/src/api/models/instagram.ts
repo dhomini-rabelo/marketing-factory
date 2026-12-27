@@ -519,3 +519,194 @@ export type InstagramExternalPages = {
   collectionId: string
   pages: InstagramExternalPage[]
 }
+
+export enum InstagramAnswerState {
+  ANSWERED = 'answered',
+  PARTIAL = 'partial',
+  UNANSWERED = 'unanswered',
+}
+
+export enum InstagramCertaintyLevel {
+  HIGH = 'high',
+  MEDIUM = 'medium',
+  LOW = 'low',
+}
+
+export enum InstagramVisualKind {
+  TABLE = 'table',
+  BARS = 'bars',
+  COMPARISON = 'comparison',
+  QUOTES = 'quotes',
+  VIDEOS = 'videos',
+}
+
+export enum InstagramSheetField {
+  SITE = 'site',
+  PRICE = 'price',
+  FREE_PLAN = 'free-plan',
+  DECLARED_USE = 'declared-use',
+  CHROME_EXTENSION = 'chrome-extension',
+  APP_STORE = 'app-store',
+  TRUSTPILOT = 'trustpilot',
+  COMMISSION = 'commission',
+  CREATOR_PAY = 'creator-pay',
+}
+
+export type InstagramRowSource =
+  | { post: string }
+  | { fact: string }
+  | { creator: string }
+  | { profile: string }
+
+export type InstagramQuoteSource = Extract<InstagramRowSource, { post: string } | { fact: string }>
+
+type InstagramVisualBase = {
+  title: string
+  note: string | null
+}
+
+export type InstagramTableVisual = InstagramVisualBase & {
+  kind: InstagramVisualKind.TABLE
+  columns: { label: string; width: number | null }[]
+  rows: { id: string; cells: string[]; source: InstagramRowSource | null }[]
+}
+
+export type InstagramBarsVisual = InstagramVisualBase & {
+  kind: InstagramVisualKind.BARS
+  sample: string
+  bars: { label: string; value: number; display: string; note: string | null }[]
+}
+
+export type InstagramComparisonSide = {
+  label: string
+  entries: { tag: string | null; title: string; detail: string }[]
+}
+
+export type InstagramComparisonVisual = InstagramVisualBase & {
+  kind: InstagramVisualKind.COMPARISON
+  sides: [InstagramComparisonSide, InstagramComparisonSide]
+}
+
+export type InstagramQuote = {
+  id: string
+  source: InstagramQuoteSource
+  text: string | null
+  translation: string | null
+  context: string
+}
+
+export type InstagramQuotesVisual = InstagramVisualBase & {
+  kind: InstagramVisualKind.QUOTES
+  quotes: InstagramQuote[]
+}
+
+export type InstagramVideosVisual = InstagramVisualBase & {
+  kind: InstagramVisualKind.VIDEOS
+  postCodes: string[]
+}
+
+export type InstagramVisual =
+  | InstagramTableVisual
+  | InstagramBarsVisual
+  | InstagramComparisonVisual
+  | InstagramQuotesVisual
+  | InstagramVideosVisual
+
+export type InstagramAnswerCount = {
+  id: string
+  value: number
+  of: number
+  group: string[]
+  total: string[]
+}
+
+export type InstagramPostSource = {
+  code: string
+  link: string
+  account: string | null
+}
+
+export type InstagramFactSource = Omit<InstagramExternalFact, 'questionIds'> & {
+  publisher: string | null
+  url: string
+  readAt: string
+}
+
+export type InstagramAnswerSources = {
+  posts: InstagramPostSource[]
+  facts: InstagramFactSource[]
+  creators: { handle: string; link: string }[]
+  profiles: { handle: string; link: string; followers: number; followersReadAt: string }[]
+  comments: { postCode: string; number: number; link: string }[]
+}
+
+export type InstagramAnswerPattern = {
+  title: string
+  detail: string | null
+  postCodes: string[]
+  countId: string | null
+}
+
+export type InstagramAnswer = {
+  questionId: string
+  updatedAt: string
+  state: InstagramAnswerState
+  answers: { market: InstagramExternalMarket; text: string }[]
+  shortAnswer: string | null
+  certainty: { level: InstagramCertaintyLevel; reason: string } | null
+  sources: InstagramAnswerSources
+  counts: InstagramAnswerCount[]
+  patterns: InstagramAnswerPattern[]
+  visuals: InstagramVisual[]
+  unanswered: { item: string; reason: string; step: 1 | 2 | null }[]
+}
+
+export type InstagramAnswers = {
+  answers: InstagramAnswer[]
+}
+
+export type InstagramSummaryFinding = {
+  title: string
+  detail: string | null
+  posts: InstagramPostSource[]
+  counts: InstagramAnswerCount[]
+}
+
+export type InstagramSummary = {
+  title: string
+  paragraph: string
+  questionIds: string[]
+  findings: InstagramSummaryFinding[]
+  updatedAt: string
+}
+
+export type InstagramSummaryResponse = {
+  summary: InstagramSummary | null
+}
+
+export type InstagramSheetPost = {
+  code: string
+  link: string
+  account: string | null
+  publishedAt: string
+  views: number | null
+}
+
+export type InstagramSheetOutsideField = {
+  field: InstagramSheetField
+  statement: string | null
+  figure: string | null
+  url: string | null
+  readAt: string | null
+  reason: string | null
+}
+
+export type InstagramBrandSheet = {
+  competitor: { id: string; name: string }
+  accounts: string[]
+  followers: InstagramMeasuredNumber & { source: string | null }
+  posts: { own: InstagramSheetPost[]; mentioning: InstagramSheetPost[] }
+  opening: { openingType: string | null; count: number; watched: number }
+  comments: { read: number; kinds: { kind: InstagramCommentKind; count: number }[] | null }
+  outside: InstagramSheetOutsideField[]
+}

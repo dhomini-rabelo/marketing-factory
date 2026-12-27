@@ -4,6 +4,8 @@ import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { createQueryClient } from '@/core/query-client'
+import { useInstagramAnswersData } from '@/layout/hooks/api/use-instagram-answers-data'
+import { useInstagramBrandSheetData } from '@/layout/hooks/api/use-instagram-brand-sheet-data'
 import { useInstagramCollectionData } from '@/layout/hooks/api/use-instagram-collection-data'
 import { useInstagramCollectionsData } from '@/layout/hooks/api/use-instagram-collections-data'
 import { useInstagramCreatorsData } from '@/layout/hooks/api/use-instagram-creators-data'
@@ -11,7 +13,10 @@ import { useInstagramExternalPagesData } from '@/layout/hooks/api/use-instagram-
 import { useInstagramLibraryData } from '@/layout/hooks/api/use-instagram-library-data'
 import { useInstagramLinksData } from '@/layout/hooks/api/use-instagram-links-data'
 import { useInstagramPostData } from '@/layout/hooks/api/use-instagram-post-data'
+import { useInstagramSummaryData } from '@/layout/hooks/api/use-instagram-summary-data'
 import {
+  buildInstagramAnswers,
+  buildInstagramBrandSheet,
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
@@ -19,6 +24,7 @@ import {
   buildInstagramExternalPages,
   buildInstagramLibrary,
   buildInstagramPostDetail,
+  buildInstagramSummaryResponse,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
 
 const collections = '/projects/p1/channels/instagram/collections'
@@ -73,6 +79,28 @@ const cases = [
     body: buildInstagramPostDetail(),
     data: buildInstagramPostDetail(),
     useData: (enabled: boolean) => useInstagramPostData({ ...target, code: 'post1', enabled }),
+  },
+  {
+    name: 'useInstagramAnswersData',
+    path: `${collections}/c1/answers`,
+    body: buildInstagramAnswers(),
+    data: buildInstagramAnswers(),
+    useData: (enabled: boolean) => useInstagramAnswersData({ ...target, enabled }),
+  },
+  {
+    name: 'useInstagramSummaryData',
+    path: `${collections}/c1/summary`,
+    body: buildInstagramSummaryResponse(),
+    data: buildInstagramSummaryResponse(),
+    useData: (enabled: boolean) => useInstagramSummaryData({ ...target, enabled }),
+  },
+  {
+    name: 'useInstagramBrandSheetData',
+    path: `${collections}/c1/competitors/tl%3Bdv/sheet`,
+    body: buildInstagramBrandSheet(),
+    data: buildInstagramBrandSheet(),
+    useData: (enabled: boolean) =>
+      useInstagramBrandSheetData({ ...target, competitorId: 'tl;dv', enabled }),
   },
 ]
 
