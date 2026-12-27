@@ -6,8 +6,8 @@ import { CompetitorRole } from '@/api/models/competitor'
 import {
   InstagramAnswerState,
   type InstagramAnswer,
-  InstagramAccountType,
   InstagramCollectionStatus,
+  type InstagramCreator,
   InstagramLanguage,
   type InstagramLibrary,
   InstagramTopic,
@@ -21,6 +21,10 @@ import {
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
+  buildInstagramCreator,
+  buildInstagramCreators,
+  buildInstagramExternalPage,
+  buildInstagramExternalPages,
   buildInstagramLibrary,
   buildInstagramPost,
   buildInstagramProfile,
@@ -63,6 +67,7 @@ type CollectionRoutesInput = {
   answers?: InstagramAnswer[]
   collectionId: string
   library?: InstagramLibrary
+  creators?: InstagramCreator[]
   externalPages?: number
   discardedPosts?: number
   competitorAccounts?: Record<string, string>
@@ -71,6 +76,7 @@ type CollectionRoutesInput = {
 function buildCollectionRoutes({
   collectionId,
   library = buildInstagramLibrary(),
+  creators = [],
   externalPages = 0,
   discardedPosts = 0,
   competitorAccounts = {},
@@ -85,7 +91,7 @@ function buildCollectionRoutes({
     pages: {
       grok: { used: 0, limit: 120 },
       claudeInstagram: { used: 0, limit: 500 },
-      external: { used: externalPages, limit: 100 },
+      external: { used: 0, limit: 100 },
     },
   })
 
@@ -96,6 +102,17 @@ function buildCollectionRoutes({
       body: buildInstagramCollectedLinks({ profiles }),
     },
     [`GET ${API_ROUTES.instagram.answers(PROJECT_ID, collectionId)}`]: { body: { answers } },
+    [`GET ${API_ROUTES.instagram.creators(PROJECT_ID, collectionId)}`]: {
+      body: buildInstagramCreators({ collectionId, creators }),
+    },
+    [`GET ${API_ROUTES.instagram.externalPages(PROJECT_ID, collectionId)}`]: {
+      body: buildInstagramExternalPages({
+        collectionId,
+        pages: Array.from({ length: externalPages }, (_, index) =>
+          buildInstagramExternalPage({ url: `https://example.com/${index}` }),
+        ),
+      }),
+    },
   }
 }
 
@@ -140,16 +157,17 @@ describe('CollectionHeader', () => {
         buildInstagramTopicSummary({ topic: InstagramTopic.SALES, posts: 0, discarded: 0 }),
       ],
       posts: [
-        buildInstagramPost({ code: 'a', account: 'ana', accountType: InstagramAccountType.CREATOR }),
-        buildInstagramPost({
-          code: 'b',
-          account: 'bob',
-          accountType: InstagramAccountType.CREATOR,
-          language: InstagramLanguage.ENGLISH,
-        }),
+        buildInstagramPost({ code: 'a', account: 'ana' }),
+        buildInstagramPost({ code: 'b', account: 'bob', language: InstagramLanguage.ENGLISH }),
       ],
     })
-    renderHeader(buildSingleCollectionRoutes({ library, externalPages: 1, discardedPosts: 3 }))
+    const creators = [
+      buildInstagramCreator({ handle: 'ana' }),
+      buildInstagramCreator({ handle: 'bob', language: InstagramLanguage.ENGLISH }),
+    ]
+    renderHeader(
+      buildSingleCollectionRoutes({ library, creators, externalPages: 1, discardedPosts: 3 }),
+    )
 
     expect(await findMeasures()).toEqual([
       NO_CONFIRMED_ENTRY,
@@ -213,6 +231,58 @@ describe('CollectionHeader', () => {
     renderHeader(buildSingleCollectionRoutes({ library, discardedPosts: 1 }))
 
     expect(await findMeasures()).toContain('1 fora do acervo')
+  })
+
+  it('should count the creators and the pages recorded in the app, whatever the posts and the steps say', async () => {
+    const creators = [
+      buildInstagramCreator({ handle: 'ana', accountType: null }),
+      buildInstagramCreator({ handle: 'bia', accountType: null }),
+      buildInstagramCreator({ handle: 'bob', language: InstagramLanguage.ENGLISH }),
+      buildInstagramCreator({ handle: 'kim', language: InstagramLanguage.OTHER }),
+    ]
+    renderHeader(buildSingleCollectionRoutes({ creators, externalPages: 3 }))
+
+    const measures = await findMeasures()
+
+    expect(measures).toContain('criadores por idioma: 2 em português, 1 em inglês, 1 em outro idioma')
+    expect(measures).toContain('3 páginas fora do Instagram')
+  })
+
+  it.each([
+    { records: 'creators', route: API_ROUTES.instagram.creators(PROJECT_ID, 'latest') },
+    { records: 'external pages', route: API_ROUTES.instagram.externalPages(PROJECT_ID, 'latest') },
+  ])('should not show a count while the $records load or after they fail', async ({ route }) => {
+    let fail = () => {}
+    renderHeader({
+      ...buildSingleCollectionRoutes({}),
+      [`GET ${route}`]: () =>
+        new Promise((resolve) => {
+          fail = () =>
+            resolve({ status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } })
+        }),
+    })
+    await screen.findByRole('button', { name: /Coleta de 20\/12\/2026/ })
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 20))
+    })
+
+    expect(screen.getByRole('status')).toHaveTextContent('Carregando as medidas da coleta...')
+    expect(screen.queryByRole('list', { name: 'Medidas da coleta' })).not.toBeInTheDocument()
+
+    await act(async () => fail())
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Não foi possível carregar as medidas da coleta.',
+    )
+    expect(screen.queryByRole('list', { name: 'Medidas da coleta' })).not.toBeInTheDocument()
+  })
+
+  it('should say that no creator was recorded instead of counting zero', async () => {
+    renderHeader(buildSingleCollectionRoutes({}))
+
+    expect(await findMeasures()).toContain(
+      'criadores por idioma: não medido: nenhum criador gravado nesta coleta',
+    )
   })
 
   it('should not count competitors while no account was confirmed as one of them', async () => {

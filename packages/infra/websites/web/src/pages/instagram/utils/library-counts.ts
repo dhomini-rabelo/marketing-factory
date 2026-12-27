@@ -1,6 +1,6 @@
 import type { Competitor } from '@/api/models/competitor'
 import {
-  InstagramAccountType,
+  type InstagramCreator,
   InstagramLanguage,
   type InstagramLibrary,
   type InstagramLibraryPost,
@@ -32,7 +32,6 @@ export type CreatorLanguageCounts = {
   portuguese: number
   english: number
   other: number
-  unmeasured: number
 }
 
 export type CompetitorCounts = {
@@ -106,23 +105,16 @@ export function countMeasuredCompetitors({
 }
 
 export function countCreatorsByLanguage(
-  posts: InstagramLibraryPost[],
+  creators: InstagramCreator[],
 ): CreatorLanguageCounts | null {
-  const languageByAccount = new Map<string, InstagramLanguage | null>()
-  for (const post of posts) {
-    if (post.accountType !== InstagramAccountType.CREATOR || !post.account) continue
-    languageByAccount.set(post.account, languageByAccount.get(post.account) ?? post.language)
-  }
-  if (languageByAccount.size === 0) return null
-  const languages = [...languageByAccount.values()]
-  const count = (language: InstagramLanguage | null) =>
-    languages.filter((other) => other === language).length
+  if (creators.length === 0) return null
+  const count = (language: InstagramLanguage) =>
+    creators.filter((creator) => creator.language === language).length
 
   return {
     portuguese: count(InstagramLanguage.PORTUGUESE),
     english: count(InstagramLanguage.ENGLISH),
     other: count(InstagramLanguage.OTHER),
-    unmeasured: count(null),
   }
 }
 

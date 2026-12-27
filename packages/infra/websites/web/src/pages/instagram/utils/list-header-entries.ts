@@ -4,6 +4,8 @@ import {
   type InstagramAnswer,
   type InstagramCollectedLinks,
   type InstagramCollectionProgress,
+  type InstagramCreator,
+  type InstagramExternalPage,
   type InstagramLibrary,
 } from '@/api/models/instagram'
 import { formatAmount, formatDate } from './format'
@@ -15,7 +17,7 @@ import {
 } from './library-counts'
 import { RESEARCH_QUESTION_COUNT } from './research-questions'
 
-const NO_CLASSIFIED_CREATOR = 'não medido: nenhuma conta foi classificada como criador nesta coleta'
+const NO_RECORDED_CREATOR = 'não medido: nenhum criador gravado nesta coleta'
 
 type HeaderEntriesInput = {
   progress: InstagramCollectionProgress
@@ -23,6 +25,8 @@ type HeaderEntriesInput = {
   links: InstagramCollectedLinks
   competitors: Competitor[]
   answers: InstagramAnswer[]
+  creators: InstagramCreator[]
+  externalPages: InstagramExternalPage[]
 }
 
 function describeCompetitors({ library, links, competitors }: HeaderEntriesInput): string {
@@ -37,14 +41,13 @@ function describeCompetitors({ library, links, competitors }: HeaderEntriesInput
     : `${counts.measured} de ${counts.total} concorrentes com posts medidos`
 }
 
-function describeCreators(library: InstagramLibrary): string {
-  const counts = countCreatorsByLanguage(library.posts)
-  if (counts === null) return `criadores por idioma: ${NO_CLASSIFIED_CREATOR}`
+function describeCreators(creators: InstagramCreator[]): string {
+  const counts = countCreatorsByLanguage(creators)
+  if (counts === null) return `criadores por idioma: ${NO_RECORDED_CREATOR}`
   const parts = [
     `${counts.portuguese} em português`,
     `${counts.english} em inglês`,
     ...(counts.other > 0 ? [`${counts.other} em outro idioma`] : []),
-    ...(counts.unmeasured > 0 ? [`${counts.unmeasured} sem idioma medido`] : []),
   ]
 
   return `criadores por idioma: ${parts.join(', ')}`
@@ -65,9 +68,9 @@ export function listHeaderEntries(input: HeaderEntriesInput): string[] {
     `${counts.portuguese} em português`,
     `${counts.english} em inglês`,
     `${progress.posts.discarded} fora do acervo`,
-    describeCreators(library),
+    describeCreators(input.creators),
     formatAmount({
-      value: progress.pages.external.used,
+      value: input.externalPages.length,
       singular: 'página fora do Instagram',
       plural: 'páginas fora do Instagram',
     }),

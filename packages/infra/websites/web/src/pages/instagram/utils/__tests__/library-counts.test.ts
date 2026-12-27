@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { Competitor } from '@/api/models/competitor'
 import { CompetitorRole } from '@/api/models/competitor'
 import {
-  InstagramAccountType,
   InstagramLanguage,
   InstagramLinkOrigin,
 } from '@/api/models/instagram'
@@ -15,6 +14,7 @@ import {
   listReadCreatorTabs,
 } from '../library-counts'
 import {
+  buildInstagramCreator,
   buildInstagramLibrary,
   buildInstagramLink,
   buildInstagramPost,
@@ -106,16 +106,14 @@ describe('instagram library header counts', () => {
     ).toBeNull()
   })
 
-  it('counts each creator account once by language', () => {
-    const creator = { accountType: InstagramAccountType.CREATOR, account: 'ana' }
-
+  it('counts the recorded creators by language, classified or not', () => {
     expect(
       countCreatorsByLanguage([
-        buildInstagramPost({ code: 'a', ...creator, language: null }),
-        buildInstagramPost({ code: 'b', ...creator }),
+        buildInstagramCreator({ handle: 'ana', accountType: null }),
+        buildInstagramCreator({ handle: 'bob', language: InstagramLanguage.ENGLISH }),
       ]),
-    ).toEqual({ portuguese: 1, english: 0, other: 0, unmeasured: 0 })
-    expect(countCreatorsByLanguage([buildInstagramPost()])).toBeNull()
+    ).toEqual({ portuguese: 1, english: 1, other: 0 })
+    expect(countCreatorsByLanguage([])).toBeNull()
   })
 
   it('lists creator video tabs without competitor accounts', () => {
