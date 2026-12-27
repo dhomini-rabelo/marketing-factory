@@ -20,6 +20,24 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'seo', 'rounds', roundId] as const,
   seoCompetitor: (projectId: string, roundId: string, competitorName: string) =>
     ['projects', projectId, 'seo', 'rounds', roundId, 'competitors', competitorName] as const,
+  instagramCollections: (projectId: string) =>
+    ['projects', projectId, 'instagram', 'collections'] as const,
+  instagramCollection: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId] as const,
+  instagramLinks: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'links'] as const,
+  instagramLibrary: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'library'] as const,
+  instagramPost: (params: { projectId: string; collectionId: string; code: string }) =>
+    [
+      'projects',
+      params.projectId,
+      'instagram',
+      'collections',
+      params.collectionId,
+      'posts',
+      params.code,
+    ] as const,
   searchSnapshots: (projectId: string) => ['projects', projectId, 'search-snapshots'] as const,
   searchSnapshot: (projectId: string, snapshotId: string) =>
     ['projects', projectId, 'search-snapshots', snapshotId] as const,

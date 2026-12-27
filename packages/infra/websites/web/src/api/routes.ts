@@ -36,6 +36,17 @@ export const API_ROUTES = {
     competitor: (projectId: string, roundId: string, competitorName: string) =>
       `/projects/${projectId}/seo/rounds/${roundId}/competitors/${encodeURIComponent(competitorName)}`,
   },
+  instagram: {
+    collections: (projectId: string) => `/projects/${projectId}/channels/instagram/collections`,
+    collection: (projectId: string, collectionId: string) =>
+      `/projects/${projectId}/channels/instagram/collections/${collectionId}`,
+    links: (projectId: string, collectionId: string) =>
+      `/projects/${projectId}/channels/instagram/collections/${collectionId}/links`,
+    library: (projectId: string, collectionId: string) =>
+      `/projects/${projectId}/channels/instagram/collections/${collectionId}/library`,
+    post: (params: { projectId: string; collectionId: string; code: string }) =>
+      `/projects/${params.projectId}/channels/instagram/collections/${params.collectionId}/posts/${params.code}`,
+  },
   searchSnapshots: {
     list: (projectId: string) => `/projects/${projectId}/search-snapshots`,
     detail: (projectId: string, snapshotId: string) =>

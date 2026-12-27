@@ -1,0 +1,310 @@
+export enum InstagramTopic {
+  AI_MEETING_NOTES = 'ai-meeting-notes',
+  MINUTES_AND_SUMMARY = 'minutes-and-summary',
+  TRANSCRIPTION = 'transcription',
+  MEETING_TOOL_COMPARISON = 'meeting-tool-comparison',
+  AI_RECORDERS = 'ai-recorders',
+  RECORDING_PRIVACY = 'recording-privacy',
+  UNPRODUCTIVE_MEETINGS = 'unproductive-meetings',
+  CORPORATE_HUMOR = 'corporate-humor',
+  REMOTE_WORK = 'remote-work',
+  TIME_MANAGEMENT = 'time-management',
+  MEETING_COMMUNICATION = 'meeting-communication',
+  FOREIGN_LANGUAGE_MEETINGS = 'foreign-language-meetings',
+  AI_TOOLS = 'ai-tools',
+  CHATGPT_AT_WORK = 'chatgpt-at-work',
+  AUTOMATION = 'automation',
+  NOTION_AND_NOTES = 'notion-and-notes',
+  MEET_ZOOM_TEAMS = 'meet-zoom-teams',
+  SALES = 'sales',
+  RECRUITING = 'recruiting',
+  LEADERSHIP = 'leadership',
+  PROJECT_MANAGEMENT = 'project-management',
+  CUSTOMER_SUCCESS = 'customer-success',
+  CONSULTANTS_FREELANCERS = 'consultants-freelancers',
+  CLASSES_AND_STUDIES = 'classes-and-studies',
+}
+
+export enum InstagramLanguage {
+  PORTUGUESE = 'pt',
+  ENGLISH = 'en',
+  OTHER = 'other',
+}
+
+export enum InstagramAccountType {
+  BRAND = 'brand',
+  CREATOR = 'creator',
+  COMPANY = 'company',
+}
+
+export enum InstagramFormat {
+  VIDEO = 'video',
+  PHOTO = 'photo',
+  CAROUSEL = 'carousel',
+}
+
+export enum InstagramPublishedAtSource {
+  LINK_CODE = 'link-code',
+  POST_PAGE = 'post-page',
+}
+
+export enum InstagramTimesNormalReason {
+  VIDEO_TAB_NOT_READ = 'video-tab-not-read',
+  NOT_IN_VIDEO_TAB = 'not-in-video-tab',
+  VIDEO_TAB_VIEWS_NOT_MEASURED = 'video-tab-views-not-measured',
+  FEWER_THAN_FIVE_OTHER_VIDEOS = 'fewer-than-5-other-videos',
+  NORMAL_IS_ZERO = 'normal-is-zero',
+  VIEWS_DIVERGE = 'views-diverge',
+}
+
+export enum InstagramTimesNormalMark {
+  RECENT = 'recent',
+  PINNED = 'pinned',
+}
+
+export enum InstagramViewsPerFollowerReason {
+  PUBLIC_PAGE_VIEWS_NOT_MEASURED = 'public-page-views-not-measured',
+  FOLLOWERS_NOT_MEASURED = 'followers-not-measured',
+  FOLLOWERS_IS_ZERO = 'followers-is-zero',
+}
+
+export enum InstagramTypicalViewsReason {
+  FEWER_THAN_FIVE_POSTS = 'fewer-than-5-posts',
+  FEWER_THAN_FIVE_MEASURED_POSTS = 'fewer-than-5-measured-posts',
+}
+
+export enum InstagramTopicOrigin {
+  HASHTAG = 'hashtag',
+  VIDEO_TAB = 'video-tab',
+  TAGGED = 'tagged',
+  WEB_SEARCH = 'web-search',
+}
+
+export enum InstagramLinkOrigin {
+  HASHTAG = 'hashtag',
+  VIDEO_TAB = 'video-tab',
+  TAGGED = 'tagged',
+}
+
+export enum InstagramHashtagStatus {
+  APPROVED = 'approved',
+  REJECTED = 'rejected',
+  NOT_OPENED = 'not-opened',
+}
+
+export enum InstagramOpenedBy {
+  GROK_LOGIN_READING = 'grok-login-reading',
+  EXTERNAL_PAGES = 'external-pages',
+}
+
+export enum InstagramStepStatus {
+  NOT_STARTED = 'not-started',
+  HALF = 'half',
+  DONE = 'done',
+}
+
+export enum InstagramCollectionStatus {
+  COMPLETE = 'complete',
+  PARTIAL = 'partial',
+}
+
+export type InstagramCollectionSummary = {
+  id: string
+  startedAt: string
+  openedBy: InstagramOpenedBy
+  status: InstagramCollectionStatus
+  isLatest: boolean
+}
+
+export type InstagramMissingPart = {
+  part: string
+  reason: string
+}
+
+export type InstagramStepProgress = {
+  step: number
+  status: InstagramStepStatus
+  sessions: number
+  missing: InstagramMissingPart[]
+}
+
+export type InstagramPageUsage = {
+  used: number
+  limit: number
+}
+
+export type InstagramCollectionProgress = {
+  id: string
+  startedAt: string
+  status: InstagramCollectionStatus
+  steps: InstagramStepProgress[]
+  pages: {
+    grok: InstagramPageUsage
+    claudeInstagram: InstagramPageUsage
+    external: InstagramPageUsage
+  }
+  posts: { total: number; discarded: number; partial: number; awaitingRead: number }
+}
+
+export type InstagramOpenedVideo = {
+  author: string | null
+  publishedAtText: string | null
+  language: InstagramLanguage | null
+  likesText: string | null
+  commentsText: string | null
+  matchesTopic: boolean | null
+  reason: string | null
+  caption: string | null
+  likesReadAt: string | null
+  commentsReadAt: string | null
+}
+
+export type InstagramLink = {
+  origin: InstagramLinkOrigin
+  source: string
+  code: string
+  position: number
+  format: InstagramFormat
+  videoTabViews: number | null
+  videoTabViewsReason: string | null
+  readAt: string
+  openedVideo: InstagramOpenedVideo | null
+}
+
+export type InstagramProfile = {
+  handle: string
+  competitorId: string | null
+  confirmationEvidence: string | null
+  language: InstagramLanguage | null
+  followers: number | null
+  followersReadAt: string | null
+  followersSource: string | null
+  notMeasured: Record<string, string>
+}
+
+export type InstagramHashtag = {
+  tag: string
+  topic: InstagramTopic
+  language: InstagramLanguage | null
+  status: InstagramHashtagStatus
+  reason: string | null
+}
+
+export type InstagramUnmeasuredEntry = {
+  item: string
+  reason: string
+  step: number
+  session: number
+}
+
+export type InstagramSelectedPost = {
+  code: string
+  reasons: string[]
+}
+
+export type InstagramCollectedLinks = {
+  links: InstagramLink[]
+  profiles: InstagramProfile[]
+  hashtags: InstagramHashtag[]
+  notMeasured: InstagramUnmeasuredEntry[]
+  selected: InstagramSelectedPost[]
+}
+
+export type InstagramMeasuredNumber = {
+  value: number | null
+  readAt: string | null
+  reason: string | null
+}
+
+export type InstagramSpeechSegment = {
+  startSeconds: number
+  endSeconds: number
+  text: string
+}
+
+export type InstagramPostFacts = {
+  likes: number | null
+  comments: number | null
+  durationSeconds: number | null
+  firstSentence: string | null
+  caption: string | null
+  captionHashtags: string[] | null
+  mentionedBrands: string[] | null
+  screenText: string | null
+  whatHappens: string | null
+  ending: string | null
+  speechLanguage: string | null
+  likesReadAt: string | null
+  commentsReadAt: string | null
+}
+
+export type InstagramClaudeReading = {
+  openingType: string | null
+  opening: string | null
+  structure: string | null
+  whyItWorked: string | null
+  comparedWith: string | null
+}
+
+export type InstagramLibraryPost = {
+  code: string
+  link: string
+  account: string | null
+  accountType: InstagramAccountType | null
+  language: InstagramLanguage | null
+  publishedAt: string
+  publishedAtSource: InstagramPublishedAtSource
+  format: InstagramFormat
+  readAt: string
+  unavailableSince: string | null
+  topics: InstagramTopic[]
+  facts: InstagramPostFacts
+  claudeReading: InstagramClaudeReading
+  notMeasured: Record<string, string>
+  viewsPerFollower: number | null
+  viewsPerFollowerReason: InstagramViewsPerFollowerReason | null
+  timesNormal: number | null
+  timesNormalReason: InstagramTimesNormalReason | null
+  timesNormalMark: InstagramTimesNormalMark | null
+  publicPageViews: InstagramMeasuredNumber
+  followers: InstagramMeasuredNumber & { source: string }
+  videoTabViews: InstagramMeasuredNumber & { handle: string | null }
+}
+
+export type InstagramPostTopic = {
+  topic: InstagramTopic
+  confirmed: boolean
+  reason: string
+  origin: InstagramTopicOrigin
+  source: string
+}
+
+export type InstagramPostDetail = Omit<InstagramLibraryPost, 'topics' | 'facts'> & {
+  topics: InstagramPostTopic[]
+  facts: InstagramPostFacts & { speech: InstagramSpeechSegment[] | null }
+}
+
+export type InstagramLanguageCount = {
+  pt: number
+  en: number
+}
+
+export type InstagramTopicSummary = {
+  topic: InstagramTopic
+  posts: number
+  accounts: number
+  byLanguage: InstagramLanguageCount
+  checkedByLanguage: InstagramLanguageCount
+  discarded: number
+  discardedAfterWatching: number
+  typicalViews: number | null
+  typicalViewsReason: InstagramTypicalViewsReason | null
+}
+
+export type InstagramLibrary = {
+  collectionId: string
+  totalPosts: number
+  topicOrder: InstagramTopic[]
+  topics: InstagramTopicSummary[]
+  posts: InstagramLibraryPost[]
+}

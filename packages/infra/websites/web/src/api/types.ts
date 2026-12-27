@@ -1,3 +1,4 @@
+import type { InstagramCollectionSummary } from '@/api/models/instagram'
 import type { CalendarPostContent } from '@/api/models/calendar-post'
 import type { ChannelSummary, SeoScore } from '@/api/models/channel-analysis'
 import type { CompetitorApproval } from '@/api/models/competitor'
@@ -26,4 +27,8 @@ export type FieldIssueResponse = { field: string; code: string; message: string 
 
 export type ErrorResponse = {
   error: { code: string; message: string; fields?: FieldIssueResponse[] }
+}
+
+export type InstagramCollectionsResponse = {
+  collections: InstagramCollectionSummary[]
 }
