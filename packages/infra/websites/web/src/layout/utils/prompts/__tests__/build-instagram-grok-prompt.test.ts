@@ -90,6 +90,16 @@ describe('instagram grok prompt', () => {
     }
   })
 
+  it('reads one session per conversation and asks for a new one', () => {
+    const prompt = buildInstagramGrokPrompt({ ...input, collection })
+
+    expect(prompt).toContain('cada conversa faz uma sessão só')
+    expect(prompt).toContain('Copie o prompt de novo no app e cole em uma conversa nova')
+    expect(prompt).toContain('a sessão é a seguinte à do último bloco')
+    expect(prompt).not.toContain('espere a pessoa responder "continue"')
+    expect(prompt).not.toContain('Responda continue para a próxima')
+  })
+
   it('carries the example body of the session', () => {
     const prompt = buildInstagramGrokPrompt({ ...input, collection })
     const example = buildInstagramSessionExample({

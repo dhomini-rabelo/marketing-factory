@@ -30,7 +30,7 @@ const RULES = `ANTES DE COMEÇAR
 REGRAS DE PARADA
 - Pare no primeiro pedido de login, verificação, código ou aviso de limite ou de atividade suspeita. Não tente contornar e não recarregue. Copie o texto do aviso, entregue o que já leu e recomende esperar pelo menos 24 horas.
 - No máximo 30 páginas por conversa e ${INSTAGRAM_PAGE_LIMITS.grok} em toda a coleta. São 4 sessões; se você parar antes de completar, pode haver uma sessão a mais, só para o que faltou, dentro das mesmas ${INSTAGRAM_PAGE_LIMITS.grok}. Cada página aberta conta, mesmo que não carregue.
-- Sessão é um trecho de até 30 páginas. Ao fim de cada uma, entregue o resultado, pare e espere a pessoa responder "continue". Não comece a sessão seguinte sozinho.
+- Sessão é um trecho de até 30 páginas, e cada conversa faz uma sessão só. Ao fim dela, entregue o resultado e pare. A sessão seguinte é em uma conversa nova, com o prompt copiado de novo no app.
 - Espere pelo menos 5 segundos entre uma página e outra.
 - Só leia. Não curta, não comente, não siga, não mande mensagem, não salve e não publique nada.
 - Role cada hashtag e cada página de marcações no máximo 1 vez, e cada aba de vídeos no máximo 2, até 30 vídeos. Anote os links antes de cada nova rolagem, porque o Instagram tira da página o que saiu da tela.
@@ -176,7 +176,7 @@ O total conta as linhas de registro, inclusive as de NÃO MEDIDO. Não conta o c
 
 const END_OF_SESSION = `AO FIM DE CADA SESSÃO
 Grave no app primeiro, se der; se não der, entregue o bloco da sessão. Depois:
-- Falta item e há página na coleta: diga "Sessão terminada (são 4, ou 5 se alguma parou antes). Responda continue para a próxima. Se eu não continuar daqui, copie o prompt de novo no app e cole em uma conversa nova" e, se não gravou no app, acrescente "com os blocos já entregues abaixo dele".
+- Falta item e há página na coleta: diga "Sessão terminada (são 4, ou 5 se alguma parou antes). Copie o prompt de novo no app e cole em uma conversa nova" e, se não gravou no app, acrescente "com os blocos já entregues abaixo dele".
 - Nada falta, ou as ${INSTAGRAM_PAGE_LIMITS.grok} páginas acabaram: se gravou no app, diga "Vá ao Claude Code com o prompt da etapa 2". Se não gravou, diga "Cole todos os blocos no Claude Code, abaixo do prompt da etapa 2".`
 
 export function buildInstagramGrokPrompt(input: InstagramPromptInput): string {
@@ -188,7 +188,7 @@ export function buildInstagramGrokPrompt(input: InstagramPromptInput): string {
     `OBJETIVO
 Juntar, por tema, os links de posts reais e os números que só aparecem com login: a aba de vídeos das sete contas e de criadores, as marcações das marcas e as hashtags de 24 temas (gravar, transcrever e resumir reuniões e assuntos vizinhos). Quem abre os posts, assiste aos vídeos, confirma o tema, lê os comentários e escreve a análise é o Claude, depois.`,
     `ENTRADAS
-Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave neles o que ainda não estiver lá.`,
+Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: a sessão é a seguinte à do último bloco e a aprovação de contas e hashtags já foi feita, sem perguntar de novo; não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave neles o que ainda não estiver lá.`,
     INSTAGRAM_OLD_PROMPT_RULES,
     buildInstagramCollectionOpening({
       ...input,

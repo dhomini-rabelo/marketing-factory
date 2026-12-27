@@ -157,6 +157,9 @@ describe('CollectionSteps', () => {
     expect(
       within(details).getByText(/Só se ele não gravar.*até 4.*abaixo do prompt da etapa 2/),
     ).toBeInTheDocument()
+    const moveOnWhen = within(details).getByText(/^Nada faltar, ou as 120 páginas do Grok/)
+    expect(moveOnWhen).toHaveTextContent('copie o prompt de novo aqui e cole em uma conversa nova')
+    expect(moveOnWhen).not.toHaveTextContent('"continue"')
     expect(details.querySelector('pre')?.textContent).toBe(
       buildInstagramGrokPrompt({ apiUrl: API_URL, projectId: PROJECT_ID, collection: null }),
     )
