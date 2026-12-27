@@ -68,6 +68,7 @@ export * from '@domain/competitor-analysis/application/use-cases/instagram/get-i
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-brand-sheet/instagram-brand-sheet'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-comparisons/get-instagram-comparisons'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-comparisons/instagram-comparisons'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/calculate-post-metrics'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/describe-post'

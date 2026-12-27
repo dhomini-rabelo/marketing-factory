@@ -25,6 +25,7 @@ import { saveInstagramSummary } from '@infra/http/routes/instagram/save-summary'
 import { getInstagramBrandSheet } from '@infra/http/routes/instagram/get-brand-sheet'
 import { getInstagramCollection } from '@infra/http/routes/instagram/get-collection'
 import { getInstagramLibrary } from '@infra/http/routes/instagram/get-library'
+import { getInstagramComparisons } from '@infra/http/routes/instagram/get-comparisons'
 import { getInstagramPost } from '@infra/http/routes/instagram/get-post'
 import { listInstagramCollections } from '@infra/http/routes/instagram/list-collections'
 import { listInstagramExternalPages } from '@infra/http/routes/instagram/list-external-pages'
@@ -118,6 +119,10 @@ app.get(
   getInstagramBrandSheet,
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/library', getInstagramLibrary)
+app.get(
+  '/projects/:id/channels/instagram/collections/:collectionId/comparisons',
+  getInstagramComparisons,
+)
 app.get('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', getInstagramPost)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)
 app.get('/projects/:id/channels', listChannels)
