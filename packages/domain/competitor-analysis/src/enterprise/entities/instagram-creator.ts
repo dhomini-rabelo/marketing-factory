@@ -26,6 +26,22 @@ export enum InstagramCreatorConnectionKind {
   DECLARED_IN_BIO = 'declared-in-bio',
 }
 
+export enum InstagramCreatorFollowersOrigin {
+  DELIVERY = 'delivery',
+  PROFILE = 'profile',
+  POST = 'post',
+}
+
+export enum InstagramCreatorVideoExclusion {
+  CHOSEN_FROM_VIDEO_TAB = 'chosen-from-video-tab',
+  NOT_FOUND_BY_HASHTAG_OR_TAGGED = 'not-found-by-hashtag-or-tagged',
+}
+
+export enum InstagramCreatorUnmeasuredReason {
+  NO_LIBRARY_POSTS = 'no-library-posts',
+  MENTIONED_BRANDS_NOT_MEASURED = 'mentioned-brands-not-measured',
+}
+
 export interface InstagramCreatorFollowers {
   value: number
   asPublished: string

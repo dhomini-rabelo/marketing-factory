@@ -133,6 +133,13 @@ function missingTimesNormal(reason: InstagramTimesNormalReason): TimesNormal {
   return { timesNormal: null, timesNormalReason: reason };
 }
 
+export function readWholeTabNormalViews(
+  tab: InstagramLink[],
+  posts: InstagramPost[],
+): number[] {
+  return readNormalViews({ tab, index: -1 }, posts);
+}
+
 function readNormalViews(
   { tab, index }: TabVideo,
   posts: InstagramPost[],

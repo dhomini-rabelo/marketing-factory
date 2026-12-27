@@ -29,3 +29,12 @@ export enum InstagramTopic {
   CONSULTANTS_FREELANCERS = 'consultants-freelancers',
   CLASSES_AND_STUDIES = 'classes-and-studies',
 }
+
+export const INSTAGRAM_CATEGORY_TOPICS: readonly InstagramTopic[] = [
+  InstagramTopic.AI_MEETING_NOTES,
+  InstagramTopic.MINUTES_AND_SUMMARY,
+  InstagramTopic.TRANSCRIPTION,
+  InstagramTopic.MEETING_TOOL_COMPARISON,
+  InstagramTopic.AI_RECORDERS,
+  InstagramTopic.RECORDING_PRIVACY,
+]
