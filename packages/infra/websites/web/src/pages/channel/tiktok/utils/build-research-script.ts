@@ -1,34 +1,60 @@
+import type { TiktokRoundData } from '@/api/models/tiktok-round-data'
 import { fillPromptTemplate } from '@/layout/utils/research/fill-prompt-template'
-import { RESEARCH_SCRIPT_TEMPLATE } from '@/pages/channel/tiktok/utils/research-script-template'
-import { SCRIPT_BLOCKS, type ScriptBlock, type ScriptQuery } from '@/pages/channel/tiktok/utils/script-blocks'
+import { PAGES_SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/pages-script-blocks'
+import { PAGES_RESEARCH_SCRIPT_TEMPLATE, RESEARCH_SCRIPT_TEMPLATE } from '@/pages/channel/tiktok/utils/research-script-template'
+import {
+  SCRIPT_BLOCKS,
+  SCRIPT_QUERY_COUNT,
+  type ResearchScript,
+  type ScriptBlock,
+} from '@/pages/channel/tiktok/utils/script-blocks'
 
 const RULES_TITLE = 'Regras para todas'
 const SHEETS_TITLE = 'Folhas'
 const LISTS_TITLE = 'LISTAS'
 
-const TABLE_HEADER = [
-  '| Nº | País | Onde | Palavra | Se não vier nada | O que anotar |',
-  '|---|---|---|---|---|---|',
-]
+const PAGES_ITEM_COUNT = PAGES_SCRIPT_BLOCKS.reduce((sum, block) => sum + block.queries.length, 0)
 
-export function buildResearchScript(): string {
+export const FIRST_RESEARCH_SCRIPT: ResearchScript = {
+  template: RESEARCH_SCRIPT_TEMPLATE,
+  blocks: SCRIPT_BLOCKS,
+  queryCount: SCRIPT_QUERY_COUNT,
+  countLabel: `${SCRIPT_QUERY_COUNT} consultas`,
+  toggleLabel: `Roteiro das ${SCRIPT_QUERY_COUNT} consultas`,
+  queryLabel: 'consulta',
+}
+
+export const PAGES_RESEARCH_SCRIPT: ResearchScript = {
+  template: PAGES_RESEARCH_SCRIPT_TEMPLATE,
+  blocks: PAGES_SCRIPT_BLOCKS,
+  queryCount: PAGES_ITEM_COUNT,
+  countLabel: `${PAGES_ITEM_COUNT} itens`,
+  toggleLabel: `Roteiro dos ${PAGES_ITEM_COUNT} itens`,
+  queryLabel: 'item',
+}
+
+export function getResearchScript(data: Pick<TiktokRoundData, 'scriptVersion'>): ResearchScript {
+  return data.scriptVersion === 2 ? PAGES_RESEARCH_SCRIPT : FIRST_RESEARCH_SCRIPT
+}
+
+export function buildResearchScript(script: ResearchScript = FIRST_RESEARCH_SCRIPT): string {
   return fillPromptTemplate({
     promptName: 'pesquisa do TikTok',
-    template: RESEARCH_SCRIPT_TEMPLATE,
-    values: Object.fromEntries(SCRIPT_BLOCKS.map((block) => [`CONSULTAS_${block.id}`, buildQueryTable(block.queries)])),
+    template: script.template,
+    values: Object.fromEntries(script.blocks.map((block) => [`CONSULTAS_${block.id}`, buildQueryTable(block)])),
   })
 }
 
-export function buildBlockScript(block: ScriptBlock): string {
-  const sections = buildResearchScript().split(/^(?=## )/m)
+export function buildBlockScript(block: ScriptBlock, script: ResearchScript = FIRST_RESEARCH_SCRIPT): string {
+  const sections = buildResearchScript(script).split(/^(?=## )/m)
 
   return [RULES_TITLE, `Bloco ${block.id}. `, SHEETS_TITLE]
     .map((title) => findSection(sections, title).trim())
     .join('\n\n')
 }
 
-export function buildBlockSheets(block: ScriptBlock): string {
-  const sections = buildResearchScript().split(/^(?=## )/m)
+export function buildBlockSheets(block: ScriptBlock, script: ResearchScript = FIRST_RESEARCH_SCRIPT): string {
+  const sections = buildResearchScript(script).split(/^(?=## )/m)
   const [, sheetsText] = findSection(sections, SHEETS_TITLE).split(/^```.*$/m)
   const parts = sheetsText.trim().split('\n\n')
 
@@ -37,13 +63,14 @@ export function buildBlockSheets(block: ScriptBlock): string {
     .join('\n\n')
 }
 
-function buildQueryTable(queries: ScriptQuery[]): string {
+function buildQueryTable({ queries, noteLabel }: ScriptBlock): string {
+  const header = [`| Nº | País | Onde | Palavra | Se não vier nada | ${noteLabel} |`, '|---|---|---|---|---|---|']
   const rows = queries.map(
     ({ number, country, where, word, fallbackWord, note }) =>
       `| ${number} | ${country} | ${where} | ${word} | ${fallbackWord ?? '—'} | ${note} |`,
   )
 
-  return [...TABLE_HEADER, ...rows].join('\n')
+  return [...header, ...rows].join('\n')
 }
 
 function findSection(sections: string[], title: string): string {

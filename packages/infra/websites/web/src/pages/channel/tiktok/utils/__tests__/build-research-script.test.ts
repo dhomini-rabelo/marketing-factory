@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { buildBlockScript, buildBlockSheets, buildResearchScript } from '@/pages/channel/tiktok/utils/build-research-script'
+import {
+  buildBlockScript,
+  buildBlockSheets,
+  buildResearchScript,
+  FIRST_RESEARCH_SCRIPT,
+  getResearchScript,
+  PAGES_RESEARCH_SCRIPT,
+} from '@/pages/channel/tiktok/utils/build-research-script'
+import { getRoundScript } from '@/pages/channel/tiktok/utils/round-script'
 import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
 
 const script = buildResearchScript()
@@ -116,5 +124,139 @@ describe('the sheets the user fills in (T03)', () => {
   it('has no list for theme, pain or promise', () => {
     expect(script).toContain('Tema, dor e promessa não são com você')
     expect(script).not.toMatch(/^(Tema|Dor|Promessa): \d/m)
+  })
+})
+
+const pagesBlocks = PAGES_RESEARCH_SCRIPT.blocks
+const pagesScript = buildResearchScript(PAGES_RESEARCH_SCRIPT)
+const pagesQueries = pagesBlocks.flatMap((block) => block.queries.map((query) => ({ block, query })))
+const itemsBetween = (first: number, last: number) =>
+  pagesQueries.map(({ query }) => query).filter((query) => query.number >= first && query.number <= last)
+
+describe('the script of 51 items', () => {
+  it('has 6, 12, 6, 12, 8, 2, 4 and 1 items in the eight blocks', () => {
+    expect(pagesBlocks.map(({ id, queries: blockQueries }) => [id, blockQueries.length])).toEqual([
+      ['A', 6],
+      ['B', 12],
+      ['C', 6],
+      ['D', 12],
+      ['E', 8],
+      ['F', 2],
+      ['G', 4],
+      ['H', 1],
+    ])
+  })
+
+  it('numbers the items from 1 to 51, without repeating or skipping', () => {
+    expect(listQueryNumbers(pagesScript)).toEqual(numbersFrom(1, 51))
+    expect(pagesQueries.map(({ query }) => query.number)).toEqual(numbersFrom(1, 51))
+    expect(pagesScript).not.toContain('{{')
+  })
+
+  it('has the same blocks and numbers the round reads', () => {
+    const blocks = pagesBlocks.map(({ title, queries: blockQueries }) => ({
+      title,
+      first: blockQueries[0]!.number,
+      last: blockQueries.at(-1)!.number,
+    }))
+
+    expect(blocks).toEqual(getRoundScript({ scriptVersion: 2 }).blocks)
+  })
+
+  it.each(pagesQueries)('item $query.number says what to open, the word and what to save or write down', ({ block, query }) => {
+    expect(block.open).not.toBe('')
+    expect(query.where).not.toBe('')
+    expect(query.word).not.toBe('')
+    expect(query.note).not.toBe('')
+    expect(pagesScript).toContain(
+      `| ${query.number} | ${query.country} | ${query.where} | ${query.word} | ${query.fallbackWord ?? '—'} | ${query.note} |`,
+    )
+  })
+
+  it('names one file per saved page, with the number of the item', () => {
+    const names = itemsBetween(1, 44).map((query) => query.note.match(/item-\d{2}-[a-z-]+\.html/)?.[0] ?? '')
+
+    expect(names.map((name) => Number(name.slice(5, 7)))).toEqual(numbersFrom(1, 44))
+    expect(new Set(names).size).toBe(44)
+  })
+
+  it('encodes the searches in the address', () => {
+    expect(itemsBetween(8, 8)[0]!.where).toBe('https://www.tiktok.com/search/video?q=tldv%20reuni%C3%A3o')
+  })
+
+  it('searches the category for the six terms', () => {
+    expect(itemsBetween(19, 24).map((query) => query.word)).toEqual([
+      'ata de reunião',
+      'resumir reunião com IA',
+      'transcrever reunião',
+      'anotar reunião automaticamente',
+      'AI meeting notes',
+      'meeting transcription',
+    ])
+  })
+
+  it('says what to save in the page blocks and what to write down in the others', () => {
+    expect(pagesBlocks.map((block) => block.noteLabel)).toEqual([
+      ...Array(5).fill('O que salvar'),
+      ...Array(3).fill('O que anotar'),
+    ])
+    expect(SCRIPT_BLOCKS.map((block) => block.noteLabel)).toEqual(Array(4).fill('O que anotar'))
+  })
+
+  it('says the two stages and that items 1 to 24 are already enough', () => {
+    expect(pagesScript).toContain('**Primeira etapa:** itens 1 a 24.')
+    expect(pagesScript).toContain('**Segunda etapa:** itens 25 a 51')
+    expect(pagesScript).toContain('entregue só os que terminou')
+  })
+
+  it('lets an item be marked as not seen, with the reason, and go on', () => {
+    expect(pagesScript).toContain('escreva "não consegui ver" e o motivo, e siga para o próximo')
+  })
+
+  it('has the fixed lists with "cannot tell" for ads and videos seen inside', () => {
+    expect(pagesScript).toContain('LISTAS (0 = não dá para saber | 9 = outro, escreva)')
+    expect(pagesScript).toContain('--- FICHA CURTA (item 51) ---')
+    expect(pagesScript).toContain('--- VÍDEO POR DENTRO (itens 25 a 36) ---')
+  })
+
+  it.each(pagesBlocks)('copies block $id with the rules, the sheets and only its items', (block) => {
+    const blockScript = buildBlockScript(block, PAGES_RESEARCH_SCRIPT)
+
+    expect(blockScript).toContain('## Regras para todas')
+    expect(blockScript).toContain(`## Bloco ${block.id}. ${block.title}`)
+    expect(blockScript).toContain('## Folhas')
+    expect(blockScript.match(/^## /gm)).toHaveLength(3)
+    expect(listQueryNumbers(blockScript)).toEqual(block.queries.map((query) => query.number))
+    expect(blockScript).toContain(`| ${block.noteLabel} |`)
+  })
+
+  it.each(pagesBlocks)('shows the model of block $id with the lists and only its sheets', (block) => {
+    const sheets = buildBlockSheets(block, PAGES_RESEARCH_SCRIPT)
+
+    expect(sheets.startsWith('LISTAS (')).toBe(true)
+    expect([...sheets.matchAll(/^(?:===|---) (.+?) \(/gm)].map((match) => match[1])).toEqual(block.sheets)
+    expect(sheets).not.toContain('```')
+  })
+})
+
+describe('the script chosen by the version of the round', () => {
+  it('keeps the script of 33 queries for a round without version', () => {
+    expect(getResearchScript({})).toBe(FIRST_RESEARCH_SCRIPT)
+    expect(buildResearchScript(getResearchScript({}))).toBe(script)
+  })
+
+  it('names the queries of the old script and the items of the new one', () => {
+    expect(getResearchScript({})).toMatchObject({
+      queryCount: 33,
+      countLabel: '33 consultas',
+      toggleLabel: 'Roteiro das 33 consultas',
+      queryLabel: 'consulta',
+    })
+    expect(getResearchScript({ scriptVersion: 2 })).toMatchObject({
+      queryCount: 51,
+      countLabel: '51 itens',
+      toggleLabel: 'Roteiro dos 51 itens',
+      queryLabel: 'item',
+    })
   })
 })
