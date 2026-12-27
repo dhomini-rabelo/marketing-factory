@@ -61,6 +61,15 @@ describe('X gaps chapter', () => {
     expect(chapter.queryByRole('article')).not.toBeInTheDocument()
   })
 
+  it('keeps the two closing sentences in one card', async () => {
+    const chapter = await renderChapter({ competitors: [tldv, fathom], synthesis })
+
+    const card = chapter.getByText('Descreve o mercado. Não recomenda conteúdo.').parentElement
+
+    expect(card).toHaveClass('bg-card', 'rounded-3', 'shadow-1')
+    expect(card).toContainElement(chapter.getByText(/Entra com 3 empresas lidas/))
+  })
+
   it('opens with three companies, with the spaces, the promise and what is saturated', async () => {
     const chapter = await renderChapter({ synthesis })
 

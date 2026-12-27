@@ -38,6 +38,12 @@ describe('X overview about this collection', () => {
     expect(section.getByText('partes já lidas').nextSibling).toHaveTextContent('1')
   })
 
+  it('keeps the totals inside a card', async () => {
+    const section = await renderSection({})
+
+    expect(section.getByText('posts vistos').closest('.bg-card')).toHaveClass('rounded-3', 'shadow-1')
+  })
+
   it('keeps the reading of every document behind one disclosure', async () => {
     const section = await renderSection({ competitors: [competitor] })
     const disclosure = section.getByText('Leitura por concorrente e o que faltou').closest('details')

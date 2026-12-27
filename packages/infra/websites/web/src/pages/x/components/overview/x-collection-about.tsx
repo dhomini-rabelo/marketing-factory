@@ -28,21 +28,23 @@ export function XCollectionAbout() {
   return (
     <section aria-label="O que foi lido">
       <ChapterPart id="x-visao-lido" title="O que foi lido">
-        <dl className="flex flex-wrap gap-x-5 gap-y-1.5">
-          {totals.map(({ label, value }) => (
-            <div key={label}>
-              <dt className="text-xs text-ink-2">{label}</dt>
-              <dd className="font-bold">{formatXCount(value)}</dd>
-            </div>
-          ))}
-        </dl>
-        {absent.length > 0 && (
-          <ul aria-label="O que não foi lido" className="grid gap-1 text-[13px] text-ink-2">
-            {absent.map((item) => (
-              <li key={String(item)}>{item}</li>
+        <div className="grid gap-2 rounded-3 bg-card p-3.5 shadow-1">
+          <dl className="flex flex-wrap gap-x-5 gap-y-1.5">
+            {totals.map(({ label, value }) => (
+              <div key={label}>
+                <dt className="text-xs text-ink-2">{label}</dt>
+                <dd className="font-bold">{formatXCount(value)}</dd>
+              </div>
             ))}
-          </ul>
-        )}
+          </dl>
+          {absent.length > 0 && (
+            <ul aria-label="O que não foi lido" className="grid gap-1 text-[13px] text-ink-2">
+              {absent.map((item) => (
+                <li key={String(item)}>{item}</li>
+              ))}
+            </ul>
+          )}
+        </div>
         {entries.length > 0 && (
           <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">
             <XDetails

@@ -356,6 +356,9 @@ describe('quem fala pela empresa no X', () => {
     expect(element.textContent).toContain(`Como procuramos em ${NAME}`)
     expect(element.textContent).toContain('tldv founder')
     expect(element.textContent).toContain('Perfis abertos: 7')
+    const card = within(element).getByText('Perfis abertos: 7').closest('.bg-card') as HTMLElement
+    expect(card).toHaveClass('rounded-3', 'shadow-1')
+    expect(card).toContainElement(within(element).getByText(`Como procuramos em ${NAME}`))
   })
 
   it('mostra como se procurou quando não há ninguém', async () => {

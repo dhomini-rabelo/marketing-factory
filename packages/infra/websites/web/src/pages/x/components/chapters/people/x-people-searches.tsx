@@ -21,7 +21,7 @@ export function XPeopleSearches({ competitors }: XPeopleSearchesProps) {
         }
 
         return (
-          <div key={competitor.name} className="grid gap-1.5">
+          <div key={competitor.name} className="grid gap-1.5 rounded-3 bg-card p-3.5 shadow-1">
             <h4 className="font-bold">Como procuramos em {competitor.name}</h4>
             <XPeopleStatus competitor={competitor} />
           </div>
