@@ -1,11 +1,15 @@
 import {
   InstagramAnswerState,
   InstagramCertaintyLevel,
+  InstagramEndingType,
   InstagramExternalMarket,
   InstagramOpenedBy,
+  InstagramProductMoment,
   InstagramSheetField,
+  InstagramSpeechOrText,
   InstagramTone,
   InstagramVideoKind,
+  InstagramWhoAppears,
 } from '@/api/models/instagram'
 import {
   buildInstagramAnswerExample,
@@ -106,10 +110,9 @@ const CALCULATION_RULES = `REGRAS DE CÁLCULO (para as respostas)
 - "Vezes o normal" de um vídeo usa só a aba de vídeos com login, no normal e no vídeo comparado; vídeo que não está na aba lida é "não medido". Visualizações de cada post, por seguidor e a ordem do acervo usam só a página pública. Nunca misture as duas leituras.
 - Ficam fora do normal e dos padrões: post fixado, post em conjunto publicado por outra conta e post com menos de 7 dias.
 - Certeza alta: duas fontes independentes que concordam, ou um padrão em três marcas ou perfis de donos diferentes (a página oficial basta para o que a marca promete e cobra). Baixa: uma fonte só, ou fonte que vende o produto. Média: o resto. Situação ou motivo de cliente só vira padrão com 5 menções em 2 fontes.
-- "Melhor": ao menos o dobro do normal da própria conta, no mesmo formato; "comum": o resto comparável. Melhores contra comuns usa só as marcas; entre contas, some vezes o normal; se algum vídeo ficar fora, diga os dois totais. Entre formatos, curtidas contra a mediana de curtidas da conta.
-- "Aparece mais entre os melhores": 5 melhores com a característica, de 2 contas, em parcela 1,5 vez a dos comuns; "aparece menos": o inverso, com 5 comuns. Ambas pedem 5 melhores e 5 comuns. Menos de 5 posts somados: "poucos posts para concluir"; o resto: "sem diferença clara".
-- Amostra mínima: padrão pede 5 posts de 2 contas (na ficha de uma conta, 5 posts); comparação, 5 em cada grupo; web, 2 páginas de donos diferentes (com uma só: "citado por uma fonte", low; vale a exceção da página oficial). Abaixo disso, mostre exemplos sem concluir. Contas da mesma marca valem por uma.
-- Espaço vazio: assunto mais estreito que um tema, com 5 menções em 2 fontes e em até 5% dos posts; diga procura, oferta, quem já trata, resultado e o que contradiz. "Cheio": assunto ou abertura de 4 das 6 marcas ou mais, com resultado típico até o normal.
+- Entre formatos, compare curtidas contra a mediana de curtidas da conta. Melhores contra comuns (5.3), produto no vídeo (5.2), tom por idioma (5.5), espaço vazio (7.1) e cheio (7.2): o app faz a conta. Com os posts gravados, leia esse mesmo /comparisons e use os números e a leitura dela. Sem gaps, 7.1 é "unanswered".
+- Amostra mínima: padrão pede 5 posts de 2 contas (na ficha de uma conta, 5 posts); web, 2 páginas de donos diferentes (com uma só: "citado por uma fonte", low; vale a exceção da página oficial). Abaixo disso, mostre exemplos sem concluir. Contas da mesma marca valem por uma.
+- Espaço vazio: diga procura, oferta, quem já trata, resultado e o que contradiz a conclusão.
 - Fontes que discordam: as duas versões, no máximo medium. Data ou amostra que a página não diz: "não informada".
 - Quem usa, decide e paga: some por cargo, setor e porte, sem ligar a um trecho; quem avalia não é necessariamente quem compra. Com menos de 5 relatos com cargo em 2 fontes: "não dá para dizer quem decide" (ou "paga"), com o total lido.`
 
@@ -241,18 +244,20 @@ function describePostRecording(input: InstagramPromptInput) {
   return `GRAVE CADA POST
 PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código é o que vem depois de /p/ ou /reel/ no link. 201 é post novo; 200 completou um já gravado.
 - Antes de ler um post: GET ${path}/posts/{código}. 404 INSTAGRAM_POST_NOT_FOUND quer dizer que não está gravado. Se estiver, complete só o que está vazio.
-- Obrigatórios: link, readAt (data e hora com fuso), publishedAt (ano-mês-dia ou data e hora), publishedAtSource ("link-code" quando calculada pelo código, "post-page" quando lida da página) e format ("video", "photo" ou "carousel"). Não invente campo.
+- Obrigatórios: link, readAt (data e hora com fuso), publishedAt (ano-mês-dia ou data e hora), publishedAtSource ("link-code" quando calculada pelo código, "post-page" quando lida da página) e format ("video", "photo" ou "carousel").
 - account sem @, igual ao perfil gravado. accountType: "brand", "creator" ou "company". language: "pt", "en" ou "other".
 - Motivo obrigatório em campo vazio: todo campo sem valor (account, accountType, language, cada um de facts e de claudeReading) vai como null e com o motivo em notMeasured, na chave do campo ("facts.likes", "claudeReading.opening", "accountType"). Campo omitido conta como vazio. Não dê motivo a campo preenchido nem use chave que não seja nome de campo. Lista vazia ([]) é um valor: quer dizer que você olhou e não havia.
-- A abertura (facts.firstSentence, claudeReading.openingType e claudeReading.opening) só é preenchida quando o vídeo foi visto. O mesmo vale para screenText, whatHappens, ending, speechLanguage, structure e whyItWorked. Post não assistido: null em cada um, com o motivo "não assistido".
+- A abertura (facts.firstSentence, claudeReading.openingType e claudeReading.opening) só é preenchida quando o vídeo foi visto. O mesmo vale para screenText, whatHappens, ending, speechLanguage, asksForWordComment, structure e whyItWorked. Não assistido: null e o motivo "não assistido".
 - openingType é um destes: "cena ou piada", "problema do público", "pergunta", "número ou resultado", "como fazer ou lista", "opinião", "produto na tela" ou "outro".
 - facts.publicPageViews, likes e comments vêm da página pública, como números inteiros. Curtidas ocultas: null, com o motivo "curtidas ocultas pela conta".
 - facts.speech é a fala inteira de todo vídeo assistido, de qualquer conta, com os tempos: lista de {"startSeconds", "endSeconds", "text"}. Sem fala, e em foto e carrossel, mande null com o motivo. Nunca mande [] no lugar do motivo: a lista vazia fica gravada e a fala enviada depois recebe 409.
-- facts.asksForWordComment: true quando o vídeo assistido pede para comentar uma palavra; false quando foi assistido e não pede; vídeo não assistido, null com o motivo "não assistido"; foto e carrossel, null com o motivo "não é vídeo".
-- Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo, mesmo que você vá completar outro campo: post antigo não tem os dois, e sem eles a resposta é 400.
+- facts.asksForWordComment: o vídeo assistido pede para comentar uma palavra? true ou false. Foto e carrossel: null, "não é vídeo".
+- Ao completar post já gravado, mande sempre facts.speech e facts.asksForWordComment, com valor ou motivo; sem eles, post antigo recebe 400.
 - caption: fora das sete contas, só um trecho.
-- topics: obrigatório fora das sete contas, com topic (o código do tema), confirmed, reason (sempre preenchido), origin ("hashtag", "video-tab", "tagged" ou "web-search") e source (a hashtag sem #, o @ sem @ ou o endereço achado). Cada tema uma vez por post. Post que não trata do tema buscado nem de outro dos 24: grave com o tema buscado e confirmed false, com o porquê; ele fica fora do acervo e conta como conferido e descartado.
+- topics: obrigatório fora das sete contas, com topic (o código do tema), confirmed, reason (sempre preenchido), origin ("hashtag", "video-tab", "tagged" ou "web-search") e source (a hashtag sem #, o @ sem @ ou o endereço achado). Cada tema uma vez por post. Post que não trata do tema buscado nem de outro dos 24: grave com o tema buscado e confirmed false, com o porquê.
 - claudeReading.tone: ${listOptions(Object.values(InstagramTone))}. usesHumor: true ou false. videoKind: ${listOptions(Object.values(InstagramVideoKind))}. Sem o que medir, null com o motivo.
+- claudeReading.productMoment (only-at-end: só nos últimos 5 segundos): ${listOptions(Object.values(InstagramProductMoment))}. whoAppears: ${listOptions(Object.values(InstagramWhoAppears))}. speechOrText: ${listOptions(Object.values(InstagramSpeechOrText))}. endingType (o que o final pede): ${listOptions(Object.values(InstagramEndingType))}. Só em vídeo assistido.
+- claudeReading.narrowSubjects: até 5 assuntos mais estreitos que os 24 temas; sem vídeo assistido, pela legenda. [] se não houver. Antes de criar um nome, veja subjects.names no GET do endereço da coleta seguido de /comparisons e reuse o que servir, igual, em minúsculas. O mesmo vale para o subject de comentário e de fato.
 - Post apagado ou indisponível: unavailableSince com a data.
 - facts.mentionedBrands: marca concorrente vai com o id usado em competitorId, escrito igual ("fireflies.ai", nunca "Fireflies"): é assim que a ficha acha quem a cita.
 Exemplo do corpo:
@@ -312,7 +317,7 @@ PUT ${path}/external-pages, uma página por chamada, logo depois de ler, inclusi
 - Toda página leva ao menos um fato ou unavailableReason. Página que não abriu (login, verificação, recusa ou erro): unavailableReason com o motivo e "facts": []. Ela não recebe fatos depois.
 - publisher é obrigatório quando há fatos. Em "review" e "conversation", é o nome do site, nunca o da pessoa.
 - Cada fato: id (F-01, F-02 e assim por diante), statement (a afirmação), excerpt (trecho curto), excerptKind ("quote" ou "paraphrase"), figure (o número, ou null), sample (a amostra), publishedAt, market ("brazil", "abroad" ou "both"), isSelfDeclared (true quando a empresa publica sobre si) e questionIds (os números das perguntas; [] se nenhuma).
-- sample, publishedAt, market ou isSelfDeclared vazio: null e o motivo em notMeasured["facts.{id}.{campo}"]. figure null não pede motivo. Campo preenchido não leva motivo.
+- sample, publishedAt, market ou isSelfDeclared vazio: null e o motivo em notMeasured["facts.{id}.{campo}"]. figure null não pede motivo. Fato em que alguém procura, pergunta ou reclama de algo leva subject (o assunto estreito) e subjectMentions (quantas menções a página mostra); nos outros, omita os dois.
 - Fato sobre uma das marcas leva brand: {"competitorId", "fields"}, que enche a ficha dela; fields, um ou mais de: ${listOptions(Object.values(InstagramSheetField))}.
 - Nenhum motivo leva @ de pessoa. Em "review" e "conversation", publisher, statement, excerpt, figure e sample também não.
 Exemplo do corpo:

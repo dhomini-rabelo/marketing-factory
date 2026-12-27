@@ -1,9 +1,13 @@
 import {
   InstagramCollectionStatus,
+  InstagramEndingType,
+  InstagramProductMoment,
   InstagramSheetField,
+  InstagramSpeechOrText,
   InstagramStepStatus,
   InstagramTone,
   InstagramVideoKind,
+  InstagramWhoAppears,
   type InstagramCollectionProgress,
 } from '@/api/models/instagram'
 import {
@@ -189,10 +193,13 @@ describe('instagram claude prompt', () => {
   it('says when the request to comment a word is true, false or not measured', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
 
-    expect(prompt).toContain('false quando foi assistido e não pede')
-    expect(prompt).toContain('vídeo não assistido, null com o motivo "não assistido"')
+    expect(prompt).toContain('pede para comentar uma palavra? true ou false')
     expect(prompt).toContain(
-      'Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo',
+      'speechLanguage, asksForWordComment, structure e whyItWorked. Não assistido: null e o motivo "não assistido"',
+    )
+    expect(prompt).toContain('Foto e carrossel: null, "não é vídeo"')
+    expect(prompt).toContain(
+      'Ao completar post já gravado, mande sempre facts.speech e facts.asksForWordComment, com valor ou motivo',
     )
   })
 
@@ -315,14 +322,35 @@ describe('instagram claude prompt', () => {
     expect(prompt).toContain(`claudeReading.tone: ${listed(Object.values(InstagramTone))}.`)
     expect(prompt).toContain(`videoKind: ${listed(Object.values(InstagramVideoKind))}.`)
     expect(prompt).toContain(`um ou mais de: ${listed(Object.values(InstagramSheetField))}.`)
+    expect(prompt).toContain(`: ${listed(Object.values(InstagramProductMoment))}.`)
+    expect(prompt).toContain(`whoAppears: ${listed(Object.values(InstagramWhoAppears))}.`)
+    expect(prompt).toContain(`speechOrText: ${listed(Object.values(InstagramSpeechOrText))}.`)
+    expect(prompt).toContain(
+      `endingType (o que o final pede): ${listed(Object.values(InstagramEndingType))}.`,
+    )
     expect(prompt).toContain('records leva o registro profile de cada marca confirmada')
+  })
+
+  it('asks for narrow subjects, reusing the names the app already has', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('claudeReading.narrowSubjects: até 5 assuntos')
+    expect(prompt).toContain('sem vídeo assistido, pela legenda')
+    expect(prompt).toContain(
+      'veja subjects.names no GET do endereço da coleta seguido de /comparisons e reuse o que servir',
+    )
+    expect(prompt).toContain('leva subject (o assunto estreito) e subjectMentions')
   })
 
   it('states the rules that compare posts and accept a conclusion', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
 
-    expect(prompt).toContain('"Melhor": ao menos o dobro do normal da própria conta')
-    expect(prompt).toContain('"Aparece mais entre os melhores": 5 melhores')
+    expect(prompt).toContain(
+      'Melhores contra comuns (5.3), produto no vídeo (5.2), tom por idioma (5.5), espaço vazio (7.1) e cheio (7.2): o app faz a conta.',
+    )
+    expect(prompt).toContain(
+      'leia esse mesmo /comparisons e use os números e a leitura dela. Sem gaps, 7.1 é "unanswered".',
+    )
     expect(prompt).toContain('Amostra mínima: padrão pede 5 posts de 2 contas')
     expect(prompt).toContain('Espaço vazio')
     expect(prompt).toContain('Fontes que discordam')
