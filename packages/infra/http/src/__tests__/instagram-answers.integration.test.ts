@@ -237,7 +237,14 @@ describe('instagram answers', () => {
       shortAnswer: null,
       certainty: answer.certainty,
       sources: {
-        posts: [{ code: FIRST_CODE, link: FIRST_LINK, account: 'alex_prompter' }],
+        posts: [
+          { code: FIRST_CODE, link: FIRST_LINK, account: 'alex_prompter' },
+          {
+            code: SECOND_CODE,
+            link: `https://www.instagram.com/reel/${SECOND_CODE}/`,
+            account: 'other_account',
+          },
+        ],
         facts: [
           {
             id: fact.id,
@@ -356,6 +363,36 @@ describe('instagram answers', () => {
 
     expect(refused.status).toBe(400)
     expect(refused.body.error.fields?.map((issue) => issue.field)).toContain(field)
+    expect(listed.body.answers).toEqual([])
+  })
+
+  it.each([
+    [
+      'a written count that no count confirms',
+      { answers: [{ market: 'both', text: 'Short demos appear in 5 de 7 videos' }] },
+      { field: 'answers[0].text', code: 'COUNT_DOES_NOT_MATCH' },
+    ],
+    [
+      'a certainty above its single source',
+      { certainty: { level: 'high', reason: 'Only one account was read' } },
+      { field: 'certainty.level', code: 'CERTAINTY_ABOVE_SOURCES' },
+    ],
+    [
+      'the handle of a person in a text',
+      { answers: [{ market: 'both', text: 'Ask @someone about demos' }] },
+      { field: 'answers[0].text', code: 'PERSON_HANDLE_NOT_ALLOWED' },
+    ],
+    [
+      'a short answer outside a central question',
+      { shortAnswer: 'Demos lead' },
+      { field: 'shortAnswer', code: 'VALUE_NOT_ALLOWED' },
+    ],
+  ])('refuses %s and saves nothing', async (_, overrides, issue) => {
+    const refused = await save<ErrorBody>({ ...answer, ...overrides })
+    const listed = await read()
+
+    expect(refused.status).toBe(400)
+    expect(refused.body.error.fields?.map(({ field, code }) => ({ field, code }))).toEqual([issue])
     expect(listed.body.answers).toEqual([])
   })
 

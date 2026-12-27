@@ -19,6 +19,7 @@ import {
   validateFieldIssues,
 } from '@domain/competitor-analysis/application/validation/field-issues'
 import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
+import { removeRepeated } from '@domain/competitor-analysis/application/utils/remove-repeated'
 import {
   InstagramAnswer,
   InstagramAnswerState,
@@ -54,7 +55,7 @@ export function validateInstagramAnswer(input: {
     ...checkWrittenCounts({
       texts: listCountedTexts(answer),
       counts: answer.counts,
-      citedFacts: listCitedFactIds(answer).flatMap((factId) => {
+      citedFacts: listCitedSources(answer).facts.flatMap((factId) => {
         const found = findInstagramFact(material, factId)
 
         return found === null ? [] : [found.fact]
@@ -67,12 +68,24 @@ export function validateInstagramAnswer(input: {
   ])
 }
 
-export function listCitedFactIds(answer: Pick<InstagramAnswer, 'sources' | 'visuals'>): string[] {
-  const visualFactIds = listVisualSourceReferences('visuals', answer.visuals).flatMap(
-    ({ source }) => ('fact' in source ? [source.fact] : []),
-  )
+export function listCitedSources(
+  answer: Pick<InstagramAnswer, 'sources' | 'visuals'>,
+): Omit<InstagramSources, 'comments'> {
+  const cited = [
+    ...listSourceReferences('sources', answer.sources),
+    ...listVisualSourceReferences('visuals', answer.visuals),
+  ].map(({ source }) => source)
 
-  return [...new Set([...answer.sources.facts, ...visualFactIds])]
+  return {
+    posts: removeRepeated(cited.flatMap((source) => ('post' in source ? [source.post] : []))),
+    facts: removeRepeated(cited.flatMap((source) => ('fact' in source ? [source.fact] : []))),
+    creators: removeRepeated(
+      cited.flatMap((source) => ('creator' in source ? [source.creator] : [])),
+    ),
+    profiles: removeRepeated(
+      cited.flatMap((source) => ('profile' in source ? [source.profile] : [])),
+    ),
+  }
 }
 
 function checkStateShape(answer: InstagramAnswer): (FieldIssue | null)[] {

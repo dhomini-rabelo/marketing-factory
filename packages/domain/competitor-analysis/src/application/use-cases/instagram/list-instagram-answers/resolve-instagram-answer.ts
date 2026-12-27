@@ -12,7 +12,7 @@ import {
   resolveInstagramPostSources,
   resolveInstagramProfileSources,
 } from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-sources'
-import { listCitedFactIds } from '@domain/competitor-analysis/application/validation/instagram-answer'
+import { listCitedSources } from '@domain/competitor-analysis/application/validation/instagram-answer'
 import {
   findInstagramFact,
   InstagramCollectionMaterial,
@@ -43,16 +43,17 @@ export function resolveInstagramAnswer(
   material: InstagramCollectionMaterial,
 ): InstagramResolvedAnswer {
   const { collectionId: _collectionId, sources, counts, visuals, ...saved } = answer
+  const cited = listCitedSources(answer)
 
   return {
     ...saved,
     visuals: visuals.map((visual) => fillFactQuotes(visual, material)),
     counts: resolveInstagramCounts(counts),
     sources: {
-      posts: resolveInstagramPostSources(sources.posts, material),
-      facts: resolveInstagramFactSources(listCitedFactIds(answer), material),
-      creators: resolveInstagramCreatorSources(sources.creators),
-      profiles: resolveInstagramProfileSources(sources.profiles, material),
+      posts: resolveInstagramPostSources(cited.posts, material),
+      facts: resolveInstagramFactSources(cited.facts, material),
+      creators: resolveInstagramCreatorSources(cited.creators),
+      profiles: resolveInstagramProfileSources(cited.profiles, material),
       comments: resolveInstagramCommentSources(sources.comments, material),
     },
   }

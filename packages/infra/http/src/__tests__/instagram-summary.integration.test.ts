@@ -135,6 +135,7 @@ describe('instagram summary', () => {
     ['questionIds[0]', { questionIds: ['1.3'] }],
     ['findings[0].postCodes', { findings: [{ ...finding, detail: null, postCodes: [] }] }],
     ['findings[0].detail', { findings: [{ ...finding, detail: 'Seen in 3 de 5 videos' }] }],
+    ['paragraph', { paragraph: 'Ask @someone about demos' }],
   ])('refuses the summary pointing at %s', async (field, overrides) => {
     const refused = await save<ErrorBody>({ ...summary, ...overrides })
     const found = await read()

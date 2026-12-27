@@ -5,6 +5,7 @@ import {
 } from '@domain/competitor-analysis/application/__tests__/factories/instagram-answer'
 import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
 import { makeInstagramPost } from '@domain/competitor-analysis/application/__tests__/factories/instagram-post'
+import { makeInstagramProfile } from '@domain/competitor-analysis/application/__tests__/factories/instagram-profile'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
 import { InMemoryInstagramAnswerRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-answer'
 import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
@@ -37,6 +38,7 @@ describe('ListInstagramAnswersUseCase', () => {
     const projectRepository = new InMemoryProjectRepository()
     const collectionRepository = new InMemoryInstagramCollectionRepository()
     const postRepository = new InMemoryInstagramPostRepository()
+    const sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
 
     answerRepository = new InMemoryInstagramAnswerRepository()
     project = makeProject()
@@ -53,11 +55,14 @@ describe('ListInstagramAnswersUseCase', () => {
         topics: [],
       },
     ]
+    sessionRepository.profiles = [
+      makeInstagramProfile({ collectionId: collection.id, handle: 'fathom.video', followers: 1200 }),
+    ]
     sut = new ListInstagramAnswersUseCase({
       project: projectRepository,
       instagramCollection: collectionRepository,
       instagramAnswer: answerRepository,
-      instagramSession: new InMemoryInstagramSessionRepository(collectionRepository),
+      instagramSession: sessionRepository,
       instagramPost: postRepository,
       instagramCreator: new InMemoryInstagramCreatorRepository(),
       instagramExternalPage: new InMemoryInstagramExternalPageRepository(),
@@ -69,6 +74,36 @@ describe('ListInstagramAnswersUseCase', () => {
     const { answers } = await list()
 
     expect(answers).toEqual([])
+  })
+
+  it('returns as a source what only a visual cites', async () => {
+    answerRepository.answers = [
+      makeInstagramAnswer({
+        collectionId: collection.id,
+        sources: makeInstagramSources(),
+        visuals: [
+          {
+            kind: 'table',
+            title: 'Who posts',
+            note: null,
+            columns: [{ label: 'Who', width: null }],
+            rows: [
+              { id: 'post', cells: ['Video'], source: { post: CODE } },
+              { id: 'creator', cells: ['Creator'], source: { creator: 'mpaige13' } },
+              { id: 'profile', cells: ['Profile'], source: { profile: 'fathom.video' } },
+            ],
+          },
+        ],
+      }),
+    ]
+
+    const { answers } = await list()
+
+    expect(answers[0].sources.posts).toEqual([{ code: CODE, link: LINK, account: expect.anything() }])
+    expect(answers[0].sources.creators).toEqual([
+      { handle: 'mpaige13', link: 'https://www.instagram.com/mpaige13/' },
+    ])
+    expect(answers[0].sources.profiles.map((profile) => profile.handle)).toEqual(['fathom.video'])
   })
 
   it('gives each count its numbers and each comment the link of its post', async () => {
