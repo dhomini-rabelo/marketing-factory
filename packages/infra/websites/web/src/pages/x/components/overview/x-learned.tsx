@@ -17,6 +17,7 @@ export function XLearned() {
   const { round } = useXRound()
   const [isExpanded, setIsExpanded] = useState(false)
   const conclusions = round.synthesis?.conclusions ?? []
+  const otherConclusions = conclusions.slice(1)
   const allClaims =
     conclusions.length > 0
       ? []
@@ -31,10 +32,15 @@ export function XLearned() {
       ),
   )
 
-  const describeEmpty = () =>
-    allClaims.length > 0
+  const describeEmpty = () => {
+    if (conclusions.length > 0) {
+      return 'A única conclusão da síntese está no alto do capítulo.'
+    }
+
+    return allClaims.length > 0
       ? 'As leituras de cada empresa estão no alto do capítulo.'
       : 'Nenhuma conclusão ou leitura gravada ainda.'
+  }
 
   const describeNote = () => {
     if (conclusions.length > 0) {
@@ -49,11 +55,11 @@ export function XLearned() {
   return (
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-conclusoes" title={TITLE} note={describeNote()}>
-        {conclusions.length === 0 && claims.length === 0 && (
+        {otherConclusions.length === 0 && claims.length === 0 && (
           <p className={X_EMPTY_CARD_CLASS_NAME}>{describeEmpty()}</p>
         )}
         <div className={GRID_CLASS_NAME}>
-          {conclusions
+          {otherConclusions
             .slice(0, isExpanded ? undefined : MAX_CONCLUSIONS)
             .map((conclusion, index) => (
               <XConclusionCard
@@ -81,7 +87,7 @@ export function XLearned() {
           ))}
         </div>
         <ShowMoreButton
-          hiddenCount={Math.max(conclusions.length - MAX_CONCLUSIONS, 0)}
+          hiddenCount={Math.max(otherConclusions.length - MAX_CONCLUSIONS, 0)}
           isExpanded={isExpanded}
           onClick={() => setIsExpanded((current) => !current)}
         />

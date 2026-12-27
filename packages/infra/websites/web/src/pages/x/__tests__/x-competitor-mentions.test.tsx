@@ -16,7 +16,12 @@ import {
 import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildRound,
+  buildStages,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 
 function buildMention(number: number, overrides: Partial<XMention> = {}): XMention {
   return {
@@ -129,7 +134,7 @@ describe('o que falam da empresa, no capítulo Empresas do X', () => {
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.MENTION, url: postUrl(12) }],
     }
-    const synthesis = buildSynthesis({ conclusions: [conclusion] })
+    const synthesis = buildSynthesis({ conclusions: [HEADLINE_CONCLUSION, conclusion] })
     const competitor = buildFoundCompetitor({ mentions })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
     const card = within(await screen.findByRole('article', { name: 'Citam rival' }))

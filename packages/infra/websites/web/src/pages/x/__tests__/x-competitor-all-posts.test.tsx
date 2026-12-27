@@ -17,7 +17,12 @@ import {
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildRound,
+  buildStages,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 import { orderXPosts, XPostOrder } from '@/pages/x/utils/x-all-posts'
 
 const SECTION = 'Todos os posts'
@@ -170,7 +175,7 @@ describe('todos os posts do concorrente no X', () => {
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(1) }],
     }
-    const synthesis = buildSynthesis({ conclusions: [conclusion] })
+    const synthesis = buildSynthesis({ conclusions: [HEADLINE_CONCLUSION, conclusion] })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
       indicators: buildIndicators({ posts: buildAmounts(12) }),
     })

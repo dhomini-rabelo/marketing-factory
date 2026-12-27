@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import type { XEvidence } from '@/api/models/x-round-document'
+import { XChapterLink } from '@/pages/x/components/common/x-chapter-link'
 import { XProofList } from '@/pages/x/components/common/x-proof-list'
-import { type XChapterId, X_CHAPTERS } from '@/pages/x/utils/x-chapters'
+import type { XChapterId } from '@/pages/x/utils/x-chapters'
 
 type XConclusionCardProps = {
   number: number
@@ -43,13 +43,7 @@ export function XConclusionCard({
         </p>
       ))}
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1">
-        <button
-          type="button"
-          className={LINK_CLASS_NAME}
-          onClick={() => scrollToSection(X_CHAPTERS[chapter].anchor)}
-        >
-          ver em {X_CHAPTERS[chapter].label}
-        </button>
+        <XChapterLink chapter={chapter} />
         {count > 0 && (
           <button
             type="button"

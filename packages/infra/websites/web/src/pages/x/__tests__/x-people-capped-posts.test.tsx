@@ -12,7 +12,11 @@ import {
 } from '@/api/models/x-round-document'
 import { buildFoundCompetitor, buildPost, NAME } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildRound,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 
 function buildPersonPost(number: number, about: XPersonPostAbout | null): XRepresentativePost {
   return {
@@ -47,6 +51,7 @@ const other = buildFoundCompetitor({ name: 'Fathom', representatives: [] })
 
 const synthesis = buildSynthesis({
   conclusions: [
+    HEADLINE_CONCLUSION,
     {
       title: 'Conclusão com prova',
       support: 'Apoio',

@@ -17,7 +17,12 @@ import {
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildRound,
+  buildStages,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const SECTION = 'O que o público responde'
@@ -137,7 +142,7 @@ describe('o que o público responde no X', () => {
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.INDICATOR, key }],
     }
-    const synthesis = buildSynthesis({ conclusions: [conclusion] })
+    const synthesis = buildSynthesis({ conclusions: [HEADLINE_CONCLUSION, conclusion] })
     const competitor = buildFoundCompetitor({ signals: SIGNALS })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })], {
       indicators: buildIndicators({ indicators: INDICATORS }),

@@ -1,4 +1,9 @@
-import type { XSynthesisDocument } from '@/api/models/x-round-document'
+import {
+  XCertainty,
+  type XConclusion,
+  XConclusionChapter,
+  type XSynthesisDocument,
+} from '@/api/models/x-round-document'
 import {
   type XRound,
   type XRoundSummary,
@@ -116,6 +121,16 @@ export function buildRound(overrides: Partial<XRound> = {}): XRound {
     synthesis: null,
     ...overrides,
   }
+}
+
+export const HEADLINE_CONCLUSION: XConclusion = {
+  title: 'Conclusão do alto do capítulo',
+  support: 'Apoio do alto',
+  chapter: XConclusionChapter.POSTS,
+  certainty: XCertainty.MEDIUM,
+  certaintyReason: 'Amostra pequena',
+  limit: 'Limite do alto',
+  evidence: [],
 }
 
 export function buildSynthesis(overrides: Partial<XSynthesisDocument> = {}): XSynthesisDocument {

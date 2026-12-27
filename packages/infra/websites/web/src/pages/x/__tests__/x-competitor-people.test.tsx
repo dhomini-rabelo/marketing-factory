@@ -22,6 +22,7 @@ import { buildFoundCompetitor, NAME, postUrl } from '@/pages/x/__tests__/x-compe
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import {
+  HEADLINE_CONCLUSION,
   buildIndicator,
   buildRound,
   buildStages,
@@ -488,7 +489,7 @@ describe('quem fala pela empresa no X', () => {
       limit: 'Amostra pequena',
       evidence: [{ kind: XEvidenceKind.POST, url: postUrl(11) }],
     }
-    const synthesis = buildSynthesis({ conclusions: [conclusion] })
+    const synthesis = buildSynthesis({ conclusions: [HEADLINE_CONCLUSION, conclusion] })
     const { user } = renderXRounds([buildRound({ competitors: [competitor], synthesis })])
 
     const card = within(await screen.findByRole('article', { name: 'Pessoas falam' }))

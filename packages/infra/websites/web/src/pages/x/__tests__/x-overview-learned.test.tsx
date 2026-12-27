@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe('X overview: conclusions', () => {
   it('shows six numbered conclusions and keeps the others one click away', async () => {
-    const titles = ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+    const titles = ['Abertura', 'A', 'B', 'C', 'D', 'E', 'F', 'G']
     const section = await renderSynthesis({ conclusions: titles.map(buildConclusion) })
 
     expect(within(section).getAllByRole('article')).toHaveLength(6)
@@ -64,15 +64,40 @@ describe('X overview: conclusions', () => {
     expect(within(section).getAllByRole('article')).toHaveLength(7)
   })
 
+  it('does not repeat the conclusion that already answers at the top of the chapter', async () => {
+    const section = await renderSynthesis({ conclusions: ['A', 'B'].map(buildConclusion) })
+    const overview = screen.getByRole('region', { name: 'Visão geral' })
+
+    expect(within(overview).getAllByText('A')).toHaveLength(1)
+    expect(within(overview).getAllByText('Apoio de A')).toHaveLength(1)
+    expect(within(section).queryByRole('article', { name: 'A' })).not.toBeInTheDocument()
+    expect(within(section).getByRole('article', { name: 'B' })).toBeInTheDocument()
+  })
+
   it('opens the proofs of a conclusion and goes to its chapter', async () => {
     const scrollIntoView = vi.fn()
     Element.prototype.scrollIntoView = scrollIntoView
-    const section = await renderSynthesis({ conclusions: [buildConclusion('A')] })
+    const section = await renderSynthesis({ conclusions: ['A', 'B'].map(buildConclusion) })
 
     await userEvent.click(within(section).getByRole('button', { name: '1 prova' }))
     await userEvent.click(within(section).getByRole('button', { name: 'ver em O que publicam' }))
 
     expect(within(section).getByRole('list', { name: 'Provas' })).toBeVisible()
+    expect(scrollIntoView).toHaveBeenCalled()
+  })
+
+  it('keeps the proofs and the way to the chapter when there is a single conclusion', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const section = await renderSynthesis({ conclusions: [buildConclusion('A')] })
+    const overview = screen.getByRole('region', { name: 'Visão geral' })
+
+    expect(within(section).queryByRole('article')).not.toBeInTheDocument()
+    expect(section).toHaveTextContent('A única conclusão da síntese está no alto do capítulo.')
+    await userEvent.click(within(overview).getByRole('button', { name: 'Ver 1 prova' }))
+    await userEvent.click(within(overview).getByRole('button', { name: 'ver em O que publicam' }))
+
+    expect(within(overview).getByRole('list', { name: 'Provas' })).toBeVisible()
     expect(scrollIntoView).toHaveBeenCalled()
   })
 

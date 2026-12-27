@@ -28,7 +28,12 @@ import {
 } from '@/pages/x/__tests__/x-creators-fixtures'
 import { buildReadingCompany } from '@/pages/x/__tests__/x-mention-reading-setup'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildIndicator, buildRound, buildSynthesis } from '@/pages/x/__tests__/x-util-fixtures'
+import {
+  HEADLINE_CONCLUSION,
+  buildIndicator,
+  buildRound,
+  buildSynthesis,
+} from '@/pages/x/__tests__/x-util-fixtures'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const OTHER_COMPANY = 'Fathom'
@@ -188,6 +193,7 @@ const indicator = (key: string): XEvidence => ({
 async function openProof(evidence: XEvidence) {
   const synthesis = buildSynthesis({
     conclusions: [
+      HEADLINE_CONCLUSION,
       {
         title: 'Conclusão com prova',
         support: 'Apoio',

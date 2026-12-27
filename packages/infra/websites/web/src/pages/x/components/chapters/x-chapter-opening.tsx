@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { XConclusion } from '@/api/models/x-round-document'
 import { ChapterOpeningCard } from '@/layout/components/research/chapter-opening-card'
 import type { ChapterPartLink } from '@/layout/utils/research/research-scope'
+import { XChapterLink } from '@/pages/x/components/common/x-chapter-link'
 import { XDetails } from '@/pages/x/components/common/x-details'
 import { XProofList } from '@/pages/x/components/common/x-proof-list'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -33,7 +34,12 @@ function listConclusions(id: XChapterId, conclusions: XConclusion[]): XConclusio
   return conclusions.filter((conclusion) => conclusion.chapter === chapter).slice(0, 2)
 }
 
-function XConclusionAnswer({ conclusion }: { conclusion: XConclusion }) {
+type XConclusionAnswerProps = {
+  conclusion: XConclusion
+  linksToChapter: boolean
+}
+
+function XConclusionAnswer({ conclusion, linksToChapter }: XConclusionAnswerProps) {
   const [areProofsOpen, setAreProofsOpen] = useState(false)
   const count = conclusion.evidence.length
 
@@ -45,16 +51,19 @@ function XConclusionAnswer({ conclusion }: { conclusion: XConclusion }) {
         Certeza {X_CERTAINTY_LABELS[conclusion.certainty]}. {conclusion.certaintyReason}
       </p>
       <p className="text-[12.5px] text-ink-2">Limite: {conclusion.limit}</p>
-      {count > 0 && (
-        <button
-          type="button"
-          aria-expanded={areProofsOpen}
-          className="justify-self-start text-[12.5px] font-semibold text-brand"
-          onClick={() => setAreProofsOpen((isOpen) => !isOpen)}
-        >
-          Ver {count} {count === 1 ? 'prova' : 'provas'}
-        </button>
-      )}
+      <div className="flex flex-wrap gap-x-4 gap-y-1">
+        {linksToChapter && <XChapterLink chapter={conclusion.chapter} />}
+        {count > 0 && (
+          <button
+            type="button"
+            aria-expanded={areProofsOpen}
+            className="text-[12.5px] font-semibold text-brand"
+            onClick={() => setAreProofsOpen((isOpen) => !isOpen)}
+          >
+            Ver {count} {count === 1 ? 'prova' : 'provas'}
+          </button>
+        )}
+      </div>
       {areProofsOpen && <XProofList evidence={conclusion.evidence} />}
     </div>
   )
@@ -121,7 +130,11 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
         <p className="text-[13px] font-semibold text-ink-2">Empresa lida: {readCompanyName}</p>
       )}
       {conclusions.map((conclusion, index) => (
-        <XConclusionAnswer key={index} conclusion={conclusion} />
+        <XConclusionAnswer
+          key={index}
+          conclusion={conclusion}
+          linksToChapter={id === 'overview'}
+        />
       ))}
       {claims.length > 0 && (
         <XClaimAnswers
