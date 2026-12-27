@@ -29,6 +29,13 @@ const BRAND_A = 'Marca A (exemplo)'
 const BRAND_B = 'Marca B (exemplo)'
 const BRAND_C = 'Marca C (exemplo)'
 
+export const CREATOR_PROFILE_ITEMS: Record<string, number> = {
+  'exemplo.criador1': 37,
+  'exemplo.criador2': 38,
+  'exemplo.criador3': 39,
+  'exemplo.criador7': 40,
+}
+
 const SEARCH_ITEMS = [
   {
     item: 7,
@@ -228,13 +235,15 @@ function buildSearchPost(video: number): TiktokPost {
   const insideItems = INSIDE_VIDEOS.flatMap((inside, index) =>
     inside.video === video ? [FIRST_INSIDE_ITEM + index] : [],
   )
+  const profileItem = CREATOR_PROFILE_ITEMS[account]
+  const profileItems = profileItem === undefined ? [] : [profileItem]
 
   return {
     videoId,
     account,
     kind: TiktokPostKind.VIDEO,
     url: `https://www.tiktok.com/@${account}/video/${videoId}`,
-    seenIn: [...searchItems, ...insideItems],
+    seenIn: [...searchItems, ...insideItems, ...profileItems],
     views: String(1200 + video * 340),
     viewsItem: searchItems[0],
     caption: `Vídeo de exemplo ${video}`,

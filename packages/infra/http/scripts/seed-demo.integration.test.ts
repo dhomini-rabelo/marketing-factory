@@ -610,6 +610,7 @@ describe('seed-demo script', () => {
         expect(round.missingQueries).toHaveLength(41)
         expect(round.data.tiktokPages?.posts).toHaveLength(193)
         expect(round.data.tiktokPages?.profiles).toHaveLength(6)
+        expect(round.data.tiktokPages?.profiles.filter((profile) => 'creator' in profile.owner)).toEqual([])
         expect(Buffer.byteLength(JSON.stringify(round.data))).toBeLessThan(BODY_LIMIT_BYTES)
         expect(round.data.summary.conclusions).toContainEqual(
           expect.objectContaining({
@@ -705,7 +706,8 @@ describe('seed-demo script', () => {
         const { data } = await readRound(projectId, rounds[0].id)
 
         const pages = data.tiktokPages
-        expect(pages?.profiles.map((profile) => profile.owner)).toEqual([
+        const brandProfiles = pages?.profiles.filter((profile) => 'brand' in profile.owner)
+        expect(brandProfiles?.map((profile) => profile.owner)).toEqual([
           { brand: 'Marca A (exemplo)' },
           { brand: 'Marca B (exemplo)' },
           { brand: 'Marca C (exemplo)' },
@@ -714,6 +716,39 @@ describe('seed-demo script', () => {
         expect(pages?.pages[1].source).toBe('pasted-links')
         const postsPerItem = [1, 2, 3, 4].map((item) => pages?.posts.filter((post) => post.seenIn.includes(item)).length)
         expect(postsPerItem).toEqual([20, 3, 0, 4])
+      })
+
+      it('saves invented creator profiles and the posts read from them with --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const study = data.tiktokPages
+        const creators = (study?.profiles ?? []).filter((profile) => 'creator' in profile.owner)
+        expect(creators.map((profile) => [profile.item, profile.account, profile.followers, profile.videoTotal])).toEqual([
+          [37, 'exemplo.criador1', '48.2K', undefined],
+          [38, 'exemplo.criador2', '126.4K', undefined],
+          [39, 'exemplo.criador3', '9120', 1],
+          [40, 'exemplo.criador7', { missing: 'a página não mostrou o número' }, undefined],
+        ])
+        const readPosts = (item: number) => (study?.posts ?? []).filter((post) => post.seenIn.includes(item))
+        expect(creators.map(({ item }) => readPosts(item).length)).toEqual([14, 6, 1, 2])
+        expect(creators.filter(({ item, account }) => readPosts(item).some((post) => post.account !== account))).toEqual([])
+        const readAt = Date.parse('2026-12-24T00:10:00-03:00') / 1000
+        const countSince = (item: number, days: number) =>
+          readPosts(item).filter((post) => Number(BigInt(post.videoId) >> 32n) >= readAt - days * 86400).length
+        expect([countSince(37, 28), countSince(37, 84), countSince(38, 28), countSince(39, 84)]).toEqual([5, 13, 5, 0])
+        expect(readPosts(38).filter((post) => post.views === '15.3K')).toHaveLength(1)
+        expect(readPosts(40).filter((post) => post.viewsItem === undefined)).toHaveLength(1)
+        expect(data.queries.filter((query) => query.number >= 37 && query.number <= 41)).toEqual([
+          ...[37, 38, 39, 40].map((number) => ({ number, status: 'done', reason: null })),
+          { number: 41, status: 'notSeen', reason: 'a página não abriu' },
+        ])
+        expect(
+          data.creators.fromTool.map((creator) => [creator.handle, creator.evidence.origin, creator.reason.slice(0, 8)]),
+        ).toEqual(
+          ['exemplo.criador1', 'exemplo.criador2', 'exemplo.criador4'].map((handle) => [handle, 'example', 'Exemplo:']),
+        )
       })
 
       it('saves invented brand searches and the videos they found with --tiktok-paginas-bordas', async () => {
@@ -895,11 +930,11 @@ describe('seed-demo script', () => {
         const { data } = await readRound(projectId, rounds[0].id)
 
         expect(data.notCollected).toEqual([
-          { item: 'Perfis de criadores e anúncios da tl;dv', reason: 'não coletados nesta rodada' },
+          { item: 'Anúncios da tl;dv', reason: 'não coletados nesta rodada' },
         ])
-        expect(data.web.notSearched[0].item).toBe('Perfis de criadores no TikTok')
+        expect(data.web.notSearched[0].item).toBe('Perfis de criadores no TikTok além dos 4 salvos nesta rodada')
         expect(data.summary.opening?.certaintyReason).toContain(
-          'só foram lidos perfis de marcas, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.',
+          'só foram lidos perfis de marcas e de criadores, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.',
         )
         expect(data.opportunities.opening?.certaintyReason).toBe(
           'A dor existir não prova que falte vídeo sobre ela, e a coluna de conteúdo conta só os vídeos e anúncios de exemplo desta rodada.',

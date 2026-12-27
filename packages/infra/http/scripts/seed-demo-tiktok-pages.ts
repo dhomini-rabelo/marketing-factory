@@ -19,6 +19,7 @@ import {
   TiktokStatementKind,
 } from '@domain/competitor-analysis'
 import { buildExampleAdQueries, buildExampleAds, buildExampleCategoryPages } from './seed-demo-tiktok-category'
+import { buildExampleCreatorPages } from './seed-demo-tiktok-creators'
 import { buildExampleSearchPages, buildVideoId } from './seed-demo-tiktok-ugc'
 
 const PAGES_POSTS_PATH = fileURLToPath(new URL('./fixtures/tiktok/pages-posts.json', import.meta.url))
@@ -78,11 +79,11 @@ const NOT_COLLECTED: TiktokRoundData['notCollected'] = [
 type Unknown = TiktokChapterOpening['unknowns'][number]
 
 const EXAMPLE_NOT_COLLECTED: TiktokRoundData['notCollected'] = [
-  { item: 'Perfis de criadores e anúncios da tl;dv', reason: 'não coletados nesta rodada' },
+  { item: 'Anúncios da tl;dv', reason: 'não coletados nesta rodada' },
 ]
 const EXAMPLE_SUMMARY_CERTAINTY_ENDING =
-  'Do TikTok, só foram lidos perfis de marcas, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.'
-const EXAMPLE_NOT_SEARCHED_ITEM = 'Perfis de criadores no TikTok'
+  'Do TikTok, só foram lidos perfis de marcas e de criadores, buscas de marcas e da categoria, vídeos por dentro, anúncios de exemplo e temas do Creator Search Insights.'
+const EXAMPLE_NOT_SEARCHED_ITEM = 'Perfis de criadores no TikTok além dos 4 salvos nesta rodada'
 const EXAMPLE_ABROAD_SUGGESTS =
   'O que aparece em cena neste mercado vem dos vídeos descritos por terceiros. Os 3 vídeos vistos por dentro e o anúncio desta rodada são de exemplo, inventados.'
 const EXAMPLE_BRAZIL_CANNOT_CONCLUDE =
@@ -765,6 +766,7 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
   const base = rewriteExampleTexts(buildVersionTwoRound(round))
   const searchPages = buildExampleSearchPages(PAGES_READ_AT)
   const categoryPages = buildExampleCategoryPages(PAGES_READ_AT)
+  const creatorPages = buildExampleCreatorPages(PAGES_READ_AT)
   const profilePages = EXAMPLE_BRAND_PROFILES.map(({ item, account }) =>
     item === 2
       ? { item, source: TiktokPageSource.PASTED_LINKS, readAt: PAGES_READ_AT }
@@ -776,11 +778,18 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
   return {
     ...base,
     ...addExampleAnnotations(base, round, insideVideos),
-    queries: [...base.queries, ...searchPages.queries, ...categoryPages.queries, ...buildExampleAdQueries()],
+    creators: { ...base.creators, fromTool: creatorPages.fromTool },
+    queries: [
+      ...base.queries,
+      ...searchPages.queries,
+      ...categoryPages.queries,
+      ...creatorPages.queries,
+      ...buildExampleAdQueries(),
+    ],
     tiktokPages: {
-      pages: [...profilePages, ...searchPages.pages, ...categoryPages.pages],
-      profiles: EXAMPLE_BRAND_PROFILES,
-      posts: [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts],
+      pages: [...profilePages, ...searchPages.pages, ...categoryPages.pages, ...creatorPages.pages],
+      profiles: [...EXAMPLE_BRAND_PROFILES, ...creatorPages.profiles],
+      posts: [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts, ...creatorPages.posts],
       searches: [...searchPages.searches, ...categoryPages.searches],
       insideVideos,
     },
