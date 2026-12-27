@@ -1,3 +1,10 @@
+import { openEnclosingDetails } from '@/layout/utils/open-enclosing-details'
+
 export function scrollToSection(sectionId: string) {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const section = document.getElementById(sectionId)
+
+  if (section === null) return
+
+  openEnclosingDetails(section)
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
