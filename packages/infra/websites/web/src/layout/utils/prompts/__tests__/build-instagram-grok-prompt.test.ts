@@ -119,6 +119,14 @@ describe('instagram grok prompt', () => {
     expect(prompt).not.toContain('Responda continue para a próxima')
   })
 
+  it('repeats the date of the first pasted block in the next blocks', () => {
+    for (const current of [null, collection]) {
+      const prompt = buildInstagramGrokPrompt({ ...input, collection: current })
+
+      expect(prompt).toContain('a data da linha coleta: é a mesma do primeiro bloco colado')
+    }
+  })
+
   it('carries the example body of the session', () => {
     const prompt = buildInstagramGrokPrompt({ ...input, collection })
     const example = buildInstagramSessionExample({

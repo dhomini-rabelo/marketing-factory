@@ -184,7 +184,7 @@ export function buildInstagramGrokPrompt(input: InstagramPromptInput): string {
     `OBJETIVO
 Juntar, por tema, os links de posts reais e os números que só aparecem com login: a aba de vídeos das sete contas e de criadores, as marcações das marcas e as hashtags de 24 temas (gravar, transcrever e resumir reuniões e assuntos vizinhos). Quem abre os posts, assiste aos vídeos, confirma o tema, lê os comentários e escreve a análise é o Claude, depois.`,
     `ENTRADAS
-Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: a sessão é a seguinte à do último bloco e a aprovação de contas e hashtags já foi feita, sem perguntar de novo; não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave no app o que ainda não estiver lá.`,
+Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: a sessão é a seguinte à do último bloco, a data da linha coleta: é a mesma do primeiro bloco colado (não a de hoje) e a aprovação de contas e hashtags já foi feita, sem perguntar de novo; não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave no app o que ainda não estiver lá.`,
     INSTAGRAM_OLD_PROMPT_RULES,
     buildInstagramCollectionOpening({
       ...input,
