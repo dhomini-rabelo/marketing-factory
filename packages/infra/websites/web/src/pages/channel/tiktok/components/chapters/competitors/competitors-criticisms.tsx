@@ -1,24 +1,15 @@
 import { CompetitorsSources } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sources'
-import { isSameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/brands'
 import { describeSearchOnly } from '@/pages/channel/tiktok/components/chapters/competitors/utils/describe-search-only'
+import { listRepeatedCriticisms } from '@/pages/channel/tiktok/components/chapters/competitors/utils/list-repeated-criticisms'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { describeWebAbsence, NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
-const MINIMUM_BRANDS = 3
-
 export function CompetitorsCriticisms() {
   const { round } = useTiktokRound()
-  const repeated = round.data.competitors.criticisms
-    .map((entry) => ({
-      ...entry,
-      brands: entry.brands.filter(
-        (name, index) => entry.brands.findIndex((other) => isSameBrand(other, name)) === index,
-      ),
-    }))
-    .filter(({ brands }) => brands.length >= MINIMUM_BRANDS)
+  const repeated = listRepeatedCriticisms(round.data.competitors.criticisms)
   const { state, actions } = useCappedItems(repeated)
   const absence = describeWebAbsence(round)
   const items = state.visibleItems.map((entry) => ({ ...entry, searchOnly: describeSearchOnly(entry.evidences) }))

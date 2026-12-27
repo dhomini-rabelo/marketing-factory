@@ -1,3 +1,5 @@
+import { cn } from '@/layout/utils/styles'
+import { TIMELINE_COLUMNS_CLASS_NAME } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-class-names'
 import { CompetitorsWeekBars } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-week-bars'
 import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
 import { summarizeReadWeeks } from '@/pages/channel/tiktok/components/chapters/competitors/utils/summarize-read-weeks'
@@ -11,7 +13,7 @@ export function CompetitorsTimelineRow({ row, highestCount }: CompetitorsTimelin
   const readTotal = weeklyCounts && summarizeReadWeeks(weeklyCounts)
 
   return (
-    <li className="grid grid-cols-[96px_minmax(0,1fr)_72px] items-end gap-2">
+    <li className={cn(TIMELINE_COLUMNS_CLASS_NAME, 'items-end')}>
       <span className="grid text-[13px] font-bold">
         {brand.brand}
         {isUnconfirmedAccount(brand) && (

@@ -1,4 +1,5 @@
 import { CompetitorsWeekdays } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-weekdays'
+import { describeLeftOutDays } from '@/pages/channel/tiktok/components/chapters/competitors/utils/describe-weekdays'
 import {
   describeRhythm,
   isWithoutReadVideos,
@@ -32,6 +33,7 @@ export function CompetitorsBrandRhythm({ brand, measured }: CompetitorsBrandRhyt
           brand={brand}
           weekdays={countWeekdays(measured.reading)}
           period={findWeekdayPeriod(measured.reading)}
+          leftOut={describeLeftOutDays(measured.reading)}
         />
       )}
     </div>

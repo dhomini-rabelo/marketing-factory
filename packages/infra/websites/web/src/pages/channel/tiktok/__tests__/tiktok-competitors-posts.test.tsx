@@ -637,6 +637,19 @@ function makePostsWithViews(total: number, views: TiktokPost['views'] = '1500') 
   )
 }
 
+let themedPostCount = 0
+
+function makeThemedPosts(theme: string, total: number, views: TiktokPost['views']) {
+  return Array.from({ length: total }, () => {
+    themedPostCount += 1
+
+    return makePost(`2026-10-01T12:00:${String(themedPostCount).padStart(2, '0')}-03:00`, {
+      views,
+      theme: { text: theme, kind: TiktokStatementKind.HYPOTHESIS },
+    })
+  })
+}
+
 describe('competitors most viewed, themes and formats', () => {
   it('shows the five most viewed and the videos three times the median or more', () => {
     renderChapter()
@@ -756,7 +769,7 @@ describe('competitors most viewed, themes and formats', () => {
 
     expect(
       screen.getByText(
-        'O tema com a maior mediana é “Produtividade”: 9.000 visualizações, sobre 1 vídeo com visualização.',
+        'O tema mais postado é “Produtividade”, com 3 vídeos; nenhum tema tem 3 vídeos com visualização.',
       ),
     ).toBeInTheDocument()
 
@@ -764,6 +777,51 @@ describe('competitors most viewed, themes and formats', () => {
     const [, row] = within(table).getAllByRole('row')
 
     expect(row).toHaveTextContent('3 de 39.0002 sem visualização, fora da conta')
+  })
+
+  it('names in the sentence only a theme with three videos with views', () => {
+    const posts = [
+      ...makeThemedPosts('Produtividade', 1, '9000'),
+      ...makeThemedPosts('Reuniões', 3, '900'),
+    ]
+
+    renderPosts(posts)
+
+    expect(
+      screen.getByText(
+        'O tema com a maior mediana é “Reuniões”: 900 visualizações em 3 vídeos.',
+      ),
+    ).toBeInTheDocument()
+
+    const table = screen.getByRole('table', { name: 'Temas dos vídeos' })
+
+    expect(table).toHaveTextContent('Produtividade1 de 49.000')
+  })
+
+  it('says how many videos with views stayed behind the theme of the sentence', () => {
+    renderPosts([
+      ...makeThemedPosts('Reuniões', 3, '900'),
+      ...makeThemedPosts('Reuniões', 1, { missing: 'a página não mostrou' }),
+    ])
+
+    expect(
+      screen.getByText(
+        'O tema com a maior mediana é “Reuniões”: 900 visualizações, sobre 3 vídeos com visualização.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('names every theme tied as the most posted when none has three videos with views', () => {
+    renderPosts([
+      ...makeThemedPosts('Reuniões', 2, '900'),
+      ...makeThemedPosts('Vendas', 2, '100'),
+    ])
+
+    expect(
+      screen.getByText(
+        'Os temas mais postados são “Reuniões” e “Vendas”, com 2 vídeos cada; nenhum tema tem 3 vídeos com visualização.',
+      ),
+    ).toBeInTheDocument()
   })
 
   it('says that nothing was classified and that there are no views instead of empty tables', () => {

@@ -1,3 +1,5 @@
+import { cn } from '@/layout/utils/styles'
+import { TIMELINE_COLUMNS_CLASS_NAME } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-class-names'
 import { CompetitorsTimelineRow } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-row'
 import { describeRecentPosts } from '@/pages/channel/tiktok/components/chapters/competitors/utils/describe-recent-posts'
 import {
@@ -28,7 +30,7 @@ export function CompetitorsTimeline({ brands }: { brands: BrandReading[] }) {
             <CompetitorsTimelineRow key={row.brand.key} row={row} highestCount={highestCount} />
           ))}
         </ul>
-        <p className="grid grid-cols-[96px_minmax(0,1fr)_72px] gap-2 text-[11px] text-ink-3">
+        <p className={cn(TIMELINE_COLUMNS_CLASS_NAME, 'text-[11px] text-ink-3')}>
           <span />
           <span className="flex justify-between">
             <span>há 52 semanas</span>
