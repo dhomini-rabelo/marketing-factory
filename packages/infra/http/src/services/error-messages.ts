@@ -118,6 +118,10 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} is above what the sources allow, one owner only allows low`
   }
 
+  if (issue.code === CompetitorAnalysisErrorCode.VALUE_NOT_ALLOWED) {
+    return `${issue.field} must be null here`
+  }
+
   if (issue.code === FieldErrorCode.INVALID_TITLE) {
     return `${issue.field} must contain letters or numbers`
   }

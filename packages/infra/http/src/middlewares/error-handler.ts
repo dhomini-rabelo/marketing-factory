@@ -2,6 +2,7 @@ import type { NextFunction, Request, Response } from 'express'
 import { ZodError } from 'zod'
 import { DangerErrors, DomainError } from '@domain/base'
 import {
+  InstagramAnswerAlreadySavedError,
   InstagramBlockMismatchError,
   InstagramBlockTruncatedError,
   InstagramCollectionAlreadyOpenError,
@@ -104,6 +105,15 @@ export function errorHandler(
           code: 'ALREADY_SAVED',
           message: `${field} already holds another value`,
         })),
+      },
+    })
+  }
+
+  if (error instanceof InstagramAnswerAlreadySavedError) {
+    return sendError(response, HttpStatus.CONFLICT, {
+      error: {
+        code: 'ANSWER_ALREADY_SAVED',
+        message: `Nothing was saved because question ${error.questionId} already has a conclusion, send it as answered or partial`,
       },
     })
   }
