@@ -1,7 +1,13 @@
 import {
+  InstagramAnswer,
+  InstagramAnswerState,
+} from '@domain/competitor-analysis/enterprise/entities/instagram-answer'
+import {
   INSTAGRAM_PAGE_LIMITS,
+  InstagramCollectionStatus,
   InstagramStepStatus,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
+import { INSTAGRAM_QUESTION_IDS } from '@domain/competitor-analysis/enterprise/entities/instagram-question'
 import {
   InstagramMissingPart,
   InstagramPlace,
@@ -19,6 +25,7 @@ export type InstagramStepProgress = {
 export type InstagramPageUsage = { used: number; limit: number }
 
 export type InstagramCollectionUsage = {
+  status: InstagramCollectionStatus
   steps: InstagramStepProgress[]
   pages: {
     grok: InstagramPageUsage
@@ -30,26 +37,27 @@ export type InstagramCollectionUsage = {
 const GROK_STEP = 1
 const CLAUDE_STEP = 2
 
-export const INSTAGRAM_UNSAVED_ANSWERS: InstagramMissingPart = {
-  part: 'respostas',
-  reason: 'as respostas ainda não têm onde ser gravadas',
-}
-
 export function checkInstagramCollection({
   sessions,
   pages,
+  answers,
 }: {
   sessions: InstagramSession[]
   pages: InstagramSessionPage[]
+  answers: InstagramAnswer[]
 }): InstagramCollectionUsage {
   const usage = countPages(pages)
   const areGrokPagesOver = usage.grok.used >= usage.grok.limit
 
+  const steps = [
+    checkGrokStep({ sessions: selectStep(sessions, GROK_STEP), areGrokPagesOver }),
+    checkClaudeStep({ sessions: selectStep(sessions, CLAUDE_STEP), answers }),
+  ]
+  const isComplete = steps.every((step) => step.status === InstagramStepStatus.DONE)
+
   return {
-    steps: [
-      checkGrokStep({ sessions: selectStep(sessions, GROK_STEP), areGrokPagesOver }),
-      checkClaudeStep(selectStep(sessions, CLAUDE_STEP)),
-    ],
+    status: isComplete ? InstagramCollectionStatus.COMPLETE : InstagramCollectionStatus.PARTIAL,
+    steps,
     pages: usage,
   }
 }
@@ -104,14 +112,47 @@ function checkGrokStep({
   return { ...progress, status: isDone ? InstagramStepStatus.DONE : InstagramStepStatus.HALF }
 }
 
-function checkClaudeStep(sessions: InstagramSession[]): InstagramStepProgress {
+function checkClaudeStep({
+  sessions,
+  answers,
+}: {
+  sessions: InstagramSession[]
+  answers: InstagramAnswer[]
+}): InstagramStepProgress {
   const delivered = findLatestDelivery(sessions)?.missing ?? []
-  const hasSessions = sessions.length > 0
+  const openQuestionIds = listOpenQuestionIds(answers)
+  const missing =
+    openQuestionIds.length === 0
+      ? delivered
+      : [...delivered, describeOpenQuestions(openQuestionIds)]
+  const progress = { step: CLAUDE_STEP, sessions: sessions.length, missing }
 
+  if (sessions.length === 0) {
+    return { ...progress, status: InstagramStepStatus.NOT_STARTED }
+  }
+
+  const isDone = missing.length === 0
+
+  return { ...progress, status: isDone ? InstagramStepStatus.DONE : InstagramStepStatus.HALF }
+}
+
+function listOpenQuestionIds(answers: InstagramAnswer[]): string[] {
+  const settledIds = new Set(
+    answers.filter((answer) => !awaitsClaudeStep(answer)).map((answer) => answer.questionId),
+  )
+
+  return INSTAGRAM_QUESTION_IDS.filter((questionId) => !settledIds.has(questionId))
+}
+
+function awaitsClaudeStep(answer: InstagramAnswer): boolean {
+  const isUnanswered = answer.state === InstagramAnswerState.UNANSWERED
+
+  return isUnanswered && answer.unanswered.some((item) => item.step === CLAUDE_STEP)
+}
+
+function describeOpenQuestions(questionIds: string[]): InstagramMissingPart {
   return {
-    step: CLAUDE_STEP,
-    status: hasSessions ? InstagramStepStatus.HALF : InstagramStepStatus.NOT_STARTED,
-    sessions: sessions.length,
-    missing: [...delivered, INSTAGRAM_UNSAVED_ANSWERS],
+    part: 'respostas',
+    reason: `perguntas sem resposta gravada ou que esperam esta etapa: ${questionIds.join(', ')}`,
   }
 }

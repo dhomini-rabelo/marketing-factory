@@ -1,15 +1,29 @@
 import { describe, expect, it } from 'vitest'
+import { makeInstagramAnswer } from '@domain/competitor-analysis/application/__tests__/factories/instagram-answer'
 import {
   makeInstagramSession,
   makeInstagramSessionPage,
 } from '@domain/competitor-analysis/application/__tests__/factories/instagram-session'
 import { checkInstagramCollection } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
+import { InstagramAnswerState } from '@domain/competitor-analysis/enterprise/entities/instagram-answer'
+import { INSTAGRAM_QUESTION_IDS } from '@domain/competitor-analysis/enterprise/entities/instagram-question'
 import { InstagramPlace } from '@domain/competitor-analysis/enterprise/entities/instagram-session'
 
-const UNSAVED_ANSWERS = {
+const missingAnswers = (questionIds: string[]) => ({
   part: 'respostas',
-  reason: 'as respostas ainda não têm onde ser gravadas',
-}
+  reason: `perguntas sem resposta gravada ou que esperam esta etapa: ${questionIds.join(', ')}`,
+})
+const ALL_ANSWERS_MISSING = missingAnswers(INSTAGRAM_QUESTION_IDS)
+const answers = INSTAGRAM_QUESTION_IDS.map((questionId) => makeInstagramAnswer({ questionId }))
+const answersWithUnanswered = (step: 1 | 2 | null) => [
+  ...answers.slice(1),
+  makeInstagramAnswer({
+    questionId: '1.1',
+    state: InstagramAnswerState.UNANSWERED,
+    unanswered: [{ item: 'preço', reason: 'nenhuma página lida', step }],
+  }),
+]
+const bothSteps = [makeInstagramSession(), makeInstagramSession({ step: 2 })]
 const MISSING_HASHTAGS = [{ part: 'hashtags', reason: 'faltam 36' }]
 
 const makePages = (input: { total: number; step?: number; place?: InstagramPlace }) =>
@@ -23,11 +37,15 @@ const makePages = (input: { total: number; step?: number; place?: InstagramPlace
 
 describe('checkInstagramCollection', () => {
   it('leaves both steps not started without sessions', () => {
-    const { steps, pages } = checkInstagramCollection({ sessions: [], pages: [] })
+    const { steps, pages } = checkInstagramCollection({
+      sessions: [],
+      pages: [],
+      answers: [],
+    })
 
     expect(steps).toEqual([
       { step: 1, status: 'not-started', sessions: 0, missing: [] },
-      { step: 2, status: 'not-started', sessions: 0, missing: [UNSAVED_ANSWERS] },
+      { step: 2, status: 'not-started', sessions: 0, missing: [ALL_ANSWERS_MISSING] },
     ])
     expect(pages).toEqual({
       grok: { used: 0, limit: 120 },
@@ -44,6 +62,7 @@ describe('checkInstagramCollection', () => {
         ...makePages({ total: 2, step: 2 }),
         ...makePages({ total: 4, step: 2, place: InstagramPlace.EXTERNAL }),
       ],
+      answers: [],
     })
 
     expect(pages.grok.used).toBe(3)
@@ -58,6 +77,7 @@ describe('checkInstagramCollection', () => {
         makeInstagramSession({ number: 2, latestReadAt: new Date('2026-12-27T10:00:00Z') }),
       ],
       pages: [],
+      answers: [],
     })
 
     expect(steps[0]).toEqual({ step: 1, status: 'done', sessions: 2, missing: [] })
@@ -74,6 +94,7 @@ describe('checkInstagramCollection', () => {
         makeInstagramSession({ number: 2 }),
       ],
       pages: [],
+      answers: [],
     })
 
     expect(steps[0]).toEqual({ step: 1, status: 'half', sessions: 2, missing: MISSING_HASHTAGS })
@@ -87,30 +108,70 @@ describe('checkInstagramCollection', () => {
     const { steps, pages } = checkInstagramCollection({
       sessions: [makeInstagramSession({ missing: MISSING_HASHTAGS })],
       pages: makePages({ total: testCase.total }),
+      answers: [],
     })
 
     expect(steps[0]).toMatchObject({ status: testCase.status, missing: MISSING_HASHTAGS })
     expect(pages.grok).toEqual({ used: testCase.total, limit: 120 })
   })
 
-  it('never finishes the second step and always says that the answers have no place', () => {
+  it.each([
+    { total: 0, status: 'half', missing: [ALL_ANSWERS_MISSING] },
+    { total: 26, status: 'half', missing: [missingAnswers(['7.3'])] },
+    { total: 27, status: 'done', missing: [] },
+  ])('with $total saved answers, the second step is $status', (testCase) => {
     const { steps } = checkInstagramCollection({
       sessions: [makeInstagramSession({ step: 2 })],
       pages: [],
+      answers: answers.slice(0, testCase.total),
     })
 
-    expect(steps).toEqual([
-      { step: 1, status: 'not-started', sessions: 0, missing: [] },
-      { step: 2, status: 'half', sessions: 1, missing: [UNSAVED_ANSWERS] },
-    ])
+    expect(steps[1]).toEqual({
+      step: 2,
+      status: testCase.status,
+      sessions: 1,
+      missing: testCase.missing,
+    })
   })
 
-  it('keeps what the second step reported as missing', () => {
-    const { steps } = checkInstagramCollection({
-      sessions: [makeInstagramSession({ step: 2, missing: MISSING_HASHTAGS })],
+  it('keeps the second step half while an unanswered question waits for it', () => {
+    const { status, steps } = checkInstagramCollection({
+      sessions: bothSteps,
       pages: [],
+      answers: answersWithUnanswered(2),
     })
 
-    expect(steps[1].missing).toEqual([...MISSING_HASHTAGS, UNSAVED_ANSWERS])
+    expect(steps[1]).toMatchObject({ status: 'half', missing: [missingAnswers(['1.1'])] })
+    expect(status).toBe('partial')
+  })
+
+  it.each([{ step: 1 as const }, { step: null }])(
+    'takes an unanswered question of step $step as work done',
+    ({ step }) => {
+      const { steps } = checkInstagramCollection({
+        sessions: bothSteps,
+        pages: [],
+        answers: answersWithUnanswered(step),
+      })
+
+      expect(steps[1]).toMatchObject({ status: 'done', missing: [] })
+    },
+  )
+
+  it('keeps the second step half while its delivery declares something missing', () => {
+    const { status, steps } = checkInstagramCollection({
+      sessions: [makeInstagramSession(), makeInstagramSession({ step: 2, missing: MISSING_HASHTAGS })],
+      pages: [],
+      answers,
+    })
+
+    expect(steps[1]).toMatchObject({ status: 'half', missing: MISSING_HASHTAGS })
+    expect(status).toBe('partial')
+  })
+
+  it('completes the collection when both steps are done', () => {
+    const { status } = checkInstagramCollection({ sessions: bothSteps, pages: [], answers })
+
+    expect(status).toBe('complete')
   })
 })

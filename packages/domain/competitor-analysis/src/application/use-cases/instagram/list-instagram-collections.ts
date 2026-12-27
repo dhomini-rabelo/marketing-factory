@@ -1,5 +1,6 @@
 import { UseCase, createID } from '@domain/base'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
+import { loadInstagramCollectionUsage } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/load-instagram-collection-usage'
 import {
   InstagramCollection,
   InstagramCollectionStatus,
@@ -19,7 +20,10 @@ type Response = { collections: InstagramCollectionSummary[] }
 
 export class ListInstagramCollectionsUseCase implements UseCase<Payload, Response> {
   constructor(
-    private readonly repos: Pick<CompetitorAnalysisRepos, 'project' | 'instagramCollection'>,
+    private readonly repos: Pick<
+      CompetitorAnalysisRepos,
+      'project' | 'instagramCollection' | 'instagramSession' | 'instagramAnswer'
+    >,
   ) {}
 
   async execute(payload: Payload): Promise<Response> {
@@ -28,11 +32,13 @@ export class ListInstagramCollectionsUseCase implements UseCase<Payload, Respons
     await this.repos.project.getOrThrow(projectId)
 
     const collections = await this.repos.instagramCollection.listCollections(projectId)
-    const summaries = collections.map((collection, index) => ({
-      collection,
-      isLatest: index === collections.length - 1,
-      status: InstagramCollectionStatus.PARTIAL,
-    }))
+    const summaries = await Promise.all(
+      collections.map(async (collection, index) => {
+        const { status } = await loadInstagramCollectionUsage(this.repos, collection.id)
+
+        return { collection, isLatest: index === collections.length - 1, status }
+      }),
+    )
 
     return { collections: summaries.reverse() }
   }

@@ -2,12 +2,19 @@ import type { NextFunction, Request, Response } from 'express'
 import { ListInstagramCollectionsUseCase } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import { InstagramCollectionPresenter } from '@infra/http/presenters/instagram-collection-presenter'
-import { instagramCollectionRepository, projectRepository } from '@infra/http/repositories'
+import {
+  instagramAnswerRepository,
+  instagramCollectionRepository,
+  instagramSessionRepository,
+  projectRepository,
+} from '@infra/http/repositories'
 import { instagramProjectParamsSchema } from '@infra/http/routes/instagram/instagram-schemas'
 
 const listInstagramCollectionsUseCase = new ListInstagramCollectionsUseCase({
   project: projectRepository,
   instagramCollection: instagramCollectionRepository,
+  instagramSession: instagramSessionRepository,
+  instagramAnswer: instagramAnswerRepository,
 })
 
 export async function listInstagramCollections(

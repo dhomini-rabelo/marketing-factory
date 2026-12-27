@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
+import { makeInstagramAnswer } from '@domain/competitor-analysis/application/__tests__/factories/instagram-answer'
 import { makeInstagramCollection } from '@domain/competitor-analysis/application/__tests__/factories/instagram-collection'
 import {
   makeInstagramSession,
@@ -11,11 +12,13 @@ import {
   makeInstagramPostTopic,
 } from '@domain/competitor-analysis/application/__tests__/factories/instagram-post'
 import { makeProject } from '@domain/competitor-analysis/application/__tests__/factories/project'
+import { InMemoryInstagramAnswerRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-answer'
 import { InMemoryInstagramCollectionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-collection'
 import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-post'
 import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
 import { GetInstagramCollectionUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/get-instagram-collection'
+import { INSTAGRAM_QUESTION_IDS } from '@domain/competitor-analysis/enterprise/entities/instagram-question'
 import { Project } from '@domain/projects'
 
 describe('GetInstagramCollectionUseCase', () => {
@@ -23,6 +26,7 @@ describe('GetInstagramCollectionUseCase', () => {
   let collectionRepository: InMemoryInstagramCollectionRepository
   let sessionRepository: InMemoryInstagramSessionRepository
   let postRepository: InMemoryInstagramPostRepository
+  let answerRepository: InMemoryInstagramAnswerRepository
   let project: Project
   let sut: GetInstagramCollectionUseCase
 
@@ -31,6 +35,7 @@ describe('GetInstagramCollectionUseCase', () => {
     collectionRepository = new InMemoryInstagramCollectionRepository()
     sessionRepository = new InMemoryInstagramSessionRepository(collectionRepository)
     postRepository = new InMemoryInstagramPostRepository()
+    answerRepository = new InMemoryInstagramAnswerRepository()
     project = makeProject()
     projectRepository.items.push(project)
     sut = new GetInstagramCollectionUseCase({
@@ -38,6 +43,7 @@ describe('GetInstagramCollectionUseCase', () => {
       instagramCollection: collectionRepository,
       instagramSession: sessionRepository,
       instagramPost: postRepository,
+      instagramAnswer: answerRepository,
     })
   })
 
@@ -59,7 +65,12 @@ describe('GetInstagramCollectionUseCase', () => {
           step: 2,
           status: 'not-started',
           sessions: 0,
-          missing: [{ part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }],
+          missing: [
+            {
+              part: 'respostas',
+              reason: `perguntas sem resposta gravada ou que esperam esta etapa: ${INSTAGRAM_QUESTION_IDS.join(', ')}`,
+            },
+          ],
         },
       ],
       pages: {
@@ -97,6 +108,29 @@ describe('GetInstagramCollectionUseCase', () => {
       { step: 2, status: 'not-started', sessions: 0 },
     ])
     expect(progress.pages.grok).toEqual({ used: 1, limit: 120 })
+  })
+
+  it('shows the collection as complete with both steps done', async () => {
+    const collection = makeInstagramCollection({ projectId: project.id })
+    const collectionId = collection.id
+    collectionRepository.collections.push(collection)
+    sessionRepository.sessions.push(
+      makeInstagramSession({ collectionId }),
+      makeInstagramSession({ collectionId, step: 2 }),
+    )
+    answerRepository.answers.push(
+      ...INSTAGRAM_QUESTION_IDS.map((questionId) =>
+        makeInstagramAnswer({ collectionId, questionId }),
+      ),
+    )
+
+    const progress = await sut.execute({
+      projectId: project.id.toValue(),
+      collectionId: 'latest',
+    })
+
+    expect(progress.status).toBe('complete')
+    expect(progress.steps).toMatchObject([{ status: 'done' }, { status: 'done' }])
   })
 
   it('refuses a project without collections', async () => {

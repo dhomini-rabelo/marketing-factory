@@ -1,10 +1,8 @@
 import { UseCase, createID } from '@domain/base'
 import type { InstagramPostState } from '@domain/competitor-analysis/application/repositories/instagram-post'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
-import {
-  InstagramCollectionUsage,
-  checkInstagramCollection,
-} from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
+import type { InstagramCollectionUsage } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/check-instagram-collection'
+import { loadInstagramCollectionUsage } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-collection/load-instagram-collection-usage'
 import { hasConfirmedTopic } from '@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/summarize-topic'
 import { selectPostsToRead } from '@domain/competitor-analysis/application/use-cases/instagram/list-instagram-links/select-posts-to-read'
 import { resolveInstagramCollection } from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
@@ -33,7 +31,11 @@ export class GetInstagramCollectionUseCase implements UseCase<
   constructor(
     private readonly repos: Pick<
       CompetitorAnalysisRepos,
-      'project' | 'instagramCollection' | 'instagramSession' | 'instagramPost'
+      | 'project'
+      | 'instagramCollection'
+      | 'instagramSession'
+      | 'instagramPost'
+      | 'instagramAnswer'
     >,
   ) {}
 
@@ -47,14 +49,10 @@ export class GetInstagramCollectionUseCase implements UseCase<
       collectionId: payload.collectionId,
     })
 
-    const usage = checkInstagramCollection({
-      sessions: await this.repos.instagramSession.listSessions(collection.id),
-      pages: await this.repos.instagramSession.listPages(collection.id),
-    })
+    const usage = await loadInstagramCollectionUsage(this.repos, collection.id)
 
     return {
       collection,
-      status: InstagramCollectionStatus.PARTIAL,
       ...usage,
       posts: await this.countPosts(collection),
     }

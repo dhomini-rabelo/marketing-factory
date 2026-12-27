@@ -3,6 +3,7 @@ import { GetInstagramCollectionUseCase } from '@domain/competitor-analysis'
 import { HttpStatus } from '@modules/utils'
 import { InstagramCollectionPresenter } from '@infra/http/presenters/instagram-collection-presenter'
 import {
+  instagramAnswerRepository,
   instagramCollectionRepository,
   instagramPostRepository,
   instagramSessionRepository,
@@ -15,6 +16,7 @@ const getInstagramCollectionUseCase = new GetInstagramCollectionUseCase({
   instagramCollection: instagramCollectionRepository,
   instagramSession: instagramSessionRepository,
   instagramPost: instagramPostRepository,
+  instagramAnswer: instagramAnswerRepository,
 })
 
 export async function getInstagramCollection(
