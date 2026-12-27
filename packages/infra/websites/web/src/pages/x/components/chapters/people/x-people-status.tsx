@@ -9,9 +9,10 @@ import { hasXPeople, isXPeopleSearchPending } from '@/pages/x/utils/x-people'
 
 type XPeopleStatusProps = {
   competitor: XCompetitor
+  isInsideCard?: boolean
 }
 
-export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
+export function XPeopleStatus({ competitor, isInsideCard = false }: XPeopleStatusProps) {
   const { round } = useXRound()
   const { name, representativeSearch, limits } = competitor
   const stage = competitor.stages[XStage.PEOPLE]
@@ -22,12 +23,14 @@ export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
   const isReasonShown =
     !isPending && limits.missing.some((item) => item.field === 'representatives')
 
+  const drawsCard = !isInsideCard && !hasXPeople(competitor)
+
   if (isXOldSample(round) && !isDone && !hasXPeople(competitor)) {
-    return <XReason field="representatives" limits={limits} isCard />
+    return <XReason field="representatives" limits={limits} isCard={drawsCard} />
   }
 
   return (
-    <div className={cn('grid gap-1.5', !hasXPeople(competitor) && X_EMPTY_CARD_CLASS_NAME)}>
+    <div className={cn('grid gap-1.5', drawsCard && X_EMPTY_CARD_CLASS_NAME)}>
       {isPending && (
         <>
           <p>A procura por pessoas de {name} ainda não começou.</p>
