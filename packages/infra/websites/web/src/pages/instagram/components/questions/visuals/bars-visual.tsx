@@ -10,9 +10,9 @@ export function BarsVisual({ visual }: BarsVisualProps) {
   return (
     <div className="grid gap-2 rounded-3 bg-card p-3 shadow-1">
       <ul className="grid gap-1.5">
-        {visual.bars.map((bar) => (
+        {visual.bars.map((bar, position) => (
           <li
-            key={bar.label}
+            key={position}
             className="grid grid-cols-[250px_minmax(0,1fr)_110px] items-center gap-2 text-[12.5px] max-md:grid-cols-[120px_minmax(0,1fr)_60px]"
           >
             <span className="leading-tight">

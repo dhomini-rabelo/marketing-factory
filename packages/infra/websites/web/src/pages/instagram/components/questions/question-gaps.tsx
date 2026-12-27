@@ -12,8 +12,8 @@ export function QuestionGaps({ gaps }: QuestionGapsProps) {
     <div className="grid gap-1 text-[12.5px]">
       <p className="font-bold">O que não deu para saber</p>
       <ul className="grid gap-0.5">
-        {gaps.map((gap) => (
-          <li key={gap.item}>
+        {gaps.map((gap, position) => (
+          <li key={position}>
             {gap.item}
             <span className="text-ink-3">
               {` · motivo: ${gap.reason} · ${describeAnswerStep(gap.step)}`}

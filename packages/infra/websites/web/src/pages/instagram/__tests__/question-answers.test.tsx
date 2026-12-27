@@ -97,6 +97,7 @@ async function renderVisual(visual: InstagramVisual) {
 describe('Question answers', () => {
   afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+    vi.restoreAllMocks()
   })
 
   it('shows an answered central question open, with market, certainty and sources', async () => {
@@ -198,6 +199,15 @@ describe('Question answers', () => {
     )
   })
 
+  it('shows repeated unknown items without a repeated key error', async () => {
+    const consoleError = vi.spyOn(console, 'error')
+    const gap = { item: 'outra conta', reason: 'sem perfil', step: null }
+    await renderAnswers([buildInstagramAnswer({ unanswered: [gap, gap] })])
+
+    expect(within(findQuestion('1.1')).getAllByText('outra conta')).toHaveLength(2)
+    expect(consoleError).not.toHaveBeenCalled()
+  })
+
   it('shows an unanswered question with reason and step, without the unrecorded mark', async () => {
     const answer = buildInstagramAnswer()
     await renderAnswers([
@@ -244,9 +254,23 @@ describe('Question answers', () => {
       ],
     })
 
+    expect(figure.getByRole('columnheader', { name: 'Fonte' })).toBeInTheDocument()
     expect(figure.getAllByRole('link')).toHaveLength(1)
     expect(figure.getByRole('row', { name: /Com fonte/ })).toContainElement(figure.getByRole('link'))
     expect(figure.getByText('por mês')).toBeInTheDocument()
+  })
+
+  it('leaves the source column out of a table without any source', async () => {
+    const figure = await renderVisual({
+      kind: InstagramVisualKind.TABLE,
+      title: 'Queixas',
+      note: null,
+      columns: [{ label: 'Queixa', width: null }],
+      rows: [{ id: 'r1', cells: ['Preço'], source: null }],
+    })
+
+    expect(figure.queryByRole('columnheader', { name: 'Fonte' })).not.toBeInTheDocument()
+    expect(figure.getAllByRole('cell')).toHaveLength(1)
   })
 
   it('shows bars with their sample', async () => {
@@ -260,6 +284,21 @@ describe('Question answers', () => {
 
     expect(figure.getByRole('listitem')).toHaveTextContent('Atassó vídeo3 posts')
     expect(figure.getByText('Amostra: 64 posts')).toBeInTheDocument()
+  })
+
+  it('shows bars with the same label without a repeated key error', async () => {
+    const consoleError = vi.spyOn(console, 'error')
+    const bar = { label: 'outra conta', value: 1, display: '1 post', note: null }
+    const figure = await renderVisual({
+      kind: InstagramVisualKind.BARS,
+      title: 'Contas',
+      note: null,
+      sample: '2 posts',
+      bars: [bar, bar],
+    })
+
+    expect(figure.getAllByRole('listitem')).toHaveLength(2)
+    expect(consoleError).not.toHaveBeenCalled()
   })
 
   it('shows the two sides of a comparison', async () => {
@@ -276,6 +315,23 @@ describe('Question answers', () => {
     expect(figure.getByRole('heading', { name: 'Brasil' })).toBeInTheDocument()
     expect(figure.getByText('Tutorial')).toBeInTheDocument()
     expect(figure.getByText('da reunião')).toBeInTheDocument()
+  })
+
+  it('shows comparison entries with the same title without a repeated key error', async () => {
+    const consoleError = vi.spyOn(console, 'error')
+    const entry = { tag: null, title: 'Tutorial', detail: 'do produto' }
+    const figure = await renderVisual({
+      kind: InstagramVisualKind.COMPARISON,
+      title: 'Brasil e fora',
+      note: null,
+      sides: [
+        { label: 'Brasil', entries: [] },
+        { label: 'Fora', entries: [entry, entry] },
+      ],
+    })
+
+    expect(figure.getAllByRole('listitem')).toHaveLength(2)
+    expect(consoleError).not.toHaveBeenCalled()
   })
 
   it('shows quotes with translation, context and link, without author', async () => {
@@ -312,6 +368,18 @@ describe('Question answers', () => {
 
     expect(await figure.findAllByRole('button', { expanded: false })).not.toHaveLength(0)
     expect(figure.getByText('post gone')).toBeInTheDocument()
+  })
+
+  it.each([
+    ['2023 a 2025', '2023 a 2025'],
+    ['2026-03-09T14:30:00.000Z', '09/03/2026'],
+    ['2026-03-09', '09/03/2026'],
+  ])('shows the publication date %s of a source as %s', async (publishedAt, shown) => {
+    const { sources } = buildInstagramAnswer()
+    const facts = [{ ...sources.facts[0], publishedAt }]
+    await renderAnswers([buildInstagramAnswer({ sources: { ...sources, facts } })])
+
+    expect(findQuestion('1.1')).toHaveTextContent(`${shown} · mercado: Brasil`)
   })
 
   it('links the brand sheets from question 3.1', async () => {

@@ -11,9 +11,9 @@ export function ComparisonVisual({ visual }: ComparisonVisualProps) {
         <div key={side.label} className="grid content-start gap-1 rounded-3 bg-card p-3 shadow-1">
           <h4 className="text-[11px] font-bold uppercase text-ink-3">{side.label}</h4>
           <ul>
-            {side.entries.map((entry) => (
+            {side.entries.map((entry, position) => (
               <li
-                key={`${entry.tag}-${entry.title}`}
+                key={position}
                 className="border-t border-line py-1.5 first:border-t-0"
               >
                 <details>

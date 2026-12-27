@@ -12,6 +12,8 @@ export const STATE_MARKS: Partial<Record<InstagramAnswerState, string>> = {
   [InstagramAnswerState.UNANSWERED]: 'sem resposta',
 }
 
+const ISO_DATE_TIME = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}\S*$/
+
 const STEP_LABELS = {
   1: 'etapa 1 · Grok',
   2: 'etapa 2 · Claude Code',
@@ -22,5 +24,7 @@ export function describeAnswerStep(step: 1 | 2 | null): string {
 }
 
 export function describeSourceDate(publishedAt: string | null): string {
-  return publishedAt ? describePublishedAt(publishedAt.slice(0, 10)) : 'data não informada'
+  return publishedAt
+    ? describePublishedAt(publishedAt.replace(ISO_DATE_TIME, '$1'))
+    : 'data não informada'
 }
