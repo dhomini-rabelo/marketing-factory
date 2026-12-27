@@ -271,6 +271,58 @@ describe('CollectionSteps', () => {
     expect(second.queryByText('É a próxima')).not.toBeInTheDocument()
   })
 
+  it.each([
+    {
+      firstStep: 'finished',
+      first: { status: InstagramStepStatus.DONE, sessions: 4 },
+      awaitingRead: 6,
+      summary: '6 posts escolhidos ainda esperam leitura.',
+      secondMarks: ['Parou no meio', 'É a próxima'],
+    },
+    {
+      firstStep: 'stopped half way',
+      first: { status: InstagramStepStatus.HALF, sessions: 1 },
+      awaitingRead: 1,
+      summary: '1 post escolhido ainda espera leitura.',
+      secondMarks: ['Parou no meio'],
+    },
+    {
+      firstStep: 'finished',
+      first: { status: InstagramStepStatus.DONE, sessions: 4 },
+      awaitingRead: 0,
+      summary: null,
+      secondMarks: ['✓ Gravou o que o app guarda'],
+    },
+    {
+      firstStep: 'stopped half way',
+      first: { status: InstagramStepStatus.HALF, sessions: 1 },
+      awaitingRead: 0,
+      summary: null,
+      secondMarks: ['✓ Gravou o que o app guarda'],
+    },
+  ])(
+    'should tell the second step apart with the first one $firstStep and $awaitingRead posts waiting to be read',
+    async ({ first, awaitingRead, summary, secondMarks }) => {
+      const progress = buildInstagramCollectionProgress({
+        steps: buildSteps(first, {
+          status: InstagramStepStatus.HALF,
+          sessions: 3,
+          missing: [UNSAVED_ANSWERS],
+        }),
+        posts: { total: 64, discarded: 0, partial: 0, awaitingRead },
+      })
+      renderSteps(buildRoutes(progress))
+      const second = await findProgressStep('Etapa 2: Claude Code', /^3 sessões ·/)
+
+      const shownMarks = ['✓ Gravou o que o app guarda', 'Parou no meio', 'É a próxima'].filter(
+        (mark) => second.queryByText(mark),
+      )
+      expect(shownMarks).toEqual(secondMarks)
+      expect(second.queryByText(/ainda esperam? leitura/)?.textContent ?? null).toBe(summary)
+      expect(Boolean(second.queryByText(/O app ainda não guarda/))).toBe(awaitingRead === 0)
+    },
+  )
+
   it('should show what the second step still has to do on a partial collection', async () => {
     const progress = buildInstagramCollectionProgress({
       steps: buildSteps(

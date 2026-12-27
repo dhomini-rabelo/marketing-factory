@@ -5,6 +5,7 @@ import {
   type InstagramPageUsage,
 } from '@/api/models/instagram'
 import { COLLECTION_STEPS, StepDestination } from '@/pages/instagram/utils/collection-steps'
+import { formatAmount } from '@/pages/instagram/utils/format'
 import { RESEARCH_QUESTION_COUNT } from '@/pages/instagram/utils/research-questions'
 
 export enum StepSituation {
@@ -16,6 +17,7 @@ export enum StepSituation {
 
 const SHOWN_MISSING_PARTS = 3
 const UNSAVED_PART = 'respostas'
+const READING_STEP = 2
 const SAVED_WHAT_FITS_SUMMARY = `O app ainda não guarda as ${RESEARCH_QUESTION_COUNT} respostas, os comentários e o conteúdo das páginas de fora. Eles ficam em uma pasta no seu computador.`
 
 type StepProgress = InstagramCollectionProgress['steps'][number]
@@ -28,8 +30,36 @@ function listMissingReadings(missing: InstagramMissingPart[]) {
   return missing.filter(({ part }) => part !== UNSAVED_PART)
 }
 
-function hasSavedWhatFits(step: StepProgress | undefined) {
-  if (!step) return false
+function countAwaitingPosts({
+  progress,
+  stepNumber,
+}: {
+  progress: InstagramCollectionProgress | null
+  stepNumber: number
+}) {
+  const isReadingStep = stepNumber === READING_STEP
+
+  return isReadingStep ? (progress?.posts.awaitingRead ?? 0) : 0
+}
+
+function describeAwaitingPosts(awaitingPosts: number) {
+  if (awaitingPosts === 0) return null
+
+  return `${formatAmount({
+    value: awaitingPosts,
+    singular: 'post escolhido ainda espera leitura',
+    plural: 'posts escolhidos ainda esperam leitura',
+  })}.`
+}
+
+function hasSavedWhatFits({
+  step,
+  awaitingPosts,
+}: {
+  step: StepProgress | undefined
+  awaitingPosts: number
+}) {
+  if (!step || awaitingPosts > 0) return false
 
   const isHalf = step.status === InstagramStepStatus.HALF
   const hasMissingParts = step.missing.length > 0
@@ -48,11 +78,17 @@ export function listStepSituations({
   const current = findStep(progress, stepNumber)
   const nextStep = COLLECTION_STEPS.find((collectionStep) => {
     const step = findStep(progress, collectionStep.number)
-    return step?.status !== InstagramStepStatus.DONE && !hasSavedWhatFits(step)
+    const awaitingPosts = countAwaitingPosts({ progress, stepNumber: collectionStep.number })
+    return (
+      step?.status !== InstagramStepStatus.DONE && !hasSavedWhatFits({ step, awaitingPosts })
+    )
   })
   const situations: StepSituation[] = []
   const isSaved = current?.status === InstagramStepStatus.DONE
-  const isSavedWhatFits = hasSavedWhatFits(current)
+  const isSavedWhatFits = hasSavedWhatFits({
+    step: current,
+    awaitingPosts: countAwaitingPosts({ progress, stepNumber }),
+  })
   const isStopped = current?.status === InstagramStepStatus.HALF && !isSavedWhatFits
   const isNext = nextStep?.number === stepNumber
 
@@ -83,11 +119,13 @@ function describePages({
 function describeMissing({
   step,
   destination,
+  awaitingPosts,
 }: {
   step: StepProgress
   destination: StepDestination
+  awaitingPosts: number
 }) {
-  if (hasSavedWhatFits(step)) return SAVED_WHAT_FITS_SUMMARY
+  if (hasSavedWhatFits({ step, awaitingPosts })) return SAVED_WHAT_FITS_SUMMARY
 
   const missing = listMissingReadings(step.missing)
 
@@ -104,6 +142,7 @@ function describeMissing({
 
 export type StepProgressSummary = {
   usage: string
+  awaitingSummary: string | null
   missingSummary: string | null
   missing: InstagramMissingPart[]
 }
@@ -120,11 +159,13 @@ export function summarizeStepProgress({
   const step = findStep(progress, stepNumber)
   if (!progress || !step) return null
 
+  const awaitingPosts = countAwaitingPosts({ progress, stepNumber })
   const sessions = step.sessions === 1 ? '1 sessão' : `${step.sessions} sessões`
 
   return {
     usage: `${sessions} · ${describePages({ pages: progress.pages, destination })}`,
-    missingSummary: describeMissing({ step, destination }),
+    awaitingSummary: describeAwaitingPosts(awaitingPosts),
+    missingSummary: describeMissing({ step, destination, awaitingPosts }),
     missing: listMissingReadings(step.missing),
   }
 }
