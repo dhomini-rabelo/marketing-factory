@@ -219,6 +219,8 @@ describe('tiktok round routes', () => {
       id: created.body.id,
       createdAt: partial.body.createdAt,
       status: 'complete',
+      done: 33,
+      total: 33,
       missingQueries: [],
     })
   })
@@ -677,16 +679,26 @@ describe('tiktok round routes', () => {
   })
 
   it.each([
-    { script: 'first', scriptVersion: undefined, item: 34, total: 33 },
-    { script: 'second', scriptVersion: 2 as const, item: 52, total: 51 },
+    {
+      script: 'first',
+      scriptVersion: undefined,
+      item: 34,
+      problem: 'must be at most 33, or send scriptVersion: 2 if the round followed the 51-item script',
+    },
+    { script: 'second', scriptVersion: 2 as const, item: 52, problem: 'must be at most 51' },
   ])(
     'refuses item $item in a round of the $script script',
-    async ({ scriptVersion, item, total }) => {
+    async ({ scriptVersion, item, problem }) => {
       const queries = [...buildTiktokQueries(33), { ...buildTiktokQueries(1)[0], number: item }]
 
-      await expectRejected(buildTiktokRoundBody({ scriptVersion, queries }), [
-        ['queries[33].number', 'INVALID_FORMAT', `must be at most ${total}`],
+      const refused = await createRound(buildTiktokRoundBody({ scriptVersion, queries }))
+      const list = await listRounds()
+
+      expect(refused.status).toBe(400)
+      expect(refused.body.error.fields).toEqual([
+        { field: 'queries[33].number', code: 'INVALID_FORMAT', message: `queries[33].number ${problem}` },
       ])
+      expect(list.body.rounds).toEqual([])
     },
   )
 

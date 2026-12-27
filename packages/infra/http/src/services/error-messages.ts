@@ -1,5 +1,6 @@
 import {
   CompetitorAnalysisErrorCode,
+  getTiktokRoundScript,
   TiktokEvidenceWarning,
   TiktokRoundRule,
 } from '@domain/competitor-analysis'
@@ -8,6 +9,8 @@ import { SearchPerformanceErrorCode } from '@domain/search-performance'
 
 const BODY_FIELD = 'body'
 const BYTES_PER_MEGABYTE = 1024 * 1024
+const FIRST_SCRIPT_QUERY_TOTAL = getTiktokRoundScript({}).queryTotal
+const SECOND_SCRIPT_QUERY_TOTAL = getTiktokRoundScript({ scriptVersion: 2 }).queryTotal
 const WHOLE_DOCUMENT_PATH_SEGMENTS = ['/channels/x/rounds/', '/channels/tiktok/rounds']
 
 export type FieldIssueHttp = { field: string; code: string; message: string }
@@ -111,7 +114,13 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
   },
   [TiktokRoundRule.QUERY_OUT_OF_SCRIPT]: {
     code: 'INVALID_FORMAT',
-    describeProblem: ([queryTotal]) => `must be at most ${queryTotal}`,
+    describeProblem: ([queryTotal]) => {
+      const problem = `must be at most ${queryTotal}`
+
+      if (Number(queryTotal) !== FIRST_SCRIPT_QUERY_TOTAL) return problem
+
+      return `${problem}, or send scriptVersion: 2 if the round followed the ${SECOND_SCRIPT_QUERY_TOTAL}-item script`
+    },
   },
   [TiktokRoundRule.SCRIPT_VERSION_CHANGED]: {
     code: 'RULE_BROKEN',
