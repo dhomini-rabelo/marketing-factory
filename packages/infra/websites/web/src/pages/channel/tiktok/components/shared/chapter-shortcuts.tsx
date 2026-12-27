@@ -7,14 +7,6 @@ type ChapterShortcutsProps = {
   shortcuts: ChapterShortcut[]
 }
 
-function openAndScrollTo(sectionId: string) {
-  const section = document.getElementById(sectionId)
-
-  if (section instanceof HTMLDetailsElement) section.open = true
-
-  scrollToSection(sectionId)
-}
-
 export function ChapterShortcuts({ label, shortcuts }: ChapterShortcutsProps) {
   if (shortcuts.length === 0) return null
 
@@ -25,7 +17,7 @@ export function ChapterShortcuts({ label, shortcuts }: ChapterShortcutsProps) {
           key={shortcut.id}
           type="button"
           className="rounded-full border border-line px-3 py-1 text-[12px] font-semibold text-brand hover:border-brand"
-          onClick={() => openAndScrollTo(shortcut.id)}
+          onClick={() => scrollToSection(shortcut.id)}
         >
           {shortcut.label}
         </button>

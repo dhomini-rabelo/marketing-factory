@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { TiktokCertainty } from '@/api/models/tiktok-round-data'
+import { TiktokCertainty, TiktokMarket } from '@/api/models/tiktok-round-data'
 import { makeMeasuredPages } from '@/pages/channel/tiktok/__tests__/measured-pages'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
@@ -27,7 +27,10 @@ const competitorsStudy = {
   ...makeTiktokRoundData().competitors,
   opening: {
     question: QUESTION,
-    answers: { BRAZIL: 'resposta do Brasil', ABROAD: 'resposta do exterior' },
+    answers: {
+      [TiktokMarket.BRAZIL]: 'resposta do Brasil',
+      [TiktokMarket.ABROAD]: 'resposta do exterior',
+    },
     certainty: TiktokCertainty.MEDIUM,
     certaintyReason: 'poucas páginas',
     unknowns: [],
@@ -50,8 +53,8 @@ const competitorsStudy = {
     },
   ],
   criticisms: [
-    { criticism: 'cobrança indevida', brands: ['Acme', 'Beta', 'Gama'], evidences: [] },
-    { criticism: 'robô visível', brands: ['Acme', 'Beta'], evidences: [] },
+    { criticism: 'cobrança indevida', strength: 'média', brands: ['Acme', 'Beta', 'Gama'], evidences: [] },
+    { criticism: 'robô visível', strength: 'média', brands: ['Acme', 'Beta'], evidences: [] },
   ],
 }
 
