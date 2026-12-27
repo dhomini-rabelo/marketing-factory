@@ -1,0 +1,72 @@
+[
+  {
+    "handle": "criadora.exemplo",
+    "readAt": "2026-12-24T00:00:00-03:00",
+    "language": "pt",
+    "accountType": null,
+    "area": "technology",
+    "areaDetail": "IA para negócios",
+    "audience": null,
+    "profileUnavailable": null,
+    "followers": {
+      "value": 12000,
+      "asPublished": "12 mil",
+      "readAt": "2026-12-24",
+      "sourceUrl": "https://example.com/lista-de-criadores",
+      "dateOnSource": "01/12/2026",
+      "isInstagramOnly": true
+    },
+    "foundThrough": [
+      {
+        "kind": "external-list",
+        "source": "Lista pública de criadores",
+        "url": "https://example.com/lista-de-criadores",
+        "foundAt": "2026-12-24"
+      }
+    ],
+    "connections": null,
+    "hasPartnershipNotice": null,
+    "notMeasured": {
+      "accountType": "a lista não separa criador de empresa",
+      "audience": "a leitura não anotou para quem a conta fala",
+      "profileUnavailable": "o perfil da conta não foi aberto",
+      "hasPartnershipNotice": "nenhum vídeo da conta foi lido",
+      "connections": "a ligação declarada não foi lida na lista"
+    }
+  },
+  {
+    "handle": "criador_exemplo",
+    "readAt": "2026-12-24T00:00:00-03:00",
+    "language": "en",
+    "accountType": null,
+    "area": "technology",
+    "areaDetail": "ferramentas de reunião",
+    "audience": null,
+    "profileUnavailable": null,
+    "followers": {
+      "value": 12000,
+      "asPublished": "12 mil",
+      "readAt": "2026-12-24",
+      "sourceUrl": "https://example.com/lista-de-criadores",
+      "dateOnSource": "01/12/2026",
+      "isInstagramOnly": true
+    },
+    "foundThrough": [
+      {
+        "kind": "external-list",
+        "source": "Lista pública de criadores",
+        "url": "https://example.com/lista-de-criadores",
+        "foundAt": "2026-12-24"
+      }
+    ],
+    "connections": null,
+    "hasPartnershipNotice": null,
+    "notMeasured": {
+      "accountType": "a lista não separa criador de empresa",
+      "audience": "a leitura não anotou para quem a conta fala",
+      "profileUnavailable": "o perfil da conta não foi aberto",
+      "hasPartnershipNotice": "nenhum vídeo da conta foi lido",
+      "connections": "a ligação declarada não foi lida na lista"
+    }
+  }
+]

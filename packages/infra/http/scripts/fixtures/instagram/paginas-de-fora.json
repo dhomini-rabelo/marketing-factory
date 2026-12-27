@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://example.com/avaliacoes",
+    "readAt": "2026-12-24T00:00:00-03:00",
+    "kind": "review",
+    "publisher": "Loja de aplicativos",
+    "unavailableReason": null,
+    "facts": [
+      {
+        "id": "1.1-a",
+        "statement": "O português aparece em quase metade das avaliações lidas",
+        "excerpt": "Para o português ainda não está legal.",
+        "excerptKind": "quote",
+        "figure": "10 de 22",
+        "sample": "22 avaliações",
+        "publishedAt": "2026-09-17",
+        "market": null,
+        "isSelfDeclared": null,
+        "questionIds": [
+          "1.1"
+        ]
+      }
+    ],
+    "notMeasured": {
+      "facts.1.1-a.market": "não anotado na leitura",
+      "facts.1.1-a.isSelfDeclared": "não anotado na leitura"
+    }
+  },
+  {
+    "url": "https://example.com/outras-avaliacoes",
+    "readAt": "2026-12-24T00:00:00-03:00",
+    "kind": "review",
+    "publisher": "Loja de aplicativos",
+    "unavailableReason": null,
+    "facts": [
+      {
+        "id": "2.1-e",
+        "statement": "Há avaliações que citam o português",
+        "excerpt": "Ele não transcreve reunião em português",
+        "excerptKind": "quote",
+        "figure": "10 de 22",
+        "sample": "22 avaliações",
+        "publishedAt": "2026-09-17",
+        "market": null,
+        "isSelfDeclared": null,
+        "questionIds": [
+          "2.1"
+        ]
+      }
+    ],
+    "notMeasured": {
+      "facts.2.1-e.market": "não anotado na leitura",
+      "facts.2.1-e.isSelfDeclared": "não anotado na leitura"
+    }
+  }
+]
