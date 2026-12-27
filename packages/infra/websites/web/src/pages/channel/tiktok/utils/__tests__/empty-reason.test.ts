@@ -10,6 +10,10 @@ import { CollectedPart, explainEmpty, type EmptyRequest } from '@/pages/channel/
 
 const NOTHING_FOUND = 'procurado, nada encontrado'
 
+function inBothMarkets(creators: TiktokRoundData['creators']['fromTool']) {
+  return creators.flatMap((creator) => Object.values(TiktokMarket).map((market) => ({ ...creator, market })))
+}
+
 function makeRound(input: {
   unseen: number[]
   reason?: string | null
@@ -28,7 +32,7 @@ function makeRound(input: {
         : query,
     ),
     notCollected: input.notCollected ?? [],
-    creators: { ...base.creators, fromTool: input.hasCreators ? base.creators.fromTool : [] },
+    creators: { ...base.creators, fromTool: input.hasCreators ? inBothMarkets(base.creators.fromTool) : [] },
   })
 }
 
@@ -91,21 +95,6 @@ describe('explainEmpty', () => {
     expect(explainEmpty(base, { part: CollectedPart.THEMES, market: TiktokMarket.ABROAD })).toBe(
       'não coletado: nenhuma consulta do roteiro cobre os temas do exterior',
     )
-  })
-
-  it.each([
-    ['Tactiq', 22],
-    ['tl;dv', 17],
-    ['fireflies.ai', 18],
-    ['Fireflies', 18],
-    ['Otter', 19],
-    ['Another brand', 23],
-  ])('looks up the commercial library query of %s', (competitorName, queryNumber) => {
-    const round = makeRound({ unseen: [queryNumber] })
-    const request = { part: CollectedPart.COMPETITOR_ADS, competitorName } as const
-
-    expect(explainEmpty(round, request)).toBe('não coletado: a página não carregou')
-    expect(explainEmpty(makeRound({ unseen: [] }), request)).toBe(NOTHING_FOUND)
   })
 
   it('says creators were not collected when a profile went unseen and no creator was recorded', () => {
@@ -196,5 +185,71 @@ describe('explainEmpty on a round of script version 2', () => {
     expect(explainEmpty(old, request)).toBe('não coletado: sem conta')
     expect(explainEmpty(recent, request)).toBe('não coletado: a página não carregou')
     expect(explainEmpty(old, request)).toBe('não coletado: sem conta')
+  })
+})
+
+const FIRST_SCRIPT_ITEMS = Array.from({ length: 33 }, (_, offset) => offset + 1)
+
+describe('explainEmpty on a round without script version', () => {
+  it.each<[string, EmptyRequest, number[], string]>([
+    ['ads in Brazil', { part: CollectedPart.ADS, market: TiktokMarket.BRAZIL }, [24, 25], 'Creative Center'],
+    ['ads abroad', { part: CollectedPart.ADS, market: TiktokMarket.ABROAD }, [27, 28], 'Creative Center'],
+    [
+      'creators of Brazil',
+      { part: CollectedPart.CREATORS, market: TiktokMarket.BRAZIL },
+      [1, 2, 5, 6, 7, 8, 9, 10, 11, 12],
+      'TikTok One',
+    ],
+    [
+      'creators abroad',
+      { part: CollectedPart.CREATORS, market: TiktokMarket.ABROAD },
+      [3, 4, 13, 14, 15, 16],
+      'TikTok One',
+    ],
+    ['hashtags of Brazil', { part: CollectedPart.HASHTAGS, market: TiktokMarket.BRAZIL }, [26], 'Creative Center'],
+    ['hashtags abroad', { part: CollectedPart.HASHTAGS, market: TiktokMarket.ABROAD }, [29], 'Creative Center'],
+    [
+      'themes in Brazil',
+      { part: CollectedPart.THEMES, market: TiktokMarket.BRAZIL },
+      [30, 31, 32, 33],
+      'Creator Search Insights',
+    ],
+    ['ads of tl;dv', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'tl;dv' }, [17], 'Biblioteca Comercial'],
+    ['ads of tldv', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'tldv' }, [17], 'Biblioteca Comercial'],
+    [
+      'ads of fireflies.ai',
+      { part: CollectedPart.COMPETITOR_ADS, competitorName: 'fireflies.ai' },
+      [18],
+      'Biblioteca Comercial',
+    ],
+    [
+      'ads of Fireflies',
+      { part: CollectedPart.COMPETITOR_ADS, competitorName: 'Fireflies' },
+      [18],
+      'Biblioteca Comercial',
+    ],
+    ['ads of Otter', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'Otter' }, [19], 'Biblioteca Comercial'],
+    ['ads of Fathom', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'Fathom' }, [20], 'Biblioteca Comercial'],
+    ['ads of MeetGeek', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'MeetGeek' }, [21], 'Biblioteca Comercial'],
+    ['ads of Tactiq', { part: CollectedPart.COMPETITOR_ADS, competitorName: 'Tactiq' }, [22], 'Biblioteca Comercial'],
+    [
+      'ads of a brand the script does not name',
+      { part: CollectedPart.COMPETITOR_ADS, competitorName: 'Another brand' },
+      [23],
+      'Biblioteca Comercial',
+    ],
+  ])('reads the %s from its own items and block', (_, request, items, blockTitle) => {
+    const others = FIRST_SCRIPT_ITEMS.filter((item) => !items.includes(item))
+    const notCollected = [{ item: blockTitle, reason: 'sem conta' }]
+    const answersWithOneItemDone = items.map((done) =>
+      explainEmpty(makeRound({ unseen: items.filter((item) => item !== done), hasCreators: true }), request),
+    )
+
+    expect(explainEmpty(makeRound({ unseen: items }), request)).toBe('não coletado: a página não carregou')
+    expect(explainEmpty(makeRound({ unseen: others }), request)).toBe(NOTHING_FOUND)
+    expect(explainEmpty(makeRound({ unseen: items, reason: null, notCollected }), request)).toBe(
+      'não coletado: sem conta',
+    )
+    expect(answersWithOneItemDone).toEqual(items.map(() => NOTHING_FOUND))
   })
 })
