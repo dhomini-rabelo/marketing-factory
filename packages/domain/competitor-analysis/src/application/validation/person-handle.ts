@@ -10,3 +10,11 @@ export function checkPersonHandle(input: { field: string; value: string }): Fiel
 
   return { field: input.field, code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED }
 }
+
+export function checkPersonHandlesInReasons(
+  notMeasured: Record<string, string>,
+): (FieldIssue | null)[] {
+  return Object.entries(notMeasured).map(([field, reason]) =>
+    checkPersonHandle({ field: `notMeasured.${field}`, value: reason }),
+  )
+}

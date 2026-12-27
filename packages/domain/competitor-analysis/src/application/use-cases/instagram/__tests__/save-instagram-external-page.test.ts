@@ -173,6 +173,30 @@ describe('SaveInstagramExternalPageUseCase', () => {
     },
   )
 
+  it.each(['', '  '])('refuses a sample and a publication date of "%s" without a reason', async (blank) => {
+    const pageDelivery = delivery({ facts: [fact({ sample: blank, publishedAt: blank })] })
+
+    expect(await refusedIssues(pageDelivery)).toEqual([
+      {
+        field: 'facts.reach.sample',
+        code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON,
+      },
+      {
+        field: 'facts.reach.publishedAt',
+        code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON,
+      },
+    ])
+  })
+
+  it.each(['', '  '])('keeps a figure of "%s" as not informed', async (blank) => {
+    const notMeasured = { 'facts.reach.figure': 'no number' }
+
+    const { page } = await save(delivery({ facts: [fact({ figure: blank })], notMeasured }))
+
+    expect(page.facts[0]?.figure).toBeNull()
+    expect(page.notMeasured).toEqual(notMeasured)
+  })
+
   it('refuses a reason for a filled field', async () => {
     expect(
       await refusedIssues(delivery({ notMeasured: { 'facts.reach.market': 'not said' } })),
@@ -222,6 +246,65 @@ describe('SaveInstagramExternalPageUseCase', () => {
     const { wasCreated } = await save(delivery({ facts: [fact({ excerpt: 'follow @fathom' })] }))
 
     expect(wasCreated).toBe(true)
+  })
+
+  describe.each([InstagramExternalPageKind.REVIEW, InstagramExternalPageKind.CONVERSATION])(
+    'on a %s page',
+    (kind) => {
+      it('refuses a person handle in the publisher', async () => {
+        expect(await refusedIssues(delivery({ kind, publisher: '@maria.silva' }))).toEqual([
+          { field: 'publisher', code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED },
+        ])
+      })
+
+      it.each(['statement', 'figure', 'sample'] as const)(
+        'refuses a person handle in the %s of a fact',
+        async (name) => {
+          const pageDelivery = delivery({ kind, facts: [fact({ [name]: '@maria.silva' })] })
+
+          expect(await refusedIssues(pageDelivery)).toEqual([
+            {
+              field: `facts[0].${name}`,
+              code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
+            },
+          ])
+        },
+      )
+    },
+  )
+
+  it('accepts a handle in the other fields of another kind of page', async () => {
+    const handle = '@fathom'
+    const pageDelivery = delivery({
+      publisher: handle,
+      facts: [fact({ statement: handle, figure: handle, sample: handle })],
+    })
+
+    const { wasCreated } = await save(pageDelivery)
+
+    expect(wasCreated).toBe(true)
+  })
+
+  it('refuses a person handle in the reason of an empty field', async () => {
+    const pageDelivery = delivery({
+      facts: [fact({ sample: null })],
+      notMeasured: { 'facts.reach.sample': '@maria hid it' },
+    })
+
+    expect(await refusedIssues(pageDelivery)).toEqual([
+      {
+        field: 'notMeasured.facts.reach.sample',
+        code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
+      },
+    ])
+  })
+
+  it('refuses a person handle in the reason of a page that did not open', async () => {
+    const pageDelivery = unavailable({ unavailableReason: '@maria removed it' })
+
+    expect(await refusedIssues(pageDelivery)).toEqual([
+      { field: 'unavailableReason', code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED },
+    ])
   })
 
   it('does not keep a field that names the author', async () => {

@@ -267,6 +267,19 @@ describe('SaveInstagramCommentsUseCase', () => {
     },
   )
 
+  it('refuses a person handle in the reason of comments that were not measured', async () => {
+    const commentsDelivery = notMeasured({
+      notMeasured: { comments: '@maria closed the comments' },
+    })
+
+    expect(await refusedIssues(commentsDelivery)).toEqual([
+      {
+        field: 'notMeasured.comments',
+        code: CompetitorAnalysisErrorCode.PERSON_HANDLE_NOT_ALLOWED,
+      },
+    ])
+  })
+
   it('refuses a blank text', async () => {
     const issues = await refusedIssues(delivery({ comments: [comment({ text: '  ' })] }))
 

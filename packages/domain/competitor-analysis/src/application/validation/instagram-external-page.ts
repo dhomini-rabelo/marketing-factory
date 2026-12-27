@@ -11,7 +11,10 @@ import {
   checkReasonsOfMeasuredFields,
   checkReasonsOfUnknownFields,
 } from '@domain/competitor-analysis/application/validation/measured-fields'
-import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
+import {
+  checkPersonHandle,
+  checkPersonHandlesInReasons,
+} from '@domain/competitor-analysis/application/validation/person-handle'
 import {
   InstagramExternalFact,
   InstagramExternalPage,
@@ -24,12 +27,14 @@ const KINDS_WRITTEN_BY_PEOPLE = [
   InstagramExternalPageKind.REVIEW,
   InstagramExternalPageKind.CONVERSATION,
 ]
+const FACT_FIELDS_CHECKED_FOR_HANDLES = ['statement', 'excerpt', 'figure', 'sample'] as const
 const FIELDS_THAT_REQUIRE_REASON = ['sample', 'publishedAt', 'market', 'isSelfDeclared'] as const
 const FIELDS_THAT_ACCEPT_REASON = ['figure', ...FIELDS_THAT_REQUIRE_REASON] as const
 
 export function validateInstagramExternalPageDelivery(delivered: InstagramExternalPage): void {
   const isDateMissing = Number.isNaN(delivered.readAt.getTime())
   const isUnavailable = delivered.unavailableReason !== null
+  const isWrittenByPeople = KINDS_WRITTEN_BY_PEOPLE.includes(delivered.kind)
 
   validateFieldIssues([
     delivered.url
@@ -39,8 +44,13 @@ export function validateInstagramExternalPageDelivery(delivered: InstagramExtern
     isUnavailable
       ? checkItemsLimit({ field: 'facts', count: delivered.facts.length, maxItems: 0 })
       : null,
+    isWrittenByPeople
+      ? checkPersonHandle({ field: 'publisher', value: delivered.publisher ?? '' })
+      : null,
+    checkPersonHandle({ field: 'unavailableReason', value: delivered.unavailableReason ?? '' }),
+    ...checkPersonHandlesInReasons(delivered.notMeasured),
     ...delivered.facts.flatMap((fact, position) =>
-      checkFact({ fact, field: `facts[${position}]`, kind: delivered.kind }),
+      checkFact({ fact, field: `facts[${position}]`, isWrittenByPeople }),
     ),
     ...checkRepeatedIds(delivered.facts),
   ])
@@ -96,18 +106,18 @@ function readFactFields(
 function checkFact(input: {
   fact: InstagramExternalFact
   field: string
-  kind: InstagramExternalPageKind
+  isWrittenByPeople: boolean
 }): (FieldIssue | null)[] {
-  const { fact, field, kind } = input
-  const isWrittenByPeople = KINDS_WRITTEN_BY_PEOPLE.includes(kind)
+  const { fact, field, isWrittenByPeople } = input
+  const fieldsCheckedForHandles = isWrittenByPeople ? FACT_FIELDS_CHECKED_FOR_HANDLES : []
 
   return [
     checkRequiredWhen({ field: `${field}.id`, value: fact.id, isRequired: true }),
     checkRequiredWhen({ field: `${field}.statement`, value: fact.statement, isRequired: true }),
     checkRequiredWhen({ field: `${field}.excerpt`, value: fact.excerpt, isRequired: true }),
-    isWrittenByPeople
-      ? checkPersonHandle({ field: `${field}.excerpt`, value: fact.excerpt })
-      : null,
+    ...fieldsCheckedForHandles.map((name) =>
+      checkPersonHandle({ field: `${field}.${name}`, value: fact[name] ?? '' }),
+    ),
     ...fact.questionIds.map((questionId, position) =>
       checkOption({
         field: `${field}.questionIds[${position}]`,

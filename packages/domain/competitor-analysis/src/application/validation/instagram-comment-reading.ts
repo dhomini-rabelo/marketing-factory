@@ -5,7 +5,10 @@ import {
   checkReasonsOfMeasuredFields,
   checkReasonsOfUnknownFields,
 } from '@domain/competitor-analysis/application/validation/measured-fields'
-import { checkPersonHandle } from '@domain/competitor-analysis/application/validation/person-handle'
+import {
+  checkPersonHandle,
+  checkPersonHandlesInReasons,
+} from '@domain/competitor-analysis/application/validation/person-handle'
 import type {
   InstagramComment,
   InstagramCommentReading,
@@ -20,6 +23,7 @@ export function validateInstagramCommentReadingDelivery(delivered: InstagramComm
 
   validateFieldIssues([
     isDateMissing ? { field: 'readAt', code: FieldErrorCode.REQUIRED } : null,
+    ...checkPersonHandlesInReasons(delivered.notMeasured),
     ...comments.flatMap((comment, position) =>
       checkComment({ comment, field: `comments[${position}]` }),
     ),
