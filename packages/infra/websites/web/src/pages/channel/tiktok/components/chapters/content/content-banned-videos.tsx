@@ -1,11 +1,11 @@
 import type { TiktokDescribedVideo } from '@/api/models/tiktok-round-data'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { ContentBannedRow } from '@/pages/channel/tiktok/components/chapters/content/content-banned-row'
 import { isBannedVideo } from '@/pages/channel/tiktok/components/chapters/content/is-banned-video'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [

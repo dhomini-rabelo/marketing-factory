@@ -1,9 +1,9 @@
 import type { TiktokDescribedVideo, TiktokVideoGroup } from '@/api/models/tiktok-round-data'
+import { useCappedItems } from '@/layout/hooks/use-capped-items'
 import { ContentVideoRow } from '@/pages/channel/tiktok/components/chapters/content/content-video-row'
 import { ShowMoreButton } from '@/pages/channel/tiktok/components/shared/show-more-button'
 import { WideTable } from '@/pages/channel/tiktok/components/shared/wide-table'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { useCappedItems } from '@/pages/channel/tiktok/hooks/use-capped-items'
 import { describeWebAbsence } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
 const COLUMNS = [
