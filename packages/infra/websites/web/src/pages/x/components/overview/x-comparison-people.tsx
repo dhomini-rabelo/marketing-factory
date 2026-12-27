@@ -1,5 +1,6 @@
 import { type XCompetitor, XStage } from '@/api/models/x'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { X_COMPARISON_NOTE_CLASS_NAME } from '@/pages/x/components/overview/x-comparison-class-names'
 import { describeXStageGap } from '@/pages/x/utils/x-comparison'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { hasXPeople } from '@/pages/x/utils/x-people'
@@ -18,7 +19,7 @@ export function XComparisonPeople({ competitor }: XComparisonPeopleProps) {
   return (
     <>
       <XIndicatorValue indicatorKey={buildXCompetitorKey(competitor.name, 'people/active')} />
-      {gap && <p className="text-xs text-ink-3">{gap}</p>}
+      {gap && <p className={X_COMPARISON_NOTE_CLASS_NAME}>{gap}</p>}
     </>
   )
 }

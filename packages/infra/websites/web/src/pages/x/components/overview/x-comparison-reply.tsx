@@ -1,6 +1,7 @@
 import { type XCompetitor, XStage } from '@/api/models/x'
 import { XIndicatorNote } from '@/api/models/x-indicators'
 import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
+import { X_COMPARISON_NOTE_CLASS_NAME } from '@/pages/x/components/overview/x-comparison-class-names'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { explainXNotCalculated } from '@/pages/x/utils/x-missing-reason'
@@ -34,7 +35,7 @@ export function XComparisonReply({ competitor }: XComparisonReplyProps) {
     <>
       <XIndicatorValue indicatorKey={rateKey} />
       {!hasRate && isNotCalculated && (
-        <p className="text-xs text-ink-3">
+        <p className={X_COMPARISON_NOTE_CLASS_NAME}>
           {explainXNotCalculated(
             'brandReplySearch',
             competitor.stages[XStage.REPUTATION],

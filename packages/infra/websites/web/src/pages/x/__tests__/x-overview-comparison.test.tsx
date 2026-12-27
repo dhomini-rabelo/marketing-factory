@@ -35,6 +35,7 @@ import { XComparison } from '@/pages/x/components/overview/x-comparison'
 
 const COMPLAINT_URL = 'https://x.com/ana/status/11'
 const PRAISE_URL = 'https://x.com/bia/status/12'
+const STACKED_SEPARATOR_CLASS = "max-sm:before:content-['_·_']"
 
 function buildSignal(topic: string, kind: XSignalKind, sourceUrl: string) {
   return { topic, kind, sourceUrl, origin: XSignalOrigin.MENTION } as XSignal
@@ -119,6 +120,7 @@ describe('X overview: companies side by side', () => {
     const cells = within(row).getAllByRole('cell')
 
     expect(cells[1]).toHaveTextContent('32 posts')
+    expect(within(cells[1]).getByText('32 posts')).toHaveClass(STACKED_SEPARATOR_CLASS)
     expect(cells[2]).toHaveTextContent('4')
     expect(cells[3]).toHaveTextContent(/^Menções: 2$/)
     expect(cells[4]).toHaveTextContent(/^Principal queixa: Bot na reunião$/)
@@ -144,6 +146,7 @@ describe('X overview: companies side by side', () => {
         'não calculadoFaltam menções com a resposta da marca conferida para calcular',
       ),
     )
+    expect(within(reply).getByText(/^Faltam menções/)).toHaveClass(STACKED_SEPARATOR_CLASS)
   })
 
   it('leaves a company not read out of the table and says it apart', async () => {

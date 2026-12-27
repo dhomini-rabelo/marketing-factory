@@ -1,4 +1,5 @@
 import type { XCompetitor } from '@/api/models/x'
+import { X_COMPARISON_NOTE_CLASS_NAME } from '@/pages/x/components/overview/x-comparison-class-names'
 import { formatXCount } from '@/pages/x/utils/format-x-number'
 import { describeXMentionsCaveat } from '@/pages/x/utils/x-comparison'
 
@@ -17,7 +18,7 @@ export function XComparisonMentions({ competitor }: XComparisonMentionsProps) {
   return (
     <>
       {formatXCount(count)}
-      {caveat && <p className="text-xs text-ink-3">{caveat}</p>}
+      {caveat && <p className={X_COMPARISON_NOTE_CLASS_NAME}>{caveat}</p>}
     </>
   )
 }
