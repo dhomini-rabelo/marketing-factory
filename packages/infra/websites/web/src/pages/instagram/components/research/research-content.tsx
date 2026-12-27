@@ -9,7 +9,7 @@ export function ResearchContent() {
 
   return (
     <div
-      data-coleta={state.collectionId}
+      data-collection={state.collectionId}
       className="grid grid-cols-[minmax(0,1fr)] content-start gap-8"
     >
       <CollectionHeader />

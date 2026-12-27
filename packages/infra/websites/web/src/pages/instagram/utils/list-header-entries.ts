@@ -9,7 +9,6 @@ import {
   countCreatorsByLanguage,
   countLibrary,
   countMeasuredCompetitors,
-  countOutOfLibrary,
   NO_CONFIRMED_COMPETITOR,
 } from './library-counts'
 import { RESEARCH_QUESTION_COUNT } from './research-questions'
@@ -32,7 +31,7 @@ function describeCompetitors({ library, links, competitors }: HeaderEntriesInput
   })
 
   return counts === null
-    ? `concorrentes com posts medidos: ${NO_CONFIRMED_COMPETITOR}`
+    ? `concorrentes: ${NO_CONFIRMED_COMPETITOR}`
     : `${counts.measured} de ${counts.total} concorrentes com posts medidos`
 }
 
@@ -60,7 +59,7 @@ export function listHeaderEntries(input: HeaderEntriesInput): string[] {
     `${counts.themesWithPosts} de ${counts.themes} temas com post`,
     `${counts.portuguese} em português`,
     `${counts.english} em inglês`,
-    `${countOutOfLibrary(library.topics).total} fora do acervo`,
+    `${progress.posts.discarded} fora do acervo`,
     describeCreators(library),
     formatAmount({
       value: progress.pages.external.used,

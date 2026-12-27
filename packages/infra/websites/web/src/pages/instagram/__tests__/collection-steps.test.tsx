@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import {
@@ -26,6 +26,7 @@ const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
 const progressRoute = `GET ${API_ROUTES.instagram.collection(PROJECT_ID, COLLECTION_ID)}`
 const linksRoute = `GET ${API_ROUTES.instagram.links(PROJECT_ID, COLLECTION_ID)}`
+const UNSAVED_ANSWERS = { part: 'respostas', reason: 'as respostas ainda não têm onde ser gravadas' }
 
 type StepInput = Partial<InstagramCollectionProgress['steps'][number]>
 
@@ -155,13 +156,31 @@ describe('CollectionSteps', () => {
     expect(within(details).getByText('O que entrega')).toBeInTheDocument()
     expect(within(details).getByText('Passe à próxima quando')).toBeInTheDocument()
     expect(
-      within(details).getByText(/Só se ele não gravar.*até 4.*abaixo do prompt da etapa 2/),
+      within(details).getByText(/Só se ele não gravar.*até 5.*abaixo do prompt da etapa 2/),
     ).toBeInTheDocument()
     const moveOnWhen = within(details).getByText(/^Nada faltar, ou as 120 páginas do Grok/)
     expect(moveOnWhen).toHaveTextContent('copie o prompt de novo aqui e cole em uma conversa nova')
     expect(moveOnWhen).not.toHaveTextContent('"continue"')
-    expect(details.querySelector('pre')?.textContent).toBe(
+    await user.click(screen.getByRole('checkbox', { name: /Li o aviso/ }))
+
+    const grokPrompt = details.querySelector('pre')
+    expect(grokPrompt).toHaveAttribute('aria-hidden', 'false')
+    expect(grokPrompt?.textContent).toBe(
       buildInstagramGrokPrompt({ apiUrl: API_URL, projectId: PROJECT_ID, collection: null }),
+    )
+
+    const second = await findStep('Etapa 2: Claude Code')
+    const secondToggle = second.getByRole('button', { name: /Ver prompt e detalhes/ })
+    await user.click(secondToggle)
+    const secondDetails = document.getElementById(
+      secondToggle.getAttribute('aria-controls') ?? '',
+    ) as HTMLElement
+
+    expect(secondDetails).not.toHaveClass('hidden')
+    const claudePrompt = secondDetails.querySelector('pre')
+    expect(claudePrompt).toHaveAttribute('aria-hidden', 'false')
+    expect(claudePrompt?.textContent).toBe(
+      buildInstagramClaudePrompt({ apiUrl: API_URL, projectId: PROJECT_ID, collection: null }),
     )
   })
 
@@ -192,7 +211,10 @@ describe('CollectionSteps', () => {
 
   it('should mark the first step as saved and the second one as next', async () => {
     const progress = buildInstagramCollectionProgress({
-      steps: buildSteps({ status: InstagramStepStatus.DONE, sessions: 4 }),
+      steps: buildSteps(
+        { status: InstagramStepStatus.DONE, sessions: 4 },
+        { missing: [UNSAVED_ANSWERS] },
+      ),
     })
     renderSteps(buildRoutes(progress))
     const first = await findProgressStep('Etapa 1: Grok', /^4 sessões ·/)
@@ -203,11 +225,50 @@ describe('CollectionSteps', () => {
     expect(first.queryByText('É a próxima')).not.toBeInTheDocument()
     expect(second.getByText('É a próxima')).toBeInTheDocument()
     expect(second.queryByText('Parou no meio')).not.toBeInTheDocument()
+    expect(second.queryByText(/Falta no Claude Code/)).not.toBeInTheDocument()
+    expect(screen.queryByText('O que falta no Claude Code')).not.toBeInTheDocument()
     expect(
       second.getByText(
-        '0 sessões · 0 de 500 páginas sem login · 0 de 100 páginas fora do Instagram',
+        '0 sessões · 0 de 500 páginas do Instagram sem login · 0 de 100 páginas fora do Instagram',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('should say the second step saved what the app keeps when only the answers are left', async () => {
+    const progress = buildInstagramCollectionProgress({
+      steps: buildSteps(
+        { status: InstagramStepStatus.DONE, sessions: 4 },
+        { status: InstagramStepStatus.HALF, sessions: 3, missing: [UNSAVED_ANSWERS] },
+      ),
+    })
+    renderSteps(buildRoutes(progress))
+    const second = await findProgressStep('Etapa 2: Claude Code', /^3 sessões ·/)
+
+    expect(second.getByText('✓ Gravou o que o app guarda')).toBeInTheDocument()
+    expect(
+      second.getByText(
+        'O app ainda não guarda as 27 respostas, os comentários e o conteúdo das páginas de fora. Eles ficam em uma pasta no seu computador.',
+      ),
+    ).toBeInTheDocument()
+    expect(second.queryByText('Parou no meio')).not.toBeInTheDocument()
+    expect(second.queryByText(/Falta no Claude Code/)).not.toBeInTheDocument()
+    expect(screen.queryByText('É a próxima')).not.toBeInTheDocument()
+    expect(screen.queryByText('O que falta no Claude Code')).not.toBeInTheDocument()
+  })
+
+  it('should keep the first step as next when the second one saved what the app keeps', async () => {
+    const progress = buildInstagramCollectionProgress({
+      steps: buildSteps(
+        { status: InstagramStepStatus.HALF, sessions: 1 },
+        { status: InstagramStepStatus.HALF, sessions: 1, missing: [UNSAVED_ANSWERS] },
+      ),
+    })
+    renderSteps(buildRoutes(progress))
+    const first = await findProgressStep('Etapa 1: Grok', /^1 sessão · 0 de 120/)
+    const second = await findStep('Etapa 2: Claude Code')
+
+    expect(first.getByText('É a próxima')).toBeInTheDocument()
+    expect(second.queryByText('É a próxima')).not.toBeInTheDocument()
   })
 
   it('should show what the second step still has to do on a partial collection', async () => {
@@ -217,7 +278,7 @@ describe('CollectionSteps', () => {
         {
           status: InstagramStepStatus.HALF,
           sessions: 2,
-          missing: [{ part: 'vídeos', reason: 'a conversa acabou' }],
+          missing: [{ part: 'vídeos', reason: 'a conversa acabou' }, UNSAVED_ANSWERS],
         },
       ),
       pages: {
@@ -233,10 +294,12 @@ describe('CollectionSteps', () => {
     expect(second.getByText('É a próxima')).toBeInTheDocument()
     expect(
       second.getByText(
-        '2 sessões · 90 de 500 páginas sem login · 12 de 100 páginas fora do Instagram',
+        '2 sessões · 90 de 500 páginas do Instagram sem login · 12 de 100 páginas fora do Instagram',
       ),
     ).toBeInTheDocument()
     expect(second.getByText('Falta no Claude Code: vídeos.')).toBeInTheDocument()
+    expect(screen.getByText('vídeos: a conversa acabou')).toBeInTheDocument()
+    expect(screen.queryByText(/^respostas:/)).not.toBeInTheDocument()
   })
 
   it('should mark both steps as saved and none as next on a complete collection', async () => {
@@ -252,6 +315,25 @@ describe('CollectionSteps', () => {
     await waitFor(() => expect(screen.getAllByText('✓ Gravou')).toHaveLength(2))
     expect(screen.queryByText('É a próxima')).not.toBeInTheDocument()
     expect(screen.getAllByText('Nada falta nesta etapa.')).toHaveLength(2)
+  })
+
+  it('should keep the prompts on screen when reading the progress again fails', async () => {
+    let isApiDown = false
+    const progress = buildInstagramCollectionProgress()
+    const { queryClient } = renderSteps({
+      ...buildRoutes(progress),
+      [progressRoute]: () => (isApiDown ? { status: 500 } : { body: progress }),
+    })
+    await screen.findAllByText(/^0 sessões ·/)
+
+    isApiDown = true
+    await act(async () => {
+      await queryClient.refetchQueries()
+      await new Promise((resolve) => setTimeout(resolve))
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copiar prompt 2' })).toBeInTheDocument()
   })
 
   it('should offer to try again instead of a prompt when the progress cannot be loaded', async () => {

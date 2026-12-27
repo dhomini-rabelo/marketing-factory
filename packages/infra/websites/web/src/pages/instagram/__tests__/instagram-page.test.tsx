@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
@@ -70,7 +70,7 @@ function renderInstagramPage(routes: MockRoutes, path = '') {
 }
 
 function getShownCollectionId(container: HTMLElement) {
-  return container.querySelector('[data-coleta]')?.getAttribute('data-coleta')
+  return container.querySelector('[data-collection]')?.getAttribute('data-collection')
 }
 
 describe('InstagramPage', () => {
@@ -103,6 +103,23 @@ describe('InstagramPage', () => {
 
     expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('should keep the page on screen when reading the collections again fails', async () => {
+    let isApiDown = false
+    const view = renderInstagramPage({
+      [collectionsRoute]: () => (isApiDown ? serverError : { body: { collections: [] } }),
+    })
+    await screen.findByText(EMPTY_TEXT)
+
+    isApiDown = true
+    await act(async () => {
+      await view.queryClient.refetchQueries()
+      await new Promise((resolve) => setTimeout(resolve))
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
   })
 
   it('should open the latest collection', async () => {

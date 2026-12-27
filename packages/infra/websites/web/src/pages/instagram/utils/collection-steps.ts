@@ -27,9 +27,9 @@ export const COLLECTION_STEPS: CollectionStep[] = [
     delivers:
       'As contas e as hashtags confirmadas, os links de posts, marcações e hashtags, as visualizações e os criadores de cada tema.',
     moveOnWhen:
-      'Nada faltar, ou as 120 páginas do Grok acabarem. Responda "ok" às contas. Ao fim de cada sessão, copie o prompt de novo aqui e cole em uma conversa nova (se o Grok não gravar no app, com os textos já entregues abaixo dele); são até 4 sessões, ou 5 se o Grok parar antes de completar (a a mais só para o que faltou).',
+      'Nada faltar, ou as 120 páginas do Grok acabarem. Responda "ok" às contas. Ao fim de cada sessão, copie o prompt de novo aqui e cole em uma conversa nova (se o Grok não gravar no app, com os textos já entregues abaixo dele); são até 4 sessões, ou 5 se o Grok parar antes de completar. A quinta serve só para o que faltou.',
     carry:
-      'Nada, se o Grok gravar no app. Só se ele não gravar, cole os textos que ele entregar (até 4) no Claude Code, abaixo do prompt da etapa 2.',
+      'Nada, se o Grok gravar no app. Só se ele não gravar, cole os textos que ele entregar (até 5) no Claude Code, abaixo do prompt da etapa 2.',
     buildPrompt: buildInstagramGrokPrompt,
   },
   {

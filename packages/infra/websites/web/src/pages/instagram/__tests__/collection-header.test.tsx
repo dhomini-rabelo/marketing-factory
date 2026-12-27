@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, within } from '@testing-library/react'
 import { Route, Routes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import type { Competitor } from '@/api/models/competitor'
@@ -26,8 +26,7 @@ import {
 
 const PROJECT_ID = 'p1'
 const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
-const NO_CONFIRMED_ENTRY =
-  'concorrentes com posts medidos: não medido: nenhuma conta de concorrente foi confirmada nesta coleta'
+const NO_CONFIRMED_ENTRY = 'concorrentes: nenhuma conta foi confirmada nesta coleta'
 
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
@@ -61,6 +60,7 @@ type CollectionRoutesInput = {
   collectionId: string
   library?: InstagramLibrary
   externalPages?: number
+  discardedPosts?: number
   competitorAccounts?: Record<string, string>
 }
 
@@ -68,6 +68,7 @@ function buildCollectionRoutes({
   collectionId,
   library = buildInstagramLibrary(),
   externalPages = 0,
+  discardedPosts = 0,
   competitorAccounts = {},
 }: CollectionRoutesInput): MockRoutes {
   const profiles = Object.entries(competitorAccounts).map(([handle, competitorId]) =>
@@ -75,6 +76,7 @@ function buildCollectionRoutes({
   )
   const progress = buildInstagramCollectionProgress({
     id: collectionId,
+    posts: { total: 0, discarded: discardedPosts, partial: 0, awaitingRead: 0 },
     pages: {
       grok: { used: 0, limit: 120 },
       claudeInstagram: { used: 0, limit: 500 },
@@ -141,7 +143,7 @@ describe('CollectionHeader', () => {
         }),
       ],
     })
-    renderHeader(buildSingleCollectionRoutes({ library, externalPages: 1 }))
+    renderHeader(buildSingleCollectionRoutes({ library, externalPages: 1, discardedPosts: 3 }))
 
     expect(await findMeasures()).toEqual([
       NO_CONFIRMED_ENTRY,
@@ -180,6 +182,18 @@ describe('CollectionHeader', () => {
     expect(picker).not.toHaveTextContent('a última')
   })
 
+  it('should count once a discarded post that belongs to two topics', async () => {
+    const library = buildInstagramLibrary({
+      topics: [
+        buildInstagramTopicSummary({ topic: InstagramTopic.SALES, posts: 0, discarded: 1 }),
+        buildInstagramTopicSummary({ topic: InstagramTopic.LEADERSHIP, posts: 0, discarded: 1 }),
+      ],
+    })
+    renderHeader(buildSingleCollectionRoutes({ library, discardedPosts: 1 }))
+
+    expect(await findMeasures()).toContain('1 fora do acervo')
+  })
+
   it('should not count competitors while no account was confirmed as one of them', async () => {
     renderHeader(buildSingleCollectionRoutes({}, [buildCompetitor()]))
 
@@ -204,6 +218,27 @@ describe('CollectionHeader', () => {
     renderHeader(buildSingleCollectionRoutes({ library, competitorAccounts }, competitors))
 
     expect(await findMeasures()).toContain('1 de 3 concorrentes com posts medidos')
+  })
+
+  it('should keep the measures on screen when reading them again fails', async () => {
+    let isApiDown = false
+    const view = renderHeader({
+      ...buildSingleCollectionRoutes({ externalPages: 2 }),
+      [competitorsRoute]: () =>
+        isApiDown
+          ? { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
+          : { body: { approval: 'approved', competitors: [] } },
+    })
+    await findMeasures()
+
+    isApiDown = true
+    await act(async () => {
+      await view.queryClient.refetchQueries()
+      await new Promise((resolve) => setTimeout(resolve))
+    })
+
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(await findMeasures()).toContain('2 páginas fora do Instagram')
   })
 
   it('should warn that the measures did not load and recover on retry', async () => {

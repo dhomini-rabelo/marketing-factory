@@ -23,7 +23,7 @@ export function CollectionMeasures() {
   }
 
   if (requests.some((request) => request.state.isLoading)) return <CollectionMeasuresLoading />
-  if (requests.some((request) => request.state.isError)) {
+  if (requests.some((request) => request.state.isError && !request.state.data)) {
     return <CollectionMeasuresError onRetry={handleRetry} />
   }
   if (!progress.state.data || !library.state.data || !links.state.data || !competitors.state.data) {

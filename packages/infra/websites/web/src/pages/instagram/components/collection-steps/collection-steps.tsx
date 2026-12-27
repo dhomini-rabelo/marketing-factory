@@ -23,7 +23,7 @@ export function CollectionSteps() {
 
   if (!hasCollection) return <CollectionStepsBoard projectId={projectId} collection={null} />
   if (requests.some((request) => request.state.isLoading)) return <CollectionStepsLoading />
-  if (requests.some((request) => request.state.isError)) {
+  if (requests.some((request) => request.state.isError && !request.state.data)) {
     return <CollectionStepsError onRetry={handleRetry} />
   }
   if (!progress.state.data || !links.state.data) return null

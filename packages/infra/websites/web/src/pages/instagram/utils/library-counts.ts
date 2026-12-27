@@ -40,8 +40,7 @@ export type CompetitorCounts = {
   total: number
 }
 
-export const NO_CONFIRMED_COMPETITOR =
-  'não medido: nenhuma conta de concorrente foi confirmada nesta coleta'
+export const NO_CONFIRMED_COMPETITOR = 'nenhuma conta foi confirmada nesta coleta'
 
 export function countLibrary(library: InstagramLibrary): LibraryCounts {
   const { posts, topics, totalPosts } = library

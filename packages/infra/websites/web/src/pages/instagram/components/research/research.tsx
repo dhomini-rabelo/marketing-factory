@@ -10,7 +10,7 @@ export function Research() {
   const { state, actions } = useInstagramCollectionsData(projectId)
 
   if (state.isLoading) return <ResearchLoading />
-  if (state.isError) return <ResearchError onRetry={() => actions.refetch()} />
+  if (state.isError && !state.data) return <ResearchError onRetry={() => actions.refetch()} />
   if ((state.data ?? []).length === 0) return <ResearchEmpty />
 
   return <ResearchContent />
