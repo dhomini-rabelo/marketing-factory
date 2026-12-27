@@ -1,9 +1,11 @@
 import type { XDemoCompetitorDocument } from './competitor'
 import type { XDemoMention } from './mentions'
 import type { XDemoPost } from './posts'
-import { EXAMPLE_NOTE, toBrand } from './shared'
+import { addDays, EXAMPLE_NOTE, toBrand } from './shared'
 
 const SEARCH_POSTS = 2
+// O fixado do dado real tem anos: fica fora da conta dos 12 meses, e a conta sobra com 2 publicações.
+const PINNED_EXTRA_AGE_DAYS = 4 * 365
 const POSTS_SEEN = 94
 const REPLIES_READ = 3
 
@@ -70,7 +72,9 @@ function pickOldPosts(document: XDemoCompetitorDocument) {
     .sort((left, right) => right.metrics.likes - left.metrics.likes)
     .slice(0, SEARCH_POSTS)
 
-  return [toOldPost(pinned, false), ...searched.map((post) => toOldPost(post, true))]
+  const oldPinned = { ...pinned, publishedAt: addDays(pinned.publishedAt, -PINNED_EXTRA_AGE_DAYS) }
+
+  return [toOldPost(oldPinned, false), ...searched.map((post) => toOldPost(post, true))]
 }
 
 function toOldMention(mention: XDemoMention) {
