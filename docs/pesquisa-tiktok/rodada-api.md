@@ -26,11 +26,12 @@ curl -s -X POST {API_URL}/projects/{projectId}/channels/tiktok/rounds \
 
 Sem o header `Content-Type: application/json` o corpo não é lido, e a resposta diz que os campos faltam.
 
-Cada item de `rounds` traz `id`, `collectedAt`, `createdAt`, `savedAt`, `status` (`complete` ou `partial`), `done` e `total` (33). A rodada aberta traz ainda `missingQueries` (números sem item em `queries`), `blocks` (`block`, `done` e `total` por ferramenta) e `data`. Esses campos de andamento são calculados na leitura: **não os envie**.
+Cada item de `rounds` traz `id`, `collectedAt`, `createdAt`, `savedAt`, `status` (`complete` ou `partial`), `done` e `total` (33; 51 com `scriptVersion: 2`). A rodada aberta traz ainda `missingQueries` (números sem item em `queries`), `blocks` (`block`, `done` e `total` por bloco do roteiro) e `data`. Esses campos de andamento são calculados na leitura: **não os envie**.
 
-- `partial` quer dizer que falta ao menos uma consulta de 1 a 33 em `queries`. Uma rodada parcial é gravada normalmente.
+- `partial` quer dizer que falta ao menos uma consulta de 1 a 33 (1 a 51 com `scriptVersion: 2`) em `queries`. Uma rodada parcial é gravada normalmente.
 - Uma consulta com `status: "notSeen"` não conta como faltante nem entra em `done`.
-- Blocos por número: TikTok One de 1 a 16, Biblioteca Comercial de 17 a 23, Creative Center de 24 a 29, Creator Search Insights de 30 a 33.
+- Blocos por número, sem `scriptVersion`: TikTok One de 1 a 16, Biblioteca Comercial de 17 a 23, Creative Center de 24 a 29, Creator Search Insights de 30 a 33.
+- Blocos por número, com `scriptVersion: 2`: Perfis das marcas de 1 a 6, Buscas de marca de 7 a 18, Buscas da categoria de 19 a 24, Vídeos por dentro de 25 a 36, Perfis de criadores de 37 a 44, Anúncios do Brasil e dos EUA de 45 a 46, Temas buscados no Brasil de 47 a 50, Anúncios da tl;dv 51.
 
 ## Respostas de erro
 
@@ -90,7 +91,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `TOO_MANY` | `web pages about` | até 9 URLs diferentes por concorrente em `web.pages` |
 | `TOO_MANY` | `web searches per round` | até 84 itens em `web.searches` |
 | `RULE_BROKEN` | `is not an opened page of web.pages` | toda evidência `web` tem a URL em `web.pages` com `opened: true`, salvo com o aviso `visto só na busca` ou `reaproveitado` |
-| `TOO_MANY` | `ads for the market` | até 12 itens em `content.ads` por mercado |
+| `TOO_MANY` | `ads for the market` | até 12 itens em `content.ads` por mercado; 6 com `scriptVersion: 2` |
 | `TOO_MANY` | `ads of` | até 3 itens em `competitors.ads` por `advertiser` |
 | `TOO_MANY` | `creators for the market` | em `creators.fromTool`, até **8 criadores do Brasil** e **4 do exterior** |
 | `TOO_MANY` | `cross reading rows` | até 8 linhas em `opportunities.crossReading` por mercado |
@@ -102,6 +103,8 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `the vetoed video` | `inspiredByIds` não aponta para vídeo vetado (`group: "vetado"` ou `banned` preenchido) |
 | `RULE_BROKEN` | `is not suggested in this round` | `tests[].formatTitle` é igual ao `title` de um item de `formats` |
 | `RULE_BROKEN` | `repeats the format title` | um `title` por item de `opportunities.formats` |
+| `INVALID_FORMAT` | `must be at most` | `queries[].number` e o `queryNumber` de anotação não passam de 33; de 51 com `scriptVersion: 2` |
+| `RULE_BROKEN` | `the script of a saved round does not change` | só no `PUT`: `scriptVersion` igual ao da rodada gravada, ou omitido se ela foi gravada sem ele. A recusa traz só este item; para mudar de roteiro, grave uma rodada nova com `POST` |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -152,7 +155,7 @@ Os avisos são conferidos letra por letra. Página não aberta leva `visto só n
 | `origin` | texto fixo | `annotation` |
 | `kind` | opção | `fact`, `hypothesis` |
 | `tool` | texto | ferramenta, ex.: `TikTok One` |
-| `queryNumber` | inteiro de 1 a 33 | consulta do roteiro |
+| `queryNumber` | inteiro de 1 a 33; até 51 com `scriptVersion: 2` | consulta do roteiro |
 | `collectedAt` | data | dia em que o usuário viu |
 | `url` | link ou `null` | link anotado |
 | `example` | booleano | **sempre `false` numa rodada real** |
@@ -212,8 +215,9 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | Campo | Tipo | Conteúdo e opções |
 |---|---|---|
 | `collectedAt` | data | data da rodada |
+| `scriptVersion` | `2` ou omitido | versão do roteiro; omita na rodada feita com o roteiro de 33 consultas; não envie `null`; não muda depois de gravado |
 | `queries` | lista | uma por consulta entregue |
-| `queries[].number` | inteiro de 1 a 33 | número do roteiro |
+| `queries[].number` | inteiro de 1 a 33; até 51 com `scriptVersion: 2` | número do roteiro |
 | `queries[].status` | opção | `done`: achei, ou procurei e não achei. `notSeen`: não consegui ver, a ferramenta não mostra, ou o perfil não foi feito porque a busca trouxe menos criadores. Omita só a consulta de bloco não entregue |
 | `queries[].reason` | texto ou `null` | obrigatório (texto) com `notSeen` |
 | `notCollected` | lista | o que não foi coletado |
@@ -418,7 +422,7 @@ Os oito blocos de `summary` a `opportunities` têm `opening`, que é este objeto
 | `themes.{mercado}[].lowSupply` | booleano ou ausência | muita busca e poucos vídeos; o "não mostra" da folha vai como `{ "missing": "a ferramenta não mostra" }`, nunca como `false` |
 | `themes.{mercado}[].contentTheme` | texto ou `null` | tema das fichas em que aparece |
 | `themes.{mercado}[].evidence` | evidência | |
-| `ads` | lista, até 12 por mercado | anúncios anotados |
+| `ads` | lista, até 12 por mercado; 6 com `scriptVersion: 2` | anúncios anotados |
 | `ads[].id` | texto | único na lista |
 | `ads[].market` | mercado | |
 | `ads[].advertiser` | texto | anunciante |
