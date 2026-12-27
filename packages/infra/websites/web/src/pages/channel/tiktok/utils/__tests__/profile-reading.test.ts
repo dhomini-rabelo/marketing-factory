@@ -60,6 +60,18 @@ describe('profile reading', () => {
     expect(listIds(reading?.posts ?? [])).toEqual([NEWER.videoId])
   })
 
+  it.each([
+    ['tldv.io', 'TLDV.io'],
+    ['TLDV.io', 'tldv.io'],
+  ])('reads the profile %s with a post saved as %s', (profileAccount, postAccount) => {
+    const post = makeProfilePost('2026-12-10T12:00:00-03:00', { account: postAccount })
+    const study = makeTiktokPages({ posts: [post] })
+
+    const reading = readProfile(study, makeTiktokProfile({ account: profileAccount }))
+
+    expect(listIds(reading?.posts ?? [])).toEqual([post.videoId])
+  })
+
   it('does not read an account that was not found', () => {
     const profile = makeTiktokProfile({ confirmation: TiktokAccountConfirmation.NOT_FOUND })
 

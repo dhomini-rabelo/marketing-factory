@@ -37,6 +37,10 @@ function datePost(post: TiktokPost): DatedPost {
   return { post, publishedAt, day: toBrazilDay(publishedAt) }
 }
 
+function isPostOfAccount(post: TiktokPost, account: string | undefined): boolean {
+  return post.account.toLowerCase() === account?.toLowerCase()
+}
+
 function dropOldPinnedPosts(latestFirst: DatedPost[]): DatedPost[] {
   const oldestUnpinned = latestFirst.filter((dated) => !dated.post.pinned).at(-1)
 
@@ -54,7 +58,7 @@ export function readProfile(study: TiktokPagesStudy, profile: TiktokProfile): Pr
   if (isAccountNotFound || readAt === null) return null
 
   const posts = study.posts
-    .filter((post) => post.account === profile.account && post.seenIn.includes(profile.item))
+    .filter((post) => isPostOfAccount(post, profile.account) && post.seenIn.includes(profile.item))
     .map(datePost)
     .sort((left, right) => right.publishedAt - left.publishedAt)
 
