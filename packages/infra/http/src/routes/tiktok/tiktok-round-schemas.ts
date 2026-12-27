@@ -844,7 +844,7 @@ const postSchema = z
     account: accountSchema,
     kind: z.enum(TiktokPostKind),
     url: videoUrlSchema,
-    seenIn: z.array(pageItemSchema),
+    seenIn: z.array(pageItemSchema).min(1),
     views: valueSchema,
     viewsItem: pageItemSchema.optional(),
     caption: orMissingSchema(requiredTextSchema.max(MAX_CAPTION_LENGTH)),
@@ -857,9 +857,20 @@ const postSchema = z
     brandMentions: z.array(brandMentionSchema).optional(),
   })
   .strict()
-  .superRefine(({ views, viewsItem }, context) => {
+  .superRefine(({ views, viewsItem, seenIn }, context) => {
     if (typeof views === 'string' && viewsItem === undefined) {
       addRequiredIssue(context, 'viewsItem')
+    }
+
+    if (viewsItem !== undefined && !seenIn.includes(viewsItem)) {
+      context.addIssue({
+        code: 'custom',
+        path: ['viewsItem'],
+        params: {
+          code: 'INVALID_FORMAT',
+          problem: 'must be one of the items in seenIn, the page where the views were read',
+        },
+      })
     }
   })
 

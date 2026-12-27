@@ -657,4 +657,33 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
       },
     ])
   })
+
+  it('requires at least one item where a post was seen', () => {
+    const postRecord = {
+      ...buildTiktokPages().posts[0],
+      seenIn: [],
+      views: { missing: 'not shown' },
+      viewsItem: undefined,
+    }
+
+    expect(rejectPages(post, postRecord)).toEqual([
+      {
+        field: 'tiktokPages.posts[0].seenIn',
+        code: 'REQUIRED',
+        message: 'tiktokPages.posts[0].seenIn is required',
+      },
+    ])
+  })
+
+  it('refuses views read on a page where the post was not seen', () => {
+    const field = 'tiktokPages.posts[0].viewsItem'
+
+    expect(rejectPages([...post, 'viewsItem'], 44)).toEqual([
+      {
+        field,
+        code: 'INVALID_FORMAT',
+        message: `${field} must be one of the items in seenIn, the page where the views were read`,
+      },
+    ])
+  })
 })

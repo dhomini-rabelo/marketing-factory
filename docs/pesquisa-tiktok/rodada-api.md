@@ -299,9 +299,9 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `account` | texto | conta que publicou, sem `@`; a mesma do link, quando ele a traz |
 | `kind` | opção | `video`, `photo` |
 | `url` | link | link inteiro do post |
-| `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu |
+| `seenIn` | lista de inteiros de 1 a 44 | itens em cujas páginas o post apareceu, com ao menos um |
 | `views` | valor ou ausência | como visto |
-| `viewsItem` | inteiro de 1 a 44 | item da leitura de onde saiu `views`; obrigatório quando `views` é texto; senão, omita |
+| `viewsItem` | inteiro de 1 a 44 | item da leitura de onde saiu `views`; obrigatório quando `views` é texto; senão, omita. É sempre um dos itens de `seenIn` |
 | `caption` | valor ou ausência, até 200 | legenda |
 | `hashtags` | lista de textos | pode ser vazia |
 | `pinned` | booleano | post fixado no perfil |
@@ -354,6 +354,8 @@ Cada uma sai no campo indicado, além das recusas de formato. O `message` é o c
 | sem `account` fora de `not-found` | `account` | `REQUIRED` | `is required` |
 | com `account` e sem `followers` | `followers` | `REQUIRED` | `is required` |
 | `views` em texto e sem `viewsItem` | `viewsItem` | `REQUIRED` | `is required` |
+| `seenIn` vazia | `seenIn` | `REQUIRED` | `is required` |
+| `viewsItem` fora de `seenIn` | `viewsItem` | `INVALID_FORMAT` | `must be one of the items in seenIn, the page where the views were read` |
 
 Outros textos próprios destes campos, todos com `INVALID_FORMAT`:
 
