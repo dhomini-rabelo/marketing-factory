@@ -540,7 +540,7 @@ describe('seed-demo script', () => {
         expect(round.data.creators.fromTool).toEqual([])
         expect(round.data.content.ads.filter((ad) => ad.market === 'abroad')).toEqual([])
         expect(round.data.opportunities.creatorsToContact).toEqual([])
-        expect(round.data.opportunities.tests.map((test) => test.inspiredByIds)).toEqual([['ad-6']])
+        expect(round.data.opportunities.tests.map((test) => test.inspiredByIds)).toEqual([['ad-6'], ['V1']])
       })
 
       it('keeps the partial round without anything taken from the missing queries', async () => {
@@ -554,8 +554,8 @@ describe('seed-demo script', () => {
           .map((row) => row.contentTheme)
           .filter((theme) => theme !== null)
         expect(creators).toMatchObject({ foundInBrazil: 0, searchedWords: [] })
-        expect(opportunities.formats.map((format) => format.title)).toEqual(['Demonstração na tela'])
-        expect(opportunities.tests.map((test) => test.formatTitle)).toEqual(['Demonstração na tela'])
+        expect(opportunities.formats.map((format) => format.title)).toEqual(['Demonstração na tela', 'Esquete de escritório'])
+        expect(opportunities.tests.map((test) => test.formatTitle)).toEqual(['Demonstração na tela', 'Esquete de escritório'])
         expect(annotatedThemes).toEqual(expect.arrayContaining(citedThemes))
         expect(JSON.stringify([content.readings, opportunities])).not.toMatch(/de 20|dos 16|de 16|8 vídeos|dois mercados/)
         expect(opportunities.crossReading.filter((row) => row.market === 'abroad' && row.contentTheme !== null)).toEqual([])

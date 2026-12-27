@@ -11876,13 +11876,18 @@
         "reason": "É o que a tl;dv faz na própria conta: cena de escritório com pouco produto. Dá para gravar no celular, com quem trabalha na empresa.",
         "proof": "6 dos 22 vídeos descritos são esquetes da tl;dv",
         "evidence": {
-          "origin": "annotation",
+          "origin": "web",
           "kind": "hypothesis",
-          "tool": "TikTok One",
-          "queryNumber": 12,
-          "collectedAt": "2026-12-20",
-          "url": null,
-          "example": true
+          "sourceName": "The Social Sauce, entrevista",
+          "url": "https://thetiktoksauce.substack.com/p/how-tldv-cracked-b2b-tiktok-with",
+          "statement": "Conversa 1:1 entre dois funcionários, explicando como funciona a reunião",
+          "translation": null,
+          "publishedAt": "2025-12-30",
+          "readAt": "2026-12-24",
+          "market": "abroad",
+          "warnings": [
+            "fonte interessada"
+          ]
         },
         "conclusionId": "c-3"
       }
