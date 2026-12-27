@@ -8,9 +8,13 @@ import { XProofList } from '@/pages/x/components/common/x-proof-list'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { listXChapterClaims, type XChapterClaim } from '@/pages/x/utils/x-chapter-claims'
 import { describeXMissingStep, listXChapterGaps } from '@/pages/x/utils/x-chapter-gaps'
+import {
+  areXConclusionsUnchaptered,
+  describeXCertainty,
+  X_UNCHAPTERED_NOTE,
+} from '@/pages/x/utils/x-conclusions'
 import { type XChapterId, X_CHAPTERS } from '@/pages/x/utils/x-chapters'
 import { isXGapsClosed } from '@/pages/x/utils/x-gaps'
-import { X_CERTAINTY_LABELS } from '@/pages/x/utils/x-labels'
 import { toXEvidence } from '@/pages/x/utils/x-proofs'
 
 type XChapterOpeningProps = {
@@ -42,17 +46,18 @@ type XConclusionAnswerProps = {
 function XConclusionAnswer({ conclusion, linksToChapter }: XConclusionAnswerProps) {
   const [areProofsOpen, setAreProofsOpen] = useState(false)
   const count = conclusion.evidence.length
+  const certainty = describeXCertainty(conclusion)
 
   return (
     <div className={ANSWER_CLASS_NAME}>
       <p className="text-[16px] font-semibold">{conclusion.title}</p>
       <p className="text-[13px]">{conclusion.support}</p>
-      <p className="text-[12.5px] text-ink-2">
-        Certeza {X_CERTAINTY_LABELS[conclusion.certainty]}. {conclusion.certaintyReason}
-      </p>
+      {certainty && <p className="text-[12.5px] text-ink-2">{certainty}</p>}
       <p className="text-[12.5px] text-ink-2">Limite: {conclusion.limit}</p>
       <div className="flex flex-wrap gap-x-4 gap-y-1">
-        {linksToChapter && <XChapterLink chapter={conclusion.chapter} />}
+        {linksToChapter && conclusion.chapter && (
+          <XChapterLink chapter={conclusion.chapter} />
+        )}
         {count > 0 && (
           <button
             type="button"
@@ -115,9 +120,13 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
       return null
     }
 
-    return round.synthesis
-      ? 'Leitura de cada empresa. A síntese não trouxe conclusão para este capítulo.'
-      : 'Leitura de cada empresa. A conclusão do mercado entra com a síntese.'
+    if (!round.synthesis) {
+      return 'Leitura de cada empresa. A conclusão do mercado entra com a síntese.'
+    }
+
+    return areXConclusionsUnchaptered(round.synthesis.conclusions)
+      ? `Leitura de cada empresa. ${X_UNCHAPTERED_NOTE}`
+      : 'Leitura de cada empresa. A síntese não trouxe conclusão para este capítulo.'
   }
 
   return (

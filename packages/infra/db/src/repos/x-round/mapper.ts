@@ -8,6 +8,7 @@ import {
   XRoundDocumentProps,
   XTool,
   readSavedXCompetitor,
+  readSavedXDocument,
 } from '@domain/competitor-analysis'
 import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
@@ -100,10 +101,12 @@ export class XRoundMapper {
   }
 
   static documentToDomain(record: XDocumentRecord): XRoundDocument {
+    const kind = toEnumMember(XRoundDocumentKind, record.kind)
+
     return XRoundDocument.reference(createID(record.id), {
       roundId: createID(record.roundId),
-      kind: toEnumMember(XRoundDocumentKind, record.kind),
-      data: JSON.parse(record.data),
+      kind,
+      data: readSavedXDocument(kind, JSON.parse(record.data)),
       savedAt: new Date(record.savedAt),
     } as XRoundDocumentProps)
   }

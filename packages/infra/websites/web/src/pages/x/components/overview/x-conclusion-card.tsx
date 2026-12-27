@@ -7,7 +7,7 @@ import type { XChapterId } from '@/pages/x/utils/x-chapters'
 type XConclusionCardProps = {
   number: number
   title: string
-  chapter: XChapterId
+  chapter: XChapterId | null
   evidence: XEvidence[]
   company?: string | null
   details?: string[]
@@ -43,7 +43,7 @@ export function XConclusionCard({
         </p>
       ))}
       <div className="mt-auto flex flex-wrap gap-x-4 gap-y-1 pt-1">
-        <XChapterLink chapter={chapter} />
+        {chapter && <XChapterLink chapter={chapter} />}
         {count > 0 && (
           <button
             type="button"

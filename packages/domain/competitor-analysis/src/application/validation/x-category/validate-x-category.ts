@@ -1,6 +1,6 @@
 import { FieldIssue } from '@domain/projects'
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCategoryInput } from '@domain/competitor-analysis/application/types/x-category-input'
 import { getXPostNumber } from '@domain/competitor-analysis/application/utils/x-url'
 import {
   checkItemsLimit,
@@ -33,7 +33,6 @@ import {
 import { checkXSignals } from '@domain/competitor-analysis/application/validation/x-signals'
 import { XSignalOrigin } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
-  XCategoryDocument,
   XCategorySearchKind,
   XContentLanguage,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
@@ -45,7 +44,7 @@ const REQUEST_WINDOW_DAYS = 30
 const ISO_DATE_LENGTH = 10
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
 
-type Document = XInput<XCategoryDocument>
+type Document = XCategoryInput
 
 export function validateXCategory(input: { data: Document; topicsInUse: string[] }): void {
   const { data, topicsInUse } = input

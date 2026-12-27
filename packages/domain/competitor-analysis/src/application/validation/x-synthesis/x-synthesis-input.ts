@@ -19,11 +19,14 @@ type XWithEvidenceInput<Item> = Omit<XInput<Item>, 'evidence'> & {
   evidence: XEvidenceInput[]
 }
 
+type XRequiredInput<Item> = { [Key in keyof Item]: NonNullable<Item[Key]> }
+
 export type XSynthesisInput = Omit<
   XInput<XSynthesisDocument>,
-  'conclusions' | 'gaps' | 'saturated'
+  'conclusions' | 'publicQuotes' | 'gaps' | 'saturated'
 > & {
-  conclusions: XWithEvidenceInput<XConclusion>[]
-  gaps: XWithEvidenceInput<XGap>[]
+  conclusions: XWithEvidenceInput<XRequiredInput<XConclusion>>[]
+  publicQuotes: string[]
+  gaps: XWithEvidenceInput<XRequiredInput<XGap>>[]
   saturated: XWithEvidenceInput<XSaturatedItem>[]
 }

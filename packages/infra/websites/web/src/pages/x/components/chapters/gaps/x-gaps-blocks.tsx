@@ -11,6 +11,7 @@ type XGapsBlocksProps = {
 
 export function XGapsBlocks({ synthesis }: XGapsBlocksProps) {
   const { gaps, promiseGap, saturated } = synthesis
+  const saturatedItems = saturated ?? []
 
   return (
     <>
@@ -34,13 +35,13 @@ export function XGapsBlocks({ synthesis }: XGapsBlocksProps) {
           </p>
         </XPartState>
       </XSpacesPart>
-      <XSpacesPart title="Já saturado" isReading={saturated.length > 0}>
+      <XSpacesPart title="Já saturado" isReading={saturatedItems.length > 0}>
         <XPartState
           what="assunto saturado"
-          stage={XStageStatus.DONE}
-          hasData={saturated.length > 0}
+          stage={saturated ? XStageStatus.DONE : XStageStatus.NOT_STARTED}
+          hasData={saturatedItems.length > 0}
         >
-          <XSaturated items={saturated} />
+          <XSaturated items={saturatedItems} />
         </XPartState>
       </XSpacesPart>
     </>

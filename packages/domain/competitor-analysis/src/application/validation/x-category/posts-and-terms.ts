@@ -1,6 +1,6 @@
 import { FieldIssue } from '@domain/projects'
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCategoryInput } from '@domain/competitor-analysis/application/types/x-category-input'
 import {
   getXPostNumber,
   toXReferenceKey,
@@ -25,7 +25,6 @@ import {
   XPostFormat,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
-  XCategoryDocument,
   XContentLanguage,
 } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
@@ -34,7 +33,7 @@ const MAX_TERMS_PER_LANGUAGE = 15
 const MAX_TERM_LENGTH = 60
 const MAX_QUOTE_URLS = 3
 
-type Document = XInput<XCategoryDocument>
+type Document = XCategoryInput
 
 export function checkXCategoryPosts(posts: Document['posts']): (FieldIssue | null)[] {
   return [

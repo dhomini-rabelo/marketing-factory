@@ -35,6 +35,7 @@ export * from '@domain/competitor-analysis/application/errors/seo-document-alrea
 
 // @domain/competitor-analysis/application/validation
 export * from '@domain/competitor-analysis/application/utils/fill-x-competitor-defaults'
+export * from '@domain/competitor-analysis/application/utils/fill-x-document-defaults'
 export * from '@domain/competitor-analysis/application/validation/channel-analysis'
 export * from '@domain/competitor-analysis/application/validation/competitors'
 export * from '@domain/competitor-analysis/application/validation/x-round'

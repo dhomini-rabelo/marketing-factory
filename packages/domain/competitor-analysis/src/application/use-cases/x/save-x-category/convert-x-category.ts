@@ -1,16 +1,15 @@
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCategoryInput } from '@domain/competitor-analysis/application/types/x-category-input'
 import {
   convertXSignals,
   redactXOptionalText,
   redactXText,
 } from '@domain/competitor-analysis/application/utils/convert-x-content'
 import { toXThirdPartyUrl } from '@domain/competitor-analysis/application/utils/x-url'
-import type { XCategoryDocument } from '@domain/competitor-analysis/enterprise/entities/x-round-document'
 
 export function convertXCategory(input: {
-  data: XInput<XCategoryDocument>
+  data: XCategoryInput
   keptHandles: Set<string>
-}): XInput<XCategoryDocument> {
+}): XCategoryInput {
   const { data, keptHandles } = input
 
   return {

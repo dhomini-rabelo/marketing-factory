@@ -174,9 +174,26 @@ export function makeXCreatorsDocument(
   }
 }
 
+type NonNullFields<Item> = { [Key in keyof Item]: NonNullable<Item[Key]> }
+
+type CompleteCategory = Omit<XCategoryDocument, 'posts' | 'terms'> & {
+  posts: NonNullable<XCategoryDocument['posts']>
+  terms: NonNullable<XCategoryDocument['terms']>
+}
+
+type CompleteSynthesis = Omit<
+  XSynthesisDocument,
+  'conclusions' | 'publicQuotes' | 'gaps' | 'saturated'
+> & {
+  conclusions: NonNullFields<XSynthesisDocument['conclusions'][number]>[]
+  publicQuotes: string[]
+  gaps: NonNullFields<XSynthesisDocument['gaps'][number]>[]
+  saturated: NonNullable<XSynthesisDocument['saturated']>
+}
+
 export function makeXCategoryDocument(
-  overrides: Partial<XCategoryDocument> = {},
-): XCategoryDocument {
+  overrides: Partial<CompleteCategory> = {},
+): CompleteCategory {
   return {
     collectedAt: COLLECTED_AT,
     status: XCollectionStatus.COMPLETE,
@@ -191,8 +208,8 @@ export function makeXCategoryDocument(
 }
 
 export function makeXSynthesisDocument(
-  overrides: Partial<XSynthesisDocument> = {},
-): XSynthesisDocument {
+  overrides: Partial<CompleteSynthesis> = {},
+): CompleteSynthesis {
   return {
     writtenAt: COLLECTED_AT,
     conclusions: [],

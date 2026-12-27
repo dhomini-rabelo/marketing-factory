@@ -1,6 +1,6 @@
 import { UseCase, createID } from '@domain/base'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
-import type { XInput } from '@domain/competitor-analysis/application/types/x-input'
+import type { XCategoryInput } from '@domain/competitor-analysis/application/types/x-category-input'
 import { resolveXRound } from '@domain/competitor-analysis/application/use-cases/x/resolve-x-round'
 import { convertXCategory } from '@domain/competitor-analysis/application/use-cases/x/save-x-category/convert-x-category'
 import { listXSignalTopics } from '@domain/competitor-analysis/application/utils/list-x-signal-topics'
@@ -15,7 +15,7 @@ import {
 interface Payload {
   projectId: string
   roundId: string
-  data: XInput<XCategoryDocument>
+  data: XCategoryInput
 }
 
 type Response = {

@@ -53,14 +53,20 @@ export function XCategoryChapter() {
             <XCategoryPains category={category} stage={getCategoryStage(category)} />
           </ChapterPart>
           <ChapterPart id={PARTS.terms.id} title={PARTS.terms.label}>
-            <XCategoryTerms category={category} stage={getCategoryStage(category)} />
+            <XCategoryTerms
+              category={category}
+              stage={category.terms ? getCategoryStage(category) : XStageStatus.NOT_STARTED}
+            />
           </ChapterPart>
           <ChapterPart
             id={PARTS.posts.id}
             title={PARTS.posts.label}
             note="Posts sobre o problema, sem citar marca. Mais interações primeiro."
           >
-            <XCategoryPosts posts={category.posts} stage={getCategoryStage(category)} />
+            <XCategoryPosts
+              posts={category.posts ?? []}
+              stage={category.posts ? getCategoryStage(category) : XStageStatus.NOT_STARTED}
+            />
           </ChapterPart>
           <ChapterPart
             id={PARTS.requests.id}

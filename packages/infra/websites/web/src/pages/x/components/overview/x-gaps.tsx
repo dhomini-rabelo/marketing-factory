@@ -1,3 +1,4 @@
+import { XStageStatus } from '@/api/models/x'
 import type { XGap } from '@/api/models/x-round-document'
 import { XProofDetails } from '@/pages/x/components/chapters/gaps/x-proof-details'
 import { XReason } from '@/pages/x/components/common/x-reason'
@@ -26,7 +27,11 @@ export function XGaps({ gaps }: XGapsProps) {
             </p>
             <p>{gap.why}</p>
             <p className="font-semibold text-ink-2">O que derrubaria isto</p>
-            {gap.couldBeWrong ? <p>{gap.couldBeWrong}</p> : <XReason field="couldBeWrong" />}
+            {gap.couldBeWrong ? (
+              <p>{gap.couldBeWrong}</p>
+            ) : (
+              <XReason field="couldBeWrong" stage={XStageStatus.NOT_STARTED} />
+            )}
           </div>
           <XProofDetails evidence={gap.evidence} />
         </article>

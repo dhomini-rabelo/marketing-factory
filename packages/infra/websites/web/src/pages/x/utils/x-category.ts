@@ -12,7 +12,7 @@ export type XCategoryQuote = {
 
 function listSources(category: XCategoryDocument): XCategoryQuote[] {
   return [
-    ...category.posts.map((post) => ({
+    ...(category.posts ?? []).map((post) => ({
       url: post.url,
       text: post.text,
       textPt: post.textPt,

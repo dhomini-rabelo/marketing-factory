@@ -8,6 +8,10 @@ import {
   XSearchOutcome,
 } from '@/api/models/x-competitor'
 import type { XChapterId } from './x-chapters'
+import {
+  areXConclusionsUnchaptered,
+  X_UNCHAPTERED_NOTE,
+} from '@/pages/x/utils/x-conclusions'
 import { isXGapsClosed, X_GAPS_MIN_COMPANIES } from '@/pages/x/utils/x-gaps'
 import { X_STAGE_LABELS } from './x-labels'
 import { describeXMissingSituation, isXFailedSearchField } from './x-missing-situation'
@@ -347,7 +351,11 @@ export function describeXMissingStep(
     return `Falta ler pelo menos ${X_GAPS_MIN_COMPANIES} empresas.`
   }
 
-  return round.synthesis
-    ? 'A síntese não trouxe conclusão para este capítulo.'
-    : 'Falta a síntese.'
+  if (!round.synthesis) {
+    return 'Falta a síntese.'
+  }
+
+  return areXConclusionsUnchaptered(round.synthesis.conclusions)
+    ? X_UNCHAPTERED_NOTE
+    : 'A síntese não trouxe conclusão para este capítulo.'
 }

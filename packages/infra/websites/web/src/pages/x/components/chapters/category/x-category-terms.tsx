@@ -66,15 +66,17 @@ function XTerm({ term, category }: { term: XCategoryTerm; category: XCategoryDoc
 }
 
 export function XCategoryTerms({ category, stage }: XCategoryTermsProps) {
+  const allTerms = category.terms ?? []
+
   return (
     <XPartState
       what="as palavras que o público usa"
       stage={stage}
-      hasData={category.terms.length > 0}
+      hasData={allTerms.length > 0}
     >
       <div className="grid items-start gap-3 md:grid-cols-2">
         {COLUMNS.map(({ language, title }) => {
-          const terms = category.terms.filter((term) => term.language === language)
+          const terms = allTerms.filter((term) => term.language === language)
 
           return (
             <section

@@ -206,8 +206,8 @@ export type XCategoryDocument = {
   status: XCollectionStatus
   searches: XCategorySearch[]
   signals: XSignal[]
-  posts: XCategoryPost[]
-  terms: XCategoryTerm[]
+  posts: XCategoryPost[] | null
+  terms: XCategoryTerm[] | null
   requests: XCategoryRequest[]
   limits: XLimits
 }
@@ -231,11 +231,11 @@ export type XEvidence =
   | { kind: XEvidenceKind.INDICATOR; key: string }
 
 export type XConclusion = {
-  chapter: XConclusionChapter
+  chapter: XConclusionChapter | null
   title: string
   support: string
-  certainty: XCertainty
-  certaintyReason: string
+  certainty: XCertainty | null
+  certaintyReason: string | null
   limit: string
   evidence: XEvidence[]
 }
@@ -244,7 +244,7 @@ export type XGap = {
   title: string
   why: string
   strength: XGapStrength
-  couldBeWrong: string
+  couldBeWrong: string | null
   evidence: XEvidence[]
 }
 
@@ -257,8 +257,8 @@ export type XSaturatedItem = {
 export type XSynthesisDocument = {
   writtenAt: string
   conclusions: XConclusion[]
-  publicQuotes: string[]
+  publicQuotes: string[] | null
   promiseGap: string | null
   gaps: XGap[]
-  saturated: XSaturatedItem[]
+  saturated: XSaturatedItem[] | null
 }

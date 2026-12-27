@@ -19,7 +19,6 @@ import {
   XSignalOrigin,
 } from '@domain/competitor-analysis/enterprise/entities/x-competitor-data'
 import {
-  XCategoryDocument,
   XCategoryPost,
   XCategoryRequest,
   XCategorySearchKind,
@@ -99,6 +98,8 @@ function makePosts(count: number) {
   )
 }
 
+type Category = ReturnType<typeof makeXCategoryDocument>
+
 function makeSignals(count: number) {
   return Array.from({ length: count }, (_, index) =>
     makeXSignal({
@@ -116,7 +117,7 @@ function makeTerms(count: number, language: XContentLanguage) {
   )
 }
 
-function makeDocument(overrides: Partial<XCategoryDocument> = {}): XCategoryDocument {
+function makeDocument(overrides: Partial<Category> = {}): Category {
   return makeXCategoryDocument({
     collectedAt: '2026-12-27T10:00:00-03:00',
     searches: makeSearches(8),
@@ -124,11 +125,11 @@ function makeDocument(overrides: Partial<XCategoryDocument> = {}): XCategoryDocu
   })
 }
 
-function save(data: XCategoryDocument) {
+function save(data: Category) {
   return sut.execute({ projectId: project.id.toValue(), roundId: round.id.toValue(), data })
 }
 
-async function listIssues(overrides: Partial<XCategoryDocument>) {
+async function listIssues(overrides: Partial<Category>) {
   const error = await save(makeDocument(overrides)).then(
     () => null,
     (rejection) => rejection,
@@ -159,7 +160,7 @@ describe('SaveXCategoryUseCase', () => {
     )
     const second = await save(makeDocument())
 
-    const data = first.document.props.data as XCategoryDocument
+    const data = first.document.props.data as Category
 
     expect(first.wasCreated).toBe(true)
     expect(data.signals[0]).toMatchObject({
@@ -201,7 +202,7 @@ describe('SaveXCategoryUseCase', () => {
       }),
     )
 
-    const data = document.props.data as XCategoryDocument
+    const data = document.props.data as Category
 
     expect(data.posts[0]).toMatchObject({
       url: 'https://x.com/i/status/700',

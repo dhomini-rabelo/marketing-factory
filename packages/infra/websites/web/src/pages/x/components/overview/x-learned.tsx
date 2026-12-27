@@ -5,7 +5,7 @@ import { ShowMoreButton } from '@/layout/components/research/show-more-button'
 import { XConclusionCard } from '@/pages/x/components/overview/x-conclusion-card'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { listXChapterClaims } from '@/pages/x/utils/x-chapter-claims'
-import { X_CERTAINTY_LABELS } from '@/pages/x/utils/x-labels'
+import { describeXCertainty } from '@/pages/x/utils/x-conclusions'
 import { toXEvidence } from '@/pages/x/utils/x-proofs'
 
 const TITLE = 'Conclusões'
@@ -70,9 +70,9 @@ export function XLearned() {
                 evidence={conclusion.evidence}
                 details={[
                   conclusion.support,
-                  `Certeza ${X_CERTAINTY_LABELS[conclusion.certainty]}. ${conclusion.certaintyReason}`,
+                  describeXCertainty(conclusion),
                   `Limite: ${conclusion.limit}`,
-                ]}
+                ].filter((detail) => detail !== null)}
               />
             ))}
           {claims.map((claim, index) => (
