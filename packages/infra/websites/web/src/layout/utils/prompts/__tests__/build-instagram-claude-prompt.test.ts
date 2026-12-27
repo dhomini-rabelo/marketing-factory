@@ -239,4 +239,14 @@ describe('instagram claude prompt', () => {
       expect(prompt).toContain(JSON.stringify(example, null, 2))
     }
   })
+
+  it('records the creator lines of a pasted grok block through the creator route', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection: null })
+
+    expect(prompt).toContain(
+      `Linha CRIADOR não entra na sessão: é um PUT ${collectionsUrl}/{id da coleta}/creators/`,
+    )
+    expect(prompt).toContain('idioma_falado vira language, sem trocar')
+    expect(prompt).toContain('parceria_paga vira hasPartnershipNotice')
+  })
 })

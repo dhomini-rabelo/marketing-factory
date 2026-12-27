@@ -27,3 +27,29 @@ export function buildInstagramCreatorExample({ readDate }: { readDate: string })
     },
   }
 }
+
+export function buildInstagramGrokCreatorExample({ readDate }: { readDate: string }) {
+  const videoUrl = 'https://www.instagram.com/reel/CODIGO-DE-EXEMPLO/'
+  const readAt = `${readDate}T09:00:00-03:00`
+
+  return {
+    readAt,
+    language: 'pt',
+    accountType: null,
+    area: null,
+    areaDetail: null,
+    audience: null,
+    profileUnavailable: false,
+    followers: null,
+    foundThrough: [{ kind: 'hashtag', source: 'atadereuniao', url: videoUrl, foundAt: readAt }],
+    connections: [{ kind: 'paid-partnership', brand: 'Marca de Exemplo', url: videoUrl, readAt }],
+    hasPartnershipNotice: true,
+    notMeasured: {
+      accountType: 'fica para a leitura do Claude',
+      area: 'fica para a leitura do Claude',
+      areaDetail: 'fica para a leitura do Claude',
+      audience: 'fica para a leitura do Claude',
+      followers: 'os seguidores vão no registro de perfil da sessão',
+    },
+  }
+}

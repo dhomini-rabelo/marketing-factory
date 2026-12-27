@@ -6,6 +6,7 @@ import {
   InstagramTopic,
 } from '@/api/models/instagram'
 import { buildInstagramGrokPrompt } from '@/layout/utils/prompts/build-instagram-grok-prompt'
+import { buildInstagramGrokCreatorExample } from '@/layout/utils/prompts/instagram-creator-example'
 import {
   INSTAGRAM_ACCOUNT_CANDIDATES,
   INSTAGRAM_HASHTAGS,
@@ -144,5 +145,33 @@ describe('instagram grok prompt', () => {
     expect(prompt).toContain('PAGINA | pg=número | link=...')
     expect(prompt).toContain('Lista vazia quando não faltar leitura')
     expect(prompt).toContain('grave no app o que ainda não estiver lá')
+  })
+
+  it('records the creator of an opened video with what was seen with login', () => {
+    const prompt = buildInstagramGrokPrompt({ ...input, collection })
+    const example = buildInstagramGrokCreatorExample({ readDate: '2000-01-01' })
+
+    expect(prompt).toContain(`PUT ${collectionsUrl}/collection-9/creators/{@ do criador`)
+    expect(prompt).toContain(`GET ${collectionsUrl}/collection-9/creators`)
+    expect(prompt).toContain('o autor de um vídeo que você abriu com login')
+    expect(prompt).toContain('Não abra página a mais para isso')
+    expect(prompt).toContain('[] quer dizer que você olhou e não viu sinal nenhum')
+    expect(prompt).toContain(JSON.stringify(example, null, 2))
+  })
+
+  it('demands the language spoken in the video for the creator', () => {
+    const prompt = buildInstagramGrokPrompt({ ...input, collection })
+
+    expect(prompt).toContain('language é o idioma falado no vídeo')
+    expect(prompt).toContain('Nunca o da bio, do nome, da legenda, da hashtag ou o da busca')
+    expect(prompt).toContain('Sem isso, não grave nem entregue esse criador')
+  })
+
+  it('puts the creator in the text block when the app is out of reach', () => {
+    const prompt = buildInstagramGrokPrompt({ ...input, collection: null })
+
+    expect(prompt).toContain('CRIADOR | autor=@...')
+    expect(prompt).toContain('idioma_falado=pt, en ou other')
+    expect(prompt).toContain('inclusive as de PAGINA, de CRIADOR e de NÃO MEDIDO')
   })
 })

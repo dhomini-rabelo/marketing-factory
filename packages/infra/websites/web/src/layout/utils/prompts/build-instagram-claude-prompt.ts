@@ -2,7 +2,7 @@ import { InstagramOpenedBy } from '@/api/models/instagram'
 import {
   buildInstagramAccounts,
   buildInstagramCollectionOpening,
-  buildInstagramCollectionsUrl,
+  buildInstagramCollectionPath,
   buildInstagramCompetitorsUrl,
   buildInstagramReadSoFar,
   buildInstagramRemainingLimits,
@@ -10,6 +10,8 @@ import {
   buildInstagramThemes,
   INSTAGRAM_CONTENT_RULES,
   INSTAGRAM_CONTEXT,
+  INSTAGRAM_CREATOR_CONNECTIONS_RULE,
+  INSTAGRAM_CREATOR_FOUND_THROUGH_RULE,
   INSTAGRAM_OLD_PROMPT_RULES,
   INSTAGRAM_PAGE_LIMITS,
   INSTAGRAM_PERSONAL_DATA_RULES,
@@ -159,14 +161,8 @@ function describeFolder(collection: InstagramPromptCollection | null) {
 - Não apague a pasta enquanto houver nela algo que o app não guardou.`
 }
 
-function buildCollectionPath({ apiUrl, projectId, collection }: InstagramPromptInput) {
-  const url = buildInstagramCollectionsUrl({ apiUrl, projectId })
-
-  return collection ? `${url}/${collection.progress.id}` : `${url}/{id da coleta}`
-}
-
 function describeBlockRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const example = buildInstagramSessionExample({
     collectionStartedAt: EXAMPLE_DATE,
     session: 1,
@@ -183,6 +179,7 @@ O Grok normalmente grava direto no app. Só quando ele não alcançou o app a pe
 - Um bloco é uma sessão: PUT ${path}/steps/1/sessions/{número da sessão escrito no bloco}, com o corpo em JSON. collectionStartedAt é a data da linha "coleta:" do bloco.
 - Sessão que o app já tem não se reenvia com outro valor: resposta 409 por valor divergente significa que o gravado vale.
 - CONTA vira registro profile, HASHTAG vira hashtag, LINK, MARCACAO e ITEM viram link, VIDEO preenche openedVideo do link dele, NÃO MEDIDO vai em notMeasured, AVISO em notice e FALTA em missing. Cada linha PAGINA entra em pages, com number (o pg), url (o link) e place "instagram". Bloco sem nenhuma linha PAGINA: cada pg citado entra em pages, uma vez só, com number (o pg), place "instagram" e url igual ao endereço do Instagram que aquela linha leu (a aba de vídeos, as marcações ou a hashtag).
+- Linha CRIADOR não entra na sessão: é um PUT ${path}/creators/{@ de autor, sem o @ e em minúsculas}, depois das sessões, como em GRAVE CADA CRIADOR. data_hora vira readAt e foundAt; idioma_falado vira language, sem trocar; achado_por, fonte e link viram kind, source e url de foundThrough; ligacoes vira connections, cada uma com o link dela em url e data_hora em readAt ("nenhuma" é [], "não visto" é null); parceria_paga vira hasPartnershipNotice ("sim" é true, "não" é false, "não visto" é null); aba vira profileUnavailable ("aberta" é false, "fechada ou removida" é true, "não aberta" é null). Todo campo vazio leva motivo em notMeasured.
 - Ids das marcas para competitorId: GET ${buildInstagramCompetitorsUrl(input)}. Conta confirmada leva competitorId e confirmationEvidence; o @ vai sem o @.
 - Números viram inteiros (129K vira 129000; 8.210 vira 8210; 1,2 mi vira 1200000). recordCount é o número de itens de records, e end é true.
 Exemplo do corpo de uma sessão da etapa 1 (só o formato: os valores são inventados, não os envie nem os copie):
@@ -190,7 +187,7 @@ ${JSON.stringify(example, null, 2)}`
 }
 
 function describeSessionRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const { session, page } = nextPosition(input.collection)
   const example = buildInstagramClaudeSessionExample({
     collectionStartedAt: EXAMPLE_DATE,
@@ -211,7 +208,7 @@ ${JSON.stringify(example, null, 2)}`
 }
 
 function describePostRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const example = buildInstagramPostExample({
     readDate: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
   })
@@ -237,7 +234,7 @@ ${JSON.stringify(example, null, 2)}`
 }
 
 function describeCommentsRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const example = buildInstagramCommentsExample({
     readDate: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
   })
@@ -256,7 +253,7 @@ ${JSON.stringify(example, null, 2)}`
 }
 
 function describeCreatorRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const example = buildInstagramCreatorExample({
     readDate: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
   })
@@ -265,12 +262,12 @@ function describeCreatorRecording(input: InstagramPromptInput) {
 PUT ${path}/creators/{@ do criador, sem o @ e em minúsculas}, um por criador. 201 é criador novo; 200 completou um já gravado. Conta de marca concorrente não é criador (400).
 - Antes: GET ${path}/creators. No criador que o Grok já gravou, repita o language gravado (ele não se corrige depois: valor diferente é 409) e mande só o que falta. O que já está gravado, com valor ou com motivo, pode ser omitido.
 - Obrigatórios em todo envio: readAt (data e hora com fuso), language ("pt", "en" ou "other": o do vídeo que trouxe o criador ou, vindo de uma lista, o da lista) e foundThrough, com ao menos um caminho (ao completar, pode repetir o gravado).
-- foundThrough: kind ("hashtag", "tagged", "video-tab", "web-search" ou "external-list"), source (a hashtag sem #, o @ sem @ ou o endereço), url (o link do vídeo, ou null) e foundAt.
+${INSTAGRAM_CREATOR_FOUND_THROUGH_RULE}
 - accountType: "brand", "creator" ou "company". area: "sales", "productivity", "career", "technology" ou "other". areaDetail (a área como a fonte descreve) e audience (para quem fala): até 200 caracteres e sem @; nome de ferramenta e de público vai sem @.
 - profileUnavailable: false quando o perfil abriu; true quando está fechado ou foi removido; null, com motivo, quando não foi aberto.
 - followers: null com motivo, ou os seis campos do exemplo: value (inteiro), asPublished (como apareceu), readAt, sourceUrl (o endereço de onde saiu), dateOnSource (a data na fonte, ou null) e isInstagramOnly true. Número que soma várias redes: null, com o motivo "a fonte não separa o Instagram".
-- connections (ligação com marcas): kind ("tag", "joint-post", "paid-partnership", "coupon" ou "declared-in-bio"), brand, url e readAt. [] quer dizer que você olhou e não viu sinal nenhum; null, com motivo, quer dizer não medido.
-- hasPartnershipNotice (aviso de parceria no vídeo): sem login é null, com o motivo.
+${INSTAGRAM_CREATOR_CONNECTIONS_RULE}
+- hasPartnershipNotice (aviso de parceria no vídeo): sem login é null, com o motivo. Na linha CRIADOR de um bloco do Grok, lida com login, vale o que ela diz.
 - Motivo obrigatório em notMeasured para cada um destes que ficar vazio, contando o que já está gravado: accountType, area, areaDetail, audience, profileUnavailable, followers, connections e hasPartnershipNotice. Campo preenchido no envio não leva motivo, e nenhum motivo leva @.
 - Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
@@ -278,7 +275,7 @@ ${JSON.stringify(example, null, 2)}`
 }
 
 function describeExternalPageRecording(input: InstagramPromptInput) {
-  const path = buildCollectionPath(input)
+  const path = buildInstagramCollectionPath(input)
   const example = buildInstagramExternalPageExample({
     readDate: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
   })

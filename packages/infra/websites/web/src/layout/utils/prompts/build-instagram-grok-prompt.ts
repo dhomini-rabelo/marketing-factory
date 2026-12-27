@@ -2,6 +2,7 @@ import { InstagramOpenedBy } from '@/api/models/instagram'
 import {
   buildInstagramAccounts,
   buildInstagramCollectionOpening,
+  buildInstagramCollectionPath,
   buildInstagramCollectionsUrl,
   buildInstagramCompetitorsUrl,
   buildInstagramReadSoFar,
@@ -9,6 +10,8 @@ import {
   buildInstagramThemes,
   INSTAGRAM_CONTENT_RULES,
   INSTAGRAM_CONTEXT,
+  INSTAGRAM_CREATOR_CONNECTIONS_RULE,
+  INSTAGRAM_CREATOR_FOUND_THROUGH_RULE,
   INSTAGRAM_HASHTAGS,
   INSTAGRAM_OLD_PROMPT_RULES,
   INSTAGRAM_PAGE_LIMITS,
@@ -20,6 +23,7 @@ import {
   type InstagramPromptCollection,
   type InstagramPromptInput,
 } from '@/layout/utils/prompts/instagram-prompt-text'
+import { buildInstagramGrokCreatorExample } from '@/layout/utils/prompts/instagram-creator-example'
 import { buildInstagramSessionExample } from '@/layout/utils/prompts/instagram-session-example'
 
 const EXAMPLE_DATE = '2000-01-01'
@@ -145,6 +149,27 @@ EXEMPLO DE CORPO (só o formato: os valores são inventados, não os envie nem o
 ${JSON.stringify(example, null, 2)}`
 }
 
+function describeCreatorRecording(input: InstagramPromptInput) {
+  const path = buildInstagramCollectionPath(input)
+  const example = buildInstagramGrokCreatorExample({ readDate: EXAMPLE_DATE })
+
+  return `GRAVE O CRIADOR CUJO VÍDEO ABRIU
+Criador, nesta etapa, é o autor de um vídeo que você abriu com login, que é do tema e não é de nenhuma das sete contas. Aba aberta sem vídeo aberto não vira criador. Não abra página a mais para isso.
+IDIOMA FALADO: language é o idioma falado no vídeo ("pt", "en" ou "other"). Nunca o da bio, do nome, da legenda, da hashtag ou o da busca. Ele não se corrige depois: a API recusa outro valor (409). Você só sabe o idioma falado quando a própria página mostra a fala: a fala escrita na tela do vídeo, acompanhando quem fala, ou o som, se você conseguir ouvir. Sem isso, não grave nem entregue esse criador: o Claude grava depois de assistir.
+Se você alcança o app, depois de gravar a sessão: PUT ${path}/creators/{@ do criador, sem o @ e em minúsculas}, um por criador. 201 é criador novo; 200 completou um já gravado.
+- Antes: GET ${path}/creators. No criador já gravado, repita o language gravado e mande só o que falta.
+- Obrigatórios: readAt (data e hora com fuso), language e foundThrough, com ao menos um caminho.
+${INSTAGRAM_CREATOR_FOUND_THROUGH_RULE}
+${INSTAGRAM_CREATOR_CONNECTIONS_RULE} Vale só o que aparece no vídeo aberto e na aba do autor; em url vai o link em que você viu.
+- hasPartnershipNotice: true quando o vídeo aberto mostra o aviso de parceria paga; false quando abriu sem o aviso; null, com motivo, quando não deu para ver.
+- profileUnavailable: false quando a aba do autor abriu; true quando o perfil está fechado ou foi removido; null, com motivo, quando você não abriu a aba.
+- accountType, area, areaDetail, audience e followers ficam para o Claude: mande null, com o motivo em notMeasured. Os seguidores que você leu vão no registro profile da sessão.
+- Todo campo vazio leva motivo em notMeasured, sem @, contando o que já está gravado. Campo preenchido no envio não leva motivo.
+- Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
+Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
+${JSON.stringify(example, null, 2)}`
+}
+
 export function buildInstagramGrokBlockFormat(collection: InstagramPromptCollection | null) {
   const startedAt = collection?.progress.startedAt ?? 'a data de início, em ano-mês-dia'
 
@@ -162,12 +187,13 @@ LINK | tema=número | pg=número | n=posição | tipo=video | link=...
 VIDEO | tema=número | pg=número | hashtag=... | link=... | autor=@... | data=... | idioma=... | curtidas=... | comentarios=... | serve=sim ou não | motivo=... | legenda=primeira frase
 ABA | tema=número ou marca | pg=número | autor=@... | seguidores=... | data=ano-mês-dia | idioma=... | videos=quantos
 ITEM | pg=número | n=posição | link=... | views_aba_com_login=como na tela
+CRIADOR | autor=@... | data_hora=como em 2000-01-01T10:10:00-03:00 | idioma_falado=pt, en ou other | achado_por=hashtag ou tagged | fonte=hashtag sem # ou @ da marca | link=... | aba=aberta, fechada ou removida, ou não aberta | parceria_paga=sim, não ou não visto | ligacoes=tipo, marca e link de cada, nenhuma ou não visto
 NÃO MEDIDO | item=... | motivo=...
 AVISO DO INSTAGRAM | texto do aviso, ou "nenhum"
 FALTA | o que ainda não foi lido, ou "nada"
 TOTAL DE REGISTROS: quantos
 FIM DO BLOCO DA ETAPA 1
-O total conta as linhas de registro, inclusive as de PAGINA e de NÃO MEDIDO. Não conta o cabeçalho, AVISO, FALTA, TOTAL nem FIM. No bloco, os números vão como aparecem na tela. O pg é o número da página na coleta. Se o bloco não couber em uma mensagem, pare no fim de um tema, espere "continue" e siga sem repetir linhas; o FIM vai só na última.`
+O total conta as linhas de registro, inclusive as de PAGINA, de CRIADOR e de NÃO MEDIDO. Não conta o cabeçalho, AVISO, FALTA, TOTAL nem FIM. No bloco, os números vão como aparecem na tela. O pg é o número da página na coleta. A linha CRIADOR segue GRAVE O CRIADOR CUJO VÍDEO ABRIU: só o criador com o idioma falado conhecido. Se o bloco não couber em uma mensagem, pare no fim de um tema, espere "continue" e siga sem repetir linhas; o FIM vai só na última.`
 }
 
 const END_OF_SESSION = `AO FIM DE CADA SESSÃO
@@ -207,6 +233,7 @@ Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1,
 - Não copie comentários, nem nome ou @ de quem comentou.`,
     INSTAGRAM_CONTENT_RULES,
     describeRecording(input),
+    describeCreatorRecording(input),
     buildInstagramGrokBlockFormat(collection),
     END_OF_SESSION,
   ].join('\n\n')

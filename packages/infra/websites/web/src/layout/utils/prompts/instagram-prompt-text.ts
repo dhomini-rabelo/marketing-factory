@@ -204,6 +204,10 @@ Você faz parte de uma pesquisa de mercado no Instagram para o Cally. A categori
 O mercado é Brasil (português) e exterior (inglês).
 A coleta tem 2 etapas, nesta ordem: 1 Grok, que lê o que exige login; 2 Claude Code, que faz todo o resto e escreve a análise.`
 
+export const INSTAGRAM_CREATOR_FOUND_THROUGH_RULE = `- foundThrough: kind ("hashtag", "tagged", "video-tab", "web-search" ou "external-list"), source (a hashtag sem #, o @ sem @ ou o endereço), url (o link do vídeo, ou null) e foundAt.`
+
+export const INSTAGRAM_CREATOR_CONNECTIONS_RULE = `- connections (ligação com marcas): kind ("tag", "joint-post", "paid-partnership", "coupon" ou "declared-in-bio"), brand, url e readAt. [] quer dizer que você olhou e não viu sinal nenhum; null, com motivo, quer dizer não medido.`
+
 export const INSTAGRAM_VALUE_RULES = `VALOR AUSENTE
 - Todo valor que você não leu fica como não medido, com o motivo (no app, null e o motivo no campo próprio). Nunca zero, nunca estimativa, nunca chute.
 - Toda afirmação leva o link do post, do perfil ou da página em que você a leu. Sem link, não escreva a afirmação.
@@ -230,6 +234,16 @@ export function buildInstagramCollectionsUrl({
   projectId: string
 }) {
   return `${apiUrl}/projects/${projectId}/channels/instagram/collections`
+}
+
+export function buildInstagramCollectionPath({
+  apiUrl,
+  projectId,
+  collection,
+}: InstagramPromptInput) {
+  const url = buildInstagramCollectionsUrl({ apiUrl, projectId })
+
+  return collection ? `${url}/${collection.progress.id}` : `${url}/{id da coleta}`
 }
 
 export function buildInstagramCompetitorsUrl({
