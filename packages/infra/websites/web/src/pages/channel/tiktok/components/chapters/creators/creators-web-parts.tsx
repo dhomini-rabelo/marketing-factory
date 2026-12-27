@@ -1,8 +1,6 @@
 import { CreatorsMissingList } from '@/pages/channel/tiktok/components/chapters/creators/creators-missing-list'
 import { CreatorsPaymentsTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-payments-table'
-import { CreatorsProfiles } from '@/pages/channel/tiktok/components/chapters/creators/creators-profiles'
 import { CreatorsRealTable } from '@/pages/channel/tiktok/components/chapters/creators/creators-real-table'
-import { CreatorsTypes } from '@/pages/channel/tiktok/components/chapters/creators/creators-types'
 import { CreatorsWebMentions } from '@/pages/channel/tiktok/components/chapters/creators/creators-web-mentions'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
@@ -45,12 +43,6 @@ export function CreatorsWebParts() {
         note="Só perfis profissionais públicos; o número de seguidores é o que a fonte diz, não conferido no TikTok."
       >
         <CreatorsWebMentions mentions={webMentions} cited={cited} />
-      </ChapterPart>
-      <ChapterPart id="criadores-perfis" title="Perfis com um vídeo assistido" note="Abra a linha para ver o motivo.">
-        <CreatorsProfiles />
-      </ChapterPart>
-      <ChapterPart id="criadores-tipos" title="Tipos de criador que falam da categoria">
-        <CreatorsTypes />
       </ChapterPart>
     </>
   )

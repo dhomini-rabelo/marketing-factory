@@ -3,6 +3,7 @@ import { CreatorsBackground } from '@/pages/channel/tiktok/components/chapters/c
 import { CreatorsFrequency } from '@/pages/channel/tiktok/components/chapters/creators/creators-frequency'
 import { CreatorsPace } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace'
 import { CreatorsRepeat } from '@/pages/channel/tiktok/components/chapters/creators/creators-repeat'
+import { CreatorsToolParts } from '@/pages/channel/tiktok/components/chapters/creators/creators-tool-parts'
 import { CreatorsUgc } from '@/pages/channel/tiktok/components/chapters/creators/creators-ugc'
 import { CreatorsWebParts } from '@/pages/channel/tiktok/components/chapters/creators/creators-web-parts'
 import {
@@ -38,7 +39,10 @@ export function CreatorsSection() {
           <CreatorsBackground />
         </>
       ) : (
-        <CreatorsWebParts />
+        <>
+          <CreatorsWebParts />
+          <CreatorsToolParts />
+        </>
       )}
     </ResearchSection>
   )
