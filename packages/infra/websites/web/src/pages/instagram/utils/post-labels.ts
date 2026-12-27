@@ -143,6 +143,16 @@ export function describeDivergentLoginViews(post: LabeledPost): string {
   return `na aba com login: ${formatAmount({ value, singular: 'visualização', plural: 'visualizações' })}`
 }
 
+export function describeLink(post: LabeledPost): string {
+  return post.link.replace('https://www.', '').replace(/\/$/, '')
+}
+
+export function describeUnavailability(post: LabeledPost): string | null {
+  return post.unavailableSince
+    ? `post não disponível no Instagram, visto em ${formatDate(post.unavailableSince)}`
+    : null
+}
+
 export function isVideo(post: LabeledPost): boolean {
   return post.format === InstagramFormat.VIDEO
 }
