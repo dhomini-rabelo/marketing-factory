@@ -27,6 +27,8 @@ import {
   InstagramExternalPageKind,
   type InstagramExternalPages,
   InstagramAccountType,
+  InstagramCommentKind,
+  type InstagramCommentReading,
 } from '@/api/models/instagram'
 
 export function buildInstagramPost(
@@ -333,4 +335,25 @@ export function buildInstagramExternalPages(
   overrides: Partial<InstagramExternalPages> = {},
 ): InstagramExternalPages {
   return { collectionId: 'c1', pages: [buildInstagramExternalPage()], ...overrides }
+}
+
+export function buildInstagramCommentReading(
+  overrides: Partial<InstagramCommentReading> = {},
+): InstagramCommentReading {
+  return {
+    readAt: '2026-12-24T18:00:00.000Z',
+    comments: [
+      {
+        number: 1,
+        text: 'Qual ferramenta grava a chamada?',
+        kind: InstagramCommentKind.QUESTION,
+        subject: 'gravação',
+        toolMentioned: null,
+      },
+    ],
+    readCount: 1,
+    totalCount: 27,
+    notMeasured: {},
+    ...overrides,
+  }
 }

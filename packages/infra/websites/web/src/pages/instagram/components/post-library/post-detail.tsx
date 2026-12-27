@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { useInstagramPostData } from '@/layout/hooks/api/use-instagram-post-data'
+import { PostComments } from '@/pages/instagram/components/post-library/post-comments'
 import { PostDetailContent } from '@/pages/instagram/components/post-library/post-detail-content'
 import { PostDetailError } from '@/pages/instagram/components/post-library/post-detail-error'
 import { PostDetailLoading } from '@/pages/instagram/components/post-library/post-detail-loading'
@@ -23,5 +24,10 @@ export function PostDetail({ code }: PostDetailProps) {
   if (state.isError && !state.data) return <PostDetailError onRetry={() => actions.refetch()} />
   if (!state.data) return null
 
-  return <PostDetailContent post={state.data} />
+  return (
+    <>
+      <PostDetailContent post={state.data} />
+      <PostComments reading={state.data.commentReading} />
+    </>
+  )
 }

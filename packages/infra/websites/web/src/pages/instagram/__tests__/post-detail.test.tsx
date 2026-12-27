@@ -13,6 +13,7 @@ import { API_ROUTES } from '@/api/routes'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
 import {
   buildInstagramCollectedLinks,
+  buildInstagramCommentReading,
   buildInstagramLibrary,
   buildInstagramPost,
   buildInstagramPostDetail,
@@ -418,5 +419,65 @@ describe('PostDetail', () => {
     await user.click(screen.getByRole('button', { name: 'fechar o post' }))
 
     expect(screen.queryByRole('region', { name: 'Lido na página' })).not.toBeInTheDocument()
+  })
+})
+
+async function openComments(commentReading: InstagramPostDetail['commentReading']) {
+  mockLibrary(buildInstagramPostDetail({ ...filledDetail, commentReading }))
+  renderLibrary()
+  const user = await openFirstPost()
+  const section = within(await screen.findByRole('region', { name: 'Comentários do post' }))
+  return { user, section }
+}
+
+describe('PostComments', () => {
+  it('counts what was read and keeps the list closed until asked', async () => {
+    const { user, section } = await openComments(buildInstagramCommentReading())
+    const comment = section.getByText('Qual ferramenta grava a chamada?')
+
+    expect(section.getByText('1 lido de 27, em 24/12/2026')).toBeInTheDocument()
+    expect(comment).not.toBeVisible()
+
+    await user.click(section.getByText('ver os comentários lidos'))
+
+    expect(comment).toBeVisible()
+    expect(section.getByText('pergunta')).toBeVisible()
+  })
+
+  it('says that the total was not measured', async () => {
+    const { section } = await openComments(buildInstagramCommentReading({ totalCount: null }))
+
+    expect(section.getByText('1 lido, total não medido, em 24/12/2026')).toBeInTheDocument()
+  })
+
+  it('shows no list when no comment was read', async () => {
+    const { section } = await openComments(
+      buildInstagramCommentReading({ comments: [], readCount: 0 }),
+    )
+
+    expect(section.getByText('0 lidos de 27, em 24/12/2026')).toBeInTheDocument()
+    expect(section.queryByText('ver os comentários lidos')).not.toBeInTheDocument()
+  })
+
+  it.each([
+    {
+      name: 'the reading says why',
+      reading: buildInstagramCommentReading({
+        comments: null,
+        readCount: null,
+        notMeasured: { comments: 'comentários fechados' },
+      }),
+      text: 'comentários: não medido: comentários fechados',
+    },
+    {
+      name: 'no reading was saved',
+      reading: null,
+      text: 'comentários: não medido: nenhuma leitura de comentários deste post foi gravada',
+    },
+  ])('says that comments were not measured when $name', async ({ reading, text }) => {
+    const { section } = await openComments(reading)
+
+    expect(section.getByText(text)).toBeInTheDocument()
+    expect(section.queryByText('ver os comentários lidos')).not.toBeInTheDocument()
   })
 })
