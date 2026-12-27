@@ -95,6 +95,12 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
   const claims =
     isClosed || conclusions.length > 0 ? [] : listXChapterClaims(id, round, company)
 
+  const [onlyCompany, ...otherCompanies] = round.competitors
+  const readCompanyName =
+    (id === 'posts' || id === 'mentions') && otherCompanies.length === 0
+      ? onlyCompany?.name
+      : null
+
   const describeClaimsNote = () => {
     if (id === 'companies' || id === 'creators') {
       return null
@@ -111,6 +117,9 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
       unknowns={listXChapterGaps(id, round, company)}
       parts={parts}
     >
+      {readCompanyName && (
+        <p className="text-[13px] font-semibold text-ink-2">Empresa lida: {readCompanyName}</p>
+      )}
       {conclusions.map((conclusion, index) => (
         <XConclusionAnswer key={index} conclusion={conclusion} />
       ))}

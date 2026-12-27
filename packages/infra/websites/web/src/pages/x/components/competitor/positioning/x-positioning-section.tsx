@@ -42,14 +42,15 @@ export function XPositioningSection({ competitor }: XPositioningSectionProps) {
         {missing.length > 0 && (
           <div className="grid gap-1 px-3.5 py-2.5">
             <p className="text-ink-2">
-              Sem registro: {missing.map(({ label }) => label.toLowerCase()).join(', ')}.
+              Os posts lidos não deixam claro:{' '}
+              {missing.map(({ label }) => label.toLowerCase()).join(', ')}.
             </p>
             <XReason field="positioning" limits={limits} />
           </div>
         )}
       </div>
       {themes.length > 0 && (
-        <div className="grid gap-1">
+        <div className="grid gap-1 rounded-3 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere]">
           <h4 className="font-bold">Temas que a conta trata</h4>
           <ul aria-label={`Temas de ${name}`} className="grid gap-1">
             {themes.map((theme) => (

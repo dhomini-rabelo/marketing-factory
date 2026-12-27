@@ -1,15 +1,30 @@
 import type { XCompetitor, XIndicators } from '@/api/models/x'
-import type { XPost } from '@/api/models/x-competitor'
+import type { XCoverage, XPost } from '@/api/models/x-competitor'
 import { XIndicatorUnit } from '@/api/models/x-indicators'
 import type { XPostIndicator } from '@/api/models/x-indicators'
 import { formatXValue, X_LOAD_FAILED, X_NOT_CALCULATED, X_NOT_SHOWN } from './format-x-number'
 
 export const X_VISIBLE_POSTS = 8
 export const X_POSTS_PER_EXPANSION = 10
+export const X_COMPACT_VISIBLE_POSTS = 3
 
 export const X_SETTLING_DAYS = 7
 const DAYS_PER_MONTH = 30
 const SECONDS_PER_MINUTE = 60
+const MONTH_NAMES = [
+  'jan',
+  'fev',
+  'mar',
+  'abr',
+  'mai',
+  'jun',
+  'jul',
+  'ago',
+  'set',
+  'out',
+  'nov',
+  'dez',
+]
 
 export function listXOpenedPosts(
   competitor: XCompetitor,
@@ -63,14 +78,29 @@ export function formatXAge(ageDays: number): string {
   return months === 1 ? 'há 1 mês' : `há ${months} meses`
 }
 
-export function formatXPosition(indicator: XPostIndicator): string | null {
+export function formatXPosition(indicator: XPostIndicator, coverage?: XCoverage): string | null {
   const { quarter, quarterRank } = indicator
 
   if (quarter === null || quarterRank === null) {
     return null
   }
 
-  return `${quarterRank}º do trimestre ${quarter}`
+  const post = quarterRank === 1 ? 'Post' : `${quarterRank}º post`
+  const period = coverage
+    ? formatXMonthSpan(coverage.start, coverage.end)
+    : `no trimestre ${quarter}`
+
+  return `${post} com mais interação ${period}`
+}
+
+function formatXMonthSpan(start: string, end: string): string {
+  const [startYear, startMonth] = start.split('-')
+  const [endYear, endMonth] = end.split('-')
+  const first = MONTH_NAMES[Number(startMonth) - 1]
+  const last = MONTH_NAMES[Number(endMonth) - 1]
+  const firstYear = startYear === endYear ? '' : ` de ${startYear}`
+
+  return `de ${first}${firstYear} a ${last} de ${endYear}`
 }
 
 export function formatXVideoDuration(totalSeconds: number): string {

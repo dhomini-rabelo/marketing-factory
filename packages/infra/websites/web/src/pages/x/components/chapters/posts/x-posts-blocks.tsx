@@ -35,6 +35,7 @@ export function XPostsBlocks({
   )
   const yielding = withAccount.filter((competitor) => !describeXStoppedAccount(competitor))
   const isYieldShown = withAccount.length === 0 || yielding.length > 0
+  const hasManyCompanies = competitors.length > 1
 
   if (competitors.length === 0) {
     return (
@@ -57,7 +58,11 @@ export function XPostsBlocks({
       <XPostsPart part="promises" title="O que prometem">
         {promiseGap && <p className="font-semibold">{promiseGap}</p>}
         {competitors.map((competitor) => (
-          <XCompanyGroup key={competitor.name} name={competitor.name}>
+          <XCompanyGroup
+            key={competitor.name}
+            name={competitor.name}
+            showsName={hasManyCompanies}
+          >
             {competitor.profile.status === XProfileStatus.FOUND ? (
               <XPositioningSection competitor={competitor} />
             ) : (
@@ -76,7 +81,11 @@ export function XPostsBlocks({
             const stopped = describeXStoppedAccount(competitor)
 
             return (
-              <XCompanyGroup key={competitor.name} name={competitor.name}>
+              <XCompanyGroup
+                key={competitor.name}
+                name={competitor.name}
+                showsName={hasManyCompanies}
+              >
                 {stopped && <p className="font-semibold">{stopped}</p>}
                 <XYearQuarters competitor={competitor} />
               </XCompanyGroup>
@@ -88,7 +97,11 @@ export function XPostsBlocks({
         <XPostsPart part="yield" title="O que rende">
           {yieldsAcrossCompanies}
           {yielding.map((competitor) => (
-            <XCompanyGroup key={competitor.name} name={competitor.name}>
+            <XCompanyGroup
+              key={competitor.name}
+              name={competitor.name}
+              showsName={hasManyCompanies}
+            >
               <XPerformanceSection competitor={competitor} hasYear={false} />
             </XCompanyGroup>
           ))}
@@ -97,8 +110,12 @@ export function XPostsBlocks({
       {withAccount.length > 0 && (
         <XPostsPart part="inside" title="Melhores posts por dentro">
           {withAccount.map((competitor) => (
-            <XCompanyGroup key={competitor.name} name={competitor.name}>
-              <XPostsSection competitor={competitor} />
+            <XCompanyGroup
+              key={competitor.name}
+              name={competitor.name}
+              showsName={hasManyCompanies}
+            >
+              <XPostsSection competitor={competitor} isCompact={hasManyCompanies} />
             </XCompanyGroup>
           ))}
         </XPostsPart>
@@ -106,7 +123,11 @@ export function XPostsBlocks({
       <XPostsPart part="replies" title="O que o público respondeu" note="Só respostas">
         {repliesAcrossCompanies}
         {withAccount.map((competitor) => (
-          <XCompanyGroup key={competitor.name} name={competitor.name}>
+          <XCompanyGroup
+            key={competitor.name}
+            name={competitor.name}
+            showsName={hasManyCompanies}
+          >
             <XAudienceSection competitor={competitor} />
           </XCompanyGroup>
         ))}
@@ -115,14 +136,22 @@ export function XPostsBlocks({
         <>
           <XPostsPart part="destinations" title="Para onde mandam">
             {withAccount.map((competitor) => (
-              <XCompanyGroup key={competitor.name} name={competitor.name}>
+              <XCompanyGroup
+                key={competitor.name}
+                name={competitor.name}
+                showsName={hasManyCompanies}
+              >
                 <XDestinationTable competitor={competitor} />
               </XCompanyGroup>
             ))}
           </XPostsPart>
           <XPostsPart part="account-replies" title="Respostas da conta">
             {withAccount.map((competitor) => (
-              <XCompanyGroup key={competitor.name} name={competitor.name}>
+              <XCompanyGroup
+                key={competitor.name}
+                name={competitor.name}
+                showsName={hasManyCompanies}
+              >
                 <XAccountReplies competitor={competitor} />
               </XCompanyGroup>
             ))}

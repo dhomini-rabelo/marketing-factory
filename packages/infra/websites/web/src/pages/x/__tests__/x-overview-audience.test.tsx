@@ -80,10 +80,12 @@ function cellsOf(row: HTMLElement) {
 }
 
 describe('X overview: what the audience says about each one', () => {
-  it('titles the block one heading level below the chapter', async () => {
+  it('names the block without repeating a title above the audience replies', async () => {
     const section = await renderAudience()
 
-    expect(within(section).getByRole('heading', { level: 3, name: 'O que o público diz de cada um' })).toBeVisible()
+    expect(
+      within(section).queryByRole('heading', { name: 'O que o público diz de cada um' }),
+    ).not.toBeInTheDocument()
   })
 
   it('ranks the topics said about the competitors and leads with the most frequent', async () => {

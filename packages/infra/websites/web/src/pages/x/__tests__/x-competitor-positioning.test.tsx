@@ -38,7 +38,9 @@ describe('aba do concorrente: posicionamento', () => {
     const positioning = section('Posicionamento')
 
     expect(
-      positioning.getByText('Sem registro: promessa, público, prova, diferença.'),
+      positioning.getByText(
+        'Os posts lidos não deixam claro: promessa, público, prova, diferença.',
+      ),
     ).toBeVisible()
     expect(positioning.getByText('Perfil sem posts de produto')).toBeVisible()
   })

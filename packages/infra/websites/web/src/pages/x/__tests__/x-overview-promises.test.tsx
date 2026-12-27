@@ -28,7 +28,7 @@ describe('X posts: what each one promises', () => {
     expect(card.getByText('Leitura do bot')).toBeVisible()
     expect(card.getByText('Resumo pronto')).toBeVisible()
     expect(card.getByText('Times de vendas')).toBeVisible()
-    expect(card.getByText('Sem registro: prova, diferença.')).toBeVisible()
+    expect(card.getByText('Os posts lidos não deixam claro: prova, diferença.')).toBeVisible()
   })
 
   it('opens the posts that prove a claim and says when a claim has no proof', async () => {

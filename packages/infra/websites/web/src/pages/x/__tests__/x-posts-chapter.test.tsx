@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { type XCompetitor, XMentionGroup, XStage, XStageStatus } from '@/api/models/x'
 import {
   XCoverageStatus,
   XLinkDestination,
@@ -21,11 +21,17 @@ import {
   NAME,
   postUrl,
 } from '@/pages/x/__tests__/x-competitor-fixtures'
+import { buildReadingCompany } from '@/pages/x/__tests__/x-mention-reading-setup'
 import { renderXChapter } from '@/pages/x/__tests__/x-render-chapter'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
-import { buildRound, buildStages } from '@/pages/x/__tests__/x-util-fixtures'
+import { buildRound, buildStages, COMPETITOR_NAMES } from '@/pages/x/__tests__/x-util-fixtures'
 import { XAudienceSection } from '@/pages/x/components/competitor/audience/x-audience-section'
+import { XPostsSection } from '@/pages/x/components/competitor/posts/x-posts-section'
+import { XChapterContext } from '@/pages/x/contexts/x-chapter-context'
+import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
+import { X_POSTS_DESTINATION } from '@/pages/x/utils/x-destination'
+import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 
 const COVERAGE = [
   buildCoverage(1),
@@ -77,6 +83,38 @@ async function renderPosts(competitor: XCompetitor) {
   await screen.findByRole('region', { name: 'O que prometem' })
 
   return (name: string) => within(screen.getByRole('region', { name }))
+}
+
+const OTHER_NAME = COMPETITOR_NAMES[1]
+
+function Proof({ url }: { url: string }) {
+  const { goTo } = useXNavigation()
+
+  return (
+    <button onClick={() => goTo(X_POSTS_DESTINATION, buildXPostFocusKey(url))}>abrir prova</button>
+  )
+}
+
+async function renderTwoCompanies() {
+  const posts = [1, 2, 3, 4, 5].map((number) =>
+    buildPost(number, number === 1 ? { isReply: true, text: 'Sim, temos' } : {}),
+  )
+  renderXRounds([
+    buildRound({
+      competitors: [
+        buildFoundCompetitor({ posts }),
+        buildFoundCompetitor({
+          name: OTHER_NAME,
+          posts: [6, 7].map((number) => buildPost(number)),
+          mentions: buildReadingCompany(OTHER_NAME, 8, [[XMentionGroup.COMPLAINTS]]).competitor
+            .mentions,
+        }),
+      ],
+    }),
+  ])
+  await screen.findByRole('region', { name: 'O que prometem' })
+
+  return within(screen.getByRole('region', { name: 'O que publicam' }))
 }
 
 describe('X chapter: what they publish', () => {
@@ -170,7 +208,7 @@ describe('X chapter: what they publish', () => {
     expect(screen.queryByText(/Não há base para dizer/)).not.toBeInTheDocument()
   })
 
-  it('shows where the links send and pairs each reply with the post it answers', async () => {
+  it('shows where the links send and sums up the replies with a way to the list', async () => {
     const competitor = buildFoundCompetitor({
       posts: [
         buildPost(1, {
@@ -200,12 +238,95 @@ describe('X chapter: what they publish', () => {
 
     expect(destinations.getByRole('cell', { name: 'Plano grátis' })).toBeVisible()
     expect(destinations.getByText('Posts sem link: 1 de 2')).toBeVisible()
-    expect(replies.getByText('Tem plano grátis?')).toBeVisible()
-    expect(replies.getByText('Sim, temos')).toBeVisible()
-    expect(replies.getByRole('link', { name: 'Como a empresa responde' })).toHaveAttribute(
+    expect(replies.getByText('1 resposta da conta lida, em 10/11/2026.')).toBeVisible()
+    expect(replies.queryByText('Sim, temos')).not.toBeInTheDocument()
+    expect(replies.getByRole('link', { name: `Ver as respostas de ${NAME}` })).toHaveAttribute(
       'href',
       '#x-o-que-falam',
     )
+  })
+
+  it('counts the replies of each company and the period they cover', async () => {
+    const competitor = buildFoundCompetitor({
+      posts: [
+        buildPost(1, { isReply: true, publishedAt: '2026-05-20T12:00:00.000Z' }),
+        buildPost(2, { isReply: true, publishedAt: '2026-02-03T12:00:00.000Z' }),
+        buildPost(3, { isReply: null }),
+      ],
+    })
+    const part = await renderPosts(competitor)
+    const replies = part('Respostas da conta')
+
+    expect(
+      replies.getByText('2 respostas da conta lidas, de 03/02/2026 a 20/05/2026.'),
+    ).toBeVisible()
+    expect(replies.getByText('Posts sem essa separação: 1')).toBeVisible()
+  })
+
+  it('takes the link to the replies of that company, even behind another filter', async () => {
+    const view = await renderTwoCompanies()
+    const chapter = within(screen.getByRole('region', { name: 'O que falam' }))
+    await userEvent.selectOptions(chapter.getByRole('combobox', { name: 'Empresa' }), OTHER_NAME)
+
+    expect(chapter.queryByRole('group', { name: `Respostas de ${NAME}` })).not.toBeInTheDocument()
+
+    await userEvent.click(view.getByRole('link', { name: `Ver as respostas de ${NAME}` }))
+    const replies = chapter.getByRole('group', { name: `Respostas de ${NAME}` })
+
+    expect(replies).toHaveFocus()
+    expect(within(replies).getByText('Sim, temos')).toBeVisible()
+
+    await userEvent.selectOptions(chapter.getByRole('combobox', { name: 'Empresa' }), OTHER_NAME)
+    await userEvent.selectOptions(chapter.getByRole('combobox', { name: 'Empresa' }), '')
+
+    expect(chapter.getByRole('group', { name: `Respostas de ${NAME}` })).not.toHaveFocus()
+    expect(chapter.getByRole('combobox', { name: 'Empresa' })).toHaveFocus()
+  })
+
+  it('shows 3 posts of each company and opens all of them when more than one was read', async () => {
+    await renderTwoCompanies()
+    const company = within(
+      within(screen.getByRole('region', { name: 'Melhores posts por dentro' })).getByRole('group', {
+        name: NAME,
+      }),
+    )
+    const cards = () => company.getByRole('list', { name: 'Posts abertos' }).children
+
+    expect(company.getByRole('heading', { level: 3, name: NAME })).toBeVisible()
+    expect(cards()).toHaveLength(3)
+
+    await userEvent.click(company.getByRole('button', { name: 'Ver os 5 posts' }))
+
+    expect(cards()).toHaveLength(5)
+    expect(cards()[3]).toHaveFocus()
+  })
+
+  it('opens the short list and focuses the post a proof points to', async () => {
+    const posts = [1, 2, 3, 4, 5].map((number) => buildPost(number))
+    const competitor = buildFoundCompetitor({ posts })
+    renderXChapter(
+      <XChapterContext.Provider value="posts">
+        <Proof url={postUrl(5)} />
+        <XPostsSection competitor={competitor} isCompact />
+      </XChapterContext.Provider>,
+      buildRound({ competitors: [competitor] }),
+    )
+
+    expect(screen.queryByText('Post numero 5')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'abrir prova' }))
+
+    expect(document.activeElement?.closest('li')).toHaveTextContent('Post numero 5')
+    expect(screen.getByRole('list', { name: 'Posts abertos' }).children).toHaveLength(5)
+  })
+
+  it('names the only company read once, at the start of the chapter', async () => {
+    const part = await renderPosts(stopped)
+    const chapter = within(screen.getByRole('region', { name: 'O que publicam' }))
+
+    expect(chapter.getByText(`Empresa lida: ${NAME}`)).toBeVisible()
+    expect(part('O que prometem').getByRole('group', { name: NAME })).toBeInTheDocument()
+    expect(chapter.queryByRole('heading', { level: 3, name: NAME })).not.toBeInTheDocument()
   })
 
   it('says when a company has no official account', async () => {

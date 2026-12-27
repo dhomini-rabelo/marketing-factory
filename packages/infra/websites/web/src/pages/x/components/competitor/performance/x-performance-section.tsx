@@ -16,7 +16,6 @@ export function XPerformanceSection({ competitor, hasYear = true }: XPerformance
 
   return (
     <section aria-label="O que rende e o que não rende" className="grid gap-3">
-      <h3 className="text-base font-bold">O que rende e o que não rende</h3>
       <XGroupCutPicker cut={state.cut} onSelect={actions.selectCut} />
       <XGroupTable competitor={competitor} cut={state.cut} />
       {state.cut === XGroupCut.DESTINATION && <XLinkDestination competitor={competitor} />}

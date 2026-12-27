@@ -20,6 +20,7 @@ export function XAudience() {
   return (
     <XOverviewSection
       title="O que o público diz de cada um"
+      isTitleHidden
       note={topRow && `${describeXReplyCount(replyCount)} · clique num número para ler as frases`}
       lead={
         topRow &&

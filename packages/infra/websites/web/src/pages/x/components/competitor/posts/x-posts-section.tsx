@@ -9,6 +9,7 @@ import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import {
   listXOpenedPosts,
+  X_COMPACT_VISIBLE_POSTS,
   X_POSTS_PER_EXPANSION,
   X_VISIBLE_POSTS,
 } from '@/pages/x/utils/x-posts'
@@ -16,9 +17,10 @@ import { hasXGap } from '@/pages/x/utils/x-missing-reason'
 
 type XPostsSectionProps = {
   competitor: XCompetitor
+  isCompact?: boolean
 }
 
-export function XPostsSection({ competitor }: XPostsSectionProps) {
+export function XPostsSection({ competitor, isCompact = false }: XPostsSectionProps) {
   const { indicators } = useXRound()
   const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
@@ -27,7 +29,8 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
   const stage = competitor.stages[XStage.INSIDE]
   const isReasonShown = posts.length === 0 || hasXGap('posts', stage, competitor.limits)
   const pinned = competitor.posts.find((post) => post.isPinned && !post.opened)
-  const hidden = posts.slice(X_VISIBLE_POSTS)
+  const visibleCount = isCompact ? X_COMPACT_VISIBLE_POSTS : X_VISIBLE_POSTS
+  const hidden = posts.slice(visibleCount)
   const isFocusHidden = hidden.some((post) => buildXPostFocusKey(post.url) === focusKey)
 
   if (isFocusHidden && !isExpanded) {
@@ -36,7 +39,7 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
 
   function handleShowMore() {
     flushSync(() => setIsExpanded(true))
-    const firstOpened = listRef.current?.children[X_VISIBLE_POSTS] as HTMLElement | undefined
+    const firstOpened = listRef.current?.children[visibleCount] as HTMLElement | undefined
     firstOpened?.focus()
   }
 
@@ -52,7 +55,7 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
       )}
       {competitor.posts.length > 0 && (
         <p className="text-[12px] text-ink-3">
-          Posts abertos por dentro: {posts.length} de {competitor.posts.length} gravados
+          Lemos a fundo {posts.length} dos {competitor.posts.length} posts coletados desta conta
         </p>
       )}
       {pinned && (
@@ -68,7 +71,7 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
             aria-label="Posts abertos"
             className="grid items-start gap-3 md:grid-cols-2"
           >
-            {(isExpanded ? posts : posts.slice(0, X_VISIBLE_POSTS)).map((post) => (
+            {(isExpanded ? posts : posts.slice(0, visibleCount)).map((post) => (
               <XPostCard key={post.url} post={post} limits={competitor.limits} />
             ))}
           </ul>
@@ -80,7 +83,9 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
           onClick={handleShowMore}
           className="justify-self-start font-semibold text-brand underline"
         >
-          ver mais {Math.min(hidden.length, X_POSTS_PER_EXPANSION)}
+          {isCompact
+            ? `Ver os ${posts.length} posts`
+            : `ver mais ${Math.min(hidden.length, X_POSTS_PER_EXPANSION)}`}
         </button>
       )}
     </section>

@@ -15,8 +15,11 @@ type XPostHeadlineProps = {
 }
 
 export function XPostHeadline({ post }: XPostHeadlineProps) {
-  const { indicators } = useXRound()
+  const { round, indicators } = useXRound()
   const indicator = indicators?.posts.find((item) => item.url === post.url)
+  const coverage = round.competitors
+    .find((competitor) => competitor.posts.some((item) => item.url === post.url))
+    ?.coverage.find((item) => item.quarter === indicator?.quarter)
   const duration = post.videoDurationSeconds
   const format = X_FORMAT_LABELS[post.format]
   const multiple = describeXMultiple(post, indicators)
@@ -28,7 +31,7 @@ export function XPostHeadline({ post }: XPostHeadlineProps) {
     `Abertura: ${X_OPENING_LABELS[post.opening]}`,
     formatXDate(post.publishedAt),
     indicator && formatXAge(indicator.ageDays),
-    indicator && formatXPosition(indicator),
+    indicator && formatXPosition(indicator, coverage),
   ].filter(Boolean)
 
   return (

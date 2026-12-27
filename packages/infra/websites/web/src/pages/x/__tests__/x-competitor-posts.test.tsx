@@ -108,7 +108,7 @@ describe('aba do concorrente: posts por dentro', () => {
 
     expect(section.getByText('2,8× sobre o normal de hoje')).toBeInTheDocument()
     expect(section.getByText(/Vídeo, 0:28 · Humor/)).toHaveTextContent(
-      'há 5 meses · 1º do trimestre 3',
+      'há 5 meses · Post com mais interação no trimestre 3',
     )
     expect(section.getByText('Texto traduzido')).toBeInTheDocument()
     expect(section.getByText('Vídeo longo: visto o começo e o fim')).toBeInTheDocument()
