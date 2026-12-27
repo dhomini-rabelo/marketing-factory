@@ -53,6 +53,13 @@ const CREATOR_POST = {
   nao_medido: { video_arquivo: 'a página não trouxe video_url' },
 }
 
+const SPEECH_ONLY_POST = {
+  ...HASHTAG_POST,
+  codigo: 'DcBjCFTJyeg',
+  link: 'https://www.instagram.com/p/DcBjCFTJyeg/',
+  idioma_autor: null,
+}
+
 const DOUBTFUL_POST = {
   ...HASHTAG_POST,
   codigo: 'DesJ6gToUWT',
@@ -71,7 +78,7 @@ describe('readPostFiles', () => {
     mkdirSync(join(folderPath, 'posts'))
     writeFileSync(join(folderPath, 'fila.json'), JSON.stringify(QUEUE))
 
-    for (const post of [HASHTAG_POST, CREATOR_POST, DOUBTFUL_POST]) {
+    for (const post of [HASHTAG_POST, CREATOR_POST, SPEECH_ONLY_POST, DOUBTFUL_POST]) {
       writeFileSync(join(folderPath, 'posts', `${post.codigo}.json`), JSON.stringify(post))
     }
 
@@ -79,6 +86,16 @@ describe('readPostFiles', () => {
   })
 
   afterAll(() => rmSync(folderPath, { recursive: true, force: true }))
+
+  function findBody({ codigo }: { codigo: string }) {
+    const found = reading.posts.find(({ code }) => code === codigo)
+
+    if (!found) {
+      throw new Error(`post ${codigo} was not read`)
+    }
+
+    return found.body
+  }
 
   it('builds bodies accepted by the post route, with a reason for every empty field', () => {
     for (const { code, body } of reading.posts) {
@@ -97,7 +114,7 @@ describe('readPostFiles', () => {
   })
 
   it('sends the topic as confirmed or not, with where the post came from, and never the speech', () => {
-    const [creator, hashtag] = reading.posts.map(({ body }) => body)
+    const [creator, hashtag] = [CREATOR_POST, HASHTAG_POST].map(findBody)
 
     expect(creator.topics).toMatchObject([
       { topic: 'minutes-and-summary', confirmed: false, origin: 'video-tab', source: 'mpaige13' },
@@ -109,7 +126,7 @@ describe('readPostFiles', () => {
     ])
     expect(hashtag).toMatchObject({
       accountType: null,
-      language: 'en',
+      language: 'pt',
       publishedAtSource: 'link-code',
       facts: { publicPageViews: null, speech: null, speechLanguage: 'en' },
     })
@@ -120,8 +137,16 @@ describe('readPostFiles', () => {
     })
   })
 
+  it('takes the language of the author and falls back to the language of the audio', () => {
+    expect(findBody(HASHTAG_POST)).toMatchObject({
+      language: 'pt',
+      facts: { speechLanguage: 'en' },
+    })
+    expect(findBody(SPEECH_ONLY_POST)).toMatchObject({ language: 'en' })
+  })
+
   it('gives the missing video file as the reason of the fields the visual reading fills', () => {
-    const [creator] = reading.posts.map(({ body }) => body)
+    const creator = findBody(CREATOR_POST)
 
     expect(creator.notMeasured).toMatchObject({
       'facts.screenText': 'a página não trouxe video_url',
@@ -133,8 +158,8 @@ describe('readPostFiles', () => {
   })
 
   it('leaves a post without topic answer waiting and lists the fields with no place', () => {
-    expect(reading.posts).toHaveLength(2)
+    expect(reading.posts).toHaveLength(3)
     expect(reading.awaiting).toEqual([{ code: DOUBTFUL_POST.codigo, reason: 'sem dado' }])
-    expect(reading.unfittedFields).toEqual({ tema_nome: 3, fala: 3, fora_do_acervo: 1 })
+    expect(reading.unfittedFields).toEqual({ tema_nome: 4, fala: 4, fora_do_acervo: 1 })
   })
 })

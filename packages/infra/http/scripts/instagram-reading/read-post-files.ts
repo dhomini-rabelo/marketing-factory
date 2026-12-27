@@ -181,7 +181,7 @@ function buildPostDelivery(file: PostFile, authors: Map<string, string>): PostDe
   const identity = {
     account: file.conta ?? null,
     accountType: file.conta_e_marca ? InstagramAccountType.BRAND : null,
-    language: readLanguage(file.idioma_fala?.idioma ?? file.idioma_autor ?? null),
+    language: readLanguage(file.idioma_autor ?? file.idioma_fala?.idioma ?? null),
   }
   const facts = buildFacts(file)
   const claudeReading = {
