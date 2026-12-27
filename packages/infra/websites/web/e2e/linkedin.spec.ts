@@ -313,7 +313,7 @@ test.describe('linkedin channel page', () => {
     await expect(page.getByText('página do projeto')).toHaveCount(0)
   })
 
-  test('o canal instagram continua sem abas e sem selo', async ({ page, request }) => {
+  test('o canal instagram não mostra as abas do LinkedIn nem o selo', async ({ page, request }) => {
     const projectId = await createLinkedinProject(request, 'full')
     await saveChannelViaApi(request, projectId, 'instagram', {
       score: 6,
