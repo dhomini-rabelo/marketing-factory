@@ -27,6 +27,7 @@ import {
   buildStages,
   buildSynthesis,
 } from '@/pages/x/__tests__/x-util-fixtures'
+import { X_ABOUT_LABELS } from '@/pages/x/utils/x-people'
 
 const SECTION = 'Quem fala pela empresa'
 const BLOCKS = [
@@ -343,16 +344,39 @@ describe('quem fala pela empresa no X', () => {
     )
     const about = `Assunto dos posts em ${NAME}`
 
+    const labels = Object.values(XPersonPostAbout).map((value) => `${X_ABOUT_LABELS[value]}: `)
+
     expect(cellTexts(rowOf(element, about, 'Pessoa 1'))).toEqual([
       'Pessoa 1',
-      '4',
-      '5',
-      '6',
-      '7',
+      `${labels[0]}4`,
+      `${labels[1]}5`,
+      `${labels[2]}6`,
+      `${labels[3]}7`,
     ])
     expect(rowOf(element, about, 'Pessoa 2').textContent).toContain(
       'sem posts recentes classificados',
     )
+  })
+
+  it('empilha no celular como cada pessoa trata a empresa', async () => {
+    const recent = buildPersonPost(11, {
+      source: XPersonPostSource.RECENT,
+      about: XPersonPostAbout.COMPANY,
+    })
+    const { element } = await open({
+      representatives: [buildPerson(1, { posts: [recent] }), buildPerson(2)],
+    })
+    const about = `Assunto dos posts em ${NAME}`
+    const region = within(element).getByRole('region', { name: about })
+    const row = rowOf(element, about, 'Pessoa 1')
+
+    expect(region.querySelector('table')).toHaveClass('max-sm:block', 'max-sm:min-w-0')
+    expect(region.querySelector('thead')).toHaveClass('max-sm:sr-only')
+    expect(row).toHaveClass('max-sm:grid', 'max-sm:grid-cols-2')
+    for (const value of Object.values(XPersonPostAbout)) {
+      expect(within(row).getByText(`${X_ABOUT_LABELS[value]}:`)).toHaveClass('sm:hidden')
+    }
+    expect(rowOf(element, about, 'Pessoa 2').lastElementChild).toHaveClass('max-sm:col-span-2')
   })
 
   it('mostra o post pessoal sem texto e sem botão, fora do que rendeu', async () => {
