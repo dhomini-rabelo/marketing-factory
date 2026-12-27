@@ -17,12 +17,24 @@ export function XLearned() {
   const { round } = useXRound()
   const [isExpanded, setIsExpanded] = useState(false)
   const conclusions = round.synthesis?.conclusions ?? []
-  const claims =
+  const allClaims =
     conclusions.length > 0
       ? []
       : CLAIM_CHAPTERS.flatMap((chapter) =>
           listXChapterClaims(chapter, round).map((claim) => ({ ...claim, chapter })),
         )
+  const openingClaims = listXChapterClaims('overview', round)
+  const claims = allClaims.filter(
+    (claim) =>
+      !openingClaims.some(
+        (opening) => opening.company === claim.company && opening.claim === claim.claim,
+      ),
+  )
+
+  const describeEmpty = () =>
+    allClaims.length > 0
+      ? 'As leituras de cada empresa estão no alto do capítulo.'
+      : 'Nenhuma conclusão ou leitura gravada ainda.'
 
   const describeNote = () => {
     if (conclusions.length > 0) {
@@ -38,7 +50,7 @@ export function XLearned() {
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-conclusoes" title={TITLE} note={describeNote()}>
         {conclusions.length === 0 && claims.length === 0 && (
-          <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhuma conclusão ou leitura gravada ainda.</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>{describeEmpty()}</p>
         )}
         <div className={GRID_CLASS_NAME}>
           {conclusions

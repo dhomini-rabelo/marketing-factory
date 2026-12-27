@@ -95,6 +95,24 @@ describe('x chapter gaps', () => {
     expect(items.join(' ')).not.toMatch(/null|undefined|busca {2}/)
   })
 
+  it('says in one line which searches had more results than were read', () => {
+    const cut = (purpose: XMentionSearchPurpose) => search({ reachedLimit: true, purpose })
+    const { HANDLE, BRAND, COMPLAINT, PORTUGUESE } = XMentionSearchPurpose
+    const round = buildRound({
+      competitors: [
+        buildCompetitor({ mentionSearches: [cut(HANDLE), cut(BRAND), cut(COMPLAINT)] }),
+        buildCompetitor({
+          name: 'Fathom',
+          mentionSearches: [cut(HANDLE), cut(BRAND), cut(PORTUGUESE)],
+        }),
+      ],
+    })
+
+    expect(listItems('mentions', round).filter((item) => item.includes('mais resultado'))).toEqual([
+      'Tinham mais resultado do que foi lido as buscas pelo @ e pelo nome de tl;dv e Fathom; de queixas de tl;dv; em português de Fathom',
+    ])
+  })
+
   it('tells a failed search with posts read apart from one with nothing read', () => {
     const failed = XSearchOutcome.OPERATOR_FAILED
     const items = listItems(

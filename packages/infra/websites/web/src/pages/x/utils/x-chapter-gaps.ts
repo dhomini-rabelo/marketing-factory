@@ -119,16 +119,43 @@ function listCompanySearches({ mentionSearches, brandReplySearch }: XCompetitor)
   ]
 }
 
+function describeCutSearches(searches: { name: string; company: string }[]): string[] {
+  const companiesByKind = new Map<string, Set<string>>()
+
+  for (const { name, company } of searches) {
+    companiesByKind.set(name, (companiesByKind.get(name) ?? new Set()).add(company))
+  }
+
+  if (companiesByKind.size <= 1) {
+    return searches.map(
+      ({ name, company }) => `A busca ${name} de ${company} tinha mais resultado do que foi lido`,
+    )
+  }
+
+  const kindsByCompanies = new Map<string, string[]>()
+
+  for (const [kind, companies] of companiesByKind) {
+    const owners = joinNames([...companies])
+    kindsByCompanies.set(owners, [...(kindsByCompanies.get(owners) ?? []), kind])
+  }
+
+  const parts = [...kindsByCompanies].map(
+    ([owners, kinds]) => `${joinNames(kinds)} de ${owners}`,
+  )
+
+  return [`Tinham mais resultado do que foi lido as buscas ${parts.join('; ')}`]
+}
+
 function listSearchGaps(competitors: XCompetitor[]): string[] {
   const searches = competitors.flatMap((competitor) =>
     listCompanySearches(competitor).map(({ search, name }) => ({
       search,
+      name,
+      company: competitor.name,
       subject: `A busca ${name} de ${competitor.name}`,
     })),
   )
-  const cut = searches
-    .filter(({ search }) => search.reachedLimit === true)
-    .map(({ subject }) => `${subject} tinha mais resultado do que foi lido`)
+  const cut = describeCutSearches(searches.filter(({ search }) => search.reachedLimit === true))
   const failed = searches
     .filter(({ search }) => search.outcome === XSearchOutcome.OPERATOR_FAILED)
     .map(({ search, subject }) =>

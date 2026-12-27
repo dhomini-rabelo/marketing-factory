@@ -127,7 +127,7 @@ export function XChapterOpening({ id, parts, company }: XChapterOpeningProps) {
         <XClaimAnswers
           claims={claims}
           note={describeClaimsNote()}
-          hasProofs={id === 'companies'}
+          hasProofs={id === 'companies' || id === 'overview'}
         />
       )}
       {conclusions.length === 0 && claims.length === 0 && (

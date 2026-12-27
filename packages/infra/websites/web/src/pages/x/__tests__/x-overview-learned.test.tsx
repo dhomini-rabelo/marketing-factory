@@ -25,6 +25,14 @@ function buildConclusion(title: string): XConclusion {
   }
 }
 
+function buildSummaryItem(claim: string) {
+  return {
+    claim,
+    evidenceUrls: ['https://x.com/conta/status/1'],
+    useForUs: 'Pauta do Cally',
+  }
+}
+
 async function renderSynthesis(
   overrides: Partial<XSynthesisDocument> | null,
   competitor = buildCompetitor(),
@@ -68,18 +76,26 @@ describe('X overview: conclusions', () => {
     expect(scrollIntoView).toHaveBeenCalled()
   })
 
-  it('shows every claim of each company while there is no synthesis', async () => {
-    const summary = ['Frase um', 'Frase dois'].map((claim) => ({
-      claim,
-      evidenceUrls: ['https://x.com/conta/status/1'],
-      useForUs: 'Pauta do Cally',
-    }))
+  it('says each claim of a company once, with its proofs, while there is no synthesis', async () => {
+    const summary = ['Frase um', 'Frase dois'].map(buildSummaryItem)
     const section = await renderSynthesis(null, buildCompetitor({ summary }))
+    const overview = screen.getByRole('region', { name: 'Visão geral' })
 
-    expect(within(section).getAllByRole('article')).toHaveLength(2)
+    expect(within(overview).getAllByText('Frase um')).toHaveLength(1)
+    await userEvent.click(within(overview).getByText('Ver os posts e as frases'))
+    expect(within(overview).getByRole('list', { name: 'Provas' })).toBeVisible()
+    expect(within(section).getAllByRole('article')).toHaveLength(1)
     expect(within(section).getByRole('article', { name: 'Frase dois' })).toHaveTextContent('tl;dv')
     expect(within(section).queryByText('Pauta do Cally')).not.toBeInTheDocument()
     expect(section).toHaveTextContent('A conclusão do mercado entra com a síntese.')
+  })
+
+  it('points to the top of the chapter when the only claims are already there', async () => {
+    const summary = [buildSummaryItem('Frase um')]
+    const section = await renderSynthesis(null, buildCompetitor({ summary }))
+
+    expect(within(section).queryByRole('article')).not.toBeInTheDocument()
+    expect(section).toHaveTextContent('As leituras de cada empresa estão no alto do capítulo.')
   })
 
   it('says the public quotes come with the synthesis', async () => {
