@@ -47,7 +47,7 @@ export const INITIAL_SELECTION: PostSelection = { filters: EMPTY_FILTERS, sort: 
 export const SORT_LABELS: Record<SortKey, string> = {
   views: 'visualizações',
   viewsPerFollower: 'visualizações por seguidor',
-  timesNormal: 'vezes o normal',
+  timesNormal: 'vezes o normal da conta (aba com login)',
   date: 'mais recente',
 }
 
@@ -70,7 +70,7 @@ const FILTER_VALUES: Record<ValueFilterKey, (post: InstagramLibraryPost) => stri
   language: (post) => post.language,
   accountType: (post) => post.accountType,
   format: (post) => post.format,
-  openingType: (post) => post.claudeReading.openingType,
+  openingType: (post) => post.claudeReading.openingType || null,
 }
 
 const VALUE_FIELDS: { key: ValueFilterKey; label: string; labels: Partial<Record<string, string>> }[] =

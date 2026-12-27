@@ -120,7 +120,7 @@ export function describeTimesNormalWithReason(post: LabeledPost): string {
 
 export function describeMissingTimesNormal(posts: LabeledPost[]): string | null {
   const reasons = posts
-    .filter((post) => post.timesNormal === null)
+    .filter((post) => post.timesNormal === null && !hasDivergentViews(post))
     .map((post) =>
       post.timesNormalReason
         ? TIMES_NORMAL_REASON_LABELS[post.timesNormalReason]
@@ -158,14 +158,14 @@ export function isVideo(post: LabeledPost): boolean {
 }
 
 export function isWatched(post: LabeledPost): boolean {
-  return post.claudeReading.opening !== null
+  return Boolean(post.claudeReading.opening)
 }
 
 export function isNotWatched(post: LabeledPost): boolean {
   return isVideo(post) && !isWatched(post)
 }
 
-function showHiddenAccounts(text: string): string {
+export function showHiddenAccounts(text: string): string {
   return text.replace(HIDDEN_ACCOUNT, HIDDEN_ACCOUNT_LABEL)
 }
 

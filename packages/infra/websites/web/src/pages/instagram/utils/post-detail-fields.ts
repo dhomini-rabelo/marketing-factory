@@ -14,6 +14,7 @@ import {
   hasDivergentViews,
   isVideo,
   LANGUAGE_LABELS,
+  showHiddenAccounts,
   TIMES_NORMAL_MARK_LABELS,
   VIEWS_DIVERGENCE_NOTE,
 } from './post-labels'
@@ -51,7 +52,7 @@ const ORIGIN_DESCRIPTIONS: Record<InstagramTopicOrigin, (source: string) => stri
 }
 
 function describeValue({ post, field, value }: FieldValueInput): string {
-  if (value === null) return describeMissing(post.notMeasured[field])
+  if (value === null || value === '') return describeMissing(post.notMeasured[field])
   return typeof value === 'number' ? formatCount(value) : value
 }
 
@@ -83,7 +84,9 @@ function describeSpeech(post: InstagramPostDetail): string {
 }
 
 function describeCaptionField({ post, isCompetitorAccount }: PageFieldsInput): DetailField {
-  const caption = isCompetitorAccount ? post.facts.caption : describeCaption(post)
+  const caption = isCompetitorAccount
+    ? post.facts.caption && showHiddenAccounts(post.facts.caption)
+    : describeCaption(post)
 
   return {
     label: isCompetitorAccount ? 'Legenda' : 'Trecho da legenda',
@@ -92,8 +95,9 @@ function describeCaptionField({ post, isCompetitorAccount }: PageFieldsInput): D
 }
 
 function describeFoundBy({ topics }: InstagramPostDetail): DetailField {
-  const origins = topics.map(({ origin, source }) => ORIGIN_DESCRIPTIONS[origin](source))
-  const reasons = topics.map(({ reason }) => reason).filter(Boolean)
+  const confirmedTopics = topics.filter((topic) => topic.confirmed)
+  const origins = confirmedTopics.map(({ origin, source }) => ORIGIN_DESCRIPTIONS[origin](source))
+  const reasons = confirmedTopics.map(({ reason }) => reason).filter(Boolean)
 
   return {
     label: 'Achado por',

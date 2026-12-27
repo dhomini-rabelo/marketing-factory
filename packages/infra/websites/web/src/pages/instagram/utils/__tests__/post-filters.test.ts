@@ -94,6 +94,26 @@ describe('instagram post filters', () => {
   it('counts the period back from the latest reading', () => {
     expect(filter({ period: '30' })).toEqual(['recent'])
     expect(filter({ period: '90' })).toEqual(['unmeasured', 'recent', 'divergent'])
+
+    const readLongAgo = buildInstagramPost({
+      publishedAt: '2020-03-01T12:00:00.000Z',
+      readAt: '2020-03-10T12:00:00.000Z',
+    })
+
+    expect(
+      filterPosts({ posts: [readLongAgo], filters: { ...EMPTY_FILTERS, period: '30' } }),
+    ).toEqual([readLongAgo])
+  })
+
+  it('treats an empty opening type as not measured', () => {
+    const blank = buildInstagramPost({
+      claudeReading: { ...recent.claudeReading, openingType: '' },
+    })
+
+    expect(listFilterFields([blank]).map((field) => field.key)).not.toContain('openingType')
+    expect(
+      filterPosts({ posts: [blank], filters: { ...EMPTY_FILTERS, openingType: UNMEASURED } }),
+    ).toEqual([blank])
   })
 
   it('hides a field with no value read and offers the empty value last', () => {

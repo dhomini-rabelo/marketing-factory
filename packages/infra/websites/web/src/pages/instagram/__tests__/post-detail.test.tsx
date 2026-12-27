@@ -233,6 +233,65 @@ describe('PostDetail', () => {
     )
   })
 
+  it('treats a text saved empty as not measured, with its reason', async () => {
+    mockLibrary(
+      buildInstagramPostDetail({
+        ...filledDetail,
+        facts: { ...filledDetail.facts, screenText: '', ending: '' },
+        claudeReading: { ...filledDetail.claudeReading, opening: '' },
+        notMeasured: { 'facts.ending': 'o vídeo não veio inteiro' },
+      }),
+    )
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    expect(readField(page, 'Texto na tela')).toBe('não medido')
+    expect(readField(page, 'Como começa')).toBe('não medido')
+    expect(readField(page, 'Como termina')).toBe('não medido: o vídeo não veio inteiro')
+    expect(page.getByText(/Vídeo não assistido/)).toBeInTheDocument()
+  })
+
+  it('hides the cited account in the whole caption of a competitor', async () => {
+    const profiles = [buildInstagramProfile({ handle: 'conta', competitorId: 'concorrente' })]
+    mockLibrary(
+      buildInstagramPostDetail({
+        ...filledDetail,
+        facts: { ...filledDetail.facts, caption: 'Feito com @(conta) hoje' },
+      }),
+      buildInstagramCollectedLinks({ profiles }),
+    )
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    expect(await page.findByText('Legenda')).toBeInTheDocument()
+    expect(readField(page, 'Legenda')).toBe('Feito com [conta citada] hoje')
+  })
+
+  it('says how the post was found only by its confirmed themes', async () => {
+    mockLibrary(
+      buildInstagramPostDetail({
+        ...filledDetail,
+        topics: [
+          ...filledDetail.topics,
+          {
+            topic: InstagramTopic.SALES,
+            confirmed: false,
+            reason: 'tema descartado',
+            origin: InstagramTopicOrigin.HASHTAG,
+            source: 'vendas',
+          },
+        ],
+      }),
+    )
+    renderLibrary()
+    await openFirstPost()
+    const page = await findPageSection()
+
+    expect(readField(page, 'Achado por')).toBe('pela conta @tldv.ioleitura de teste da conta')
+  })
+
   it('keeps the library on screen when only the post fails, and retries', async () => {
     let attempts = 0
     mockApi({

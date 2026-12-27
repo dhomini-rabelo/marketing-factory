@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  InstagramFormat,
   InstagramTimesNormalReason,
   InstagramViewsPerFollowerReason,
 } from '@/api/models/instagram'
@@ -67,10 +68,25 @@ describe('instagram empty values and reasons', () => {
   })
 
   it('sums up why posts have no times the normal', () => {
-    expect(describeMissingTimesNormal([divergent, fewVideos, buildInstagramPost()])).toBe(
-      'Vezes o normal não medido em 2 de 3 posts: em 1, os dois números não batem; em 1, menos de 5 outros vídeos da conta para comparar.',
+    const normalIsZero = buildInstagramPost({
+      timesNormal: null,
+      timesNormalReason: InstagramTimesNormalReason.NORMAL_IS_ZERO,
+    })
+
+    expect(describeMissingTimesNormal([fewVideos, fewVideos, buildInstagramPost()])).toBe(
+      'Vezes o normal não medido em 2 de 3 posts: menos de 5 outros vídeos da conta para comparar.',
+    )
+    expect(describeMissingTimesNormal([normalIsZero, fewVideos])).toMatch(
+      /^Vezes o normal não medido em 2 de 2 posts: em 1, .+; em 1, menos de 5 outros vídeos da conta para comparar\.$/,
     )
     expect(describeMissingTimesNormal([buildInstagramPost()])).toBeNull()
+  })
+
+  it('leaves divergent posts out of the not measured count, keeping them in the total', () => {
+    expect(describeMissingTimesNormal([divergent, fewVideos, buildInstagramPost()])).toBe(
+      'Vezes o normal não medido em 1 de 3 posts: menos de 5 outros vídeos da conta para comparar.',
+    )
+    expect(describeMissingTimesNormal([divergent, buildInstagramPost()])).toBeNull()
   })
 })
 
@@ -103,10 +119,13 @@ describe('instagram post texts', () => {
     expect(describeHypothesis(buildInstagramPost(), [])).toBeNull()
   })
 
-  it('only calls a video not watched when it has no opening', () => {
-    const claudeReading = { ...reading, opening: null }
+  it.each([null, ''])('only calls a video not watched when its opening is %j', (opening) => {
+    const claudeReading = { ...reading, opening }
 
     expect(isNotWatched(buildInstagramPost({ claudeReading }))).toBe(true)
+    expect(isNotWatched(buildInstagramPost({ claudeReading, format: InstagramFormat.PHOTO }))).toBe(
+      false,
+    )
     expect(isNotWatched(buildInstagramPost())).toBe(false)
   })
 })

@@ -1,4 +1,5 @@
 import { screen, within } from '@testing-library/react'
+import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import {
   InstagramAccountType,
@@ -89,6 +90,21 @@ function listShownCodes() {
   return within(findFilteredPart())
     .getAllByRole('link')
     .map((link) => link.getAttribute('href')!.split('/').at(-2))
+}
+
+function CollectionSwitcher() {
+  const [collectionId, setCollectionId] = useState(COLLECTION_ID)
+
+  return (
+    <>
+      {[COLLECTION_ID, 'c2'].map((id) => (
+        <button key={id} type="button" onClick={() => setCollectionId(id)}>
+          {id}
+        </button>
+      ))}
+      <PostLibrary collectionId={collectionId} />
+    </>
+  )
 }
 
 describe('PostLibrary filters and order', () => {
@@ -196,6 +212,43 @@ describe('PostLibrary filters and order', () => {
     await user.selectOptions(getSelect('Ordenar por'), 'date')
 
     expect(listShownCodes()).toEqual(['newest', 'middle', 'oldest'])
+  })
+
+  it('should name the login tab as the source of times the normal', async () => {
+    const { user } = await renderCollected([buildPost({ code: 'a', timesNormal: 2 })])
+
+    await user.selectOptions(getSelect('Ordenar por'), 'vezes o normal da conta (aba com login)')
+
+    expect(
+      screen.getByText(
+        'ordem: vezes o normal da conta (aba com login); sem o número, vai para o fim',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('should clear the filters when changing to a collection already read', async () => {
+    const libraryRoute = (collectionId: string) =>
+      `GET ${API_ROUTES.instagram.library(PROJECT_ID, collectionId)}`
+    mockApi({
+      [libraryRoute(COLLECTION_ID)]: { body: buildInstagramLibrary({ posts: differentPosts }) },
+      [libraryRoute('c2')]: {
+        body: buildInstagramLibrary({ collectionId: 'c2', posts: differentPosts }),
+      },
+    })
+    const { user } = renderWithProviders(<CollectionSwitcher />, {
+      initialEntry: `/projects/${PROJECT_ID}`,
+      routePath: '/projects/:projectId',
+    })
+    await screen.findByRole('combobox', { name: 'Ordenar por' })
+    await user.click(screen.getByRole('button', { name: 'c2' }))
+    await screen.findByRole('combobox', { name: 'Ordenar por' })
+    await user.click(screen.getByRole('button', { name: COLLECTION_ID }))
+    await user.selectOptions(getSelect('Idioma'), InstagramLanguage.ENGLISH)
+
+    await user.click(screen.getByRole('button', { name: 'c2' }))
+
+    expect(getSelect('Idioma')).toHaveValue('')
+    expect(screen.queryByRole('button', { name: CLEAR_LABEL })).not.toBeInTheDocument()
   })
 
   it('should say when no post has the number of the chosen order', async () => {

@@ -210,11 +210,15 @@ describe('PostLibrary', () => {
       '01/12/2026',
       'não assistido',
       'Começa pela dor.',
-      '2.000',
-      '2',
-      '3 vezes',
     ]) {
       expect(line).toHaveTextContent(text)
+    }
+    for (const [label, value] of [
+      ['visualizações, página pública', '2.000'],
+      ['por seguidor', '2'],
+      ['o normal, aba com login', '3 vezes'],
+    ]) {
+      expect(within(line).getByText(label!).previousElementSibling?.textContent).toBe(value)
     }
     expect(within(line).getByRole('link')).toHaveAttribute('href', post.link)
   })

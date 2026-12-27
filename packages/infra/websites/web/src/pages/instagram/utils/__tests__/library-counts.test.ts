@@ -46,12 +46,17 @@ describe('instagram library header counts', () => {
           language: InstagramLanguage.ENGLISH,
           readAt: '2026-12-25T10:00:00.000Z',
         }),
+        buildInstagramPost({
+          code: 'c',
+          language: InstagramLanguage.OTHER,
+          claudeReading: { ...buildInstagramPost().claudeReading, opening: '' },
+        }),
       ],
-      topics: [buildInstagramTopicSummary({ posts: 2 }), buildInstagramTopicSummary({ posts: 0 })],
+      topics: [buildInstagramTopicSummary({ posts: 3 }), buildInstagramTopicSummary({ posts: 0 })],
     })
 
     expect(countLibrary(library)).toEqual({
-      posts: 2,
+      posts: 3,
       watchedVideos: 2,
       themesWithPosts: 1,
       themes: 2,
@@ -87,6 +92,15 @@ describe('instagram library header counts', () => {
       measured: 1,
       total: 2,
     })
+    const unmeasuredPosts = [
+      buildInstagramPost({
+        account: 'um',
+        publicPageViews: { value: null, readAt: null, reason: null },
+      }),
+    ]
+    expect(
+      countMeasuredCompetitors({ competitors, profiles, posts: unmeasuredPosts }),
+    ).toEqual({ measured: 0, total: 2 })
     expect(
       countMeasuredCompetitors({ competitors, profiles: [buildInstagramProfile()], posts }),
     ).toBeNull()
