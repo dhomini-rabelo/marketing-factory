@@ -70,6 +70,6 @@ describe('XCreatorsSearches', () => {
     })
 
     expect(screen.getByText('A busca do X não abriu')).toBeInTheDocument()
-    expect(screen.getByText('Sem motivo registrado')).toBeInTheDocument()
+    expect(screen.getByText('A coleta não anotou o motivo')).toBeInTheDocument()
   })
 })

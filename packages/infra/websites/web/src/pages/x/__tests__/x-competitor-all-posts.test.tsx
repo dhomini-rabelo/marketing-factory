@@ -142,7 +142,7 @@ describe('todos os posts do concorrente no X', () => {
     expect(first.textContent).toContain('thread')
     expect(first.textContent).toContain('menos de 7 dias: fora da mediana')
     expect(first.textContent).toContain('Não foi aberto: ficou fora dos 12 mais fortes')
-    expect(second.textContent).toContain('Sem motivo registrado')
+    expect(second.textContent).toContain('A coleta não anotou o motivo')
   })
 
   it('leva o post aberto até os posts por dentro', async () => {

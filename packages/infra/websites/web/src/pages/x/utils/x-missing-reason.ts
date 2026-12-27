@@ -43,7 +43,7 @@ export function explainXMissing(input: XMissingReasonInput): string {
     return `Nada encontrado. Termos: ${search.terms.join(', ')}. Resultados lidos: ${search.resultsRead}`
   }
 
-  return 'Sem motivo registrado'
+  return 'A coleta não anotou o motivo'
 }
 
 export function explainXNotCalculated(
