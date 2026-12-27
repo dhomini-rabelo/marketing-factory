@@ -5,7 +5,7 @@ import type {
 
 type NullableFactFields = Pick<
   InstagramExternalFact,
-  'figure' | 'sample' | 'publishedAt' | 'market' | 'isSelfDeclared' | 'brand'
+  'figure' | 'sample' | 'publishedAt' | 'market' | 'isSelfDeclared' | 'brand' | 'subject' | 'subjectMentions'
 >
 
 export type InstagramExternalFactDelivery = Omit<InstagramExternalFact, keyof NullableFactFields> &

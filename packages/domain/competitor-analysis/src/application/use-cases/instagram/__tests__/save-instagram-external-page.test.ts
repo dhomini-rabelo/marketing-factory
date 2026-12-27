@@ -134,10 +134,25 @@ describe('SaveInstagramExternalPageUseCase', () => {
       kind: InstagramExternalPageKind.STUDY,
       publisher: 'Example Research',
       unavailableReason: null,
-      facts: [fact({ brand: null })],
+      facts: [fact({ brand: null, subject: null, subjectMentions: null })],
       notMeasured: {},
     })
     expect(pageRepository.pages).toEqual([page])
+  })
+
+  it('normalizes the subject of a fact and keeps how often it was mentioned', async () => {
+    const { page } = await save(
+      delivery({ facts: [fact({ subject: '  Meeting   Notes ', subjectMentions: 12 })] }),
+    )
+
+    expect(page.facts[0]).toMatchObject({ subject: 'meeting notes', subjectMentions: 12 })
+  })
+
+  it('takes a blank subject as no subject without asking why', async () => {
+    const { page } = await save(delivery({ facts: [fact({ subject: '   ' })] }))
+
+    expect(page.facts[0].subject).toBeNull()
+    expect(page.notMeasured).toEqual({})
   })
 
   it('accepts a fact without a figure and without a reason for it', async () => {

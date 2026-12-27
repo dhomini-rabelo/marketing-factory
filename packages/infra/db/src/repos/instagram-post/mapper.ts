@@ -13,7 +13,16 @@ import {
 } from '@domain/competitor-analysis'
 import { toEnumMember } from '@infra/db/repos/_base/enum-member'
 
-const VIDEO_CLASSIFICATION_FIELDS = ['tone', 'usesHumor', 'videoKind'] as const
+const VIDEO_CLASSIFICATION_FIELDS = [
+  'tone',
+  'usesHumor',
+  'videoKind',
+  'productMoment',
+  'whoAppears',
+  'speechOrText',
+  'endingType',
+  'narrowSubjects',
+] as const
 const UNCLASSIFIED_REASON = 'não classificado nesta leitura'
 
 type VideoClassificationField = (typeof VIDEO_CLASSIFICATION_FIELDS)[number]
@@ -92,6 +101,11 @@ export class InstagramPostMapper {
         tone: data.claudeReading.tone ?? null,
         usesHumor: data.claudeReading.usesHumor ?? null,
         videoKind: data.claudeReading.videoKind ?? null,
+        productMoment: data.claudeReading.productMoment ?? null,
+        whoAppears: data.claudeReading.whoAppears ?? null,
+        speechOrText: data.claudeReading.speechOrText ?? null,
+        endingType: data.claudeReading.endingType ?? null,
+        narrowSubjects: data.claudeReading.narrowSubjects ?? null,
       },
       followersReadAt: toDate(data.followersReadAt),
       publicPageViewsReadAt: toDate(data.publicPageViewsReadAt),

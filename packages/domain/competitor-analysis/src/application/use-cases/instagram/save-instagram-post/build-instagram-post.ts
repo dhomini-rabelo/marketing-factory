@@ -1,5 +1,7 @@
 import { ID } from '@domain/base'
 import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
+import { normalizeInstagramSubject } from '@domain/competitor-analysis/application/utils/normalize-instagram-subject'
+import { removeRepeated } from '@domain/competitor-analysis/application/utils/remove-repeated'
 import type { InstagramPostDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
 import type {
   InstagramClaudeReading,
@@ -34,6 +36,11 @@ const EMPTY_CLAUDE_READING: InstagramClaudeReading = {
   tone: null,
   usesHumor: null,
   videoKind: null,
+  productMoment: null,
+  whoAppears: null,
+  speechOrText: null,
+  endingType: null,
+  narrowSubjects: null,
 }
 
 export function buildInstagramPost(input: {
@@ -59,12 +66,23 @@ export function buildInstagramPost(input: {
     readAt,
     unavailableSince: delivery.unavailableSince ? new Date(delivery.unavailableSince) : null,
     facts,
-    claudeReading: fillFields(EMPTY_CLAUDE_READING, delivery.claudeReading ?? {}),
+    claudeReading: buildClaudeReading(delivery.claudeReading ?? {}),
     followersReadAt: dateOfReading(facts.followers),
     publicPageViewsReadAt: dateOfReading(facts.publicPageViews),
     likesReadAt: dateOfReading(facts.likes),
     commentsReadAt: dateOfReading(facts.comments),
     notMeasured: delivery.notMeasured ?? {},
+  }
+}
+
+function buildClaudeReading(delivered: Partial<InstagramClaudeReading>): InstagramClaudeReading {
+  const claudeReading = fillFields(EMPTY_CLAUDE_READING, delivered)
+  const { narrowSubjects } = claudeReading
+
+  return {
+    ...claudeReading,
+    narrowSubjects:
+      narrowSubjects && removeRepeated(narrowSubjects.map(normalizeInstagramSubject)),
   }
 }
 

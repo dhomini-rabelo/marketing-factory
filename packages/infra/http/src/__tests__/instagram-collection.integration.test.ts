@@ -165,6 +165,11 @@ describe('instagram collection routes', () => {
         'claudeReading.tone': 'not classified yet',
         'claudeReading.usesHumor': 'not classified yet',
         'claudeReading.videoKind': 'not classified yet',
+        'claudeReading.productMoment': 'not classified yet',
+        'claudeReading.whoAppears': 'not classified yet',
+        'claudeReading.speechOrText': 'not classified yet',
+        'claudeReading.endingType': 'not classified yet',
+        'claudeReading.narrowSubjects': 'not classified yet',
       },
     })
     const second = await sendPost(target, code, {

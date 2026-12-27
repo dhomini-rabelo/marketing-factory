@@ -60,6 +60,48 @@ export enum InstagramVideoKind {
   OTHER = "other",
 }
 
+export enum InstagramOpeningType {
+  SCENE_OR_JOKE = "cena ou piada",
+  AUDIENCE_PROBLEM = "problema do público",
+  QUESTION = "pergunta",
+  NUMBER_OR_RESULT = "número ou resultado",
+  HOW_TO_OR_LIST = "como fazer ou lista",
+  OPINION = "opinião",
+  PRODUCT_ON_SCREEN = "produto na tela",
+  OTHER = "outro",
+}
+
+export enum InstagramProductMoment {
+  NONE = "none",
+  ONLY_AT_END = "only-at-end",
+  BEFORE_END = "before-end",
+}
+
+export enum InstagramWhoAppears {
+  ONE_PERSON = "one-person",
+  TWO_OR_MORE = "two-or-more",
+  HANDS_ONLY = "hands-only",
+  NOBODY = "nobody",
+  OTHER = "other",
+}
+
+export enum InstagramSpeechOrText {
+  SPEECH = "speech",
+  SCREEN_TEXT = "screen-text",
+  SPEECH_AND_TEXT = "speech-and-text",
+  NEITHER = "neither",
+  OTHER = "other",
+}
+
+export enum InstagramEndingType {
+  LINK_IN_BIO = "link-in-bio",
+  COMMENT = "comment",
+  FREE_TRIAL = "free-trial",
+  OTHER_ASK = "other-ask",
+  NO_ASK = "no-ask",
+  OTHER = "other",
+}
+
 export interface InstagramSpeechSegment {
   startSeconds: number;
   endSeconds: number;
@@ -93,6 +135,11 @@ export interface InstagramClaudeReading {
   tone: InstagramTone | null;
   usesHumor: boolean | null;
   videoKind: InstagramVideoKind | null;
+  productMoment: InstagramProductMoment | null;
+  whoAppears: InstagramWhoAppears | null;
+  speechOrText: InstagramSpeechOrText | null;
+  endingType: InstagramEndingType | null;
+  narrowSubjects: string[] | null;
 }
 
 export interface InstagramPost {

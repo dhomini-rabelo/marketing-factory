@@ -338,6 +338,48 @@ export enum InstagramVideoKind {
   OTHER = 'other',
 }
 
+export enum InstagramOpeningType {
+  SCENE_OR_JOKE = 'cena ou piada',
+  AUDIENCE_PROBLEM = 'problema do público',
+  QUESTION = 'pergunta',
+  NUMBER_OR_RESULT = 'número ou resultado',
+  HOW_TO_OR_LIST = 'como fazer ou lista',
+  OPINION = 'opinião',
+  PRODUCT_ON_SCREEN = 'produto na tela',
+  OTHER = 'outro',
+}
+
+export enum InstagramProductMoment {
+  NONE = 'none',
+  ONLY_AT_END = 'only-at-end',
+  BEFORE_END = 'before-end',
+}
+
+export enum InstagramWhoAppears {
+  ONE_PERSON = 'one-person',
+  TWO_OR_MORE = 'two-or-more',
+  HANDS_ONLY = 'hands-only',
+  NOBODY = 'nobody',
+  OTHER = 'other',
+}
+
+export enum InstagramSpeechOrText {
+  SPEECH = 'speech',
+  SCREEN_TEXT = 'screen-text',
+  SPEECH_AND_TEXT = 'speech-and-text',
+  NEITHER = 'neither',
+  OTHER = 'other',
+}
+
+export enum InstagramEndingType {
+  LINK_IN_BIO = 'link-in-bio',
+  COMMENT = 'comment',
+  FREE_TRIAL = 'free-trial',
+  OTHER_ASK = 'other-ask',
+  NO_ASK = 'no-ask',
+  OTHER = 'other',
+}
+
 export type InstagramClaudeReading = {
   openingType: string | null
   opening: string | null
@@ -347,6 +389,11 @@ export type InstagramClaudeReading = {
   tone: InstagramTone | null
   usesHumor: boolean | null
   videoKind: InstagramVideoKind | null
+  productMoment: InstagramProductMoment | null
+  whoAppears: InstagramWhoAppears | null
+  speechOrText: InstagramSpeechOrText | null
+  endingType: InstagramEndingType | null
+  narrowSubjects: string[] | null
 }
 
 export type InstagramLibraryPost = {
@@ -525,6 +572,8 @@ export type InstagramExternalFact = {
   market: InstagramExternalMarket | null
   isSelfDeclared: boolean | null
   questionIds: string[]
+  subject: string | null
+  subjectMentions: number | null
 }
 
 export type InstagramExternalPage = {
@@ -648,7 +697,10 @@ export type InstagramPostSource = {
   account: string | null
 }
 
-export type InstagramFactSource = Omit<InstagramExternalFact, 'questionIds'> & {
+export type InstagramFactSource = Omit<
+  InstagramExternalFact,
+  'questionIds' | 'subject' | 'subjectMentions'
+> & {
   publisher: string | null
   url: string
   readAt: string
@@ -731,4 +783,121 @@ export type InstagramBrandSheet = {
   opening: { openingType: string | null; count: number; watched: number }
   comments: { read: number; kinds: { kind: InstagramCommentKind; count: number }[] | null }
   outside: InstagramSheetOutsideField[]
+}
+
+export type InstagramCharacteristic =
+  | 'opening'
+  | 'duration'
+  | 'who-appears'
+  | 'speech-or-text'
+  | 'ending'
+
+export type InstagramReadingVerdict = 'more' | 'less' | 'no-clear-difference' | 'few-posts'
+
+export type InstagramDominantBrand = { name: string; count: number; total: number }
+
+export type InstagramOptionComparison = {
+  option: string
+  videos: string[]
+  best: string[]
+  common: string[]
+  typicalTimesNormal: number | null
+  verdict: InstagramReadingVerdict
+  dominantBrand: InstagramDominantBrand | null
+}
+
+export type InstagramCharacteristicComparison = {
+  characteristic: InstagramCharacteristic
+  best: string[]
+  common: string[]
+  options: InstagramOptionComparison[]
+}
+
+export type InstagramOpeningExample = {
+  code: string
+  link: string
+  account: string | null
+  firstSentence: string
+}
+
+export type InstagramOpeningRow = {
+  openingType: InstagramOpeningType
+  brands: string[]
+  creators: string[]
+  companies: string[]
+  byBrand: { competitorId: string; name: string; count: number }[]
+  examples: InstagramOpeningExample[]
+}
+
+export type InstagramProductGroup = {
+  productMoment: InstagramProductMoment
+  videos: string[]
+  accounts: number
+  typicalTimesNormal: number | null
+  comparableVideos: number
+  commentsPerThousandViews: number | null
+  measuredCommentVideos: number
+  toolComments: { count: number; read: number; share: number | null }
+}
+
+export type InstagramLanguageRow = {
+  kind: 'format' | 'tone' | 'video-kind' | 'who-appears'
+  option: string
+  count: number
+  example: { code: string; link: string }
+}
+
+export type InstagramLanguageSummary = {
+  language: InstagramLanguage.PORTUGUESE | InstagramLanguage.ENGLISH
+  readPosts: number
+  watchedVideos: number
+  brandPosts: number
+  rows: InstagramLanguageRow[]
+}
+
+export type InstagramSubjectMissing =
+  | 'mentions'
+  | 'sources'
+  | 'offer-too-large'
+  | 'offer-not-measured'
+
+export type InstagramSubjectGap = {
+  subject: string
+  mentions: number
+  sources: { kind: 'page' | 'post'; reference: string; mentions: number }[]
+  offer: string[]
+  handledBy: string[]
+  typicalTimesNormal: number | null
+  missing: InstagramSubjectMissing[]
+}
+
+export type InstagramCrowdedItem = {
+  kind: 'subject' | 'opening'
+  name: string
+  brands: string[]
+  videos: string[]
+  typicalTimesNormal: number
+}
+
+export type InstagramComparisons = {
+  collectionId: string
+  readAt: string | null
+  bestAgainstCommon: {
+    watchedBrandVideos: number
+    comparableBrandVideos: number
+    best: string[]
+    common: string[]
+    characteristics: InstagramCharacteristicComparison[]
+  }
+  openings: { rows: InstagramOpeningRow[]; unclassifiedVideos: number }
+  product: { groups: InstagramProductGroup[]; unclassifiedVideos: number }
+  languages: InstagramLanguageSummary[]
+  subjects: {
+    names: string[]
+    libraryPosts: number
+    classifiedPosts: number
+    gaps: InstagramSubjectGap[]
+    closest: InstagramSubjectGap[]
+    crowded: InstagramCrowdedItem[]
+  }
 }

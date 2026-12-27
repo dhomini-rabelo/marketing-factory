@@ -22,6 +22,7 @@ const MAX_QUESTION_ID = 10
 const MAX_REASON_FIELD = 150
 const MAX_REASON = 300
 const MAX_COMPETITOR_ID = 200
+const MAX_SUBJECT = 100
 
 function makeOptionalTextSchema(maxLength: number) {
   return z.string().max(maxLength).nullable().optional()
@@ -44,6 +45,8 @@ const factSchema = z.strictObject({
   isSelfDeclared: z.boolean().nullable().optional(),
   questionIds: z.array(z.string().max(MAX_QUESTION_ID)).max(INSTAGRAM_QUESTION_IDS.length),
   brand: brandSchema.nullable().optional(),
+  subject: makeOptionalTextSchema(MAX_SUBJECT),
+  subjectMentions: z.number().int().positive().nullable().optional(),
 })
 
 export const instagramExternalPageDeliverySchema = z.strictObject({

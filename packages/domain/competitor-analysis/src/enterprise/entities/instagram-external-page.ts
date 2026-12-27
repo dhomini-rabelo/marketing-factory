@@ -51,6 +51,8 @@ export interface InstagramExternalFact {
   isSelfDeclared: boolean | null
   questionIds: string[]
   brand: InstagramExternalFactBrand | null
+  subject: string | null
+  subjectMentions: number | null
 }
 
 export interface InstagramExternalPage {

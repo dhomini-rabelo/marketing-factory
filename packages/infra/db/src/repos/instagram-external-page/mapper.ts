@@ -24,8 +24,10 @@ type StoredExternalPageData = {
   facts: StoredExternalFact[]
 }
 
-type StoredExternalFact = Omit<InstagramExternalFact, 'brand'> &
-  Partial<Pick<InstagramExternalFact, 'brand'>>
+type LaterFactField = 'brand' | 'subject' | 'subjectMentions'
+
+type StoredExternalFact = Omit<InstagramExternalFact, LaterFactField> &
+  Partial<Pick<InstagramExternalFact, LaterFactField>>
 
 export class InstagramExternalPageMapper {
   static toDomain(record: InstagramExternalPageRecord): InstagramExternalPage {
@@ -43,6 +45,8 @@ export class InstagramExternalPageMapper {
         excerptKind: toEnumMember(InstagramExternalExcerptKind, fact.excerptKind),
         market: fact.market === null ? null : toEnumMember(InstagramExternalMarket, fact.market),
         brand: toBrand(fact.brand ?? null),
+        subject: fact.subject ?? null,
+        subjectMentions: fact.subjectMentions ?? null,
       })),
       notMeasured: JSON.parse(record.notMeasured) as Record<string, string>,
     }

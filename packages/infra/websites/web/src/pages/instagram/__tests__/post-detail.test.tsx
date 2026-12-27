@@ -69,6 +69,11 @@ const filledDetail = buildInstagramPostDetail({
     tone: null,
     usesHumor: null,
     videoKind: null,
+    productMoment: null,
+    whoAppears: null,
+    speechOrText: null,
+    endingType: null,
+    narrowSubjects: null,
   },
   notMeasured: {
     'facts.whatHappens': 'não descrito nesta leitura',
@@ -108,6 +113,11 @@ const emptyDetail = buildInstagramPostDetail({
     tone: null,
     usesHumor: null,
     videoKind: null,
+    productMoment: null,
+    whoAppears: null,
+    speechOrText: null,
+    endingType: null,
+    narrowSubjects: null,
   },
   notMeasured: {
     'facts.likes': 'curtidas escondidas',

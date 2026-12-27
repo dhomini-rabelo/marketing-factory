@@ -74,6 +74,11 @@ export function buildInstagramPostExample({ readDate }: { readDate: string }) {
       tone: 'didactic',
       usesHumor: false,
       videoKind: 'demo',
+      productMoment: 'before-end',
+      whoAppears: 'one-person',
+      speechOrText: 'speech-and-text',
+      endingType: 'free-trial',
+      narrowSubjects: ['ata em português no celular'],
     },
     notMeasured: {
       'facts.followers': 'a página pública não mostrou os seguidores',

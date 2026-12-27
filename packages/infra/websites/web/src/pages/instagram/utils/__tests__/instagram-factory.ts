@@ -28,6 +28,7 @@ import {
   type InstagramExternalPages,
   InstagramAccountType,
   InstagramCommentKind,
+  type InstagramComparisons,
   type InstagramCommentReading,
   type InstagramAnswer,
   type InstagramAnswers,
@@ -83,6 +84,11 @@ export function buildInstagramPost(
       tone: null,
       usesHumor: null,
       videoKind: null,
+      productMoment: null,
+      whoAppears: null,
+      speechOrText: null,
+      endingType: null,
+      narrowSubjects: null,
     },
     notMeasured: {},
     viewsPerFollower: 2,
@@ -336,6 +342,8 @@ export function buildInstagramExternalPage(
         market: null,
         isSelfDeclared: false,
         questionIds: ['3.1'],
+        subject: null,
+        subjectMentions: null,
       },
     ],
     notMeasured: { 'facts.F-01.market': 'the page does not say' },
@@ -476,6 +484,34 @@ export function buildInstagramBrandSheet(
       readAt: null,
       reason: 'nenhuma página gravada traz este dado',
     })),
+    ...overrides,
+  }
+}
+
+export function buildInstagramComparisons(
+  overrides: Partial<InstagramComparisons> = {},
+): InstagramComparisons {
+  return {
+    collectionId: 'collection1',
+    readAt: '2026-12-20T12:00:00.000Z',
+    bestAgainstCommon: {
+      watchedBrandVideos: 0,
+      comparableBrandVideos: 0,
+      best: [],
+      common: [],
+      characteristics: [],
+    },
+    openings: { rows: [], unclassifiedVideos: 0 },
+    product: { groups: [], unclassifiedVideos: 0 },
+    languages: [],
+    subjects: {
+      names: [],
+      libraryPosts: 0,
+      classifiedPosts: 0,
+      gaps: [],
+      closest: [],
+      crowded: [],
+    },
     ...overrides,
   }
 }

@@ -1,4 +1,5 @@
 import { ID } from '@domain/base'
+import { normalizeInstagramSubject } from '@domain/competitor-analysis/application/utils/normalize-instagram-subject'
 import { toFilledText } from '@domain/competitor-analysis/application/utils/to-filled-text'
 import type {
   InstagramExternalFactDelivery,
@@ -41,7 +42,15 @@ function buildFact(fact: InstagramExternalFactDelivery): InstagramExternalFact {
     isSelfDeclared: fact.isSelfDeclared ?? null,
     questionIds: [...new Set(fact.questionIds)],
     brand: buildBrand(fact.brand ?? null),
+    subject: buildSubject(fact.subject),
+    subjectMentions: fact.subjectMentions ?? null,
   }
+}
+
+function buildSubject(subject: string | null | undefined): string | null {
+  const filled = toFilledText(subject)
+
+  return filled && normalizeInstagramSubject(filled)
 }
 
 function buildBrand(brand: InstagramExternalFactBrand | null): InstagramExternalFactBrand | null {

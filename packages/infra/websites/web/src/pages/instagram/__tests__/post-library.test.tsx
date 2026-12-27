@@ -223,6 +223,11 @@ describe('PostLibrary', () => {
         tone: null,
         usesHumor: null,
         videoKind: null,
+        productMoment: null,
+        whoAppears: null,
+        speechOrText: null,
+        endingType: null,
+        narrowSubjects: null,
       },
     })
     renderCollected([post])

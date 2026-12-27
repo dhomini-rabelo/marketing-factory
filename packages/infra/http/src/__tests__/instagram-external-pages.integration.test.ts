@@ -23,6 +23,8 @@ const fact = {
   isSelfDeclared: false,
   questionIds: ['3.1'],
   brand: null,
+  subject: null,
+  subjectMentions: null,
 }
 
 const secondFact = {

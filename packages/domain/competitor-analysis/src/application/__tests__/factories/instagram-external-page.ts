@@ -23,6 +23,8 @@ export function makeInstagramExternalFact(
     isSelfDeclared: false,
     questionIds: ['1.2'],
     brand: null,
+    subject: null,
+    subjectMentions: null,
     ...overrides,
   }
 }

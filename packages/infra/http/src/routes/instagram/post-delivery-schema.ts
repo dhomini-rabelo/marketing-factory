@@ -1,13 +1,18 @@
 import { z } from 'zod'
 import {
   InstagramAccountType,
+  InstagramEndingType,
   InstagramFormat,
   InstagramLanguage,
+  InstagramOpeningType,
+  InstagramProductMoment,
   InstagramPublishedAtSource,
+  InstagramSpeechOrText,
   InstagramTone,
   InstagramTopic,
   InstagramTopicOrigin,
   InstagramVideoKind,
+  InstagramWhoAppears,
 } from '@domain/competitor-analysis'
 import {
   dateOrInstantSchema,
@@ -15,6 +20,9 @@ import {
   instantSchema,
   nameSchema,
 } from '@infra/http/routes/instagram/instagram-schemas'
+
+const MAX_NARROW_SUBJECTS = 5
+const MAX_SUBJECT = 100
 
 const countSchema = z.number().int().nonnegative().nullable().optional()
 
@@ -55,7 +63,7 @@ const factsSchema = z.strictObject({
 })
 
 const claudeReadingSchema = z.strictObject({
-  openingType: optionalTextSchema,
+  openingType: z.enum(InstagramOpeningType).nullable().optional(),
   opening: optionalTextSchema,
   structure: optionalTextSchema,
   whyItWorked: optionalTextSchema,
@@ -63,6 +71,15 @@ const claudeReadingSchema = z.strictObject({
   tone: z.enum(InstagramTone).nullable().optional(),
   usesHumor: z.boolean().nullable().optional(),
   videoKind: z.enum(InstagramVideoKind).nullable().optional(),
+  productMoment: z.enum(InstagramProductMoment).nullable().optional(),
+  whoAppears: z.enum(InstagramWhoAppears).nullable().optional(),
+  speechOrText: z.enum(InstagramSpeechOrText).nullable().optional(),
+  endingType: z.enum(InstagramEndingType).nullable().optional(),
+  narrowSubjects: z
+    .array(z.string().trim().min(1).max(MAX_SUBJECT))
+    .max(MAX_NARROW_SUBJECTS)
+    .nullable()
+    .optional(),
 })
 
 export const instagramPostDeliverySchema = z.strictObject({

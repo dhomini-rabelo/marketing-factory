@@ -13,7 +13,10 @@ export type InstagramResolvedCount = InstagramCount & { value: number; of: numbe
 
 export type InstagramPostSource = { code: string; link: string; account: string | null }
 
-export type InstagramFactSource = Omit<InstagramExternalFact, 'questionIds' | 'brand'> & {
+export type InstagramFactSource = Omit<
+  InstagramExternalFact,
+  'questionIds' | 'brand' | 'subject' | 'subjectMentions'
+> & {
   publisher: string | null
   url: string
   readAt: Date

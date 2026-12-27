@@ -14,6 +14,10 @@ import {
   InstagramTopic,
   InstagramTopicOrigin,
   InstagramVideoKind,
+  InstagramWhoAppears,
+  InstagramSpeechOrText,
+  InstagramProductMoment,
+  InstagramEndingType,
 } from '@domain/competitor-analysis'
 import { Project, ProjectPhase, ProjectPlatform } from '@domain/projects'
 import { createTempDatabase, TempDatabase } from '@infra/db/__tests__/temp-database'
@@ -86,6 +90,11 @@ describe('SqliteInstagramPostRepository', () => {
       tone: InstagramTone.HUMOR,
       usesHumor: true,
       videoKind: InstagramVideoKind.TALKING_HEAD,
+      productMoment: InstagramProductMoment.ONLY_AT_END,
+      whoAppears: InstagramWhoAppears.HANDS_ONLY,
+      speechOrText: InstagramSpeechOrText.SCREEN_TEXT,
+      endingType: InstagramEndingType.COMMENT,
+      narrowSubjects: ['minutes in portuguese'],
     },
     followersReadAt: new Date('2026-12-23T11:00:00.000Z'),
     publicPageViewsReadAt: new Date('2026-12-24T11:00:00.000Z'),
@@ -209,6 +218,11 @@ describe('SqliteInstagramPostRepository', () => {
       tone: _tone,
       usesHumor: _usesHumor,
       videoKind: _videoKind,
+      productMoment: _productMoment,
+      whoAppears: _whoAppears,
+      speechOrText: _speechOrText,
+      endingType: _endingType,
+      narrowSubjects: _narrowSubjects,
       ...legacyReading
     } = post.claudeReading
     await sut.savePost({
@@ -222,12 +236,22 @@ describe('SqliteInstagramPostRepository', () => {
       tone: null,
       usesHumor: null,
       videoKind: null,
+      productMoment: null,
+      whoAppears: null,
+      speechOrText: null,
+      endingType: null,
+      narrowSubjects: null,
     })
     expect(found?.post.notMeasured).toStrictEqual({
       ...post.notMeasured,
       'claudeReading.tone': 'não classificado nesta leitura',
       'claudeReading.usesHumor': 'não classificado nesta leitura',
       'claudeReading.videoKind': 'não classificado nesta leitura',
+      'claudeReading.productMoment': 'não classificado nesta leitura',
+      'claudeReading.whoAppears': 'não classificado nesta leitura',
+      'claudeReading.speechOrText': 'não classificado nesta leitura',
+      'claudeReading.endingType': 'não classificado nesta leitura',
+      'claudeReading.narrowSubjects': 'não classificado nesta leitura',
     })
   })
 

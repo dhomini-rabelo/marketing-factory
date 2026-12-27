@@ -3,12 +3,16 @@ import { some } from '@domain/competitor-analysis/application/__tests__/utils/so
 import { InstagramFormat } from '@domain/competitor-analysis/enterprise/entities/instagram-link'
 import {
   InstagramAccountType,
+  InstagramEndingType,
   InstagramPost,
   InstagramPostTopic,
+  InstagramProductMoment,
   InstagramPublishedAtSource,
+  InstagramSpeechOrText,
   InstagramTone,
   InstagramTopicOrigin,
   InstagramVideoKind,
+  InstagramWhoAppears,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { InstagramLanguage } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
 import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
@@ -57,6 +61,11 @@ export function makeInstagramPost(overrides: Partial<InstagramPost> = {}): Insta
       tone: InstagramTone.DIDACTIC,
       usesHumor: false,
       videoKind: InstagramVideoKind.DEMO,
+      productMoment: InstagramProductMoment.BEFORE_END,
+      whoAppears: InstagramWhoAppears.ONE_PERSON,
+      speechOrText: InstagramSpeechOrText.SPEECH_AND_TEXT,
+      endingType: InstagramEndingType.FREE_TRIAL,
+      narrowSubjects: [],
     },
     followersReadAt: readAt,
     publicPageViewsReadAt: readAt,

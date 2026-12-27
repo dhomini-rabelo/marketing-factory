@@ -19,11 +19,15 @@ import { InstagramFormat } from '@domain/competitor-analysis/enterprise/entities
 import {
   InstagramAccountType,
   InstagramClaudeReading,
+  InstagramEndingType,
   InstagramPostFacts,
+  InstagramProductMoment,
   InstagramPublishedAtSource,
+  InstagramSpeechOrText,
   InstagramTone,
   InstagramTopicOrigin,
   InstagramVideoKind,
+  InstagramWhoAppears,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-post'
 import { InstagramLanguage } from '@domain/competitor-analysis/enterprise/entities/instagram-profile'
 import { InstagramTopic } from '@domain/competitor-analysis/enterprise/entities/instagram-topic'
@@ -77,6 +81,11 @@ const claudeReading = (
   tone: InstagramTone.HUMOR,
   usesHumor: true,
   videoKind: InstagramVideoKind.SKIT,
+  productMoment: InstagramProductMoment.BEFORE_END,
+  whoAppears: InstagramWhoAppears.ONE_PERSON,
+  speechOrText: InstagramSpeechOrText.SPEECH_AND_TEXT,
+  endingType: InstagramEndingType.COMMENT,
+  narrowSubjects: ['notes for sales calls'],
   ...overrides,
 })
 
@@ -671,7 +680,16 @@ describe('SaveInstagramPostUseCase', () => {
     },
   )
 
-  it.each(['tone', 'usesHumor', 'videoKind'] as const)(
+  it.each([
+    'tone',
+    'usesHumor',
+    'videoKind',
+    'productMoment',
+    'whoAppears',
+    'speechOrText',
+    'endingType',
+    'narrowSubjects',
+  ] as const)(
     'asks why %s of the video is empty and saves nothing',
     async (field) => {
       const issues = await refusedIssues(
@@ -690,14 +708,22 @@ describe('SaveInstagramPostUseCase', () => {
 
   it('completes the video classification of an older post and drops its reasons', async () => {
     const reason = 'não classificado nesta leitura'
+    const unclassified: Partial<InstagramClaudeReading> = {
+      tone: null,
+      usesHumor: null,
+      videoKind: null,
+      productMoment: null,
+      whoAppears: null,
+      speechOrText: null,
+      endingType: null,
+      narrowSubjects: null,
+    }
     await save(
       delivery({
-        claudeReading: claudeReading({ tone: null, usesHumor: null, videoKind: null }),
-        notMeasured: {
-          'claudeReading.tone': reason,
-          'claudeReading.usesHumor': reason,
-          'claudeReading.videoKind': reason,
-        },
+        claudeReading: claudeReading(unclassified),
+        notMeasured: Object.fromEntries(
+          Object.keys(unclassified).map((field) => [`claudeReading.${field}`, reason]),
+        ),
       }),
     )
 
@@ -707,11 +733,37 @@ describe('SaveInstagramPostUseCase', () => {
           tone: InstagramTone.HUMOR,
           usesHumor: false,
           videoKind: InstagramVideoKind.SKIT,
+          productMoment: InstagramProductMoment.BEFORE_END,
+          whoAppears: InstagramWhoAppears.ONE_PERSON,
+          speechOrText: InstagramSpeechOrText.SPEECH_AND_TEXT,
+          endingType: InstagramEndingType.COMMENT,
+          narrowSubjects: ['notes for sales calls'],
         },
       }),
     )
 
     expect(post.claudeReading).toEqual(claudeReading({ usesHumor: false }))
+    expect(post.notMeasured).toEqual({})
+  })
+
+  it('normalizes the narrow subjects and keeps each one once', async () => {
+    const { post } = await save(
+      delivery({
+        claudeReading: claudeReading({
+          narrowSubjects: ['  Notes for   Sales Calls ', 'notes for sales calls', 'Follow up'],
+        }),
+      }),
+    )
+
+    expect(post.claudeReading.narrowSubjects).toEqual(['notes for sales calls', 'follow up'])
+  })
+
+  it('accepts a video with no narrow subject without asking why', async () => {
+    const { post } = await save(
+      delivery({ claudeReading: claudeReading({ narrowSubjects: [] }) }),
+    )
+
+    expect(post.claudeReading.narrowSubjects).toEqual([])
     expect(post.notMeasured).toEqual({})
   })
 

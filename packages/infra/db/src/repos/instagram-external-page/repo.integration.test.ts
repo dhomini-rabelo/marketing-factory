@@ -64,6 +64,8 @@ describe('SqliteInstagramExternalPageRepository', () => {
         isSelfDeclared: false,
         questionIds: ['4.2', '5.3'],
         brand: { competitorId: 'fathom', fields: [InstagramSheetField.PRICE] },
+        subject: null,
+        subjectMentions: null,
       },
       {
         id: 'study-price',
@@ -77,6 +79,8 @@ describe('SqliteInstagramExternalPageRepository', () => {
         isSelfDeclared: null,
         questionIds: [],
         brand: null,
+        subject: null,
+        subjectMentions: null,
       },
     ],
     notMeasured: { 'facts.study-price.market': 'not said' },
@@ -108,6 +112,22 @@ describe('SqliteInstagramExternalPageRepository', () => {
     const page = await sut.find(buildPage())
 
     expect(page?.facts.map((fact) => fact.brand)).toEqual([null, null])
+  })
+
+  it('reads a fact saved before the subject existed as without subject and mentions', async () => {
+    const facts = buildPage().facts.map((fact) => ({
+      ...fact,
+      subject: undefined,
+      subjectMentions: undefined,
+    }))
+    await sut.save(buildPage({ facts: facts as unknown as InstagramExternalPage['facts'] }))
+
+    const page = await sut.find(buildPage())
+
+    expect(page?.facts.map((fact) => [fact.subject, fact.subjectMentions])).toEqual([
+      [null, null],
+      [null, null],
+    ])
   })
 
   it('reads back a page that did not open', async () => {

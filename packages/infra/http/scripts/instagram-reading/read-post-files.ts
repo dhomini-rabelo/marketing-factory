@@ -199,6 +199,11 @@ function buildPostDelivery(file: PostFile, authors: Map<string, string>): PostDe
     tone: null,
     usesHumor: null,
     videoKind: null,
+    productMoment: null,
+    whoAppears: null,
+    speechOrText: null,
+    endingType: null,
+    narrowSubjects: null,
   }
 
   return {
@@ -321,6 +326,11 @@ function readReasons(file: PostFile): Record<string, string> {
     'claudeReading.tone': 'não classificado nesta leitura',
     'claudeReading.usesHumor': 'não classificado nesta leitura',
     'claudeReading.videoKind': 'não classificado nesta leitura',
+    'claudeReading.productMoment': 'não classificado nesta leitura',
+    'claudeReading.whoAppears': 'não classificado nesta leitura',
+    'claudeReading.speechOrText': 'não classificado nesta leitura',
+    'claudeReading.endingType': 'não classificado nesta leitura',
+    'claudeReading.narrowSubjects': 'não classificado nesta leitura',
     ...translated,
   }
 }
