@@ -149,6 +149,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([account]) =>
       `must be ${account}, the account in the link of the post, or the link must be of this post`,
   },
+  [TiktokRoundRule.IMPLAUSIBLE_VIDEO_DATE]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () =>
+      'gives a publication date before 2016 or after the latest reading of the pages in seenIn, copy the whole number from the link again and check readAt',
+  },
   [TiktokRoundRule.DUPLICATED_VIDEO]: {
     code: 'RULE_BROKEN',
     describeProblem: ([videoId]) =>

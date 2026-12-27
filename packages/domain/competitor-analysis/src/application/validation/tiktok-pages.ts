@@ -8,8 +8,13 @@ import {
 import {
   readTiktokVideoAccount,
   readTiktokVideoNumber,
+  readTiktokVideoSeconds,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
 import type { FieldIssue } from '@domain/projects'
+
+const MILLISECONDS_PER_SECOND = 1000
+const READING_SLACK_SECONDS = 86_400
+const EARLIEST_VIDEO_SECONDS = Date.UTC(2016, 0, 1) / MILLISECONDS_PER_SECOND
 
 type Reference<Id> = { field: string; id: Id }
 
@@ -28,6 +33,7 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
     ...checkDuplicatedVideos(data.tiktokPages.posts),
     ...checkVideoLinks(data.tiktokPages.posts),
     ...checkVideoAccounts(data.tiktokPages.posts),
+    ...checkVideoDates(data.tiktokPages),
     ...checkVideoReferences(data.tiktokPages),
     ...checkItemReferences(data.tiktokPages),
   ]
@@ -76,6 +82,28 @@ function checkVideoAccounts(posts: TiktokPost[]): FieldIssue[] {
         field: `tiktokPages.posts[${index}].account`,
         code: TiktokRoundRule.VIDEO_ACCOUNT_MISMATCH,
         variables: [linkAccount],
+      },
+    ]
+  })
+}
+
+function checkVideoDates({ posts, pages }: TiktokPagesStudy): FieldIssue[] {
+  return posts.flatMap(({ videoId, seenIn }, index) => {
+    const readingSeconds = pages
+      .filter((page) => seenIn.includes(page.item))
+      .map((page) => Date.parse(page.readAt) / MILLISECONDS_PER_SECOND)
+    const latestAllowed = Math.max(...readingSeconds) + READING_SLACK_SECONDS
+    const publishedAt = readTiktokVideoSeconds(videoId)
+    const isAfterReading = readingSeconds.length > 0 && publishedAt > latestAllowed
+
+    if (publishedAt >= EARLIEST_VIDEO_SECONDS && !isAfterReading) {
+      return []
+    }
+
+    return [
+      {
+        field: `tiktokPages.posts[${index}].videoId`,
+        code: TiktokRoundRule.IMPLAUSIBLE_VIDEO_DATE,
       },
     ]
   })

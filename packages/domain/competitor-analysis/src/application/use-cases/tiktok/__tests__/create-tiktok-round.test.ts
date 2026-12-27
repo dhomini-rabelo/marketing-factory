@@ -13,6 +13,7 @@ import {
   makeTiktokQueries,
   makeTiktokRealCreator,
   makeTiktokRoundData,
+  makeTiktokSavedPage,
   makeTiktokStudy,
   makeTiktokUrl,
   makeTiktokVideoSearch,
@@ -28,6 +29,7 @@ import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis/applicatio
 import {
   TiktokAccountConfirmation,
   TiktokChapterId,
+  type TiktokSavedPage,
   TiktokEvidence,
   TiktokEvidenceWarning,
   TiktokMarket,
@@ -919,6 +921,50 @@ describe('CreateTiktokRoundUseCase', () => {
     const url = `https://www.tiktok.com/@${linkAccount}/video/7720299344687205655`
 
     await create(withPages({ posts: [makeTiktokPost({ account, url })] }))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  function withVideoPublishedAt(instant: string, pages?: TiktokSavedPage[]) {
+    const videoId = String(BigInt(Date.parse(instant) / 1000) << 32n)
+
+    return withPages({
+      ...(pages ? { pages } : {}),
+      posts: [makeTiktokPost({ videoId })],
+      searches: [],
+      insideVideos: [],
+    })
+  }
+
+  it.each([
+    { moment: 'before 2016', instant: '2015-12-31T23:59:59Z' },
+    { moment: 'more than a day after the reading', instant: '2026-12-25T00:10:01-03:00' },
+  ])('refuses a video number dated $moment', async ({ instant }) => {
+    const fields = await listRejectedFields(withVideoPublishedAt(instant))
+
+    expect(fields).toEqual([
+      { field: 'tiktokPages.posts[0].videoId', code: TiktokRoundRule.IMPLAUSIBLE_VIDEO_DATE },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    { moment: 'at the start of 2016', instant: '2016-01-01T00:00:00Z' },
+    { moment: 'a day after the reading', instant: '2026-12-25T00:10:00-03:00' },
+  ])('stores a video number dated $moment', async ({ instant }) => {
+    await create(withVideoPublishedAt(instant))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('compares the video date with the latest reading of the pages that show the post', async () => {
+    const pages = [
+      makeTiktokSavedPage({ item: 1 }),
+      makeTiktokSavedPage({ item: 7, readAt: '2026-12-30T10:00:00-03:00' }),
+      makeTiktokSavedPage({ item: 25 }),
+    ]
+
+    await create(withVideoPublishedAt('2026-12-28T12:00:00Z', pages))
 
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })

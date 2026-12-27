@@ -109,6 +109,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `is only for scriptVersion 2` | sem `scriptVersion`, omita `tiktokPages` |
 | `INVALID_FORMAT` | `must be the full link of the video` | o número no link de `posts[].url` é o mesmo de `videoId`, comparados como texto |
 | `INVALID_FORMAT` | `the account in the link of the post` | `posts[].account` é a conta do link de `posts[].url`, sem diferenciar maiúsculas; link sem a conta (`/@/video/número`) não é conferido |
+| `RULE_BROKEN` | `gives a publication date before 2016 or after the latest reading` | a data que o `videoId` carrega (o número sem os 32 bits finais, em segundos) vai de 2016 até a leitura mais recente das páginas de `seenIn`, com um dia de folga por causa do fuso. A recusa sai em `posts[].videoId` |
 | `RULE_BROKEN` | `repeats the video` | um registro por `videoId` em `posts`, com todos os itens em `seenIn` e a visualização da leitura mais recente. A recusa sai do segundo registro em diante |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.

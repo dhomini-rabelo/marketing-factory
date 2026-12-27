@@ -862,6 +862,22 @@ describe('tiktok round routes', () => {
       ],
     },
     {
+      flaw: 'a video number that carries no plausible date',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({
+          posts: [{ ...savedPost, videoId: '77', url: 'https://www.tiktok.com/@tldv.io/video/77' }],
+          searches: [],
+          insideVideos: [],
+        }),
+      }),
+      rejection: [
+        'tiktokPages.posts[0].videoId',
+        'RULE_BROKEN',
+        'gives a publication date before 2016 or after the latest reading of the pages in seenIn, copy the whole number from the link again and check readAt',
+      ],
+    },
+    {
       flaw: 'two records of the same video',
       body: buildTiktokRoundBody({
         scriptVersion: 2,
