@@ -23,10 +23,15 @@ function isInside(dated: DatedPost, window: { firstDay: number; lastDay: number 
   return dated.day >= window.firstDay && dated.day <= window.lastDay
 }
 
+function isUnpinned(dated: DatedPost): boolean {
+  return !dated.post.pinned
+}
+
 function measureWindow(reading: ProfileReading, days: number): PostWindow {
   const window = { firstDay: reading.readDay - days, lastDay: reading.readDay - 1 }
-  const oldest = reading.countedPosts.at(-1)
-  const doesReachBeforeWindow = oldest !== undefined && oldest.day < window.firstDay
+  const doesReachBeforeWindow = reading.countedPosts.some(
+    (dated) => isUnpinned(dated) && dated.day < window.firstDay,
+  )
   const isCovered = reading.isWholeProfileRead || doesReachBeforeWindow
 
   return {
@@ -64,6 +69,7 @@ export function summarizeRhythm(reading: ProfileReading): PostingRhythm {
   const last84Days = measureWindow(reading, LONG_WINDOW_DAYS)
   const isLongWindowCovered = last84Days.count !== null
   const lastPost = reading.countedPosts[0] ?? null
+  const isLastPostKnown = reading.isWholeProfileRead || reading.countedPosts.some(isUnpinned)
 
   return {
     last28Days,
@@ -71,7 +77,10 @@ export function summarizeRhythm(reading: ProfileReading): PostingRhythm {
     postsPerWeek: last84Days.count === null ? null : last84Days.count / LONG_WINDOW_WEEKS,
     weeksWithPost: isLongWindowCovered ? countWeeksWithPost(reading, last84Days) : null,
     lastPost,
-    daysWithoutPost: lastPost === null ? null : Math.max(0, reading.readDay - 1 - lastPost.day),
+    daysWithoutPost:
+      lastPost === null || !isLastPostKnown
+        ? null
+        : Math.max(0, reading.readDay - 1 - lastPost.day),
     longestPause: findLongestPause(reading.countedPosts),
     readSinceDay: reading.countedPosts.at(-1)?.day ?? null,
   }

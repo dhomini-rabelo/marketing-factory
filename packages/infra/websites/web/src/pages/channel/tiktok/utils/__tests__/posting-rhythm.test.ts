@@ -171,6 +171,51 @@ describe('posting rhythm', () => {
     expect(toCalendarDate(rhythm.readSinceDay ?? 0)).toBe('2026-10-10')
   })
 
+  it.each([undefined, 1185])(
+    'has no count nor days without post when only pinned posts were read out of %s videos',
+    (videoTotal) => {
+      const posts = [
+        makeProfilePost('2024-06-01T12:00:00-03:00', { pinned: true }),
+        makeProfilePost('2024-05-01T12:00:00-03:00', { pinned: true }),
+      ]
+
+      const rhythm = summarize({ posts, videoTotal })
+
+      expect(readCounts(rhythm)).toEqual([null, null])
+      expect(rhythm.weeksWithPost).toBeNull()
+      expect(rhythm.postsPerWeek).toBeNull()
+      expect(rhythm.daysWithoutPost).toBeNull()
+    },
+  )
+
+  it('counts every pinned post when the whole profile was read and has only them', () => {
+    const posts = [
+      makeProfilePost('2026-12-10T12:00:00-03:00', { pinned: true }),
+      makeProfilePost('2024-05-01T12:00:00-03:00', { pinned: true }),
+    ]
+
+    const rhythm = summarize({ posts, videoTotal: 2 })
+
+    expect(readCounts(rhythm)).toEqual([1, 1])
+    expect(rhythm.weeksWithPost).toBe(1)
+    expect(rhythm.daysWithoutPost).toBe(13)
+    expect(toCalendarDate(rhythm.readSinceDay ?? 0)).toBe('2024-05-01')
+  })
+
+  it('keeps an old pinned post out of the rhythm even when the whole profile was read', () => {
+    const posts = [
+      makeProfilePost('2026-12-10T12:00:00-03:00'),
+      makeProfilePost('2026-12-08T12:00:00-03:00'),
+      makeProfilePost('2024-05-01T12:00:00-03:00', { pinned: true }),
+    ]
+
+    const rhythm = summarize({ posts, videoTotal: 3 })
+
+    expect(readCounts(rhythm)).toEqual([2, 2])
+    expect(rhythm.longestPause?.days).toBe(2)
+    expect(toCalendarDate(rhythm.readSinceDay ?? 0)).toBe('2026-12-08')
+  })
+
   it('shows a post of the reading day as the last one without counting it', () => {
     const posts = [makeProfilePost('2026-12-24T00:05:00-03:00'), BEFORE_BOTH_WINDOWS]
 
