@@ -24,7 +24,7 @@ export function XComparisonPosts() {
   }
 
   return (
-    <p className="text-xs text-ink-3">
+    <p className="rounded-3 bg-card px-3.5 py-3 text-xs text-ink-2 shadow-1">
       Posts próprios que entram na conta (sem respostas, reposts e os dos últimos 7 dias):{' '}
       {accounts.map(describeAccount).join('; ')}. Total: {formatXCount(total)}.
     </p>

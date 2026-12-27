@@ -23,13 +23,18 @@ export function XYearRepeats({ competitorName }: XYearRepeatsProps) {
   }
 
   return (
-    <ul aria-label="O que se repete" className="grid gap-1">
-      {repeats.map((repeat) => (
-        <li key={repeat.key}>
-          {repeat.label} aparece entre os 3 mais fortes em{' '}
-          <XIndicatorValue indicatorKey={repeat.key} /> de {repeat.sample} trimestres
-        </li>
-      ))}
-    </ul>
+    <div className="grid gap-1.5 rounded-3 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere]">
+      <p className="font-semibold">
+        Repetido entre os 3 posts com mais interação de cada trimestre
+      </p>
+      <ul aria-label="O que se repete" className="flex flex-wrap gap-x-4 gap-y-1">
+        {repeats.map((repeat) => (
+          <li key={repeat.key}>
+            {repeat.label}: <XIndicatorValue indicatorKey={repeat.key} /> de {repeat.sample}{' '}
+            trimestres
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

@@ -167,8 +167,11 @@ describe('aba do concorrente: o ano em quatro partes', () => {
     const repeats = within(section(YEAR).getByRole('list', { name: 'O que se repete' }))
     const [first, second, third] = repeats.getAllByRole('listitem')
 
-    expect(first).toHaveTextContent('Demonstração aparece entre os 3 mais fortes em 3 de 4')
-    expect(second).toHaveTextContent('Resumos de IA aparece entre os 3 mais fortes em 2 de 4')
+    expect(first).toHaveTextContent('Demonstração: 3 de 4 trimestres')
+    expect(second).toHaveTextContent('Resumos de IA: 2 de 4 trimestres')
     expect(third).toBeUndefined()
+    expect(
+      section(YEAR).getByText('Repetido entre os 3 posts com mais interação de cada trimestre'),
+    ).toBeVisible()
   })
 })
