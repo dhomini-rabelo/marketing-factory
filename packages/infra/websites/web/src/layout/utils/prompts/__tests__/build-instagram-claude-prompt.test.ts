@@ -299,6 +299,33 @@ describe('instagram claude prompt', () => {
     expect(prompt).toContain('tema e videos da ABA não têm campo: deixe de fora e diga à pessoa')
   })
 
+  it('defines best and common and the minimum to claim a difference the app does not compute', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('"Melhor": ao menos o dobro do normal da própria conta')
+    expect(prompt).toContain('"comum": o resto comparável')
+    expect(prompt).toContain('5 melhores com a característica, de 2 contas, em parcela 1,5 vez')
+    expect(prompt).toContain('Ambas pedem 5 melhores e 5 comuns')
+    expect(prompt).toContain('"poucos posts para concluir"')
+  })
+
+  it('asks to complete saved posts and saved facts with the new fields', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('Pule o que já está gravado e completo.')
+    expect(prompt).toContain(
+      'em post já assistido, os campos productMoment, whoAppears, speechOrText, endingType e narrowSubjects',
+    )
+    expect(prompt).toContain('só se repete para dar subject e subjectMentions a fato já gravado')
+    expect(prompt).not.toContain('não repita id de fato')
+  })
+
+  it('lists the subject among the fields of a review that refuse a handle', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('publisher, statement, excerpt, figure, sample e subject também não')
+  })
+
   it('stays under the size ceiling', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection: null })
 
