@@ -8,6 +8,9 @@ import {
   buildInstagramClaudeSessionExample,
   buildInstagramPostExample,
 } from '@/layout/utils/prompts/instagram-claude-example'
+import { buildInstagramCommentsExample } from '@/layout/utils/prompts/instagram-comments-example'
+import { buildInstagramCreatorExample } from '@/layout/utils/prompts/instagram-creator-example'
+import { buildInstagramExternalPageExample } from '@/layout/utils/prompts/instagram-external-page-example'
 import {
   INSTAGRAM_ACCOUNT_CANDIDATES,
   type InstagramPromptCollection,
@@ -75,9 +78,10 @@ describe('instagram claude prompt', () => {
 
     expect(prompt).toContain('Use uma pasta por coleta: pesquisa-instagram-2026-01-02.')
     expect(prompt).toContain('fora do git')
-    expect(prompt).toContain(
-      'ainda não aceita os comentários, o conteúdo das páginas de fora e as 27 respostas',
-    )
+    expect(prompt).toContain('para as 27 respostas, que o app ainda não aceita')
+    expect(prompt).toContain('para o que o app recusou')
+    expect(prompt).not.toContain('ainda não aceita os comentários')
+    expect(prompt).not.toContain('A lista de criadores e o que mais não couber')
     expect(prompt).toContain(
       'Não apague a pasta enquanto houver nela algo que o app não guardou.',
     )
@@ -182,6 +186,37 @@ describe('instagram claude prompt', () => {
     expect(prompt).toContain(
       'Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo',
     )
+  })
+
+  it('records comments, creators and outside pages through their own routes', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+    const path = `${collectionsUrl}/collection-9`
+
+    expect(prompt).toContain(`PUT ${path}/posts/{código}/comments`)
+    expect(prompt).toContain(`PUT ${path}/creators/`)
+    expect(prompt).toContain(`GET ${path}/creators`)
+    expect(prompt).toContain(`PUT ${path}/external-pages`)
+    expect(prompt).toContain(`GET ${path}/external-pages`)
+    expect(prompt).toContain('repita o language gravado')
+    expect(prompt).toContain('nome de ferramenta e de público vai sem @')
+    expect(prompt).toContain('nome de ferramenta vai sem @')
+    expect(prompt).toContain('Toda página leva ao menos um fato ou unavailableReason')
+    expect(prompt).toContain('use o mesmo endereço, escrito igual')
+    expect(prompt).toContain('Nenhum motivo leva @ de pessoa')
+    expect(prompt).not.toContain('lista à parte')
+  })
+
+  it('shows the example bodies of the comments, the creator and the outside page', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+    const examples = [
+      buildInstagramCommentsExample({ readDate: '2026-01-02' }),
+      buildInstagramCreatorExample({ readDate: '2026-01-02' }),
+      buildInstagramExternalPageExample({ readDate: '2026-01-02' }),
+    ]
+
+    for (const example of examples) {
+      expect(prompt).toContain(JSON.stringify(example, null, 2))
+    }
   })
 
   it('shows the example bodies of the block, the session and the post', () => {
