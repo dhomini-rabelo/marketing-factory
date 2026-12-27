@@ -1,4 +1,17 @@
-import { InstagramOpenedBy } from '@/api/models/instagram'
+import {
+  InstagramAnswerState,
+  InstagramCertaintyLevel,
+  InstagramExternalMarket,
+  InstagramOpenedBy,
+  InstagramSheetField,
+  InstagramTone,
+  InstagramVideoKind,
+} from '@/api/models/instagram'
+import {
+  buildInstagramAnswerExample,
+  buildInstagramSummaryExample,
+  buildInstagramUnansweredExample,
+} from '@/layout/utils/prompts/instagram-answer-example'
 import {
   buildInstagramAccounts,
   buildInstagramCollectionOpening,
@@ -58,7 +71,7 @@ D. Concorrentes:
 2. Comentários (30 páginas), depois de todos os posts de uma conta: até 4 posts por conta (28 páginas), só entre os que têm pelo menos 3 comentários: os 2 de melhor resultado e os 2 mais comentados entre os demais. As outras 2 páginas vão para vídeos da categoria fora das marcas. Grave os de cada post (GRAVE OS COMENTÁRIOS), também quando sem login não aparecerem. O total do post vai em facts.comments.
 3. Feche a lista de criadores: até 20 em português e 20 em inglês, e grave cada um no app (GRAVE CADA CRIADOR), com o caminho por onde foi achado e o link do vídeo. Fica fora da lista o criador cujo vídeo não trata de reunião nem de um concorrente; o vídeo dele continua no acervo se servir a outro tema. Quem fala das marcas em outro idioma também é gravado, com language "other", fora dos 20 de cada idioma.
 E. Sobra, nesta ordem, sem passar dos tetos: temas com menos de 5 posts; o idioma com menos posts em cada tema; comentários de vídeos da categoria.
-F. Análise: responda às perguntas.`
+F. Análise: responda às perguntas a partir do gravado no app (GRAVE AS RESPOSTAS E O RESUMO).`
 
 const EXTERNAL_READING = `O QUE LER FORA DO INSTAGRAM (o número é de páginas; entre colchetes, a pergunta)
 - 12: página inicial e de preços das 6 marcas e o link do Instagram que o site mostrar: promessa, público, preço, limite do plano gratuito [1.2]
@@ -92,16 +105,23 @@ const CALCULATION_RULES = `REGRAS DE CÁLCULO (para as respostas)
 - "Normal" é a mediana da própria conta, só com posts do mesmo formato e pelo menos 5 medidos. Vídeo usa visualizações; carrossel, curtidas mais comentários; foto, curtidas.
 - "Vezes o normal" de um vídeo usa só a aba de vídeos com login, no normal e no vídeo comparado; vídeo que não está na aba lida é "não medido". Visualizações de cada post, por seguidor e a ordem do acervo usam só a página pública. Nunca misture as duas leituras.
 - Ficam fora do normal e dos padrões: post fixado, post em conjunto publicado por outra conta e post com menos de 7 dias.
-- Certeza alta: duas fontes independentes que concordam, ou um padrão em três marcas ou perfis de donos diferentes (a página oficial basta para o que a marca promete e cobra). Baixa: uma fonte só, ou fonte que vende o produto. Média: o resto. Situação ou motivo de cliente só vira padrão com 5 menções em 2 fontes.`
+- Certeza alta: duas fontes independentes que concordam, ou um padrão em três marcas ou perfis de donos diferentes (a página oficial basta para o que a marca promete e cobra). Baixa: uma fonte só, ou fonte que vende o produto. Média: o resto. Situação ou motivo de cliente só vira padrão com 5 menções em 2 fontes.
+- "Melhor": ao menos o dobro do normal da própria conta, no mesmo formato; "comum": o resto comparável. Melhores contra comuns usa só as marcas; entre contas, some vezes o normal; se algum vídeo ficar fora, diga os dois totais. Entre formatos, curtidas contra a mediana de curtidas da conta.
+- "Aparece mais entre os melhores": 5 melhores com a característica, de 2 contas, em parcela 1,5 vez a dos comuns; "aparece menos": o inverso, com 5 comuns. Ambas pedem 5 melhores e 5 comuns. Menos de 5 posts somados: "poucos posts para concluir"; o resto: "sem diferença clara".
+- Amostra mínima: padrão pede 5 posts de 2 contas (na ficha de uma conta, 5 posts); comparação, 5 em cada grupo; web, 2 páginas de donos diferentes (com uma só: "citado por uma fonte", low; vale a exceção da página oficial). Abaixo disso, mostre exemplos sem concluir. Contas da mesma marca valem por uma.
+- Espaço vazio: assunto mais estreito que um tema, com 5 menções em 2 fontes e em até 5% dos posts; diga procura, oferta, quem já trata, resultado e o que contradiz. "Cheio": assunto ou abertura de 4 das 6 marcas ou mais, com resultado típico até o normal.
+- Fontes que discordam: as duas versões, no máximo medium. Data ou amostra que a página não diz: "não informada".
+- Quem usa, decide e paga: some por cargo, setor e porte, sem ligar a um trecho; quem avalia não é necessariamente quem compra. Com menos de 5 relatos com cargo em 2 fontes: "não dá para dizer quem decide" (ou "paga"), com o total lido.`
 
 const PACE = `PARA NÃO ENCHER A CONVERSA
 São cerca de 15 lotes de vídeos, e as imagens não cabem todas em uma conversa. Se puder usar subagentes, entregue um lote a cada um, um por vez, e receba de volta só a confirmação do que foi gravado e a lista das páginas que ele abriu, com o endereço de cada uma, que vão em pages da sessão (sem ela, o limite de ${INSTAGRAM_PAGE_LIMITS.claudeInstagram} é contado a menos): os limites de páginas e os 5 segundos valem para a soma. Se não puder, grave cada lote e siga. Antes da análise, releia o que está gravado, não a conversa. Se a conversa encher, peça para a pessoa copiar o prompt de novo no app e colar em uma conversa nova.`
 
-const RESPONSE = `RESPOSTA NO FIM (gravada em analise.md, na pasta local, porque o app ainda não aceita as respostas)
-- Primeiro, as respostas das perguntas centrais, cada uma em até duas frases, com mercado (Brasil, exterior ou os dois), certeza e tamanho da amostra.
-- Depois, por capítulo e por pergunta: resposta, certeza, evidência com links, amostra e o que não deu para saber, com o motivo. Não entregue resposta sem certeza e sem evidência.
-- Pergunta sem dado vai como "não respondida": diga o motivo, que leitura a responde e em que etapa. Não ponha número de exemplo.
-- Por fim: o que falta ler, por conta, criadores, categoria e fontes, e se quem completa é o Claude ou o Grok; páginas e vídeos usados de cada limite.`
+const ENDING = `NO FIM
+Diga à pessoa o que falta ler (por conta, criadores, categoria e fontes), quem completa (Claude ou Grok) e quanto usou de cada limite.`
+
+function listOptions(options: string[]) {
+  return options.map((option) => `"${option}"`).join(', ')
+}
 
 function describeWorkOrder(collection: InstagramPromptCollection | null) {
   const unlinked = listUnlinkedInstagramAccounts(collection)
@@ -155,8 +175,8 @@ function describeFolder(collection: InstagramPromptCollection | null) {
 
   return `PASTA LOCAL
 - Use uma pasta por coleta: ${name}. Ela fica fora do git: se estiver dentro de um repositório, confira que o git a ignora antes de gravar nela, e nunca a inclua em commit.
-- Ela serve só para o material temporário dos vídeos, para as ${RESEARCH_QUESTION_COUNT} respostas, que o app ainda não aceita, e para o que o app recusou.
-- Posts, comentários, criadores e páginas de fora são gravados no app, não na pasta.
+- Ela serve só para o material temporário dos vídeos e para o que o app recusou.
+- Posts, comentários, criadores, páginas de fora, respostas e resumo são gravados no app, não na pasta.
 - Entrega que o app não aceitou (fora do ar ou erro) é guardada na pasta, gravada assim que o app voltar e então apagada. O app vale mais que a pasta, para não haver duas versões da mesma coleta.
 - Não apague a pasta enquanto houver nela algo que o app não guardou.`
 }
@@ -183,7 +203,7 @@ O Grok normalmente grava direto no app. Só quando ele não alcançou o app a pe
 - Ids das marcas para competitorId: GET ${buildInstagramCompetitorsUrl(input)}. Conta confirmada leva competitorId e confirmationEvidence; o @ vai sem o @.
 - Números viram inteiros (129K vira 129000; 8.210 vira 8210; 1,2 mi vira 1200000). recordCount é o número de itens de records, e end é true.
 Exemplo do corpo de uma sessão da etapa 1 (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
 }
 
 function describeSessionRecording(input: InstagramPromptInput) {
@@ -201,10 +221,10 @@ PUT ${path}/steps/2/sessions/${session}, ao fim de cada lote e antes de parar. U
 - pages: toda página aberta, com number (em sequência), url e place: "instagram" ou "external". É daqui que o app conta os limites: página que não entra aqui não é contada. Não repita um número com outro endereço.
 - Ao reenviar a sessão, atualize readAt e mande a lista completa de notMeasured, notice e missing: a leitura mais nova substitui a anterior.
 - missing: o que ainda falta ler, com part e reason. Lista vazia quando não faltar leitura.
-- records fica vazio, salvo conta trocada ou corrigida (registro profile, como no exemplo da etapa 1).
+- records leva o registro profile de cada marca confirmada (como no exemplo da etapa 1), com competitorId, confirmationEvidence e os followers lidos (com followersReadAt e followersSource), e o de conta trocada ou corrigida.
 - collectionStartedAt é o startedAt da coleta; step é 2; readAt é a data e a hora, com o fuso.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
 }
 
 function describePostRecording(input: InstagramPromptInput) {
@@ -227,10 +247,11 @@ PUT ${path}/posts/{código}, um por post, no lote em que foi lido. O código é 
 - Ao completar um post já gravado, mande em facts.speech e em facts.asksForWordComment o valor ou o motivo, mesmo que você vá completar outro campo: post antigo não tem os dois, e sem eles a resposta é 400.
 - caption: fora das sete contas, só um trecho.
 - topics: obrigatório fora das sete contas, com topic (o código do tema), confirmed, reason (sempre preenchido), origin ("hashtag", "video-tab", "tagged" ou "web-search") e source (a hashtag sem #, o @ sem @ ou o endereço achado). Cada tema uma vez por post. Post que não trata do tema buscado nem de outro dos 24: grave com o tema buscado e confirmed false, com o porquê; ele fica fora do acervo e conta como conferido e descartado.
+- claudeReading.tone: ${listOptions(Object.values(InstagramTone))}. usesHumor: true ou false. videoKind: ${listOptions(Object.values(InstagramVideoKind))}. Sem o que medir, null com o motivo.
 - Post apagado ou indisponível: unavailableSince com a data.
 - Resposta 409 INSTAGRAM_PART_ALREADY_SAVED: o que já está gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
 }
 
 function describeCommentsRecording(input: InstagramPromptInput) {
@@ -249,7 +270,7 @@ PUT ${path}/posts/{código}/comments, um por post, depois de gravar o post (sem 
 - Sem login os comentários não apareceram: "comments": null e o motivo em notMeasured.comments. Apareceu a lista e ela está vazia: "comments": [], sem motivo.
 - Resposta 409: o gravado vale; tire o que foi apontado e reenvie o resto.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
 }
 
 function describeCreatorRecording(input: InstagramPromptInput) {
@@ -271,7 +292,7 @@ ${INSTAGRAM_CREATOR_CONNECTIONS_RULE}
 - Motivo obrigatório em notMeasured para cada um destes que ficar vazio, contando o que já está gravado: accountType, area, areaDetail, audience, profileUnavailable, followers, connections e hasPartnershipNotice. Campo preenchido no envio não leva motivo, e nenhum motivo leva @.
 - Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
 }
 
 function describeExternalPageRecording(input: InstagramPromptInput) {
@@ -289,10 +310,31 @@ PUT ${path}/external-pages, uma página por chamada, logo depois de ler, inclusi
 - publisher é obrigatório quando há fatos. Em "review" e "conversation", é o nome do site, nunca o da pessoa.
 - Cada fato: id (F-01, F-02 e assim por diante), statement (a afirmação), excerpt (trecho curto), excerptKind ("quote" ou "paraphrase"), figure (o número, ou null), sample (a amostra), publishedAt, market ("brazil", "abroad" ou "both"), isSelfDeclared (true quando a empresa publica sobre si) e questionIds (os números das perguntas; [] se nenhuma).
 - sample, publishedAt, market ou isSelfDeclared vazio: null e o motivo em notMeasured["facts.{id}.{campo}"]. figure null não pede motivo. Campo preenchido não leva motivo.
+- Fato sobre uma das marcas leva brand: {"competitorId", "fields"}, que enche a ficha dela; fields, um ou mais de: ${listOptions(Object.values(InstagramSheetField))}.
 - Nenhum motivo leva @ de pessoa. Em "review" e "conversation", publisher, statement, excerpt, figure e sample também não.
 - Resposta 409: o gravado vale; tire os campos apontados e reenvie o resto. Resposta 400: corrija o campo apontado, sem inventar valor para passar.
 Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
-${JSON.stringify(example, null, 2)}`
+${JSON.stringify(example)}`
+}
+
+function describeAnswerRecording(input: InstagramPromptInput) {
+  const path = buildInstagramCollectionPath(input)
+  const codes = { postCode: 'CODIGO-1', otherPostCode: 'CODIGO-2' }
+
+  return `GRAVE AS RESPOSTAS E O RESUMO
+Antes: GET ${path}/answers. Grave uma pergunta por vez, em PUT ${path}/answers/{número}, e o resumo por último, em PUT ${path}/summary. 201 cria; 200 troca tudo: mande inteira, com códigos, ids e @ sem @. Todo campo é obrigatório, inclusive null e lista vazia; não crie outros.
+- state: ${listOptions(Object.values(InstagramAnswerState))}. Com conclusão: answers (market ${listOptions(Object.values(InstagramExternalMarket))}), certainty (level ${listOptions(Object.values(InstagramCertaintyLevel))}; reason) e ao menos uma fonte. shortAnswer: só nas centrais com conclusão; nas demais, null.
+- "unanswered": answers [] e certainty null; cada item de unanswered[] tem step 1, 2 ou null (nenhuma etapa responde). Não substitui conclusão (409). step 2 deixa a etapa 2 aberta.
+- sources, só o que está gravado: posts (código), facts (id), creators e profiles (@ sem @; perfil precisa de followers), comments ({postCode, number}).
+- Todo "N de M" (também "dos" e "das") em answers, shortAnswer, patterns e findings precisa de um item em counts (group: os N códigos; total: os M) ou estar no figure ou sample de um fato citado. countId: o id de uma contagem, ou null.
+- Fontes de um dono só: level low, salvo só páginas "brand-site" ou "official-rule". Nenhum texto leva @ antes de letra.
+- visuals: [] ou itens {kind, title, note} mais: "table": columns [{label, width: null}], rows [{id, cells, source: {post}, {fact}, {creator}, {profile} ou null}]; "bars": sample, bars [{label, value, display, note}]; "comparison": sides, dois de {label, entries [{tag, title, detail}]}; "quotes": quotes [{id, source: {post} ou {fact}, text (null com fact), translation, context}]; "videos": postCodes.
+- findings: até 6, cada um com um post ou mais. questionIds: respostas gravadas com conclusão que sustentam o paragraph.
+- Resposta 400: corrija o campo de fields (se faltar a fonte, grave-a antes), sem inventar.
+Exemplos (só o formato: os valores são inventados, não os envie nem os copie):
+Central: ${JSON.stringify(buildInstagramAnswerExample(codes))}
+Sem resposta: ${JSON.stringify(buildInstagramUnansweredExample())}
+Resumo: ${JSON.stringify(buildInstagramSummaryExample(codes))}`
 }
 
 export function buildInstagramClaudePrompt(input: InstagramPromptInput): string {
@@ -327,8 +369,9 @@ O que o Grok leu na etapa 1 está gravado no app. Se ele entregou em texto, os b
     describeCommentsRecording(input),
     describeCreatorRecording(input),
     describeExternalPageRecording(input),
+    describeAnswerRecording(input),
     PACE,
     CALCULATION_RULES,
-    RESPONSE,
+    ENDING,
   ].join('\n\n')
 }

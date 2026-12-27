@@ -1,8 +1,16 @@
 import {
   InstagramCollectionStatus,
+  InstagramSheetField,
   InstagramStepStatus,
+  InstagramTone,
+  InstagramVideoKind,
   type InstagramCollectionProgress,
 } from '@/api/models/instagram'
+import {
+  buildInstagramAnswerExample,
+  buildInstagramSummaryExample,
+  buildInstagramUnansweredExample,
+} from '@/layout/utils/prompts/instagram-answer-example'
 import { buildInstagramClaudePrompt } from '@/layout/utils/prompts/build-instagram-claude-prompt'
 import {
   buildInstagramClaudeSessionExample,
@@ -78,7 +86,7 @@ describe('instagram claude prompt', () => {
 
     expect(prompt).toContain('Use uma pasta por coleta: pesquisa-instagram-2026-01-02.')
     expect(prompt).toContain('fora do git')
-    expect(prompt).toContain('para as 27 respostas, que o app ainda não aceita')
+    expect(prompt).not.toContain('ainda não aceita')
     expect(prompt).toContain('para o que o app recusou')
     expect(prompt).not.toContain('ainda não aceita os comentários')
     expect(prompt).not.toContain('A lista de criadores e o que mais não couber')
@@ -215,7 +223,7 @@ describe('instagram claude prompt', () => {
     ]
 
     for (const example of examples) {
-      expect(prompt).toContain(JSON.stringify(example, null, 2))
+      expect(prompt).toContain(JSON.stringify(example))
     }
   })
 
@@ -236,7 +244,7 @@ describe('instagram claude prompt', () => {
     ]
 
     for (const example of examples) {
-      expect(prompt).toContain(JSON.stringify(example, null, 2))
+      expect(prompt).toContain(JSON.stringify(example))
     }
   })
 
@@ -248,5 +256,58 @@ describe('instagram claude prompt', () => {
     )
     expect(prompt).toContain('idioma_falado vira language, sem trocar')
     expect(prompt).toContain('parceria_paga vira hasPartnershipNotice')
+  })
+
+  it('stays under the size ceiling', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection: null })
+
+    expect(prompt.length).toBeLessThanOrEqual(43_260)
+  })
+
+  it('records the answers and the summary in the app instead of a local file', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+    const path = `${collectionsUrl}/collection-9`
+
+    expect(prompt).toContain(`GET ${path}/answers`)
+    expect(prompt).toContain(`PUT ${path}/answers/{número}`)
+    expect(prompt).toContain(`PUT ${path}/summary`)
+    expect(prompt).not.toContain('analise.md')
+  })
+
+  it('offers the accepted values of the video reading and of the brand sheet', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+    const listed = (options: string[]) => options.map((option) => `"${option}"`).join(', ')
+
+    expect(prompt).toContain(`claudeReading.tone: ${listed(Object.values(InstagramTone))}.`)
+    expect(prompt).toContain(`videoKind: ${listed(Object.values(InstagramVideoKind))}.`)
+    expect(prompt).toContain(`um ou mais de: ${listed(Object.values(InstagramSheetField))}.`)
+    expect(prompt).toContain('records leva o registro profile de cada marca confirmada')
+  })
+
+  it('states the rules that compare posts and accept a conclusion', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('"Melhor": ao menos o dobro do normal da própria conta')
+    expect(prompt).toContain('"Aparece mais entre os melhores": 5 melhores')
+    expect(prompt).toContain('Amostra mínima: padrão pede 5 posts de 2 contas')
+    expect(prompt).toContain('Espaço vazio')
+    expect(prompt).toContain('Fontes que discordam')
+    expect(prompt).toContain('Quem usa, decide e paga')
+    expect(prompt).toContain('Todo "N de M"')
+    expect(prompt).toContain('level low')
+  })
+
+  it('shows the example bodies of the two answers and of the summary', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+    const codes = { postCode: 'CODIGO-1', otherPostCode: 'CODIGO-2' }
+    const examples = [
+      buildInstagramAnswerExample(codes),
+      buildInstagramUnansweredExample(),
+      buildInstagramSummaryExample(codes),
+    ]
+
+    for (const example of examples) {
+      expect(prompt).toContain(JSON.stringify(example))
+    }
   })
 })

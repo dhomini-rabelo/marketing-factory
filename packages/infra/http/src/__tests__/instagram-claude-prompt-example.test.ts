@@ -15,6 +15,12 @@ import {
   sendExternalPage,
   sendPost,
 } from '@infra/http/__tests__/utils/instagram-client'
+import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import {
+  buildInstagramAnswerExample,
+  buildInstagramSummaryExample,
+  buildInstagramUnansweredExample,
+} from '../../../websites/web/src/layout/utils/prompts/instagram-answer-example'
 import {
   buildInstagramClaudeSessionExample,
   buildInstagramPostExample,
@@ -76,6 +82,7 @@ describe('instagram claude prompt examples sent to the api', () => {
   })
 
   beforeEach(async () => {
+    app.database.exec('DELETE FROM instagram_summaries; DELETE FROM instagram_answers')
     resetInstagramData(app)
     target = await openInstagramTarget(app)
   })
@@ -103,5 +110,29 @@ describe('instagram claude prompt examples sent to the api', () => {
     const response = await sendExternalPage(target, example)
 
     expect(response.status).toBe(201)
+  })
+
+  it('creates the two answers and then the summary', async () => {
+    const codes = { postCode: code, otherPostCode: 'CODE0000002' }
+    for (const postCode of [codes.postCode, codes.otherPostCode]) {
+      const link = `https://www.instagram.com/reel/${postCode}/`
+      await sendPost(target, postCode, { ...buildInstagramPostExample({ readDate }), link })
+    }
+    await sendExternalPage(target, buildInstagramExternalPageExample({ readDate }))
+    const put = (path: string, body: unknown) =>
+      sendJson({
+        baseUrl: app.baseUrl,
+        method: 'PUT',
+        path: `/projects/${target.projectId}/channels/instagram/collections/${target.collectionId}${path}`,
+        body,
+      })
+
+    const answered = await put('/answers/3.1', buildInstagramAnswerExample(codes))
+    const unanswered = await put('/answers/3.2', buildInstagramUnansweredExample())
+    const summary = await put('/summary', buildInstagramSummaryExample(codes))
+
+    expect(answered).toMatchObject({ status: 201 })
+    expect(unanswered).toMatchObject({ status: 201 })
+    expect(summary).toMatchObject({ status: 201 })
   })
 })
