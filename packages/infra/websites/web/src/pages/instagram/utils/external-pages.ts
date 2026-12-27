@@ -19,3 +19,7 @@ export function hasPageLinkedToQuestion(pages: InstagramExternalPage[]): boolean
 export function countOpenedPagesWithoutFacts(pages: InstagramExternalPage[]): number {
   return pages.filter((page) => page.facts.length === 0 && page.unavailableReason === null).length
 }
+
+export function selectUnopenedPages(pages: InstagramExternalPage[]): InstagramExternalPage[] {
+  return pages.filter((page) => page.unavailableReason !== null)
+}

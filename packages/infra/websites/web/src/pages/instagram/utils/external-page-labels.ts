@@ -48,3 +48,13 @@ export function describePagesWithoutFacts(count: number): string {
 
   return `${pages} sem nenhum fato e ${absence} em nenhuma pergunta.`
 }
+
+export function describeUnopenedPages(count: number): string {
+  const pages = formatAmount({
+    value: count,
+    singular: 'página de fora',
+    plural: 'páginas de fora',
+  })
+
+  return `O site não abriu para leitura ${pages}.`
+}

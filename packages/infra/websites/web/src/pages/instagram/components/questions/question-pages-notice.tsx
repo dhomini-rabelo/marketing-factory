@@ -1,6 +1,7 @@
 import { QuestionPagesEmpty } from '@/pages/instagram/components/questions/question-pages-empty'
 import { QuestionPagesError } from '@/pages/instagram/components/questions/question-pages-error'
 import { QuestionPagesLoading } from '@/pages/instagram/components/questions/question-pages-loading'
+import { QuestionPagesUnopened } from '@/pages/instagram/components/questions/question-pages-unopened'
 import { QuestionPagesWithoutFacts } from '@/pages/instagram/components/questions/question-pages-without-facts'
 import { useCollectionExternalPages } from '@/pages/instagram/hooks/use-collection-external-pages'
 import {
@@ -16,8 +17,13 @@ export function QuestionPagesNotice() {
 
   const withoutFactsCount = countOpenedPagesWithoutFacts(state.data.pages)
 
-  if (withoutFactsCount > 0) return <QuestionPagesWithoutFacts count={withoutFactsCount} />
-  if (hasPageLinkedToQuestion(state.data.pages)) return null
+  const isEveryPageSilent = withoutFactsCount === 0 && !hasPageLinkedToQuestion(state.data.pages)
 
-  return <QuestionPagesEmpty hasPages={state.data.pages.length > 0} />
+  return (
+    <>
+      {withoutFactsCount > 0 && <QuestionPagesWithoutFacts count={withoutFactsCount} />}
+      {isEveryPageSilent && <QuestionPagesEmpty hasPages={state.data.pages.length > 0} />}
+      <QuestionPagesUnopened />
+    </>
+  )
 }

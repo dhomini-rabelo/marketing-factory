@@ -12,13 +12,16 @@ import { API_ROUTES } from '@/api/routes'
 import { Questions } from '@/pages/instagram/components/questions/questions'
 import {
   buildInstagramCollectionSummary,
+  buildInstagramCreators,
   buildInstagramExternalPage,
   buildInstagramExternalPages,
+  buildInstagramLibrary,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
 import { RESEARCH_CHAPTERS } from '@/pages/instagram/utils/research-questions'
 
 const MARKS = 'ainda sem resposta no appetapa 2 · Claude Code'
 const EMPTY_NOTICE = 'Nenhuma página de fora gravada nesta coleta.'
+const NO_CREATORS = 'Nenhum criador gravado nesta coleta.'
 const ERROR_NOTICE = 'Não foi possível carregar as páginas de fora das perguntas.'
 
 const QUESTION_IDS_BY_CHAPTER = {
@@ -33,6 +36,10 @@ const QUESTION_IDS_BY_CHAPTER = {
 
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections('p1')}`
 const pagesRoute = `GET ${API_ROUTES.instagram.externalPages('p1', 'c1')}`
+
+const creatorsRoute = `GET ${API_ROUTES.instagram.creators('p1', 'c1')}`
+
+const libraryRoute = `GET ${API_ROUTES.instagram.library('p1', 'c1')}`
 
 const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
 
@@ -52,6 +59,8 @@ function renderWithRoute(pagesReply: Parameters<typeof mockApi>[0][string]) {
   mockApi({
     [collectionsRoute]: { body: { collections: [buildInstagramCollectionSummary()] } },
     [pagesRoute]: pagesReply,
+    [creatorsRoute]: { body: buildInstagramCreators({ creators: [] }) },
+    [libraryRoute]: { body: buildInstagramLibrary() },
   })
 
   return renderWithProviders(<Questions />, {
@@ -131,9 +140,10 @@ describe('Questions', () => {
   it('shows each question with no answer, only with the step that answers it', async () => {
     renderQuestions()
     await screen.findByText(EMPTY_NOTICE)
+    await screen.findByText(NO_CREATORS)
 
     const expectedTexts = RESEARCH_CHAPTERS.flatMap((chapter) => chapter.questions).map(
-      ({ id, question }) => `${id}${question}${MARKS}`,
+      ({ id, question }) => `${id}${question}${MARKS}${id === '6.4' ? NO_CREATORS : ''}`,
     )
 
     const shownTexts = screen.getAllByRole('listitem').map((item) => item.textContent)
@@ -196,6 +206,22 @@ describe('Questions external pages', () => {
     ).toBeInTheDocument()
   })
 
+  it('says once how many pages the site did not open, listing them collapsed', async () => {
+    const { user } = renderQuestions([study, unopened])
+
+    const summary = await screen.findByText('O site não abriu para leitura 1 página de fora.')
+    const link = screen.getByRole('link', { name: 'https://example.com/closed ↗', hidden: true })
+
+    expect(link).not.toBeVisible()
+
+    await user.click(summary)
+
+    expect(link).toBeVisible()
+    expect(link).toHaveAttribute('href', 'https://example.com/closed')
+    expect(link.closest('li')).toHaveTextContent('publicador não informado')
+    expect(screen.queryByText(EMPTY_NOTICE)).not.toBeInTheDocument()
+  })
+
   it('says once that no page was saved, giving no question a list', async () => {
     renderQuestions()
 
@@ -215,7 +241,9 @@ describe('Questions external pages', () => {
   it('shows a single loading notice while the pages do not arrive', async () => {
     renderWithRoute(() => new Promise<never>(() => {}))
 
-    expect(await screen.findAllByRole('status')).toHaveLength(1)
+    expect(
+      await screen.findAllByText('Carregando as páginas de fora lidas para as perguntas...'),
+    ).toHaveLength(1)
     expect(screen.getAllByRole('listitem')).toHaveLength(27)
   })
 
