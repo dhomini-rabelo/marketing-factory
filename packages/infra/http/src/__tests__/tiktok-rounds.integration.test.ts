@@ -4,6 +4,7 @@ import {
   TiktokCompetitorAd,
   TiktokEvidenceWarning,
   TiktokMarket,
+  TiktokPost,
   TiktokVideoGroup,
   TiktokWebPage,
 } from '@domain/competitor-analysis'
@@ -17,6 +18,7 @@ import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import { BodyPath, changeBody } from '@infra/http/__tests__/utils/change-body'
 import {
+  buildTiktokPages,
   buildTiktokQueries,
   buildTiktokRoundBody,
 } from '@infra/http/__tests__/utils/tiktok-round-body'
@@ -669,11 +671,13 @@ describe('tiktok round routes', () => {
   })
 
   it('refuses the seventh ad of a market in the second script, leaving European ads out', async () => {
-    await expectRejected({ ...buildBodyWithAds(7, 3), scriptVersion: 2 }, [
+    const secondScript = { scriptVersion: 2 as const, tiktokPages: buildTiktokPages() }
+
+    await expectRejected({ ...buildBodyWithAds(7, 3), ...secondScript }, [
       ['content.ads[6]', 'TOO_MANY', 'is above the limit of 6 ads for the market brazil'],
     ])
 
-    const created = await createRound({ ...buildBodyWithAds(6, 3), scriptVersion: 2 })
+    const created = await createRound({ ...buildBodyWithAds(6, 3), ...secondScript })
 
     expect(created.status).toBe(201)
   })
@@ -761,6 +765,104 @@ describe('tiktok round routes', () => {
     expect(list.body.rounds).toMatchObject([{ status: 'partial', done: 20, total: 51 }])
     expect(read.body).toMatchObject({ status: 'partial', done: 20, total: 51 })
     expect(read.body.blocks).toHaveLength(8)
+  })
+
+  function buildBodyWithPosts(posts: TiktokPost[]) {
+    return buildTiktokRoundBody({ scriptVersion: 2, tiktokPages: buildTiktokPages({ posts }) })
+  }
+
+  function buildThreePosts(): TiktokPost[] {
+    const [post] = buildTiktokPages().posts
+    const otherVideoIds = ['7720299344687205700', '7720299344687205701']
+
+    return [
+      post,
+      ...otherVideoIds.map((videoId) => ({
+        ...post,
+        videoId,
+        url: `https://www.tiktok.com/@${post.account}/video/${videoId}`,
+      })),
+    ]
+  }
+
+  it('returns the TikTok pages of the second script as they were sent', async () => {
+    const body = buildTiktokRoundBody({ scriptVersion: 2 })
+
+    const created = await createRound(body)
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.tiktokPages).toEqual(body.tiktokPages)
+  })
+
+  it('refuses only the post with a short link and saves the three once it is full', async () => {
+    const posts = buildThreePosts()
+    const withShortLink = posts.map((post, index) =>
+      index === 1 ? { ...post, url: 'https://vm.tiktok.com/ZMabc123/' } : post,
+    )
+
+    await expectRejected(buildBodyWithPosts(withShortLink), [
+      ['tiktokPages.posts[1].url', 'INVALID_FORMAT', 'must be the full link of the video'],
+    ])
+
+    const created = await createRound(buildBodyWithPosts(posts))
+    const read = await readRound(created.body.id)
+
+    expect(created.status).toBe(201)
+    expect(read.body.data.tiktokPages?.posts).toEqual(posts)
+  })
+
+  const [savedPost] = buildTiktokPages().posts
+
+  it.each([
+    {
+      flaw: 'a round of the second script without the TikTok pages',
+      body: buildTiktokRoundBody({ scriptVersion: 2, tiktokPages: undefined }),
+      rejection: [
+        'tiktokPages',
+        'RULE_BROKEN',
+        'is required with scriptVersion 2, send its five lists, empty when nothing was collected',
+      ],
+    },
+    {
+      flaw: 'the TikTok pages without the script version',
+      body: buildTiktokRoundBody({ tiktokPages: buildTiktokPages() }),
+      rejection: [
+        'tiktokPages',
+        'RULE_BROKEN',
+        'is only for scriptVersion 2, remove it or send scriptVersion 2',
+      ],
+    },
+    {
+      flaw: 'a link with another video number',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({
+          posts: [
+            { ...savedPost, url: 'https://www.tiktok.com/@tldv.io/video/7720299344687205656' },
+          ],
+        }),
+      }),
+      rejection: [
+        'tiktokPages.posts[0].url',
+        'INVALID_FORMAT',
+        `must be the full link of the video ${savedPost.videoId}, the number in the link and in videoId must be the same`,
+      ],
+    },
+    {
+      flaw: 'two records of the same video',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({ posts: [savedPost, savedPost] }),
+      }),
+      rejection: [
+        'tiktokPages.posts[1].videoId',
+        'RULE_BROKEN',
+        `repeats the video ${savedPost.videoId}, keep one record per video, with every item in seenIn and the views of the latest reading`,
+      ],
+    },
+  ])('refuses $flaw and saves nothing', async ({ body, rejection }) => {
+    await expectRejected(body, [rejection as ExpectedRejection])
   })
 
   it.each<{ flaw: string; path: BodyPath; value: unknown; field: string }>([

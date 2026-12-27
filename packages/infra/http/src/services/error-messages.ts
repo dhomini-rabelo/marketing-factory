@@ -130,6 +130,25 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
       return `${requirement}, the script of a saved round does not change, send a new round instead`
     },
   },
+  [TiktokRoundRule.PAGES_REQUIRED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () =>
+      'is required with scriptVersion 2, send its five lists, empty when nothing was collected',
+  },
+  [TiktokRoundRule.PAGES_WITHOUT_SCRIPT]: {
+    code: 'RULE_BROKEN',
+    describeProblem: () => 'is only for scriptVersion 2, remove it or send scriptVersion 2',
+  },
+  [TiktokRoundRule.VIDEO_LINK_MISMATCH]: {
+    code: 'INVALID_FORMAT',
+    describeProblem: ([videoId]) =>
+      `must be the full link of the video ${videoId}, the number in the link and in videoId must be the same`,
+  },
+  [TiktokRoundRule.DUPLICATED_VIDEO]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([videoId]) =>
+      `repeats the video ${videoId}, keep one record per video, with every item in seenIn and the views of the latest reading`,
+  },
 }
 
 export function describeFieldIssue(issue: FieldIssue): FieldIssueHttp {

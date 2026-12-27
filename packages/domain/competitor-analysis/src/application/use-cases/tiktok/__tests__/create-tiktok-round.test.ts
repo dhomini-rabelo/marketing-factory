@@ -6,11 +6,16 @@ import {
   makeTiktokCompetitorAd,
   makeTiktokCreator,
   makeTiktokDescribedVideo,
+  makeTiktokInsideVideo,
+  makeTiktokPages,
+  makeTiktokPost,
+  makeTiktokProfile,
   makeTiktokQueries,
   makeTiktokRealCreator,
   makeTiktokRoundData,
   makeTiktokStudy,
   makeTiktokUrl,
+  makeTiktokVideoSearch,
   makeTiktokWebEvidence,
 } from '@domain/competitor-analysis/application/__tests__/factories/tiktok-round'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
@@ -21,10 +26,12 @@ import {
 } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
 import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis/application/use-cases/tiktok/create-tiktok-round'
 import {
+  TiktokAccountConfirmation,
   TiktokChapterId,
   TiktokEvidence,
   TiktokEvidenceWarning,
   TiktokMarket,
+  TiktokPagesStudy,
   TiktokRoundData,
   TiktokTestOrigin,
   TiktokVideoGroup,
@@ -42,6 +49,10 @@ function makePage(competitor: string | null = null) {
 
 function repeatFirst<Item>(items: Item[]) {
   items.push(structuredClone(items[0]))
+}
+
+function withPages(overrides: Partial<TiktokPagesStudy>): TiktokRoundData {
+  return makeTiktokRoundData({ scriptVersion: 2, tiktokPages: makeTiktokPages(overrides) })
 }
 
 function withDistinctPages(count: number): TiktokRoundData {
@@ -77,7 +88,7 @@ function withAds(count: number): TiktokRoundData {
 }
 
 function withSecondScriptAds(count: number): TiktokRoundData {
-  return { ...withAds(count), scriptVersion: 2 }
+  return { ...withAds(count), scriptVersion: 2, tiktokPages: makeTiktokPages() }
 }
 
 function withCompetitorAds(count: number): TiktokRoundData {
@@ -752,5 +763,151 @@ describe('CreateTiktokRoundUseCase', () => {
     await create(data)
 
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    {
+      flaw: 'a round of the second script without the TikTok pages',
+      data: () => makeTiktokRoundData({ scriptVersion: 2, tiktokPages: undefined }),
+      code: TiktokRoundRule.PAGES_REQUIRED,
+    },
+    {
+      flaw: 'the TikTok pages without the script version',
+      data: () => makeTiktokRoundData({ tiktokPages: makeTiktokPages() }),
+      code: TiktokRoundRule.PAGES_WITHOUT_SCRIPT,
+    },
+  ])('refuses $flaw', async ({ data, code }) => {
+    const fields = await listRejectedFields(data())
+
+    expect(fields).toEqual([{ field: 'tiktokPages', code }])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    {
+      round: 'a round of the second script with the five lists empty',
+      data: () =>
+        withPages({ pages: [], profiles: [], posts: [], searches: [], insideVideos: [] }),
+    },
+    {
+      round: 'a round of the first script without the TikTok pages',
+      data: () => makeTiktokRoundData(),
+    },
+  ])('stores $round', async ({ data }) => {
+    await create(data())
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('refuses a video that is not in the posts, in a search and in an inside video', async () => {
+    const data = withPages({
+      searches: [makeTiktokVideoSearch({ videoIds: ['7720299344687205655', '111'] })],
+      insideVideos: [makeTiktokInsideVideo({ videoId: '222' })],
+    })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.searches[0].videoIds[1]',
+        code: TiktokRoundRule.UNKNOWN_REFERENCE,
+        variables: ['111'],
+      },
+      {
+        field: 'tiktokPages.insideVideos[0].videoId',
+        code: TiktokRoundRule.UNKNOWN_REFERENCE,
+        variables: ['222'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    {
+      field: 'tiktokPages.profiles[0].item',
+      overrides: { profiles: [makeTiktokProfile({ item: 19 })] },
+    },
+    {
+      field: 'tiktokPages.posts[0].seenIn[1]',
+      overrides: { posts: [makeTiktokPost({ seenIn: [1, 19] })] },
+    },
+    {
+      field: 'tiktokPages.posts[0].viewsItem',
+      overrides: { posts: [makeTiktokPost({ viewsItem: 19 })] },
+    },
+    {
+      field: 'tiktokPages.searches[0].item',
+      overrides: { searches: [makeTiktokVideoSearch({ item: 19 })] },
+    },
+    {
+      field: 'tiktokPages.insideVideos[0].item',
+      overrides: { insideVideos: [makeTiktokInsideVideo({ item: 19 })] },
+    },
+  ])('refuses an item without a saved page in $field', async ({ field, overrides }) => {
+    const fields = await listRejectedFields(withPages(overrides))
+
+    expect(fields).toEqual([
+      { field, code: TiktokRoundRule.UNKNOWN_REFERENCE, variables: ['19'] },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  function withProfileWithoutPage(confirmation: TiktokAccountConfirmation) {
+    return withPages({
+      profiles: [makeTiktokProfile(), makeTiktokProfile({ item: 5, confirmation })],
+    })
+  }
+
+  it('stores a profile not found whose item has no saved page', async () => {
+    await create(withProfileWithoutPage(TiktokAccountConfirmation.NOT_FOUND))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('refuses an unconfirmed profile whose item has no saved page', async () => {
+    const fields = await listRejectedFields(
+      withProfileWithoutPage(TiktokAccountConfirmation.UNCONFIRMED),
+    )
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.profiles[1].item',
+        code: TiktokRoundRule.UNKNOWN_REFERENCE,
+        variables: ['5'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('refuses a link with another video number, comparing the numbers as text', async () => {
+    const data = withPages({
+      posts: [makeTiktokPost({ url: 'https://www.tiktok.com/@tldv.io/video/7720299344687205656' })],
+    })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[0].url',
+        code: TiktokRoundRule.VIDEO_LINK_MISMATCH,
+        variables: ['7720299344687205655'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it('refuses only the second record of the same video', async () => {
+    const data = withPages({ posts: [makeTiktokPost(), makeTiktokPost()] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.posts[1].videoId',
+        code: TiktokRoundRule.DUPLICATED_VIDEO,
+        variables: ['7720299344687205655'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
   })
 })

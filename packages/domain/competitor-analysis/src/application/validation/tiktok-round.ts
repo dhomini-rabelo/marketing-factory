@@ -2,6 +2,7 @@ import {
   TiktokRoundRejectedError,
   TiktokRoundRule,
 } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
+import { checkTiktokPages } from '@domain/competitor-analysis/application/validation/tiktok-pages'
 import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import {
   TiktokConclusion,
@@ -39,6 +40,7 @@ export function validateTiktokRound(data: TiktokRoundData): void {
   const issues = [
     ...checkQueryRange(data),
     ...checkQueryNumbers(data),
+    ...checkTiktokPages(data),
     ...checkDuplicatedIds(data),
     ...checkInspirationIds(data),
     ...checkPagesLimit(data),

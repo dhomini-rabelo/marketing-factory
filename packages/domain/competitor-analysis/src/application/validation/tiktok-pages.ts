@@ -1,0 +1,137 @@
+import { TiktokRoundRule } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
+import {
+  TiktokAccountConfirmation,
+  TiktokPagesStudy,
+  TiktokPost,
+  TiktokRoundData,
+} from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
+import { readTiktokVideoNumber } from '@domain/competitor-analysis/enterprise/entities/tiktok-video-number'
+import type { FieldIssue } from '@domain/projects'
+
+type Reference<Id> = { field: string; id: Id }
+
+export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
+  const isSecondScript = data.scriptVersion === 2
+
+  if (!data.tiktokPages) {
+    return isSecondScript ? [{ field: 'tiktokPages', code: TiktokRoundRule.PAGES_REQUIRED }] : []
+  }
+
+  if (!isSecondScript) {
+    return [{ field: 'tiktokPages', code: TiktokRoundRule.PAGES_WITHOUT_SCRIPT }]
+  }
+
+  return [
+    ...checkDuplicatedVideos(data.tiktokPages.posts),
+    ...checkVideoLinks(data.tiktokPages.posts),
+    ...checkVideoReferences(data.tiktokPages),
+    ...checkItemReferences(data.tiktokPages),
+  ]
+}
+
+function checkDuplicatedVideos(posts: TiktokPost[]): FieldIssue[] {
+  const videoIds = posts.map((post) => post.videoId)
+
+  return videoIds.flatMap((videoId, index) =>
+    videoIds.indexOf(videoId) === index
+      ? []
+      : [
+          {
+            field: `tiktokPages.posts[${index}].videoId`,
+            code: TiktokRoundRule.DUPLICATED_VIDEO,
+            variables: [videoId],
+          },
+        ],
+  )
+}
+
+function checkVideoLinks(posts: TiktokPost[]): FieldIssue[] {
+  return posts.flatMap(({ url, videoId }, index) =>
+    readTiktokVideoNumber(url) === videoId
+      ? []
+      : [
+          {
+            field: `tiktokPages.posts[${index}].url`,
+            code: TiktokRoundRule.VIDEO_LINK_MISMATCH,
+            variables: [videoId],
+          },
+        ],
+  )
+}
+
+function checkVideoReferences({ posts, searches, insideVideos }: TiktokPagesStudy): FieldIssue[] {
+  const references = [
+    ...searches.flatMap((search, index) =>
+      search.videoIds.map((videoId, position) => ({
+        field: `tiktokPages.searches[${index}].videoIds[${position}]`,
+        id: videoId,
+      })),
+    ),
+    ...insideVideos.map(({ videoId }, index) => ({
+      field: `tiktokPages.insideVideos[${index}].videoId`,
+      id: videoId,
+    })),
+  ]
+
+  return listUnknownReferences(references, new Set(posts.map((post) => post.videoId)))
+}
+
+function checkItemReferences(study: TiktokPagesStudy): FieldIssue[] {
+  const savedItems = new Set(study.pages.map((page) => page.item))
+
+  return listUnknownReferences(listItemReferences(study), savedItems)
+}
+
+function listItemReferences({
+  profiles,
+  posts,
+  searches,
+  insideVideos,
+}: TiktokPagesStudy): Reference<number>[] {
+  const profileReferences = profiles.flatMap((profile, index) =>
+    profile.confirmation === TiktokAccountConfirmation.NOT_FOUND
+      ? []
+      : [{ field: `tiktokPages.profiles[${index}].item`, id: profile.item }],
+  )
+
+  return [
+    ...profileReferences,
+    ...posts.flatMap(listPostItemReferences),
+    ...searches.map(({ item }, index) => ({
+      field: `tiktokPages.searches[${index}].item`,
+      id: item,
+    })),
+    ...insideVideos.map(({ item }, index) => ({
+      field: `tiktokPages.insideVideos[${index}].item`,
+      id: item,
+    })),
+  ]
+}
+
+function listPostItemReferences(post: TiktokPost, index: number): Reference<number>[] {
+  const seenInReferences = post.seenIn.map((item, position) => ({
+    field: `tiktokPages.posts[${index}].seenIn[${position}]`,
+    id: item,
+  }))
+
+  if (post.viewsItem === undefined) {
+    return seenInReferences
+  }
+
+  const viewsItemReference = { field: `tiktokPages.posts[${index}].viewsItem`, id: post.viewsItem }
+
+  return [...seenInReferences, viewsItemReference]
+}
+
+function listUnknownReferences<Id extends string | number>(
+  references: Reference<Id>[],
+  knownIds: Set<Id>,
+): FieldIssue[] {
+  return references
+    .filter((reference) => !knownIds.has(reference.id))
+    .map(({ field, id }) => ({
+      field,
+      code: TiktokRoundRule.UNKNOWN_REFERENCE,
+      variables: [String(id)],
+    }))
+}
