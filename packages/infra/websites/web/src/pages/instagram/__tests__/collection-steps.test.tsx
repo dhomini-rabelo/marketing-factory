@@ -96,6 +96,46 @@ describe('CollectionSteps', () => {
     expect(screen.queryByText(/\d+ (sessão|sessões) ·/)).not.toBeInTheDocument()
   })
 
+  it('should tell what each step does, what it delivers and when to move on', async () => {
+    const { user } = renderSteps(buildRoutes(null))
+    const first = await findStep('Etapa 1: Grok')
+    const second = await findStep('Etapa 2: Claude Code')
+
+    expect(
+      first.getByText('Junta posts, marcações e criadores que só aparecem com login.'),
+    ).toBeInTheDocument()
+    expect(
+      second.getByText(
+        'Pesquisa fora do Instagram, assiste aos vídeos e responde às 27 perguntas.',
+      ),
+    ).toBeInTheDocument()
+
+    const openDetails = async (step: typeof first) => {
+      const toggle = step.getByRole('button', { name: /Ver prompt e detalhes/ })
+      await user.click(toggle)
+      return within(
+        document.getElementById(toggle.getAttribute('aria-controls') ?? '') as HTMLElement,
+      )
+    }
+    const readTerm = (details: typeof first, term: string) =>
+      details.getByText(term).nextElementSibling
+
+    const firstDetails = await openDetails(first)
+
+    expect(readTerm(firstDetails, 'O que entrega')).toHaveTextContent(
+      /^As contas e as hashtags confirmadas, os links de posts.*os criadores de cada tema\.$/,
+    )
+
+    const secondDetails = await openDetails(second)
+
+    expect(readTerm(secondDetails, 'O que entrega')).toHaveTextContent(
+      /^A pesquisa fora do Instagram.*as respostas, com o link de cada conclusão\.$/,
+    )
+    expect(readTerm(secondDetails, 'Passe à próxima quando')).toHaveTextContent(
+      /^É a última\..*cole o mesmo prompt de novo até ele dizer que nada falta\.$/,
+    )
+  })
+
   it('should only let the Grok prompt be copied after the warning is accepted', async () => {
     const { user } = renderSteps(buildRoutes(null))
     const writeText = mockClipboard()
@@ -128,6 +168,18 @@ describe('CollectionSteps', () => {
     const { user } = renderSteps(buildRoutes(progress))
     const writeText = mockClipboard()
     const second = await findProgressStep('Etapa 2: Claude Code', /^0 sessões ·/)
+    const first = await findStep('Etapa 1: Grok')
+
+    await user.click(screen.getByRole('checkbox', { name: /Li o aviso/ }))
+    await user.click(first.getByRole('button', { name: 'Copiar prompt 1' }))
+
+    expect(writeText).toHaveBeenLastCalledWith(
+      buildInstagramGrokPrompt({
+        apiUrl: API_URL,
+        projectId: PROJECT_ID,
+        collection: { progress, links: buildInstagramCollectedLinks() },
+      }),
+    )
 
     await user.click(second.getByRole('button', { name: 'Copiar prompt 2' }))
 
