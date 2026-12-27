@@ -532,8 +532,13 @@ describe('competitors brand by brand', () => {
     const theme = { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Produtividade' }
 
     renderPosts([
-      makePost('2026-12-02T12:00:00-03:00', { caption: missing, theme: missing, format: missing }),
-      makePost('2026-12-01T12:00:00-03:00', { caption: missing, theme }),
+      makePost('2026-12-02T12:00:00-03:00', {
+        caption: missing,
+        hashtags: [],
+        theme: missing,
+        format: missing,
+      }),
+      makePost('2026-12-01T12:00:00-03:00', { caption: missing, hashtags: [], theme }),
     ])
 
     const [unclassified, themed] = listShownPosts()
@@ -578,6 +583,53 @@ const ABOVE_NORMAL_TITLE = 'Fora da curva (3 vezes a mediana ou mais)'
 function listPostsOf(title: string) {
   return within(screen.getByRole('list', { name: title })).getAllByRole('listitem')
 }
+
+describe('caption and classification of each video', () => {
+  const unclassified = { missing: 'não classificado nesta leitura' }
+  const notInLink = { missing: 'o link colado não traz este dado' }
+  const theme = { kind: TiktokStatementKind.HYPOTHESIS as const, text: 'Vendas' }
+
+  it('writes the hashtags after the caption', () => {
+    renderPosts([
+      makePost('2026-12-02T12:00:00-03:00', {
+        caption: 'Hollywood is lying to us',
+        hashtags: ['sales'],
+      }),
+      makePost('2026-12-01T12:00:00-03:00', { caption: '', hashtags: ['sales', 'corporatehumor'] }),
+    ])
+
+    const [written, onlyTags] = listShownPosts()
+
+    expect(within(written).getByText('Hollywood is lying to us #sales')).toBeInTheDocument()
+    expect(within(onlyTags).getByText('#sales #corporatehumor')).toBeInTheDocument()
+  })
+
+  it('says once that the format or the theme was not classified', () => {
+    renderPosts([
+      makePost('2026-12-02T12:00:00-03:00', { theme, format: unclassified }),
+      makePost('2026-12-01T12:00:00-03:00', { theme: unclassified, format: unclassified }),
+    ])
+
+    const [themed, bare] = listShownPosts()
+
+    expect(themed).toHaveTextContent('Tema: Vendas · formato não classificado · hipótese')
+    expect(themed).not.toHaveTextContent('não coletado')
+    expect(bare).toHaveTextContent('tema e formato não classificados')
+    expect(bare).not.toHaveTextContent('hipótese')
+  })
+
+  it('keeps the reason of a pasted link and writes it only once', () => {
+    renderPosts([
+      makePost('2026-12-02T12:00:00-03:00', { theme: notInLink, format: notInLink }),
+    ])
+
+    const [post] = listShownPosts()
+
+    expect(within(post).getByText(
+      'Tema e formato: não coletado: o link colado não traz este dado',
+    )).toBeInTheDocument()
+  })
+})
 
 function makePostsWithViews(total: number, views: TiktokPost['views'] = '1500') {
   return Array.from({ length: total }, (_, offset) =>
