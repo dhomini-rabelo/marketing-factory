@@ -55,6 +55,8 @@ const READ_KEYS = [
   'duracao_s',
   'primeira_frase',
   'legenda_trecho',
+  'fala',
+  'pede_palavra',
   'hashtags_da_legenda',
   'marcas_citadas',
   'texto_na_tela',
@@ -70,6 +72,8 @@ const READ_KEYS = [
 ]
 
 type PostDelivery = z.input<typeof instagramPostDeliverySchema>
+
+type SpokenLine = { ini: number; fim: number; texto: string }
 
 type PostFile = {
   codigo: string
@@ -91,6 +95,8 @@ type PostFile = {
   duracao_s?: number | null
   primeira_frase?: string | null
   legenda_trecho?: string | null
+  fala?: SpokenLine[] | null
+  pede_palavra?: boolean | null
   hashtags_da_legenda?: string[] | null
   marcas_citadas?: string[] | null
   texto_na_tela?: string | null
@@ -232,9 +238,17 @@ function buildFacts(file: PostFile) {
     whatHappens: null,
     ending: file.final ?? null,
     speechLanguage: file.idioma_fala?.idioma ?? null,
-    speech: null,
-    asksForWordComment: null,
+    speech: buildSpeech(file.fala ?? []),
+    asksForWordComment: file.pede_palavra ?? null,
   }
+}
+
+function buildSpeech(lines: SpokenLine[]) {
+  if (lines.length === 0) {
+    return null
+  }
+
+  return lines.map(({ ini, fim, texto }) => ({ startSeconds: ini, endSeconds: fim, text: texto }))
 }
 
 function buildTopic(file: PostFile, authors: Map<string, string>) {
@@ -294,7 +308,7 @@ function readReasons(file: PostFile): Record<string, string> {
     'facts.whatHappens': 'não descrito nesta leitura',
     'facts.ending': visualReason,
     'facts.speechLanguage': translated['facts.speech'] ?? 'fala não transcrita nesta leitura',
-    'facts.speech': 'conta não confirmada como concorrente: a fala não é guardada',
+    'facts.speech': unmeasured.video_arquivo ?? 'a leitura não registrou a fala',
     'facts.asksForWordComment': 'a leitura não anotou se o post pede uma palavra',
     'claudeReading.openingType': 'não classificado nesta leitura',
     'claudeReading.opening': visualReason,

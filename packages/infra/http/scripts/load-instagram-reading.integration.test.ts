@@ -124,6 +124,33 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain('Posts recusados (0):')
   })
 
+  it('completes, on a second run, the collection stored without speech', async () => {
+    const speech = [{ ini: 0, fim: 1, texto: 'Stop taking notes' }]
+    changePostFile(HASHTAG_POST, { fala: null })
+    await runLoad()
+    const before = await readStored()
+    changePostFile(HASHTAG_POST, { fala: speech, pede_palavra: true })
+
+    const { stdout } = await runLoad()
+
+    const after = await readStored()
+    const [hashtagBefore] = before.posts
+    const [hashtagAfter] = after.posts
+    expect(stdout).toContain('Posts recusados (0):')
+    expect(after.collections.map(({ id }) => id)).toEqual(before.collections.map(({ id }) => id))
+    expect(hashtagBefore.facts).toMatchObject({ speech: null, asksForWordComment: null })
+    expect(hashtagBefore.notMeasured).toMatchObject({
+      'facts.speech': 'a leitura não registrou a fala',
+      'facts.asksForWordComment': 'a leitura não anotou se o post pede uma palavra',
+    })
+    expect(hashtagAfter.facts).toMatchObject({
+      speech: [{ startSeconds: 0, endSeconds: 1, text: 'Stop taking notes' }],
+      asksForWordComment: true,
+    })
+    expect(hashtagAfter.notMeasured).not.toHaveProperty(['facts.speech'])
+    expect(hashtagAfter.notMeasured).not.toHaveProperty(['facts.asksForWordComment'])
+  })
+
   it('prints the Grok counts and lists what was not sent with the reason', async () => {
     const { stdout } = await runLoad()
 
@@ -134,7 +161,7 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain(
       `Posts aguardando leitura (1):\n- ${UNCONFIRMED_POST}: a legenda não diz o tema\n`,
     )
-    expect(stdout).toContain('fala (3)')
+    expect(stdout).not.toContain('fala (')
   })
 
   it('lists a post the API refuses with the reason and sends the others', async () => {

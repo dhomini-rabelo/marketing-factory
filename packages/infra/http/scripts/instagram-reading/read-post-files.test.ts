@@ -113,7 +113,21 @@ describe('readPostFiles', () => {
     }
   })
 
-  it('sends the topic as confirmed or not, with where the post came from, and never the speech', () => {
+  function readChangedPost(changes: object) {
+    const singlePath = mkdtempSync(join(tmpdir(), 'post-file-'))
+    mkdirSync(join(singlePath, 'posts'))
+    writeFileSync(join(singlePath, 'fila.json'), JSON.stringify(QUEUE))
+    writeFileSync(
+      join(singlePath, 'posts', `${HASHTAG_POST.codigo}.json`),
+      JSON.stringify({ ...HASHTAG_POST, ...changes }),
+    )
+    const [post] = readPostFiles(singlePath).posts
+    rmSync(singlePath, { recursive: true, force: true })
+
+    return post.body
+  }
+
+  it('sends the topic as confirmed or not, with where the post came from', () => {
     const [creator, hashtag] = [CREATOR_POST, HASHTAG_POST].map(findBody)
 
     expect(creator.topics).toMatchObject([
@@ -128,12 +142,7 @@ describe('readPostFiles', () => {
       accountType: null,
       language: 'pt',
       publishedAtSource: 'link-code',
-      facts: {
-        publicPageViews: null,
-        speech: null,
-        speechLanguage: 'en',
-        asksForWordComment: null,
-      },
+      facts: { publicPageViews: null, speechLanguage: 'en', asksForWordComment: null },
     })
     expect(hashtag.notMeasured).toMatchObject({
       accountType: 'a leitura não separa criador de empresa',
@@ -141,6 +150,55 @@ describe('readPostFiles', () => {
       'facts.asksForWordComment': 'a leitura não anotou se o post pede uma palavra',
       'claudeReading.opening': 'leitura visual não feita',
     })
+  })
+
+  it('sends the whole speech of any account, brand or not', () => {
+    const speech = [{ startSeconds: 0, endSeconds: 1, text: 'Hello' }]
+
+    for (const post of [HASHTAG_POST, CREATOR_POST]) {
+      const body = findBody(post)
+
+      expect(body.facts?.speech).toEqual(speech)
+      expect(body.notMeasured).not.toHaveProperty(['facts.speech'])
+    }
+  })
+
+  it.each([
+    {
+      scenario: 'the reading gave a reason for the speech',
+      changes: {
+        fala: null,
+        nao_medido: { fala: 'o vídeo não tem fala', video_arquivo: 'sem video_url' },
+      },
+      reason: 'o vídeo não tem fala',
+    },
+    {
+      scenario: 'only the video file is missing',
+      changes: { fala: null, nao_medido: { video_arquivo: 'sem video_url' } },
+      reason: 'sem video_url',
+    },
+    {
+      scenario: 'the reading gave no reason',
+      changes: { fala: undefined, nao_medido: {} },
+      reason: 'a leitura não registrou a fala',
+    },
+    {
+      scenario: 'the speech is an empty list',
+      changes: { fala: [], nao_medido: {} },
+      reason: 'a leitura não registrou a fala',
+    },
+  ])('sends no speech with its reason when $scenario', ({ changes, reason }) => {
+    const body = readChangedPost(changes)
+
+    expect(body.facts?.speech).toBeNull()
+    expect(body.notMeasured?.['facts.speech']).toBe(reason)
+  })
+
+  it('tells that the post asks to comment a word, without a reason', () => {
+    const body = readChangedPost({ pede_palavra: true })
+
+    expect(body.facts?.asksForWordComment).toBe(true)
+    expect(body.notMeasured).not.toHaveProperty(['facts.asksForWordComment'])
   })
 
   it('takes the language of the author and falls back to the language of the audio', () => {
@@ -166,6 +224,6 @@ describe('readPostFiles', () => {
   it('leaves a post without topic answer waiting and lists the fields with no place', () => {
     expect(reading.posts).toHaveLength(3)
     expect(reading.awaiting).toEqual([{ code: DOUBTFUL_POST.codigo, reason: 'sem dado' }])
-    expect(reading.unfittedFields).toEqual({ tema_nome: 4, fala: 4, fora_do_acervo: 1 })
+    expect(reading.unfittedFields).toEqual({ tema_nome: 4, fora_do_acervo: 1 })
   })
 })
