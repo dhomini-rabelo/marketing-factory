@@ -129,6 +129,17 @@ describe('InstagramPage', () => {
     expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
   })
 
+  it('should title the collection steps and say where to paste each prompt', async () => {
+    renderInstagramPage(collectedRoutes)
+
+    const steps = within(await screen.findByRole('region', { name: 'Etapas da coleta' }))
+    expect(steps.getByRole('heading', { level: 2, name: 'Etapas da coleta' })).toBeInTheDocument()
+    expect(
+      steps.getByText('copie o prompt 1 e cole no Grok; depois copie o 2 e cole no Claude Code'),
+    ).toBeInTheDocument()
+    expect(await steps.findByRole('group', { name: 'Etapas da coleta' })).toBeInTheDocument()
+  })
+
   it('should open the collection named in the address', async () => {
     const view = renderInstagramPage(collectedRoutes, '?collection=older')
 
