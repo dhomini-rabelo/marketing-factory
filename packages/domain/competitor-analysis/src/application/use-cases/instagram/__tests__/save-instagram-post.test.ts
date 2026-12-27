@@ -525,6 +525,100 @@ describe('SaveInstagramPostUseCase', () => {
     expect(post.notMeasured).toEqual({})
   })
 
+  const storePostWithoutSpeechAndWordCommentReasons = async () => {
+    const saved = await save(
+      delivery({
+        facts: facts({ likes: null, speech: null, asksForWordComment: null }),
+        notMeasured: {
+          'facts.likes': 'hidden',
+          'facts.speech': 'video not seen',
+          'facts.asksForWordComment': 'video not seen',
+        },
+      }),
+    )
+
+    postRepository.states = [
+      {
+        post: { ...saved.post, notMeasured: { 'facts.likes': 'hidden' } },
+        topics: saved.topics,
+      },
+    ]
+
+    return postRepository.states
+  }
+
+  it.each([
+    { brought: 'neither field', arrived: {}, missing: ['speech', 'asksForWordComment'] },
+    { brought: 'only the speech', arrived: { speech: SPEECH }, missing: ['asksForWordComment'] },
+    {
+      brought: 'only the word comment request',
+      arrived: { asksForWordComment: false },
+      missing: ['speech'],
+    },
+  ])(
+    'refuses to complete an old post with $brought and leaves it as it was',
+    async ({ arrived, missing }) => {
+      const stored = await storePostWithoutSpeechAndWordCommentReasons()
+
+      const issues = await refusedIssues(completion({ facts: { likes: 100, ...arrived } }))
+
+      expect(issues).toEqual(
+        missing.map((field) => ({
+          field: `facts.${field}`,
+          code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON,
+        })),
+      )
+      expect(postRepository.states).toEqual(stored)
+    },
+  )
+
+  it.each([
+    {
+      brought: 'both values',
+      arrived: { facts: { speech: SPEECH, asksForWordComment: false } },
+      speech: SPEECH,
+      asksForWordComment: false,
+      reasons: { 'facts.likes': 'hidden' },
+    },
+    {
+      brought: 'both reasons',
+      arrived: {
+        notMeasured: {
+          'facts.speech': 'video removed',
+          'facts.asksForWordComment': 'video removed',
+        },
+      },
+      speech: null,
+      asksForWordComment: null,
+      reasons: {
+        'facts.likes': 'hidden',
+        'facts.speech': 'video removed',
+        'facts.asksForWordComment': 'video removed',
+      },
+    },
+    {
+      brought: 'the speech and the reason of the word comment request',
+      arrived: {
+        facts: { speech: SPEECH },
+        notMeasured: { 'facts.asksForWordComment': 'video removed' },
+      },
+      speech: SPEECH,
+      asksForWordComment: null,
+      reasons: { 'facts.likes': 'hidden', 'facts.asksForWordComment': 'video removed' },
+    },
+  ])(
+    'completes an old post with $brought',
+    async ({ arrived, speech, asksForWordComment, reasons }) => {
+      await storePostWithoutSpeechAndWordCommentReasons()
+
+      const { post } = await save(completion(arrived))
+
+      expect(post.facts).toMatchObject({ speech, asksForWordComment })
+      expect(post.notMeasured).toEqual(reasons)
+      expect(postRepository.states[0]?.post).toEqual(post)
+    },
+  )
+
   it('accepts a post without topic only from a competitor account', async () => {
     const withoutTopic = delivery({
       topics: [],
