@@ -1,32 +1,40 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
 import { CompetitorsAdsTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-ads-table'
+import { CompetitorsBrandPosts } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brand-posts'
 import { CompetitorsBrazilTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brazil-table'
 import { CompetitorsCriticisms } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-criticisms'
 import { CompetitorsPromiseMap } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-promise-map'
 import { CompetitorsSheetTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-sheet-table'
 import { CompetitorsTiktokTable } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-tiktok-table'
-import { COMPETITOR_PARTS } from '@/pages/channel/tiktok/components/chapters/competitors/utils/competitor-parts'
+import {
+  BRAND_POSTS_CHAPTER,
+  COMPETITOR_CHAPTER,
+} from '@/pages/channel/tiktok/components/chapters/competitors/utils/competitor-parts'
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 
 export function CompetitorsSection() {
   const { round, hasCompetitorsError } = useTiktokRound()
   const { opening } = round.data.competitors
+  const study = readTiktokPages(round.data)
+  const chapter = study ? BRAND_POSTS_CHAPTER : COMPETITOR_CHAPTER
 
   return (
     <ResearchSection
       id={TiktokChapterId.COMPETITORS}
       title="Concorrentes"
-      note="o que fazem no TikTok, o que dizem nos próprios sites e o que os clientes reclamam"
+      note={chapter.note}
     >
-      <ChapterOpening opening={opening} shortcuts={COMPETITOR_PARTS} />
+      <ChapterOpening opening={opening} shortcuts={chapter.shortcuts} />
       {hasCompetitorsError && (
         <p role="alert" className="text-[12.5px] font-semibold text-attention">
           Não foi possível carregar os concorrentes do projeto. Marcas aprovadas sem nenhum achado podem faltar nas tabelas.
         </p>
       )}
+      {study && <CompetitorsBrandPosts study={study} />}
       <ChapterPart
         id="concorrentes-tiktok"
         title="No TikTok"
