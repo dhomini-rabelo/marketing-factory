@@ -150,7 +150,7 @@ const INSIDE_VIDEOS: {
   },
 ]
 
-const EXAMPLE_SHEET: TiktokContentSheet = {
+export const EXAMPLE_SHEET: TiktokContentSheet = {
   onScreenText: 'Ata pronta no fim da reunião (exemplo)',
   about: 'Vídeo de exemplo sobre uma ferramenta de reunião.',
   theme: {

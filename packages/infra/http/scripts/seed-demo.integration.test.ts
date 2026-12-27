@@ -722,7 +722,7 @@ describe('seed-demo script', () => {
         const { data } = await readRound(projectId, rounds[0].id)
 
         const posts = data.tiktokPages?.posts ?? []
-        const found = posts.filter((post) => post.seenIn.some((item) => item > 4))
+        const found = posts.filter((post) => post.seenIn.some((item) => item >= 7 && item <= 18))
         const numberOf = new Map(found.map((post, index) => [post.videoId, index + 1]))
         expect(found.map((post) => post.caption)).toEqual(found.map((_, index) => `Vídeo de exemplo ${index + 1}`))
         expect(found).toHaveLength(12)
@@ -740,6 +740,11 @@ describe('seed-demo script', () => {
           [10, 'Marca B (exemplo)', [12]],
           [11, 'Marca C (exemplo)', []],
           [12, 'Marca C (exemplo)', []],
+          [19, null, expect.any(Array)],
+          [20, null, expect.any(Array)],
+          [21, null, []],
+          [23, null, expect.any(Array)],
+          [24, null, expect.any(Array)],
         ])
         expect(
           found.map((post) =>
@@ -775,10 +780,46 @@ describe('seed-demo script', () => {
           [27, 4, 'US', false],
           [28, 5, 'PH', { missing: expect.any(String) }],
           [29, 12, { missing: expect.any(String) }, false],
+          [30, undefined, 'BR', false],
+          [31, undefined, 'BR', false],
+          [32, undefined, 'BR', false],
+          [33, undefined, 'US', false],
         ])
         expect(data.queries.filter((query) => query.status === 'done').map((query) => query.number)).toEqual(
           expect.arrayContaining([7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29]),
         )
+      })
+
+      it('saves invented category searches and the videos they found with --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const posts = data.tiktokPages?.posts ?? []
+        const found = posts.filter((post) => post.seenIn.some((item) => item >= 19 && item <= 24))
+        const numberOf = new Map(found.map((post, index) => [post.videoId, index + 1]))
+        const searches = (data.tiktokPages?.searches ?? []).filter((search) => search.brand === null)
+        expect(searches.map((search) => [search.term, search.videoIds.map((videoId) => numberOf.get(videoId))])).toEqual([
+          ['ata de reunião', [1, 2, 3, 4, 5, 6]],
+          ['resumir reunião com IA', [7, 2, 8]],
+          ['transcrever reunião', []],
+          ['AI meeting notes', [9, 10, 11]],
+          ['meeting transcription', [12, 13]],
+        ])
+        expect(data.queries.find((query) => query.number === 22)).toMatchObject({
+          status: 'notSeen',
+          reason: 'a página não abriu',
+        })
+        expect(found.map((post) => post.caption)).toEqual(found.map((_, index) => `Vídeo de exemplo ${index + 13}`))
+        expect(found.filter((post) => !post.account.startsWith('exemplo.') || post.brandMentions)).toEqual([])
+        expect([0, 6, 8].map((position) => found[position].account)).toEqual(Array(3).fill('exemplo.categoria1'))
+        expect(new Set(found.flatMap((post) => post.hashtags)).size).toBeGreaterThanOrEqual(6)
+        expect(found.filter((post) => post.viewsItem === undefined)).toHaveLength(1)
+        const inside = (data.tiktokPages?.insideVideos ?? []).filter((video) => video.item >= 30)
+        expect(inside.map((video) => numberOf.get(video.videoId))).toEqual([1, 2, 7, 9])
+        expect(Number(inside[0].saves)).toBeGreaterThan(Number(inside[0].likes))
+        expect(inside[1].commentQuestions).toHaveLength(5)
+        expect(inside[3].likes).toEqual({ missing: expect.any(String) })
       })
 
       it('shows each mentioned brand in the hashtags of the --tiktok-paginas-bordas search posts', async () => {

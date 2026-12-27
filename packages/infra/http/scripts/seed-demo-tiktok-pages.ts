@@ -17,6 +17,7 @@ import {
   TiktokRoundData,
   TiktokStatementKind,
 } from '@domain/competitor-analysis'
+import { buildExampleCategoryPages } from './seed-demo-tiktok-category'
 import { buildExampleSearchPages, buildVideoId } from './seed-demo-tiktok-ugc'
 
 const PAGES_POSTS_PATH = fileURLToPath(new URL('./fixtures/tiktok/pages-posts.json', import.meta.url))
@@ -657,6 +658,7 @@ function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
 export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
   const base = rewriteExampleTexts(buildVersionTwoRound(round))
   const searchPages = buildExampleSearchPages(PAGES_READ_AT)
+  const categoryPages = buildExampleCategoryPages(PAGES_READ_AT)
   const profilePages = EXAMPLE_BRAND_PROFILES.map(({ item, account }) =>
     item === 2
       ? { item, source: TiktokPageSource.PASTED_LINKS, readAt: PAGES_READ_AT }
@@ -665,13 +667,13 @@ export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
 
   return {
     ...base,
-    queries: [...base.queries, ...searchPages.queries],
+    queries: [...base.queries, ...searchPages.queries, ...categoryPages.queries],
     tiktokPages: {
-      pages: [...profilePages, ...searchPages.pages],
+      pages: [...profilePages, ...searchPages.pages, ...categoryPages.pages],
       profiles: EXAMPLE_BRAND_PROFILES,
-      posts: [...buildExamplePosts(), ...searchPages.posts],
-      searches: searchPages.searches,
-      insideVideos: searchPages.insideVideos,
+      posts: [...buildExamplePosts(), ...searchPages.posts, ...categoryPages.posts],
+      searches: [...searchPages.searches, ...categoryPages.searches],
+      insideVideos: [...searchPages.insideVideos, ...categoryPages.insideVideos],
     },
   }
 }
