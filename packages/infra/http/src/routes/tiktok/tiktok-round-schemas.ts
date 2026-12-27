@@ -57,6 +57,8 @@ const DIGITS_ONLY = /^\d+$/
 
 export const MISSING_SHAPE = '{ missing }'
 
+export const OWNER_SHAPE = '{ "brand": "brand name" } or { "creator": true }'
+
 const requiredTextSchema = z
   .string()
   .refine((value) => !isBlank(value), { params: { code: 'REQUIRED' } })
@@ -775,10 +777,13 @@ const savedPageSchema = z
     }
   })
 
-const profileOwnerSchema = z.union([
-  z.object({ brand: requiredTextSchema }).strict(),
-  z.object({ creator: z.literal(true) }).strict(),
-])
+const profileOwnerSchema = z.union(
+  [
+    z.object({ brand: requiredTextSchema }).strict(),
+    z.object({ creator: z.literal(true) }).strict(),
+  ],
+  { error: OWNER_SHAPE },
+)
 
 const profileSchema = z
   .object({

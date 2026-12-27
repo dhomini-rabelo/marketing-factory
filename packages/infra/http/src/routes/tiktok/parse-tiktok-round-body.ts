@@ -4,6 +4,7 @@ import { formatIssuePath } from '@infra/http/middlewares/error-handler'
 import { TiktokRoundBodyError } from '@infra/http/routes/tiktok/tiktok-round-body-error'
 import {
   MISSING_SHAPE,
+  OWNER_SHAPE,
   tiktokRoundBodySchema,
 } from '@infra/http/routes/tiktok/tiktok-round-schemas'
 import type { FieldIssueHttp } from '@infra/http/services/error-messages'
@@ -86,8 +87,27 @@ function acceptsMissing(issue: BodyIssue) {
   return issue.message === MISSING_SHAPE
 }
 
+function expectsOwner(issue: BodyIssue) {
+  return issue.message === OWNER_SHAPE
+}
+
 function describeAbsence(issue: BodyIssue) {
+  if (expectsOwner(issue)) {
+    return `is required, send ${OWNER_SHAPE}`
+  }
+
   return acceptsMissing(issue) ? `is required, send the value or ${MISSING_SHAPE}` : 'is required'
+}
+
+function describeWrongOwner(path: PropertyKey[], owner: unknown): FieldIssueHttp[] {
+  const forbiddenFields = Object.keys(Object(owner))
+    .map((key) => [...path, key])
+    .filter(isForbiddenField)
+
+  return [
+    buildFieldIssue(path, 'INVALID_FORMAT', `must be ${OWNER_SHAPE}`),
+    ...forbiddenFields.map(describeExtraField),
+  ]
 }
 
 function convertUnionIssue(
@@ -97,6 +117,10 @@ function convertUnionIssue(
 ): FieldIssueHttp[] {
   if ('options' in issue && issue.discriminator) {
     return [describeInvalidOption(path, issue.options ?? [])]
+  }
+
+  if (expectsOwner(issue)) {
+    return describeWrongOwner(path, readValue(body, path))
   }
 
   const matchingShapeIssues = issue.errors.find((optionIssues) => optionIssues.some(pointsInside))

@@ -686,4 +686,45 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
       },
     ])
   })
+
+  const ownerShape = '{ "brand": "brand name" } or { "creator": true }'
+  const wrongOwner = {
+    field: 'tiktokPages.profiles[0].owner',
+    code: 'INVALID_FORMAT',
+    message: `tiktokPages.profiles[0].owner must be ${ownerShape}`,
+  }
+
+  it.each([
+    ['a creator marked false', { creator: false }],
+    ['an object without brand or creator', {}],
+    ['a text', 'creator'],
+  ])('shows both owner shapes for %s', (_case, owner) => {
+    expect(rejectPages([...profile, 'owner'], owner)).toEqual([wrongOwner])
+  })
+
+  it('still reports personal data sent inside the owner', () => {
+    expect(rejectPages([...profile, 'owner'], { creator: false, bio: 'x' })).toEqual([
+      wrongOwner,
+      expect.objectContaining({
+        field: 'tiktokPages.profiles[0].owner.bio',
+        code: 'FORBIDDEN_FIELD',
+      }),
+    ])
+  })
+
+  it('points at the brand when only the brand shape fits', () => {
+    expect(rejectPages([...profile, 'owner'], { brand: '' })).toEqual([
+      expect.objectContaining({ field: 'tiktokPages.profiles[0].owner.brand', code: 'REQUIRED' }),
+    ])
+  })
+
+  it('shows both owner shapes when the owner is absent', () => {
+    expect(rejectPages([...profile, 'owner'], undefined)).toEqual([
+      {
+        field: 'tiktokPages.profiles[0].owner',
+        code: 'REQUIRED',
+        message: `tiktokPages.profiles[0].owner is required, send ${ownerShape}`,
+      },
+    ])
+  })
 })

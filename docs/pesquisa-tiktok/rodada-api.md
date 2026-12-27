@@ -351,6 +351,8 @@ Cada uma sai no campo indicado, além das recusas de formato. O `message` é o c
 | `proofUrl` sem `confirmed` | `proofUrl` | `INVALID_FORMAT` | `must be left out in this item` |
 | `not-found` sem `searchedIn`, ou com a lista vazia | `searchedIn` | `REQUIRED` | `is required` |
 | `searchedIn` sem `not-found` | `searchedIn` | `INVALID_FORMAT` | `must be left out in this item` |
+| `owner` fora dos dois formatos, como `{ "creator": false }` | `owner` | `INVALID_FORMAT` | `must be { "brand": "brand name" } or { "creator": true }`; dado pessoal dentro dele sai também como `FORBIDDEN_FIELD` |
+| sem `owner` | `owner` | `REQUIRED` | `is required, send { "brand": "brand name" } or { "creator": true }` |
 | sem `account` fora de `not-found` | `account` | `REQUIRED` | `is required` |
 | com `account` e sem `followers` | `followers` | `REQUIRED` | `is required` |
 | `views` em texto e sem `viewsItem` | `viewsItem` | `REQUIRED` | `is required` |
