@@ -62,7 +62,7 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   const grok = page.getByRole('region', { name: 'Etapa 1: Grok' })
   await expect(grok.getByText('Parou no meio')).toBeVisible()
   await expect(grok.getByText('1 sessão · 1 de 120 páginas do Grok')).toBeVisible()
-  await expect(grok.getByText('Falta no Grok: Tema transcrição.')).toBeVisible()
+  await expect(grok.getByText('Falta no Grok: Tema transcrição — a busca parou.')).toBeVisible()
   const measures = page.getByRole('list', { name: 'Medidas da coleta' })
   await expect(measures).toContainText('1 post no acervo')
   await expect(measures).toContainText('0 de 27 perguntas com resposta')
