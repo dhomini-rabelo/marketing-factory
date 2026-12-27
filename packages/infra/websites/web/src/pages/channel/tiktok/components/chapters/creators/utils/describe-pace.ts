@@ -1,8 +1,25 @@
-import { ORIGIN_PHRASES } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
+import {
+  describeUgcViews,
+  ORIGIN_PHRASES,
+} from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { SAVED_PROFILE_LIMIT } from '@/pages/channel/tiktok/components/chapters/creators/utils/list-paced-creators'
+import type { TiktokHypothesis, TiktokMissing } from '@/api/models/tiktok-round-data'
+import { quoteOpening } from '@/pages/channel/tiktok/components/chapters/content/quote-opening'
+import type { MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import type { CreatorReading, CreatorVideo } from '@/pages/channel/tiktok/utils/creator-readings'
-import { formatCount, formatNumber, joinNames } from '@/pages/channel/tiktok/utils/number-format'
+import {
+  describePeriod,
+  describeUnmeasured,
+  describeUnreadWindow,
+} from '@/pages/channel/tiktok/utils/describe-readings'
+import {
+  formatCount,
+  formatDay,
+  formatNumber,
+  joinNames,
+} from '@/pages/channel/tiktok/utils/number-format'
 import { PaidDisclosure } from '@/pages/channel/tiktok/utils/paid-disclosure'
+import { isMissing, readListed } from '@/pages/channel/tiktok/utils/round-values'
 import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
 
 const NO_CREATORS = 'não coletado: nenhum perfil de criador salvo'
@@ -102,4 +119,57 @@ export function describeCreatorDisclosures(videos: CreatorVideo[]): string {
       index === 0 ? `${phrase} em ${count} de ${total}` : `${phrase} em ${count}`,
     )
     .join('; ')
+}
+
+export function describeCreatorPlace({ origin, note }: CreatorReading): string {
+  return `${origin.country ?? 'país não confirmado'} · ${note?.type || 'tipo não anotado'}`
+}
+
+export function describeWindowCounts({ reading, rhythm }: MeasuredProfile): string {
+  const unread = describeUnreadWindow(reading)
+
+  return `28 dias: ${rhythm.last28Days.count ?? unread} · 84 dias: ${rhythm.last84Days.count ?? unread}`
+}
+
+export function describeReason({ note }: CreatorReading): string {
+  return note?.reason ? `${note.reason} (hipótese)` : 'motivo não anotado'
+}
+
+export function describeCreatorBrands({ brands }: CreatorReading): string {
+  return brands.length === 0 ? 'nenhuma nos vídeos lidos' : joinNames(brands)
+}
+
+function describeClassification(value: TiktokHypothesis | TiktokMissing, label: string): string {
+  return isMissing(value) ? `${label} não classificado` : `${label}: ${value.text} (hipótese)`
+}
+
+export function describeLeadSheet(video: CreatorVideo | null): string {
+  if (video === null) return describeLeadVideo(video)
+
+  const { day, post } = video
+  const theme = describeClassification(post.theme, 'tema')
+  const format = describeClassification(post.format, 'formato')
+
+  return [formatDay(day), describeUgcViews(post), theme, format].join(' · ')
+}
+
+export function describeToneAndOpening(video: CreatorVideo | null): string {
+  const inside = video?.inside
+
+  if (!inside) return 'vídeo não visto por dentro'
+
+  return `${readListed(inside.sheet.tone)} · ${quoteOpening(inside.opening)}`
+}
+
+export function describeProfileRead(creator: CreatorReading): string {
+  if (creator.measured === null) return describeUnmeasured(creator)
+
+  const { reading, rhythm } = creator.measured
+
+  return [
+    `lido em ${formatDay(reading.readDay)}`,
+    `28 dias: ${describePeriod(rhythm.last28Days)}`,
+    `84 dias: ${describePeriod(rhythm.last84Days)}`,
+    formatCount(reading.posts.length, 'vídeo lido', 'vídeos lidos'),
+  ].join(' · ')
 }

@@ -1,13 +1,16 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
+  TiktokAccountConfirmation,
   TiktokBrandMentionAnswer,
   type TiktokCreator,
   type TiktokPagesStudy,
   type TiktokPost,
 } from '@/api/models/tiktok-round-data'
 import {
+  makeTiktokContentSheet,
+  makeTiktokCreator,
   makeTiktokInsideVideo,
   makeTiktokPages,
   makeTiktokPost,
@@ -17,6 +20,9 @@ import {
   makeTiktokVideoSearch,
   makeVideoId,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
+import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
+import { CreatorsPace } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace'
+import { CreatorsSection } from '@/pages/channel/tiktok/components/chapters/creators/creators-section'
 import {
   describeCreatorDisclosures,
   describeCutNote,
@@ -258,5 +264,229 @@ describe('profile readings shared by the summary and the creators chapter', () =
     expect(describeLastPost(measured)).toMatch(/\d{4}/)
     expect(describeStandstill(measured)).toBeNull()
     expect(describeMedianBase(measured)).toBeNull()
+  })
+})
+
+const NOTE = makeTiktokCreator({ handle: '@Ana', type: 'professora', reason: 'ensina a anotar reunião' })
+const TABLE = 'Criadores com ritmo'
+
+function renderPace(specs: CreatorSpec[], fromTool: TiktokCreator[] = []) {
+  return renderTiktokRound(<CreatorsPace />, { data: makeData(makeCreatorsStudy(specs), fromTool) })
+}
+
+function findRow(account: string) {
+  return screen.getByRole('button', { name: `Ficha de @${account}` }).closest('tr')!
+}
+
+function readCells(account: string) {
+  return within(findRow(account))
+    .getAllByRole('cell')
+    .map((cell) => cell.textContent)
+}
+
+async function openDetail(account: string) {
+  await userEvent.click(screen.getByRole('button', { name: `Ficha de @${account}` }))
+
+  const detail = findRow(account).nextElementSibling as HTMLElement
+  const terms = within(detail).getAllByRole('term')
+
+  return Object.fromEntries(terms.map((term) => [term.textContent, term.nextElementSibling?.textContent]))
+}
+
+describe('pace table of the creators chapter', () => {
+  it('lists Brazil, abroad and unconfirmed apart, without adding them up', () => {
+    renderPace([
+      { account: 'ana', country: 'BR' },
+      { account: 'bob', country: 'US' },
+      { account: 'carla' },
+    ])
+
+    expect(screen.getAllByRole('table').map((table) => table.getAttribute('aria-label'))).toEqual([
+      `${TABLE}: Brasil`,
+      `${TABLE}: Exterior`,
+      `${TABLE}: País não confirmado`,
+    ])
+    expect(screen.getByText(/perfis salvos do TikTok\. A contagem para na véspera da leitura\./)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent('3 criadores')
+  })
+
+  it('writes why a group has no table', () => {
+    renderPace([{ account: 'bob', country: 'US' }])
+
+    expect(screen.getByText('nenhum criador do Brasil com país confirmado')).toBeInTheDocument()
+    expect(screen.getByText('nenhum criador com país por confirmar')).toBeInTheDocument()
+    expect(screen.queryByText('nenhum criador do exterior com país confirmado')).not.toBeInTheDocument()
+  })
+
+  it('writes why nobody is abroad', () => {
+    renderPace([{ account: 'ana', country: 'BR' }])
+
+    expect(screen.getByText('nenhum criador do exterior com país confirmado')).toBeInTheDocument()
+  })
+
+  it('shows only the sentence when there is no creator', () => {
+    renderPace([])
+
+    expect(screen.getByText('não coletado: nenhum perfil de criador salvo')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    expect(screen.queryByText(/nenhum criador/)).not.toBeInTheDocument()
+  })
+
+  it('fills the columns of a saved profile', () => {
+    renderPace([{ account: 'ana', country: 'BR', postDays: EVERY_WEEK, followers: '450300' }], [NOTE])
+
+    const [account, followers, pace, median, lastPost, video] = readCells('ana')
+
+    expect(account).toBe('@anaBrasil · professora')
+    expect(followers).toBe('450.300')
+    expect(pace).toBe('1,128 dias: 5 · 84 dias: 13')
+    expect(median).toBe('cerca de 1.200')
+    expect(lastPost).toContain('2026')
+    expect(video).toBe('vídeo sobre tl;dv')
+    expect(screen.getByRole('link', { name: '@ana' })).toHaveAttribute('href', 'https://www.tiktok.com/@ana')
+    expect(screen.getByRole('link', { name: 'vídeo sobre tl;dv' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('https://www.tiktok.com/@ana/video/'),
+    )
+  })
+
+  it('says how far the profile was read instead of a number for an uncovered window', () => {
+    renderPace([{ account: 'ana', postDays: ['2026-12-01'], videoTotal: 50 }])
+
+    const [account, followers, pace] = readCells('ana')
+
+    expect(account).toBe('@anapaís não confirmado · tipo não anotado')
+    expect(followers).toBe('sem dado')
+    expect(pace).toBe('sem número28 dias: lido desde 01/12 · 84 dias: lido desde 01/12')
+  })
+
+  it('tells how long a still account has been without posting', () => {
+    renderPace([{ account: 'ana' }])
+
+    const [, , pace, , lastPost] = readCells('ana')
+
+    expect(pace).toBe('028 dias: 0 · 84 dias: 0')
+    expect(lastPost).toMatch(/2026parada há \d+ dias/)
+  })
+
+  it('keeps the video of a creator whose profile was not saved', async () => {
+    renderPace([{ account: 'edu', isSaved: false }])
+
+    expect(readCells('edu').slice(1, 3)).toEqual(['não coletado: perfil não salvo', 'vídeo sobre tl;dv'])
+    expect(within(findRow('edu')).getByText('não coletado: perfil não salvo')).toHaveAttribute(
+      'class',
+      expect.stringContaining('italic'),
+    )
+    await expect(openDetail('edu')).resolves.toMatchObject({
+      'Leitura do perfil': 'não coletado: perfil não salvo',
+    })
+  })
+
+  it('says an account was not found when the profile says so', () => {
+    const study = makeCreatorsStudy([{ account: 'edu' }])
+    const profiles = study.profiles.map((profile) => ({
+      ...profile,
+      confirmation: TiktokAccountConfirmation.NOT_FOUND,
+    }))
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, profiles }) })
+
+    expect(screen.getByRole('cell', { name: 'conta não encontrada' })).toBeInTheDocument()
+  })
+
+  it('opens the full file of a creator', async () => {
+    const study = makeCreatorsStudy([{ account: 'ana', country: 'BR', postDays: EVERY_WEEK }])
+    const sheet = { ...makeTiktokContentSheet(), tone: { other: 'bem-humorado' } }
+    const insideVideos = study.insideVideos.map((inside) => ({ ...inside, sheet, opening: 'Anota tudo?' }))
+
+    renderTiktokRound(<CreatorsPace />, { data: makeData({ ...study, insideVideos }, [NOTE]) })
+
+    const detail = await openDetail('ana')
+
+    expect(detail['Por que falar com ele']).toBe('ensina a anotar reunião (hipótese)')
+    expect(detail['Marcas de que já falou']).toBe('tl;dv')
+    expect(detail['Publi']).toBe('sem aviso visto em 1 de 13 vídeos achados; não conferida em 12')
+    expect(detail['Vídeo']).toMatch(
+      /2026 · cerca de 1,2\smil visualizações · tema: Produtividade \(hipótese\) · formato: Demonstração \(hipótese\)$/,
+    )
+    expect(detail['Tom e abertura']).toBe('bem-humorado · “Anota tudo?”')
+    expect(detail['Leitura do perfil']).toMatch(
+      /^lido em .+2026 · 28 dias: de .+ a .+ · 84 dias: de .+ a .+ · 13 vídeos lidos$/,
+    )
+  })
+
+  it('writes each absence in the file of a creator', async () => {
+    const overrides = {
+      views: { missing: 'sem dado' },
+      theme: { missing: 'não anotado' },
+      format: { missing: 'não anotado' },
+    }
+
+    renderPace([{ account: 'ana', overrides }])
+
+    const detail = await openDetail('ana')
+
+    expect(detail['Por que falar com ele']).toBe('motivo não anotado')
+    expect(detail['Vídeo']).toMatch(
+      /visualizações: sem dado · tema não classificado · formato não classificado$/,
+    )
+    expect(detail['Tom e abertura']).toBe('vídeo não visto por dentro')
+    expect(detail['Leitura do perfil']).toMatch(/1 vídeo lido$/)
+  })
+
+  it('writes the absences of a creator without any video', async () => {
+    renderPace([], [NOTE])
+
+    expect(readCells('Ana').at(-2)).toBe('nenhum vídeo achado nas buscas')
+
+    const detail = await openDetail('Ana')
+
+    expect(detail['Marcas de que já falou']).toBe('nenhuma nos vídeos lidos')
+    expect(detail['Publi']).toBe('sem vídeo para conferir')
+    expect(detail['Vídeo']).toBe('nenhum vídeo achado nas buscas')
+    expect(detail['Tom e abertura']).toBe('vídeo não visto por dentro')
+  })
+
+  it('shows five creators of a group and the rest on demand', async () => {
+    renderPace([1, 2, 3, 4, 5, 6, 7].map((index) => ({ account: `c${index}`, country: 'BR' })))
+
+    expect(screen.getAllByRole('button', { name: /^Ficha de/ })).toHaveLength(5)
+
+    await userEvent.click(screen.getByRole('button', { name: 'ver mais 2' }))
+
+    expect(screen.getAllByRole('button', { name: /^Ficha de/ })).toHaveLength(7)
+  })
+
+  it('warns that only eight saved profiles entered', () => {
+    renderPace([1, 2, 3, 4, 5, 6, 7, 8, 9].map((index) => ({ account: `c${index}`, country: 'BR' })))
+
+    expect(
+      screen.getByText('Aqui entram 8 dos 9 perfis salvos, os do Brasil primeiro.'),
+    ).toBeInTheDocument()
+    expect(screen.getByText(/^Perfis salvos: 8 do Brasil/)).toBeInTheDocument()
+  })
+})
+
+describe('pace table inside the creators chapter', () => {
+  it('sits after who repeats and before what was read outside, with its shortcut', () => {
+    const data = makeData(
+      makeCreatorsStudy([{ account: 'ana', postDays: ['2026-12-01', '2026-12-02'] }]),
+    )
+
+    renderTiktokRound(<CreatorsSection />, { data })
+
+    const shortcuts = screen.getAllByRole('button').map((button) => button.textContent)
+    const parts = [...document.querySelectorAll('[id^="criadores-"]')].map((part) => part.id)
+
+    expect(shortcuts.indexOf('Criadores com ritmo')).toBe(shortcuts.indexOf('Lido fora do TikTok') - 1)
+    expect(parts.indexOf('criadores-ritmo')).toBe(parts.indexOf('criadores-fora') - 1)
+    expect(parts.indexOf('criadores-ritmo')).toBeGreaterThan(parts.indexOf('criadores-frequencia'))
+  })
+
+  it('stays out of a round without a script version', () => {
+    renderTiktokRound(<CreatorsSection />)
+
+    expect(document.querySelector('#criadores-ritmo')).toBeNull()
+    expect(screen.queryByText('Criadores com ritmo')).not.toBeInTheDocument()
   })
 })

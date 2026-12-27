@@ -541,8 +541,14 @@ describe('brand UGC by month in the creators chapter', () => {
       expect.arrayContaining(['UGC por marca', 'Vídeos por mês', 'Quem repete']),
     )
     expect(
-      [...document.querySelectorAll('[id^="criadores-"]')].map((part) => part.id).slice(0, 4),
-    ).toEqual(['criadores-ugc', 'criadores-frequencia', 'criadores-repetem', 'criadores-fora'])
+      [...document.querySelectorAll('[id^="criadores-"]')].map((part) => part.id).slice(0, 5),
+    ).toEqual([
+      'criadores-ugc',
+      'criadores-frequencia',
+      'criadores-repetem',
+      'criadores-ritmo',
+      'criadores-fora',
+    ])
   })
 
   it('opens with the last month of the brand with most videos, group by group', () => {

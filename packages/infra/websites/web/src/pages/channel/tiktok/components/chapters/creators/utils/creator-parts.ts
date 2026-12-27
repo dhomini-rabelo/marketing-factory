@@ -17,6 +17,7 @@ export function describeBrandUgcChapter(hasRepeatPart: boolean) {
       { id: 'criadores-ugc', label: 'UGC por marca' },
       { id: 'criadores-frequencia', label: 'Vídeos por mês' },
       ...(hasRepeatPart ? [{ id: 'criadores-repetem', label: 'Quem repete' }] : []),
+      { id: 'criadores-ritmo', label: 'Criadores com ritmo' },
       { id: 'criadores-fora', label: 'Lido fora do TikTok' },
     ],
   }

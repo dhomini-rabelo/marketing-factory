@@ -1,6 +1,7 @@
 import { TiktokChapterId } from '@/api/models/tiktok-round-data'
 import { CreatorsBackground } from '@/pages/channel/tiktok/components/chapters/creators/creators-background'
 import { CreatorsFrequency } from '@/pages/channel/tiktok/components/chapters/creators/creators-frequency'
+import { CreatorsPace } from '@/pages/channel/tiktok/components/chapters/creators/creators-pace'
 import { CreatorsRepeat } from '@/pages/channel/tiktok/components/chapters/creators/creators-repeat'
 import { CreatorsUgc } from '@/pages/channel/tiktok/components/chapters/creators/creators-ugc'
 import { CreatorsWebParts } from '@/pages/channel/tiktok/components/chapters/creators/creators-web-parts'
@@ -33,6 +34,7 @@ export function CreatorsSection() {
           <CreatorsUgc brands={brands} />
           <CreatorsFrequency brands={brands} />
           <CreatorsRepeat brands={brands} />
+          <CreatorsPace />
           <CreatorsBackground />
         </>
       ) : (

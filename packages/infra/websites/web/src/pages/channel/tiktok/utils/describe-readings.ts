@@ -13,8 +13,8 @@ import { compareViews } from '@/pages/channel/tiktok/utils/view-comparison'
 
 export const UNCONFIRMED_ACCOUNT = 'conta não confirmada'
 
-export function describeUnmeasured(brand: BrandReading): string {
-  return brand.profile?.confirmation === TiktokAccountConfirmation.NOT_FOUND
+export function describeUnmeasured({ profile }: Pick<BrandReading, 'profile'>): string {
+  return profile?.confirmation === TiktokAccountConfirmation.NOT_FOUND
     ? 'conta não encontrada'
     : 'não coletado: perfil não salvo'
 }
