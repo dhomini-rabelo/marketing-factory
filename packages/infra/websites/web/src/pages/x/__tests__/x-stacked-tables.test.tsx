@@ -8,6 +8,9 @@ import {
   buildPostIndicator,
 } from '@/pages/x/__tests__/x-competitor-fixtures'
 import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
+import { renderXChapter } from '@/pages/x/__tests__/x-render-chapter'
+import { buildCompetitor, buildRound } from '@/pages/x/__tests__/x-util-fixtures'
+import { XComparison } from '@/pages/x/components/overview/x-comparison'
 
 function expectStackedTable(region: HTMLElement) {
   const [head, body] = Array.from(region.querySelectorAll('table > *'))
@@ -43,5 +46,24 @@ describe('tabelas do X no celular', () => {
     await user.click(within(row).getByRole('button', { name: 'melhores' }))
 
     expect(row.nextElementSibling).toHaveClass('max-sm:block')
+  })
+
+  it('empilha cada empresa da comparação com o nome de cada dado', () => {
+    const view = renderXChapter(
+      <XComparison />,
+      buildRound({ competitors: [buildCompetitor({ name: 'tl;dv' })] }),
+    )
+    const region = view.getByRole('region', { name: 'Tabela das empresas' })
+    const [, row] = within(region).getAllByRole('row')
+
+    expectStackedTable(region)
+    expect(row).toHaveClass('max-sm:block')
+    expectMobileLabels(row, [
+      'Posts por semana',
+      'Pessoas ativas',
+      'Menções',
+      'Principal queixa',
+      'Resposta pública',
+    ])
   })
 })

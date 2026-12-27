@@ -38,7 +38,7 @@ export function XComparison() {
           </div>
         ) : (
           <XTableCard>
-            <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn>
+            <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn isStackedOnMobile>
               {round.competitors.map((competitor) => (
                 <XComparisonRow key={competitor.name} competitor={competitor} />
               ))}

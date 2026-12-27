@@ -11,6 +11,15 @@ import { describeXMainComplaint } from '@/pages/x/utils/x-comparison'
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { formatXRecentPeriod } from '@/pages/x/utils/x-recent-period'
 
+const STACKED_LABELS = [
+  null,
+  'Posts por semana',
+  'Pessoas ativas',
+  'Menções',
+  'Principal queixa',
+  'Resposta pública',
+]
+
 type XComparisonRowProps = {
   competitor: XCompetitor
 }
@@ -23,6 +32,7 @@ export function XComparisonRow({ competitor }: XComparisonRowProps) {
   return (
     <ExpandableRow
       actionLabel="abrir"
+      stackedLabels={STACKED_LABELS}
       cells={[
         competitor.name,
         accountGap ? (
