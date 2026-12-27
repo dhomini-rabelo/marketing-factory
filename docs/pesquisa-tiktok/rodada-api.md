@@ -115,6 +115,7 @@ A API confere em duas etapas: primeiro o formato e, só quando ele passa, as reg
 | `RULE_BROKEN` | `repeats the video` | um registro por `videoId` em `posts`, com todos os itens em `seenIn` e a visualização da leitura mais recente. A recusa sai do segundo registro em diante |
 | `RULE_BROKEN` | `is not the account of any post seen in item` | quando há posts com o `item` do perfil em `seenIn`, ao menos um é da `account` do perfil, sem diferenciar maiúsculas; a mensagem cita as contas achadas. Perfil sem post não é conferido. A recusa sai em `profiles[].account` |
 | `RULE_BROKEN` | `is lower than the number of posts` | `profiles[].videoTotal` não é menor que o número de posts da conta com o `item` do perfil em `seenIn` |
+| `RULE_BROKEN` | `must say whether the post is about` | todo post citado em `videoIds` de uma busca com `brand` preenchida tem em `brandMentions` um registro com a marca dessa busca, sem diferenciar maiúsculas nem espaços nas pontas. Lista omitida, vazia ou só com outra marca é recusada. Vídeo nas buscas de duas marcas pede um registro de cada. Busca da categoria (`brand: null`) não exige nada |
 
 Para comparar URLs, a API ignora o trecho depois de `#`, a barra no fim e as maiúsculas do domínio. O nome do concorrente é comparado sem maiúsculas nem espaços nas pontas.
 
@@ -314,8 +315,8 @@ Além de cada registro, a API confere as referências entre eles, o número do l
 | `format` | hipótese ou ausência | formato |
 | `hook` | hipótese ou ausência | gancho |
 | `language` | hipótese ou ausência | idioma |
-| `brandMentions` | lista, opcional | envie nos posts das buscas de marca; senão, omita |
-| `brandMentions[].brand` | texto | a marca |
+| `brandMentions` | lista | obrigatório nos posts das buscas de marca, com a marca da busca; nos outros, omita |
+| `brandMentions[].brand` | texto | a marca, escrita como em `profiles[].owner.brand` |
 | `brandMentions[].about` | opção | o post fala da marca: `yes`, `no`, `unknown` |
 | `brandMentions[].reason` | texto | o motivo da leitura |
 

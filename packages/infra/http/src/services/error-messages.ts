@@ -179,6 +179,11 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([postCount, item]) =>
       `is lower than the number of posts of this account seen in item ${item}, which is ${postCount}, copy the total from the profile again or leave it out`,
   },
+  [TiktokRoundRule.BRAND_MENTION_REQUIRED]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([brand, item]) =>
+      `must say whether the post is about ${brand}, the brand searched in item ${item}, with about "yes", "no" or "unknown" and the reason`,
+  },
 }
 
 export function describeFieldIssue(issue: FieldIssue): FieldIssueHttp {

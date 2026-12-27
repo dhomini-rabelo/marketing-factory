@@ -1,10 +1,12 @@
 import { TiktokRoundRule } from '@domain/competitor-analysis/application/errors/tiktok-round-rejected-error'
+import { normalizeCompetitorName } from '@domain/competitor-analysis/enterprise/entities/competitor'
 import {
   TiktokAccountConfirmation,
   TiktokPagesStudy,
   TiktokPost,
   TiktokProfile,
   TiktokRoundData,
+  TiktokVideoSearch,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 import {
   readTiktokVideoAccount,
@@ -18,6 +20,7 @@ const READING_SLACK_SECONDS = 86_400
 const EARLIEST_VIDEO_SECONDS = Date.UTC(2016, 0, 1) / MILLISECONDS_PER_SECOND
 
 type Reference<Id> = { field: string; id: Id }
+type BrandSearch = TiktokVideoSearch & { brand: string }
 
 export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
   const isSecondScript = data.scriptVersion === 2
@@ -39,6 +42,7 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
     ...checkItemReferences(data.tiktokPages),
     ...checkProfileAccounts(data.tiktokPages),
     ...checkVideoTotals(data.tiktokPages),
+    ...checkBrandMentions(data.tiktokPages),
   ]
 }
 
@@ -214,6 +218,34 @@ function checkVideoTotals({ profiles, posts }: TiktokPagesStudy): FieldIssue[] {
       },
     ]
   })
+}
+
+function checkBrandMentions({ posts, searches }: TiktokPagesStudy): FieldIssue[] {
+  return posts.flatMap((post, index) =>
+    listUnansweredBrandSearches(post, searches).map(({ brand, item }) => ({
+      field: `tiktokPages.posts[${index}].brandMentions`,
+      code: TiktokRoundRule.BRAND_MENTION_REQUIRED,
+      variables: [brand, String(item)],
+    })),
+  )
+}
+
+function listUnansweredBrandSearches(
+  { videoId, brandMentions = [] }: TiktokPost,
+  searches: TiktokVideoSearch[],
+): BrandSearch[] {
+  const answeredBrands = new Set(
+    brandMentions.map(({ brand }) => normalizeCompetitorName(brand)),
+  )
+  const unanswered = searches.filter(
+    (search): search is BrandSearch =>
+      search.brand !== null &&
+      search.videoIds.includes(videoId) &&
+      !answeredBrands.has(normalizeCompetitorName(search.brand)),
+  )
+  const brands = unanswered.map(({ brand }) => normalizeCompetitorName(brand))
+
+  return unanswered.filter((_, index) => brands.indexOf(brands[index]) === index)
 }
 
 function listProfilePosts(posts: TiktokPost[], { item, account }: TiktokProfile): TiktokPost[] {

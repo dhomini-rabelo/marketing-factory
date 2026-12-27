@@ -1043,6 +1043,18 @@ describe('tiktok round routes', () => {
       ],
     },
     {
+      flaw: 'a post of a brand search that does not say whether it is about the brand',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({ posts: [{ ...savedPost, brandMentions: [] }] }),
+      }),
+      rejection: [
+        'tiktokPages.posts[0].brandMentions',
+        'RULE_BROKEN',
+        'must say whether the post is about tl;dv, the brand searched in item 7, with about "yes", "no" or "unknown" and the reason',
+      ],
+    },
+    {
       flaw: 'two records of the same video',
       body: buildTiktokRoundBody({
         scriptVersion: 2,

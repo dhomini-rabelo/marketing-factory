@@ -28,6 +28,7 @@ import {
 import { CreateTiktokRoundUseCase } from '@domain/competitor-analysis/application/use-cases/tiktok/create-tiktok-round'
 import {
   TiktokAccountConfirmation,
+  TiktokBrandMentionAnswer,
   TiktokCertainty,
   TiktokChapterId,
   type TiktokSavedPage,
@@ -1262,6 +1263,102 @@ describe('CreateTiktokRoundUseCase', () => {
 
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })
+
+  function makeMention(brand: string, about = TiktokBrandMentionAnswer.YES) {
+    return { brand, about, reason: 'Cita a marca' }
+  }
+
+  function missingMention(brand: string, item: number) {
+    return {
+      field: 'tiktokPages.posts[0].brandMentions',
+      code: TiktokRoundRule.BRAND_MENTION_REQUIRED,
+      variables: [brand, String(item)],
+    }
+  }
+
+  it.each([
+    { annotation: 'without the list', brandMentions: undefined },
+    { annotation: 'with the list empty', brandMentions: [] },
+    { annotation: 'about another brand only', brandMentions: [makeMention('Otter')] },
+  ])('refuses a post of a brand search $annotation', async ({ brandMentions }) => {
+    const data = withPages({ posts: [makeTiktokPost({ brandMentions })] })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([missingMention('tl;dv', 7)])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    {
+      answer: 'that says it is about the brand',
+      mention: makeMention('tl;dv', TiktokBrandMentionAnswer.YES),
+    },
+    {
+      answer: 'that says it is not about the brand',
+      mention: makeMention('tl;dv', TiktokBrandMentionAnswer.NO),
+    },
+    {
+      answer: 'that does not know if it is about the brand',
+      mention: makeMention('tl;dv', TiktokBrandMentionAnswer.UNKNOWN),
+    },
+    { answer: 'with the brand in other letter case', mention: makeMention(' TL;DV ') },
+  ])('stores a post of a brand search $answer', async ({ mention }) => {
+    await create(withPages({ posts: [makeTiktokPost({ brandMentions: [mention] })] }))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it.each([
+    {
+      post: 'of a category search',
+      searches: [makeTiktokVideoSearch({ brand: null })],
+    },
+    { post: 'seen in no search', searches: [] },
+  ])('stores a post $post without the brand annotation', async ({ searches }) => {
+    const posts = [makeTiktokPost({ brandMentions: undefined })]
+
+    await create(withPages({ posts, searches }))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('asks once for the annotation of a post in two searches of the same brand', async () => {
+    const data = withPages({
+      posts: [makeTiktokPost({ brandMentions: undefined })],
+      searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 25, brand: 'TL;DV' })],
+    })
+
+    const fields = await listRejectedFields(data)
+
+    expect(fields).toEqual([missingMention('tl;dv', 7)])
+  })
+
+  it.each([
+    {
+      answered: 'none of them',
+      brandMentions: undefined,
+      missing: [missingMention('tl;dv', 7), missingMention('Otter', 25)],
+    },
+    {
+      answered: 'only the first',
+      brandMentions: [makeMention('tl;dv')],
+      missing: [missingMention('Otter', 25)],
+    },
+  ])(
+    'asks for each brand that searched the video when the post answers $answered',
+    async ({ brandMentions, missing }) => {
+      const data = withPages({
+        posts: [makeTiktokPost({ brandMentions })],
+        searches: [makeTiktokVideoSearch(), makeTiktokVideoSearch({ item: 25, brand: 'Otter' })],
+      })
+
+      const fields = await listRejectedFields(data)
+
+      expect(fields).toEqual(missing)
+      expect(tiktokRoundRepository.rounds).toEqual([])
+    },
+  )
 
   it('refuses only the second record of the same video', async () => {
     const data = withPages({ posts: [makeTiktokPost(), makeTiktokPost()] })
