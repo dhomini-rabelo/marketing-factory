@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
+import { sendJson } from '@infra/http/__tests__/utils/http-client'
 import {
   INSTAGRAM_COMPETITOR_HANDLE,
   InstagramTarget,
@@ -80,6 +81,67 @@ describe('instagram creators', () => {
   function readRefusedFields(body: ErrorBody) {
     return body.error.fields?.map((field) => field.field)
   }
+
+  function listCreators<Body>(collectionId = target.collectionId) {
+    return sendJson<Body>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${target.projectId}/channels/instagram/collections/${collectionId}/creators`,
+    })
+  }
+
+  it('lists no creator nor summary of a collection without creators', async () => {
+    const response = await listCreators()
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      collectionId: target.collectionId,
+      creators: [],
+      summary: [],
+    })
+  })
+
+  it('lists a saved creator with what was calculated about it', async () => {
+    await sendCreator(target, HANDLE, creator)
+
+    const response = await listCreators()
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({
+      collectionId: target.collectionId,
+      creators: [
+        {
+          ...creator,
+          handle: HANDLE,
+          profileUrl: `https://www.instagram.com/${HANDLE}/`,
+          readAt: '2026-12-26T18:00:00.000Z',
+          followers: { ...followers, readAt: '2026-12-26T00:00:00.000Z', origin: 'delivery' },
+          foundThrough: [{ ...foundThrough, foundAt: '2026-12-26T18:00:00.000Z' }],
+          connections: [{ ...connection, readAt: '2026-12-26T18:00:00.000Z' }],
+          habitualViews: null,
+          lastVideo: null,
+          citedTools: [],
+          videos: [],
+          isInLibrary: false,
+          notMeasured: {
+            habitualViews: 'video-tab-not-read',
+            lastVideo: 'video-tab-not-read',
+            citedTools: 'no-library-posts',
+          },
+        },
+      ],
+      summary: [],
+    })
+  })
+
+  it('refuses to list the creators of a collection of another project', async () => {
+    const other = await openInstagramTarget(app)
+
+    const response = await listCreators<ErrorBody>(other.collectionId)
+
+    expect(response.status).toBe(404)
+    expect(response.body.error.code).toBe('INSTAGRAM_COLLECTION_NOT_FOUND')
+  })
 
   it('creates a creator with 201 and answers it as saved', async () => {
     const response = await sendCreator(target, HANDLE, creator)
