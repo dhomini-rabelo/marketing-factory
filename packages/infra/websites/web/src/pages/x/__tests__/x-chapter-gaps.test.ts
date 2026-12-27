@@ -8,6 +8,7 @@ import {
 } from '@/api/models/x-competitor'
 import {
   describeXMissingStep,
+  describeXFailedSearches,
   findXSearchFailure,
   listXChapterGaps,
   XSearchFailure,
@@ -134,6 +135,45 @@ describe('x chapter gaps', () => {
     )
   })
 
+  it('says a failed search once, even when the collector also noted it as a limit', () => {
+    const round = buildPartialRound(
+      [
+        search({
+          outcome: XSearchOutcome.OPERATOR_FAILED,
+          purpose: XMentionSearchPurpose.SWITCH,
+          resultsRead: 0,
+          valid: 0,
+        }),
+      ],
+      [['mentionSearches', 'A busca de troca de ferramenta não funcionou.']],
+    )
+
+    for (const chapter of ['overview', 'mentions', 'companies'] as const) {
+      expect(listItems(chapter, round).filter((item) => /busca/i.test(item))).toEqual([
+        'A busca de trocas de tl;dv não funcionou. Não dá para dizer que não existe',
+      ])
+    }
+  })
+
+  it('keeps each failed search of a company said', () => {
+    const failed = (purpose: XMentionSearchPurpose) =>
+      search({ outcome: XSearchOutcome.OPERATOR_FAILED, purpose, resultsRead: 0, valid: 0 })
+    const { SWITCH, COMPLAINT } = XMentionSearchPurpose
+    const round = buildPartialRound(
+      [failed(SWITCH), failed(COMPLAINT)],
+      [['mentionSearches', 'Duas buscas não funcionaram.']],
+    )
+
+    expect(listItems('mentions', round).filter((item) => /busca/i.test(item))).toEqual([
+      'A busca de trocas de tl;dv não funcionou. Não dá para dizer que não existe',
+      'A busca de queixas de tl;dv não funcionou. Não dá para dizer que não existe',
+    ])
+    expect(describeXFailedSearches([failed(SWITCH), failed(COMPLAINT)])).toBe(
+      'As buscas de trocas e de queixas não funcionaram. Não dá para dizer que não existe.',
+    )
+    expect(describeXFailedSearches([search()])).toBeNull()
+  })
+
   it('says the situation of each missing field of the chapter, never the collector text', () => {
     const round = buildPartialRound(
       [],
@@ -147,8 +187,8 @@ describe('x chapter gaps', () => {
     )
     const posts = listItems('posts', round)
 
-    expect(posts).toContain('Posicionamento de tl;dv: Procuramos e não achamos posicionamento')
-    expect(posts).toContain('Posts de tl;dv: Procuramos e não achamos posts')
+    expect(posts).toContain('Posicionamento de tl;dv: procuramos e não achamos posicionamento')
+    expect(posts).toContain('Posts de tl;dv: procuramos e não achamos posts')
     expect(posts.join(' ')).not.toMatch(/bio não declara|Veio zero|Ninguém/)
     expect(listItems('overview', round)).toContain(
       'Parte da coleta de tl;dv: leitura incompleta',
@@ -181,7 +221,7 @@ describe('x chapter gaps', () => {
     })
 
     expect(listItems('people', buildRound({ competitors: [competitor] }))).toContain(
-      'Quem fala pela empresa de tl;dv: Procuramos e não achamos quem fala pela empresa',
+      'Quem fala pela empresa de tl;dv: procuramos e não achamos quem fala pela empresa',
     )
   })
 

@@ -3,13 +3,14 @@ import { type XCompetitor, type XRound, XMissingReason, XStage, XStageStatus } f
 import {
   type XBrandReplySearch,
   type XLimits,
+  type XMentionSearch,
   XMentionSearchPurpose,
   XSearchOutcome,
 } from '@/api/models/x-competitor'
 import type { XChapterId } from './x-chapters'
 import { isXGapsClosed, X_GAPS_MIN_COMPANIES } from '@/pages/x/utils/x-gaps'
 import { X_STAGE_LABELS } from './x-labels'
-import { describeXMissingSituation } from './x-missing-situation'
+import { describeXMissingSituation, isXFailedSearchField } from './x-missing-situation'
 import { isXPeopleSearchPending } from './x-people'
 import { findXSearchFailure, XSearchFailure } from './x-search-failure'
 
@@ -107,13 +108,41 @@ function listUnreadCompanies(chapter: XChapterId, round: XRound, company?: strin
     : []
 }
 
+function getSearchName({ purpose, query }: Pick<XMentionSearch, 'purpose' | 'query'>): string {
+  return purpose ? PURPOSE_LABELS[purpose] : `"${query}"`
+}
+
+export function describeXFailedSearches(searches: XMentionSearch[]): string | null {
+  const failed = searches.filter((search) => search.outcome === XSearchOutcome.OPERATOR_FAILED)
+  const groups = [
+    {
+      names: failed.filter((search) => search.resultsRead === 0).map(getSearchName),
+      ending: '. Não dá para dizer que não existe.',
+    },
+    {
+      names: failed.filter((search) => search.resultsRead > 0).map(getSearchName),
+      ending: '; usamos uma busca alternativa.',
+    },
+  ]
+  const sentences = groups
+    .filter(({ names }) => names.length > 0)
+    .map(({ names, ending }) => {
+      const subject = names.length > 1 ? 'As buscas' : 'A busca'
+      const verb = names.length > 1 ? 'não funcionaram' : 'não funcionou'
+
+      return `${subject} ${joinNames(names)} ${verb}${ending}`
+    })
+
+  return sentences.length > 0 ? sentences.join(' ') : null
+}
+
 function listCompanySearches({ mentionSearches, brandReplySearch }: XCompetitor) {
   const replySearch: XBrandReplySearch[] = brandReplySearch ? [brandReplySearch] : []
 
   return [
     ...mentionSearches.map((search) => ({
       search,
-      name: search.purpose ? PURPOSE_LABELS[search.purpose] : `"${search.query}"`,
+      name: getSearchName(search),
     })),
     ...replySearch.map((search) => ({ search, name: 'das respostas da marca' })),
   ]
@@ -175,11 +204,12 @@ function describeLimit(field: string, competitor?: XCompetitor): string {
   const { label, text } = describeXMissingSituation(field, competitor)
   const owner = competitor ? ` de ${competitor.name}` : ''
 
-  return `${label}${owner}: ${text.replace(/\.$/, '')}`
+  return `${label}${owner}: ${text.charAt(0).toLowerCase()}${text.slice(1).replace(/\.$/, '')}`
 }
 
 function listCompanyLimits(chapter: XChapterId, competitors: XCompetitor[]): string[] {
   const isEveryField = chapter === 'overview' || chapter === 'companies'
+  const saysFailedSearches = SEARCH_CHAPTERS.includes(chapter)
 
   return competitors.flatMap((competitor) => {
     const { limits } = competitor
@@ -192,7 +222,9 @@ function listCompanyLimits(chapter: XChapterId, competitors: XCompetitor[]): str
         const isOfPendingSearch =
           isPeoplePending && FIELD_CHAPTERS[root]?.includes('people') === true
 
-        return root !== 'stages' && isOfChapter && !isOfPendingSearch
+        const isAlreadySaid = saysFailedSearches && isXFailedSearchField(field, competitor)
+
+        return root !== 'stages' && isOfChapter && !isOfPendingSearch && !isAlreadySaid
       })
       .map(({ field }) => describeLimit(field, competitor))
   })

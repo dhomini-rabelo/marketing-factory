@@ -10,6 +10,7 @@ type XPartStateProps = {
   stage: XStageStatus
   hasData: boolean
   searchFailure?: XSearchFailure | null
+  searchFailureText?: string | null
   companies?: { read: number; total: number }
   footnote?: ReactNode
   children: ReactNode
@@ -20,14 +21,18 @@ export function XPartState({
   stage,
   hasData,
   searchFailure = null,
+  searchFailureText = null,
   companies,
   footnote,
   children,
 }: XPartStateProps) {
+  const failureText =
+    searchFailureText ?? (searchFailure ? X_SEARCH_FAILURE_TEXTS[searchFailure] : null)
+
   if (!hasData) {
     return (
       <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
-        <p>{describeXEmptyPart(what, stage, searchFailure)}</p>
+        <p>{failureText ?? describeXEmptyPart(what, stage)}</p>
         {footnote}
       </div>
     )
@@ -40,12 +45,10 @@ export function XPartState({
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-      {(notes.length > 0 || searchFailure || footnote) && (
+      {(notes.length > 0 || failureText || footnote) && (
         <div className={cn(X_EMPTY_CARD_CLASS_NAME, 'grid gap-1')}>
           {notes.length > 0 && <p className="text-[12px] text-ink-3">{notes.join(' · ')}</p>}
-          {searchFailure && (
-            <p className="text-[12px] text-attention">{X_SEARCH_FAILURE_TEXTS[searchFailure]}</p>
-          )}
+          {failureText && <p className="text-[12px] text-attention">{failureText}</p>}
           {footnote}
         </div>
       )}

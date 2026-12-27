@@ -394,4 +394,16 @@ describe('O que falam, grupos', () => {
     expect(chapter().getByRole('group', { name: 'Otter' })).toHaveTextContent('leitura interrompida')
     expect(cards('Elogios')).toHaveLength(1)
   })
+
+  it('diz no card qual busca falhou quando as outras trouxeram menções', () => {
+    const mentionSearches = [
+      { purpose: 'switch', query: 'trocar', outcome: 'operator_failed', resultsRead: 0, valid: 0 },
+    ] as XCompetitor['mentionSearches']
+
+    open([buildCompany('tl;dv', 1, [[XMentionGroup.PRAISE]], { mentionSearches })])
+
+    expect(chapter().getByRole('group', { name: 'tl;dv' })).toHaveTextContent(
+      'A busca de trocas não funcionou. Não dá para dizer que não existe.',
+    )
+  })
 })

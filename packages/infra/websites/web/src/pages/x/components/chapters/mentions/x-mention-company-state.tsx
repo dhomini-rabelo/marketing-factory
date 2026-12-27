@@ -1,7 +1,7 @@
 import { XStage, XStageStatus, type XCompetitor } from '@/api/models/x'
 import { XPartState } from '@/pages/x/components/common/x-part-state'
 import { XReason } from '@/pages/x/components/common/x-reason'
-import { findXSearchFailure } from '@/pages/x/utils/x-chapter-gaps'
+import { describeXFailedSearches } from '@/pages/x/utils/x-chapter-gaps'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
 
 type XMentionCompanyStateProps = {
@@ -11,11 +11,11 @@ type XMentionCompanyStateProps = {
 export function XMentionCompanyState({ competitor }: XMentionCompanyStateProps) {
   const { name, mentions, mentionSearches, limits } = competitor
   const stage = competitor.stages[XStage.MENTIONS]
-  const searchFailure = findXSearchFailure(mentionSearches)
+  const failedSearches = describeXFailedSearches(mentionSearches)
   const hasMentions = mentions.length > 0
   const hasGap = hasXGap('mentions', stage, limits)
 
-  if (hasMentions && !searchFailure && stage !== XStageStatus.INTERRUPTED) {
+  if (hasMentions && !failedSearches && stage !== XStageStatus.INTERRUPTED) {
     return null
   }
 
@@ -26,7 +26,7 @@ export function XMentionCompanyState({ competitor }: XMentionCompanyStateProps) 
         what={`menções a ${name}`}
         stage={stage}
         hasData={hasMentions}
-        searchFailure={searchFailure}
+        searchFailureText={failedSearches}
         footnote={hasGap && <XReason field="mentions" stage={stage} limits={limits} />}
       >
         {null}

@@ -58,6 +58,10 @@ const FIELD_PARTS: Partial<Record<string, XGapPart>> = {
   videos: { ...POSTS_PART, stages: [XStage.INSIDE] },
 }
 
+export function isXFailedSearchField(field: string, competitor: XCompetitor): boolean {
+  return findSearchFailure(field.split(/[.[]/)[0], competitor) !== null
+}
+
 export function describeXEmptyPart(
   what: string,
   stage: XStageStatus,
