@@ -646,6 +646,18 @@ describe('parseTiktokRoundBody with the TikTok pages', () => {
   })
 
   it.each([
+    ['pages', 0, 1],
+    ['searches', 6, 7],
+    ['insideVideos', 24, 25],
+  ])('refuses an item of %s below its range', (list, item, minimum) => {
+    const field = `tiktokPages.${list}[0].item`
+
+    expect(rejectPages(['tiktokPages', list, 0, 'item'], item)).toEqual([
+      { field, code: 'INVALID_FORMAT', message: `${field} must be at least ${minimum}` },
+    ])
+  })
+
+  it.each([
     ['profile', [...profile, 'account'], 'tiktokPages.profiles[0].account'],
     ['post', [...post, 'account'], 'tiktokPages.posts[0].account'],
   ])('refuses the account of a %s written with @', (_case, path, field) => {
