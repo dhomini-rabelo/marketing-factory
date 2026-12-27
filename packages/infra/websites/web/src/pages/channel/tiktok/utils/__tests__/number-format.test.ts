@@ -4,6 +4,7 @@ import {
   formatCount,
   formatDay,
   formatDayMonth,
+  formatFollowers,
   formatNumber,
   joinNames,
 } from '@/pages/channel/tiktok/utils/number-format'
@@ -18,6 +19,16 @@ describe('number format', () => {
       '798,5',
       '165',
       '137.200',
+    ])
+  })
+
+  it('separates thousands only in followers written with digits alone', () => {
+    expect(['149899', '1500', '29', '12,3 mil', '137.2K'].map(formatFollowers)).toEqual([
+      '149.899',
+      '1.500',
+      '29',
+      '12,3 mil',
+      '137.2K',
     ])
   })
 

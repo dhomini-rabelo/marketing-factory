@@ -367,12 +367,23 @@ describe('brands side by side in the summary', () => {
     expect(findRow('tl;dv')).not.toHaveTextContent('conta não confirmada')
   })
 
-  it('tells since when a brand has stopped posting', () => {
+  it('shows only the number in 84 days and how long it stopped under the last post', () => {
     renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
 
-    expect(readCells('Fireflies')[3]).toBe(
-      '0 posts em 84 dias, último em 07/03/2024, parada há 1.021 dias',
-    )
+    const cells = readCells('Fireflies')
+    expect(cells[1]).toBe('07/03/2024parada há 1.021 dias')
+    expect(cells[3]).toBe('0')
+    expect(findRow('tl;dv')).not.toHaveTextContent('parada há')
+  })
+
+  it('separates thousands of the followers written only with digits', () => {
+    const study = makeMeasuredPages()
+    const [tldv, ...others] = study.profiles
+    renderTiktokRound(<SummarySection />, {
+      data: makeMeasuredData({ ...study, profiles: [{ ...tldv, followers: '149899' }, ...others] }),
+    })
+
+    expect(readCells('tl;dv')[0]).toBe('149.899')
   })
 
   it('writes since when it was read instead of the number the load does not reach', () => {

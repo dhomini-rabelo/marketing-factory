@@ -65,7 +65,7 @@ test('the summary compares the six brands before the conclusions', async ({ page
     'Das 5 marcas com o período lido, só a tl;dv postou em quase toda semana (10 ou mais das últimas 12).',
   )
   await expect(rowOf(brands, 'tl;dv').getByRole('cell')).toHaveText([
-    '149899',
+    '149.899',
     '17/12/2026',
     '12',
     '24',
@@ -130,7 +130,7 @@ test('the edge brands say what was not read, not collected or not there', async 
     'Das 2 marcas com o período lido, nenhuma postou em quase toda semana (10 ou mais das últimas 12).',
   )
   await expect(rowOf(brands, 'Marca A').getByRole('cell')).toHaveText([
-    '12000',
+    '12.000',
     '23/12/2026',
     'lido desde 26/11',
     'lido desde 26/11',
@@ -154,7 +154,7 @@ test('the edge brands say what was not read, not collected or not there', async 
     '15',
     'nenhum vídeo no perfil',
     '0',
-    '0 posts em 84 dias',
+    '0',
     '0',
     'sem dado',
     'não coletado',

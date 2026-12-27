@@ -2,7 +2,7 @@ import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
 import type { BrandReading, MeasuredProfile } from '@/pages/channel/tiktok/utils/brand-readings'
 import {
   describePeriod,
-  describeStillness,
+  describeStoppedFor,
   describeUnmeasured,
   describeUnreadWindow,
 } from '@/pages/channel/tiktok/utils/describe-readings'
@@ -22,18 +22,12 @@ export function describeLastPost({ reading, rhythm }: MeasuredProfile): string {
   return describeUnreadWindow(reading)
 }
 
-export function describeShortWindow({ reading, rhythm }: MeasuredProfile): string {
-  const { count } = rhythm.last28Days
+export function describeStandstill({ rhythm }: MeasuredProfile): string | null {
+  const isStopped = rhythm.last84Days.count === 0
 
-  return count === null ? describeUnreadWindow(reading) : formatNumber(count)
-}
+  if (!isStopped || rhythm.daysWithoutPost === null) return null
 
-export function describeLongWindow({ reading, rhythm }: MeasuredProfile): string {
-  const { count } = rhythm.last84Days
-
-  if (count === null) return describeUnreadWindow(reading)
-
-  return count === 0 ? describeStillness(rhythm) : formatNumber(count)
+  return describeStoppedFor(rhythm.daysWithoutPost)
 }
 
 export function describeMedianBase({ reading }: MeasuredProfile): string | null {

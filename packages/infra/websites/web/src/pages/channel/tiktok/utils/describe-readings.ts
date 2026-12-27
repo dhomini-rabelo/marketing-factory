@@ -35,6 +35,10 @@ function describeLastPostDay(day: number, readDay: number): string {
   return formatDay(day).endsWith(readYear) ? formatDayMonth(day) : formatDay(day)
 }
 
+export function describeStoppedFor(daysWithoutPost: number): string {
+  return `parada há ${formatCount(daysWithoutPost, 'dia', 'dias')}`
+}
+
 export function describeStillness(rhythm: PostingRhythm): string {
   const stillness = '0 posts em 84 dias'
 
@@ -42,9 +46,9 @@ export function describeStillness(rhythm: PostingRhythm): string {
 
   const readDay = rhythm.last84Days.lastDay + 1
   const lastDay = describeLastPostDay(rhythm.lastPost.day, readDay)
-  const stoppedFor = formatCount(rhythm.daysWithoutPost, 'dia', 'dias')
+  const stoppedFor = describeStoppedFor(rhythm.daysWithoutPost)
 
-  return `${stillness}, último em ${lastDay}, parada há ${stoppedFor}`
+  return `${stillness}, último em ${lastDay}, ${stoppedFor}`
 }
 
 export function describePeriod(window: PostWindow): string {
