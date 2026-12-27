@@ -50,3 +50,29 @@ describe('opportunities chapter of a round with saved pages: note', () => {
     expect(screen.queryByText(NOTE)).not.toBeInTheDocument()
   })
 })
+
+describe('opportunities chapter of a round with saved pages: country of the creator', () => {
+  it('shows the country read from the opened videos, after the account, in the order sent', () => {
+    renderChapter(PAGES_ROUND, ['creator2', '@CREATOR1', '@creator3', '@nobody', 'Uma pessoa da ata'])
+
+    const table = within(screen.getByRole('table', { name: 'Criador para procurar' }))
+    const headers = table.getAllByRole('columnheader').map((header) => header.textContent)
+    const countries = table.getAllByRole('row').slice(1).map((row) => within(row).getAllByRole('cell')[0].textContent)
+
+    expect(headers.slice(0, 3)).toEqual(['Criador para procurar', 'País', 'Motivo'])
+    expect(countries).toEqual([
+      'Estados Unidos',
+      'Brasil',
+      'País não confirmado',
+      'País não confirmado',
+      'País não confirmado',
+    ])
+  })
+
+  it('keeps the Brazilian title and no country column in the round without version', () => {
+    renderChapter({}, ['@ana'])
+
+    const table = within(screen.getByRole('table', { name: 'Criador do Brasil para procurar' }))
+    expect(table.queryByRole('columnheader', { name: 'País' })).not.toBeInTheDocument()
+  })
+})

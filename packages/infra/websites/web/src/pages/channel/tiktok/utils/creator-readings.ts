@@ -184,6 +184,10 @@ function listAccountVideos(videos: CreatorVideo[], key: string): CreatorVideo[] 
   return videos.filter((video) => keyAccount(video.post.account) === key)
 }
 
+export function readCreatorOrigin(study: TiktokPagesStudy, account: string): OriginReading {
+  return readAccountOrigin(listAccountVideos(listFoundVideos(study), keyAccount(account)))
+}
+
 function readCreator(
   study: TiktokPagesStudy,
   key: string,
