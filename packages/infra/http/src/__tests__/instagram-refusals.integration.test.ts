@@ -135,6 +135,75 @@ describe('instagram refusals', () => {
     expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
   })
 
+  const comparisonFields = {
+    productMoment: 'only-at-end',
+    whoAppears: 'hands-only',
+    speechOrText: 'screen-text',
+    endingType: 'free-trial',
+    narrowSubjects: ['notes for sales calls'],
+  }
+
+  function makePostReadAs(claudeReading: Record<string, unknown>) {
+    const post = makeFullPost(CODE)
+
+    return { ...post, claudeReading: { ...post.claudeReading, ...claudeReading } }
+  }
+
+  it('completes with 200 the comparison fields of an older post', async () => {
+    const fields = Object.keys(comparisonFields)
+    await sendPost(target, CODE, {
+      ...makePostReadAs(Object.fromEntries(fields.map((field) => [field, null]))),
+      notMeasured: Object.fromEntries(
+        fields.map((field) => [`claudeReading.${field}`, 'não classificado nesta leitura']),
+      ),
+    })
+
+    const completed = await sendPost(target, CODE, makePostReadAs(comparisonFields))
+    const detail = await readPost(target, CODE)
+
+    expect(completed.status).toBe(200)
+    expect(detail.body.claudeReading).toMatchObject(comparisonFields)
+    expect(detail.body.notMeasured).toEqual({})
+  })
+
+  it('refuses with 409 another value for a saved comparison field', async () => {
+    await sendPost(target, CODE, makePostReadAs(comparisonFields))
+
+    const refused = await sendPost<ErrorBody>(
+      target,
+      CODE,
+      makePostReadAs({ ...comparisonFields, productMoment: 'before-end' }),
+    )
+
+    expect(refused.status).toBe(409)
+    expect(readRefusedFields(refused.body)).toEqual(['claudeReading.productMoment'])
+  })
+
+  it.each(Object.keys(comparisonFields))(
+    'refuses an empty %s without reason and saves nothing',
+    async (field) => {
+      const refused = await sendPost<ErrorBody>(target, CODE, makePostReadAs({ [field]: null }))
+
+      expect(refused.status).toBe(400)
+      expect(refused.body.error.fields).toMatchObject([
+        { field: `claudeReading.${field}`, code: 'NOT_MEASURED_WITHOUT_REASON' },
+      ])
+      expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+    },
+  )
+
+  it('refuses an opening type outside the list and saves nothing', async () => {
+    const refused = await sendPost<ErrorBody>(
+      target,
+      CODE,
+      makePostReadAs({ openingType: 'problema' }),
+    )
+
+    expect(refused.status).toBe(400)
+    expect(readRefusedFields(refused.body)).toEqual(['claudeReading.openingType'])
+    expect(countStoredRows()).toEqual({ posts: 0, topics: 0 })
+  })
+
   it.each([true, false])(
     'keeps %s as the word comment request and gives it back in the detail and the library',
     async (asksForWordComment) => {

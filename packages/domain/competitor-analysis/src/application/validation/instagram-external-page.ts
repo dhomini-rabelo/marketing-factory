@@ -27,7 +27,13 @@ const KINDS_WRITTEN_BY_PEOPLE = [
   InstagramExternalPageKind.REVIEW,
   InstagramExternalPageKind.CONVERSATION,
 ]
-const FACT_FIELDS_CHECKED_FOR_HANDLES = ['statement', 'excerpt', 'figure', 'sample'] as const
+const FACT_FIELDS_CHECKED_FOR_HANDLES = [
+  'statement',
+  'excerpt',
+  'figure',
+  'sample',
+  'subject',
+] as const
 const FIELDS_THAT_REQUIRE_REASON = ['sample', 'publishedAt', 'market', 'isSelfDeclared'] as const
 const FIELDS_THAT_ACCEPT_REASON = ['figure', ...FIELDS_THAT_REQUIRE_REASON] as const
 
@@ -115,6 +121,11 @@ function checkFact(input: {
     checkRequiredWhen({ field: `${field}.id`, value: fact.id, isRequired: true }),
     checkRequiredWhen({ field: `${field}.statement`, value: fact.statement, isRequired: true }),
     checkRequiredWhen({ field: `${field}.excerpt`, value: fact.excerpt, isRequired: true }),
+    checkRequiredWhen({
+      field: `${field}.subject`,
+      value: fact.subject,
+      isRequired: fact.subjectMentions !== null,
+    }),
     ...fieldsCheckedForHandles.map((name) =>
       checkPersonHandle({ field: `${field}.${name}`, value: fact[name] ?? '' }),
     ),

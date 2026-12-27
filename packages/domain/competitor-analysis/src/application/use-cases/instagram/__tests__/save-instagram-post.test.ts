@@ -746,6 +746,49 @@ describe('SaveInstagramPostUseCase', () => {
     expect(post.notMeasured).toEqual({})
   })
 
+  it('refuses a different value for the saved comparison fields', async () => {
+    await save(delivery())
+
+    expect(
+      await conflictingFields(
+        completion({
+          claudeReading: {
+            productMoment: InstagramProductMoment.NONE,
+            whoAppears: InstagramWhoAppears.NOBODY,
+            speechOrText: InstagramSpeechOrText.NEITHER,
+            endingType: InstagramEndingType.NO_ASK,
+            narrowSubjects: ['follow up'],
+          },
+        }),
+      ),
+    ).toEqual([
+      'claudeReading.productMoment',
+      'claudeReading.whoAppears',
+      'claudeReading.speechOrText',
+      'claudeReading.endingType',
+      'claudeReading.narrowSubjects',
+    ])
+  })
+
+  it('keeps an opening type outside the list and completes another field of the post', async () => {
+    await save(
+      delivery({
+        claudeReading: claudeReading({ openingType: 'problema', endingType: null }),
+        notMeasured: { 'claudeReading.endingType': 'não classificado nesta leitura' },
+      }),
+    )
+
+    const { post } = await save(
+      completion({ claudeReading: { endingType: InstagramEndingType.FREE_TRIAL } }),
+    )
+
+    expect(post.claudeReading).toMatchObject({
+      openingType: 'problema',
+      endingType: InstagramEndingType.FREE_TRIAL,
+    })
+    expect(post.notMeasured).toEqual({})
+  })
+
   it('normalizes the narrow subjects and keeps each one once', async () => {
     const { post } = await save(
       delivery({

@@ -135,6 +135,30 @@ describe('instagram external pages', () => {
     expect(countStoredPages()).toEqual({ pages: 1 })
   })
 
+  it('completes with 200 the subject of a saved fact', async () => {
+    const subject = { subject: 'meeting notes', subjectMentions: 12 }
+    await sendExternalPage(target, page)
+
+    const response = await sendExternalPage(target, { ...page, facts: [{ ...fact, ...subject }] })
+
+    expect(response.status).toBe(200)
+    expect(response.body).toEqual({ ...savedPage, facts: [{ ...fact, ...subject }] })
+  })
+
+  it('answers 400 for a person handle in the subject of a review', async () => {
+    const response = await sendExternalPage(target, {
+      ...page,
+      kind: 'review',
+      facts: [{ ...fact, subject: '@maria.silva' }],
+    })
+
+    expect(response.status).toBe(400)
+    expect(response.body).toMatchObject({
+      error: { fields: [{ field: 'facts[0].subject', code: 'PERSON_HANDLE_NOT_ALLOWED' }] },
+    })
+    expect(countStoredPages()).toEqual({ pages: 0 })
+  })
+
   it('adds with 200 a new fact to a saved page', async () => {
     await sendExternalPage(target, page)
 

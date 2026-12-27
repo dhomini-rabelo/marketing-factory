@@ -155,6 +155,22 @@ describe('SaveInstagramExternalPageUseCase', () => {
     expect(page.notMeasured).toEqual({})
   })
 
+  it('refuses how often a subject was mentioned without the subject', async () => {
+    const pageDelivery = delivery({ facts: [fact({ subject: '  ', subjectMentions: 12 })] })
+
+    expect(await refusedIssues(pageDelivery)).toEqual([
+      { field: 'facts[0].subject', code: FieldErrorCode.REQUIRED },
+    ])
+  })
+
+  it.each(['subject', 'subjectMentions'])('refuses a reason for an empty %s', async (field) => {
+    const pageDelivery = delivery({ notMeasured: { [`facts.reach.${field}`]: 'not said' } })
+
+    expect(await refusedIssues(pageDelivery)).toEqual([
+      expect.objectContaining({ field: `notMeasured.facts.reach.${field}` }),
+    ])
+  })
+
   it('accepts a fact without a figure and without a reason for it', async () => {
     const { page } = await save(delivery({ facts: [fact({ figure: null })] }))
 
@@ -278,7 +294,7 @@ describe('SaveInstagramExternalPageUseCase', () => {
         ])
       })
 
-      it.each(['statement', 'figure', 'sample'] as const)(
+      it.each(['statement', 'figure', 'sample', 'subject'] as const)(
         'refuses a person handle in the %s of a fact',
         async (name) => {
           const pageDelivery = delivery({ kind, facts: [fact({ [name]: '@maria.silva' })] })
@@ -422,6 +438,25 @@ describe('SaveInstagramExternalPageUseCase', () => {
       questionIds: ['4.2', '5.3'],
     })
     expect(page.notMeasured).toEqual({})
+  })
+
+  it('completes a saved fact with its subject and keeps it when it does not arrive', async () => {
+    await save(delivery())
+    await save(delivery({ facts: [fact({ subject: 'Meeting notes', subjectMentions: 12 })] }))
+
+    const { page } = await save(delivery())
+
+    expect(page.facts[0]).toMatchObject({ subject: 'meeting notes', subjectMentions: 12 })
+  })
+
+  it('refuses another subject for a saved fact', async () => {
+    await save(delivery({ facts: [fact({ subject: 'meeting notes', subjectMentions: 12 })] }))
+
+    expect(
+      await conflictingFields(
+        delivery({ facts: [fact({ subject: 'follow up', subjectMentions: 3 })] }),
+      ),
+    ).toEqual(['facts.reach.subject', 'facts.reach.subjectMentions'])
   })
 
   it('never erases a saved value with an empty one', async () => {
