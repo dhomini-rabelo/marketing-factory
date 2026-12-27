@@ -123,7 +123,7 @@ function describeRecording({ apiUrl, projectId, collection }: InstagramPromptInp
     ? `PUT ${url}/${collection.progress.id}/steps/1/sessions/${session} (nas sessões seguintes, o número seguinte no fim)`
     : `PUT ${url}, seguido de barra, o id da coleta, /steps/1/sessions/ e o número da sessão (a primeira é a ${session})`
   const example = buildInstagramSessionExample({
-    collectionStartedAt: collection?.progress.startedAt ?? EXAMPLE_DATE,
+    collectionStartedAt: EXAMPLE_DATE,
     session,
     firstPage: page,
   })
@@ -139,7 +139,7 @@ Se você alcança o app (mesma máquina), grave direto nele, ao fim de cada sess
 - records, tipo link: origin é "hashtag", "video-tab" ou "tagged"; source é a hashtag sem #, o @ da aba sem @, ou o @ da marca marcada sem @; position é a ordem na página; format é "video", "photo" ou "carousel"; link é o endereço do post copiado da página, com /p/ ou /reel/.
 - videoTabViews é número inteiro: na gravação, converta o que aparece na tela (129K vira 129000; 8.210 vira 8210; 1,2 mi vira 1200000). Sem leitura, null e o motivo em videoTabViewsReason.
 - openedVideo só no link de um vídeo que você abriu (reenvie o link com ele): author, publishedAtText, language ("pt", "en" ou "other"), likesText e commentsText como na tela, matchesTopic (é do tema), reason (por que não é) e caption (primeira frase da legenda). Nos outros links, null.
-- notMeasured: o que não foi lido, com item e reason. notice: o texto do aviso do Instagram, ou null. missing: o que ainda falta ler, com part e reason.
+- notMeasured: o que não foi lido, com item e reason. notice: o texto do aviso do Instagram, ou null. missing: o que ainda falta ler, com part e reason. Lista vazia quando não faltar leitura.
 
 EXEMPLO DE CORPO (só o formato: os valores são inventados, não os envie nem os copie)
 ${JSON.stringify(example, null, 2)}`
@@ -154,6 +154,7 @@ FORMATO DO BLOCO, nesta ordem, um registro por linha, com o tipo e campos nomead
 BLOCO DA ETAPA 1
 coleta: ${startedAt} | etapa: 1 | sessão: número
 páginas nesta sessão: quantas de 30 | páginas do Grok na coleta: quantas de ${INSTAGRAM_PAGE_LIMITS.grok} | abas de criadores já lidas: quantas de 29
+PAGINA | pg=número | link=... (uma linha por página aberta, mesmo que não carregue ou o perfil esteja fechado)
 CONTA | marca=... | perfil=@... | link=... | nome=... | seguidores=como no perfil | data=ano-mês-dia | link da bio=... | indício=... | confirmada=sim ou não encontrada
 MARCACAO | pg=número | conta=@marca | n=posição | tipo=video, foto ou carrossel | link=... | autor=@...
 HASHTAG | tema=número | pg=número | hashtag=... | idioma_da_busca=pt ou en | aprovada=sim ou não | links=quantos
@@ -166,7 +167,7 @@ AVISO DO INSTAGRAM | texto do aviso, ou "nenhum"
 FALTA | o que ainda não foi lido, ou "nada"
 TOTAL DE REGISTROS: quantos
 FIM DO BLOCO DA ETAPA 1
-O total conta as linhas de registro, inclusive as de NÃO MEDIDO. Não conta o cabeçalho, AVISO, FALTA, TOTAL nem FIM. No bloco, os números vão como aparecem na tela. O pg é o número da página na coleta. Se o bloco não couber em uma mensagem, pare no fim de um tema, espere "continue" e siga sem repetir linhas; o FIM vai só na última.`
+O total conta as linhas de registro, inclusive as de PAGINA e de NÃO MEDIDO. Não conta o cabeçalho, AVISO, FALTA, TOTAL nem FIM. No bloco, os números vão como aparecem na tela. O pg é o número da página na coleta. Se o bloco não couber em uma mensagem, pare no fim de um tema, espere "continue" e siga sem repetir linhas; o FIM vai só na última.`
 }
 
 const END_OF_SESSION = `AO FIM DE CADA SESSÃO
@@ -183,7 +184,7 @@ export function buildInstagramGrokPrompt(input: InstagramPromptInput): string {
     `OBJETIVO
 Juntar, por tema, os links de posts reais e os números que só aparecem com login: a aba de vídeos das sete contas e de criadores, as marcações das marcas e as hashtags de 24 temas (gravar, transcrever e resumir reuniões e assuntos vizinhos). Quem abre os posts, assiste aos vídeos, confirma o tema, lê os comentários e escreve a análise é o Claude, depois.`,
     `ENTRADAS
-Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: a sessão é a seguinte à do último bloco e a aprovação de contas e hashtags já foi feita, sem perguntar de novo; não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave neles o que ainda não estiver lá.`,
+Nenhuma além deste texto. Se a pessoa colou no fim um ou mais BLOCO DA ETAPA 1, é uma continuação: a sessão é a seguinte à do último bloco e a aprovação de contas e hashtags já foi feita, sem perguntar de novo; não releia o que está neles, some as páginas já usadas, siga pelo que está em FALTA e, se alcançar o app, grave no app o que ainda não estiver lá.`,
     INSTAGRAM_OLD_PROMPT_RULES,
     buildInstagramCollectionOpening({
       ...input,

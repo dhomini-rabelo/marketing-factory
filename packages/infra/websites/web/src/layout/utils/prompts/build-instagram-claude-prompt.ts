@@ -90,7 +90,7 @@ const CALCULATION_RULES = `REGRAS DE CÁLCULO (para as respostas)
 - Certeza alta: duas fontes independentes que concordam, ou um padrão em três marcas ou perfis de donos diferentes (a página oficial basta para o que a marca promete e cobra). Baixa: uma fonte só, ou fonte que vende o produto. Média: o resto. Situação ou motivo de cliente só vira padrão com 5 menções em 2 fontes.`
 
 const PACE = `PARA NÃO ENCHER A CONVERSA
-São cerca de 15 lotes de vídeos, e as imagens não cabem todas em uma conversa. Se puder usar subagentes, entregue um lote a cada um, um por vez, e receba de volta só a confirmação do que foi gravado: os limites de páginas e os 5 segundos valem para a soma. Se não puder, grave cada lote e siga. Antes da análise, releia o que está gravado, não a conversa. Se a conversa encher, peça para a pessoa copiar o prompt de novo no app e colar em uma conversa nova.`
+São cerca de 15 lotes de vídeos, e as imagens não cabem todas em uma conversa. Se puder usar subagentes, entregue um lote a cada um, um por vez, e receba de volta só a confirmação do que foi gravado e a lista das páginas que ele abriu, com o endereço de cada uma, que vão em pages da sessão (sem ela, o limite de ${INSTAGRAM_PAGE_LIMITS.claudeInstagram} é contado a menos): os limites de páginas e os 5 segundos valem para a soma. Se não puder, grave cada lote e siga. Antes da análise, releia o que está gravado, não a conversa. Se a conversa encher, peça para a pessoa copiar o prompt de novo no app e colar em uma conversa nova.`
 
 const RESPONSE = `RESPOSTA NO FIM (gravada em analise.md, na pasta local, porque o app ainda não aceita as respostas)
 - Primeiro, as respostas das perguntas centrais, cada uma em até duas frases, com mercado (Brasil, exterior ou os dois), certeza e tamanho da amostra.
@@ -165,20 +165,24 @@ function buildCollectionPath({ apiUrl, projectId, collection }: InstagramPromptI
 function describeBlockRecording(input: InstagramPromptInput) {
   const path = buildCollectionPath(input)
   const example = buildInstagramSessionExample({
-    collectionStartedAt: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
+    collectionStartedAt: EXAMPLE_DATE,
     session: 1,
     firstPage: 1,
   })
 
+  const idNote = input.collection
+    ? ''
+    : '\n{id da coleta}, nos endereços abaixo, é o id devolvido na abertura da coleta.'
+
   return `PRIMEIRO: SE HOUVER BLOCO DA ETAPA 1 COLADO, GRAVE-O
-O Grok normalmente grava direto no app. Só quando ele não alcançou o app a pessoa cola no fim deste texto um ou mais BLOCO DA ETAPA 1. Antes de qualquer leitura:
+O Grok normalmente grava direto no app. Só quando ele não alcançou o app a pessoa cola no fim deste texto um ou mais BLOCO DA ETAPA 1. Antes de qualquer leitura:${idNote}
 - Bloco sem a linha FIM, ou com menos linhas de registro que o TOTAL DE REGISTROS, está cortado: peça para a pessoa colar de novo. Não complete de memória.
 - Um bloco é uma sessão: PUT ${path}/steps/1/sessions/{número da sessão escrito no bloco}, com o corpo em JSON. collectionStartedAt é a data da linha "coleta:" do bloco.
 - Sessão que o app já tem não se reenvia com outro valor: resposta 409 por valor divergente significa que o gravado vale.
-- CONTA vira registro profile, HASHTAG vira hashtag, LINK, MARCACAO e ITEM viram link, VIDEO preenche openedVideo do link dele, NÃO MEDIDO vai em notMeasured, AVISO em notice e FALTA em missing. Cada página citada em pg entra em pages, com place "instagram".
+- CONTA vira registro profile, HASHTAG vira hashtag, LINK, MARCACAO e ITEM viram link, VIDEO preenche openedVideo do link dele, NÃO MEDIDO vai em notMeasured, AVISO em notice e FALTA em missing. Cada linha PAGINA entra em pages, com number (o pg), url (o link) e place "instagram".
 - Ids das marcas para competitorId: GET ${buildInstagramCompetitorsUrl(input)}. Conta confirmada leva competitorId e confirmationEvidence; o @ vai sem o @.
 - Números viram inteiros (129K vira 129000; 8.210 vira 8210; 1,2 mi vira 1200000). recordCount é o número de itens de records, e end é true.
-Exemplo do corpo de uma sessão da etapa 1 (só o formato: os valores são inventados):
+Exemplo do corpo de uma sessão da etapa 1 (só o formato: os valores são inventados, não os envie nem os copie):
 ${JSON.stringify(example, null, 2)}`
 }
 
@@ -186,7 +190,7 @@ function describeSessionRecording(input: InstagramPromptInput) {
   const path = buildCollectionPath(input)
   const { session, page } = nextPosition(input.collection)
   const example = buildInstagramClaudeSessionExample({
-    collectionStartedAt: input.collection?.progress.startedAt ?? EXAMPLE_DATE,
+    collectionStartedAt: EXAMPLE_DATE,
     session,
     firstPage: page,
   })
@@ -199,7 +203,7 @@ PUT ${path}/steps/2/sessions/${session}, ao fim de cada lote e antes de parar. U
 - missing: o que ainda falta ler, com part e reason. Lista vazia quando não faltar leitura.
 - records fica vazio, salvo conta trocada ou corrigida (registro profile, como no exemplo da etapa 1).
 - collectionStartedAt é o startedAt da coleta; step é 2; readAt é a data e a hora, com o fuso.
-Exemplo do corpo (só o formato: os valores são inventados, não os envie):
+Exemplo do corpo (só o formato: os valores são inventados, não os envie nem os copie):
 ${JSON.stringify(example, null, 2)}`
 }
 

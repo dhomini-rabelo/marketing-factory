@@ -33,7 +33,7 @@ export function buildInstagramSessionExample({
       source: 'meetingnotes',
       position: 1,
       format: 'video',
-      link: 'https://www.instagram.com/reel/EXEMPLO0001/',
+      link: 'https://www.instagram.com/reel/CODIGO-DE-EXEMPLO/',
       videoTabViews: null,
       videoTabViewsReason: 'a página de hashtag não mostra visualizações',
       openedVideo: {
@@ -53,7 +53,7 @@ export function buildInstagramSessionExample({
       source: 'conta_de_exemplo',
       position: 1,
       format: 'video',
-      link: 'https://www.instagram.com/reel/EXEMPLO0002/',
+      link: 'https://www.instagram.com/reel/CODIGO-DE-EXEMPLO/',
       videoTabViews: 129000,
       videoTabViewsReason: null,
       openedVideo: null,

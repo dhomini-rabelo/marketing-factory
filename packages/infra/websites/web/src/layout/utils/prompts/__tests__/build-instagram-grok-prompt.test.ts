@@ -122,11 +122,19 @@ describe('instagram grok prompt', () => {
   it('carries the example body of the session', () => {
     const prompt = buildInstagramGrokPrompt({ ...input, collection })
     const example = buildInstagramSessionExample({
-      collectionStartedAt: '2026-01-02',
+      collectionStartedAt: '2000-01-01',
       session: 3,
       firstPage: 48,
     })
 
     expect(prompt).toContain(JSON.stringify(example, null, 2))
+  })
+
+  it('keeps a page line in the block and an empty list when nothing is missing', () => {
+    const prompt = buildInstagramGrokPrompt({ ...input, collection })
+
+    expect(prompt).toContain('PAGINA | pg=número | link=...')
+    expect(prompt).toContain('Lista vazia quando não faltar leitura')
+    expect(prompt).toContain('grave no app o que ainda não estiver lá')
   })
 })

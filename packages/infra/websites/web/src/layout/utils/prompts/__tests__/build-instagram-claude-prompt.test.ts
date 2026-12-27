@@ -142,16 +142,27 @@ describe('instagram claude prompt', () => {
     expect(prompt).not.toContain(unlinkedTitle)
   })
 
+  it('turns the page lines into pages and asks the helpers for the pages they opened', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain('Cada linha PAGINA entra em pages')
+    expect(prompt).toContain('a lista das páginas que ele abriu')
+    expect(prompt).not.toContain('é o id devolvido na abertura')
+    expect(buildInstagramClaudePrompt({ ...input, collection: null })).toContain(
+      '{id da coleta}, nos endereços abaixo, é o id devolvido na abertura da coleta.',
+    )
+  })
+
   it('shows the example bodies of the block, the session and the post', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
     const examples = [
       buildInstagramSessionExample({
-        collectionStartedAt: '2026-01-02',
+        collectionStartedAt: '2000-01-01',
         session: 1,
         firstPage: 1,
       }),
       buildInstagramClaudeSessionExample({
-        collectionStartedAt: '2026-01-02',
+        collectionStartedAt: '2000-01-01',
         session: 3,
         firstPage: 101,
       }),

@@ -16,7 +16,7 @@ export function buildInstagramClaudeSessionExample({
       { number: firstPage, url: 'https://example.com/pricing', place: 'external' },
       {
         number: firstPage + 1,
-        url: 'https://www.instagram.com/reel/EXEMPLO0003/embed/captioned/',
+        url: 'https://www.instagram.com/reel/CODIGO-DE-EXEMPLO/embed/captioned/',
         place: 'instagram',
       },
     ],
@@ -31,7 +31,7 @@ export function buildInstagramClaudeSessionExample({
 
 export function buildInstagramPostExample({ readDate }: { readDate: string }) {
   return {
-    link: 'https://www.instagram.com/reel/EXEMPLO0003/',
+    link: 'https://www.instagram.com/reel/CODIGO-DE-EXEMPLO/',
     readAt: `${readDate}T10:05:00-03:00`,
     account: 'conta_de_exemplo',
     accountType: 'creator',

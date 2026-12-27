@@ -29,10 +29,10 @@ describe('instagram claude prompt examples', () => {
     const example = buildInstagramPostExample({ readDate: '2026-01-02' })
 
     const delivery = instagramPostDeliverySchema.parse(example)
-    const code = readPostCode(delivery.link)?.code ?? ''
+    const code = 'CODE0000001'
     const post = buildInstagramPost({ collectionId: createID('collection'), code, delivery })
 
-    expect(code).not.toBe('')
+    expect(readPostCode(delivery.link)).toBeNull()
     expect(() =>
       validateInstagramPost({
         post,

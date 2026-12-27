@@ -86,6 +86,13 @@ export enum InstagramLinkOrigin {
   TAGGED = 'tagged',
 }
 
+export enum InstagramSelectionReason {
+  FIRST_VIDEOS_OF_HASHTAG = 'first-videos-of-hashtag',
+  MOST_VIEWED_OF_CREATOR = 'most-viewed-of-creator',
+  RECENT_OF_COMPETITOR = 'recent-of-competitor',
+  TAGGED_COMPETITOR = 'tagged-competitor',
+}
+
 export enum InstagramHashtagStatus {
   APPROVED = 'approved',
   REJECTED = 'rejected',
@@ -197,9 +204,16 @@ export type InstagramUnmeasuredEntry = {
   session: number
 }
 
+export type InstagramPostSelectionReason = {
+  topic: InstagramTopic | null
+  origin: InstagramLinkOrigin
+  source: string
+  reason: InstagramSelectionReason
+}
+
 export type InstagramSelectedPost = {
   code: string
-  reasons: string[]
+  reasons: InstagramPostSelectionReason[]
 }
 
 export type InstagramCollectedLinks = {
