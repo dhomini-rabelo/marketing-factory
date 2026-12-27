@@ -4,7 +4,7 @@ import { PostFiltersBar } from '@/pages/instagram/components/post-library/post-f
 import { ThemeOverview } from '@/pages/instagram/components/post-library/theme-overview'
 import { Section } from '@/pages/instagram/components/section'
 import { usePostLibrary } from '@/pages/instagram/contexts/post-library-context'
-import { formatDate } from '@/pages/instagram/utils/format'
+import { formatAmount, formatDate } from '@/pages/instagram/utils/format'
 import { countLibrary } from '@/pages/instagram/utils/library-counts'
 import { INITIAL_SELECTION, isSelectionChanged } from '@/pages/instagram/utils/post-filters'
 
@@ -14,7 +14,8 @@ export function PostLibraryContent() {
   const isFiltering = isSelectionChanged(selection)
   const counts = countLibrary(library)
   const readUntil = counts.latestReadAt ? `, lidos até ${formatDate(counts.latestReadAt)}` : ''
-  const note = `${counts.posts} posts reais em ${counts.themesWithPosts} de ${counts.themes} temas${readUntil}`
+  const posts = formatAmount({ value: counts.posts, singular: 'post real', plural: 'posts reais' })
+  const note = `${posts} em ${counts.themesWithPosts} de ${counts.themes} temas${readUntil}`
 
   return (
     <Section title="Acervo de posts por tema" note={note}>
