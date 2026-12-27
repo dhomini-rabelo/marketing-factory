@@ -90,6 +90,25 @@ describe('instagram grok prompt', () => {
     }
   })
 
+  it('asks again about a saved profile that is not linked to a brand', () => {
+    const profile = {
+      handle: 'otter.ai',
+      competitorId: null,
+      confirmationEvidence: null,
+      language: null,
+      followers: null,
+      followersReadAt: null,
+      followersSource: null,
+      notMeasured: {},
+    }
+    const prompt = buildInstagramGrokPrompt({
+      ...input,
+      collection: { ...collection, links: { ...collection.links, profiles: [profile] } },
+    })
+
+    expect(prompt).toMatch(/Contas a confirmar: [^\n]*@otter\.ai/)
+  })
+
   it('reads one session per conversation and asks for a new one', () => {
     const prompt = buildInstagramGrokPrompt({ ...input, collection })
 

@@ -332,10 +332,7 @@ function sourcesOf(links: InstagramLink[], origin: InstagramLinkOrigin) {
 
 export function summarizeInstagramReadings({ links }: InstagramPromptCollection) {
   const candidates = INSTAGRAM_ACCOUNT_CANDIDATES.map(({ handle }) => handle)
-  const confirmedAccounts = links.profiles.filter(
-    ({ handle, competitorId }) =>
-      competitorId !== null || candidates.includes(normalizeName(handle)),
-  )
+  const confirmedAccounts = links.profiles.filter(({ competitorId }) => competitorId !== null)
   const brands = new Set([
     ...candidates,
     ...confirmedAccounts.map(({ handle }) => normalizeName(handle)),
@@ -365,6 +362,18 @@ export function summarizeInstagramReadings({ links }: InstagramPromptCollection)
       (handle) => !brands.has(handle) && !videoTabs.includes(handle),
     ),
   }
+}
+
+export function listUnlinkedInstagramAccounts(collection: InstagramPromptCollection | null) {
+  const confirmed = collection
+    ? summarizeInstagramReadings(collection).confirmedAccounts.map(({ handle }) =>
+        normalizeName(handle),
+      )
+    : []
+
+  return INSTAGRAM_ACCOUNT_CANDIDATES.map(({ handle }) => handle).filter(
+    (handle) => !confirmed.includes(handle),
+  )
 }
 
 function listOf(values: string[]) {

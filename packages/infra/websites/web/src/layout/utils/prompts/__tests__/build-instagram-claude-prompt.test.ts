@@ -8,7 +8,10 @@ import {
   buildInstagramClaudeSessionExample,
   buildInstagramPostExample,
 } from '@/layout/utils/prompts/instagram-claude-example'
-import type { InstagramPromptCollection } from '@/layout/utils/prompts/instagram-prompt-text'
+import {
+  INSTAGRAM_ACCOUNT_CANDIDATES,
+  type InstagramPromptCollection,
+} from '@/layout/utils/prompts/instagram-prompt-text'
 import { buildInstagramSessionExample } from '@/layout/utils/prompts/instagram-session-example'
 import { RESEARCH_CHAPTERS } from '@/pages/instagram/utils/research-questions'
 import { describe, expect, it } from 'vitest'
@@ -93,6 +96,50 @@ describe('instagram claude prompt', () => {
     for (const text of unfilled) {
       expect(prompt).not.toContain(text)
     }
+  })
+
+  const approved = 'contas e hashtags já foram aprovadas na etapa 1'
+  const unlinkedTitle = 'CONTAS SEM CONFIRMAÇÃO NO APP (falta a etapa 1): '
+
+  function linkedProfiles(handles: string[]) {
+    return handles.map((handle) => ({
+      handle,
+      competitorId: 'competitor-1',
+      confirmationEvidence: 'a bio aponta para o site oficial',
+      language: null,
+      followers: null,
+      followersReadAt: null,
+      followersSource: null,
+      notMeasured: {},
+    }))
+  }
+
+  it('lists the accounts without a brand and does not call them approved', () => {
+    const profiles = [
+      ...linkedProfiles(['tldv.io']),
+      { ...linkedProfiles(['otter.ai'])[0], competitorId: null },
+    ]
+    const prompt = buildInstagramClaudePrompt({
+      ...input,
+      collection: { progress, links: { ...collection.links, profiles } },
+    })
+
+    expect(prompt).toContain(
+      `${unlinkedTitle}@tldv.io_brasil, @firefliesai, @otter.ai, @fathomdotvideo, @meetgeek.ai, @tactiqhq.`,
+    )
+    expect(prompt).toContain('não faça a parte B nem os posts e comentários da parte D')
+    expect(prompt).not.toContain(approved)
+  })
+
+  it('says accounts and hashtags were approved only when the seven accounts have a brand', () => {
+    const profiles = linkedProfiles(INSTAGRAM_ACCOUNT_CANDIDATES.map(({ handle }) => handle))
+    const prompt = buildInstagramClaudePrompt({
+      ...input,
+      collection: { progress, links: { ...collection.links, profiles } },
+    })
+
+    expect(prompt).toContain(approved)
+    expect(prompt).not.toContain(unlinkedTitle)
   })
 
   it('shows the example bodies of the block, the session and the post', () => {

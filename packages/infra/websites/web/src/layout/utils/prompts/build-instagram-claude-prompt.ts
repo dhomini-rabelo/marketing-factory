@@ -6,6 +6,7 @@ import {
   buildInstagramCompetitorsUrl,
   buildInstagramReadSoFar,
   buildInstagramRemainingLimits,
+  listUnlinkedInstagramAccounts,
   buildInstagramThemes,
   INSTAGRAM_CONTENT_RULES,
   INSTAGRAM_CONTEXT,
@@ -37,9 +38,7 @@ const LIMITS = `LIMITES DESTA ETAPA (na coleta inteira, somando as conversas)
 - Nunca faça login nem use a conta de ninguém no Instagram. Pare de abrir o Instagram no primeiro pedido de login, verificação ou aviso de limite, sem contornar: o que foi lido fica gravado, o texto do aviso vai em notice e a parte A pode seguir.
 - Só leia. Não curta, não comente, não siga, não mande mensagem, não salve e não publique nada.`
 
-const WORK_ORDER = `ORDEM DO TRABALHO
-Faça as partes em sequência, sem parar para pedir aprovação: contas e hashtags já foram aprovadas na etapa 1. Pule o que já está gravado.
-Quais links ler: GET do endereço da coleta seguido de /links devolve, em selected, os códigos já escolhidos pela regra (5 primeiros vídeos de cada hashtag, 3 mais vistos de cada criador, 12 recentes de cada marca e até 48 das marcações). Leia esses, sem trocar pelos que parecem melhores; o endereço de cada um está em links, pelo code. Não se sabe como o Instagram ordena uma grade: não chame esses posts de "os melhores do tema".
+const WORK_ORDER = `Quais links ler: GET do endereço da coleta seguido de /links devolve, em selected, os códigos já escolhidos pela regra (5 primeiros vídeos de cada hashtag, 3 mais vistos de cada criador, 12 recentes de cada marca e até 48 das marcações). Leia esses, sem trocar pelos que parecem melhores; o endereço de cada um está em links, pelo code. Não se sabe como o Instagram ordena uma grade: não chame esses posts de "os melhores do tema".
 
 A. Fora do Instagram (até ${INSTAGRAM_PAGE_LIMITS.external} páginas), antes do resto, porque as promessas e os motivos dos clientes orientam a leitura dos posts. Compare o Instagram que o site de cada marca mostra com a conta confirmada. Se forem diferentes, avise a pessoa, deixe essa conta para o fim e siga com as outras. Se a pessoa mantiver a conta, leia-a no fim; se trocar, grave a certa como perfil e registre em notMeasured "conta trocada; falta o Grok ler"; sem resposta, "conta não confirmada".
 B. Perfis das sete contas (14 páginas): instagram.com/{conta}/embed/ (cerca de 6 posts, com data, curtidas, comentários, legenda, coautores e aviso de parceria paga) e o perfil comum, para os posts, a bio, o link e os nomes dos destaques, se aparecerem sem login. São os 12 posts mais recentes de cada conta, dos últimos 6 meses; se o perfil público mostrar menos de 12, complete com os vídeos mais recentes da aba que o Grok leu.
@@ -98,6 +97,19 @@ const RESPONSE = `RESPOSTA NO FIM (gravada em analise.md, na pasta local, porque
 - Depois, por capítulo e por pergunta: resposta, certeza, evidência com links, amostra e o que não deu para saber, com o motivo. Não entregue resposta sem certeza e sem evidência.
 - Pergunta sem dado vai como "não respondida": diga o motivo, que leitura a responde e em que etapa. Não ponha número de exemplo.
 - Por fim: o que falta ler, por conta, criadores, categoria e fontes, e se quem completa é o Claude ou o Grok; páginas e vídeos usados de cada limite.`
+
+function describeWorkOrder(collection: InstagramPromptCollection | null) {
+  const unlinked = listUnlinkedInstagramAccounts(collection)
+  const isEveryAccountLinked = unlinked.length === 0
+  const opening = isEveryAccountLinked
+    ? 'Faça as partes em sequência, sem parar para pedir aprovação: contas e hashtags já foram aprovadas na etapa 1. Pule o que já está gravado.'
+    : `Faça as partes em sequência, sem parar para pedir aprovação. Pule o que já está gravado.
+CONTAS SEM CONFIRMAÇÃO NO APP (falta a etapa 1): ${unlinked.map((handle) => `@${handle}`).join(', ')}. Sai desta lista a conta que um bloco colado confirmar e você gravar com competitorId, e a da marca que o app já tiver confirmado com outro @. Para as que ficarem: não faça a parte B nem os posts e comentários da parte D, avise a pessoa que falta a etapa 1 e siga com o resto.`
+
+  return `ORDEM DO TRABALHO
+${opening}
+${WORK_ORDER}`
+}
 
 function describeQuestions() {
   const chapters = RESEARCH_CHAPTERS.map(({ label, questions }) =>
@@ -236,7 +248,7 @@ O que o Grok leu na etapa 1 está gravado no app. Se ele entregou em texto, os b
     describeBlockRecording(input),
     describeFolder(collection),
     describeQuestions(),
-    WORK_ORDER,
+    describeWorkOrder(collection),
     EXTERNAL_READING,
     VIDEO_READING,
     INSTAGRAM_VALUE_RULES,

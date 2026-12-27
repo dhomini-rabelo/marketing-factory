@@ -7,7 +7,6 @@ import {
   buildInstagramReadSoFar,
   buildInstagramRemainingLimits,
   buildInstagramThemes,
-  INSTAGRAM_ACCOUNT_CANDIDATES,
   INSTAGRAM_CONTENT_RULES,
   INSTAGRAM_CONTEXT,
   INSTAGRAM_HASHTAGS,
@@ -16,6 +15,7 @@ import {
   INSTAGRAM_PERSONAL_DATA_RULES,
   INSTAGRAM_RESERVE_HASHTAGS,
   INSTAGRAM_VALUE_RULES,
+  listUnlinkedInstagramAccounts,
   summarizeInstagramReadings,
   type InstagramPromptCollection,
   type InstagramPromptInput,
@@ -92,13 +92,8 @@ A próxima sessão é a ${session} e a próxima página da coleta é a de númer
 
 function describeApproval(collection: InstagramPromptCollection | null) {
   const readings = collection ? summarizeInstagramReadings(collection) : null
-  const confirmed = readings?.confirmedAccounts.map(({ handle }) =>
-    handle.replace(/^@/, '').toLowerCase(),
-  )
   const decided = collection?.links.hashtags.map(({ tag }) => tag.replace(/^#/, '').toLowerCase())
-  const pendingAccounts = INSTAGRAM_ACCOUNT_CANDIDATES.map(({ handle }) => handle).filter(
-    (handle) => !confirmed?.includes(handle),
-  )
+  const pendingAccounts = listUnlinkedInstagramAccounts(collection)
   const pendingHashtags = [...INSTAGRAM_HASHTAGS, ...INSTAGRAM_RESERVE_HASHTAGS].filter(
     (tag) => !decided?.includes(tag),
   )
