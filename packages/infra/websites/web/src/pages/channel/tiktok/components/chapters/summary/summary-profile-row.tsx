@@ -1,18 +1,20 @@
 import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
 import { SummaryMeasuredCells } from '@/pages/channel/tiktok/components/chapters/summary/summary-measured-cells'
 import { SummaryReadPeriod } from '@/pages/channel/tiktok/components/chapters/summary/summary-read-period'
+import { SummaryUgcCell } from '@/pages/channel/tiktok/components/chapters/summary/summary-ugc-cell'
 import {
   describeMissingPosts,
   describeSample,
 } from '@/pages/channel/tiktok/components/chapters/summary/utils/describe-profile-cells'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
+import type { BrandUgc } from '@/pages/channel/tiktok/utils/brand-ugc'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 
 const UNMEASURED_COLUMNS = 6
 
-type SummaryProfileRowProps = { brand: BrandReading; showsReadPeriod: boolean }
+type SummaryProfileRowProps = { brand: BrandReading; ugc: BrandUgc; showsReadPeriod: boolean }
 
-export function SummaryProfileRow({ brand, showsReadPeriod }: SummaryProfileRowProps) {
+export function SummaryProfileRow({ brand, ugc, showsReadPeriod }: SummaryProfileRowProps) {
   const { profile, measured } = brand
 
   return (
@@ -33,7 +35,7 @@ export function SummaryProfileRow({ brand, showsReadPeriod }: SummaryProfileRowP
           {describeMissingPosts(brand)}
         </td>
       )}
-      <td className="py-2 pr-2">não coletado</td>
+      <SummaryUgcCell ugc={ugc} />
       <td className="py-2 pr-2">
         {describeSample(brand)}
         {showsReadPeriod && measured && <SummaryReadPeriod measured={measured} />}

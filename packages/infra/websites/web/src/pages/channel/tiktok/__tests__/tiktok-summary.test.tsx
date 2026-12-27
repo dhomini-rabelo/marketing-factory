@@ -4,15 +4,20 @@ import { describe, expect, it, vi } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
   TiktokAccountConfirmation,
+  TiktokBrandMentionAnswer,
   TiktokQueryStatus,
   type TiktokPagesStudy,
+  type TiktokPost,
   type TiktokRoundData,
 } from '@/api/models/tiktok-round-data'
 import { makeMeasuredPages } from '@/pages/channel/tiktok/__tests__/measured-pages'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import {
   makeTiktokAnnotationEvidence,
+  makeTiktokPost,
   makeTiktokRoundData,
+  makeTiktokVideoSearch,
+  makeVideoId,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { SummarySection } from '@/pages/channel/tiktok/components/chapters/summary/summary-section'
 
@@ -220,6 +225,34 @@ function unconfirm(study: TiktokPagesStudy, item: number): TiktokPagesStudy {
   }
 }
 
+type FoundInSearch = { brand: string; videos: TiktokPost[] }
+
+function makeFoundVideo(sequence: number, account: string, brand: string): TiktokPost {
+  return makeTiktokPost({
+    videoId: makeVideoId('2026-12-01T12:00:00Z', sequence),
+    account,
+    seenIn: [7],
+    brandMentions: [{ brand, about: TiktokBrandMentionAnswer.YES, reason: `Cita a ${brand}` }],
+  })
+}
+
+function makeSearchedData(found: FoundInSearch[]): Partial<TiktokRoundData> {
+  const study = makeMeasuredPages()
+
+  return makeMeasuredData({
+    ...study,
+    posts: [...study.posts, ...found.flatMap(({ videos }) => videos)],
+    searches: found.map(({ brand, videos }, position) =>
+      makeTiktokVideoSearch({
+        brand,
+        term: brand,
+        item: 7 + position,
+        videoIds: videos.map((video) => video.videoId),
+      }),
+    ),
+  })
+}
+
 function findRow(brand: string): HTMLElement {
   return screen.getByRole('rowheader', { name: new RegExp(`^${brand}`) }).closest('tr') as HTMLElement
 }
@@ -253,6 +286,53 @@ describe('brands side by side in the summary', () => {
     ])
     expect(readCells('Otter')[0]).toBe('sem dado')
     expect(readCells('Otter')[6]).toBe('não coletado')
+  })
+
+  it('counts the videos of others found for each brand and the accounts that posted them', () => {
+    renderTiktokRound(<SummarySection />, {
+      data: makeSearchedData([
+        {
+          brand: 'tl;dv',
+          videos: [
+            makeFoundVideo(1, 'ana.cria', 'tl;dv'),
+            makeFoundVideo(2, 'ana.cria', 'tl;dv'),
+            makeFoundVideo(3, 'bruno.cria', 'tl;dv'),
+            makeFoundVideo(4, 'tldv.io', 'tl;dv'),
+          ],
+        },
+        { brand: 'Fathom', videos: [makeFoundVideo(5, 'ana.cria', 'Fathom')] },
+      ]),
+    })
+
+    expect(readCells('tl;dv')[6]).toBe('pelo menos 3de 2 contas')
+    expect(readCells('Fathom')[1]).toBe('pelo menos 1de 1 conta')
+  })
+
+  it('tells apart a brand found by other searches, one without videos and one not searched', () => {
+    renderTiktokRound(<SummarySection />, {
+      data: makeSearchedData([
+        { brand: 'Otter', videos: [makeFoundVideo(1, 'ana.cria', 'Tactiq')] },
+      ]),
+    })
+
+    expect(readCells('Tactiq')[6]).toBe('pelo menos 1de 1 contaachados nas buscas de outras marcas')
+    expect(readCells('Otter')[6]).toBe('nenhum achado')
+    expect(readCells('Fireflies')[6]).toBe('não coletado')
+  })
+
+  it('explains the videos of others only when a brand was searched', () => {
+    const note =
+      'Vídeos de terceiros são os publicados por outras pessoas sobre a marca, achados nas buscas salvas. O número soma Brasil, exterior e país não confirmado, que aparecem separados em Criadores.'
+    const { unmount } = renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    expect(document.getElementById('resumo-marcas')).not.toHaveTextContent(note)
+
+    unmount()
+    renderTiktokRound(<SummarySection />, {
+      data: makeSearchedData([{ brand: 'Otter', videos: [] }]),
+    })
+
+    expect(document.getElementById('resumo-marcas')).toHaveTextContent(note)
   })
 
   it('says how many brands posted almost every week and what the sample covers', () => {
