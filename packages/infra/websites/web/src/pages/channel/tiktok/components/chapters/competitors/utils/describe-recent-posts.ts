@@ -1,3 +1,4 @@
+import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 import { formatCount, formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 
@@ -6,10 +7,10 @@ type RecentCount = { brand: string; count: number }
 const OPENING = 'Nas últimas 12 semanas'
 
 function listRecentCounts(brands: BrandReading[]): RecentCount[] {
-  return brands.flatMap(({ brand, measured }) => {
-    const count = measured?.rhythm.last84Days.count ?? null
+  return brands.flatMap((reading) => {
+    const count = reading.measured?.rhythm.last84Days.count ?? null
 
-    return count === null ? [] : [{ brand, count }]
+    return count === null ? [] : [{ brand: nameBrand(reading), count }]
   })
 }
 

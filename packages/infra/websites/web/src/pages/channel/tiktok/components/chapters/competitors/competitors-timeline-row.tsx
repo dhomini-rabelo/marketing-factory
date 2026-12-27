@@ -1,5 +1,5 @@
-import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
 import { CompetitorsWeekBars } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-week-bars'
+import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
 import type { TimelineRow } from '@/pages/channel/tiktok/components/chapters/competitors/utils/timeline-rows'
 import { describeUnmeasured, UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatCount } from '@/pages/channel/tiktok/utils/number-format'
@@ -23,7 +23,7 @@ export function CompetitorsTimelineRow({ row, highestCount }: CompetitorsTimelin
     <li className="grid grid-cols-[96px_minmax(0,1fr)_72px] items-end gap-2">
       <span className="grid text-[13px] font-bold">
         {brand.brand}
-        {brand.profile?.confirmation === TiktokAccountConfirmation.UNCONFIRMED && (
+        {isUnconfirmedAccount(brand) && (
           <span className="text-[11.5px] font-bold text-ink-2">{UNCONFIRMED_ACCOUNT}</span>
         )}
       </span>

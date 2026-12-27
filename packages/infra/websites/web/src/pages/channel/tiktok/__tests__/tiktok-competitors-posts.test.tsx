@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
-import type { TiktokPagesStudy } from '@/api/models/tiktok-round-data'
+import { TiktokAccountConfirmation, type TiktokPagesStudy } from '@/api/models/tiktok-round-data'
 import { makeMeasuredPages } from '@/pages/channel/tiktok/__tests__/measured-pages'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { CompetitorsSection } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-section'
@@ -110,11 +110,26 @@ describe('competitors posts week by week', () => {
     ],
     [['tl;dv', 'Fathom'], 'Nas últimas 12 semanas a tl;dv postou 24 vídeos.'],
     [['MeetGeek', 'Tactiq'], 'Nas últimas 12 semanas, nenhuma das 2 contas lidas no período postou.'],
-    [['MeetGeek'], 'Nas últimas 12 semanas a MeetGeek não postou.'],
+    [['MeetGeek'], 'Nas últimas 12 semanas a MeetGeek (conta não confirmada) não postou.'],
   ])('writes the sentence for %j', (brands, sentence) => {
     renderChapter(makePagesOf(...brands))
 
     expect(screen.getByText(sentence)).toBeInTheDocument()
+  })
+
+  it('warns beside the name of the leader of the period when its account was not confirmed', () => {
+    const { profiles, posts } = makePagesOf('tl;dv')
+
+    renderChapter(
+      makeMeasuredPages({
+        profiles: [{ ...profiles[0], confirmation: TiktokAccountConfirmation.UNCONFIRMED }],
+        posts,
+      }),
+    )
+
+    expect(
+      screen.getByText('Nas últimas 12 semanas a tl;dv (conta não confirmada) postou 24 vídeos.'),
+    ).toBeInTheDocument()
   })
 
   it('claims no count and no scale when the period of no account was read', () => {
