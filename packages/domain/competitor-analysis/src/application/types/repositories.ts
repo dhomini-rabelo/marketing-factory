@@ -2,6 +2,7 @@ import type { ChannelAnalysisRepository } from '@domain/competitor-analysis/appl
 import type { CompetitorRepository } from '@domain/competitor-analysis/application/repositories/competitor'
 import type { InstagramCollectionRepository } from '@domain/competitor-analysis/application/repositories/instagram-collection'
 import type { InstagramCreatorRepository } from '@domain/competitor-analysis/application/repositories/instagram-creator'
+import type { InstagramExternalPageRepository } from '@domain/competitor-analysis/application/repositories/instagram-external-page'
 import type { InstagramPostRepository } from '@domain/competitor-analysis/application/repositories/instagram-post'
 import type { InstagramSessionRepository } from '@domain/competitor-analysis/application/repositories/instagram-session'
 import type { LinkedinAnalysisRepository } from '@domain/competitor-analysis/application/repositories/linkedin-analysis'
@@ -15,6 +16,7 @@ export type CompetitorAnalysisRepos = {
   competitor: CompetitorRepository
   instagramCollection: InstagramCollectionRepository
   instagramCreator: InstagramCreatorRepository
+  instagramExternalPage: InstagramExternalPageRepository
   instagramPost: InstagramPostRepository
   instagramSession: InstagramSessionRepository
   linkedinAnalysis: LinkedinAnalysisRepository
