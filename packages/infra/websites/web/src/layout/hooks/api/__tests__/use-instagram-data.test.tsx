@@ -6,6 +6,8 @@ import { mockApi } from '@/__tests__/utils/mock-api'
 import { createQueryClient } from '@/core/query-client'
 import { useInstagramCollectionData } from '@/layout/hooks/api/use-instagram-collection-data'
 import { useInstagramCollectionsData } from '@/layout/hooks/api/use-instagram-collections-data'
+import { useInstagramCreatorsData } from '@/layout/hooks/api/use-instagram-creators-data'
+import { useInstagramExternalPagesData } from '@/layout/hooks/api/use-instagram-external-pages-data'
 import { useInstagramLibraryData } from '@/layout/hooks/api/use-instagram-library-data'
 import { useInstagramLinksData } from '@/layout/hooks/api/use-instagram-links-data'
 import { useInstagramPostData } from '@/layout/hooks/api/use-instagram-post-data'
@@ -13,6 +15,8 @@ import {
   buildInstagramCollectedLinks,
   buildInstagramCollectionProgress,
   buildInstagramCollectionSummary,
+  buildInstagramCreators,
+  buildInstagramExternalPages,
   buildInstagramLibrary,
   buildInstagramPostDetail,
 } from '@/pages/instagram/utils/__tests__/instagram-factory'
@@ -41,6 +45,20 @@ const cases = [
     body: buildInstagramCollectedLinks(),
     data: buildInstagramCollectedLinks(),
     useData: (enabled: boolean) => useInstagramLinksData({ ...target, enabled }),
+  },
+  {
+    name: 'useInstagramCreatorsData',
+    path: `${collections}/c1/creators`,
+    body: buildInstagramCreators(),
+    data: buildInstagramCreators(),
+    useData: (enabled: boolean) => useInstagramCreatorsData({ ...target, enabled }),
+  },
+  {
+    name: 'useInstagramExternalPagesData',
+    path: `${collections}/c1/external-pages`,
+    body: buildInstagramExternalPages(),
+    data: buildInstagramExternalPages(),
+    useData: (enabled: boolean) => useInstagramExternalPagesData({ ...target, enabled }),
   },
   {
     name: 'useInstagramLibraryData',

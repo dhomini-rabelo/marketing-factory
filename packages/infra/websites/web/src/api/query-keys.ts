@@ -28,6 +28,10 @@ export const QUERY_KEYS = {
     ['projects', projectId, 'instagram', 'collections', collectionId, 'links'] as const,
   instagramLibrary: (projectId: string, collectionId: string) =>
     ['projects', projectId, 'instagram', 'collections', collectionId, 'library'] as const,
+  instagramCreators: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'creators'] as const,
+  instagramExternalPages: (projectId: string, collectionId: string) =>
+    ['projects', projectId, 'instagram', 'collections', collectionId, 'external-pages'] as const,
   instagramPost: (params: { projectId: string; collectionId: string; code: string }) =>
     [
       'projects',

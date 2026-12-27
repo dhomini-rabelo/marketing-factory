@@ -17,6 +17,7 @@ import {
   showHiddenAccounts,
   TIMES_NORMAL_MARK_LABELS,
   VIEWS_DIVERGENCE_NOTE,
+  WORD_BAIT_NOTE,
 } from './post-labels'
 
 export type DetailField = {
@@ -41,7 +42,7 @@ type ReadingFieldsInput = {
   codes: string[]
 }
 
-const SPEECH_ONLY_FOR_COMPETITORS = 'a fala só é guardada nas contas de concorrente'
+const SPEECH_SAVED_BEFORE_THE_FIELD = 'gravado antes de o app aceitar este campo'
 const SPEECH_NOT_DETECTED = 'fala não detectada'
 
 const ORIGIN_DESCRIPTIONS: Record<InstagramTopicOrigin, (source: string) => string> = {
@@ -78,7 +79,7 @@ function describeVideoTabNote(post: InstagramPostDetail): string | undefined {
 function describeSpeech(post: InstagramPostDetail): string {
   const { speech } = post.facts
   if (!speech) {
-    return describeMissing(post.notMeasured['facts.speech'] ?? SPEECH_ONLY_FOR_COMPETITORS)
+    return describeMissing(post.notMeasured['facts.speech'] ?? SPEECH_SAVED_BEFORE_THE_FIELD)
   }
   return speech.map(({ text }) => text).join(' ') || SPEECH_NOT_DETECTED
 }
@@ -161,6 +162,7 @@ export function listPageFields({ post, isCompetitorAccount }: PageFieldsInput): 
     {
       label: 'Comentários',
       value: describeValue({ post, field: 'facts.comments', value: facts.comments }),
+      note: facts.asksForWordComment ? WORD_BAIT_NOTE : undefined,
     },
     describeCaptionField({ post, isCompetitorAccount }),
     ...(isVideo(post) ? listVideoFields(post) : []),

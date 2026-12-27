@@ -44,6 +44,10 @@ export const API_ROUTES = {
       `/projects/${projectId}/channels/instagram/collections/${collectionId}/links`,
     library: (projectId: string, collectionId: string) =>
       `/projects/${projectId}/channels/instagram/collections/${collectionId}/library`,
+    creators: (projectId: string, collectionId: string) =>
+      `/projects/${projectId}/channels/instagram/collections/${collectionId}/creators`,
+    externalPages: (projectId: string, collectionId: string) =>
+      `/projects/${projectId}/channels/instagram/collections/${collectionId}/external-pages`,
     post: (params: { projectId: string; collectionId: string; code: string }) =>
       `/projects/${params.projectId}/channels/instagram/collections/${params.collectionId}/posts/${params.code}`,
   },

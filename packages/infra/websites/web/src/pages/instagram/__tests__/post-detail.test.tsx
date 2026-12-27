@@ -24,6 +24,8 @@ const PROJECT_ID = 'p1'
 const COLLECTION_ID = 'c1'
 const CODE = 'DhA4AwBBTsq'
 const LONG_CAPTION = `${'palavra '.repeat(60)}fim da legenda`
+const WORD_BAIT =
+  'pede para comentar uma palavra em troca de algo: os comentários não medem conversa'
 
 const libraryRoute = `GET ${API_ROUTES.instagram.library(PROJECT_ID, COLLECTION_ID)}`
 const linksRoute = `GET ${API_ROUTES.instagram.links(PROJECT_ID, COLLECTION_ID)}`
@@ -226,12 +228,57 @@ describe('PostDetail', () => {
     )
     expect(readField(page, 'Como começa')).toBe('não medido: o vídeo não veio')
     expect(readField(page, 'O que se diz')).toBe(
-      'não medido: a fala só é guardada nas contas de concorrente',
+      'não medido: gravado antes de o app aceitar este campo',
     )
     expect(readField(findReadingSection(), 'Estrutura do vídeo')).toBe(
       'não medido: o vídeo não veio',
     )
   })
+
+  it('shows the whole speech of an account that is not a competitor', async () => {
+    const speech = [
+      { startSeconds: 0, endSeconds: 2, text: 'Pare de anotar.' },
+      { startSeconds: 2, endSeconds: 5, text: 'Deixe a ferramenta gravar.' },
+    ]
+    mockLibrary(
+      buildInstagramPostDetail({ ...filledDetail, facts: { ...filledDetail.facts, speech } }),
+    )
+    renderLibrary()
+    await openFirstPost()
+
+    expect(readField(await findPageSection(), 'O que se diz')).toBe(
+      'Pare de anotar. Deixe a ferramenta gravar.',
+    )
+  })
+
+  it.each([
+    { asksForWordComment: true, hasNotice: true },
+    { asksForWordComment: false, hasNotice: false },
+    { asksForWordComment: null, hasNotice: false },
+  ])(
+    'warns on the row and on the comments field when asking for a word is $asksForWordComment',
+    async ({ asksForWordComment, hasNotice }) => {
+      const post = buildInstagramPost({ code: CODE, account: 'conta' })
+      mockApi({
+        [libraryRoute]: () => ({
+          body: { ...library, posts: [{ ...post, facts: { ...post.facts, asksForWordComment } }] },
+        }),
+        [linksRoute]: () => ({ body: buildInstagramCollectedLinks() }),
+        [postRoute]: () => ({
+          body: { ...filledDetail, facts: { ...filledDetail.facts, asksForWordComment } },
+        }),
+      })
+      renderLibrary()
+      const rows = await screen.findAllByRole('button', { name: 'abrir o post' })
+
+      expect(screen.queryAllByText(WORD_BAIT)).toHaveLength(hasNotice ? rows.length : 0)
+
+      await openFirstPost()
+      const page = await findPageSection()
+
+      expect(page.queryAllByText(WORD_BAIT)).toHaveLength(hasNotice ? 1 : 0)
+    },
+  )
 
   it('treats a text saved empty as not measured, with its reason', async () => {
     mockLibrary(

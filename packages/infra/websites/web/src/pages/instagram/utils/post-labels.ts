@@ -14,7 +14,7 @@ import {
   VIEWS_PER_FOLLOWER_REASON_LABELS,
 } from './reason-labels'
 
-export type LabeledPost = Omit<InstagramLibraryPost, 'topics'>
+export type LabeledPost = Omit<InstagramLibraryPost, 'topics' | 'readCommentsCount'>
 
 export type PostHeadline = {
   text: string
@@ -25,6 +25,8 @@ export type PostHeadline = {
 export const NOT_MEASURED = 'não medido'
 export const NOT_COMPARED = 'não comparado'
 export const VIEWS_DIVERGENCE_NOTE = 'os dois números não batem; não usado em comparações'
+export const WORD_BAIT_NOTE =
+  'pede para comentar uma palavra em troca de algo: os comentários não medem conversa'
 
 const CAPTION_LENGTH_LIMIT = 300
 const FIRST_SENTENCE_LENGTH_LIMIT = 200

@@ -3,6 +3,7 @@ import type { InstagramLibraryPost } from '@/api/models/instagram'
 import { PostDetail } from '@/pages/instagram/components/post-library/post-detail'
 import { PostHeadline } from '@/pages/instagram/components/post-library/post-headline'
 import { PostMetric } from '@/pages/instagram/components/post-library/post-metric'
+import { WordBaitNote } from '@/pages/instagram/components/post-library/word-bait-note'
 import { usePostLibrary } from '@/pages/instagram/contexts/post-library-context'
 import {
   describeAccount,
@@ -69,6 +70,7 @@ export function PostRow({ post }: PostRowProps) {
               {shownHypothesis}
             </p>
           )}
+          {post.facts.asksForWordComment && <WordBaitNote />}
           {isDivergent && (
             <p className="text-[11.5px] font-semibold text-attention">
               {describeDivergentLoginViews(post)}

@@ -3,6 +3,8 @@ import type {
   InstagramCollectedLinks,
   InstagramCollectionProgress,
   InstagramCollectionSummary,
+  InstagramCreators,
+  InstagramExternalPages,
   InstagramLibrary,
   InstagramPostDetail,
 } from '@/api/models/instagram'
@@ -39,6 +41,22 @@ export function getInstagramLibrary(
   collectionId: string,
 ): Promise<InstagramLibrary> {
   return apiFetch<InstagramLibrary>(API_ROUTES.instagram.library(projectId, collectionId))
+}
+
+export function getInstagramCreators(
+  projectId: string,
+  collectionId: string,
+): Promise<InstagramCreators> {
+  return apiFetch<InstagramCreators>(API_ROUTES.instagram.creators(projectId, collectionId))
+}
+
+export function getInstagramExternalPages(
+  projectId: string,
+  collectionId: string,
+): Promise<InstagramExternalPages> {
+  return apiFetch<InstagramExternalPages>(
+    API_ROUTES.instagram.externalPages(projectId, collectionId),
+  )
 }
 
 export function getInstagramPost(params: {

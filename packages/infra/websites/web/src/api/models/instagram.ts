@@ -115,6 +115,72 @@ export enum InstagramCollectionStatus {
   PARTIAL = 'partial',
 }
 
+export enum InstagramCreatorArea {
+  SALES = 'sales',
+  PRODUCTIVITY = 'productivity',
+  CAREER = 'career',
+  TECHNOLOGY = 'technology',
+  OTHER = 'other',
+}
+
+export enum InstagramCreatorFoundThroughKind {
+  HASHTAG = 'hashtag',
+  TAGGED = 'tagged',
+  VIDEO_TAB = 'video-tab',
+  WEB_SEARCH = 'web-search',
+  EXTERNAL_LIST = 'external-list',
+}
+
+export enum InstagramCreatorConnectionKind {
+  TAG = 'tag',
+  JOINT_POST = 'joint-post',
+  PAID_PARTNERSHIP = 'paid-partnership',
+  COUPON = 'coupon',
+  DECLARED_IN_BIO = 'declared-in-bio',
+}
+
+export enum InstagramCreatorFollowersOrigin {
+  DELIVERY = 'delivery',
+  PROFILE = 'profile',
+  POST = 'post',
+}
+
+export enum InstagramCreatorVideoExclusion {
+  CHOSEN_FROM_VIDEO_TAB = 'chosen-from-video-tab',
+  NOT_FOUND_BY_HASHTAG_OR_TAGGED = 'not-found-by-hashtag-or-tagged',
+}
+
+export enum InstagramExternalPageKind {
+  BRAND_SITE = 'brand-site',
+  REVIEW = 'review',
+  CONVERSATION = 'conversation',
+  STUDY = 'study',
+  NEWS = 'news',
+  OFFICIAL_RULE = 'official-rule',
+  CREATOR_LIST = 'creator-list',
+  OTHER = 'other',
+}
+
+export enum InstagramExternalExcerptKind {
+  QUOTE = 'quote',
+  PARAPHRASE = 'paraphrase',
+}
+
+export enum InstagramExternalMarket {
+  BRAZIL = 'brazil',
+  ABROAD = 'abroad',
+  BOTH = 'both',
+}
+
+export enum InstagramCommentKind {
+  QUESTION = 'question',
+  USAGE = 'usage',
+  OBJECTION = 'objection',
+  PRAISE = 'praise',
+  JOKE_REACTION = 'joke-reaction',
+  SPAM = 'spam',
+}
+
 export type InstagramCollectionSummary = {
   id: string
   startedAt: string
@@ -284,6 +350,7 @@ export type InstagramLibraryPost = {
   publicPageViews: InstagramMeasuredNumber
   followers: InstagramMeasuredNumber & { source: string }
   videoTabViews: InstagramMeasuredNumber & { handle: string | null }
+  readCommentsCount: number | null
 }
 
 export type InstagramPostTopic = {
@@ -294,9 +361,29 @@ export type InstagramPostTopic = {
   source: string
 }
 
-export type InstagramPostDetail = Omit<InstagramLibraryPost, 'topics' | 'facts'> & {
+export type InstagramComment = {
+  number: number
+  text: string
+  kind: InstagramCommentKind
+  subject: string | null
+  toolMentioned: string | null
+}
+
+export type InstagramCommentReading = {
+  readAt: string
+  comments: InstagramComment[] | null
+  readCount: number | null
+  totalCount: number | null
+  notMeasured: Record<string, string>
+}
+
+export type InstagramPostDetail = Omit<
+  InstagramLibraryPost,
+  'topics' | 'facts' | 'readCommentsCount'
+> & {
   topics: InstagramPostTopic[]
   facts: InstagramPostFacts & { speech: InstagramSpeechSegment[] | null }
+  commentReading: InstagramCommentReading | null
 }
 
 export type InstagramLanguageCount = {
@@ -322,4 +409,113 @@ export type InstagramLibrary = {
   topicOrder: InstagramTopic[]
   topics: InstagramTopicSummary[]
   posts: InstagramLibraryPost[]
+}
+
+export type InstagramCreatorFollowers = {
+  value: number
+  asPublished: string | null
+  readAt: string
+  sourceUrl: string | null
+  dateOnSource: string | null
+  isInstagramOnly: true
+  origin: InstagramCreatorFollowersOrigin
+}
+
+export type InstagramCreatorFoundThrough = {
+  kind: InstagramCreatorFoundThroughKind
+  source: string
+  url: string | null
+  foundAt: string
+}
+
+export type InstagramCreatorConnection = {
+  kind: InstagramCreatorConnectionKind
+  brand: string
+  url: string
+  readAt: string
+}
+
+export type InstagramCreatorVideo = {
+  code: string
+  timesNormal: number | null
+  reason:
+    | InstagramCreatorVideoExclusion
+    | InstagramTimesNormalMark
+    | InstagramTimesNormalReason
+    | null
+}
+
+export type InstagramCreator = {
+  handle: string
+  profileUrl: string
+  language: InstagramLanguage
+  readAt: string
+  accountType: InstagramAccountType | null
+  area: InstagramCreatorArea | null
+  areaDetail: string | null
+  audience: string | null
+  profileUnavailable: boolean | null
+  followers: InstagramCreatorFollowers | null
+  foundThrough: InstagramCreatorFoundThrough[]
+  connections: InstagramCreatorConnection[] | null
+  hasPartnershipNotice: boolean | null
+  habitualViews: {
+    median: number
+    lowest: number
+    highest: number
+    measuredVideos: number
+  } | null
+  lastVideo: { publishedAt: string; tabReadAt: string } | null
+  citedTools: string[]
+  videos: InstagramCreatorVideo[]
+  isInLibrary: boolean
+  notMeasured: Record<string, string>
+}
+
+export type InstagramCreatorLanguageSummary = {
+  language: InstagramLanguage
+  total: number
+  measured: number
+  medianViews: number | null
+  aboveNormal: number | null
+  belowNormal: number | null
+  withoutResult: number | null
+  withResult: number
+  medianTimesNormal: number | null
+  connectionsMeasured: number
+  withConnection: number | null
+}
+
+export type InstagramCreators = {
+  collectionId: string
+  creators: InstagramCreator[]
+  summary: InstagramCreatorLanguageSummary[]
+}
+
+export type InstagramExternalFact = {
+  id: string
+  statement: string
+  excerpt: string
+  excerptKind: InstagramExternalExcerptKind
+  figure: string | null
+  sample: string | null
+  publishedAt: string | null
+  market: InstagramExternalMarket | null
+  isSelfDeclared: boolean | null
+  questionIds: string[]
+}
+
+export type InstagramExternalPage = {
+  url: string
+  readAt: string
+  kind: InstagramExternalPageKind
+  publisher: string | null
+  unavailableReason: string | null
+  facts: InstagramExternalFact[]
+  notMeasured: Record<string, string>
+}
+
+export type InstagramExternalPages = {
+  collectionId: string
+  pages: InstagramExternalPage[]
 }
