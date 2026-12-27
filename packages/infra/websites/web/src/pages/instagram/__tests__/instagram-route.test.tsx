@@ -10,6 +10,8 @@ import { router } from '@/core/router'
 
 const PROJECT_ID = 'p1'
 const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
+// The first lazy render waits 300 ms for React to reveal the Suspense content and, with the whole suite running, passes 1 s.
+const FIRST_PAGE_TIMEOUT_MS = 4000
 
 function buildChannelSummary(channel: Channel) {
   return { channel, partial: false, collected: true, score: 5, collectedAt: '2026-03-03T12:00:00.000Z' }
@@ -48,7 +50,9 @@ describe('Instagram route', () => {
   ])('should open its own page at $path and keep Instagram marked in the menu', async ({ path, tab }) => {
     renderApp(path)
 
-    expect(await screen.findByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page')
+    const tabLink = await screen.findByRole('link', { name: tab }, { timeout: FIRST_PAGE_TIMEOUT_MS })
+
+    expect(tabLink).toHaveAttribute('aria-current', 'page')
     expect(await screen.findByRole('link', { name: /Instagram/ })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: /LinkedIn/ })).not.toHaveAttribute('aria-current')
   })
