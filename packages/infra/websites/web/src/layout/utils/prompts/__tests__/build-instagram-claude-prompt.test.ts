@@ -153,6 +153,14 @@ describe('instagram claude prompt', () => {
     )
   })
 
+  it('counts each cited pg of a block that has no page line', () => {
+    const prompt = buildInstagramClaudePrompt({ ...input, collection })
+
+    expect(prompt).toContain(
+      'Bloco sem nenhuma linha PAGINA: cada pg citado entra em pages, uma vez só',
+    )
+  })
+
   it('shows the example bodies of the block, the session and the post', () => {
     const prompt = buildInstagramClaudePrompt({ ...input, collection })
     const examples = [
