@@ -34,7 +34,7 @@ function renderChapter(overrides: Partial<TiktokRoundData>, accounts: string[] =
 
 const PAGES_ROUND = {
   scriptVersion: 2 as const,
-  tiktokPages: makeInsidePages([{ country: 'BR' }, { country: 'US' }, { country: null }]),
+  tiktokPages: makeInsidePages([{ country: 'BR' }, { country: 'US' }]),
 }
 
 describe('opportunities chapter of a round with saved pages: note', () => {
@@ -74,5 +74,26 @@ describe('opportunities chapter of a round with saved pages: country of the crea
 
     const table = within(screen.getByRole('table', { name: 'Criador do Brasil para procurar' }))
     expect(table.queryByRole('columnheader', { name: 'País' })).not.toBeInTheDocument()
+  })
+})
+
+describe('opportunities chapter of a round with saved pages: missing suggestions', () => {
+  it('says which readings did not come for formats, tests and creators', () => {
+    const { opportunities } = makeTiktokRoundData()
+
+    renderTiktokRound(<OpportunitiesSection />, {
+      data: {
+        ...PAGES_ROUND,
+        queries: [],
+        opportunities: { ...opportunities, formats: [], creatorsToContact: [], tests: [] },
+      },
+    })
+
+    expect(screen.getByText(/^Nenhum formato sugerido\. Esta rodada não trouxe:/)).toBeInTheDocument()
+    expect(screen.getByText(/^Nenhum criador sugerido\. Esta rodada não trouxe:/)).toBeInTheDocument()
+    expect(
+      screen.getByText('Nenhum teste sugerido: cada teste parte de um formato sugerido.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('table', { name: 'Criador para procurar' })).not.toBeInTheDocument()
   })
 })

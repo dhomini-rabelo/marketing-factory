@@ -1,31 +1,13 @@
-import { TiktokMarket, type TiktokTestSuggestion } from '@/api/models/tiktok-round-data'
+import type { TiktokTestSuggestion } from '@/api/models/tiktok-round-data'
 import { OpportunitiesCreatorsTable } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-creators-table'
 import { OpportunitiesFormatCard } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-format-card'
 import { OpportunitiesTestBlock } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-test-block'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
-import { hasBrazilCreator } from '@/pages/channel/tiktok/utils/creator-readings'
-import { CollectedPart, explainEmpty } from '@/pages/channel/tiktok/utils/empty-reason'
 import { findInspirations } from '@/pages/channel/tiktok/utils/inspirations'
+import { readSuggestionShortages } from '@/pages/channel/tiktok/utils/suggestion-shortage'
 
-const MAX_SUGGESTIONS = 3
-
-type Shortage = {
-  count: number
-  one: string
-  many: string
-  notCollectedReason?: string
-}
-
-function describeShortage({ count, one, many, notCollectedReason }: Shortage): string {
-  const subject = count === 0 ? `Nenhum ${one}` : `Menos de 3 ${many}`
-
-  if (notCollectedReason) return `${subject}: ${notCollectedReason}.`
-
-  const limit = count === 0 ? 'uma sugestão' : `mais que ${count}`
-
-  return `${subject}: a evidência desta rodada não sustenta ${limit}.`
-}
+const SHORTAGE_CLASSES = 'text-[12.5px] font-semibold text-attention'
 
 function describeWarning(tests: TiktokTestSuggestion[]): string {
   const [first] = tests
@@ -47,9 +29,7 @@ export function OpportunitiesSuggestions() {
     tests.flatMap((test) => test.inspiredByIds),
   )
   const evidences = [...formats, ...creatorsToContact, ...tests, ...inspirations].map((item) => item.evidence)
-  const creatorsReason = hasBrazilCreator(round.data)
-    ? undefined
-    : explainEmpty(round.data, { part: CollectedPart.CREATORS, market: TiktokMarket.BRAZIL })
+  const shortages = readSuggestionShortages(round.data)
 
   return (
     <>
@@ -70,11 +50,8 @@ export function OpportunitiesSuggestions() {
           </article>
         ))}
       </div>
-      {formats.length < MAX_SUGGESTIONS && (
-        <p className="text-[12.5px] font-semibold text-attention">
-          {describeShortage({ count: formats.length, one: 'formato sugerido', many: 'formatos' })}
-        </p>
-      )}
+      {shortages.formats && <p className={SHORTAGE_CLASSES}>{shortages.formats}</p>}
+      {shortages.tests && <p className={SHORTAGE_CLASSES}>{shortages.tests}</p>}
       {tests.length > 0 && (
         <p className="text-[12.5px] text-ink-2">
           <b className="text-ink">{describeWarning(tests)}</b> Se a conta não tem histórico, compare os vídeos novos entre si.
@@ -82,16 +59,7 @@ export function OpportunitiesSuggestions() {
         </p>
       )}
       {creatorsToContact.length > 0 && <OpportunitiesCreatorsTable suggestions={creatorsToContact} />}
-      {creatorsToContact.length < MAX_SUGGESTIONS && (
-        <p className="text-[12.5px] font-semibold text-attention">
-          {describeShortage({
-            count: creatorsToContact.length,
-            one: 'criador do Brasil sugerido',
-            many: 'criadores',
-            notCollectedReason: creatorsReason,
-          })}
-        </p>
-      )}
+      {shortages.creators && <p className={SHORTAGE_CLASSES}>{shortages.creators}</p>}
     </>
   )
 }

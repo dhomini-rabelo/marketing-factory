@@ -595,7 +595,7 @@ describe('opportunities chapter: suggestions and tests', () => {
     })
 
     expect(
-      screen.getByText('Nenhum criador do Brasil sugerido: a evidência desta rodada não sustenta uma sugestão.'),
+      screen.getByText('Nenhum criador sugerido: a evidência desta rodada não sustenta uma sugestão.'),
     ).toBeInTheDocument()
     expect(screen.queryByText(/procurado, nada encontrado/)).not.toBeInTheDocument()
   })
