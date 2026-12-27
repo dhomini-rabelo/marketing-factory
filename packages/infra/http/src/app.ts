@@ -22,9 +22,11 @@ import { getInstagramCollection } from '@infra/http/routes/instagram/get-collect
 import { getInstagramLibrary } from '@infra/http/routes/instagram/get-library'
 import { getInstagramPost } from '@infra/http/routes/instagram/get-post'
 import { listInstagramCollections } from '@infra/http/routes/instagram/list-collections'
+import { listInstagramExternalPages } from '@infra/http/routes/instagram/list-external-pages'
 import { listInstagramCreators } from '@infra/http/routes/instagram/list-creators'
 import { listInstagramLinks } from '@infra/http/routes/instagram/list-links'
 import { openInstagramCollection } from '@infra/http/routes/instagram/open-collection'
+import { saveInstagramExternalPage } from '@infra/http/routes/instagram/save-external-page'
 import { saveInstagramCreator } from '@infra/http/routes/instagram/save-creator'
 import { saveInstagramPost } from '@infra/http/routes/instagram/save-post'
 import { saveInstagramSession } from '@infra/http/routes/instagram/save-session'
@@ -85,6 +87,14 @@ app.put(
 app.get(
   '/projects/:id/channels/instagram/collections/:collectionId/creators',
   listInstagramCreators,
+)
+app.put(
+  '/projects/:id/channels/instagram/collections/:collectionId/external-pages',
+  saveInstagramExternalPage,
+)
+app.get(
+  '/projects/:id/channels/instagram/collections/:collectionId/external-pages',
+  listInstagramExternalPages,
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/library', getInstagramLibrary)
 app.get('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', getInstagramPost)
