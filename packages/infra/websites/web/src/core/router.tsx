@@ -16,6 +16,9 @@ const ChannelPage = lazy(() =>
 const InstagramPage = lazy(() =>
   import('@/pages/instagram/page').then((module) => ({ default: module.InstagramPage })),
 )
+const InstagramBrandPage = lazy(() =>
+  import('@/pages/instagram-brand/page').then((module) => ({ default: module.InstagramBrandPage })),
+)
 const SeoPage = lazy(() => import('@/pages/seo/page').then((module) => ({ default: module.SeoPage })))
 const SearchPerformancePage = lazy(() =>
   import('@/pages/search-performance/page').then((module) => ({ default: module.SearchPerformancePage })),
@@ -30,6 +33,7 @@ export const router = createBrowserRouter([
       { path: '/projects/:projectId', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/channels/seo/:tab?', element: <SeoPage /> },
       { path: '/projects/:projectId/channels/instagram/:tab?', element: <InstagramPage /> },
+      { path: '/projects/:projectId/channels/instagram/brands/:competitorId', element: <InstagramBrandPage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },
       { path: '/projects/:projectId/competitors', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/channels/reddit/:tab?', element: <RedditPage /> },
