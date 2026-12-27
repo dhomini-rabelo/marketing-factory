@@ -1,6 +1,7 @@
 import { cn } from '@/layout/utils/styles'
 import { TIMELINE_COLUMNS_CLASS_NAME } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-class-names'
 import { CompetitorsTimelineRow } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-row'
+import { describePartialWeeks } from '@/pages/channel/tiktok/components/chapters/competitors/utils/describe-partial-weeks'
 import { describeRecentPosts } from '@/pages/channel/tiktok/components/chapters/competitors/utils/describe-recent-posts'
 import {
   findHighestWeek,
@@ -15,6 +16,7 @@ export function CompetitorsTimeline({ brands }: { brands: BrandReading[] }) {
   const rows = listTimelineRows(brands)
   const highestCount = findHighestWeek(rows)
   const recentPosts = describeRecentPosts(brands)
+  const partialWeeks = describePartialWeeks(rows)
 
   return (
     <>
@@ -37,6 +39,7 @@ export function CompetitorsTimeline({ brands }: { brands: BrandReading[] }) {
             <span>véspera da leitura</span>
           </span>
         </p>
+        {partialWeeks && <p className="text-[12px] text-ink-3">{partialWeeks}</p>}
       </div>
       <ReadNote readDays={brands.flatMap(({ measured }) => measured?.reading.readDay ?? [])}>
         só os vídeos carregados. “Não carregado” quer dizer que a página não mostrou vídeos tão

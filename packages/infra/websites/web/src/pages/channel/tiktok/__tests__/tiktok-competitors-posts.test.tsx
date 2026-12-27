@@ -108,6 +108,23 @@ describe('competitors posts week by week', () => {
     expect(listWeekBars('Otter')).toHaveLength(52)
   })
 
+  it('says which videos of a week loaded in part stay out of the total of the weeks', () => {
+    renderChapter()
+
+    expect(
+      screen.getByText(
+        'Semana carregada só em parte não entra na soma. Fora dela: 1 vídeo de tl;dv.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('does not speak of a week loaded in part when every week of the profile was read', () => {
+    renderPosts([makePost('2026-12-02T12:00:00-03:00')], { videoTotal: 1 })
+
+    expect(screen.getByRole('list', { name: 'Vídeos por semana' })).toBeInTheDocument()
+    expect(screen.queryByText(/Semana carregada só em parte/)).not.toBeInTheDocument()
+  })
+
   it('names each week bar with its dates and its number of videos', () => {
     renderChapter()
 
@@ -769,7 +786,7 @@ describe('competitors most viewed, themes and formats', () => {
 
     expect(
       screen.getByText(
-        'O tema mais postado é “Produtividade”, com 3 vídeos; nenhum tema tem 3 vídeos com visualização.',
+        'O tema mais postado é “Produtividade”, com 3 vídeos; poucos vídeos por tema para comparar visualizações.',
       ),
     ).toBeInTheDocument()
 
@@ -819,9 +836,45 @@ describe('competitors most viewed, themes and formats', () => {
 
     expect(
       screen.getByText(
-        'Os temas mais postados são “Reuniões” e “Vendas”, com 2 vídeos cada; nenhum tema tem 3 vídeos com visualização.',
+        'Os temas mais postados são “Reuniões” e “Vendas”, com 2 vídeos cada; poucos vídeos por tema para comparar visualizações.',
       ),
     ).toBeInTheDocument()
+  })
+
+  it('leaves out of the most posted a theme with fewer videos', () => {
+    renderPosts([
+      ...makeThemedPosts('Vendas', 1, '100'),
+      ...makeThemedPosts('Reuniões', 2, '900'),
+    ])
+
+    expect(
+      screen.getByText(
+        'O tema mais postado é “Reuniões”, com 2 vídeos; poucos vídeos por tema para comparar visualizações.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says that no theme stands out when four or more tie as the most posted', () => {
+    renderPosts(
+      ['Vendas', 'Reuniões', 'Humor', 'Fala de IA'].flatMap((theme) =>
+        makeThemedPosts(theme, 1, '100'),
+      ),
+    )
+
+    expect(
+      screen.getByText(
+        'Nenhum tema se destaca: 4 empatam com 1 vídeo cada; poucos vídeos por tema para comparar visualizações.',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('still names the themes when only three tie as the most posted', () => {
+    renderPosts(
+      ['Vendas', 'Reuniões', 'Humor'].flatMap((theme) => makeThemedPosts(theme, 1, '100')),
+    )
+
+    expect(screen.getByText(/^Os temas mais postados são “/)).toBeInTheDocument()
+    expect(screen.queryByText(/Nenhum tema se destaca/)).not.toBeInTheDocument()
   })
 
   it('says that nothing was classified and that there are no views instead of empty tables', () => {

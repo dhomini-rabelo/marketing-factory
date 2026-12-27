@@ -12,7 +12,9 @@ type CompetitorsWeekdaysProps = {
 export function CompetitorsWeekdays({ brand, weekdays, period, leftOut }: CompetitorsWeekdaysProps) {
   const highestCount = Math.max(...weekdays.map((day) => day.count))
 
-  if (period === null) return null
+  const leftOutNote = leftOut && <p className="text-[12px] text-ink-3">{leftOut}</p>
+
+  if (period === null) return leftOutNote
 
   return (
     <>
@@ -34,7 +36,7 @@ export function CompetitorsWeekdays({ brand, weekdays, period, leftOut }: Compet
           </li>
         ))}
       </ul>
-      {leftOut && <p className="text-[12px] text-ink-3">{leftOut}</p>}
+      {leftOutNote}
     </>
   )
 }

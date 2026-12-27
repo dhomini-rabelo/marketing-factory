@@ -24,6 +24,7 @@ export const GROUP_TEXTS: Record<
 }
 
 const MINIMUM_VIEWED_VIDEOS = 3
+const CROWDED_TIE = 4
 
 function describeMostPostedGroup(groups: PostGroup[], field: PostGroupField): string | null {
   if (groups.length === 0) return null
@@ -33,12 +34,18 @@ function describeMostPostedGroup(groups: PostGroup[], field: PostGroupField): st
   const names = joinNames(mostPosted.map((group) => `“${group.label}”`))
   const videos = formatCount(highest, 'vídeo', 'vídeos')
   const { noun } = GROUP_TEXTS[field]
+  const reason = `poucos vídeos por ${noun} para comparar visualizações`
+
+  if (mostPosted.length >= CROWDED_TIE) {
+    return `Nenhum ${noun} se destaca: ${mostPosted.length} empatam com ${videos} cada; ${reason}.`
+  }
+
   const statement =
     mostPosted.length === 1
       ? `O ${noun} mais postado é ${names}, com ${videos}`
       : `Os ${noun}s mais postados são ${names}, com ${videos} cada`
 
-  return `${statement}; nenhum ${noun} tem ${MINIMUM_VIEWED_VIDEOS} vídeos com visualização.`
+  return `${statement}; ${reason}.`
 }
 
 export function describeLeadingGroup(groups: PostGroup[], field: PostGroupField): string | null {

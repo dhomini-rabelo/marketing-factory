@@ -189,4 +189,70 @@ describe('videos left out of the weekday chart', () => {
       ),
     ).toBeInTheDocument()
   })
+
+  it('still says why when every video read is of the day of the reading', () => {
+    const posts = [
+      makeTiktokPost({
+        videoId: makeVideoId('2026-12-24T00:05:00-03:00'),
+        account: 'tldv.io',
+        seenIn: [1],
+        viewsItem: 1,
+      }),
+    ]
+
+    renderChapter({ ...makeMeasuredPages(), posts })
+
+    expect(
+      screen.getByText('1 vídeo do dia da leitura ficou fora: o dia não terminou.'),
+    ).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: /por dia da semana$/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('summary of the collapsed block without what to count', () => {
+  const empty = {
+    ...competitorsStudy,
+    sheets: [],
+    onTikTok: [],
+    ads: [],
+    promises: [],
+    brazil: [],
+    criticisms: [],
+  }
+
+  function renderEmpty(opened: boolean) {
+    const data = makeTiktokRoundData()
+
+    renderTiktokRound(<CompetitorsSection />, {
+      data: {
+        scriptVersion: 2,
+        competitors: empty,
+        tiktokPages: makeMeasuredPages(),
+        web: {
+          ...data.web,
+          pages: [{ url: 'https://acme.example', competitor: 'Acme', opened }],
+        },
+      },
+    })
+  }
+
+  it('omits the zero counts when pages were opened', () => {
+    renderEmpty(true)
+
+    expect(
+      screen.getByText(
+        'Fora do TikTok: o que a web conta, mapa de promessas, Brasil e anúncios na Europa',
+      ),
+    ).toBeInTheDocument()
+  })
+
+  it('says that nothing was collected when no page was opened', () => {
+    renderEmpty(false)
+
+    expect(
+      screen.getByText(
+        'Fora do TikTok: o que a web conta, mapa de promessas, Brasil e anúncios na Europa; não coletado: nenhuma página aberta',
+      ),
+    ).toBeInTheDocument()
+  })
 })
