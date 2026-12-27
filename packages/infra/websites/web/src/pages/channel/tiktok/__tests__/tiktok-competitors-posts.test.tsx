@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { CompetitorRole, type Competitor } from '@/api/models/competitor'
 import {
   TiktokAccountConfirmation,
+  TiktokBrandStatus,
   TiktokPostKind,
   TiktokStatementKind,
   type TiktokPagesStudy,
@@ -16,6 +17,7 @@ import {
   makeTiktokPages,
   makeTiktokPost,
   makeTiktokProfile,
+  makeTiktokRoundData,
   makeTiktokSavedPage,
   makeVideoId,
 } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
@@ -201,6 +203,81 @@ describe('competitors posts week by week', () => {
         'o que fazem no TikTok, o que dizem nos próprios sites e o que os clientes reclamam',
       ),
     ).toBeInTheDocument()
+  })
+})
+
+function makeTiktokEntry(brand: string, status: TiktokBrandStatus) {
+  return {
+    brand,
+    status,
+    address: '@brand',
+    whatItDoes: 'posts demos',
+    numbers: null,
+    declaredBy: null,
+    searchedIn: 'brand.com',
+    evidences: [],
+  }
+}
+
+function renderSituations(
+  entries: ReturnType<typeof makeTiktokEntry>[],
+  scriptVersion?: 2,
+  listed: Competitor[] = [],
+) {
+  const { competitors } = makeTiktokRoundData()
+
+  return renderTiktokRound(<CompetitorsSection />, {
+    data: {
+      scriptVersion,
+      tiktokPages: makeMeasuredPages(),
+      competitors: { ...competitors, onTikTok: entries },
+    },
+    competitors: listed,
+  })
+}
+
+function findTiktokRow(brand: string) {
+  const table = screen.getByRole('table', { name: 'Concorrentes no TikTok' })
+
+  return within(table).getByText(brand).closest('tr') as HTMLElement
+}
+
+describe('competitors situation on TikTok beside a read profile', () => {
+  it('says the situation is the one of the web on a brand whose profile was read', () => {
+    renderSituations(
+      [
+        makeTiktokEntry('Otter', TiktokBrandStatus.ONLY_JOB_OPENING),
+        makeTiktokEntry('MeetGeek', TiktokBrandStatus.NOT_FOUND),
+        makeTiktokEntry('tl;dv', TiktokBrandStatus.PUBLISHED_CASE),
+      ],
+      2,
+      [makeCompetitor('Fireflies')],
+    )
+
+    expect(within(findTiktokRow('Otter')).getByText('só vaga na web')).toBeInTheDocument()
+    expect(within(findTiktokRow('MeetGeek')).getByText('não achado na web')).toBeInTheDocument()
+    expect(within(findTiktokRow('Fireflies')).getByText('não coletado na web')).toBeInTheDocument()
+    expect(within(findTiktokRow('tl;dv')).getByText('caso publicado')).toBeInTheDocument()
+  })
+
+  it('keeps the situation as it was on a brand without a read profile', () => {
+    renderSituations(
+      [
+        makeTiktokEntry('Fathom', TiktokBrandStatus.ONLY_JOB_OPENING),
+        makeTiktokEntry('Ghost', TiktokBrandStatus.ONLY_JOB_OPENING),
+      ],
+      2,
+    )
+
+    expect(within(findTiktokRow('Fathom')).getByText('só vaga')).toBeInTheDocument()
+    expect(within(findTiktokRow('Ghost')).getByText('só vaga')).toBeInTheDocument()
+  })
+
+  it('keeps the situation as it was on a round without script version', () => {
+    renderSituations([makeTiktokEntry('Otter', TiktokBrandStatus.ONLY_JOB_OPENING)])
+
+    expect(within(findTiktokRow('Otter')).getByText('só vaga')).toBeInTheDocument()
+    expect(screen.queryByText(/na web$/)).not.toBeInTheDocument()
   })
 })
 

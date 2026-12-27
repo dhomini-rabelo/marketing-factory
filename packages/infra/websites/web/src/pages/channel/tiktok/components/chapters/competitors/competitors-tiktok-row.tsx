@@ -6,12 +6,19 @@ import { NOT_INFORMED } from '@/pages/channel/tiktok/utils/round-values'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { NO_PAGE_OPENED } from '@/pages/channel/tiktok/utils/describe-web-absence'
 
-export function CompetitorsTiktokRow({ entry }: { entry: TiktokBrandOnTikTok }) {
+type CompetitorsTiktokRowProps = {
+  entry: TiktokBrandOnTikTok
+  hasReadProfile: boolean
+}
+
+export function CompetitorsTiktokRow({ entry, hasReadProfile }: CompetitorsTiktokRowProps) {
   const { round } = useTiktokRound()
   const { brand, status, whatItDoes, numbers, declaredBy, searchedIn, evidences } = entry
   const isNotFound = status === TiktokBrandStatus.NOT_FOUND
   const absence = describeEntryAbsence(round.data.competitors.onTikTok, round, brand)
   const isNotCollected = isNotFound && absence === NO_PAGE_OPENED
+  const situation = isNotCollected ? 'não coletado' : status
+  const isOnlyAboutWeb = hasReadProfile && status !== TiktokBrandStatus.PUBLISHED_CASE
 
   return (
     <ExpandableRow
@@ -19,7 +26,7 @@ export function CompetitorsTiktokRow({ entry }: { entry: TiktokBrandOnTikTok }) 
       actionLabel="fonte"
       cells={[
         <span className="font-bold">{brand}</span>,
-        <span className="font-semibold">{isNotCollected ? 'não coletado' : status}</span>,
+        <span className="font-semibold">{isOnlyAboutWeb ? `${situation} na web` : situation}</span>,
         <div className="grid gap-0.5 leading-snug">
           <p>{whatItDoes ?? (isNotFound ? absence : NOT_INFORMED)}</p>
           {(isNotFound || !whatItDoes) && <p className="text-[11px] text-ink-3">Procurado em: {searchedIn}</p>}

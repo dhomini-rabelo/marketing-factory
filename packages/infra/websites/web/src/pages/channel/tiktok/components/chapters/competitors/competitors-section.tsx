@@ -13,6 +13,7 @@ import {
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
+import { CompetitorsLoadWarning } from '@/pages/channel/tiktok/components/shared/competitors-load-warning'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 
@@ -29,11 +30,7 @@ export function CompetitorsSection() {
       note={chapter.note}
     >
       <ChapterOpening opening={opening} shortcuts={chapter.shortcuts} />
-      {hasCompetitorsError && (
-        <p role="alert" className="text-[12.5px] font-semibold text-attention">
-          Não foi possível carregar os concorrentes do projeto. Marcas aprovadas sem nenhum achado podem faltar nas tabelas.
-        </p>
-      )}
+      {hasCompetitorsError && <CompetitorsLoadWarning />}
       {study && <CompetitorsBrandPosts study={study} />}
       <ChapterPart
         id="concorrentes-tiktok"
