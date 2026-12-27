@@ -6,6 +6,7 @@ import { ResearchSection } from '@/pages/channel/tiktok/components/research-sect
 import { ChapterOpening } from '@/pages/channel/tiktok/components/shared/chapter-opening'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { describeDate } from '@/pages/channel/tiktok/utils/round-values'
 
 const SHORTCUTS = [
@@ -17,9 +18,10 @@ const SHORTCUTS = [
 export function OpportunitiesSection() {
   const { round } = useTiktokRound()
   const { opening } = round.data.opportunities
+  const note = readTiktokPages(round.data) ? 'hipóteses para testar, não conclusões' : undefined
 
   return (
-    <ResearchSection id={TiktokChapterId.OPPORTUNITIES} title="Oportunidades">
+    <ResearchSection id={TiktokChapterId.OPPORTUNITIES} title="Oportunidades" note={note}>
       <ChapterOpening opening={opening} shortcuts={SHORTCUTS} />
       <ChapterPart
         id="oportunidades-leitura-cruzada"
