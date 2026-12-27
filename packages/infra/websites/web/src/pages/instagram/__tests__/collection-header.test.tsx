@@ -1,0 +1,226 @@
+import { screen, within } from '@testing-library/react'
+import { Route, Routes } from 'react-router'
+import { describe, expect, it } from 'vitest'
+import type { Competitor } from '@/api/models/competitor'
+import { CompetitorRole } from '@/api/models/competitor'
+import {
+  InstagramAccountType,
+  InstagramCollectionStatus,
+  InstagramLanguage,
+  type InstagramLibrary,
+  InstagramTopic,
+} from '@/api/models/instagram'
+import { API_ROUTES } from '@/api/routes'
+import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
+import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { CollectionHeader } from '@/pages/instagram/components/collection-header/collection-header'
+import {
+  buildInstagramCollectedLinks,
+  buildInstagramCollectionProgress,
+  buildInstagramCollectionSummary,
+  buildInstagramLibrary,
+  buildInstagramPost,
+  buildInstagramProfile,
+  buildInstagramTopicSummary,
+} from '@/pages/instagram/utils/__tests__/instagram-factory'
+
+const PROJECT_ID = 'p1'
+const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
+const NO_CONFIRMED_ENTRY =
+  'concorrentes com posts medidos: não medido: nenhuma conta de concorrente foi confirmada nesta coleta'
+
+const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
+const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
+
+const latestCollection = buildInstagramCollectionSummary({ id: 'latest', startedAt: '2026-12-20', isLatest: true })
+const olderCollection = buildInstagramCollectionSummary({
+  id: 'older',
+  startedAt: '2026-11-02',
+  status: InstagramCollectionStatus.COMPLETE,
+  isLatest: false,
+})
+
+function buildCompetitor(overrides: Partial<Competitor> = {}): Competitor {
+  return {
+    id: 'competitor1',
+    name: 'Concorrente',
+    role: CompetitorRole.MAIN,
+    marketFocus: '',
+    services: '',
+    features: '',
+    audience: '',
+    rationale: '',
+    url: null,
+    incorrect: false,
+    qualifiedAt: '2026-11-01T12:00:00.000Z',
+    ...overrides,
+  }
+}
+
+type CollectionRoutesInput = {
+  collectionId: string
+  library?: InstagramLibrary
+  externalPages?: number
+  competitorAccounts?: Record<string, string>
+}
+
+function buildCollectionRoutes({
+  collectionId,
+  library = buildInstagramLibrary(),
+  externalPages = 0,
+  competitorAccounts = {},
+}: CollectionRoutesInput): MockRoutes {
+  const profiles = Object.entries(competitorAccounts).map(([handle, competitorId]) =>
+    buildInstagramProfile({ handle, competitorId }),
+  )
+  const progress = buildInstagramCollectionProgress({
+    id: collectionId,
+    pages: {
+      grok: { used: 0, limit: 120 },
+      claudeInstagram: { used: 0, limit: 500 },
+      external: { used: externalPages, limit: 100 },
+    },
+  })
+
+  return {
+    [`GET ${API_ROUTES.instagram.collection(PROJECT_ID, collectionId)}`]: { body: progress },
+    [`GET ${API_ROUTES.instagram.library(PROJECT_ID, collectionId)}`]: { body: library },
+    [`GET ${API_ROUTES.instagram.links(PROJECT_ID, collectionId)}`]: {
+      body: buildInstagramCollectedLinks({ profiles }),
+    },
+  }
+}
+
+function buildCompetitorsRoutes(competitors: Competitor[]): MockRoutes {
+  return { [competitorsRoute]: { body: { approval: 'approved', competitors } } }
+}
+
+function buildSingleCollectionRoutes(
+  input: Omit<CollectionRoutesInput, 'collectionId'>,
+  competitors: Competitor[] = [],
+): MockRoutes {
+  return {
+    [collectionsRoute]: { body: { collections: [latestCollection] } },
+    ...buildCompetitorsRoutes(competitors),
+    ...buildCollectionRoutes({ collectionId: 'latest', ...input }),
+  }
+}
+
+function renderHeader(routes: MockRoutes) {
+  mockApi(routes)
+  return renderWithProviders(
+    <Routes>
+      <Route path="/projects/:projectId/channels/instagram" element={<CollectionHeader />} />
+    </Routes>,
+    { initialEntry: PAGE_PATH },
+  )
+}
+
+async function findMeasures() {
+  const list = await screen.findByRole('list', { name: 'Medidas da coleta' })
+  return within(list)
+    .getAllByRole('listitem')
+    .map((item) => item.textContent)
+}
+
+describe('CollectionHeader', () => {
+  it('should show the date, the status and what was measured in the only collection', async () => {
+    const library = buildInstagramLibrary({
+      totalPosts: 2,
+      topics: [
+        buildInstagramTopicSummary({ topic: InstagramTopic.AI_MEETING_NOTES, posts: 2, discarded: 3 }),
+        buildInstagramTopicSummary({ topic: InstagramTopic.SALES, posts: 0, discarded: 0 }),
+      ],
+      posts: [
+        buildInstagramPost({ code: 'a', account: 'ana', accountType: InstagramAccountType.CREATOR }),
+        buildInstagramPost({
+          code: 'b',
+          account: 'bob',
+          accountType: InstagramAccountType.CREATOR,
+          language: InstagramLanguage.ENGLISH,
+        }),
+      ],
+    })
+    renderHeader(buildSingleCollectionRoutes({ library, externalPages: 1 }))
+
+    expect(await findMeasures()).toEqual([
+      NO_CONFIRMED_ENTRY,
+      '2 posts no acervo',
+      '2 vídeos vistos',
+      '1 de 2 temas com post',
+      '1 em português',
+      '1 em inglês',
+      '3 fora do acervo',
+      'criadores por idioma: 1 em português, 1 em inglês',
+      '1 página fora do Instagram',
+      '0 de 27 perguntas com resposta',
+      'lido em 20/12/2026',
+    ])
+    const picker = screen.getByRole('button', { name: /Coleta de 20\/12\/2026 · a última/ })
+    expect(picker).toHaveTextContent('parcial')
+  })
+
+  it('should open on the latest collection and switch to another one', async () => {
+    const view = renderHeader({
+      [collectionsRoute]: { body: { collections: [olderCollection, latestCollection] } },
+      ...buildCompetitorsRoutes([]),
+      ...buildCollectionRoutes({ collectionId: 'latest', externalPages: 7 }),
+      ...buildCollectionRoutes({ collectionId: 'older', externalPages: 4 }),
+    })
+
+    expect(await findMeasures()).toContain('7 páginas fora do Instagram')
+
+    await view.user.click(screen.getByRole('button', { name: /Coleta de 20\/12\/2026/ }))
+    await view.user.click(screen.getByRole('option', { name: /Coleta de 02\/11\/2026/ }))
+
+    expect(await screen.findByText('4 páginas fora do Instagram')).toBeInTheDocument()
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
+    const picker = screen.getByRole('button', { name: /Coleta de 02\/11\/2026/ })
+    expect(picker).toHaveTextContent('completa')
+    expect(picker).not.toHaveTextContent('a última')
+  })
+
+  it('should not count competitors while no account was confirmed as one of them', async () => {
+    renderHeader(buildSingleCollectionRoutes({}, [buildCompetitor()]))
+
+    expect(await findMeasures()).toContain(NO_CONFIRMED_ENTRY)
+  })
+
+  it('should count only the competitors whose posts have views', async () => {
+    const unmeasuredViews = { value: null, readAt: null, reason: 'página não mostrou' }
+    const library = buildInstagramLibrary({
+      posts: [
+        buildInstagramPost({ code: 'a', account: 'measured' }),
+        buildInstagramPost({ code: 'b', account: 'unmeasured', publicPageViews: unmeasuredViews }),
+      ],
+    })
+    const competitors = [
+      buildCompetitor({ id: 'competitor1' }),
+      buildCompetitor({ id: 'competitor2' }),
+      buildCompetitor({ id: 'competitor3' }),
+      buildCompetitor({ id: 'competitor4', incorrect: true }),
+    ]
+    const competitorAccounts = { measured: 'competitor1', unmeasured: 'competitor2' }
+    renderHeader(buildSingleCollectionRoutes({ library, competitorAccounts }, competitors))
+
+    expect(await findMeasures()).toContain('1 de 3 concorrentes com posts medidos')
+  })
+
+  it('should warn that the measures did not load and recover on retry', async () => {
+    let attempts = 0
+    const view = renderHeader({
+      ...buildSingleCollectionRoutes({ externalPages: 2 }),
+      [competitorsRoute]: () =>
+        ++attempts === 1
+          ? { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
+          : { body: { approval: 'approved', competitors: [] } },
+    })
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Não foi possível carregar as medidas da coleta.')
+
+    await view.user.click(within(alert).getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await findMeasures()).toContain('2 páginas fora do Instagram')
+  })
+})

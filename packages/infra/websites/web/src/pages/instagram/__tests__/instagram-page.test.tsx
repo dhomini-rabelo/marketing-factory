@@ -6,7 +6,12 @@ import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { InstagramPage } from '@/pages/instagram/page'
-import { buildInstagramCollectionSummary } from '@/pages/instagram/utils/__tests__/instagram-factory'
+import {
+  buildInstagramCollectedLinks,
+  buildInstagramCollectionProgress,
+  buildInstagramCollectionSummary,
+  buildInstagramLibrary,
+} from '@/pages/instagram/utils/__tests__/instagram-factory'
 
 const PROJECT_ID = 'p1'
 const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
@@ -22,6 +27,21 @@ const neverReplies = () => new Promise<never>(() => undefined)
 
 const olderCollection = buildInstagramCollectionSummary({ id: 'older', isLatest: false })
 const latestCollection = buildInstagramCollectionSummary({ id: 'latest', isLatest: true })
+
+function buildCollectionRoutes(collectionId: string): MockRoutes {
+  return {
+    [`GET ${API_ROUTES.instagram.collection(PROJECT_ID, collectionId)}`]: { body: buildInstagramCollectionProgress() },
+    [`GET ${API_ROUTES.instagram.library(PROJECT_ID, collectionId)}`]: { body: buildInstagramLibrary() },
+    [`GET ${API_ROUTES.instagram.links(PROJECT_ID, collectionId)}`]: { body: buildInstagramCollectedLinks() },
+  }
+}
+
+const collectedRoutes: MockRoutes = {
+  [collectionsRoute]: { body: { collections: [olderCollection, latestCollection] } },
+  [competitorsRoute]: { body: { approval: 'approved', competitors: [] } },
+  ...buildCollectionRoutes('older'),
+  ...buildCollectionRoutes('latest'),
+}
 
 const analysisRoutes: MockRoutes = {
   [analysisRoute]: {
@@ -86,26 +106,20 @@ describe('InstagramPage', () => {
   })
 
   it('should open the latest collection', async () => {
-    const view = renderInstagramPage({ [collectionsRoute]: { body: { collections: [olderCollection, latestCollection] } } })
+    const view = renderInstagramPage(collectedRoutes)
 
     await waitFor(() => expect(getShownCollectionId(view.container)).toBe('latest'))
     expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
   })
 
   it('should open the collection named in the address', async () => {
-    const view = renderInstagramPage(
-      { [collectionsRoute]: { body: { collections: [olderCollection, latestCollection] } } },
-      '?collection=older',
-    )
+    const view = renderInstagramPage(collectedRoutes, '?collection=older')
 
     await waitFor(() => expect(getShownCollectionId(view.container)).toBe('older'))
   })
 
   it('should fall back to the latest collection when the address names an unknown one', async () => {
-    const view = renderInstagramPage(
-      { [collectionsRoute]: { body: { collections: [olderCollection, latestCollection] } } },
-      '?collection=other-project',
-    )
+    const view = renderInstagramPage(collectedRoutes, '?collection=other-project')
 
     await waitFor(() => expect(getShownCollectionId(view.container)).toBe('latest'))
   })
