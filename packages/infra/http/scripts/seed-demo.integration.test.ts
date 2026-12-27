@@ -5,7 +5,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import {
   Channel,
   CompetitorRole,
+  readTiktokVideoSeconds,
   TiktokEvidenceWarning,
+  TiktokPost,
   TiktokTheme,
 } from '@domain/competitor-analysis'
 import type { ErrorBody } from '@infra/http/middlewares/error-handler'
@@ -631,6 +633,44 @@ describe('seed-demo script', () => {
         expect(competitors.body.competitors.map((competitor) => competitor.name)).toEqual(COMPETITOR_NAMES)
       })
 
+      it('concludes about the competitors videos with --tiktok-paginas, leaving out what is not about them', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const { conclusions } = data.summary
+        expect(conclusions.map((conclusion) => conclusion.id)).toEqual(['c-8', 'c-9', 'c-10', 'c-11', 'c-1', 'c-2', 'c-7'])
+        expect(conclusions[2]).toMatchObject({
+          text: 'O maior vídeo entre os lidos é da Tactiq: 1,5 milhão de visualizações, publicado em 21/01/2024 e fixado no perfil. Um vídeo grande não mostra o que a conta costuma alcançar: a mediana dos vídeos lidos dela é 798,5.',
+          certainty: 'média',
+        })
+        expect(conclusions[3]).toMatchObject({
+          text: 'Na tl;dv, os 7 vídeos lidos que falam de IA têm mediana de 11.300 visualizações, contra 2.089 dos outros 41. Na Tactiq foi o contrário: 622,5 contra 912,5. O assunto é hipótese pela legenda e não prova que falar de IA traz mais visualizações.',
+          certainty: 'baixa',
+        })
+        expect(data.tiktokPages).toMatchObject({ searches: [], insideVideos: [] })
+      })
+
+      it('states in those conclusions the numbers of the posts saved with --tiktok-paginas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const posts = data.tiktokPages?.posts ?? []
+        const biggest = [...posts].sort((first, second) => Number(second.views) - Number(first.views))[0]
+        expect(biggest).toMatchObject({ account: 'tactiqhq', views: '1500000', pinned: true })
+        expect(readBrasiliaDay(biggest.videoId)).toBe('2024-01-21')
+        expect(measureMedian(posts.filter((post) => post.account === 'tactiqhq'))).toBe(798.5)
+        expect(splitByArtificialIntelligence(posts, 'tldv.io')).toEqual({
+          about: { count: 7, median: 11300 },
+          others: { count: 41, median: 2089 },
+        })
+        expect(splitByArtificialIntelligence(posts, 'tactiqhq')).toEqual({
+          about: { count: 16, median: 622.5 },
+          others: { count: 50, median: 912.5 },
+        })
+      })
+
       it('saves the four invented brands with their edge states with --tiktok-paginas-bordas', async () => {
         const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
 
@@ -646,6 +686,87 @@ describe('seed-demo script', () => {
         expect(pages?.pages[1].source).toBe('pasted-links')
         const postsPerItem = [1, 2, 3, 4].map((item) => pages?.posts.filter((post) => post.seenIn.includes(item)).length)
         expect(postsPerItem).toEqual([20, 3, 0, 4])
+      })
+
+      it('saves invented brand searches and the videos they found with --tiktok-paginas-bordas', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        const posts = data.tiktokPages?.posts ?? []
+        const found = posts.filter((post) => post.seenIn.some((item) => item > 4))
+        const numberOf = new Map(found.map((post, index) => [post.videoId, index + 1]))
+        expect(found.map((post) => post.caption)).toEqual(found.map((_, index) => `Vídeo de exemplo ${index + 1}`))
+        expect(found).toHaveLength(12)
+        expect(found.filter((post) => post.seenIn.some((item) => item <= 4))).toEqual([])
+        expect(
+          data.tiktokPages?.searches.map((search) => [
+            search.item,
+            search.brand,
+            search.videoIds.map((videoId) => numberOf.get(videoId)),
+          ]),
+        ).toEqual([
+          [7, 'Marca A (exemplo)', [1, 2, 4, 5, 7, 8, 9]],
+          [8, 'Marca A (exemplo)', [1, 3, 6, 10]],
+          [9, 'Marca B (exemplo)', [11]],
+          [10, 'Marca B (exemplo)', [12]],
+          [11, 'Marca C (exemplo)', []],
+          [12, 'Marca C (exemplo)', []],
+        ])
+        expect(
+          found.map((post) =>
+            post.brandMentions?.map((mention) => `${mention.brand.replace(' (exemplo)', '')}: ${mention.about}`),
+          ),
+        ).toEqual([
+          ['Marca A: yes'],
+          ['Marca A: yes'],
+          ['Marca A: yes'],
+          ['Marca A: yes', 'Marca B: yes'],
+          ['Marca A: yes'],
+          ['Marca A: yes'],
+          ['Marca A: yes'],
+          ['Marca A: yes'],
+          ['Marca A: no'],
+          ['Marca A: unknown'],
+          ['Marca B: yes'],
+          ['Marca B: yes'],
+        ])
+        expect(found.filter((post) => post.hashtags.includes('publi')).map((post) => numberOf.get(post.videoId))).toEqual([
+          3,
+        ])
+        expect(
+          data.tiktokPages?.insideVideos.map((video) => [
+            video.item,
+            numberOf.get(video.videoId),
+            video.country,
+            video.paidLabelSeen,
+          ]),
+        ).toEqual([
+          [25, 1, 'BR', true],
+          [26, 2, 'BR', false],
+          [27, 4, 'US', false],
+          [28, 5, 'PH', { missing: expect.any(String) }],
+          [29, 12, { missing: expect.any(String) }, false],
+        ])
+        expect(data.queries.filter((query) => query.status === 'done').map((query) => query.number)).toEqual(
+          expect.arrayContaining([7, 8, 9, 10, 11, 12, 25, 26, 27, 28, 29]),
+        )
+      })
+
+      it('does not say in the --tiktok-paginas-bordas round that nothing was searched or watched', async () => {
+        const { projectId, rounds } = await seedTiktok('--tiktok-paginas-bordas')
+
+        const { data } = await readRound(projectId, rounds[0].id)
+
+        expect(data.notCollected).toEqual([
+          { item: 'Buscas da categoria, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+        ])
+        expect(data.summary.opening?.certaintyReason).toContain(
+          'só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.',
+        )
+        expect(JSON.stringify(data)).not.toMatch(
+          /buscas do TikTok não foram lidas|não foram vistos por dentro|Buscas, vídeos/,
+        )
       })
 
       it('rejects the two profile page variations together', async () => {
@@ -671,3 +792,27 @@ describe('seed-demo script', () => {
     })
   })
 })
+
+function readBrasiliaDay(videoId: string): string {
+  const brasiliaSeconds = readTiktokVideoSeconds(videoId) - 3 * 60 * 60
+
+  return new Date(brasiliaSeconds * 1000).toISOString().slice(0, 10)
+}
+
+function measureMedian(posts: TiktokPost[]): number {
+  const views = posts.map((post) => Number(post.views)).sort((first, second) => first - second)
+  const middle = (views.length - 1) / 2
+
+  return (views[Math.floor(middle)] + views[Math.ceil(middle)]) / 2
+}
+
+function splitByArtificialIntelligence(posts: TiktokPost[], account: string) {
+  const accountPosts = posts.filter((post) => post.account === account)
+  const isAbout = (post: TiktokPost) => 'text' in post.theme && post.theme.text === 'Fala de IA'
+  const measure = (group: TiktokPost[]) => ({ count: group.length, median: measureMedian(group) })
+
+  return {
+    about: measure(accountPosts.filter(isAbout)),
+    others: measure(accountPosts.filter((post) => !isAbout(post))),
+  }
+}

@@ -17,6 +17,7 @@ import {
   TiktokRoundData,
   TiktokStatementKind,
 } from '@domain/competitor-analysis'
+import { buildExampleSearchPages, buildVideoId } from './seed-demo-tiktok-ugc'
 
 const PAGES_POSTS_PATH = fileURLToPath(new URL('./fixtures/tiktok/pages-posts.json', import.meta.url))
 const PAGES_COLLECTED_AT = '2026-12-24'
@@ -25,7 +26,7 @@ const PROFILE_QUERY_NUMBERS = [1, 2, 3, 4, 5, 6]
 const FIRST_OLD_THEME_QUERY = 30
 const LAST_OLD_THEME_QUERY = 33
 const THEME_QUERY_SHIFT = 17
-const DROPPED_CONCLUSION_ID = 'c-4'
+const DROPPED_CONCLUSION_IDS = ['c-3', 'c-4', 'c-5']
 const OTTER_ACCOUNT = 'otter.ai'
 const TLDV_ACCOUNT = 'tldv.io'
 const MEETGEEK_ACCOUNT = 'meetgeek.ai'
@@ -34,7 +35,6 @@ const FIREFLIES_ACCOUNT = 'firefliesai'
 const DECEMBER_FIRST_DAY = '2026-12-01'
 const DECEMBER_LAST_READ_DAY = '2026-12-23'
 const BRASILIA_OFFSET_SECONDS = 3 * 60 * 60
-const VIDEO_ID_TIME_SHIFT = 32n
 
 const SUMMARY_CERTAINTY_ENDING = 'Do TikTok, só foram lidos perfis de marcas e temas do Creator Search Insights.'
 const WEB_ONLY_BRANDS_SENTENCE =
@@ -73,6 +73,23 @@ const NOT_COLLECTED: TiktokRoundData['notCollected'] = [
 ]
 
 type Unknown = TiktokChapterOpening['unknowns'][number]
+
+const EXAMPLE_NOT_COLLECTED: TiktokRoundData['notCollected'] = [
+  { item: 'Buscas da categoria, perfis de criadores e anúncios', reason: 'não coletados nesta rodada' },
+]
+const EXAMPLE_SUMMARY_CERTAINTY_ENDING =
+  'Do TikTok, só foram lidos perfis e buscas de marcas, vídeos por dentro e temas do Creator Search Insights.'
+const EXAMPLE_NOT_SEARCHED_ITEM = 'Buscas da categoria e perfis de criadores no TikTok'
+const EXAMPLE_BRAZIL_CANNOT_CONCLUDE =
+  'Não diz qual formato rende mais: só alguns vídeos sobre as marcas foram vistos por dentro. Não há anúncios nesta rodada.'
+const EXAMPLE_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
+  'Quantos vídeos sobre esses assuntos já existem no TikTok': {
+    searchedIn: 'só as buscas de marca do TikTok foram lidas nesta rodada',
+  },
+  'O que as pessoas comentam nos vídeos': {
+    searchedIn: 'só alguns vídeos sobre as marcas foram vistos por dentro',
+  },
+}
 
 const VERSION_TWO_UNKNOWN_REWRITES: Record<string, Partial<Unknown>> = {
   'Quantos vídeos sobre esses assuntos já existem no TikTok': {
@@ -440,13 +457,29 @@ function buildPostingConclusions(posts: TiktokPost[]): TiktokConclusion[] {
       certainty: TiktokCertainty.LOW,
       evidences: [2, 1].map(buildProfileEvidence),
     },
+    {
+      id: 'c-10',
+      text: 'O maior vídeo entre os lidos é da Tactiq: 1,5 milhão de visualizações, publicado em 21/01/2024 e fixado no perfil. Um vídeo grande não mostra o que a conta costuma alcançar: a mediana dos vídeos lidos dela é 798,5.',
+      markets: [TiktokMarket.ABROAD],
+      certainty: TiktokCertainty.MEDIUM,
+      evidences: [4, 1].map(buildProfileEvidence),
+    },
+    {
+      id: 'c-11',
+      text: 'Na tl;dv, os 7 vídeos lidos que falam de IA têm mediana de 11.300 visualizações, contra 2.089 dos outros 41. Na Tactiq foi o contrário: 622,5 contra 912,5. O assunto é hipótese pela legenda e não prova que falar de IA traz mais visualizações.',
+      markets: [TiktokMarket.ABROAD],
+      certainty: TiktokCertainty.LOW,
+      evidences: [1, 4].map((item) => ({ ...buildProfileEvidence(item), kind: TiktokStatementKind.HYPOTHESIS })),
+    },
   ]
 }
 
 export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
   const base = buildVersionTwoRound(round)
   const posts = JSON.parse(readFileSync(PAGES_POSTS_PATH, 'utf8')) as TiktokPost[]
-  const keptConclusions = base.summary.conclusions.filter((conclusion) => conclusion.id !== DROPPED_CONCLUSION_ID)
+  const keptConclusions = base.summary.conclusions.filter(
+    (conclusion) => !DROPPED_CONCLUSION_IDS.includes(conclusion.id),
+  )
 
   return {
     ...base,
@@ -470,12 +503,6 @@ export function buildPagesRound(round: TiktokRoundData): TiktokRoundData {
       insideVideos: [],
     },
   }
-}
-
-function buildVideoId(time: string, sequence: number): string {
-  const seconds = BigInt(Date.parse(time) / 1000)
-
-  return String((seconds << VIDEO_ID_TIME_SHIFT) + BigInt(sequence))
 }
 
 function buildExamplePost(input: {
@@ -542,33 +569,77 @@ function buildExamplePosts(): TiktokPost[] {
       },
     }),
   )
-  const fewAndRecent = EXAMPLE_D_TIMES.map((time, index) =>
-    buildExamplePost({ item: 4, time, sequence: index + 1 }),
-  )
+  const fewAndRecent = EXAMPLE_D_TIMES.map((time, index) => buildExamplePost({ item: 4, time, sequence: index + 1 }))
 
   return [...coveredOnlyRecentDays, ...pastedLinks, ...fewAndRecent]
 }
 
+function rewriteExampleTexts(round: TiktokRoundData): TiktokRoundData {
+  const { summary, competitors, content, opportunities, web } = round
+  const notSearchedItem = NOT_SEARCHED_REWRITES['Páginas do TikTok'].item
+
+  return {
+    ...round,
+    notCollected: EXAMPLE_NOT_COLLECTED,
+    web: {
+      ...web,
+      notSearched: web.notSearched.map((entry) =>
+        entry.item === notSearchedItem ? { ...entry, item: EXAMPLE_NOT_SEARCHED_ITEM } : entry,
+      ),
+    },
+    summary: {
+      ...summary,
+      opening: summary.opening && {
+        ...summary.opening,
+        certaintyReason: summary.opening.certaintyReason.replace(
+          SUMMARY_CERTAINTY_ENDING,
+          EXAMPLE_SUMMARY_CERTAINTY_ENDING,
+        ),
+      },
+    },
+    competitors: {
+      ...competitors,
+      opening: rewriteUnknowns(competitors.opening, UNREAD_PROFILES_UNKNOWN_REWRITES),
+    },
+    content: {
+      ...content,
+      opening: rewriteUnknowns(
+        rewriteUnknowns(content.opening, UNREAD_PROFILES_UNKNOWN_REWRITES),
+        EXAMPLE_UNKNOWN_REWRITES,
+      ),
+      readings: {
+        ...content.readings,
+        [TiktokMarket.BRAZIL]: {
+          ...content.readings[TiktokMarket.BRAZIL],
+          cannotConclude: EXAMPLE_BRAZIL_CANNOT_CONCLUDE,
+        },
+      },
+    },
+    opportunities: {
+      ...opportunities,
+      opening: rewriteUnknowns(opportunities.opening, EXAMPLE_UNKNOWN_REWRITES),
+    },
+  }
+}
+
 export function buildPagesEdgeRound(round: TiktokRoundData): TiktokRoundData {
-  const base = buildVersionTwoRound(round)
+  const base = rewriteExampleTexts(buildVersionTwoRound(round))
+  const searchPages = buildExampleSearchPages(PAGES_READ_AT)
+  const profilePages = EXAMPLE_BRAND_PROFILES.map(({ item, account }) =>
+    item === 2
+      ? { item, source: TiktokPageSource.PASTED_LINKS, readAt: PAGES_READ_AT }
+      : { item, source: TiktokPageSource.FILE, fileName: `perfil-${account}.html`, readAt: PAGES_READ_AT },
+  )
 
   return {
     ...base,
-    competitors: {
-      ...base.competitors,
-      opening: rewriteUnknowns(base.competitors.opening, UNREAD_PROFILES_UNKNOWN_REWRITES),
-    },
-    content: { ...base.content, opening: rewriteUnknowns(base.content.opening, UNREAD_PROFILES_UNKNOWN_REWRITES) },
+    queries: [...base.queries, ...searchPages.queries],
     tiktokPages: {
-      pages: EXAMPLE_BRAND_PROFILES.map(({ item, account }) =>
-        item === 2
-          ? { item, source: TiktokPageSource.PASTED_LINKS, readAt: PAGES_READ_AT }
-          : { item, source: TiktokPageSource.FILE, fileName: `perfil-${account}.html`, readAt: PAGES_READ_AT },
-      ),
+      pages: [...profilePages, ...searchPages.pages],
       profiles: EXAMPLE_BRAND_PROFILES,
-      posts: buildExamplePosts(),
-      searches: [],
-      insideVideos: [],
+      posts: [...buildExamplePosts(), ...searchPages.posts],
+      searches: searchPages.searches,
+      insideVideos: searchPages.insideVideos,
     },
   }
 }
