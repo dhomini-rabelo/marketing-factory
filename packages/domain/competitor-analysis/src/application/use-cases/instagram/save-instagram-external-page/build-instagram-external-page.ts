@@ -1,4 +1,5 @@
 import { ID } from '@domain/base'
+import { toFilledText } from '@domain/competitor-analysis/application/utils/to-filled-text'
 import type {
   InstagramExternalFactDelivery,
   InstagramExternalPageDelivery,
@@ -39,8 +40,4 @@ function buildFact(fact: InstagramExternalFactDelivery): InstagramExternalFact {
     isSelfDeclared: fact.isSelfDeclared ?? null,
     questionIds: [...new Set(fact.questionIds)],
   }
-}
-
-function toFilledText(value: string | null | undefined): string | null {
-  return value?.trim() ? value : null
 }

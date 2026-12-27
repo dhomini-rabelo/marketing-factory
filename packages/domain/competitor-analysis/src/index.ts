@@ -76,6 +76,8 @@ export * from '@domain/competitor-analysis/application/use-cases/instagram/open-
 export * from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/instagram-post-delivery'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-post/save-instagram-post'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-comments/instagram-comments-delivery'
+export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-comments/save-instagram-comments'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-creator/instagram-creator-delivery'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-creator/save-instagram-creator'
 export * from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-external-page/instagram-external-page-delivery'
