@@ -47,9 +47,13 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
 
   await expect(page.getByRole('button', { name: 'Marque o aviso para copiar o 1' })).toBeDisabled()
-  expect(await copyPrompt(page, 'Copiar prompt 2')).toContain(instagramCollectionsUrl(project.id))
+  const claudePrompt = await copyPrompt(page, 'Copiar prompt 2')
+  expect(claudePrompt).toContain('ETAPA 2 DE 2 (Claude Code)')
+  expect(claudePrompt).toContain(instagramCollectionsUrl(project.id))
   await page.getByRole('checkbox', { name: 'Li o aviso (libera o prompt do Grok)' }).check()
-  expect(await copyPrompt(page, 'Copiar prompt 1')).toContain(instagramCollectionsUrl(project.id))
+  const grokPrompt = await copyPrompt(page, 'Copiar prompt 1')
+  expect(grokPrompt).toContain('ETAPA 1 DE 2 (Grok)')
+  expect(grokPrompt).toContain(instagramCollectionsUrl(project.id))
 
   const collectionId = await saveFirstPartViaApi(request, project.id)
   await page.reload()
@@ -153,7 +157,13 @@ async function createProjectWithCompetitor(request: APIRequestContext): Promise<
 }
 
 async function copyPrompt(page: Page, button: string): Promise<string> {
+  await page.evaluate(() => navigator.clipboard.writeText(''))
   await page.getByRole('button', { name: button }).click()
+  await expect.poll(() => readClipboard(page)).not.toBe('')
+  return readClipboard(page)
+}
+
+function readClipboard(page: Page): Promise<string> {
   return page.evaluate(() => navigator.clipboard.readText())
 }
 
