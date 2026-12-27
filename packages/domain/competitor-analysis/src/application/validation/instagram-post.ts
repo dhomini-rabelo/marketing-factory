@@ -1,5 +1,10 @@
 import { CompetitorAnalysisErrorCode } from '@domain/competitor-analysis/application/errors/competitor-analysis-error-code'
 import { validateFieldIssues } from '@domain/competitor-analysis/application/validation/field-issues'
+import {
+  checkMissingReasons,
+  checkReasonsOfMeasuredFields,
+  checkReasonsOfUnknownFields,
+} from '@domain/competitor-analysis/application/validation/measured-fields'
 import type {
   InstagramPost,
   InstagramPostTopic,
@@ -12,10 +17,16 @@ export function validateInstagramPost(input: {
   topics: InstagramPostTopic[]
   isCompetitorAccount: boolean
 }): void {
+  const stored = { fields: readMeasuredFields(input.post), notMeasured: input.post.notMeasured }
+  const delivered = {
+    fields: readMeasuredFields(input.delivered),
+    notMeasured: input.delivered.notMeasured,
+  }
+
   validateFieldIssues([
-    ...checkMissingReasons(input.post),
-    ...checkReasonsOfMeasuredFields(input.delivered),
-    ...checkReasonsOfUnknownFields(input.delivered),
+    ...checkMissingReasons(stored),
+    ...checkReasonsOfMeasuredFields(delivered),
+    ...checkReasonsOfUnknownFields(delivered),
     checkTopics(input),
   ])
 }
@@ -37,36 +48,6 @@ export function readMeasuredFields(post: InstagramPost): Record<string, unknown>
     ...prefixFields('facts', post.facts),
     ...prefixFields('claudeReading', post.claudeReading),
   }
-}
-
-function checkMissingReasons(post: InstagramPost): FieldIssue[] {
-  return Object.entries(readMeasuredFields(post))
-    .filter(([field, value]) => {
-      const hasReason = Boolean(post.notMeasured[field]?.trim())
-
-      return value === null && !hasReason
-    })
-    .map(([field]) => ({ field, code: CompetitorAnalysisErrorCode.NOT_MEASURED_WITHOUT_REASON }))
-}
-
-function checkReasonsOfMeasuredFields(delivered: InstagramPost): FieldIssue[] {
-  const fields = new Map(Object.entries(readMeasuredFields(delivered)))
-
-  return Object.keys(delivered.notMeasured)
-    .filter((field) => (fields.get(field) ?? null) !== null)
-    .map((field) => ({ field, code: CompetitorAnalysisErrorCode.REASON_FOR_MEASURED_FIELD }))
-}
-
-function checkReasonsOfUnknownFields(delivered: InstagramPost): FieldIssue[] {
-  const fields = Object.keys(readMeasuredFields(delivered))
-
-  return Object.keys(delivered.notMeasured)
-    .filter((field) => !fields.includes(field))
-    .map((field) => ({
-      field: `notMeasured.${field}`,
-      code: FieldErrorCode.INVALID_OPTION,
-      variables: fields,
-    }))
 }
 
 function checkTopics(input: {

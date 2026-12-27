@@ -8,17 +8,13 @@ import {
   InstagramTopicOrigin,
 } from '@domain/competitor-analysis'
 import {
-  dateSchema,
+  dateOrInstantSchema,
   instagramCollectionParamsSchema,
+  instantSchema,
+  nameSchema,
 } from '@infra/http/routes/instagram/instagram-schemas'
 
-const instantSchema = z.iso.datetime({ offset: true })
-
-const dateOrInstantSchema = z.union([dateSchema, instantSchema])
-
 const countSchema = z.number().int().nonnegative().nullable().optional()
-
-const nameSchema = z.string().min(1)
 
 const optionalTextSchema = z.string().nullable().optional()
 

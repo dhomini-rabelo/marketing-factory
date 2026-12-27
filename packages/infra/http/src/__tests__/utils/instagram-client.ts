@@ -5,6 +5,7 @@ import type {
   InstagramLibraryHttp,
 } from '@infra/http/presenters/instagram-library-presenter'
 import type { InstagramCollectedLinksHttp } from '@infra/http/presenters/instagram-links-presenter'
+import type { InstagramCreatorHttp } from '@infra/http/presenters/instagram-creator-presenter'
 import type { InstagramPostHttp } from '@infra/http/presenters/instagram-post-presenter'
 import type { InstagramSessionHttp } from '@infra/http/presenters/instagram-session-presenter'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
@@ -40,7 +41,7 @@ export type InstagramTarget = {
 
 export function resetInstagramData(app: TestApp) {
   app.database.exec(
-    'DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
+    'DELETE FROM instagram_creators; DELETE FROM instagram_post_topics; DELETE FROM instagram_posts; DELETE FROM instagram_links; DELETE FROM instagram_hashtags; DELETE FROM instagram_profiles; DELETE FROM instagram_session_pages; DELETE FROM instagram_sessions; DELETE FROM instagram_collections; DELETE FROM competitors; DELETE FROM competitor_approvals; DELETE FROM documents; DELETE FROM projects',
   )
 }
 
@@ -226,6 +227,19 @@ export function makePostTopic(overrides: Record<string, unknown> = {}) {
     source: 'meetingnotes',
     ...overrides,
   }
+}
+
+export function sendCreator<Body = InstagramCreatorHttp>(
+  target: InstagramTarget,
+  handle: string,
+  creator: object,
+) {
+  return sendJson<Body>({
+    baseUrl: target.app.baseUrl,
+    method: 'PUT',
+    path: `${collectionPath(target)}/creators/${encodeURIComponent(handle)}`,
+    body: creator,
+  })
 }
 
 export function sendPost<Body = InstagramPostHttp>(

@@ -24,6 +24,7 @@ import { getInstagramPost } from '@infra/http/routes/instagram/get-post'
 import { listInstagramCollections } from '@infra/http/routes/instagram/list-collections'
 import { listInstagramLinks } from '@infra/http/routes/instagram/list-links'
 import { openInstagramCollection } from '@infra/http/routes/instagram/open-collection'
+import { saveInstagramCreator } from '@infra/http/routes/instagram/save-creator'
 import { saveInstagramPost } from '@infra/http/routes/instagram/save-post'
 import { saveInstagramSession } from '@infra/http/routes/instagram/save-session'
 import { getLinkedinAnalysis } from '@infra/http/routes/linkedin/get-linkedin-analysis'
@@ -76,6 +77,10 @@ app.put(
 )
 app.get('/projects/:id/channels/instagram/collections/:collectionId/links', listInstagramLinks)
 app.put('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', saveInstagramPost)
+app.put(
+  '/projects/:id/channels/instagram/collections/:collectionId/creators/:handle',
+  saveInstagramCreator,
+)
 app.get('/projects/:id/channels/instagram/collections/:collectionId/library', getInstagramLibrary)
 app.get('/projects/:id/channels/instagram/collections/:collectionId/posts/:code', getInstagramPost)
 app.put('/projects/:id/channels/:channel', saveChannelAnalysis)

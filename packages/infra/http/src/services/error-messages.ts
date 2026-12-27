@@ -90,6 +90,10 @@ function buildFieldMessage(issue: FieldIssue): string {
     return `${issue.field} has a value, remove its reason from notMeasured`
   }
 
+  if (issue.code === CompetitorAnalysisErrorCode.COMPETITOR_ACCOUNT_IS_NOT_CREATOR) {
+    return `${issue.field} is a competitor account, a brand is not saved as a creator`
+  }
+
   if (issue.code === FieldErrorCode.INVALID_TITLE) {
     return `${issue.field} must contain letters or numbers`
   }

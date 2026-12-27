@@ -7,6 +7,12 @@ export const dateSchema = z
   .regex(/^\d{4}-\d{2}-\d{2}$/)
   .refine(isRealDate)
 
+export const instantSchema = z.iso.datetime({ offset: true })
+
+export const dateOrInstantSchema = z.union([dateSchema, instantSchema])
+
+export const nameSchema = z.string().min(1)
+
 export const instagramCollectionBodySchema = z.object({
   startedAt: dateSchema,
   openedBy: z.enum(InstagramOpenedBy),
