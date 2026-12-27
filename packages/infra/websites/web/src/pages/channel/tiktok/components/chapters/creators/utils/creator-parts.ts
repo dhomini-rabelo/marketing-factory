@@ -1,0 +1,19 @@
+export const CREATORS_CHAPTER = {
+  note: 'quem publica, quanto se paga e quem a web cita',
+  shortcuts: [
+    { id: 'criadores-reais', label: 'Criadores reais' },
+    { id: 'criadores-faltando', label: 'O que falta confirmar' },
+    { id: 'criadores-pagamentos', label: 'Quanto se paga' },
+    { id: 'criadores-web', label: 'Citados na web' },
+    { id: 'criadores-perfis', label: 'Perfis' },
+    { id: 'criadores-tipos', label: 'Tipos' },
+  ],
+}
+
+export const BRAND_UGC_CHAPTER = {
+  note: 'quem faz vídeo sobre as marcas',
+  shortcuts: [
+    { id: 'criadores-ugc', label: 'UGC por marca' },
+    { id: 'criadores-fora', label: 'Lido fora do TikTok' },
+  ],
+}
