@@ -1,4 +1,5 @@
 import { ContentInsideGroup } from '@/pages/channel/tiktok/components/chapters/content/content-inside-group'
+import { ORIGIN_PHRASES } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { FindingLine } from '@/pages/channel/tiktok/components/shared/finding-line'
 import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
@@ -9,20 +10,14 @@ import { joinNames } from '@/pages/channel/tiktok/utils/number-format'
 import { readInstantSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
 import { describeViews } from '@/pages/channel/tiktok/utils/post-views'
 import { findPageReadAt } from '@/pages/channel/tiktok/utils/profile-reading'
-import { VIDEO_ORIGINS, VideoOrigin } from '@/pages/channel/tiktok/utils/video-origin'
+import { VIDEO_ORIGINS } from '@/pages/channel/tiktok/utils/video-origin'
 
 const PLANNED_VIDEOS = 12
-const FINDING_ORIGINS: Record<VideoOrigin, string> = {
-  [VideoOrigin.BRAZIL]: 'do Brasil',
-  [VideoOrigin.ABROAD]: 'do exterior',
-  [VideoOrigin.UNCONFIRMED]: 'com país não confirmado',
-}
-
 function describeInsideFinding(videos: InsideVideoReading[]): string {
   if (videos.length === 0) return 'Nenhum vídeo foi visto por dentro ainda.'
 
   const counts = VIDEO_ORIGINS.map(
-    (origin) => `${videos.filter((video) => video.origin.origin === origin).length} ${FINDING_ORIGINS[origin]}`,
+    (origin) => `${videos.filter((video) => video.origin.origin === origin).length} ${ORIGIN_PHRASES[origin]}`,
   )
   const seen = `Vistos por dentro: ${joinNames(counts)}.`
   const mostSaved = videos.find((video) => isMoreSavedThanLiked(video.inside))
