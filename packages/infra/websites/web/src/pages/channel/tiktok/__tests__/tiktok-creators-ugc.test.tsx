@@ -146,7 +146,9 @@ function findCells(brand: string) {
 }
 
 function findVideo(account: string) {
-  return screen.getByRole('link', { name: account }).closest('li') as HTMLElement
+  const link = within(findPart('criadores-ugc')).getByRole('link', { name: account })
+
+  return link.closest('li') as HTMLElement
 }
 
 describe('brand UGC in the creators chapter', () => {
@@ -398,7 +400,7 @@ describe('brand UGC in the creators chapter', () => {
 
     expect(within(findRow('tl;dv')).getAllByRole('link')).toHaveLength(3)
 
-    await userEvent.click(screen.getByRole('button', { name: 'ver mais 1' }))
+    await userEvent.click(within(findRow('tl;dv')).getByRole('button', { name: 'ver mais 1' }))
 
     expect(within(findRow('tl;dv')).getAllByRole('link')).toHaveLength(4)
   })
