@@ -7,6 +7,7 @@ import {
   type TiktokRoundData,
   type TiktokValue,
 } from '@/api/models/tiktok-round-data'
+import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import type { AnnotatedItem } from '@/pages/channel/tiktok/utils/annotated-items'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { readPaidDisclosure, type DisclosureReading } from '@/pages/channel/tiktok/utils/paid-disclosure'
@@ -50,7 +51,7 @@ function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readAt:
   return {
     id: `inside-${inside.item}`,
     source: 'video',
-    publisher: `@${post.account.replace(/^@/, '')}`,
+    publisher: describeAccount(post.account),
     opening: inside.opening,
     callToAction: inside.callToAction,
     sheet: inside.sheet,

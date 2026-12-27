@@ -1,4 +1,5 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
+import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
 import {
   describeBrand,
@@ -41,7 +42,9 @@ export function ContentSearchRow({ search }: { search: CategorySearch }) {
             <p>{total}</p>
             <ul className="break-words text-ink-3">
               {firstAccounts.map(({ account, brand }) => (
-                <li key={account}>{brand ? `@${account} · marca ${describeBrand(brand)}` : `@${account}`}</li>
+                <li key={account}>
+                  {brand ? `${describeAccount(account)} · marca ${describeBrand(brand)}` : describeAccount(account)}
+                </li>
               ))}
             </ul>
           </td>

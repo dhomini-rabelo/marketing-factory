@@ -6,6 +6,7 @@ import {
   type TiktokRoundData,
   type TiktokVideoSearch,
 } from '@/api/models/tiktok-round-data'
+import { describeAccount } from '@/pages/channel/tiktok/components/chapters/creators/utils/describe-ugc'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 import { formatCount, joinNames } from '@/pages/channel/tiktok/utils/number-format'
 import { readInstantSeconds, readPostSeconds, toBrazilDay } from '@/pages/channel/tiktok/utils/post-dates'
@@ -129,7 +130,7 @@ export function describeBrand({ name, isUnconfirmed }: AccountBrand): string {
 }
 
 function describeMention({ account, brand }: RepeatedAccount): string {
-  const name = `@${account.replace(/^@/, '')}`
+  const name = describeAccount(account)
 
   if (brand === null) return name
 
