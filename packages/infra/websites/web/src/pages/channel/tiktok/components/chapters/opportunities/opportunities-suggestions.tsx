@@ -28,7 +28,9 @@ export function OpportunitiesSuggestions() {
     round.data,
     tests.flatMap((test) => test.inspiredByIds),
   )
-  const evidences = [...formats, ...creatorsToContact, ...tests, ...inspirations].map((item) => item.evidence)
+  const evidences = [...formats, ...creatorsToContact, ...tests, ...inspirations].flatMap(
+    (item) => item.evidence ?? [],
+  )
   const shortages = readSuggestionShortages(round.data)
 
   return (

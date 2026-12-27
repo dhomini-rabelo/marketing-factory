@@ -2,6 +2,7 @@ import { TiktokTestOrigin, type TiktokTestSuggestion } from '@/api/models/tiktok
 import { OpportunitiesInspirationQuote } from '@/pages/channel/tiktok/components/chapters/opportunities/opportunities-inspiration-quote'
 import { SourceMark } from '@/pages/channel/tiktok/components/shared/source-mark'
 import { useTiktokRound } from '@/pages/channel/tiktok/contexts/tiktok-round-context'
+import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 import { findInspirations } from '@/pages/channel/tiktok/utils/inspirations'
 import { MARKET_LABELS } from '@/pages/channel/tiktok/utils/markets'
 import { isExample, NOT_INFORMED, readListed } from '@/pages/channel/tiktok/utils/round-values'
@@ -10,6 +11,9 @@ const ORIGIN_LABELS: Record<TiktokTestOrigin, string> = {
   [TiktokTestOrigin.PAIN]: 'Dor',
   [TiktokTestOrigin.GAP]: 'Espaço vazio',
 }
+
+const NOTHING_NOTED_TEXT = 'nenhum anúncio ou vídeo anotado'
+const NOTHING_NOTED_PAGES_TEXT = 'nenhum post, anúncio ou vídeo anotado'
 
 export function OpportunitiesTestBlock({ test }: { test: TiktokTestSuggestion }) {
   const { round } = useTiktokRound()
@@ -20,6 +24,7 @@ export function OpportunitiesTestBlock({ test }: { test: TiktokTestSuggestion })
     [TiktokTestOrigin.GAP]: gaps.find(({ id }) => id === test.from.id)?.title,
   }[test.from.type]
   const inspirations = findInspirations(round.data, test.inspiredByIds)
+  const emptyText = readTiktokPages(round.data) === null ? NOTHING_NOTED_TEXT : NOTHING_NOTED_PAGES_TEXT
   const fields = [
     [ORIGIN_LABELS[test.from.type], originText ?? NOT_INFORMED],
     ['Formato', test.format],
@@ -51,7 +56,7 @@ export function OpportunitiesTestBlock({ test }: { test: TiktokTestSuggestion })
         <OpportunitiesInspirationQuote key={inspiration.id} inspiration={inspiration} />
       ))}
       {inspirations.length === 0 && (
-        <p className="text-[12.5px] font-semibold text-attention">nenhum anúncio ou vídeo anotado</p>
+        <p className="text-[12.5px] font-semibold text-attention">{emptyText}</p>
       )}
     </div>
   )
