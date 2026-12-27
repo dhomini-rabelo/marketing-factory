@@ -1,5 +1,5 @@
 import type { Column } from '@/pages/channel/tiktok/components/data-table'
-import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { nameBrand } from '@/pages/channel/tiktok/utils/name-brand'
 import type { BrandUgc, UgcVideo } from '@/pages/channel/tiktok/utils/brand-ugc'
 import {
   formatCount,

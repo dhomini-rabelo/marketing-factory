@@ -1,4 +1,4 @@
-import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { isUnconfirmedAccount } from '@/pages/channel/tiktok/utils/name-brand'
 import { ReadNote } from '@/pages/channel/tiktok/components/shared/read-note'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 import { UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'

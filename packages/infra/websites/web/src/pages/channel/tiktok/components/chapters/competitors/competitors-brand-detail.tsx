@@ -2,7 +2,7 @@ import { CompetitorsBrandRhythm } from '@/pages/channel/tiktok/components/chapte
 import { CompetitorsBrandUnmeasured } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brand-unmeasured'
 import { CompetitorsBrandVideos } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-brand-videos'
 import { CompetitorsReadVideos } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-read-videos'
-import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { nameBrand } from '@/pages/channel/tiktok/utils/name-brand'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 
 export function CompetitorsBrandDetail({ brand }: { brand: BrandReading }) {

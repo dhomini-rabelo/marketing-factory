@@ -1,5 +1,5 @@
 import { TiktokAccountConfirmation } from '@/api/models/tiktok-round-data'
-import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { isUnconfirmedAccount } from '@/pages/channel/tiktok/utils/name-brand'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 import { describeUnmeasured, UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'
 

@@ -1,4 +1,4 @@
-import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { nameBrand } from '@/pages/channel/tiktok/utils/name-brand'
 import { SummaryProfileTable } from '@/pages/channel/tiktok/components/chapters/summary/summary-profile-table'
 import { SummaryUgcNote } from '@/pages/channel/tiktok/components/chapters/summary/summary-ugc-note'
 import { listCountedPeriods } from '@/pages/channel/tiktok/components/chapters/summary/utils/describe-profile-cells'

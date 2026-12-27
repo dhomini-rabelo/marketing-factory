@@ -1,7 +1,7 @@
 import { cn } from '@/layout/utils/styles'
 import { TIMELINE_COLUMNS_CLASS_NAME } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-timeline-class-names'
 import { CompetitorsWeekBars } from '@/pages/channel/tiktok/components/chapters/competitors/competitors-week-bars'
-import { isUnconfirmedAccount } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { isUnconfirmedAccount } from '@/pages/channel/tiktok/utils/name-brand'
 import { summarizeReadWeeks } from '@/pages/channel/tiktok/components/chapters/competitors/utils/summarize-read-weeks'
 import type { TimelineRow } from '@/pages/channel/tiktok/components/chapters/competitors/utils/timeline-rows'
 import { describeUnmeasured, UNCONFIRMED_ACCOUNT } from '@/pages/channel/tiktok/utils/describe-readings'

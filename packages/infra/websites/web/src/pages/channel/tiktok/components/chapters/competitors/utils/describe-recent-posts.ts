@@ -1,4 +1,4 @@
-import { nameBrand } from '@/pages/channel/tiktok/components/chapters/competitors/utils/name-brand'
+import { nameBrand } from '@/pages/channel/tiktok/utils/name-brand'
 import type { BrandReading } from '@/pages/channel/tiktok/utils/brand-readings'
 import { formatCount, formatNumber } from '@/pages/channel/tiktok/utils/number-format'
 
