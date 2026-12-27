@@ -3,12 +3,14 @@ import type { XCoverage, XPost } from '@/api/models/x-competitor'
 import { XIndicatorUnit } from '@/api/models/x-indicators'
 import type { XPostIndicator } from '@/api/models/x-indicators'
 import { formatXValue, X_LOAD_FAILED, X_NOT_CALCULATED, X_NOT_SHOWN } from './format-x-number'
+import { buildXCompetitorKey } from './x-competitor-keys'
 
 export const X_VISIBLE_POSTS = 8
 export const X_POSTS_PER_EXPANSION = 10
 export const X_COMPACT_VISIBLE_POSTS = 3
 
 export const X_SETTLING_DAYS = 7
+const X_MINIMUM_BASE_POSTS = 3
 const DAYS_PER_MONTH = 30
 const SECONDS_PER_MINUTE = 60
 const MONTH_NAMES = [
@@ -63,6 +65,25 @@ export function describeXMultiple(
   }
 
   return X_NOT_CALCULATED
+}
+
+export function explainXMissingNormal(
+  competitor: XCompetitor,
+  indicators: XIndicators | undefined,
+): string | null {
+  const key = buildXCompetitorKey(competitor.name, 'medianInteractions')
+  const median = indicators?.indicators.find((item) => item.key === key)
+  const isAnyUncompared = competitor.posts.some(
+    (post) => describeXMultiple(post, indicators) === X_NOT_CALCULATED,
+  )
+
+  if (!median || median.sample >= X_MINIMUM_BASE_POSTS || !isAnyUncompared) {
+    return null
+  }
+
+  const found = median.sample === 0 ? 'não leu nenhum' : `leu ${median.sample}`
+
+  return `Sem comparação com o normal da conta: são precisos ${X_MINIMUM_BASE_POSTS} posts recentes para calcular, e a coleta ${found}.`
 }
 
 export function formatXAge(ageDays: number): string {

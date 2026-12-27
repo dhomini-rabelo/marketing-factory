@@ -12,6 +12,7 @@ import {
 import {
   buildFoundCompetitor,
   buildPost,
+  NAME,
   buildPostIndicator,
   postUrl,
 } from '@/pages/x/__tests__/x-competitor-fixtures'
@@ -19,11 +20,13 @@ import { openXCompetitor } from '@/pages/x/__tests__/x-competitor-page'
 import { buildIndicators, renderXRounds } from '@/pages/x/__tests__/x-render-page'
 import {
   HEADLINE_CONCLUSION,
+  buildIndicator,
   buildRound,
   buildStages,
   buildSynthesis,
 } from '@/pages/x/__tests__/x-util-fixtures'
 import { orderXPosts, XPostOrder } from '@/pages/x/utils/x-all-posts'
+import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 
 const SECTION = 'Todos os posts'
 
@@ -72,6 +75,39 @@ describe('todos os posts do concorrente no X', () => {
 
     expect(multiple).toHaveTextContent(/^1,0× sobre o normal de hoje$/)
     expect(within(multiple).getByText('sobre o normal de hoje')).toHaveClass('sm:sr-only')
+  })
+
+  it('sem o normal da conta, destaca o texto do post e explica o motivo uma vez', async () => {
+    const posts = buildPosts(2)
+    const competitor = buildFoundCompetitor({ posts })
+    const { tab } = await openXCompetitor(competitor, {
+      posts: buildAmounts(2, { multiple: null }),
+      indicators: [
+        buildIndicator({
+          key: buildXCompetitorKey(NAME, 'medianInteractions'),
+          value: null,
+          sample: 0,
+        }),
+      ],
+    })
+    const element = tab.getByRole('region', { name: SECTION })
+
+    expect(
+      within(element).getAllByText(
+        'Sem comparação com o normal da conta: são precisos 3 posts recentes para calcular, e a coleta não leu nenhum.',
+      ),
+    ).toHaveLength(1)
+    for (const row of listRows(element)) {
+      expect(within(row).getByText('sem comparação').tagName).toBe('SPAN')
+      expect(row.querySelector('summary [lang]')).toHaveClass('font-bold')
+      expect(row.querySelector('summary')?.textContent).not.toContain('não calculado')
+    }
+  })
+
+  it('com o normal da conta calculado, não explica a falta de comparação', async () => {
+    const { element } = await open(buildPosts(1))
+
+    expect(element.textContent).not.toContain('Sem comparação com o normal da conta')
   })
 
   it('põe cada post numa linha com formato, tema e abertura em células próprias', async () => {

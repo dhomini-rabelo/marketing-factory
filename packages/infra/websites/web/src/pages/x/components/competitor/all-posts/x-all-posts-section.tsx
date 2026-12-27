@@ -22,6 +22,7 @@ import {
 } from '@/pages/x/utils/x-all-posts'
 import { buildXPostFocusKey } from '@/pages/x/utils/x-focus-key'
 import { hasXGap } from '@/pages/x/utils/x-missing-reason'
+import { explainXMissingNormal } from '@/pages/x/utils/x-posts'
 
 type XAllPostsSectionProps = {
   competitor: XCompetitor
@@ -44,6 +45,7 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   const stage = competitor.stages[XStage.INSIDE]
   const isReasonShown =
     competitor.posts.length === 0 || hasXGap('posts', stage, competitor.limits)
+  const missingNormal = explainXMissingNormal(competitor, indicators)
 
   if (handledRequest !== focusRequest) {
     setHandledRequest(focusRequest)
@@ -88,6 +90,9 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
             limpar filtros
           </button>
         </p>
+      )}
+      {posts.length > 0 && missingNormal && (
+        <p className="text-sm text-ink-2">{missingNormal}</p>
       )}
       {posts.length > 0 && (
         <div className={X_TABLE_CLASS_NAME}>
