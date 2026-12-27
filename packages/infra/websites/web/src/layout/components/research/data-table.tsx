@@ -5,15 +5,28 @@ type DataTableProps = {
   label: string
   columns: string[]
   hasActionColumn?: boolean
+  isStackedOnMobile?: boolean
   sort?: { columns: string[]; activeColumn: string; onSort: (column: string) => void }
   children: ReactNode
 }
 
-export function DataTable({ label, columns, hasActionColumn = false, sort, children }: DataTableProps) {
+export function DataTable({
+  label,
+  columns,
+  hasActionColumn = false,
+  isStackedOnMobile = false,
+  sort,
+  children,
+}: DataTableProps) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className="min-w-0 overflow-x-auto [container-type:inline-size]">
-      <table className="w-full min-w-[760px] text-left text-[12.5px]">
-        <thead>
+      <table
+        className={cn(
+          'w-full min-w-[760px] text-left text-[12.5px]',
+          isStackedOnMobile && 'max-sm:block max-sm:min-w-0',
+        )}
+      >
+        <thead className={cn(isStackedOnMobile && 'max-sm:sr-only')}>
           <tr>
             {columns.map((column, position) => (
               <th
@@ -37,7 +50,7 @@ export function DataTable({ label, columns, hasActionColumn = false, sort, child
             ))}
           </tr>
         </thead>
-        <tbody>{children}</tbody>
+        <tbody className={cn(isStackedOnMobile && 'max-sm:block')}>{children}</tbody>
       </table>
     </div>
   )

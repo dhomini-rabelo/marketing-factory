@@ -10,6 +10,8 @@ import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
 import { listXQuarterPosts } from '@/pages/x/utils/x-year'
 
+const STACKED_LABELS = [null, 'Busca', 'Mais forte']
+
 type XQuarterRowProps = {
   competitor: XCompetitor
   coverage: XCoverage
@@ -23,6 +25,7 @@ export function XQuarterRow({ competitor, coverage }: XQuarterRowProps) {
   return (
     <ExpandableRow
       actionLabel="melhores"
+      stackedLabels={STACKED_LABELS}
       cells={[
         `${formatXDate(coverage.start)} a ${formatXDate(coverage.end)}`,
         quarter ? (

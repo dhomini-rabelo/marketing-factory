@@ -60,6 +60,7 @@ export function XYearQuarters({ competitor, stoppedNote }: XYearQuartersProps) {
             label="Trimestres"
             columns={['Trimestre', 'Busca', 'Mais forte', '']}
             hasActionColumn
+            isStackedOnMobile
           >
             {quarters.map((coverage) => (
               <XQuarterRow key={coverage.quarter} competitor={competitor} coverage={coverage} />
