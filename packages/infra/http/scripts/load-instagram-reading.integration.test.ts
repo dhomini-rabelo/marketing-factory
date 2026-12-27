@@ -13,6 +13,7 @@ import {
   type InstagramTarget,
   openInstagramTarget,
   readCollectedLinks,
+  readExternalPages,
   readLibrary,
   readPost,
   readProgress,
@@ -27,6 +28,15 @@ const FIXTURES_FOLDER = join(__dirname, 'fixtures', 'instagram')
 const HASHTAG_POST = 'DgFw8w-xrJD'
 const CREATOR_POST = 'De9-rsAB-SD'
 const UNCONFIRMED_POST = 'DY5X72kxE-4'
+const FIRST_CREATOR = 'criadora.exemplo'
+const SECOND_CREATOR = 'criador_exemplo'
+const FIRST_PAGE = 'https://example.com/avaliacoes'
+const SECOND_PAGE = 'https://example.com/outras-avaliacoes'
+const CREATORS_FILE = 'criadores.json'
+const EXTERNAL_PAGES_FILE = 'paginas-de-fora.json'
+
+type CreatorListing = { creators: { handle: string }[] }
+type ExternalPageListing = { pages: { url: string }[] }
 
 describe('load-instagram-reading script', () => {
   let app: TestApp
@@ -88,7 +98,26 @@ describe('load-instagram-reading script', () => {
         (await readPost(target, HASHTAG_POST)).body,
         (await readPost(target, CREATOR_POST)).body,
       ],
+      creators: await readStoredCreators(target),
+      externalPages: (await readExternalPages<ExternalPageListing>(target)).body.pages,
     }
+  }
+
+  async function readStoredCreators(target: InstagramTarget) {
+    const response = await sendJson<CreatorListing>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${projectId}/channels/instagram/collections/${target.collectionId}/creators`,
+    })
+
+    return response.body.creators
+  }
+
+  function changeFirstEntry(fileName: string, changes: Record<string, unknown>) {
+    const path = join(folderPath, fileName)
+    const [first, ...others] = JSON.parse(readFileSync(path, 'utf8')) as object[]
+
+    writeFileSync(path, JSON.stringify([{ ...first, ...changes }, ...others]))
   }
 
   function changePostFile(code: string, changes: Record<string, unknown>) {
@@ -113,6 +142,20 @@ describe('load-instagram-reading script', () => {
     expect(links.links).toHaveLength(3)
   })
 
+  it('stores the creators and the external pages after the posts and counts them', async () => {
+    const { stdout } = await runLoad()
+
+    const { creators, externalPages, progress } = await readStored()
+    expect(creators.map(({ handle }) => handle).sort()).toEqual([SECOND_CREATOR, FIRST_CREATOR])
+    expect(externalPages.map(({ url }) => url).sort()).toEqual([FIRST_PAGE, SECOND_PAGE])
+    expect(progress.posts).toMatchObject({ total: 1 })
+    expect(stdout.indexOf('Posts enviados')).toBeLessThan(stdout.indexOf('Criadores:'))
+    expect(stdout).toContain('Criadores: 2 criados, 0 completados\nCriadores recusados (0):\n')
+    expect(stdout).toContain(
+      'Páginas de fora: 2 criadas, 0 completadas\nPáginas de fora recusadas (0):\n',
+    )
+  })
+
   it('duplicates nothing on a second run', async () => {
     await runLoad()
     const stored = await readStored()
@@ -122,6 +165,11 @@ describe('load-instagram-reading script', () => {
     expect(await readStored()).toEqual(stored)
     expect(stdout).toContain('Posts enviados (2):')
     expect(stdout).toContain('Posts recusados (0):')
+    expect(stdout).toContain('Criadores: 0 criados, 2 completados\nCriadores recusados (0):')
+    expect(stdout).toContain(
+      'Páginas de fora: 0 criadas, 2 completadas\nPáginas de fora recusadas (0):',
+    )
+    expect(stdout).not.toContain('respondeu 409')
   })
 
   it('completes, on a second run, the collection stored without speech', async () => {
@@ -173,6 +221,38 @@ describe('load-instagram-reading script', () => {
     expect(stdout).toContain(`Posts recusados (1):\n- ${CREATOR_POST}: PUT `)
     expect(stdout).toContain('respondeu 400')
     expect((await readProgress(await findTarget())).body.posts).toMatchObject({ total: 1 })
+  })
+
+  it('lists a creator and a page the API refuses with the reason and sends the others', async () => {
+    changeFirstEntry(CREATORS_FILE, { areaDetail: '   ' })
+    changeFirstEntry(EXTERNAL_PAGES_FILE, { publisher: null })
+
+    const { stdout } = await runLoad()
+
+    const { creators, externalPages } = await readStored()
+    expect(creators.map(({ handle }) => handle)).toEqual([SECOND_CREATOR])
+    expect(externalPages.map(({ url }) => url)).toEqual([SECOND_PAGE])
+    expect(stdout).toContain(
+      `Criadores: 1 criados, 0 completados\nCriadores recusados (1):\n- ${FIRST_CREATOR}: PUT `,
+    )
+    expect(stdout).toContain(
+      `Páginas de fora: 1 criadas, 0 completadas\nPáginas de fora recusadas (1):\n- ${FIRST_PAGE}: PUT `,
+    )
+    expect(stdout).toContain('respondeu 400')
+  })
+
+  it('loads only the posts when the folder has no creators nor external pages', async () => {
+    rmSync(join(folderPath, CREATORS_FILE))
+    rmSync(join(folderPath, EXTERNAL_PAGES_FILE))
+
+    const { stdout } = await runLoad()
+
+    const { creators, externalPages, progress } = await readStored()
+    expect(creators).toEqual([])
+    expect(externalPages).toEqual([])
+    expect(progress.posts).toMatchObject({ total: 1 })
+    expect(stdout).not.toContain('Criadores')
+    expect(stdout).not.toContain('Páginas de fora')
   })
 
   it('stops at the first post the API fails on, with a non-zero exit', async () => {
