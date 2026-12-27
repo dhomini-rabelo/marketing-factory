@@ -134,7 +134,7 @@ describe('ProjectHomePage: market research prompts, blocked', () => {
   it('keeps the saved research on screen and removes only the prompts when the approval is withdrawn', async () => {
     renderTab({ research: withSummary('2026-12-25T12:00:00.000Z'), list: { body: pending } })
 
-    expect(await screen.findByRole('link', { name: 'Ir para Concorrentes' })).toBeInTheDocument()
+    expect(await screen.findByText('Ir para Concorrentes', { selector: 'a' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Resumo' })).toBeInTheDocument()
     expect(screen.getByRole('region', { name: 'Concorrentes' })).toBeInTheDocument()
     expectNoPrompt()

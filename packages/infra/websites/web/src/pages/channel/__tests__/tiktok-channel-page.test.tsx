@@ -146,9 +146,13 @@ function findScript() {
   return screen.findByRole('button', { name: NEW_COPY_SCRIPT })
 }
 
+function getButton(text: string | RegExp) {
+  return screen.getByText(text, { selector: 'button' })
+}
+
 function getItemNumbers() {
   return screen
-    .getAllByRole('button', { name: /^Modelo do item/ })
+    .getAllByLabelText(/^Modelo do item/, { selector: 'button' })
     .map((button) => Number(button.getAttribute('aria-label')?.match(/item (\d+)/)?.[1]))
 }
 
@@ -381,11 +385,11 @@ function renderRoundPage(routes: MockRoutes = {}, search = '') {
 }
 
 function findChapter(name: string) {
-  return screen.findByRole('region', { name })
+  return screen.findByLabelText(name, { selector: 'section' })
 }
 
 function getStrip() {
-  return within(screen.getByRole('region', { name: 'Começo' }))
+  return within(screen.getByLabelText('Começo', { selector: 'section' }))
 }
 
 function getNavigationLabels() {
@@ -502,11 +506,11 @@ describe('TiktokChannelPage with a saved round', () => {
     const { user, writeText } = renderRoundPage(newRoundRoutes())
     await findChapter('Resumo')
 
-    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(getButton('Copiar prompt'))
     expect(writeText).toHaveBeenLastCalledWith(NEW_PROMPT)
 
-    await user.click(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` }))
-    await user.click(screen.getByRole('button', { name: NEW_COPY_SCRIPT }))
+    await user.click(getButton(`▸ ${NEW_SCRIPT_TOGGLE}`))
+    await user.click(getButton(NEW_COPY_SCRIPT))
 
     expect(writeText).toHaveBeenLastCalledWith(NEW_SCRIPT)
     expect(getItemNumbers()).toHaveLength(51)
@@ -520,31 +524,31 @@ describe('TiktokChannelPage with a saved round', () => {
 
     expect(screen.queryByRole('button', { name: NEW_ROUND_COPY_PROMPT })).not.toBeInTheDocument()
 
-    await user.click(screen.getByRole('button', { name: `▸ ${NEW_ROUND_TOGGLE}` }))
-    await user.click(screen.getByRole('button', { name: NEW_COPY_SCRIPT }))
+    await user.click(getButton(`▸ ${NEW_ROUND_TOGGLE}`))
+    await user.click(getButton(NEW_COPY_SCRIPT))
     expect(writeText).toHaveBeenLastCalledWith(NEW_SCRIPT)
 
-    await user.click(screen.getByRole('button', { name: NEW_ROUND_COPY_PROMPT }))
+    await user.click(getButton(NEW_ROUND_COPY_PROMPT))
     expect(writeText).toHaveBeenLastCalledWith(NEW_PROMPT)
 
-    await user.click(getStrip().getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(getStrip().getByText('Copiar prompt', { selector: 'button' }))
     expect(writeText).toHaveBeenLastCalledWith(PROMPT)
   })
 
   it('changes the script and the prompt with the round', async () => {
     const { user, writeText } = renderRoundPage(newRoundRoutes())
     await findChapter('Resumo')
-    await user.click(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` }))
+    await user.click(getButton(`▸ ${NEW_SCRIPT_TOGGLE}`))
 
-    await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'r1')
+    await user.selectOptions(screen.getByLabelText('Rodada', { selector: 'select' }), 'r1')
 
-    await user.click(await screen.findByRole('button', { name: new RegExp(SCRIPT_TOGGLE) }))
-    await user.click(screen.getByRole('button', { name: COPY_SCRIPT }))
+    await user.click(await screen.findByText(new RegExp(SCRIPT_TOGGLE), { selector: 'button' }))
+    await user.click(getButton(COPY_SCRIPT))
     expect(writeText).toHaveBeenLastCalledWith(buildResearchScript())
 
-    await user.click(getStrip().getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(getStrip().getByText('Copiar prompt', { selector: 'button' }))
     expect(writeText).toHaveBeenLastCalledWith(PROMPT)
-    expect(screen.queryByRole('button', { name: new RegExp(NEW_SCRIPT_TOGGLE) })).not.toBeInTheDocument()
+    expect(screen.queryByText(new RegExp(NEW_SCRIPT_TOGGLE), { selector: 'button' })).not.toBeInTheDocument()
   })
 })
 
