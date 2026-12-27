@@ -1,8 +1,10 @@
 import { ID } from '@domain/base'
 import type { InstagramAnswerDelivery } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-answer/instagram-answer-delivery'
 import { normalizeInstagramHandle } from '@domain/competitor-analysis/application/utils/normalize-instagram-handle'
+import { removeRepeated } from '@domain/competitor-analysis/application/utils/remove-repeated'
 import type {
   InstagramAnswer,
+  InstagramSources,
   InstagramVisual,
 } from '@domain/competitor-analysis/enterprise/entities/instagram-answer'
 
@@ -18,16 +20,34 @@ export function buildInstagramAnswer(input: {
     collectionId,
     questionId,
     updatedAt: new Date(),
-    sources: {
-      ...delivery.sources,
-      creators: delivery.sources.creators.map(normalizeInstagramHandle),
-      profiles: delivery.sources.profiles.map(normalizeInstagramHandle),
-    },
-    visuals: delivery.visuals.map(normalizeRowHandles),
+    sources: buildSources(delivery.sources),
+    patterns: delivery.patterns.map((pattern) => ({
+      ...pattern,
+      postCodes: removeRepeated(pattern.postCodes),
+    })),
+    visuals: delivery.visuals.map(buildVisual),
   }
 }
 
-function normalizeRowHandles(visual: InstagramVisual): InstagramVisual {
+function buildSources(sources: InstagramSources): InstagramSources {
+  const comments = new Map(
+    sources.comments.map((comment) => [`${comment.postCode}/${comment.number}`, comment]),
+  )
+
+  return {
+    posts: removeRepeated(sources.posts),
+    facts: removeRepeated(sources.facts),
+    creators: removeRepeated(sources.creators.map(normalizeInstagramHandle)),
+    profiles: removeRepeated(sources.profiles.map(normalizeInstagramHandle)),
+    comments: [...comments.values()],
+  }
+}
+
+function buildVisual(visual: InstagramVisual): InstagramVisual {
+  if (visual.kind === 'videos') {
+    return { ...visual, postCodes: removeRepeated(visual.postCodes) }
+  }
+
   if (visual.kind !== 'table') {
     return visual
   }

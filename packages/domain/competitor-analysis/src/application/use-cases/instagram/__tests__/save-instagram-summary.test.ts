@@ -13,7 +13,10 @@ import { InMemoryInstagramPostRepository } from '@domain/competitor-analysis/app
 import { InMemoryInstagramSessionRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-session'
 import { InMemoryInstagramSummaryRepository } from '@domain/competitor-analysis/application/__tests__/repositories/instagram-summary'
 import { InMemoryProjectRepository } from '@domain/competitor-analysis/application/__tests__/repositories/project'
-import { SaveInstagramSummaryUseCase } from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-summary'
+import {
+  InstagramSummaryDelivery,
+  SaveInstagramSummaryUseCase,
+} from '@domain/competitor-analysis/application/use-cases/instagram/save-instagram-summary'
 import { InstagramCollection } from '@domain/competitor-analysis/enterprise/entities/instagram-collection'
 import { FieldsValidationError, Project } from '@domain/projects'
 
@@ -26,7 +29,7 @@ describe('SaveInstagramSummaryUseCase', () => {
   let collection: InstagramCollection
   let sut: SaveInstagramSummaryUseCase
 
-  const save = (overrides: { title?: string; questionIds?: string[] } = {}) => {
+  const save = (overrides: Partial<InstagramSummaryDelivery> = {}) => {
     const {
       collectionId: _collectionId,
       updatedAt: _updatedAt,
@@ -83,5 +86,17 @@ describe('SaveInstagramSummaryUseCase', () => {
   it('refuses a question without a conclusion', async () => {
     await expect(save({ questionIds: ['1.3'] })).rejects.toBeInstanceOf(FieldsValidationError)
     expect(summaryRepository.summaries).toEqual([])
+  })
+
+  it('counts once a question and a post code that are sent twice', async () => {
+    await save({
+      questionIds: ['1.2', '1.2'],
+      findings: [{ title: 'Demos lead', detail: null, postCodes: [CODE, CODE], counts: [] }],
+    })
+
+    expect(summaryRepository.summaries[0]).toMatchObject({
+      questionIds: ['1.2'],
+      findings: [{ postCodes: [CODE] }],
+    })
   })
 })

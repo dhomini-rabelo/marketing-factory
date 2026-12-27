@@ -117,6 +117,25 @@ describe('SaveInstagramAnswerUseCase', () => {
     expect(answer.state).toBe('answered')
   })
 
+  it('counts once a post code that is sent twice', async () => {
+    const twice = [CODE, CODE]
+
+    const { answer } = await save(
+      delivery({
+        sources: makeInstagramSources({ posts: twice }),
+        patterns: [{ title: 'Demo first', detail: null, postCodes: twice, countId: null }],
+        visuals: [{ kind: 'videos', title: 'Examples', note: null, postCodes: twice }],
+      }),
+    )
+
+    expect(answer.sources.posts.map((post) => post.code)).toEqual([CODE])
+    expect(answerRepository.answers[0]).toMatchObject({
+      sources: { posts: [CODE] },
+      patterns: [{ postCodes: [CODE] }],
+      visuals: [{ postCodes: [CODE] }],
+    })
+  })
+
   it('saves nothing when a source is not in the collection', async () => {
     const sources = makeInstagramSources({ posts: ['DRzz9zZ9zzZ'] })
 

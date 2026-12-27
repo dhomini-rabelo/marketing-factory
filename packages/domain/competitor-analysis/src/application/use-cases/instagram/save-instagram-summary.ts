@@ -1,4 +1,4 @@
-import { UseCase, createID } from '@domain/base'
+import { ID, UseCase, createID } from '@domain/base'
 import type { CompetitorAnalysisRepos } from '@domain/competitor-analysis/application/types/repositories'
 import {
   InstagramResolvedSummary,
@@ -9,6 +9,7 @@ import {
   loadInstagramMaterial,
 } from '@domain/competitor-analysis/application/use-cases/instagram/load-instagram-material'
 import { resolveInstagramCollection } from '@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection'
+import { removeRepeated } from '@domain/competitor-analysis/application/utils/remove-repeated'
 import { validateInstagramSummary } from '@domain/competitor-analysis/application/validation/instagram-summary'
 import { InstagramAnswerState } from '@domain/competitor-analysis/enterprise/entities/instagram-answer'
 import type { InstagramSummary } from '@domain/competitor-analysis/enterprise/entities/instagram-summary'
@@ -41,7 +42,7 @@ export class SaveInstagramSummaryUseCase implements UseCase<Payload, Response> {
       projectId,
       collectionId: payload.collectionId,
     })
-    const summary = { ...payload.delivery, collectionId: collection.id, updatedAt: new Date() }
+    const summary = buildSummary(collection.id, payload.delivery)
     const material = await loadInstagramMaterial(this.repos, collection.id)
     const answers = await this.repos.instagramAnswer.list(collection.id)
 
@@ -58,5 +59,18 @@ export class SaveInstagramSummaryUseCase implements UseCase<Payload, Response> {
     await this.repos.instagramSummary.save(summary)
 
     return { summary: resolveInstagramSummary(summary, material), wasCreated: stored === null }
+  }
+}
+
+function buildSummary(collectionId: ID, delivery: InstagramSummaryDelivery): InstagramSummary {
+  return {
+    ...delivery,
+    collectionId,
+    updatedAt: new Date(),
+    questionIds: removeRepeated(delivery.questionIds),
+    findings: delivery.findings.map((finding) => ({
+      ...finding,
+      postCodes: removeRepeated(finding.postCodes),
+    })),
   }
 }
