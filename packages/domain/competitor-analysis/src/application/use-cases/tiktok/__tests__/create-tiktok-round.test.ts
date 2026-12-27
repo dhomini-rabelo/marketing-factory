@@ -35,6 +35,7 @@ import {
   TiktokEvidenceWarning,
   TiktokMarket,
   TiktokPagesStudy,
+  TiktokPost,
   TiktokRoundData,
   TiktokTestOrigin,
   TiktokVideoGroup,
@@ -683,6 +684,26 @@ describe('CreateTiktokRoundUseCase', () => {
       expected: [onlyUnconfirmed],
     },
     {
+      support: 'a link to a subdomain of TikTok with the account not confirmed',
+      build: () =>
+        withUnconfirmedProfiles([queried(3), linked('https://m.tiktok.com/@otter.ai')]),
+      expected: [onlyUnconfirmed],
+    },
+    ...[
+      { written: 'without the account', path: '@/video/7720299344687205700' },
+      { written: 'with the at sign encoded', path: '%40otter.ai' },
+      { written: 'as a photo of another account', path: '@outra/photo/7720299344687205700' },
+      { written: 'with a broken encoding', path: '%E0%A4%A/video/7720299344687205700' },
+    ].map(({ written, path }) => ({
+      support: `a link of the account not confirmed written ${written}`,
+      build: () =>
+        withUnconfirmedProfiles(
+          [queried(1), linked(`https://www.tiktok.com/${path}`)],
+          TiktokCertainty.HIGH,
+        ),
+      expected: [certaintyNotLow('otter.ai')],
+    })),
+    {
       support: 'one confirmed account and one not confirmed with medium certainty',
       build: () => withUnconfirmedProfiles([queried(1), queried(2)], TiktokCertainty.MEDIUM),
       expected: [certaintyNotLow('otter.ai')],
@@ -734,6 +755,22 @@ describe('CreateTiktokRoundUseCase', () => {
       build: () =>
         withUnconfirmedProfiles(
           [queried(1), linked('https://nottiktok.com/@otter.ai')],
+          TiktokCertainty.MEDIUM,
+        ),
+    },
+    {
+      support: 'a link to a video that is not in the posts',
+      build: () =>
+        withUnconfirmedProfiles(
+          [queried(1), linked('https://www.tiktok.com/@/video/7720299344687205701')],
+          TiktokCertainty.MEDIUM,
+        ),
+    },
+    {
+      support: 'a short link, which names neither account nor video',
+      build: () =>
+        withUnconfirmedProfiles(
+          [queried(1), linked('https://vm.tiktok.com/ZMabc123/')],
           TiktokCertainty.MEDIUM,
         ),
     },
@@ -1062,7 +1099,7 @@ describe('CreateTiktokRoundUseCase', () => {
 
   it('refuses a post of an account other than the one in its link', async () => {
     const url = 'https://www.tiktok.com/@tldv.io/video/7720299344687205655'
-    const data = withPages({ posts: [makeTiktokPost({ account: 'otter.ai', url })] })
+    const data = withPages({ posts: [makeTiktokPost({ account: 'otter.ai', url, seenIn: [7] })] })
 
     const fields = await listRejectedFields(data)
 
@@ -1127,6 +1164,101 @@ describe('CreateTiktokRoundUseCase', () => {
     ]
 
     await create(withVideoPublishedAt('2026-12-28T12:00:00Z', pages))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  it('ignores the reading of a page that does not show the post when dating the video', async () => {
+    const pages = [
+      makeTiktokSavedPage({ item: 1 }),
+      makeTiktokSavedPage({ item: 7 }),
+      makeTiktokSavedPage({ item: 25, readAt: '2026-12-30T10:00:00-03:00' }),
+    ]
+
+    const fields = await listRejectedFields(withVideoPublishedAt('2026-12-28T12:00:00Z', pages))
+
+    expect(fields).toEqual([
+      { field: 'tiktokPages.posts[0].videoId', code: TiktokRoundRule.IMPLAUSIBLE_VIDEO_DATE },
+    ])
+  })
+
+  it.each(['tldv', 'tldvio', 'tldv.io ', 'https://tiktok.com/tldv.io'])(
+    'refuses the profile account "%s" when no post of its item is of it',
+    async (account) => {
+      const data = withPages({ profiles: [makeTiktokProfile({ account })] })
+
+      const fields = await listRejectedFields(data)
+
+      expect(fields).toEqual([
+        {
+          field: 'tiktokPages.profiles[0].account',
+          code: TiktokRoundRule.PROFILE_ACCOUNT_MISMATCH,
+          variables: ['1', '@tldv.io'],
+        },
+      ])
+      expect(tiktokRoundRepository.rounds).toEqual([])
+    },
+  )
+
+  it.each([
+    {
+      profile: 'written with other letter case',
+      overrides: { profiles: [makeTiktokProfile({ account: 'TLDV.io' })] },
+    },
+    {
+      profile: 'whose item shows no post',
+      overrides: {
+        profiles: [makeTiktokProfile({ account: 'tldv' })],
+        posts: [makeTiktokPost({ seenIn: [7] })],
+      },
+    },
+    {
+      profile: 'whose item also shows a post of another account',
+      overrides: {
+        posts: [
+          makeTiktokPost(),
+          makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'otter.ai' }),
+        ],
+      },
+    },
+  ])('stores a profile $profile', async ({ overrides }) => {
+    await create(withPages(overrides))
+
+    expect(tiktokRoundRepository.rounds).toHaveLength(1)
+  })
+
+  function withVideoTotal(videoTotal: number, posts: TiktokPost[]) {
+    return withPages({ profiles: [makeTiktokProfile({ videoTotal })], posts })
+  }
+
+  const twoProfilePosts = [makeTiktokPost(), makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID })]
+
+  it.each([0, 1])('refuses a video total of %i below the posts of the account', async (total) => {
+    const fields = await listRejectedFields(withVideoTotal(total, twoProfilePosts))
+
+    expect(fields).toEqual([
+      {
+        field: 'tiktokPages.profiles[0].videoTotal',
+        code: TiktokRoundRule.VIDEO_TOTAL_BELOW_POSTS,
+        variables: ['2', '1'],
+      },
+    ])
+    expect(tiktokRoundRepository.rounds).toEqual([])
+  })
+
+  it.each([
+    { counted: 'equal to the posts of the account', total: 2, posts: twoProfilePosts },
+    {
+      counted: 'that leaves out posts of other accounts and of other items',
+      total: 1,
+      posts: [
+        makeTiktokPost(),
+        makeTiktokPost({ videoId: UNCONFIRMED_VIDEO_ID, account: 'otter.ai' }),
+        makeTiktokPost({ videoId: '7720299344687205701', seenIn: [7] }),
+      ],
+    },
+  ])('stores a video total $counted', async ({ total, posts }) => {
+    await create(withVideoTotal(total, posts))
 
     expect(tiktokRoundRepository.rounds).toHaveLength(1)
   })

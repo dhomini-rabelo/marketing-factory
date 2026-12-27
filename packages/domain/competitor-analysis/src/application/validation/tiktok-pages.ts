@@ -3,6 +3,7 @@ import {
   TiktokAccountConfirmation,
   TiktokPagesStudy,
   TiktokPost,
+  TiktokProfile,
   TiktokRoundData,
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 import {
@@ -36,6 +37,8 @@ export function checkTiktokPages(data: TiktokRoundData): FieldIssue[] {
     ...checkVideoDates(data.tiktokPages),
     ...checkVideoReferences(data.tiktokPages),
     ...checkItemReferences(data.tiktokPages),
+    ...checkProfileAccounts(data.tiktokPages),
+    ...checkVideoTotals(data.tiktokPages),
   ]
 }
 
@@ -171,6 +174,53 @@ function listPostItemReferences(post: TiktokPost, index: number): Reference<numb
   const viewsItemReference = { field: `tiktokPages.posts[${index}].viewsItem`, id: post.viewsItem }
 
   return [...seenInReferences, viewsItemReference]
+}
+
+function checkProfileAccounts({ profiles, posts }: TiktokPagesStudy): FieldIssue[] {
+  return profiles.flatMap((profile, index) => {
+    const itemPosts = posts.filter((post) => post.seenIn.includes(profile.item))
+    const isAccountUnmatched =
+      itemPosts.length > 0 && listProfilePosts(posts, profile).length === 0
+
+    if (!profile.account || !isAccountUnmatched) {
+      return []
+    }
+
+    const foundAccounts = [...new Set(itemPosts.map((post) => `@${post.account}`))]
+
+    return [
+      {
+        field: `tiktokPages.profiles[${index}].account`,
+        code: TiktokRoundRule.PROFILE_ACCOUNT_MISMATCH,
+        variables: [String(profile.item), foundAccounts.join(', ')],
+      },
+    ]
+  })
+}
+
+function checkVideoTotals({ profiles, posts }: TiktokPagesStudy): FieldIssue[] {
+  return profiles.flatMap((profile, index) => {
+    const postCount = listProfilePosts(posts, profile).length
+
+    if (profile.videoTotal === undefined || profile.videoTotal >= postCount) {
+      return []
+    }
+
+    return [
+      {
+        field: `tiktokPages.profiles[${index}].videoTotal`,
+        code: TiktokRoundRule.VIDEO_TOTAL_BELOW_POSTS,
+        variables: [String(postCount), String(profile.item)],
+      },
+    ]
+  })
+}
+
+function listProfilePosts(posts: TiktokPost[], { item, account }: TiktokProfile): TiktokPost[] {
+  return posts.filter(
+    (post) =>
+      post.seenIn.includes(item) && post.account.toLowerCase() === account?.toLowerCase(),
+  )
 }
 
 function listUnknownReferences<Id extends string | number>(

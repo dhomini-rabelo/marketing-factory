@@ -950,6 +950,7 @@ describe('tiktok round routes', () => {
   })
 
   const [savedPost] = buildTiktokPages().posts
+  const [savedProfile] = buildTiktokPages().profiles
 
   it.each([
     {
@@ -990,7 +991,10 @@ describe('tiktok round routes', () => {
       flaw: 'a post of another account than the one in the link',
       body: buildTiktokRoundBody({
         scriptVersion: 2,
-        tiktokPages: buildTiktokPages({ posts: [{ ...savedPost, account: 'otter.ai' }] }),
+        tiktokPages: buildTiktokPages({
+          posts: [{ ...savedPost, account: 'otter.ai' }],
+          profiles: [],
+        }),
       }),
       rejection: [
         'tiktokPages.posts[0].account',
@@ -1012,6 +1016,30 @@ describe('tiktok round routes', () => {
         'tiktokPages.posts[0].videoId',
         'RULE_BROKEN',
         'gives a publication date before 2016 or after the latest reading of the pages in seenIn, copy the whole number from the link again and check readAt',
+      ],
+    },
+    {
+      flaw: 'a profile account that none of the posts of its item is of',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({ profiles: [{ ...savedProfile, account: 'tldvio' }] }),
+      }),
+      rejection: [
+        'tiktokPages.profiles[0].account',
+        'RULE_BROKEN',
+        `is not the account of any post seen in item ${savedProfile.item}, those posts are of @${savedPost.account}, write the account as in them or fix seenIn`,
+      ],
+    },
+    {
+      flaw: 'a video total below the posts of the account',
+      body: buildTiktokRoundBody({
+        scriptVersion: 2,
+        tiktokPages: buildTiktokPages({ profiles: [{ ...savedProfile, videoTotal: 0 }] }),
+      }),
+      rejection: [
+        'tiktokPages.profiles[0].videoTotal',
+        'RULE_BROKEN',
+        `is lower than the number of posts of this account seen in item ${savedProfile.item}, which is 1, copy the total from the profile again or leave it out`,
       ],
     },
     {

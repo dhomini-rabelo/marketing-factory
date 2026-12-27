@@ -169,6 +169,16 @@ const TIKTOK_RULE_MESSAGES: Record<TiktokRoundRule, TiktokRuleMessage> = {
     describeProblem: ([videoId]) =>
       `repeats the video ${videoId}, keep one record per video, with every item in seenIn and the views of the latest reading`,
   },
+  [TiktokRoundRule.PROFILE_ACCOUNT_MISMATCH]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([item, foundAccounts]) =>
+      `is not the account of any post seen in item ${item}, those posts are of ${foundAccounts}, write the account as in them or fix seenIn`,
+  },
+  [TiktokRoundRule.VIDEO_TOTAL_BELOW_POSTS]: {
+    code: 'RULE_BROKEN',
+    describeProblem: ([postCount, item]) =>
+      `is lower than the number of posts of this account seen in item ${item}, which is ${postCount}, copy the total from the profile again or leave it out`,
+  },
 }
 
 export function describeFieldIssue(issue: FieldIssue): FieldIssueHttp {

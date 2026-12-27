@@ -38,6 +38,8 @@ type GroupedItem = { field: string; group: string; label: string; maxItems: numb
 
 type Reference = { field: string; id: string; knownIds: Set<string> }
 
+type ConclusionInRound = { data: TiktokRoundData; conclusion: TiktokConclusion; index: number }
+
 export function validateTiktokRound(data: TiktokRoundData): void {
   const issues = [
     ...checkQueryRange(data),
@@ -362,16 +364,16 @@ function checkUnconfirmedConclusions(data: TiktokRoundData): FieldIssue[] {
   }
 
   return data.summary.conclusions.flatMap((conclusion, index) => [
-    ...checkSourcesOutsideUnconfirmed(data, conclusion, index),
-    ...checkUnconfirmedCertainty(data, conclusion, index),
+    ...checkSourcesOutsideUnconfirmed({ data, conclusion, index }),
+    ...checkUnconfirmedCertainty({ data, conclusion, index }),
   ])
 }
 
-function checkSourcesOutsideUnconfirmed(
-  data: TiktokRoundData,
-  conclusion: TiktokConclusion,
-  index: number,
-): FieldIssue[] {
+function checkSourcesOutsideUnconfirmed({
+  data,
+  conclusion,
+  index,
+}: ConclusionInRound): FieldIssue[] {
   const supportingEvidences = conclusion.evidences.filter(
     (evidence) => listSupportingSources(evidence).length > 0,
   )
@@ -390,11 +392,7 @@ function checkSourcesOutsideUnconfirmed(
     : []
 }
 
-function checkUnconfirmedCertainty(
-  data: TiktokRoundData,
-  conclusion: TiktokConclusion,
-  index: number,
-): FieldIssue[] {
+function checkUnconfirmedCertainty({ data, conclusion, index }: ConclusionInRound): FieldIssue[] {
   const [account] = conclusion.evidences.flatMap(
     (evidence) => findUnconfirmedAccount(data, evidence) ?? [],
   )

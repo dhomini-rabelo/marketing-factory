@@ -7,6 +7,7 @@ import {
 } from '@domain/competitor-analysis/enterprise/entities/tiktok-round-data'
 
 const TIKTOK_HOST = 'tiktok.com'
+const LINKED_POST_PATH = /\/(?:video|photo)\/(\d+)/
 
 type UnconfirmedProfile = { item: number; account: string }
 
@@ -21,10 +22,9 @@ export function findUnconfirmedAccount(
   }
 
   const queriedItem = evidence.origin === 'annotation' ? evidence.queryNumber : null
-  const linkedAccount = readLinkedAccount(evidence)
   const citedAccounts = [
     ...listInsideVideoAccounts(tiktokPages, queriedItem),
-    ...(linkedAccount ? [linkedAccount] : []),
+    ...listLinkedAccounts(tiktokPages, evidence),
   ].map((account) => account.toLowerCase())
   const citedProfile = listUnconfirmedBrandProfiles(tiktokPages.profiles).find(
     ({ item, account }) => item === queriedItem || citedAccounts.includes(account.toLowerCase()),
@@ -53,16 +53,32 @@ function listInsideVideoAccounts(
   return posts.filter((post) => videoIds.has(post.videoId)).map((post) => post.account)
 }
 
-function readLinkedAccount(evidence: TiktokEvidence): string | null {
+function listLinkedAccounts({ posts }: TiktokPagesStudy, evidence: TiktokEvidence): string[] {
   const url = evidence.origin === 'example' ? null : evidence.url
 
   if (!url || !URL.canParse(url)) {
-    return null
+    return []
   }
 
   const { hostname, pathname } = new URL(url)
-  const [, firstSegment] = pathname.split('/')
   const isTiktokHost = hostname === TIKTOK_HOST || hostname.endsWith(`.${TIKTOK_HOST}`)
 
-  return isTiktokHost && firstSegment.startsWith('@') ? firstSegment.slice(1) : null
+  if (!isTiktokHost) {
+    return []
+  }
+
+  const [, firstSegment] = pathname.split('/')
+  const segment = decodeSegment(firstSegment)
+  const videoId = LINKED_POST_PATH.exec(pathname)?.[1]
+  const postAccounts = posts.filter((post) => post.videoId === videoId).map((post) => post.account)
+
+  return segment.startsWith('@') ? [segment.slice(1), ...postAccounts] : postAccounts
+}
+
+function decodeSegment(segment: string): string {
+  try {
+    return decodeURIComponent(segment)
+  } catch {
+    return segment
+  }
 }
