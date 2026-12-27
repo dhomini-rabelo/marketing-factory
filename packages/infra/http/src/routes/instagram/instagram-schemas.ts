@@ -24,3 +24,7 @@ export const instagramProjectParamsSchema = z.object({ id: z.string() })
 export const instagramCollectionParamsSchema = instagramProjectParamsSchema.extend({
   collectionId: z.string(),
 })
+
+export const instagramAnswerParamsSchema = instagramCollectionParamsSchema.extend({
+  questionId: z.string(),
+})
