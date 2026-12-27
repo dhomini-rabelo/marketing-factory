@@ -120,8 +120,8 @@ describe('X overview: companies side by side', () => {
 
     expect(cells[1]).toHaveTextContent('32 posts')
     expect(cells[2]).toHaveTextContent('4')
-    expect(cells[3]).toHaveTextContent(/^2$/)
-    expect(cells[4]).toHaveTextContent(/^Bot na reunião$/)
+    expect(cells[3]).toHaveTextContent(/^Menções: 2$/)
+    expect(cells[4]).toHaveTextContent(/^Principal queixa: Bot na reunião$/)
     expect(cells[5]).toHaveTextContent('3 respondidas')
   })
 
@@ -186,10 +186,10 @@ describe('X overview: companies side by side', () => {
 
     expect(first[1]).toHaveTextContent('não calculado')
     expect(first[2]).toHaveTextContent('ainda não lido')
-    expect(first[3]).toHaveTextContent(/^uma busca não funcionou$/)
+    expect(first[3]).toHaveTextContent(/^Menções: uma busca não funcionou$/)
     expect(second[1]).toHaveTextContent('Sem conta encontrada')
-    expect(second[3]).toHaveTextContent(/^ainda não lido$/)
-    expect(second[4]).toHaveTextContent(/^ainda não lido$/)
+    expect(second[3]).toHaveTextContent(/^Menções: ainda não lido$/)
+    expect(second[4]).toHaveTextContent(/^Principal queixa: ainda não lido$/)
   })
 
   it('opens the row on the promise and the followers, and picks the company from it', async () => {
