@@ -32,7 +32,7 @@ export function XGroupTable({ competitor, cut }: XGroupTableProps) {
   if (rows.length === 0) {
     const stage = competitor.stages[XStage.RECENT]
 
-    return <XReason field="groups" stage={stage} limits={competitor.limits} />
+    return <XReason field="groups" stage={stage} limits={competitor.limits} isCard />
   }
 
   const scale = getXYieldScale(rows)

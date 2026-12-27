@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { XCompetitor } from '@/api/models/x'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
 import { XQuote } from '@/pages/x/components/common/x-quote'
@@ -16,17 +17,19 @@ export function XAccountReplies({ competitor }: XAccountRepliesProps) {
   const unknownCount = posts.length - separated.length
 
   if (posts.length === 0) {
-    return <XReason field="replies" limits={competitor.limits} />
+    return <XReason field="replies" limits={competitor.limits} isCard />
   }
 
   if (separated.length === 0) {
-    return <p className="text-ink-2">Respostas da conta ainda não separadas.</p>
+    return <p className={X_EMPTY_CARD_CLASS_NAME}>Respostas da conta ainda não separadas.</p>
   }
 
   return (
     <div className="grid gap-2">
       {replies.length === 0 && (
-        <p className="text-ink-2">Nenhuma resposta da conta entre {separated.length} posts lidos.</p>
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
+          Nenhuma resposta da conta entre {separated.length} posts lidos.
+        </p>
       )}
       {unknownCount > 0 && (
         <p className="text-[12px] text-ink-3">Posts sem essa separação: {unknownCount}</p>

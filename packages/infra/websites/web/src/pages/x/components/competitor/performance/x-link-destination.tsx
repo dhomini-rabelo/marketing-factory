@@ -20,6 +20,7 @@ export function XLinkDestination({ competitor }: XLinkDestinationProps) {
       {offers.length === 0 && (
         <XReason
           field="offers"
+          isCard
           stage={competitor.stages[XStage.INSIDE]}
           limits={competitor.limits}
         />

@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { cn } from '@/layout/utils/styles'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XOverviewSection } from '@/pages/x/components/overview/x-overview-section'
@@ -34,10 +35,10 @@ export function XPerformance() {
     >
       {!indicators && <p className="text-ink-2">{X_LOAD_FAILED}</p>}
       {indicators && rows.length === 0 && round.competitors.length === 0 && (
-        <p className="text-ink-2">Ainda não coletado</p>
+        <p className={X_EMPTY_CARD_CLASS_NAME}>Ainda não coletado</p>
       )}
       {indicators && rows.length === 0 && round.competitors.length > 0 && (
-        <XReason field="posts" />
+        <XReason field="posts" isCard />
       )}
       {rows.length > 0 && (
         <div className="min-w-0 rounded-3 bg-card text-[13px] shadow-1">

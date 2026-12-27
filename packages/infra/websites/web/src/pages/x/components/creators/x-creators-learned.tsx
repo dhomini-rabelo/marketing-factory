@@ -17,7 +17,7 @@ export function XCreatorsLearned({ creators }: XCreatorsLearnedProps) {
   if (summary.length === 0) {
     return (
       <XCreatorsBlock title="O que aprendemos">
-        <XReason field="summary" limits={limits} />
+        <XReason field="summary" limits={limits} isCard />
       </XCreatorsBlock>
     )
   }

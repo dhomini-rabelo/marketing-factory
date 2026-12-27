@@ -30,7 +30,7 @@ export function XCreatorsModels({ creators }: XCreatorsModelsProps) {
         {creators.creators.length === 0 ? (
           <XCreatorsEmptyReason creators={creators} />
         ) : (
-          <XReason field="creators.videos" limits={creators.limits} />
+          <XReason field="creators.videos" limits={creators.limits} isCard />
         )}
       </XCreatorsBlock>
     )

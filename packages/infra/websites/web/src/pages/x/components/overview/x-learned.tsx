@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useState } from 'react'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { ShowMoreButton } from '@/layout/components/research/show-more-button'
@@ -37,7 +38,7 @@ export function XLearned() {
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-conclusoes" title={TITLE} note={describeNote()}>
         {conclusions.length === 0 && claims.length === 0 && (
-          <p className="text-[13px] text-ink-2">Nenhuma conclusão ou leitura gravada ainda.</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhuma conclusão ou leitura gravada ainda.</p>
         )}
         <div className={GRID_CLASS_NAME}>
           {conclusions

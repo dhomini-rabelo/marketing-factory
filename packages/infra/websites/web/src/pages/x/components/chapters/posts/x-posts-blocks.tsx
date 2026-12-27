@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { ReactNode } from 'react'
 import { type XCompetitor, XStageStatus } from '@/api/models/x'
 import { XProfileStatus } from '@/api/models/x-competitor'
@@ -60,7 +61,7 @@ export function XPostsBlocks({
             {competitor.profile.status === XProfileStatus.FOUND ? (
               <XPositioningSection competitor={competitor} />
             ) : (
-              <p className="text-ink-2">
+              <p className={X_EMPTY_CARD_CLASS_NAME}>
                 {competitor.profile.status === XProfileStatus.NOT_FOUND
                   ? NOT_FOUND_TEXT
                   : UNAVAILABLE_TEXT}

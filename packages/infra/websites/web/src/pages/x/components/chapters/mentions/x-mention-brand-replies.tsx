@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useState } from 'react'
 import { XMentionGroup, type XCompetitor } from '@/api/models/x'
 import { XBrandResponseAuthor, XBrandResponseStatus } from '@/api/models/x-competitor'
@@ -55,14 +56,14 @@ function XCompanyReplies({ competitor, complaints, showsName }: XCompanyRepliesP
     <div role="group" aria-label={`Respostas de ${competitor.name}`} className="grid gap-2">
       {showsName && <h5 className="text-[13px] font-semibold text-ink-2">{competitor.name}</h5>}
       <XComplaintReplyRate name={competitor.name} complaints={complaints} />
-      {posts.length === 0 && <XReason field="replies" limits={competitor.limits} />}
+      {posts.length === 0 && <XReason field="replies" limits={competitor.limits} isCard />}
       {posts.length > 0 && separatedCount === 0 && (
-        <p className="text-[13px] text-ink-2">
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           Respostas da conta ainda não conferidas nos {posts.length} posts lidos.
         </p>
       )}
       {pairs.length === 0 && separatedCount > 0 && (
-        <p className="text-[13px] text-ink-2">
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           Nenhuma resposta da marca entre {separatedCount} posts conferidos.
         </p>
       )}
@@ -103,7 +104,7 @@ function XComplaintReplyRate({ name, complaints }: { name: string; complaints: X
 
   if (complaints.length === 0) {
     return (
-      <p className="text-[13px] text-ink-2">
+      <p className={X_EMPTY_CARD_CLASS_NAME}>
         Sem taxa de resposta: nenhuma queixa nas menções lidas.
       </p>
     )

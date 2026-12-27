@@ -17,6 +17,7 @@ export function XCategoryPains({ category, stage }: XCategoryPainsProps) {
       {(isInterrupted || category.signals.length === 0) && (
         <XReason
           field="signals"
+          isCard={category.signals.length === 0}
           stage={isInterrupted ? stage : null}
           limits={category.limits}
           search={{

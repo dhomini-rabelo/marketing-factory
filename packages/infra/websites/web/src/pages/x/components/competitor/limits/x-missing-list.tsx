@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { XCompetitor } from '@/api/models/x'
 import { XCollectionGap } from '@/pages/x/components/overview/x-collection-gap'
 
@@ -11,7 +12,7 @@ export function XMissingList({ competitor }: XMissingListProps) {
   return (
     <div className="grid gap-1">
       <h4 className="font-bold">O que faltou</h4>
-      {missing.length === 0 && <p className="text-ink-2">Nada faltou</p>}
+      {missing.length === 0 && <p className={X_EMPTY_CARD_CLASS_NAME}>Nada faltou</p>}
       {missing.length > 0 && (
         <ul
           aria-label="O que faltou"

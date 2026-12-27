@@ -8,6 +8,18 @@ type XMomentsBlocksProps = {
   competitors?: XCompetitor[]
 }
 
+function getReputationStage(competitors: XCompetitor[]): XStageStatus {
+  const statuses = competitors.map((competitor) => competitor.stages[XStage.REPUTATION])
+
+  if (statuses.every((status) => status === XStageStatus.DONE)) {
+    return XStageStatus.DONE
+  }
+
+  return statuses.includes(XStageStatus.INTERRUPTED)
+    ? XStageStatus.INTERRUPTED
+    : XStageStatus.NOT_STARTED
+}
+
 export function XMomentsBlocks({ competitors }: XMomentsBlocksProps) {
   const { round } = useXRound()
   const shown = competitors ?? round.competitors
@@ -25,28 +37,20 @@ export function XMomentsBlocks({ competitors }: XMomentsBlocksProps) {
   }
 
   const hasEvents = shown.some((competitor) => competitor.events.length > 0)
-  const wasChecked = shown.every(
-    (competitor) => competitor.stages[XStage.REPUTATION] === XStageStatus.DONE,
-  )
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <section className="grid grid-cols-[minmax(0,1fr)] gap-2">
         <h3 className="font-brand text-[18px] font-extrabold">Linha do tempo</h3>
         {hasEvents && <XMomentsTimeline competitors={shown} />}
-        {!hasEvents && wasChecked && (
+        {!hasEvents && (
           <XPartState
             what="acontecimentos que mexeram na conversa"
-            stage={XStageStatus.DONE}
+            stage={getReputationStage(shown)}
             hasData={false}
           >
             {null}
           </XPartState>
-        )}
-        {!hasEvents && !wasChecked && (
-          <p className="text-[13px] text-ink-2">
-            Nenhum momento montado ainda. Eles entram na etapa de reputação.
-          </p>
         )}
       </section>
       <XMentionsByMonth competitors={shown} />

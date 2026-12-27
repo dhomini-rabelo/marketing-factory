@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -17,11 +18,11 @@ export function XDestinationTable({ competitor }: XDestinationTableProps) {
   const withoutLink = posts.filter((post) => post.links.length === 0).length
 
   if (posts.length === 0) {
-    return <XReason field="posts" limits={competitor.limits} />
+    return <XReason field="posts" limits={competitor.limits} isCard />
   }
 
   if (rows.length === 0) {
-    return <p className="text-ink-2">Nenhum dos {posts.length} posts lidos tem link.</p>
+    return <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhum dos {posts.length} posts lidos tem link.</p>
   }
 
   return (

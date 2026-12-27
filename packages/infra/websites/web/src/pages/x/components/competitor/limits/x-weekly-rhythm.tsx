@@ -23,7 +23,7 @@ export function XWeeklyRhythm({ competitor }: XWeeklyRhythmProps) {
     <div className="grid min-w-0 gap-2">
       <h4 className="font-bold">Ritmo</h4>
       {(!isRead || hasXGap('recent', stage, limits)) && (
-        <XReason field="recent" stage={stage} limits={limits} />
+        <XReason field="recent" stage={stage} limits={limits} isCard={!isRead} />
       )}
       {!recent.isContinuous && <p>não calculado, a lista do X pulou posts</p>}
       {recent.isContinuous && (

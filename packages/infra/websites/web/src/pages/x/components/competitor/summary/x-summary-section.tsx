@@ -16,7 +16,7 @@ export function XSummarySection({ competitor, children }: XSummarySectionProps) 
       <XProfileLine competitor={competitor} />
       <XPeriodLines competitor={competitor} />
       {competitor.summary.length === 0 && (
-        <XReason field="summary" limits={competitor.limits} />
+        <XReason field="summary" limits={competitor.limits} isCard />
       )}
       {children}
     </section>

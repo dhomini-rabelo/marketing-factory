@@ -1,4 +1,6 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { type XCompetitor, XStage, XStageStatus } from '@/api/models/x'
+import { cn } from '@/layout/utils/styles'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { XPeopleSearch } from '@/pages/x/components/competitor/people/x-people-search'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
@@ -21,11 +23,11 @@ export function XPeopleStatus({ competitor }: XPeopleStatusProps) {
     !isPending && limits.missing.some((item) => item.field === 'representatives')
 
   if (isXOldSample(round) && !isDone && !hasXPeople(competitor)) {
-    return <XReason field="representatives" limits={limits} />
+    return <XReason field="representatives" limits={limits} isCard />
   }
 
   return (
-    <div className="grid gap-1.5">
+    <div className={cn('grid gap-1.5', !hasXPeople(competitor) && X_EMPTY_CARD_CLASS_NAME)}>
       {isPending && (
         <>
           <p>A procura por pessoas de {name} ainda não começou.</p>

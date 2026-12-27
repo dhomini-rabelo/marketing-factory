@@ -42,7 +42,14 @@ export function XPostsSection({ competitor }: XPostsSectionProps) {
 
   return (
     <section aria-label="Posts por dentro" className="grid gap-3">
-      {isReasonShown && <XReason field="posts" stage={stage} limits={competitor.limits} />}
+      {isReasonShown && (
+        <XReason
+          field="posts"
+          stage={stage}
+          limits={competitor.limits}
+          isCard={posts.length === 0}
+        />
+      )}
       {competitor.posts.length > 0 && (
         <p className="text-[12px] text-ink-3">
           Posts abertos por dentro: {posts.length} de {competitor.posts.length} gravados

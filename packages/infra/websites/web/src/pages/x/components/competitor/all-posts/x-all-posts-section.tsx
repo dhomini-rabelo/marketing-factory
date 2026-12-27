@@ -8,6 +8,7 @@ import { XAllPostsFilters } from '@/pages/x/components/competitor/all-posts/x-al
 import {
   X_TABLE_CLASS_NAME,
   X_TABLE_HEADER_CLASS_NAME,
+  X_EMPTY_CARD_CLASS_NAME,
 } from '@/pages/x/components/competitor/x-table-class-names'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
@@ -59,7 +60,14 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
   return (
     <section aria-label="Todos os posts" className="grid gap-3">
       <h3 className="text-base font-bold">Todos os posts</h3>
-      {isReasonShown && <XReason field="posts" stage={stage} limits={competitor.limits} />}
+      {isReasonShown && (
+        <XReason
+          field="posts"
+          stage={stage}
+          limits={competitor.limits}
+          isCard={competitor.posts.length === 0}
+        />
+      )}
       {competitor.posts.length > 0 && (
         <XAllPostsFilters
           posts={competitor.posts}
@@ -70,7 +78,7 @@ export function XAllPostsSection({ competitor }: XAllPostsSectionProps) {
         />
       )}
       {competitor.posts.length > 0 && posts.length === 0 && (
-        <p>
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           Nenhum post com esses filtros{' '}
           <button
             type="button"

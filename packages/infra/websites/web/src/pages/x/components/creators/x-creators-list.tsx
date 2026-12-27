@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { useEffect, useState } from 'react'
 import type { XCreator, XCreatorsDocument } from '@/api/models/x-round-document'
 import { XCreatorCard } from '@/pages/x/components/creators/x-creator-card'
@@ -120,7 +121,7 @@ export function XCreatorsList({ creators, filter, onClearFilter }: XCreatorsList
         </p>
       )}
       <p className="text-xs text-ink-3">Sem aviso não quer dizer espontâneo.</p>
-      {visible.length === 0 && <p className="text-ink-2">Nenhum criador com este filtro</p>}
+      {visible.length === 0 && <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhum criador com este filtro</p>}
       <ul aria-label="Cartões de criadores" className="grid items-start gap-3 md:grid-cols-2">
         {visible.map((creator) => (
           <XCreatorCard key={creator.handle} creator={creator} limits={creators.limits} />

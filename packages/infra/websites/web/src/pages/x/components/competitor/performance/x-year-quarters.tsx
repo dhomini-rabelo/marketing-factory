@@ -45,6 +45,7 @@ export function XYearQuarters({ competitor }: XYearQuartersProps) {
       {(isNotRead || quarters.length === 0) && (
         <XReason
           field="coverage"
+          isCard
           stage={competitor.stages[XStage.BEST]}
           limits={competitor.limits}
         />

@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { ReactNode } from 'react'
 import type { XCompetitor } from '@/api/models/x'
 import { XMentionSearches } from '@/pages/x/components/chapters/mentions/x-mention-searches'
@@ -29,21 +30,21 @@ export function XCompanySearches({ competitor }: XCompanySearchesProps) {
         {mentionSearches.length > 0 ? (
           <XMentionSearches searches={mentionSearches} />
         ) : (
-          <p className="text-ink-2">{NO_SEARCH_TEXT}</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>{NO_SEARCH_TEXT}</p>
         )}
       </XSearchGroup>
       <XSearchGroup title="Busca das respostas da marca">
         {brandReplySearch ? (
           <XMentionSearches searches={[{ ...brandReplySearch, purpose: null }]} />
         ) : (
-          <p className="text-ink-2">{NO_SEARCH_TEXT}</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>{NO_SEARCH_TEXT}</p>
         )}
       </XSearchGroup>
       <XSearchGroup title="Busca de quem fala pela empresa">
         {hasPeopleSearch ? (
           <XPeopleSearch search={representativeSearch} />
         ) : (
-          <p className="text-ink-2">{NO_SEARCH_TEXT}</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>{NO_SEARCH_TEXT}</p>
         )}
       </XSearchGroup>
     </>

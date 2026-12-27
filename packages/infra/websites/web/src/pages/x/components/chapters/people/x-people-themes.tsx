@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import type { XRoleType } from '@/api/models/x-competitor'
@@ -37,7 +38,7 @@ export function XPeopleThemes({ competitors }: XPeopleThemesProps) {
   return (
     <XPeoplePart part="themes" title="Sobre o que falam, por papel" note="Contagem de posts">
       {themes.length === 0 && (
-        <p className="text-[13px] text-ink-2">
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
           Nenhum post das pessoas tem tema classificado.
         </p>
       )}

@@ -26,8 +26,8 @@ export function XAudience() {
         `${topRow.topic} é o assunto mais frequente: ${describeXReplyCount(topRow.total)}.`
       }
     >
-      {!hasCollected && <XReason field="signals" stage={XStageStatus.NOT_STARTED} />}
-      {hasCollected && !topRow && <XReason field="signals" />}
+      {!hasCollected && <XReason field="signals" stage={XStageStatus.NOT_STARTED} isCard />}
+      {hasCollected && !topRow && <XReason field="signals" isCard />}
       {topRow && <XAudienceMatrix rows={rows} columns={columns} />}
     </XOverviewSection>
   )

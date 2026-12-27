@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import type { XCompetitor } from '@/api/models/x'
 import { XProfileStatus } from '@/api/models/x-competitor'
 import { XPeopleAbout } from '@/pages/x/components/chapters/people/x-people-about'
@@ -24,7 +25,7 @@ export function XPeopleBlocks({ competitors }: XPeopleBlocksProps) {
 
   if (listed.length === 0) {
     return (
-      <p className="text-[13px] text-ink-2">
+      <p className={X_EMPTY_CARD_CLASS_NAME}>
         A procura por pessoas ainda não começou. Vai mostrar quem fala por cada empresa.
       </p>
     )

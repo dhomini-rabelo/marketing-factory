@@ -23,7 +23,7 @@ export function XCreatorsQuestions({ creators }: XCreatorsQuestionsProps) {
       subtitle={summarizeXReplies(creators.creators, creators.signals.length)}
     >
       {(topics.length === 0 || isMissing) && (
-        <XReason field="signals" limits={creators.limits} />
+        <XReason field="signals" limits={creators.limits} isCard={topics.length === 0} />
       )}
       {topics.length > 0 && (
         <div className="rounded-2 bg-card shadow-1">

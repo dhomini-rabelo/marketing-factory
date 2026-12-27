@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import { ChapterPart } from '@/layout/components/research/chapter-part'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -28,7 +29,7 @@ export function XComparison() {
     <section aria-label={TITLE}>
       <ChapterPart id="x-visao-empresas" title={TITLE} note={note}>
         {round.competitors.length === 0 ? (
-          <p className="text-[13px] text-ink-2">Nenhuma empresa lida ainda.</p>
+          <p className={X_EMPTY_CARD_CLASS_NAME}>Nenhuma empresa lida ainda.</p>
         ) : (
           <XTableCard>
             <DataTable label="Tabela das empresas" columns={COLUMNS} hasActionColumn>

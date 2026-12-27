@@ -1,3 +1,4 @@
+import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
 import { XTableCard } from '@/pages/x/components/common/x-table-card'
 import type { XCompetitor } from '@/api/models/x'
 import { DataTable } from '@/layout/components/research/data-table'
@@ -39,7 +40,9 @@ function XCompanyPosts({ competitor }: { competitor: XCompetitor }) {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-1.5">
       <h4 className="font-bold">{name}</h4>
       {rows.length === 0 && (
-        <p>Nenhum post sobre a empresa ou o mercado entre os guardados.</p>
+        <p className={X_EMPTY_CARD_CLASS_NAME}>
+          Nenhum post sobre a empresa ou o mercado entre os guardados.
+        </p>
       )}
       {rows.length > 0 && (
         <XTableCard>

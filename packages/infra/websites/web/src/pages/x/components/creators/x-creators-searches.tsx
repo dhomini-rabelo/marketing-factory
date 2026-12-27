@@ -17,10 +17,10 @@ export function XCreatorsSearches({ creators }: XCreatorsSearchesProps) {
     <XCreatorsBlock title="Buscas e referências fora do filtro">
       {searches.length > 0 && <p>{summarizeXSearches(searches)}</p>}
       {(searches.length === 0 || missingFields.includes('searches')) && (
-        <XReason field="searches" limits={limits} />
+        <XReason field="searches" limits={limits} isCard={searches.length === 0} />
       )}
       {(outOfFilter.length === 0 || missingFields.includes('outOfFilter')) && (
-        <XReason field="outOfFilter" limits={limits} />
+        <XReason field="outOfFilter" limits={limits} isCard={outOfFilter.length === 0} />
       )}
       {(searches.length > 0 || outOfFilter.length > 0) && (
         <div className="rounded-2 bg-card shadow-1">

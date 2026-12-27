@@ -201,7 +201,8 @@ describe('X moments', () => {
   })
 
   it.each([
-    [XStageStatus.NOT_STARTED, /Eles entram na etapa de reputação/],
+    [XStageStatus.NOT_STARTED, /Ainda não lido\. Vai mostrar acontecimentos/],
+    [XStageStatus.INTERRUPTED, /Leitura interrompida\. Vai mostrar acontecimentos/],
     [XStageStatus.DONE, /Procuramos e não achamos acontecimentos/],
   ])('keeps the monthly bars without moments, with reputation %s', (status, text) => {
     const competitor = TLDV({
