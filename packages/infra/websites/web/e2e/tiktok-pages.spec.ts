@@ -18,7 +18,7 @@ const OTTER_CONCLUSION = 'A conta que parece ser da Otter.ai (não confirmada) v
 const UNCONFIRMED = 'conta não confirmada'
 const NOT_FOUND_ACCOUNT = 'conta não encontrada'
 const EDGE_UGC_OPENING =
-  'Achamos vídeos de terceiros sobre 2 das 3 marcas com busca salva: pelo menos 2 do Brasil, 2 do exterior e 3 com país não confirmado. 2 declaram parceria.'
+  'Achamos vídeos de terceiros sobre 2 das 3 marcas com busca salva: pelo menos 2 do Brasil, 2 do exterior e 3 com país não confirmado. 2 declaram parceria; 2 não conferidos.'
 const UGC_TABLE = 'UGC por marca'
 const REPEAT_TABLE = 'Criadores que repetem'
 const LAST_MONTH = 'dez/26, até 23/12'
@@ -267,7 +267,7 @@ test('the creators chapter shows who outside the brand posts about each one', as
   await expect(rowOf(table, 'Marca B').getByRole('rowheader')).toContainText(UNCONFIRMED)
   await expect(rowOf(table, 'Marca B').getByRole('rowheader')).toContainText('pelo menos 2 vídeos, de 2 contas')
   await expect(rowOf(table, 'Marca C')).toContainText(
-    'nenhum vídeo achado nas buscas feitas: "marca c exemplo" e "marca c exemplo reunião"',
+    'nenhum vídeo de terceiros achado nas buscas feitas: "marca c exemplo" e "marca c exemplo reunião"',
   )
   await expect(rowOf(table, 'Marca D')).toContainText(BRAND_NOT_SEARCHED)
 
