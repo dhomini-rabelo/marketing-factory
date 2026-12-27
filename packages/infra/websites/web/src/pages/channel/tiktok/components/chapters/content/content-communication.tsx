@@ -1,5 +1,6 @@
 import { TiktokMarket, TiktokYesNo, type TiktokRoundData } from '@/api/models/tiktok-round-data'
 import { ContentOnScreenTexts } from '@/pages/channel/tiktok/components/chapters/content/content-on-screen-texts'
+import { ContentUnconfirmedNote } from '@/pages/channel/tiktok/components/chapters/content/content-unconfirmed-note'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { MarketPair } from '@/pages/channel/tiktok/components/shared/market-pair'
@@ -41,6 +42,7 @@ export function ContentCommunication() {
       note="como a categoria fala: cada contagem com uma frase de abertura literal"
     >
       <ExampleLine evidences={evidences}>frases, marcas e contagens inventadas, para mostrar o formato da tela.</ExampleLine>
+      <ContentUnconfirmedNote />
       <MarketPair title="Aberturas por tom">
         {(market) => <TallyList tally={tallies[market].tone} options={{ ...options, quotes: OPENINGS_PER_TONE }} />}
       </MarketPair>

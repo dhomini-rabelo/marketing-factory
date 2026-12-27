@@ -1,6 +1,7 @@
 import { TiktokStatementKind } from '@/api/models/tiktok-round-data'
 import { ContentHashtags } from '@/pages/channel/tiktok/components/chapters/content/content-hashtags'
 import { ContentSearchedThemes } from '@/pages/channel/tiktok/components/chapters/content/content-searched-themes'
+import { ContentUnconfirmedNote } from '@/pages/channel/tiktok/components/chapters/content/content-unconfirmed-note'
 import { ChapterPart } from '@/pages/channel/tiktok/components/shared/chapter-part'
 import { ExampleLine } from '@/pages/channel/tiktok/components/shared/example-line'
 import { KindChip } from '@/pages/channel/tiktok/components/shared/kind-chip'
@@ -44,6 +45,7 @@ export function ContentThemes() {
         <KindChip kind={TiktokStatementKind.HYPOTHESIS} /> O tema de cada anúncio ou vídeo foi proposto pelo Claude a
         partir da ficha.
       </p>
+      <ContentUnconfirmedNote />
       <ContentSearchedThemes />
       {showsHashtags && (
         <MarketPair title="Hashtags em alta">{(market) => <ContentHashtags market={market} />}</MarketPair>
