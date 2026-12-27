@@ -475,9 +475,18 @@ describe('brands side by side in the summary', () => {
 
     const cells = readCells('tl;dv')
     expect(cells[2]).toBe('12')
-    expect(cells[3]).toMatch(/^lido desde \d{2}\/\d{2}$/)
+    expect(cells[3]).toMatch(/^lido\u00a0desde \d{2}\/\d{2}$/)
     expect(cells[4]).toBe('sem número')
     expect(screen.getByText('Nenhuma marca teve as últimas 12 semanas lidas.')).toBeInTheDocument()
+  })
+
+  it('gives the period columns room to write since when in two lines', () => {
+    renderTiktokRound(<SummarySection />, { data: makeMeasuredData() })
+
+    const table = screen.getByRole('table', { name: /marcas no TikTok/ })
+    const widths = [...table.querySelectorAll('col')].map((column) => column.style.width)
+
+    expect(widths.slice(3, 5)).toEqual(['76px', '76px'])
   })
 
   it('tells apart a profile without videos and one with only pinned videos read', () => {
