@@ -1,5 +1,4 @@
 import { X_EMPTY_CARD_CLASS_NAME } from '@/pages/x/components/competitor/x-table-class-names'
-import { useState } from 'react'
 import { XMentionGroup, type XCompetitor } from '@/api/models/x'
 import { XBrandResponseAuthor, XBrandResponseStatus } from '@/api/models/x-competitor'
 import { XExternalLink } from '@/pages/x/components/common/x-external-link'
@@ -7,6 +6,7 @@ import { XIndicatorValue } from '@/pages/x/components/common/x-indicator-value'
 import { XQuote } from '@/pages/x/components/common/x-quote'
 import { XReason } from '@/pages/x/components/common/x-reason'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
+import { useXCappedPosts } from '@/pages/x/hooks/use-x-capped-posts'
 import { useXFocusTarget } from '@/pages/x/hooks/use-x-focus-target'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
 import { X_LOAD_FAILED } from '@/pages/x/utils/format-x-number'
@@ -14,6 +14,7 @@ import { listXBrandReplyPairs, type XBrandReplyPair } from '@/pages/x/utils/x-br
 import { buildXCompetitorKey } from '@/pages/x/utils/x-competitor-keys'
 import { buildXRepliesFocusKey } from '@/pages/x/utils/x-focus-key'
 import { X_VISIBLE_GROUP_CARDS, type XMentionEntry } from '@/pages/x/utils/x-mention-groups'
+import { X_COMPACT_VISIBLE_POSTS } from '@/pages/x/utils/x-posts'
 
 type XMentionBrandRepliesProps = {
   competitors: XCompetitor[]
@@ -59,7 +60,6 @@ function XCompanyReplies({
   showsName,
   isFocusActive,
 }: XCompanyRepliesProps) {
-  const [isExpanded, setIsExpanded] = useState(false)
   const { ref } = useXFocusTarget<HTMLDivElement>(
     isFocusActive ? buildXRepliesFocusKey(competitor.name) : '',
   )
@@ -67,7 +67,16 @@ function XCompanyReplies({
   const posts = competitor.posts.filter((post) => !post.isRepost)
   const separatedCount = posts.filter((post) => post.isReply !== null).length
   const unknownCount = posts.length - separatedCount
-  const visible = isExpanded ? pairs : pairs.slice(0, X_VISIBLE_GROUP_CARDS)
+  const {
+    ref: listRef,
+    state: { visibleItems, isCollapsed },
+    actions: { showAll },
+  } = useXCappedPosts(
+    pairs,
+    (pair) => pair.reply.url ?? pair.original.url ?? '',
+    true,
+    showsName ? X_COMPACT_VISIBLE_POSTS : X_VISIBLE_GROUP_CARDS,
+  )
 
   return (
     <div
@@ -93,20 +102,22 @@ function XCompanyReplies({
         <p className="text-xs text-ink-2">Posts da conta não conferidos: {unknownCount}</p>
       )}
       {pairs.length > 0 && (
-        <ul aria-label="Respostas da marca" className="grid gap-3">
-          {visible.map((pair, index) => (
-            <XReplyPair key={pair.reply.url ?? pair.original.url ?? index} pair={pair} />
-          ))}
-        </ul>
-      )}
-      {visible.length < pairs.length && (
-        <button
-          type="button"
-          onClick={() => setIsExpanded(true)}
-          className="justify-self-start font-semibold text-brand underline"
-        >
-          Ver as {pairs.length} respostas
-        </button>
+        <div ref={listRef} className="grid grid-cols-[minmax(0,1fr)] gap-2">
+          <ul aria-label="Respostas da marca" className="grid gap-3">
+            {visibleItems.map((pair, index) => (
+              <XReplyPair key={pair.reply.url ?? pair.original.url ?? index} pair={pair} />
+            ))}
+          </ul>
+          {isCollapsed && (
+            <button
+              type="button"
+              onClick={showAll}
+              className="justify-self-start font-semibold text-brand underline"
+            >
+              Ver as {pairs.length} respostas
+            </button>
+          )}
+        </div>
       )}
     </div>
   )
@@ -168,7 +179,10 @@ function XReplyPair({ pair: { original, reply } }: { pair: XBrandReplyPair }) {
     reply.by === XBrandResponseAuthor.PERSON ? 'Resposta de uma pessoa da empresa' : 'Resposta da marca'
 
   return (
-    <li className="grid gap-3 rounded-2 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere] md:grid-cols-2">
+    <li
+      data-capped-post
+      tabIndex={-1}
+      className="grid gap-3 rounded-2 bg-card px-3.5 py-3 shadow-1 [overflow-wrap:anywhere] md:grid-cols-2">
       <div className="grid content-start gap-1.5">
         <p className="text-xs font-semibold text-ink-2">Post original</p>
         {original.text ? (

@@ -8,11 +8,12 @@ export function useXCappedPosts<Item>(
   items: Item[],
   getUrl: (item: Item) => string,
   isCapped: boolean,
+  cappedCount = X_COMPACT_VISIBLE_POSTS,
 ) {
   const focusKey = useXFocusKey()
   const [isExpanded, setIsExpanded] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const visibleCount = isCapped ? X_COMPACT_VISIBLE_POSTS : items.length
+  const visibleCount = isCapped ? cappedCount : items.length
   const hidden = items.slice(visibleCount)
   const isFocusHidden = hidden.some((item) => buildXPostFocusKey(getUrl(item)) === focusKey)
 

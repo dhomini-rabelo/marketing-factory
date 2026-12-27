@@ -1,4 +1,4 @@
-import { within } from '@testing-library/react'
+import { fireEvent, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { XMentionGroup } from '@/api/models/x'
 import { XBrandResponseAuthor, XBrandResponseStatus } from '@/api/models/x-competitor'
@@ -46,6 +46,12 @@ function replyRate(value: number | null) {
     note: null,
     previous: null,
   }
+}
+
+function buildReplies(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    buildPost(index + 1, { text: `Reply ${index + 1}`, isReply: true, replyTo: ORIGINAL }),
+  )
 }
 
 describe('O que falam, como a empresa responde', () => {
@@ -153,5 +159,35 @@ describe('O que falam, como a empresa responde', () => {
       group(BLOCK).getByText(/ainda não se verificou se a empresa respondeu a 2 de 3 queixas/),
     ).toBeInTheDocument()
     expect(group(BLOCK).queryByText(/Taxa de resposta nas queixas/)).not.toBeInTheDocument()
+  })
+
+  it('recolhe em 3 respostas por empresa quando há mais de uma empresa', () => {
+    openReading([
+      buildReadingCompany('tl;dv', 1, [], { posts: buildReplies(5) }),
+      buildReadingCompany('Fathom', 2, [], { posts: buildReplies(2) }),
+    ])
+
+    const tldv = within(group(BLOCK).getByRole('group', { name: 'Respostas de tl;dv' }))
+    const fathom = within(group(BLOCK).getByRole('group', { name: 'Respostas de Fathom' }))
+
+    expect(tldv.getAllByRole('listitem')).toHaveLength(3)
+    expect(fathom.getAllByRole('listitem')).toHaveLength(2)
+    expect(fathom.queryByRole('button')).not.toBeInTheDocument()
+
+    fireEvent.click(tldv.getByRole('button', { name: 'Ver as 5 respostas' }))
+
+    expect(tldv.getAllByRole('listitem')).toHaveLength(5)
+    expect(tldv.getAllByRole('listitem')[3]).toHaveFocus()
+    expect(tldv.queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('mostra até 10 respostas quando só há uma empresa', () => {
+    openReading([buildReadingCompany('tl;dv', 1, [], { posts: buildReplies(12) })])
+
+    expect(group(BLOCK).getAllByRole('listitem')).toHaveLength(10)
+
+    fireEvent.click(group(BLOCK).getByRole('button', { name: 'Ver as 12 respostas' }))
+
+    expect(group(BLOCK).getAllByRole('listitem')).toHaveLength(12)
   })
 })
