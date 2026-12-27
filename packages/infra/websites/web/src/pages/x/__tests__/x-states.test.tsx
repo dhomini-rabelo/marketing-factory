@@ -589,11 +589,14 @@ describe('XPage chapters and companies', () => {
     expect(getChapter('Empresas').getByText(WAITS_FOR_PILOT)).toBeInTheDocument()
   })
 
-  it('waits for the pilot to be checked in the creators chapter', async () => {
+  it('says the creators were not read yet while the pilot waits', async () => {
     renderXRounds([buildPilotRound()])
     await findHeader()
 
-    expect(getChapter('Criadores').getByText(WAITS_FOR_PILOT)).toBeInTheDocument()
+    expect(
+      getChapter('Criadores').getByText(/^Ainda não lido\. Vai mostrar quem faz vídeo sobre isso/),
+    ).toBeInTheDocument()
+    expect(getChapter('Criadores').queryByText(WAITS_FOR_PILOT)).not.toBeInTheDocument()
   })
 
   it('opens the pilot competitor while the others wait', async () => {

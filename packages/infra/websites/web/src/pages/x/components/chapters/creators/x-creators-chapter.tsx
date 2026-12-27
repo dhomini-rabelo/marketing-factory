@@ -13,16 +13,12 @@ import { XCreatorsSearches } from '@/pages/x/components/creators/x-creators-sear
 import { XCreatorsTools } from '@/pages/x/components/creators/x-creators-tools'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { summarizeXCreatorsVolume, type XCreatorsFilter } from '@/pages/x/utils/x-creators'
-import { describeXEmptyCreators, X_WAITS_FOR_PILOT } from '@/pages/x/utils/x-round-state'
+import { describeXEmptyCreators } from '@/pages/x/utils/x-round-state'
 
 const NOT_READ_CONTENT =
   'quem faz vídeo sobre isso, por tipo e idioma, como abordam, os melhores vídeos por dentro, as ferramentas citadas e quanto é publicidade'
 
-type XCreatorsChapterProps = {
-  isWaitingForPilot?: boolean
-}
-
-export function XCreatorsChapter({ isWaitingForPilot = false }: XCreatorsChapterProps) {
+export function XCreatorsChapter() {
   const { round } = useXRound()
   const [filter, setFilter] = useState<XCreatorsFilter | null>(null)
   const emptyText = round.creators && describeXEmptyCreators(round.creators)
@@ -40,14 +36,11 @@ export function XCreatorsChapter({ isWaitingForPilot = false }: XCreatorsChapter
         )}
         {emptyText && <p className="mt-2 text-ink-2">{emptyText}</p>}
       </div>
-      {!round.creators &&
-        (isWaitingForPilot ? (
-          <p className="text-ink-2">{X_WAITS_FOR_PILOT}</p>
-        ) : (
-          <XPartState what={NOT_READ_CONTENT} stage={XStageStatus.NOT_STARTED} hasData={false}>
-            {null}
-          </XPartState>
-        ))}
+      {!round.creators && (
+        <XPartState what={NOT_READ_CONTENT} stage={XStageStatus.NOT_STARTED} hasData={false}>
+          {null}
+        </XPartState>
+      )}
       {round.creators && (
         <>
           <XCreatorsLearned creators={round.creators} />

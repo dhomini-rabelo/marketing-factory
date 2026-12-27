@@ -39,7 +39,7 @@ export function XRoundView({ rounds }: XRoundViewProps) {
           <XPostsChapter />
           <XCategoryChapter />
           <XMomentsChapter />
-          <XCreatorsChapter isWaitingForPilot={isWaitingForPilot} />
+          <XCreatorsChapter />
           <XGapsChapter />
           <XCompaniesChapter isWaitingForPilot={isWaitingForPilot} />
         </ResearchDocument>

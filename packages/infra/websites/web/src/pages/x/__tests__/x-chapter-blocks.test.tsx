@@ -9,7 +9,6 @@ import { XGapsChapter } from '@/pages/x/components/chapters/gaps/x-gaps-chapter'
 import { XMentionsChapter } from '@/pages/x/components/chapters/mentions/x-mentions-chapter'
 import { XMomentsChapter } from '@/pages/x/components/chapters/moments/x-moments-chapter'
 import { XPeopleChapter } from '@/pages/x/components/chapters/people/x-people-chapter'
-import { X_WAITS_FOR_PILOT } from '@/pages/x/utils/x-round-state'
 
 const found = buildFoundCompetitor()
 const withoutAccount = buildFoundCompetitor({
@@ -58,11 +57,5 @@ describe('X chapters', () => {
     expect(
       screen.getByText(/^Ainda não lido\. Vai mostrar quem faz vídeo sobre isso/),
     ).toBeInTheDocument()
-  })
-
-  it('says that the creators wait for the pilot', () => {
-    renderXChapter(<XCreatorsChapter isWaitingForPilot />, buildRound())
-
-    expect(screen.getByText(X_WAITS_FOR_PILOT)).toBeInTheDocument()
   })
 })
