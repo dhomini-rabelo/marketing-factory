@@ -391,6 +391,7 @@ describe('linkedin channel page', () => {
     expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
     expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Alguns concorrentes não carregaram')).toBe(notice)
+    expect(screen.getByRole('button', { name: 'Tentando de novo…' })).toBeInTheDocument()
 
     secondReply.release()
 
@@ -413,13 +414,35 @@ describe('linkedin channel page', () => {
     await act(letQueriesRender)
 
     expect(queryLoadingPage()).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBe(retry)
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
     expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
     expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
 
     secondReply.release()
 
     expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+  })
+
+  it('offers to try again once more, on the chosen tab, when the new attempt also fails', async () => {
+    const secondReply = holdSecondReply(failure)
+    const { user } = renderPage({ ...twoCompetitors, [otherDetailRoute]: secondReply.handler })
+    const notice = await screen.findByText('Alguns concorrentes não carregaram')
+    const chosenTab = screen.getByRole('button', { name: COMPETITOR_NAME })
+    await user.click(chosenTab)
+    const retry = screen.getByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    secondReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
+    expect(screen.getByText('Alguns concorrentes não carregaram')).toBe(notice)
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
+    expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('keeps the page when the window regains focus and the posts of a competitor were not saved', async () => {

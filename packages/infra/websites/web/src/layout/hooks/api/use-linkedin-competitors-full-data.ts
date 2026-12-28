@@ -34,13 +34,17 @@ export function useLinkedinCompetitorsFullData({
     listRequest.state.isError ||
     detailQueries.some((query) => query.isError || (query.isLoading && query.isFetched))
 
+  const isRetrying =
+    (listRequest.state.isError && listRequest.state.isFetching) ||
+    detailQueries.some((query) => query.isFetching && query.isFetched && !query.isSuccess)
+
   function refetch() {
     listRequest.actions.refetch()
     detailQueries.forEach((query) => query.refetch())
   }
 
   return {
-    state: { competitors, isLoading, hasError },
+    state: { competitors, isLoading, hasError, isRetrying },
     actions: { refetch },
   }
 }

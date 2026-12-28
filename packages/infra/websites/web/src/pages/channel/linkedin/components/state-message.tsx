@@ -1,3 +1,4 @@
+import { buildRetryLabel } from '@/layout/utils/retry-label'
 import { cn } from '@/layout/utils/styles'
 
 type StateMessageProps = {
@@ -5,9 +6,10 @@ type StateMessageProps = {
   tone: 'attention' | 'neutral'
   children: string
   onRetry?: () => void
+  isRetrying?: boolean
 }
 
-export function StateMessage({ state, tone, children, onRetry }: StateMessageProps) {
+export function StateMessage({ state, tone, children, onRetry, isRetrying = false }: StateMessageProps) {
   return (
     <p
       data-estado={state}
@@ -19,7 +21,7 @@ export function StateMessage({ state, tone, children, onRetry }: StateMessagePro
       {children}
       {onRetry && (
         <button type="button" className="ml-3 rounded-2 bg-card px-3.5 py-2 font-semibold shadow-1" onClick={onRetry}>
-          Tentar de novo
+          {buildRetryLabel(isRetrying)}
         </button>
       )}
     </p>

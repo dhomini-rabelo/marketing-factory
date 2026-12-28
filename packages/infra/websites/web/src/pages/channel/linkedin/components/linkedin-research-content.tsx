@@ -20,6 +20,7 @@ type LinkedinResearchContentProps = {
 export function LinkedinResearchContent({ analysis, approved, collection, hasError, onRetry }: LinkedinResearchContentProps) {
   const entries = buildCompetitorEntries(approved, collection.state.competitors)
   const researchStatus = buildResearchStatus(approved, collection.state.competitors)
+  const { isRetrying } = collection.state
 
   return (
     <>
@@ -31,9 +32,15 @@ export function LinkedinResearchContent({ analysis, approved, collection, hasErr
           latestCollectedAt={researchStatus.latestCollectedAt}
         />
         {entries.length > 0 && (
-          <CompetitorsSection entries={entries} hasError={collection.state.hasError} onRetry={onRetry} />
+          <CompetitorsSection
+            entries={entries}
+            hasError={collection.state.hasError}
+            isRetrying={isRetrying}
+            onRetry={onRetry}
+          />
         )}
-        {entries.length === 0 && (hasError ? <ChannelError onRetry={onRetry} /> : <LinkedinPostsNotSaved />)}
+        {entries.length === 0 &&
+          (hasError ? <ChannelError onRetry={onRetry} isRetrying={isRetrying} /> : <LinkedinPostsNotSaved />)}
       </div>
     </>
   )
