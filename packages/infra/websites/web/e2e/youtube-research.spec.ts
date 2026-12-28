@@ -12,6 +12,7 @@ import {
   expectStepsStacked,
   findResearchPanel,
   findStep,
+  expectPanelAboveBar,
   measureInPlace,
   PROMPT_PANEL_TITLE,
 } from '@e2e/helpers/research-panel'
@@ -311,9 +312,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expectPromptCopied(page, analysisCopy, promptParts)
 
       await page.reload()
-      const fullPanelBox = await measureInPlace(page, emptyPanelBox)
-      const chapterNavBox = await chapterNav.boundingBox()
-      expect(fullPanelBox.y + fullPanelBox.height).toBeLessThanOrEqual(chapterNavBox!.y)
+      await expectPanelAboveBar(page, emptyPanelBox, chapterNav)
 
       const [conclusion] = BAKERY_YOUTUBE_RESEARCH.chapters.summary.conclusions
       const { label } = CHAPTERS[conclusion!.evidences[0]!.chapterId]

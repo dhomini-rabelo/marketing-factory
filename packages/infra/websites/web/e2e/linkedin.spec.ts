@@ -12,7 +12,13 @@ import {
   type LinkedinScenario,
 } from '@e2e/helpers/linkedin-fixtures'
 import { API_URL, createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
-import { findResearchPanel, findStep, measureResearchPanel } from '@e2e/helpers/research-panel'
+import {
+  expectPanelAboveBar,
+  expectStepsStacked,
+  findResearchPanel,
+  findStep,
+  measureResearchPanel,
+} from '@e2e/helpers/research-panel'
 import { openSeoTab } from '@e2e/helpers/seo-tabs'
 
 const POST_URL_PREFIX = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000'
@@ -752,7 +758,7 @@ test.describe('linkedin channel page research status panel', () => {
     await captureProof(page, 'r26-copiado')
   })
 
-  test('S45 o painel fica no topo, antes do cabeçalho do canal, e diz que a análise não foi feita', async ({
+  test('S45 o painel fica abaixo do título do canal e diz que a análise não foi feita', async ({
     page,
     request,
   }) => {
@@ -761,7 +767,7 @@ test.describe('linkedin channel page research status panel', () => {
 
     const panelBox = await panel(page).boundingBox()
     const headingBox = await page.getByRole('heading', { name: /LinkedIn/, level: 1 }).boundingBox()
-    expect(panelBox?.y).toBeLessThan(headingBox?.y ?? 0)
+    expect(panelBox?.y).toBeGreaterThan(headingBox?.y ?? 0)
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(analysisStep(page)).toContainText('Análise: não feita')
     await expect(analysisStep(page)).toContainText('coletas/{data}/analise.md')
@@ -926,6 +932,30 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(analysisStep(page)).toContainText('mais nova que a análise de')
     await expect(analysisStep(page)).toContainText('Próximo passo')
     await captureProof(page, 'r36-painel-desatualizada')
+  })
+
+  test('S63 os cards ficam no mesmo lugar sem dados, com coleta parcial e com a análise gravada, acima da barra', async ({
+    page,
+    request,
+  }) => {
+    const emptyProject = await createLinkedinProject(request, 'none')
+    await openLinkedinPage(page, emptyProject)
+    const emptyBox = await measureResearchPanel(page)
+    const headingBox = await page.getByRole('heading', { name: /LinkedIn/, level: 1 }).boundingBox()
+    expect(emptyBox.y).toBeGreaterThanOrEqual(headingBox!.y + headingBox!.height)
+
+    const projectId = await createLinkedinProject(request, 'full')
+    await openLinkedinPage(page, projectId)
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'partial')
+    const partialBox = await measureResearchPanel(page)
+    expect(Math.abs(partialBox.y - emptyBox.y)).toBeLessThanOrEqual(1)
+
+    await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
+    await openLinkedinPage(page, projectId)
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'done')
+    await expectPanelAboveBar(page, emptyBox, page.locator('[data-barra-fixa]'))
+
+    await expectStepsStacked(page)
   })
 
   test('S59 o prompt do passo 2 manda gravar a análise por PUT na API do projeto', async ({ page, request }) => {

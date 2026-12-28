@@ -10,6 +10,7 @@ import { ChannelHeader } from '@/pages/channel/components/channel-header'
 import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { ChannelNotFound } from '@/pages/channel/components/channel-not-found'
 import { ChannelScore } from '@/pages/channel/components/channel-score'
+import { ChannelTitle } from '@/pages/channel/components/channel-title'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
 import { AnalysisSection } from '@/pages/channel/linkedin/components/analysis/analysis-section'
 import { AnalysisTopNav } from '@/pages/channel/linkedin/components/analysis/analysis-top-nav'
@@ -66,18 +67,21 @@ export function LinkedinChannelPage() {
   return (
     <div className="px-9 pb-10 pt-7">
       <div className="grid content-start gap-5">
+        <div>
+          <ChannelTitle projectId={projectId} channelName={CHANNEL_NAME} titleAddon={<OriginSeal />} />
+        </div>
         {statusPanel}
+      </div>
+      <AnalysisTopNav analysis={analysisRequest} />
+      <div className="mt-5 grid content-start gap-5">
         <ChannelHeader
+          embedded
           projectId={projectId}
           channelName={CHANNEL_NAME}
           collectedAt={analysis.collectedAt}
           findingsByAspect={findingsByAspect}
-          titleAddon={<OriginSeal />}
         />
         {analysis.partial && <PartialNotice />}
-      </div>
-      <AnalysisTopNav analysis={analysisRequest} />
-      <div className="mt-5 grid content-start gap-5">
         <AnalysisSection
           analysis={analysisRequest}
           approvedCount={researchStatus.approvedTotal}

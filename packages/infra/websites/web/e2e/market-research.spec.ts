@@ -6,6 +6,7 @@ import {
   expectResearchLocked,
   expectStepsStacked,
   findStep,
+  expectPanelAboveBar,
   measureInPlace,
 } from '@e2e/helpers/research-panel'
 import { uniqueName } from '@e2e/helpers/unique-name'
@@ -97,9 +98,7 @@ test.describe('pesquisa avançada de Início', () => {
 
       await expect(summaryStep).toHaveAttribute('data-estado', 'done')
       await expect(chapterNav.getByRole('button')).toHaveText(Object.values(MARKET_CHAPTERS).map(({ label }) => label))
-      const fullPanelBox = await measureInPlace(page, emptyPanelBox)
-      const chapterNavBox = await chapterNav.boundingBox()
-      expect(fullPanelBox.y + fullPanelBox.height).toBeLessThanOrEqual(chapterNavBox!.y)
+      await expectPanelAboveBar(page, emptyPanelBox, chapterNav)
 
       const [conclusion] = CLINIC_CHAPTERS.summary.conclusions
       const [evidence] = conclusion!.evidences

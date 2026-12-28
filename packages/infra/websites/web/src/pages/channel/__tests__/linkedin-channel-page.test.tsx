@@ -12,6 +12,7 @@ const PROJECT_ID = 'p1'
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
 const COMPETITOR_NAME = 'Alfa Pesquisa'
 
+const projectRoute = `GET ${API_ROUTES.projects.detail(PROJECT_ID)}`
 const channelRoute = (channel: string) => `GET ${API_ROUTES.channels.detail(PROJECT_ID, channel)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
 const linkedinAnalysisRoute = `GET ${API_ROUTES.linkedinAnalysis.detail(PROJECT_ID)}`
@@ -74,6 +75,7 @@ const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND',
 
 function renderPage(routes: MockRoutes, channel = 'linkedin') {
   const api = mockApi({
+    [projectRoute]: { body: { id: PROJECT_ID, name: 'Bancada' } },
     [competitorsRoute]: { body: competitorsList },
     [linkedinAnalysisRoute]: {
       status: 404,
@@ -88,7 +90,35 @@ function renderPage(routes: MockRoutes, channel = 'linkedin') {
   return { ...view, ...api }
 }
 
+const findPanel = () => screen.findByRole('region', { name: 'Status da pesquisa e próximo passo' })
+
+function expectInDocumentOrder(...elements: Element[]) {
+  elements.slice(1).forEach((element, index) => {
+    expect(elements[index]!.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+}
+
 describe('linkedin channel page', () => {
+  it('puts the step cards between the title and the collection line', async () => {
+    renderPage({ [channelRoute('linkedin')]: { body: analysis } })
+
+    const panel = await findPanel()
+    const collectionLine = await screen.findByText(/^Coletado /)
+
+    expectInDocumentOrder(screen.getByRole('heading', { level: 1 }), panel, collectionLine)
+  })
+
+  it('shows the path, the title with the seal, the step cards and the empty sentence when nothing was collected', async () => {
+    renderPage({ [channelRoute('linkedin')]: notCollected })
+
+    const sentence = await screen.findByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')
+    const panel = await findPanel()
+    const heading = screen.getByRole('heading', { level: 1 })
+
+    expect(within(heading).getByText(SEAL_TEXT)).toBeInTheDocument()
+    expectInDocumentOrder(screen.getByRole('navigation', { name: 'Caminho' }), heading, panel, sentence)
+  })
+
   it('shows the origin seal inside the title and the competitor tabs when the synthesis and the posts are saved', async () => {
     renderPage({
       [channelRoute('linkedin')]: { body: analysis },
