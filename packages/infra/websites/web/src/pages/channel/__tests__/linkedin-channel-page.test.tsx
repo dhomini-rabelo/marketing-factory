@@ -562,7 +562,6 @@ describe('collected material on the LinkedIn page', () => {
 
   it.each([
     { state: 'loading', routes: { [competitorsRoute]: () => new Promise<never>(() => {}) }, tab: '' },
-    { state: 'nothing collected', routes: noCollection, tab: '' },
     { state: 'initial research', routes: savedCollection, tab: 'pesquisa-inicial' },
   ])('stays out of the page while showing the $state', async ({ routes, tab }) => {
     const view = renderPage({ [channelRoute]: { body: analysis }, ...routes, ...withMaterial }, tab)
@@ -572,6 +571,12 @@ describe('collected material on the LinkedIn page', () => {
 
     expect(queryMaterial()).not.toBeInTheDocument()
     expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('shows the collected material after the empty sentence when there is no collection and no analysis', async () => {
+    renderPage({ [channelRoute]: notCollected, ...noCollection, ...withMaterial })
+
+    expectInDocumentOrder(await screen.findByText(EMPTY_SENTENCE), await findMaterial())
   })
 
   it('shows neither section nor warning for a project without material', async () => {

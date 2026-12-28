@@ -48,19 +48,17 @@ export function LinkedinAdvancedResearch({ projectId }: LinkedinAdvancedResearch
       {hasNoCollection && analysisRequest.state.isNotSaved && !hasError ? (
         <p className="mt-5 text-base text-ink-2">{buildEmptyResearchText('do LinkedIn')}</p>
       ) : (
-        <>
-          <LinkedinResearchContent
-            analysis={analysisRequest}
-            approved={approved}
-            collection={fullRequest}
-            hasError={hasError}
-            onRetry={handleRetry}
-          />
-          <div className="mt-5 empty:hidden">
-            <ResearchMaterialSection projectId={projectId} research="linkedin" />
-          </div>
-        </>
+        <LinkedinResearchContent
+          analysis={analysisRequest}
+          approved={approved}
+          collection={fullRequest}
+          hasError={hasError}
+          onRetry={handleRetry}
+        />
       )}
+      <div className="mt-5 empty:hidden">
+        <ResearchMaterialSection projectId={projectId} research="linkedin" />
+      </div>
     </main>
   )
 }
