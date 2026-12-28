@@ -1,6 +1,13 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { findStep, PROMPT_PANEL_TITLE } from '@e2e/helpers/research-panel'
-import { API_URL } from '@e2e/helpers/project-api'
+import {
+  expectPanelAboveBar,
+  expectResearchLocked,
+  findResearchPanel,
+  findStep,
+  measureResearchPanel,
+  PROMPT_PANEL_TITLE,
+} from '@e2e/helpers/research-panel'
+import { API_URL, createProjectViaApi, saveCompetitorsViaApi } from '@e2e/helpers/project-api'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
   createXProjectViaApi,
@@ -96,6 +103,42 @@ test('canal vazio com a lista aprovada copia o prompt que grava na rodada do pro
   await expect(step.getByText('Cole no Grok bot.')).toBeVisible()
   await expect(step.locator('p', { hasText: 'com até 300 posts por dia' })).toBeVisible()
   expect(await copyPrompt(page)).toContain(`/projects/${projectId}/channels/x/rounds`)
+})
+
+test('o card da etapa fica no mesmo lugar com e sem rodada', async ({ page, request }) => {
+  const projectId = await createXProjectViaApi()
+  await openXChannel(page, projectId)
+  const emptyBox = await measureResearchPanel(page)
+
+  await saveXCompetitorViaApi(request, await createXRoundViaApi(request, projectId, 'grok-bot'), 0)
+  await page.reload()
+  await returnToWindow(page)
+  await expect(navOf(page)).toBeVisible()
+  await expectPanelAboveBar(page, emptyBox, navOf(page))
+
+  await page.setViewportSize({ width: 600, height: 900 })
+  const panel = findResearchPanel(page)
+  const measureOverflow = () => panel.evaluate((element) => element.scrollWidth - element.clientWidth)
+  const toggles = panel.getByText('Ver prompt', { exact: true })
+  await expect(toggles).toHaveCount(2)
+  expect(await measureOverflow()).toBe(0)
+  for (const toggle of await toggles.all()) await toggle.click()
+  await expect(panel.locator('details[open]')).toHaveCount(2)
+  expect(await measureOverflow()).toBe(0)
+
+  const complete = await seedCompleteXRound(API_URL, new Date())
+  await openXChannel(page, complete.projectId)
+  await expect(navOf(page)).toBeVisible()
+  await expectPanelAboveBar(page, emptyBox, navOf(page))
+})
+
+test('sem a lista aprovada o card não oferece prompt', async ({ page, request }) => {
+  const project = await createProjectViaApi(request)
+  await saveCompetitorsViaApi(request, project.id, [{ name: PILOT_NAME, role: 'main' }])
+
+  await openXChannel(page, project.id)
+
+  await expectResearchLocked(page, project.id)
 })
 
 test('só o piloto gravado mostra o andamento, os dados dele e outro prompt', async ({ page, request }) => {
