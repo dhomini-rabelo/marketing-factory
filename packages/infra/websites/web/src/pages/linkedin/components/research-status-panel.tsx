@@ -12,6 +12,7 @@ import { buildAnalysisPrompt } from '@/pages/linkedin/utils/build-analysis-promp
 import { buildGrokPrompt } from '@/pages/linkedin/utils/build-grok-prompt'
 import { GROK_PROMPT_TEMPLATE } from '@/pages/linkedin/utils/grok-prompt-template'
 import { buildResearchStatus } from '@/pages/linkedin/utils/research-status'
+import { getNextStep } from '@/pages/linkedin/utils/research-steps'
 import { STATUS_UNAVAILABLE_TEXT } from '@/pages/linkedin/utils/research-texts'
 
 type ResearchStatusPanelProps = {
@@ -32,6 +33,7 @@ export function ResearchStatusPanel({ projectId, approved, fetched, hasError, an
   const promptText = buildAnalysisPrompt({ projectName, projectId, status, apiUrl: API_URL })
   const analysisStatus = buildAnalysisStatus({ request: analysis.state, latestCollectedAt: status.latestCollectedAt })
   const grokPromptText = buildGrokPrompt({ template: GROK_PROMPT_TEMPLATE, projectId, apiUrl: API_URL })
+  const nextStep = getNextStep(status.state, analysisStatus.state)
 
   return (
     <ResearchPromptPanel>
@@ -41,8 +43,13 @@ export function ResearchStatusPanel({ projectId, approved, fetched, hasError, an
         </p>
       ) : (
         <ResearchStepGrid>
-          <ResearchCollectStep status={status} grokPromptText={grokPromptText} />
-          <ResearchAnalysisStep status={status} analysisStatus={analysisStatus} promptText={promptText} />
+          <ResearchCollectStep status={status} grokPromptText={grokPromptText} isNextStep={nextStep === 'collection'} />
+          <ResearchAnalysisStep
+            status={status}
+            analysisStatus={analysisStatus}
+            promptText={promptText}
+            isNextStep={nextStep === 'analysis'}
+          />
         </ResearchStepGrid>
       )}
     </ResearchPromptPanel>

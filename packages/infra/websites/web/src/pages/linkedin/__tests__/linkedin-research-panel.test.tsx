@@ -229,6 +229,37 @@ describe('ResearchStatusPanel common step cards', () => {
     expect(within(collectCard()).getByText('Próximo passo')).toBeVisible()
   })
 
+  it.each<[string, AnalysisState]>([
+    ['the analysis is done', savedAnalysis],
+    ['the analysis could not be read', { isNotSaved: false, isError: true }],
+  ])('marks a partial collection as the next step when %s', async (_case, analysisState) => {
+    renderPanel([buildFetched('Alfa Pesquisa', 'complete')], false, analysisState)
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(collectCard()).toHaveAttribute('data-estado', 'partial')
+    expect(within(collectCard()).getByText('Próximo passo')).toBeVisible()
+    expect(within(collectCard()).getByRole('button', { name: 'Copiar prompt do Grok' })).toHaveClass('bg-brand')
+    expect(screen.getAllByText('Próximo passo')).toHaveLength(1)
+  })
+
+  it.each<[string, AnalysisState]>([
+    ['was not done', {}],
+    ['is outdated', { isNotSaved: false, data: buildAnalysis({ analyzedAt: '2000-01-10', collectedAt: '2000-01-10' }) }],
+  ])('keeps only step 2 as the next step when the collection is partial and the analysis %s', async (_case, analysisState) => {
+    renderPanel([buildFetched('Alfa Pesquisa', 'complete')], false, analysisState)
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(within(analysisCard()).getByText('Próximo passo')).toBeVisible()
+    expect(screen.getAllByText('Próximo passo')).toHaveLength(1)
+  })
+
+  it('marks no step while the saved analysis of a partial collection is loading', async () => {
+    renderPanel([buildFetched('Alfa Pesquisa', 'complete')], false, { isNotSaved: false, isLoading: true })
+
+    await screen.findByLabelText('Prompt para o Claude Code')
+    expect(screen.queryByText('Próximo passo')).not.toBeInTheDocument()
+  })
+
   it('keeps a saved analysis as done, with its date and no prompt, when there is no collection', async () => {
     renderPanel([], false, savedAnalysis)
 

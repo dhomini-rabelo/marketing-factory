@@ -10,13 +10,13 @@ type ResearchAnalysisStepProps = {
   status: ResearchStatus
   analysisStatus: AnalysisStatus
   promptText: string
+  isNextStep: boolean
 }
 
-export function ResearchAnalysisStep({ status, analysisStatus, promptText }: ResearchAnalysisStepProps) {
+export function ResearchAnalysisStep({ status, analysisStatus, promptText, isNextStep }: ResearchAnalysisStepProps) {
   const { state, label } = analysisStatus
   const hasCollection = status.state !== 'not-done'
   const isBlocked = !hasCollection && state === 'not-done'
-  const isNextStep = hasCollection && (state === 'not-done' || state === 'outdated')
   const isUnavailable = state === 'unavailable'
 
   return (

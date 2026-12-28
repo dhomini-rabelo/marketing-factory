@@ -9,11 +9,10 @@ import { GROK_PROMPT_PATH } from '@/pages/linkedin/utils/research-texts'
 type ResearchCollectStepProps = {
   status: ResearchStatus
   grokPromptText: string
+  isNextStep: boolean
 }
 
-export function ResearchCollectStep({ status, grokPromptText }: ResearchCollectStepProps) {
-  const isNextStep = status.state === 'not-done'
-
+export function ResearchCollectStep({ status, grokPromptText, isNextStep }: ResearchCollectStepProps) {
   return (
     <ResearchStepCard title="1 · Coletar" state={COLLECTION_CARD_STATES[status.state]} isNextStep={isNextStep}>
       <ResearchStepInstruction>Cole no Grok.</ResearchStepInstruction>
