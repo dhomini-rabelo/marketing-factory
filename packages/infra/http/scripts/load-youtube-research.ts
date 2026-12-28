@@ -39,7 +39,8 @@ console.log(
 )
 console.log(
   `Material guardado: ${material.items.length} itens; ` +
-    `${material.withheldComments} comentários retidos por citarem ou identificarem uma pessoa`,
+    `${material.withheldComments} comentários retidos por citarem ou identificarem uma pessoa; ` +
+    `${material.withheldCopies} textos da classificação retidos por copiarem um comentário retido`,
 )
 
 if (!hasCommentsWithoutQuote(directory)) {

@@ -290,6 +290,25 @@ describe('import-research-materials script', () => {
     expect(materials()).toEqual([])
   })
 
+  it('keeps a classification copy of a withheld comment out of the database and counts it', async () => {
+    const statement = {
+      video_id: LISTED_VIDEO,
+      marca: 'otter',
+      natureza: 'elogio',
+      tema: 'forno',
+      afirmacao: 'fala do padeiro',
+      trecho: CURATED_TEXT,
+    }
+    writeOrigins(makeMaterial({ class_afirmacoes: [statement] }))
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(false)
+    expect(output).toContain('youtube: 2 retidos, 1 textos copiados de comentário retido')
+    expectNoSecrets(output)
+    expect(JSON.stringify(materials())).not.toContain(CURATED_TEXT)
+  })
+
   it('stops on a repeated key, telling the kind and how many without the key', async () => {
     writeOrigins(makeMaterial({ transcricoes: [transcript, { ...transcript, idioma: 'en' }] }))
 

@@ -3,6 +3,7 @@ import type { ResearchSource } from './research-source'
 import { byResultOrder, firstText, groupByColumn, readTableRows, type SourceRow } from './utils/source-rows'
 import { documentedVideoIds, type StructuredResearch } from './utils/structured-research'
 import { toDetails } from './utils/to-details'
+import type { CopyWithholding } from './utils/withheld-copies'
 import { videoLink } from './utils/youtube-links'
 import { toDay } from './values'
 
@@ -39,7 +40,9 @@ function toItem(videoId: string, rows: SourceRow[], titled: SourceRow[]): Resear
   }
 }
 
-export function readVideoMaterial(source: ResearchSource, research: StructuredResearch) {
+type Options = { source: ResearchSource; research: StructuredResearch; copies: CopyWithholding }
+
+export function readVideoMaterial({ source, research, copies }: Options) {
   const extraTables = readExtraTables(source)
   const listed = groupByColumn(readTableRows(source, 'videos_do_canal'), 'video_id')
   const found = readSearchResults(source)
@@ -47,7 +50,7 @@ export function readVideoMaterial(source: ResearchSource, research: StructuredRe
   const videoIds = new Set([...extraTables, listed, found].flatMap((table) => [...table.keys()]))
 
   return [...videoIds].sort().flatMap((videoId) => {
-    const extraRows = extraTables.flatMap((table) => table.get(videoId) ?? [])
+    const extraRows = copies.blankCopies(extraTables.flatMap((table) => table.get(videoId) ?? []))
     const listRows = listed.get(videoId) ?? []
     const results = found.get(videoId) ?? []
     const outsideRows = listRows.length > 0 ? listRows : results.slice(0, 1)

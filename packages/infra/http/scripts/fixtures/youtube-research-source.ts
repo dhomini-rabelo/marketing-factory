@@ -29,6 +29,7 @@ const TABLES: Record<string, string> = {
 }
 
 const MATERIAL_TABLES: Record<string, string> = {
+  class_videos: 'video_id, base, resumo, sinal_trecho, veredito',
   buscas: 'id, termo, idioma, filtro, grupo, marca, n_resultados, em',
   resultados_busca:
     'busca_id, posicao, tipo, video_id, canal_id, canal, titulo, descricao, views, duracao, publicado_aprox, verificado, inscritos',
@@ -78,6 +79,15 @@ export function createResearchSource(
     database.prepare(`INSERT INTO ${table} VALUES (${placeholders})`).run(...values)
   }
 
+  function insertRow(table: string, row: FixtureMaterial[string][number]) {
+    const columns = Object.keys(row)
+    const placeholders = columns.map(() => '?').join(', ')
+
+    database
+      .prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`)
+      .run(...Object.values(row))
+  }
+
   const videoId = comments[0].videoId
 
   for (const moment of requestedAt) {
@@ -86,7 +96,11 @@ export function createResearchSource(
 
   database.exec('INSERT INTO buscas (id) VALUES (1)')
   insert('sugestoes', ['pt-BR', 'gravar reuniao', 1, 'gravar reuniao no meet'])
-  insert('class_videos', [videoId, 'transcricao', 'Aula pratica de gravacao: elogia e critica'])
+  insertRow('class_videos', {
+    video_id: videoId,
+    base: 'transcricao',
+    resumo: 'Aula pratica de gravacao: elogia e critica',
+  })
   insert('v_r_base', [
     videoId, 'Video sem acentuacao', 'channel-1', 'Canal de exemplo', 900, '2026-05-02T10:00:00', 'pt',
     'resenha', mainBrand, 'declarado', 'patrocinio da transcricao', 1.5, 'terceiro',
@@ -130,12 +144,7 @@ export function createResearchSource(
 
   for (const [table, rows] of Object.entries(material ?? {})) {
     for (const row of rows) {
-      const columns = Object.keys(row)
-      const placeholders = columns.map(() => '?').join(', ')
-
-      database
-        .prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`)
-        .run(...Object.values(row))
+      insertRow(table, row)
     }
   }
 

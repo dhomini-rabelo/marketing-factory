@@ -183,6 +183,7 @@ describe('load-youtube-research script', () => {
     expect(counts).toEqual({ video: 2, channel: 2, search: 2, transcript: 1, comments: 1, reading: 2 })
     expect(stdout).toContain('Pesquisa do YouTube carregada:')
     expect(stdout).toContain('Material guardado: 10 itens; 2 comentários retidos')
+    expect(stdout).toContain('0 textos da classificação retidos')
     expect(stdout).not.toContain('Aviso:')
     expect((await readFirstItem(id, 'transcript')).data).toEqual({
       language: 'pt',

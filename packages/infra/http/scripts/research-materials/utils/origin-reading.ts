@@ -4,5 +4,6 @@ export type OriginReading = {
   research: ResearchName
   items: ResearchMaterialItem[]
   withheld: number
+  withheldCopies: number
   emptyRows: number
 }

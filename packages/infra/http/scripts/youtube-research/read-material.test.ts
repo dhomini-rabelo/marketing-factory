@@ -425,4 +425,107 @@ describe('readMaterial', () => {
 
     expect(keysOf(items, 'reading')).toEqual([])
   })
+
+  describe('text copied from a withheld comment', () => {
+    const CURATED = 'O padeiro da Esquina Azul assa melhor'
+    const NAMED = '@alguem o forno da firma quebrou ontem'
+    const PUBLIC = 'o fermento natural demora bastante'
+
+    function readCopies(material: FixtureMaterial) {
+      return readAll(
+        {
+          videos: [{ video_id: 'spoken', titulo: 'Aula falada' }],
+          comentarios: [
+            { video_id: 'spoken', 'n': 1, texto: CURATED },
+            { video_id: 'spoken', 'n': 2, texto: NAMED },
+            { video_id: 'spoken', 'n': 3, texto: PUBLIC },
+          ],
+          ...material,
+        },
+        EMPTY_RESEARCH,
+        new Set(['spoken:1', 'spoken:3']),
+      )
+    }
+
+    function statement(trecho: string, afirmacao = 'fala do preparo') {
+      return { ...statementRow('spoken', 'otter', afirmacao), trecho }
+    }
+
+    function statementDetails(items: ResearchMaterialItem[]) {
+      return items
+        .filter((item) => item.kind === 'reading' && !item.itemKey.startsWith('comment:'))
+        .flatMap((item) => detailsOf(item))
+    }
+
+    it.each([
+      ['of the curated list', 'padeiro da esquina  azul'],
+      ['that names someone', 'forno da firma quebrou'],
+    ])('leaves out a statement whose excerpt is only in a comment %s', (_, excerpt) => {
+      const { items, withheldCopies } = readCopies({ class_afirmacoes: [statement(excerpt)] })
+
+      expect(statementDetails(items)).toEqual([])
+      expect(withheldCopies).toBe(1)
+    })
+
+    it('leaves out a statement whose text repeats a withheld comment', () => {
+      const { items, withheldCopies } = readCopies({
+        class_afirmacoes: [statement('um trecho qualquer da aula', CURATED)],
+      })
+
+      expect(statementDetails(items)).toEqual([])
+      expect(withheldCopies).toBe(1)
+    })
+
+    it.each([
+      ['title', { videos: [{ video_id: 'spoken', titulo: PUBLIC }] }],
+      ['description', { videos: [{ video_id: 'spoken', descricao: PUBLIC }] }],
+      ['tags', { videos: [{ video_id: 'spoken', tags: JSON.stringify(['pão', PUBLIC]) }] }],
+      ['transcript', { transcricoes: [{ video_id: 'spoken', status: 'ok', texto: PUBLIC }] }],
+    ])('keeps an excerpt that is also in the %s of the video', (_, publicSource) => {
+      const { items, withheldCopies } = readCopies({ ...publicSource, class_afirmacoes: [statement(PUBLIC)] })
+
+      expect(statementDetails(items)).toContainEqual({ label: 'Trecho', value: PUBLIC })
+      expect(withheldCopies).toBe(0)
+    })
+
+    it('blanks the signal excerpt and the texts that quote a withheld comment, keeping the rest', () => {
+      const { items, withheldCopies } = readCopies({
+        class_videos: [
+          {
+            video_id: 'spoken',
+            base: 'transcricao',
+            sinal_trecho: 'da Esquina Azul',
+            resumo: `alguém disse: ${NAMED}, e saiu`,
+            veredito: 'serve para quem assa pão',
+          },
+        ],
+      })
+      const [video] = find(items, 'video', 'spoken')
+
+      expect(detailsOf(video)).toEqual(
+        expect.arrayContaining([
+          { label: 'Trecho do sinal', value: null },
+          { label: 'Resumo', value: null },
+          { label: 'Veredito', value: 'serve para quem assa pão' },
+          { label: 'Base da leitura', value: 'transcricao' },
+        ]),
+      )
+      expect(withheldCopies).toBe(2)
+    })
+
+    it('carries no withheld text in any item', () => {
+      const { items } = readCopies({
+        class_videos: [{ video_id: 'spoken', sinal_trecho: CURATED }],
+        class_afirmacoes: [statement(NAMED), statement('um trecho qualquer da aula', CURATED)],
+        class_mencoes: [{ video_id: 'spoken', marca: 'otter', tom: 'neutro', veredito: NAMED }],
+        class_comentarios: [
+          { video_id: 'spoken', 'n': 3, natureza: 'elogio', tema: 'aula', marca: null, resumo: CURATED },
+        ],
+      })
+      const serialized = JSON.stringify(items)
+
+      expect(serialized).not.toContain('Esquina Azul')
+      expect(serialized).not.toContain('firma quebrou')
+    })
+  })
 })

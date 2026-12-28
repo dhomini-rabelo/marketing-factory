@@ -27,9 +27,19 @@ export async function readYoutubeOrigin({ database, projectId, origin }: Options
   const source = new ResearchSource(origin.collection)
 
   try {
-    const { items, withheldComments } = readMaterial(source, saved.props.document, withoutQuote)
+    const { items, withheldComments, withheldCopies } = readMaterial(
+      source,
+      saved.props.document,
+      withoutQuote,
+    )
 
-    return { research: ResearchName.YOUTUBE, items, withheld: withheldComments, emptyRows: 0 }
+    return {
+      research: ResearchName.YOUTUBE,
+      items,
+      withheld: withheldComments,
+      withheldCopies,
+      emptyRows: 0,
+    }
   } finally {
     source.close()
   }

@@ -6,6 +6,7 @@ import { statementKey } from './utils/statement-key'
 import type { StructuredResearch } from './utils/structured-research'
 import { NAMES_SOMEONE_PATTERN } from './utils/text-material-rules'
 import { toDetails } from './utils/to-details'
+import type { CopyWithholding } from './utils/withheld-copies'
 import { readVideoTitles } from './utils/video-titles'
 import { videoLink } from './utils/youtube-links'
 import { emptyToNull, groupBy } from './values'
@@ -16,6 +17,10 @@ function isWithheld(comment: SourceRow, withoutQuote: Set<string>) {
   const namesSomeone = NAMES_SOMEONE_PATTERN.test(String(comment.texto ?? ''))
 
   return namesSomeone || withoutQuote.has(commentKey(String(comment.video_id), Number(comment.n)))
+}
+
+export function readWithheldComments(source: ResearchSource, withoutQuote: Set<string>) {
+  return readTableRows(source, 'comentarios').filter((row) => isWithheld(row, withoutQuote))
 }
 
 function toSegments(segments: string | number | null) {
@@ -83,7 +88,7 @@ function toReadingItems(
   }))
 }
 
-function readStatementReadings(source: ResearchSource) {
+function readStatementReadings(source: ResearchSource, copies: CopyWithholding) {
   const identify = (row: SourceRow) =>
     JSON.stringify([row.video_id, row.natureza, row.afirmacao, row.trecho])
   const documented = new Set(
@@ -95,10 +100,12 @@ function readStatementReadings(source: ResearchSource) {
   )
   const outside = readTableRows(source, 'class_afirmacoes').filter((row) => !documented.has(identify(row)))
 
-  return groupBy(outside, statementKey)
+  return groupBy(copies.dropCopies(outside), statementKey)
 }
 
-function readCommentReadings(source: ResearchSource, withoutQuote: Set<string>) {
+type ReadingOptions = { source: ResearchSource; withoutQuote: Set<string>; copies: CopyWithholding }
+
+function readCommentReadings({ source, withoutQuote, copies }: ReadingOptions) {
   const identify = (row: SourceRow) => commentKey(String(row.video_id), Number(row.n))
   const documented = new Set(
     source
@@ -112,14 +119,15 @@ function readCommentReadings(source: ResearchSource, withoutQuote: Set<string>) 
     return !documented.has(identify(row)) && !isWithheld(comment, withoutQuote)
   })
 
-  return groupBy(outside, (row) => `comment:${identify(row)}`)
+  return groupBy(copies.blankCopies(outside), (row) => `comment:${identify(row)}`)
 }
 
-export function readTextMaterial(
-  source: ResearchSource,
-  research: StructuredResearch,
-  withoutQuote: Set<string>,
-) {
+export function readTextMaterial({
+  source,
+  research,
+  withoutQuote,
+  copies,
+}: ReadingOptions & { research: StructuredResearch }) {
   const titleOf = readVideoTitles(source)
   const toVideoFields: VideoFields = (videoId) => ({
     title: titleOf(videoId),
@@ -129,8 +137,8 @@ export function readTextMaterial(
   const unquoted = readUnquotedComments(source, research)
   const kept = unquoted.filter((row) => !isWithheld(row, withoutQuote))
   const readings = new Map([
-    ...readStatementReadings(source),
-    ...readCommentReadings(source, withoutQuote),
+    ...readStatementReadings(source, copies),
+    ...readCommentReadings({ source, withoutQuote, copies }),
   ])
 
   return {
