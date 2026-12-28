@@ -16,7 +16,7 @@ export function CentralQuestion({ question }: CentralQuestionProps) {
     <li
       id={`pergunta-${question.id}`}
       tabIndex={-1}
-      className="flex scroll-mt-16 flex-wrap items-center gap-2 rounded-3 bg-card p-4 shadow-1"
+      className="flex scroll-mt-16 max-xl:scroll-mt-24 flex-wrap items-center gap-2 rounded-3 bg-card p-4 shadow-1"
     >
       <h3 className="text-[15px] font-bold">
         <span className="mr-1.5 font-brand font-extrabold text-brand">{question.id}</span>

@@ -3,7 +3,7 @@ import { useCollectionLibrary } from '@/pages/instagram/hooks/use-collection-lib
 import { describeLibraryButton } from '@/pages/instagram/utils/comparison-labels'
 import { INITIAL_SELECTION } from '@/pages/instagram/utils/post-filters'
 import { LIBRARY_SECTION } from '@/pages/instagram/utils/research-sections'
-import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 
 type LibraryFilterButtonProps = {
   codes: string[]

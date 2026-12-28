@@ -164,7 +164,7 @@ describe('InstagramPage', () => {
   it('should put the step cards above the shortcuts when there is a collection', async () => {
     renderInstagramPage(collectedRoutes)
 
-    const shortcuts = await screen.findByRole('navigation', { name: 'Atalhos da pesquisa' })
+    const shortcuts = await screen.findByRole('navigation', { name: 'Capítulos da pesquisa' })
     await screen.findByRole('group', { name: '1 · Ler com a sua conta' })
     const panel = screen.getByRole('region', { name: 'Status da pesquisa e próximo passo' })
 
@@ -257,7 +257,7 @@ const SHORTCUTS = [
 ]
 
 async function findShortcuts() {
-  return within(await screen.findByRole('navigation', { name: 'Atalhos da pesquisa' }))
+  return within(await screen.findByRole('navigation', { name: 'Capítulos da pesquisa' }))
 }
 
 function scrollPage() {
@@ -274,12 +274,14 @@ describe('InstagramPage research shortcuts', () => {
     Element.prototype.scrollIntoView = function scrollIntoView() {
       scrolledElements.push(this)
     }
+    vi.stubGlobal('scrollY', 1)
   })
 
   afterEach(() => {
     Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
     Reflect.deleteProperty(document.documentElement, 'scrollHeight')
     vi.restoreAllMocks()
+    vi.unstubAllGlobals()
   })
 
   it('should list only the sections that exist on the page, apart from the tabs', async () => {
@@ -290,7 +292,6 @@ describe('InstagramPage research shortcuts', () => {
       SHORTCUTS.map(({ shortcut }) => shortcut),
     )
     expect(shortcuts.queryByRole('link')).not.toBeInTheDocument()
-    expect(shortcuts.getByText('Ir para')).toBeInTheDocument()
   })
 
   it('should take each shortcut to its section and keep the collection in the address', async () => {
@@ -328,12 +329,12 @@ describe('InstagramPage research shortcuts', () => {
     const passedIds = ['acervo', 'mercado']
     Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10_000 })
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-      return { top: passedIds.includes(this.id) ? 0 : 500 } as DOMRect
+      return { top: passedIds.includes(this.id) ? 0 : 500, height: 400 } as DOMRect
     })
 
     scrollPage()
 
-    expect(shortcuts.getByRole('button', { name: 'Mercado' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Mercado' })).toHaveAttribute('aria-current', 'true')
     expect(shortcuts.getByRole('button', { name: 'Acervo' })).not.toHaveAttribute('aria-current')
   })
 
@@ -344,7 +345,7 @@ describe('InstagramPage research shortcuts', () => {
     await view.user.click(shortcuts.getByRole('button', { name: 'Criadores' }))
     scrollPage()
 
-    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'true')
     expect(shortcuts.getByRole('button', { name: 'Oportunidades' })).not.toHaveAttribute('aria-current')
   })
 
@@ -360,11 +361,11 @@ describe('InstagramPage research shortcuts', () => {
 
     scrolling.perform()
 
-    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'true')
 
     scrollPage()
 
-    expect(shortcuts.getByRole('button', { name: 'Oportunidades' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Oportunidades' })).toHaveAttribute('aria-current', 'true')
   })
 
   it('should keep the clicked section marked when the person clicks or types without scrolling', async () => {
@@ -376,7 +377,7 @@ describe('InstagramPage research shortcuts', () => {
     await view.user.keyboard('a')
     scrollPage()
 
-    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'location')
+    expect(shortcuts.getByRole('button', { name: 'Criadores' })).toHaveAttribute('aria-current', 'true')
   })
 })
 

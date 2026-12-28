@@ -1,6 +1,6 @@
 import { InstagramAnswerState, type InstagramAnswer } from '@/api/models/instagram'
 import type { CentralQuestion } from '@/pages/instagram/utils/central-questions'
-import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { CERTAINTY_LABELS } from '@/pages/instagram/utils/answer-labels'
 import { MARKET_LABELS } from '@/pages/instagram/utils/external-page-labels'
 import { describeSample } from '@/pages/instagram/utils/summary-labels'

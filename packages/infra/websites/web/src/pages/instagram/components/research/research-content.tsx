@@ -20,7 +20,7 @@ export function ResearchContent() {
       <CollectionHeader />
       <ResearchShortcuts />
       <SummaryFindings />
-      <div id={LIBRARY_SECTION.id} tabIndex={-1} className="scroll-mt-16">
+      <div id={LIBRARY_SECTION.id} tabIndex={-1} className="scroll-mt-16 max-xl:scroll-mt-24">
         <PostLibrary collectionId={state.collectionId} />
       </div>
       <SummarySection />
