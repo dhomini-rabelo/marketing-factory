@@ -223,6 +223,7 @@ describe('Ads page', () => {
 
     await regainWindowFocus()
 
+    expect(queryClient.isFetching()).toBeGreaterThan(0)
     expect(queryPanel()).toBe(panel)
 
     secondReply.release()

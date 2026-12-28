@@ -402,6 +402,10 @@ function listSectionNames(container: HTMLElement) {
 }
 
 describe('InstagramPage findings and summary', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('should put the findings above the summary, the library and the chapters', async () => {
     const view = renderInstagramPage({
       ...collectedRoutes,

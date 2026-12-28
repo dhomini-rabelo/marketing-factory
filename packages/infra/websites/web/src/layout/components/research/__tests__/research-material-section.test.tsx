@@ -118,7 +118,7 @@ describe('collected material section', () => {
     expect(await screen.findByRole('link', { name: 'abrir publicação' })).toHaveAttribute('href', 'http://forno.example/a')
   })
 
-  it.each(['javascript:alert(1)','data:text/html,forno', 'ftp://forno.example/a', 'www.forno.example/a'])(
+  it.each(['javascript:alert(1)', 'data:text/html,forno', 'ftp://forno.example/a', 'www.forno.example/a'])(
     'shows the address %s as text, without a link, because it is not http or https',
     async (link) => {
       const { user } = renderSection({

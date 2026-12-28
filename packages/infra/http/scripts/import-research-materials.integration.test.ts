@@ -950,7 +950,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
   const SAVED_SLUG = 'padaria-inventada'
   const NEW_SLUG = 'forno-inventado'
   const UNLINKED_SLUG = 'miolo-inventado'
-  const LINKEDIN_SECRETS = ['inventad', 'Forno', 'linkedin.com']
+  const LINKEDIN_SECRETS = ['inventad', 'Inventad', 'Forno', 'forno.example', 'linkedin.com']
   const pageOf = (slug: string) => `https://www.linkedin.com/company/${slug}`
   const newPage = {
     competitor: 'Forno Inventado',
