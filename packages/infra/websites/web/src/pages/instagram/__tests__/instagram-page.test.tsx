@@ -98,6 +98,10 @@ function getShownCollectionId(container: HTMLElement) {
 }
 
 describe('InstagramPage', () => {
+  afterEach(() => {
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
   it('should open on the advanced research tab with the two tabs under a single title', async () => {
     renderInstagramPage({ [collectionsRoute]: { body: { collections: [] } } })
 
@@ -230,7 +234,6 @@ describe('InstagramPage', () => {
         `${PAGE_PATH}/pesquisa-avancada?collection=older#pergunta-3.1`,
       ),
     )
-    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
   })
 
   it('should send the old initial analysis address to the initial research, keeping the collection', async () => {
