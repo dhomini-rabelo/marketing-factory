@@ -145,7 +145,7 @@ test('passa de bloqueada a completa e copia os dois prompts', async ({ page, req
     await measureInPlace(page, emptyPanelBox)
   })
 
-  await test.step('tela estreita: os dois cards empilham sem rolagem lateral', async () => {
+  await test.step('tela estreita: os dois cards empilham e o painel não transborda', async () => {
     await page.reload()
     await expect(analysisStep).toHaveAttribute('data-estado', 'outdated')
     await expectStepsStacked(page)
