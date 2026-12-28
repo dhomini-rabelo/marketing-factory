@@ -12,6 +12,7 @@ import {
   type LinkedinScenario,
 } from '@e2e/helpers/linkedin-fixtures'
 import { API_URL, createProjectViaApi, saveChannelViaApi } from '@e2e/helpers/project-api'
+import { findResearchPanel, findStep, measureResearchPanel } from '@e2e/helpers/research-panel'
 import { openSeoTab } from '@e2e/helpers/seo-tabs'
 
 const POST_URL_PREFIX = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000'
@@ -98,6 +99,24 @@ test.describe('linkedin channel page', () => {
     const excerpt = 'Checklist de 7 passos para validar uma pesquisa de mercado antes de contratar.'
     await expect(formatBlock.locator('blockquote', { hasText: excerpt })).toBeVisible()
     await expect(formatBlock.getByRole('link', { name: postUrl('105') })).toHaveAttribute('href', postUrl('105'))
+  })
+
+  test('o achado hipótese mostra o link gravado', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'synthesis-only')
+    const statement = 'Hipótese inventada para o teste: prioriza carrossel.'
+    const url = 'https://fixture.example/hipotese'
+    await saveChannelViaApi(request, projectId, 'linkedin', {
+      ...FIXTURES.synthesis,
+      findings: [
+        ...FIXTURES.synthesis.findings,
+        { competitor: FIXTURES.competitors[0].name, aspect: 'format', kind: 'hypothesis', statement, url },
+      ],
+    })
+    await openLinkedinPage(page, projectId)
+
+    const row = page.getByRole('region', { name: 'Formato', exact: true }).getByRole('listitem').filter({ hasText: statement })
+    await expect(row.getByText('Hipótese', { exact: true })).toBeVisible()
+    await expect(row.getByRole('link', { name: url })).toHaveAttribute('href', url)
   })
 
   test('abre o post que sustenta o achado com data, formato, métricas e o texto completo', async ({
@@ -604,9 +623,9 @@ test.describe('linkedin channel page newsletter', () => {
 })
 
 test.describe('linkedin channel page research status panel', () => {
-  const panel = (page: Page) => page.locator('[data-secao="Status da pesquisa"]')
-  const collectStep = (page: Page) => panel(page).locator('[data-passo="coleta"]')
-  const analysisStep = (page: Page) => panel(page).locator('[data-passo="analise"]')
+  const panel = (page: Page) => findResearchPanel(page)
+  const collectStep = (page: Page) => findStep(page, '1 · Coletar')
+  const analysisStep = (page: Page) => findStep(page, '2 · Analisar')
   const promptBox = (page: Page) => panel(page).getByLabel('Prompt para o Claude Code')
   const grokPromptBox = (page: Page) => panel(page).getByLabel('Prompt para o Grok')
   const copyAnalysisButton = (page: Page) => panel(page).getByRole('button', { name: 'Copiar prompt', exact: true })
@@ -635,7 +654,7 @@ test.describe('linkedin channel page research status panel', () => {
     }
   }
 
-  test('S40 sem coleta mostra "Não feita", quantos aprovados faltam e o passo 2 bloqueado sem prompt', async ({
+  test('S40 sem coleta mostra "Não feito", quantos aprovados faltam e o passo 2 bloqueado sem prompt', async ({
     page,
     request,
   }) => {
@@ -644,15 +663,15 @@ test.describe('linkedin channel page research status panel', () => {
 
     const total = FIXTURES.competitors.length
     await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
-    await expect(collectStep(page)).toContainText('Não feita')
+    await expect(collectStep(page)).toContainText('Não feito')
     await expect(collectStep(page)).toContainText(`0 de ${total} concorrentes aprovados coletados`)
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[0].name)
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toContainText(FIXTURES.competitors[total - 1].name)
     await expect(collectStep(page)).toContainText('docs/pesquisa-linkedin/prompt-grok.md')
     await openPrompt(collectStep(page))
     await expect(grokPromptBox(page)).toBeVisible()
-    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
-    await expect(analysisStep(page)).toContainText('depende do passo 1')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'blocked')
+    await expect(analysisStep(page)).toContainText('Falta coletar ao menos um concorrente')
     await expect(promptBox(page)).toHaveCount(0)
     await expect(copyAnalysisButton(page)).toHaveCount(0)
     await captureProof(page, 'r26-nao-feita')
@@ -672,7 +691,7 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(collectStep(page).locator('[data-lista="partial"]')).toContainText(partialName)
     await expect(collectStep(page).locator('[data-lista="faltam"]')).toHaveCount(0)
     await expect(collectStep(page)).toContainText('Coleta mais recente: ')
-    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'liberado')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toContainText(`só os ${total} concorrentes coletados`)
     await expect(promptBox(page)).toContainText(`Concorrentes com coleta parcial (status partial), amostra incompleta (1): ${partialName}.`)
     await captureProof(page, 'r26-parcial-partial')
@@ -698,7 +717,7 @@ test.describe('linkedin channel page research status panel', () => {
     await captureProof(page, 'r26-parcial-faltam')
   })
 
-  test('S43 com todos os aprovados coletados e completos mostra "Completa", sem aviso, com o prompt liberado', async ({
+  test('S43 com todos os aprovados coletados e completos mostra "Feito", sem aviso, com o prompt liberado', async ({
     page,
     request,
   }) => {
@@ -706,11 +725,11 @@ test.describe('linkedin channel page research status panel', () => {
     await collectOnly(request, projectId, FIXTURES.competitors.length, 'complete')
     await openLinkedinPage(page, projectId)
 
-    await expect(collectStep(page)).toHaveAttribute('data-estado', 'complete')
-    await expect(collectStep(page)).toContainText('Completa')
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'done')
+    await expect(collectStep(page)).toContainText('Feito')
     await expect(collectStep(page).locator('[data-lista]')).toHaveCount(0)
     await expect(analysisStep(page).locator('[data-aviso="analise-parcial"]')).toHaveCount(0)
-    await expect(analysisStep(page)).toContainText('Cole este prompt no Claude Code')
+    await expect(analysisStep(page)).toContainText('Cole no Claude Code')
     await expect(promptBox(page)).toContainText('docs/pesquisa-linkedin/analise-claude.md')
     await expect(promptBox(page)).toContainText('Mostre a pesquisa completa na resposta')
     await captureProof(page, 'r26-completa')
@@ -743,7 +762,7 @@ test.describe('linkedin channel page research status panel', () => {
     const panelBox = await panel(page).boundingBox()
     const headingBox = await page.getByRole('heading', { name: /LinkedIn/, level: 1 }).boundingBox()
     expect(panelBox?.y).toBeLessThan(headingBox?.y ?? 0)
-    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'not-done')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(analysisStep(page)).toContainText('Análise: não feita')
     await expect(analysisStep(page)).toContainText('coletas/{data}/analise.md')
     await expect(panel(page)).not.toContainText('O app não sabe')
@@ -760,16 +779,16 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(page.getByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')).toBeVisible()
     await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(collectStep(page)).toContainText('0 de 0 concorrentes aprovados coletados')
-    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'bloqueado')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'blocked')
   })
 
-  test('S47 se a lista de coletas falha ao carregar o painel avisa e não afirma "Não feita"', async ({ page, request }) => {
+  test('S47 se a lista de coletas falha ao carregar o painel avisa e não afirma "Não feito"', async ({ page, request }) => {
     const projectId = await createLinkedinProject(request, 'full')
     await page.route(/\/channels\/linkedin\/competitors$/, (route) => route.fulfill({ status: 500, headers: { 'access-control-allow-origin': '*' }, body: '{}' }))
     await openLinkedinPage(page, projectId)
 
     await expect(panel(page).locator('[data-aviso="status-indisponivel"]')).toContainText('Não foi possível ler o status')
-    await expect(panel(page)).not.toContainText('Não feita')
+    await expect(panel(page)).not.toContainText('Não feito')
     await expect(promptBox(page)).toHaveCount(0)
   })
 
@@ -781,7 +800,7 @@ test.describe('linkedin channel page research status panel', () => {
     await openLinkedinPage(page, projectId)
 
     await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
-    await expect(collectStep(page)).toContainText('Cole este prompt no Grok')
+    await expect(collectStep(page)).toContainText('Cole no Grok')
     await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${projectId}.`)
     await expect(grokPromptBox(page)).toContainText(`${API_URL}/projects/${projectId}`)
     await expect(copyGrokButton(page)).toBeVisible()
@@ -799,6 +818,7 @@ test.describe('linkedin channel page research status panel', () => {
     await openLinkedinPage(page, partialProject)
     await expect(collectStep(page)).toHaveAttribute('data-estado', 'partial')
     await expect(collectStep(page)).toContainText('Parcial')
+    await openPrompt(collectStep(page))
     await expect(collectStep(page).locator('[data-lista="partial"]')).toBeVisible()
     await expect(copyGrokButton(page)).toBeVisible()
     await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${partialProject}.`)
@@ -807,9 +827,8 @@ test.describe('linkedin channel page research status panel', () => {
     const completeProject = await createLinkedinProject(request, 'synthesis-only')
     await collectOnly(request, completeProject, FIXTURES.competitors.length, 'complete')
     await openLinkedinPage(page, completeProject)
-    await expect(collectStep(page)).toHaveAttribute('data-estado', 'complete')
-    await expect(collectStep(page)).toContainText('Completa')
-    await expect(collectStep(page)).toContainText('para coletar de novo ou completar')
+    await expect(collectStep(page)).toHaveAttribute('data-estado', 'done')
+    await expect(collectStep(page)).toContainText('Feito')
     await expect(copyGrokButton(page)).toBeVisible()
     await expect(grokPromptBox(page)).toContainText(`PROJECT_ID: ${completeProject}.`)
     await captureProof(page, 'r29-grok-completa')
@@ -842,6 +861,7 @@ test.describe('linkedin channel page research status panel', () => {
     const projectId = await createLinkedinProject(request, 'full')
     await page.setViewportSize({ width: 1440, height: 900 })
     await openLinkedinPage(page, projectId)
+    await measureResearchPanel(page)
 
     const collectBox = await collectStep(page).boundingBox()
     const analysisBox = await analysisStep(page).boundingBox()
@@ -885,7 +905,7 @@ test.describe('linkedin channel page research status panel', () => {
     await page.setViewportSize({ width: 1440, height: 900 })
     await openLinkedinPage(page, projectId)
 
-    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'not-done')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(analysisStep(page)).toContainText('Análise: não feita')
     await expect(analysisStep(page)).toContainText('Próximo passo')
     await captureProof(page, 'r36-painel-nao-feita')
@@ -893,16 +913,16 @@ test.describe('linkedin channel page research status panel', () => {
     await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
     await openLinkedinPage(page, projectId)
 
-    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'done')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'done')
     await expect(analysisStep(page)).toContainText('Análise feita em 10/12/2026')
-    await expect(analysisStep(page)).toContainText('Prompt do Claude Code, para refazer a análise')
+    await expect(copyAnalysisButton(page)).toBeVisible()
     await expect(analysisStep(page)).not.toContainText('Próximo passo')
     await captureProof(page, 'r36-painel-feita')
 
     await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody({ collectedAt: '2026-11-01' }))
     await openLinkedinPage(page, projectId)
 
-    await expect(analysisStep(page)).toHaveAttribute('data-analise', 'outdated')
+    await expect(analysisStep(page)).toHaveAttribute('data-estado', 'outdated')
     await expect(analysisStep(page)).toContainText('mais nova que a análise de')
     await expect(analysisStep(page)).toContainText('Próximo passo')
     await captureProof(page, 'r36-painel-desatualizada')

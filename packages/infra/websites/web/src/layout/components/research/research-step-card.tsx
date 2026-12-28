@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react'
-import {
-  RESEARCH_CHIP_CLASS_NAME,
-  RESEARCH_CHIP_TONE_CLASS_NAMES,
-} from '@/layout/components/research/research-chip-class-names'
 import { cn } from '@/layout/utils/styles'
+
+const RESEARCH_CHIP_CLASS_NAME = 'rounded-full px-2 py-0.5 text-xs font-bold'
+
+const RESEARCH_CHIP_TONE_CLASS_NAMES = {
+  pending: 'bg-[#fffaf1] text-attention',
+  done: 'bg-support-soft text-support',
+}
 
 export type ResearchStepState = 'blocked' | 'not-done' | 'partial' | 'done' | 'outdated' | 'loading' | 'unavailable'
 
