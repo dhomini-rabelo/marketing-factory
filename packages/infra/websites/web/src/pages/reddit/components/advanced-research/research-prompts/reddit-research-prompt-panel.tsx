@@ -5,9 +5,9 @@ import { ResearchPromptPanel } from '@/layout/components/research/research-promp
 import { ResearchPromptsLocked } from '@/layout/components/research/research-prompts-locked'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 import { useProjectData } from '@/layout/hooks/api/use-project-data'
+import { getResearchLockReason } from '@/layout/utils/research/get-research-lock-reason'
 import { listApprovedCompetitorNames } from '@/layout/utils/research/list-approved-competitor-names'
 import { RedditResearchSteps } from '@/pages/reddit/components/advanced-research/research-prompts/reddit-research-steps'
-import { getResearchLockReason } from '@/pages/reddit/utils/get-research-lock-reason'
 
 export function RedditResearchPromptPanel({ documents }: { documents: DocumentSummary[] }) {
   const { projectId = '' } = useParams()

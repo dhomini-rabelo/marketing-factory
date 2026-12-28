@@ -1,5 +1,6 @@
 import { Navigate, useLocation, useParams } from 'react-router'
 import { Channel } from '@/api/models/channel-analysis'
+import { AdsPage } from '@/pages/channel/ads/ads-page'
 import { GenericChannelPage } from '@/pages/channel/generic-channel-page'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
 import { LINKEDIN_CHANNEL } from '@/pages/channel/linkedin/utils/linkedin-channel'
@@ -16,6 +17,10 @@ export function ChannelPage() {
 
   if (channel === Channel.TIKTOK) {
     return <TiktokChannelPage />
+  }
+
+  if (channel === Channel.ADS) {
+    return <AdsPage />
   }
 
   return channel === LINKEDIN_CHANNEL ? <LinkedinChannelPage /> : <GenericChannelPage />
