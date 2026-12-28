@@ -3,6 +3,7 @@ import { AddMissingResearchMaterialsUseCase } from '@domain/competitor-analysis'
 import { openDatabase, SqliteProjectRepository, SqliteResearchMaterialRepository } from '@infra/db'
 import { checkDatabase } from './check-database'
 import { readInstagramOrigin } from './read-instagram-origin'
+import { readLinkedinOrigin } from './read-linkedin-origin'
 import type { Manifest } from './read-manifest'
 import { readRedditOrigin } from './read-reddit-origin'
 import { readXOrigin } from './read-x-origin'
@@ -25,6 +26,7 @@ function readOrigins(database: Database, projectId: string, manifest: Manifest):
     manifest.instagram
       ? readInstagramOrigin({ database, projectId, folder: manifest.instagram })
       : undefined,
+    manifest.linkedin ? readLinkedinOrigin({ database, projectId, path: manifest.linkedin }) : undefined,
   ]
 
   return Promise.all(readings.filter((reading) => reading !== undefined))

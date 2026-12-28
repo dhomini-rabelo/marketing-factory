@@ -534,3 +534,54 @@ describe('linkedin channel page', () => {
     expect(await findPanel()).toBe(panel)
   })
 })
+
+describe('collected material on the LinkedIn page', () => {
+  const countsPath = API_ROUTES.researchMaterials.counts(PROJECT_ID, 'linkedin')
+  const withMaterial: MockRoutes = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'page', count: 2 }] } } }
+  const findMaterial = () => screen.findByRole('region', { name: 'Material coletado' })
+  const queryMaterial = () => screen.queryByRole('region', { name: 'Material coletado' })
+
+  it('closes the advanced research tab with the collected material, after the competitors', async () => {
+    renderPage({ [channelRoute]: notCollected, ...savedCollection, ...withMaterial })
+
+    const competitors = await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })
+
+    expectInDocumentOrder(competitors, await findMaterial())
+  })
+
+  it('comes after the warning that the posts were not saved', async () => {
+    renderPage({
+      [channelRoute]: { body: analysis },
+      [linkedinAnalysisRoute]: { body: buildAnalysis() },
+      ...noCollection,
+      ...withMaterial,
+    })
+
+    expectInDocumentOrder(await screen.findByText(POSTS_NOT_SAVED_SENTENCE), await findMaterial())
+  })
+
+  it.each([
+    { state: 'loading', routes: { [competitorsRoute]: () => new Promise<never>(() => {}) }, tab: '' },
+    { state: 'nothing collected', routes: noCollection, tab: '' },
+    { state: 'initial research', routes: savedCollection, tab: 'pesquisa-inicial' },
+  ])('stays out of the page while showing the $state', async ({ routes, tab }) => {
+    const view = renderPage({ [channelRoute]: { body: analysis }, ...routes, ...withMaterial }, tab)
+
+    await letQueriesRender()
+    await letQueriesRender()
+
+    expect(queryMaterial()).not.toBeInTheDocument()
+    expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('shows neither section nor warning for a project without material', async () => {
+    const view = renderPage({ [channelRoute]: notCollected, ...savedCollection })
+
+    await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })
+    await waitFor(() => expect(view.requestsTo('GET', countsPath)).toHaveLength(1))
+    await letQueriesRender()
+
+    expect(queryMaterial()).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+})

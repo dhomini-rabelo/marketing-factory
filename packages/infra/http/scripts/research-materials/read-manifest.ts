@@ -27,6 +27,7 @@ function manifestSchema(directory: string) {
       reddit: z.array(sheetSet).min(1).optional(),
       'x': file.optional(),
       instagram: file.optional(),
+      linkedin: file.optional(),
     })
     .refine((manifest) => Object.values(manifest).some(Boolean), 'nenhuma origem informada')
 }

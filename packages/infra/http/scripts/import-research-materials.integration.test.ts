@@ -913,4 +913,120 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expectNoInstagramSecrets(output)
     expect(materials()).toEqual([])
   })
+
+  const SAVED_SLUG = 'padaria-inventada'
+  const NEW_SLUG = 'forno-inventado'
+  const UNLINKED_SLUG = 'miolo-inventado'
+  const LINKEDIN_SECRETS = ['inventad', 'Forno', 'linkedin.com']
+  const pageOf = (slug: string) => `https://www.linkedin.com/company/${slug}`
+  const newPage = {
+    competitor: 'Forno Inventado',
+    slug: NEW_SLUG,
+    role: 'main',
+    declaredUrl: 'https://forno.example',
+    linkedinUrl: pageOf(NEW_SLUG),
+    method: 'google_search',
+    followers: '31',
+    candidates: [{ name: 'Forno', url: pageOf('forno'), followers: 2 }],
+  }
+  const unlinkedPage = { competitor: 'Miolo Inventado', slug: UNLINKED_SLUG, linkedinUrl: null }
+
+  function writeLinkedin(content: string | object) {
+    writeFileSync(join(directory, 'paginas.json'), typeof content === 'string' ? content : JSON.stringify(content))
+    writeFileSync(manifestPath, JSON.stringify({ linkedin: 'paginas.json' }))
+  }
+
+  const writePages = (...competitors: object[]) =>
+    writeLinkedin({ collectedAt: '2026-12-24T10:00:00-03:00', competitors })
+
+  function saveCollectedPage(pageUrl: string) {
+    execute(
+      databasePath,
+      `INSERT INTO linkedin_competitors
+         (id, project_id, normalized_name, name, collected_at, status, followers, post_count, data)
+         VALUES ('l1', '${projectId}', 'padaria', 'Padaria', '2026-12-23', 'complete', 1, 0,
+           '${JSON.stringify({ pageUrl })}')`,
+    )
+  }
+
+  function collectedPages() {
+    return query(databasePath, 'SELECT * FROM linkedin_competitors')
+  }
+
+  function expectNoLinkedinSecrets(output: string) {
+    for (const secret of LINKEDIN_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  const linkedinPage = (itemKey: string, title: string, link: string | null) => ({
+    research: 'linkedin',
+    kind: 'page',
+    item_key: itemKey,
+    title,
+    link,
+    collected_at: '2026-12-24',
+  })
+
+  it('saves only the LinkedIn pages that no collected competitor has, without a new competitor', async () => {
+    saveCollectedPage('https://br.linkedin.com/company/Padaria-Inventada/?viewAsMember=true')
+    writePages({ ...newPage, slug: SAVED_SLUG, linkedinUrl: pageOf(SAVED_SLUG) }, newPage, unlinkedPage)
+    const before = collectedPages()
+
+    const first = await write()
+
+    expect(first.failed).toBe(false)
+    expect(first.output).toContain('linkedin/page: 2 novos, 0 já estavam')
+    expectNoLinkedinSecrets(first.output)
+    expect(collectedPages()).toEqual(before)
+    expect(detailedMaterials()).toEqual([
+      {
+        ...linkedinPage(NEW_SLUG, 'Forno Inventado', pageOf(NEW_SLUG)),
+        details: [
+          detail('role', 'main'),
+          detail('declaredUrl', 'https://forno.example'),
+          detail('method', 'google_search'),
+          detail('followers', '31'),
+          detail('candidates', JSON.stringify(newPage.candidates)),
+          detail('collectedAt', '2026-12-24T10:00:00-03:00'),
+        ],
+      },
+      {
+        ...linkedinPage(UNLINKED_SLUG, 'Miolo Inventado', null),
+        details: [detail('collectedAt', '2026-12-24T10:00:00-03:00')],
+      },
+    ])
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain('linkedin/page: 0 novos, 2 já estavam')
+  })
+
+  it.each([
+    ['a file that is not JSON', 'Forno Inventado', 'LinkedIn: Arquivo inválido'],
+    ['a file without the list of competitors', { forno: [] }, 'LinkedIn: Arquivo inválido'],
+    ['a page without the slug', { competitors: [newPage, { ...newPage, slug: ' ' }] }, 'LinkedIn, página 2: sem o slug'],
+  ])('refuses %s as the LinkedIn file, without showing content', async (_, content, message) => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writeLinkedin(content)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(message)
+    expectNoLinkedinSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('refuses the LinkedIn file when the project has no collected competitor', async () => {
+    writePages(newPage)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('O projeto não tem concorrentes do LinkedIn gravados no banco')
+    expectNoLinkedinSecrets(output)
+    expect(materials()).toEqual([])
+  })
 })

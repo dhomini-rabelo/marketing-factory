@@ -1,3 +1,4 @@
+import { ResearchMaterialSection } from '@/layout/components/research/research-material-section'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 import { useLinkedinAnalysisData } from '@/layout/hooks/api/use-linkedin-analysis-data'
 import { useLinkedinCompetitorsFullData } from '@/layout/hooks/api/use-linkedin-competitors-full-data'
@@ -47,13 +48,18 @@ export function LinkedinAdvancedResearch({ projectId }: LinkedinAdvancedResearch
       {hasNoCollection && analysisRequest.state.isNotSaved && !hasError ? (
         <p className="mt-5 text-base text-ink-2">{buildEmptyResearchText('do LinkedIn')}</p>
       ) : (
-        <LinkedinResearchContent
-          analysis={analysisRequest}
-          approved={approved}
-          collection={fullRequest}
-          hasError={hasError}
-          onRetry={handleRetry}
-        />
+        <>
+          <LinkedinResearchContent
+            analysis={analysisRequest}
+            approved={approved}
+            collection={fullRequest}
+            hasError={hasError}
+            onRetry={handleRetry}
+          />
+          <div className="mt-5 empty:hidden">
+            <ResearchMaterialSection projectId={projectId} research="linkedin" />
+          </div>
+        </>
       )}
     </main>
   )
