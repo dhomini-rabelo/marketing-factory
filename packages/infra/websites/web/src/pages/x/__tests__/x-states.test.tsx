@@ -10,6 +10,8 @@ import {
   XStageStatus,
   XTool,
 } from '@/api/models/x'
+import { API_ROUTES } from '@/api/routes'
+import { letQueriesRender } from '@/__tests__/utils/hold-second-reply'
 import {
   buildIndicators,
   buildRoundRoutes,
@@ -744,5 +746,40 @@ describe('XPage chapters and companies', () => {
     await findHeader()
 
     await waitFor(() => expect(getCompany(PILOT)).toHaveAttribute('aria-pressed', 'true'))
+  })
+})
+
+describe('collected material on the X page', () => {
+  const countsPath = API_ROUTES.researchMaterials.counts(PROJECT_ID, 'x')
+  const withMaterial = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'post', count: 2 }] } } }
+
+  it('closes the advanced research tab with the collected material, after the research', async () => {
+    renderXRoutes({ ...noRounds, ...withMaterial })
+
+    const empty = await screen.findByText(EMPTY_SENTENCE)
+    const section = await screen.findByRole('region', { name: 'Material coletado' })
+
+    expect(empty.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('stays out of the initial research tab', async () => {
+    const view = renderXRoutes({ ...noRounds, ...withMaterial }, '', 'pesquisa-inicial')
+
+    await screen.findByRole('heading', { level: 1, name: /X/ })
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('shows neither section nor warning for a project without material', async () => {
+    const view = renderXRoutes(noRounds)
+
+    await screen.findByText(EMPTY_SENTENCE)
+    await waitFor(() => expect(view.requestsTo('GET', countsPath)).toHaveLength(1))
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

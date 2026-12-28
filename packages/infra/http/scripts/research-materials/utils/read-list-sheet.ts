@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { ImportRefusal } from './import-refusal'
-import type { Sheet, SheetValue } from './sheet'
+import type { Sheet } from './sheet'
+import { toFilledEntry } from './to-filled-entry'
 
 const listSchema = z.array(z.record(z.string(), z.unknown()))
 
@@ -18,22 +19,6 @@ function parseList(content: string, position: string) {
   }
 
   throw refusal
-}
-
-function toFilledEntry([column, value]: [string, unknown]): [string, SheetValue][] {
-  if (value === null || value === undefined) {
-    return []
-  }
-
-  if (typeof value === 'string') {
-    return value.trim() === '' ? [] : [[column, value]]
-  }
-
-  if (typeof value === 'number' || typeof value === 'boolean') {
-    return [[column, value]]
-  }
-
-  return [[column, JSON.stringify(value)]]
 }
 
 export function readListSheet(content: string, position: string): Sheet {

@@ -4,6 +4,7 @@ import { openDatabase, SqliteProjectRepository, SqliteResearchMaterialRepository
 import { checkDatabase } from './check-database'
 import type { Manifest } from './read-manifest'
 import { readRedditOrigin } from './read-reddit-origin'
+import { readXOrigin } from './read-x-origin'
 import { readYoutubeOrigin } from './read-youtube-origin'
 import { countByLabel } from './utils/count-items'
 import { countRows } from './utils/count-rows'
@@ -19,6 +20,7 @@ function readOrigins(database: Database, projectId: string, manifest: Manifest):
   const readings = [
     manifest.youtube && readYoutubeOrigin({ database, projectId, origin: manifest.youtube }),
     manifest.reddit && readRedditOrigin(manifest.reddit),
+    manifest.x ? readXOrigin(manifest.x) : undefined,
   ]
 
   return Promise.all(readings.filter((reading) => reading !== undefined))

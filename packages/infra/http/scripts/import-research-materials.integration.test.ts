@@ -513,7 +513,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     writeFileSync(manifestPath, JSON.stringify({ reddit: sets }))
   }
 
-  function redditMaterials() {
+  function detailedMaterials() {
     return materials().map(({ research, kind, item_key, title, link, collected_at, data }) => ({
       research,
       kind,
@@ -575,7 +575,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(first.output).toContain('reddit/post: 3 novos, 0 já estavam')
     expect(first.output).toContain('reddit: 0 retidos, 0 textos copiados de comentário retido, 0 linhas vazias')
     expectNoRedditSecrets(first.output)
-    expect(redditMaterials()).toEqual([
+    expect(detailedMaterials()).toEqual([
       {
         ...item('post', 'lista:P1', null, null),
         details: [detail('fatias', 8), detail('quente', false), detail('fornadas', '["manhã"]')],
@@ -631,7 +631,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(output).toContain('reddit/creator: 1 novos, 0 já estavam')
     expect(output).toContain('1 linhas vazias')
     expectNoRedditSecrets(output)
-    expect(redditMaterials()).toEqual([
+    expect(detailedMaterials()).toEqual([
       { ...item('ad', 'anuncio:1', 'Forno novo', null), details: [] },
       {
         ...item('creator', 'criador:Padeira Inventada', 'Padeira Inventada', null),
@@ -661,6 +661,93 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(failed).toBe(true)
     expect(output).toContain(message)
     expectNoRedditSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  const PILOT_POST = 'https://x.com/padaria_inventada/status/1001'
+  const OTHER_POST = 'https://x.com/forno_inventado/status/1002'
+  const X_SECRETS = ['_inventad', 'Pão', 'centeio', '1001', '1002', 'x.com']
+  const pilot = { url: PILOT_POST, handle: 'padaria_inventada', followers: 12, lang: null, likes: 0, video: 0, photo: 1, text: 'Pão de centeio' }
+  const other = { url: OTHER_POST, handle: 'forno_inventado', followers: 7, lang: 'pt', likes: 3, video: 1, photo: 0, text: '' }
+  const emptyLine = { video: 0, photo: 0 }
+
+  function writeX(...lines: (string | object)[]) {
+    const content = lines.map((line) => (typeof line === 'string' ? line : JSON.stringify(line))).join('\n')
+
+    writeFileSync(join(directory, 'sondagem.jsonl'), `${content}\n`)
+    writeFileSync(manifestPath, JSON.stringify({ 'x': 'sondagem.jsonl' }))
+  }
+
+  function expectNoXSecrets(output: string) {
+    for (const secret of X_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  const xPost = (itemKey: string, link: string) => ({
+    research: 'x',
+    kind: 'post',
+    item_key: itemKey,
+    title: null,
+    link,
+    collected_at: null,
+  })
+
+  it('keys each X post by its id, counts the empty line and keeps one of an identical repetition', async () => {
+    const reordered = Object.fromEntries(Object.entries(pilot).reverse())
+    writeX(pilot, other, reordered, emptyLine)
+
+    const first = await write()
+
+    expect(first.failed).toBe(false)
+    expect(first.output).toContain('x/post: 2 novos, 0 já estavam')
+    expect(first.output).toContain('x: 0 retidos, 0 textos copiados de comentário retido, 1 linhas vazias')
+    expectNoXSecrets(first.output)
+    expect(detailedMaterials()).toEqual([
+      {
+        ...xPost('1001', PILOT_POST),
+        details: [
+          detail('handle', 'padaria_inventada'),
+          detail('followers', 12),
+          detail('likes', 0),
+          detail('video', 0),
+          detail('photo', 1),
+          detail('text', 'Pão de centeio'),
+        ],
+      },
+      {
+        ...xPost('1002', OTHER_POST),
+        details: [
+          detail('handle', 'forno_inventado'),
+          detail('followers', 7),
+          detail('lang', 'pt'),
+          detail('likes', 3),
+          detail('video', 1),
+          detail('photo', 0),
+        ],
+      },
+    ])
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain('x/post: 0 novos, 2 já estavam')
+  })
+
+  it.each([
+    ['a post repeated with another content', [pilot, { ...pilot, likes: 9 }], 'X, linha 2: post repetido'],
+    ['a filled line without the address', [pilot, { handle: 'forno_inventado', video: 0 }], 'X, linha 2: linha preenchida sem'],
+    ['an address without the post id', [{ ...pilot, url: 'https://x.com/padaria_inventada' }], 'X, linha 1: endereço sem o id'],
+    ['a line that is not JSON', [pilot, 'Pão de centeio'], 'X, linha 2: Arquivo inválido'],
+    ['a line that is not a record', ['["Pão de centeio"]'], 'X, linha 1: Arquivo inválido'],
+  ])('refuses %s in the X file, without showing content', async (_, lines, message) => {
+    writeX(...lines)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(message)
+    expectNoXSecrets(output)
     expect(materials()).toEqual([])
   })
 })

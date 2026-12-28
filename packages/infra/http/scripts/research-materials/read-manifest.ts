@@ -25,6 +25,7 @@ function manifestSchema(directory: string) {
     .strictObject({
       youtube: z.strictObject({ collection: file, commentsWithoutQuote: file }).optional(),
       reddit: z.array(sheetSet).min(1).optional(),
+      'x': file.optional(),
     })
     .refine((manifest) => Object.values(manifest).some(Boolean), 'nenhuma origem informada')
 }
