@@ -1,9 +1,10 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorApproval, CompetitorRole, type Competitor, type CompetitorsList } from '@/api/models/competitor'
 import type { MarketResearch } from '@/api/models/market-research'
 import { ProjectPhase, ProjectPlatform, type Project } from '@/api/models/project'
 import { API_ROUTES } from '@/api/routes'
+import { holdSecondReply, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { COMPETITORS_CHAPTER, MARKET_RESEARCH, SUMMARY_CHAPTER } from '@/pages/project-home/__tests__/utils/market-research-fixture'
@@ -122,6 +123,54 @@ describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
     expect(await screen.findByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the empty notice and the open prompt when the window regains focus', async () => {
+    const secondReply = holdSecondReply({
+      status: 404,
+      body: { error: { code: 'MARKET_RESEARCH_NOT_FOUND', message: 'sem pesquisa' } },
+    })
+    const approved = { approval: CompetitorApproval.APPROVED, competitors: [buildCompetitor('Calendly')] }
+    const { user, queryClient, requestsTo } = renderPage(secondReply.handler, RESEARCH_PATH, approved)
+    const notice = await screen.findByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')
+    const [toggle] = await screen.findAllByText('Ver prompt')
+    await user.click(toggle)
+    const prompt = toggle.closest('details')
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await regainWindowFocus()
+
+    expect(requestsTo('GET', RESEARCH_API_PATH)).toHaveLength(2)
+    expect(screen.getByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).toBe(notice)
+    expect(prompt).toBeInTheDocument()
+    expect(prompt).toHaveAttribute('open')
+
+    secondReply.release()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(screen.getByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).toBe(notice)
+    expect(prompt).toHaveAttribute('open')
+  })
+
+  it('turns into error when asking again for a research not saved yet fails', async () => {
+    let calls = 0
+    renderPage(() =>
+      calls++ === 0
+        ? { status: 404, body: { error: { code: 'MARKET_RESEARCH_NOT_FOUND', message: 'sem pesquisa' } } }
+        : { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'falhou' } } },
+    )
+    await screen.findByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')
+
+    await regainWindowFocus()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa de mercado.')
+    expect(screen.queryByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).not.toBeInTheDocument()
+  })
+
+  it('shows the error, not the empty notice, when the project does not exist', async () => {
+    renderPage({ status: 404, body: { error: { code: 'PROJECT_NOT_FOUND', message: 'sem projeto' } } })
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa de mercado.')
+    expect(screen.queryByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).not.toBeInTheDocument()
   })
 
   it('shows the saved chapter and names the missing ones when the research is partial', async () => {

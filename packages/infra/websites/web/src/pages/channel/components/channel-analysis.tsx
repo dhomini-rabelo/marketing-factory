@@ -13,7 +13,7 @@ import { ChannelScore } from '@/pages/channel/components/channel-score'
 import { EmbeddedChannelNotCollected } from '@/pages/channel/components/embedded-channel-not-collected'
 import { FindingsByAspect } from '@/pages/channel/components/findings-by-aspect'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
-import { ANALYSIS_NOT_FOUND_CODE, CHANNEL_NOT_FOUND_CODE } from '@/pages/channel/utils/channel-error-codes'
+import { CHANNEL_NOT_FOUND_CODE } from '@/pages/channel/utils/channel-error-codes'
 import {
   groupFindingsByAspect,
   type FindingsByAspect as FindingsByAspectData,
@@ -34,16 +34,17 @@ export function ChannelAnalysis({ projectId, channel, embedded = false, renderFi
 
   if (isLoading) return <ChannelLoading />
 
+  if (analysis === null && !isError) {
+    return embedded ? (
+      <EmbeddedChannelNotCollected projectId={projectId} />
+    ) : (
+      <ChannelNotCollected channelName={channelName} projectId={projectId} />
+    )
+  }
+
   if (isError) {
     const code = error instanceof ApiError ? error.code : null
     if (code === CHANNEL_NOT_FOUND_CODE) return <ChannelNotFound />
-    if (code === ANALYSIS_NOT_FOUND_CODE) {
-      return embedded ? (
-        <EmbeddedChannelNotCollected projectId={projectId} />
-      ) : (
-        <ChannelNotCollected channelName={channelName} projectId={projectId} />
-      )
-    }
     return <ChannelError onRetry={() => channelRequest.actions.refetch()} />
   }
 

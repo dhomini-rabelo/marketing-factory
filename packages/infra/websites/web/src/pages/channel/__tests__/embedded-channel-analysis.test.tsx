@@ -1,5 +1,6 @@
-import { screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
+import { holdSecondReply, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { Channel } from '@/api/models/channel-analysis'
@@ -45,5 +46,56 @@ describe('ChannelAnalysis embedded in a tab', () => {
     expect(await screen.findByText(NOT_COLLECTED)).toBeInTheDocument()
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+  })
+})
+
+describe('ChannelAnalysis of a channel not collected yet', () => {
+  const detailPath = API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK)
+  const noCompetitors = { [competitorsRoute]: { body: { competitors: [] } } }
+  const failure = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'falhou' } } }
+
+  it.each([
+    ['in a tab', true],
+    ['as a page', false],
+  ])('keeps the notice %s when the window regains focus', async (_situation, embedded) => {
+    const secondReply = holdSecondReply(notCollected)
+    const { requestsTo } = mockApi({ [`GET ${detailPath}`]: secondReply.handler, ...noCompetitors })
+    const { queryClient } = renderWithProviders(
+      <ChannelAnalysis projectId={PROJECT_ID} channel={Channel.TIKTOK} embedded={embedded} />,
+    )
+    const notice = await screen.findByText(NOT_COLLECTED)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await regainWindowFocus()
+
+    expect(requestsTo('GET', detailPath)).toHaveLength(2)
+    expect(screen.getByText(NOT_COLLECTED)).toBe(notice)
+
+    secondReply.release()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(screen.getByText(NOT_COLLECTED)).toBe(notice)
+  })
+
+  it('turns into error when asking again fails', async () => {
+    let calls = 0
+    mockApi({ [`GET ${detailPath}`]: () => (calls++ === 0 ? notCollected : failure), ...noCompetitors })
+    renderWithProviders(<ChannelAnalysis projectId={PROJECT_ID} channel={Channel.TIKTOK} embedded />)
+    await screen.findByText(NOT_COLLECTED)
+
+    await regainWindowFocus()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o canal.')
+    expect(screen.queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
+  })
+
+  it('shows the error, not the notice, when the project does not exist', async () => {
+    mockApi({
+      [`GET ${detailPath}`]: { status: 404, body: { error: { code: 'PROJECT_NOT_FOUND', message: 'sem projeto' } } },
+      ...noCompetitors,
+    })
+    renderWithProviders(<ChannelAnalysis projectId={PROJECT_ID} channel={Channel.TIKTOK} embedded />)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o canal.')
+    expect(screen.queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
   })
 })
