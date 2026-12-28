@@ -91,6 +91,13 @@ async function openCompetitorPage(page: Page, request: APIRequestContext, compet
   await openCompetitorTab(page, competitorName)
 }
 
+const CHAPTERS_NAME = 'Capítulos da pesquisa'
+const NARROW_SCROLL_MARGIN = 96
+const NARROW_VIEWPORTS = [
+  { width: 600, height: 900 },
+  { width: 390, height: 844 },
+]
+
 test.describe.configure({ mode: 'serial' })
 
 test.describe('linkedin channel page', () => {
@@ -985,7 +992,7 @@ test.describe('linkedin channel page research status panel', () => {
     await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
     await openLinkedinPage(page, projectId)
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'done')
-    await expectPanelAboveBar(page, emptyBox, page.locator('[data-barra-fixa]'))
+    await expectPanelAboveBar(page, emptyBox, page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..'))
 
     await expectStepsStacked(page)
   })
@@ -1153,7 +1160,7 @@ test.describe('linkedin channel page analysis section', () => {
     await page.setViewportSize({ width: 1440, height: 700 })
     await openLinkedinPage(page, projectId)
 
-    const bar = page.locator('[data-barra-fixa]')
+    const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
     const barItem = (name: string) => bar.getByRole('button', { name, exact: true })
     const barHeight = (await bar.boundingBox())?.height ?? 0
     await expect(bar).toBeVisible()
@@ -1162,6 +1169,7 @@ test.describe('linkedin channel page analysis section', () => {
     await barItem('Recomendação').click()
     const recommendation = analysisSection(page).locator('[data-parte="recomendacao"]')
     await expect(recommendation).toBeInViewport()
+    await expect(recommendation).toBeFocused()
     await expect(barItem('Recomendação')).toHaveAttribute('aria-current', 'true')
     await expect(barItem('Resumo')).not.toHaveAttribute('aria-current')
     await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
@@ -1176,6 +1184,20 @@ test.describe('linkedin channel page analysis section', () => {
     await expect(barItem('Recomendação')).not.toHaveAttribute('aria-current')
     await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
     await captureViewportProof(page, 'r39-barra-premissas')
+
+    for (const viewport of NARROW_VIEWPORTS) {
+      await page.setViewportSize(viewport)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await barItem('Recomendação').click()
+      await expect.poll(async () => Math.round((await recommendation.boundingBox())!.y)).toBeLessThanOrEqual(NARROW_SCROLL_MARGIN)
+
+      const barBox = (await bar.boundingBox())!
+      const headingBox = (await recommendation.getByRole('heading', { level: 3 }).boundingBox())!
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(Math.abs(barBox.y), `${viewport.width} px`).toBeLessThanOrEqual(1)
+      expect(headingBox.y, `${viewport.width} px`).toBeGreaterThanOrEqual(barBox.y + barBox.height)
+      expect(overflow, `${viewport.width} px`).toBeLessThanOrEqual(0)
+    }
   })
 
   test('S62 sem análise gravada a barra de navegação não aparece', async ({ page, request }) => {
@@ -1183,6 +1205,6 @@ test.describe('linkedin channel page analysis section', () => {
     await openLinkedinPage(page, projectId)
 
     await expect(stateNotice(page, 'vazio')).toBeVisible()
-    await expect(page.locator('[data-barra-fixa]')).toHaveCount(0)
+    await expect(page.getByRole('navigation', { name: CHAPTERS_NAME })).toHaveCount(0)
   })
 })

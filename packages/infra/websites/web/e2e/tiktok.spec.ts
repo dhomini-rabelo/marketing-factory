@@ -80,7 +80,7 @@ test('a project without initial research reaches the script from the sidebar', a
   await expect(page).toHaveURL(`/projects/${project.id}/channels/tiktok/pesquisa-avancada`)
   await expect(page.getByRole('heading', { name: 'TikTok', level: 1 })).toBeVisible()
   await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
-  await expect(page.getByRole('navigation', { name: 'Partes da pesquisa' })).toHaveCount(0)
+  await expect(page.getByRole('navigation', { name: 'Capítulos da pesquisa' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toHaveCount(0)
   await page.getByRole('button', { name: NEW_SCRIPT_TOGGLE }).click()
   await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toBeVisible()
@@ -179,7 +179,7 @@ test('the steps stay in the same place, up to 225 px, before and after the resea
   await expect(chapterOf(page, 'Resumo')).toBeVisible()
   await expect(page.getByText(EMPTY_TEXT)).toHaveCount(0)
 
-  await expectPanelAboveBar(page, emptyBox, page.getByRole('navigation', { name: 'Partes da pesquisa' }))
+  await expectPanelAboveBar(page, emptyBox, page.getByRole('navigation', { name: 'Capítulos da pesquisa' }))
   await expectStepsStacked(page)
 })
 
@@ -289,12 +289,14 @@ test('a complete round shows the eight chapters with the data the API returns', 
     await expectText(chapterOf(page, 'Concorrentes'), sheet.name)
   }
   await expectText(chapterOf(page, 'Canal'), data.channel.measures[0].finding)
-  await expect(chapterOf(page, 'Canal').getByLabel('Nota 4 de 10')).toBeVisible()
+  await expect(chapterOf(page, 'Canal').getByLabel('Nota 4 de 10')).toHaveCount(0)
   await expectText(chapterOf(page, 'Conteúdo'), data.content.ads[0].sheet.theme.text)
   await expectText(chapterOf(page, 'Criadores'), data.creators.real.find((creator) => creator.confirmed)!.handle!)
   for (const tiktokTest of data.opportunities.tests) {
     await expectText(chapterOf(page, 'Oportunidades'), tiktokTest.title)
   }
+  await openInitialResearchTab(page)
+  await expect(page.getByLabel('Nota 4 de 10')).toBeVisible()
   expect(errors).toEqual([])
 })
 
@@ -303,7 +305,7 @@ test('the top navigation stays on screen and takes to each chapter', async ({ pa
   const { projectId } = await createTiktokProjectViaApi(request, 'complete')
   await page.setViewportSize({ width: 1280, height: SCREEN_HEIGHT })
   await openTiktok(page, projectId)
-  const navigation = page.getByRole('navigation', { name: 'Partes da pesquisa' })
+  const navigation = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
   await expect(navigation.getByRole('button')).toHaveText(CHAPTERS)
 
   for (const name of [...CHAPTERS].reverse()) {

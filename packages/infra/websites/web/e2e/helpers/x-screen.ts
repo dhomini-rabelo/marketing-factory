@@ -2,7 +2,7 @@ import { expect, type Locator, type Page } from '@playwright/test'
 
 const CHAPTERS_NAME = 'Capítulos da pesquisa'
 export const CHAPTER_NAMES = [
-  'Visão geral',
+  'Resumo',
   'O que falam',
   'Pessoas',
   'O que publicam',

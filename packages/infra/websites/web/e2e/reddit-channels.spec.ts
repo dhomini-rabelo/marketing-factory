@@ -30,6 +30,11 @@ const ERROR_MESSAGE = 'Não foi possível carregar a pesquisa avançada.'
 const STICKY_BAR_HEIGHT = 48
 const ACTIVATION_OFFSET = 96
 const WHEEL_TO_END = 100_000
+const NARROW_BAR_HEIGHT = 96
+const NARROW_VIEWPORTS = [
+  { width: 600, height: 900 },
+  { width: 390, height: 844 },
+]
 const COMPETITOR_NAMES = ['Oficina Aurora', 'Pedal Certo']
 const COLLECTION_DOCUMENT_TITLE = 'Reddit apendice-coleta'
 const PARTIAL_COLLECTION = 'Coleta parcial do Reddit: 2 buscas inventadas, o teto de páginas acabou'
@@ -69,7 +74,7 @@ function redditTab(page: Page, label: 'Pesquisa inicial' | 'Pesquisa avançada')
 }
 
 function partsBar(page: Page) {
-  return page.getByRole('navigation', { name: 'Partes da pesquisa' })
+  return page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
 }
 
 function reportHeading(page: Page) {
@@ -201,6 +206,53 @@ test('marca na barra de partes a seção à vista, no fim da página e ao clicar
   await expectSectionUnderBar(firstPart)
   await expectCurrentPart(page, 'Público')
   await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-avancada'))
+})
+
+test('o link do resumo da cobertura leva à parte em aberto, com foco e abaixo da barra', async ({ page, request }) => {
+  const project = await createProjectWithResearch(request)
+  await openAdvancedResearch(page, project.id)
+  const coverage = page.getByRole('region', { name: 'Cobertura', exact: true })
+  const openPart = page.locator('#aberto-p01')
+
+  await coverage.locator('a[href="#aberto-p01"]').click()
+
+  await expect(page).toHaveURL(`${redditPath(project.id, 'pesquisa-avancada')}#aberto-p01`)
+  await expect(openPart).toBeFocused()
+  await expectSectionUnderBar(openPart)
+})
+
+for (const viewport of NARROW_VIEWPORTS) {
+  test(`em ${viewport.width} px a barra fica presa no topo, não cobre o título e a página não rola para o lado`, async ({
+    page,
+    request,
+  }) => {
+    await page.setViewportSize(viewport)
+    const project = await createProjectWithResearch(request)
+    await openAdvancedResearch(page, project.id)
+    const coverage = page.getByRole('region', { name: 'Cobertura', exact: true })
+
+    await partsBar(page).getByRole('link', { name: 'Cobertura', exact: true }).click()
+    await expect.poll(async () => Math.round((await coverage.boundingBox())!.y)).toBeLessThanOrEqual(NARROW_BAR_HEIGHT)
+
+    const barBox = (await partsBar(page).locator('..').boundingBox())!
+    const headingBox = (await coverage.getByRole('heading').first().boundingBox())!
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(Math.abs(barBox.y)).toBeLessThanOrEqual(1)
+    expect(Math.round(barBox.height)).toBeLessThanOrEqual(NARROW_BAR_HEIGHT)
+    expect(headingBox.y).toBeGreaterThanOrEqual(barBox.y + barBox.height)
+    expect(overflow).toBeLessThanOrEqual(0)
+  })
+}
+
+test('abre a tela já na parte indicada no endereço e mostra essa parte abaixo da barra', async ({ page, request }) => {
+  const project = await createProjectWithResearch(request)
+
+  await page.goto(`${redditPath(project.id, 'pesquisa-avancada')}#cobertura`)
+
+  await expect(reportHeading(page)).toBeAttached()
+  await expectSectionUnderBar(page.getByRole('region', { name: 'Cobertura', exact: true }))
+  await expect(partsBar(page)).toBeInViewport()
+  await expectCurrentPart(page, 'Cobertura')
 })
 
 test('abre uma linha de tabela e um apêndice e segue os links até os apêndices', async ({ page, request }) => {

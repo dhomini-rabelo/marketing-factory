@@ -212,7 +212,7 @@ test('a rodada completa mostra os 9 capítulos, as partes da visão geral e as s
   }
 
   await expect(
-    chapterOf(page, 'Visão geral').getByRole('navigation', { name: /^Partes:/ }).getByRole('button'),
+    chapterOf(page, 'Resumo').getByRole('navigation', { name: /^Partes:/ }).getByRole('button'),
   ).toHaveText(OVERVIEW_PARTS)
 
   const pilot = await openCompany(page, PILOT_NAME)
@@ -276,7 +276,7 @@ test('a prova da visão geral leva ao capítulo Empresas com o post aberto e em 
   expect(rewritten.ok(), await rewritten.text()).toBe(true)
 
   await openXChannel(page, projectId)
-  const overview = chapterOf(page, 'Visão geral')
+  const overview = chapterOf(page, 'Resumo')
   await overview.getByRole('button', { name: 'Ver 1 prova', exact: true }).first().click()
   await overview.getByRole('list', { name: 'Provas' }).first().getByRole('button').click()
 
@@ -315,9 +315,9 @@ test('a prova troca o corte do indicador e abre o post que estava escondido', as
   expect(rewritten.ok(), await rewritten.text()).toBe(true)
 
   await page.reload()
-  const overview = chapterOf(page, 'Visão geral')
+  const overview = chapterOf(page, 'Resumo')
   const clickProof = async (index: number) => {
-    await openChapter(page, 'Visão geral')
+    await openChapter(page, 'Resumo')
     const proofs = overview.getByRole('list', { name: 'Provas' }).first().getByRole('button')
 
     if ((await proofs.count()) === 0) {
@@ -563,6 +563,20 @@ for (const viewport of [
   })
 }
 
+test('o foco por teclado na barra mostra o contorno para dentro do botão', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+  await openXChannel(page, projectId)
+  const firstItem = navOf(page).getByRole('button', { name: CHAPTER_NAMES[0], exact: true })
+
+  await navOf(page).getByRole('button', { name: CHAPTER_NAMES[1], exact: true }).focus()
+  await page.keyboard.press('Shift+Tab')
+
+  await expect(firstItem).toBeFocused()
+  await expect(firstItem).not.toHaveCSS('outline-style', 'none')
+  await expect(firstItem).toHaveCSS('outline-offset', '-2px')
+})
+
 test('em 390 px a rolagem da página marca o capítulo atual e o deixa visível na barra', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   const { projectId } = await seedCompleteXRound(API_URL, new Date())
@@ -582,7 +596,7 @@ test('a coleta parcial do tl;dv mostra o que foi lido e diz o que falta em cada 
   const { projectId } = await seedPartialXRound(API_URL, new Date())
   await openXChannel(page, projectId)
 
-  const overview = chapterOf(page, 'Visão geral')
+  const overview = chapterOf(page, 'Resumo')
   const others = X_COMPANY_NAMES.slice(1).join(', ')
   await expect(overview.getByText(`Ainda não lidas: ${others}`).first()).toBeVisible()
 
@@ -628,7 +642,7 @@ test('a rodada com 6 empresas conta as seis, sem lacuna de empresa', async ({ pa
   await openXChannel(page, projectId)
 
   await expect(page.locator('p[data-secao="barra"]')).toContainText('6 de 6 empresas')
-  await expect(chapterOf(page, 'Visão geral').getByText(/Ainda não lidas/)).toHaveCount(0)
+  await expect(chapterOf(page, 'Resumo').getByText(/Ainda não lidas/)).toHaveCount(0)
 
   const panorama = chapterOf(page, 'O que falam').getByRole('table', { name: 'Panorama' })
   await expect(panorama.locator('tbody th')).toHaveCount(X_COMPANY_NAMES.length)

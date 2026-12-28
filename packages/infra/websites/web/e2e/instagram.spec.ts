@@ -45,6 +45,22 @@ const UNCONFIRMED_REASON = `Anotação inventada, vista em https://exemplo.inval
 const CREATOR_CODE = 'DBBBBBBBBB2'
 const CREATOR_HANDLE = 'maria.reunioes'
 const EMPTY_TEXT = 'Nenhuma pesquisa avançada do Instagram gravada ainda.'
+const CHAPTERS_NAME = 'Capítulos da pesquisa'
+const ROUND_NAME = 'Rodada'
+const ANCHORED_CHAPTER_ID = 'concorrentes'
+const ONE_LINE_BAR_HEIGHT = 49
+const NARROW_VIEWPORTS = [
+  { width: 600, height: 900 },
+  { width: 390, height: 844 },
+]
+const WIDE_VIEWPORTS = [
+  { width: 1280, height: 800 },
+  { width: 1366, height: 768 },
+]
+const ANCHOR_VIEWPORTS = [
+  { viewport: { width: 1366, height: 768 }, scrollMargin: 64 },
+  { viewport: { width: 390, height: 844 }, scrollMargin: 96 },
+]
 const ANALYSIS: ChannelAnalysisInput = {
   score: 7,
   rationale: 'O concorrente publica vídeos curtos sobre atas toda semana',
@@ -155,10 +171,10 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await expect(measures).toContainText('0 posts no acervo')
   await expect(grok.getByText('Próximo passo')).toBeVisible()
 
-  await page.getByRole('button', { name: / · a última/ }).click()
-  const dates = page.getByRole('listbox', { name: 'Coletas por data' })
-  await expect(dates.getByRole('option')).toHaveCount(2)
-  await dates.getByRole('option').filter({ hasNotText: 'a última' }).click()
+  const round = page.getByRole('combobox', { name: ROUND_NAME })
+  await expect(round.getByRole('option')).toHaveCount(2)
+  await expect(round).toHaveValue(secondCollectionId)
+  await round.selectOption(collectionId)
 
   await expect(research).toHaveAttribute('data-collection', collectionId)
   await expect(page).toHaveURL(new RegExp(`\\?collection=${collectionId}$`))
@@ -177,15 +193,15 @@ test('deixa os cards no topo e baixos sem coleta, com a primeira parte e complet
   const collectionId = await saveFirstPartViaApi(request, project.id)
   await page.reload()
   await expect(page.locator('[data-collection]')).toHaveAttribute('data-collection', collectionId)
-  const shortcuts = page.getByRole('navigation', { name: 'Atalhos da pesquisa' })
-  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
+  await expectPanelAboveBar(page, emptyBox, bar)
 
   await saveRestViaApi(request, project.id, collectionId)
   await page.reload()
   await expect(findStep(page, '1 · Ler com a sua conta').getByText('Feito', { exact: true })).toBeVisible()
-  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await expectPanelAboveBar(page, emptyBox, bar)
   await acceptance.check()
-  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await expectPanelAboveBar(page, emptyBox, bar)
   await expectStepsStacked(page)
 
   await answerOpenInstagramQuestionsViaApi(request, project.id, collectionId)
@@ -193,12 +209,12 @@ test('deixa os cards no topo e baixos sem coleta, com a primeira parte e complet
   for (const title of ['1 · Ler com a sua conta', '2 · Assistir e analisar']) {
     await expect(findStep(page, title).getByText('Feito', { exact: true })).toBeVisible()
   }
-  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await expectPanelAboveBar(page, emptyBox, bar)
   await acceptance.check()
-  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await expectPanelAboveBar(page, emptyBox, bar)
 })
 
-test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({ page, request }) => {
+test('escolhe a terceira coleta dentro da barra, com a página rolada', async ({ page, request }) => {
   const project = await createProjectWithCompetitor(request)
   const oldestCollectionId = await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
   for (const startedAt of [SECOND_STARTED_AT, THIRD_STARTED_AT]) {
@@ -207,10 +223,14 @@ test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto(`/projects/${project.id}/channels/instagram`)
 
-  await page.getByRole('button', { name: / · a última/ }).click()
-  const options = page.getByRole('listbox', { name: 'Coletas por data' }).getByRole('option')
-  await expect(options).toHaveCount(3)
-  await clickAtCenter(page, options.nth(2))
+  const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
+  const round = bar.getByRole('combobox', { name: ROUND_NAME })
+  await expect(round.getByRole('option')).toHaveCount(3)
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight / 2))
+  await expect.poll(async () => (await bar.boundingBox())?.y).toBe(0)
+  await expect(round).toBeInViewport({ ratio: 1 })
+  await round.click({ trial: true })
+  await round.selectOption(oldestCollectionId)
 
   await expect(page).toHaveURL(new RegExp(`\\?collection=${oldestCollectionId}$`))
   await expect(page.locator('[data-collection]')).toHaveAttribute('data-collection', oldestCollectionId)
@@ -221,17 +241,83 @@ test('mantém marcado o atalho clicado até a pessoa rolar a página', async ({ 
   await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto(`/projects/${project.id}/channels/instagram`)
-  const shortcuts = page.getByRole('navigation', { name: 'Atalhos da pesquisa' })
-  const creators = shortcuts.getByRole('button', { name: 'Criadores' })
+  const chapters = page.getByRole('navigation', { name: CHAPTERS_NAME })
+  const creators = chapters.getByRole('button', { name: 'Criadores' })
 
   await creators.click()
   await waitForScrollToStop(page)
 
-  await expect(creators).toHaveAttribute('aria-current', 'location')
+  await expect(creators).toHaveAttribute('aria-current', 'true')
 
   await page.mouse.wheel(0, -2000)
 
   await expect(creators).not.toHaveAttribute('aria-current')
+})
+
+test('mantém a barra presa e o título abaixo dela em telas estreitas, sem rolagem lateral', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+  const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
+  const library = page.locator('#acervo')
+  const title = library.getByRole('heading', { name: 'Acervo de posts por tema' })
+
+  for (const viewport of NARROW_VIEWPORTS) {
+    await page.setViewportSize(viewport)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await bar.getByRole('button', { name: 'Acervo', exact: true }).click()
+    await expect.poll(async () => Math.round((await library.boundingBox())!.y)).toBeLessThanOrEqual(96)
+
+    const barBox = (await bar.boundingBox())!
+    const titleBox = (await title.boundingBox())!
+    expect(Math.abs(barBox.y), `${viewport.width} px`).toBeLessThanOrEqual(1)
+    expect(titleBox.y, `${viewport.width} px`).toBeGreaterThanOrEqual(barBox.y + barBox.height)
+    expect(await measurePageOverflow(page), `${viewport.width} px`).toBeLessThanOrEqual(0)
+    await expect(bar.getByRole('combobox', { name: ROUND_NAME })).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('mantém a barra em uma linha, com o item atual inteiro, em telas largas', async ({ page, request }) => {
+  await openInstagramDemo(page, request)
+  const chapters = page.getByRole('navigation', { name: CHAPTERS_NAME })
+  const bar = chapters.locator('..')
+  const round = bar.getByRole('combobox', { name: ROUND_NAME })
+  await expect(chapters.getByRole('button')).toHaveCount(10)
+
+  for (const viewport of WIDE_VIEWPORTS) {
+    await page.setViewportSize(viewport)
+    for (const item of await chapters.getByRole('button').all()) {
+      await item.evaluate((element: HTMLElement) => element.click())
+      await expect(item).toHaveAttribute('aria-current', 'true')
+      await expect.poll(() => isWhollyInside(item, chapters), `${viewport.width} px`).toBe(true)
+    }
+
+    const barBox = (await bar.boundingBox())!
+    const sideBox = (await bar.locator('[data-secao="barra"]').boundingBox())!
+    expect(barBox.height, `${viewport.width} px`).toBeLessThanOrEqual(ONE_LINE_BAR_HEIGHT)
+    expect(sideBox.height, `${viewport.width} px`).toBeLessThanOrEqual(ONE_LINE_BAR_HEIGHT)
+    expect(await measurePageOverflow(page), `${viewport.width} px`).toBeLessThanOrEqual(0)
+    await expect(round).toBeInViewport({ ratio: 1 })
+  }
+})
+
+test('abre com a âncora de uma parte e a mostra abaixo da barra', async ({ page, request }) => {
+  const project = await createInstagramDemoProjectViaApi(request)
+
+  for (const { viewport, scrollMargin } of ANCHOR_VIEWPORTS) {
+    await page.setViewportSize(viewport)
+    await page.goto('about:blank')
+    await page.goto(`/projects/${project.id}/channels/instagram#${ANCHORED_CHAPTER_ID}`)
+    const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
+    const chapter = page.locator(`#${ANCHORED_CHAPTER_ID}`)
+    await expect(chapter).toBeFocused()
+    await expect(bar.getByRole('button')).toHaveCount(10)
+    await page.evaluate(() => document.fonts.ready)
+    await expect.poll(async () => Math.abs((await chapter.boundingBox())!.y - scrollMargin)).toBeLessThanOrEqual(2)
+
+    const barBox = (await bar.boundingBox())!
+    const titleBox = (await chapter.getByRole('heading').first().boundingBox())!
+    expect(Math.abs(barBox.y), `${viewport.width} px`).toBeLessThanOrEqual(1)
+    expect(titleBox.y, `${viewport.width} px`).toBeGreaterThanOrEqual(barBox.y + barBox.height)
+  }
 })
 
 test('mostra num bloco fechado, com link, o post gravado sem tema confirmado', async ({ page, request }) => {
@@ -313,14 +399,14 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
-test('abre a pesquisa com etapas, achados, acervo, resumo e capítulos nessa ordem', async ({ page, request }) => {
+test('abre a pesquisa com etapas, achados, resumo, acervo e capítulos nessa ordem', async ({ page, request }) => {
   await openInstagramDemo(page, request)
 
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'Status da pesquisa e próximo passo',
     'O que 4 posts reais mostram',
-    'Acervo de posts por tema',
     'Resumo',
+    'Acervo de posts por tema',
     'Mercado',
     'Clientes',
     'Concorrentes',
@@ -600,9 +686,14 @@ async function createProjectWithCompetitor(request: APIRequestContext): Promise<
   return project
 }
 
-async function clickAtCenter(page: Page, target: Locator): Promise<void> {
-  const box = (await target.boundingBox())!
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+async function isWhollyInside(inner: Locator, outer: Locator): Promise<boolean> {
+  const innerBox = (await inner.boundingBox())!
+  const outerBox = (await outer.boundingBox())!
+  return innerBox.x >= outerBox.x - 1 && innerBox.x + innerBox.width <= outerBox.x + outerBox.width + 1
+}
+
+function measurePageOverflow(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
 }
 
 async function waitForScrollToStop(page: Page): Promise<void> {
