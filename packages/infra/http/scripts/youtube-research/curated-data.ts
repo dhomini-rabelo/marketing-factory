@@ -8,6 +8,8 @@ export const EXAMPLE_COLLECTION_DIRECTORY = fileURLToPath(
   new URL('../../../../../docs/pesquisa-youtube/exemplo-cally/', import.meta.url),
 )
 
+export const COMMENTS_WITHOUT_QUOTE_FILE = 'comments-without-quote.json'
+
 type CommentKey = { videoId: string; n: number }
 
 export type CreatorTexts = Record<string, Partial<Pick<YoutubeCreator, 'niche' | 'commercialNotes'>>>
@@ -51,8 +53,12 @@ export function readAccentPhrases(directory: string) {
   return readOptionalData<Record<string, string>>(directory, 'accent-phrases.json', {})
 }
 
+export function hasCommentsWithoutQuote(directory: string) {
+  return existsSync(join(directory, COMMENTS_WITHOUT_QUOTE_FILE))
+}
+
 export function readCommentsWithoutQuote(directory: string) {
-  const keys = readOptionalData<CommentKey[]>(directory, 'comments-without-quote.json', [])
+  const keys = readOptionalData<CommentKey[]>(directory, COMMENTS_WITHOUT_QUOTE_FILE, [])
 
   return new Set(keys.map((key) => commentKey(key.videoId, key.n)))
 }

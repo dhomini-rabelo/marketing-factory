@@ -10,7 +10,7 @@ const TABLES: Record<string, string> = {
   sugestoes: 'idioma, termo, posicao, sugestao',
   class_videos: 'video_id, base, resumo',
   class_mencoes: 'video_id, marca, tom, veredito',
-  class_afirmacoes: 'video_id, marca, natureza',
+  class_afirmacoes: 'video_id, marca, natureza, tema, afirmacao, trecho',
   v_r_base:
     'video_id, titulo, canal_id, canal, views, data, idioma, tipo, marca_principal, sinal_comercial, sinal_trecho, vezes_a_mediana, autoria',
   v_r_oficiais_videos:
@@ -42,6 +42,9 @@ const MATERIAL_TABLES: Record<string, string> = {
   videos_fora_do_assunto: 'video_id, motivo',
   video_temas: 'video_id, tema, oficial',
   selecao: 'tipo, chave, ordem, motivo',
+  transcricoes: 'video_id, status, idioma, origem, texto, segmentos',
+  comentarios: 'video_id, n, texto, likes, eh_resposta, do_dono_do_canal, publicado',
+  class_comentarios: 'video_id, n, natureza, tema, marca, resumo',
 }
 
 export type FixtureMaterial = Record<string, Record<string, string | number | null>[]>
@@ -97,7 +100,9 @@ export function createResearchSource(
     ])
   }
 
-  insert('class_afirmacoes', [videoId, mainBrand, 'critica'])
+  insert('class_afirmacoes', [
+    videoId, mainBrand, 'critica', 'outros', 'o historico e curto', 'o historico e curto',
+  ])
   insert('v_r_criadores', [
     'channel-1', 'Canal de exemplo', 'https://www.youtube.com/channel/channel-1', 'pt', 500, 0, 1, 900,
     '2026-05-02', 'produtividade', 'reunioes', 3, 'audiencia propria', '', 'afiliado da ferramenta',

@@ -2,7 +2,11 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { ResearchDetails, ResearchMaterialItem } from '@domain/competitor-analysis'
+import type {
+  ResearchComments,
+  ResearchDetails,
+  ResearchMaterialItem,
+} from '@domain/competitor-analysis'
 import { createResearchSource, type FixtureMaterial } from '../fixtures/youtube-research-source'
 import { readMaterial } from './read-material'
 import { ResearchSource } from './research-source'
@@ -10,7 +14,7 @@ import type { StructuredResearch } from './utils/structured-research'
 
 const CLASSIFIED_VIDEO = 'classified01'
 
-const EMPTY_RESEARCH: StructuredResearch = { videos: [], competitors: [], creators: [] }
+const EMPTY_RESEARCH: StructuredResearch = { videos: [], competitors: [], creators: [], comments: [] }
 
 describe('readMaterial', () => {
   let directory: string
@@ -25,6 +29,14 @@ describe('readMaterial', () => {
   })
 
   function read(material?: FixtureMaterial, research: StructuredResearch = EMPTY_RESEARCH) {
+    return readAll(material, research).items
+  }
+
+  function readAll(
+    material?: FixtureMaterial,
+    research: StructuredResearch = EMPTY_RESEARCH,
+    withoutQuote = new Set<string>(),
+  ) {
     sources += 1
     const path = join(directory, `collection-${sources}.sqlite`)
 
@@ -35,11 +47,11 @@ describe('readMaterial', () => {
       material,
     )
     const source = new ResearchSource(path)
-    const items = readMaterial(source, research)
+    const read = readMaterial(source, research, withoutQuote)
 
     source.close()
 
-    return items
+    return read
   }
 
   function find(items: ResearchMaterialItem[], kind: string, itemKey: string) {
@@ -209,5 +221,144 @@ describe('readMaterial', () => {
       ['video', CLASSIFIED_VIDEO],
       ['search', '1'],
     ])
+  })
+
+  function commentRow(position: number, texto: string, overrides: Record<string, string | number | null> = {}) {
+    return {
+      video_id: CLASSIFIED_VIDEO,
+      'n': position,
+      texto,
+      likes: position,
+      eh_resposta: 0,
+      do_dono_do_canal: 0,
+      publicado: '2026-12-01',
+      ...overrides,
+    }
+  }
+
+  function commentReading(position: number) {
+    return { video_id: CLASSIFIED_VIDEO, 'n': position, natureza: 'elogio', tema: 'aula', marca: null, resumo: 'gostou' }
+  }
+
+  function statementRow(videoId: string, marca: string, afirmacao: string) {
+    return { video_id: videoId, marca, natureza: 'elogio', tema: 'preco', afirmacao, trecho: afirmacao }
+  }
+
+  function keysOf(items: ResearchMaterialItem[], kind: string) {
+    return items.filter((item) => item.kind === kind).map((item) => item.itemKey)
+  }
+
+  it('brings each transcript with the seconds of its segments, under the video', () => {
+    const items = read({
+      videos: [{ video_id: 'spoken', titulo: 'Aula falada' }],
+      transcricoes: [
+        {
+          video_id: 'spoken',
+          status: 'ok',
+          idioma: 'pt',
+          origem: 'auto',
+          texto: 'Bom dia Vamos gravar',
+          segmentos: JSON.stringify([
+            [0, 'Bom dia'],
+            [7, 'Vamos gravar'],
+          ]),
+        },
+        { video_id: 'mute', status: 'sem_legenda' },
+      ],
+    })
+
+    expect(items.filter((item) => item.kind === 'transcript')).toEqual([
+      {
+        kind: 'transcript',
+        itemKey: 'spoken',
+        title: 'Aula falada',
+        link: 'https://www.youtube.com/watch?v=spoken',
+        collectedAt: null,
+        data: {
+          language: 'pt',
+          origin: 'auto',
+          segments: [
+            { startSeconds: 0, text: 'Bom dia' },
+            { startSeconds: 7, text: 'Vamos gravar' },
+          ],
+        },
+      },
+    ])
+  })
+
+  it('withholds the comments that name someone or are in the curated list, and their readings', () => {
+    const texts = ['@[removido] concordo', 'aula @ noite', '@alguem concordo', 'o professor daquela escola']
+    const { items, withheldComments } = readAll(
+      {
+        comentarios: texts.map((text, position) => commentRow(position + 1, text)).reverse(),
+        class_comentarios: [2, 3, 4].map(commentReading),
+      },
+      EMPTY_RESEARCH,
+      new Set([`${CLASSIFIED_VIDEO}:4`]),
+    )
+    const [comments] = find(items, 'comments', CLASSIFIED_VIDEO)
+
+    expect((comments.data as ResearchComments).comments.map((comment) => comment.text)).toEqual(
+      texts.slice(0, 2),
+    )
+    expect(withheldComments).toBe(2)
+    expect(keysOf(items, 'reading').filter((key) => key.startsWith('comment:'))).toEqual([
+      `comment:${CLASSIFIED_VIDEO}:2`,
+    ])
+  })
+
+  it('leaves out the comment the document already quotes and keeps the fields of the others', () => {
+    const { items, withheldComments } = readAll(
+      {
+        comentarios: [
+          commentRow(1, 'ja citado'),
+          commentRow(2, 'obrigado', { eh_resposta: 1, do_dono_do_canal: 1, likes: null, publicado: null }),
+        ],
+      },
+      { ...EMPTY_RESEARCH, comments: [{ videoId: CLASSIFIED_VIDEO, quote: 'ja citado' }] },
+    )
+
+    expect(find(items, 'comments', CLASSIFIED_VIDEO)).toEqual([
+      expect.objectContaining({
+        link: `https://www.youtube.com/watch?v=${CLASSIFIED_VIDEO}`,
+        data: {
+          comments: [
+            {
+              position: 2,
+              text: 'obrigado',
+              likes: null,
+              isReply: true,
+              isFromChannelOwner: true,
+              publishedAt: null,
+            },
+          ],
+        },
+      }),
+    ])
+    expect(withheldComments).toBe(0)
+  })
+
+  it('brings only the readings outside the document, one per brand of an equal statement', () => {
+    const items = read({
+      class_afirmacoes: [
+        statementRow('official', 'tldv', 'tem plano gratis'),
+        statementRow('official', 'otter', 'tem plano gratis'),
+      ],
+      comentarios: [commentRow(2, 'que aula boa')],
+      class_comentarios: [commentReading(2)],
+    })
+    const statements = keysOf(items, 'reading').filter((key) => key.startsWith('statement:'))
+    const [reading] = find(items, 'reading', `comment:${CLASSIFIED_VIDEO}:2`)
+
+    expect(statements).toHaveLength(2)
+    expect(new Set(statements).size).toBe(2)
+    expect(statements.every((key) => /^statement:official:[0-9a-f]{16}$/.test(key))).toBe(true)
+    expect(detailsOf(reading)).toContainEqual({ label: 'Resumo', value: 'gostou' })
+  })
+
+  it('does not read again a comment reading that the document has', () => {
+    const items = read({ class_comentarios: [commentReading(1)] })
+
+    expect(keysOf(items, 'reading')).toEqual([])
   })
 })

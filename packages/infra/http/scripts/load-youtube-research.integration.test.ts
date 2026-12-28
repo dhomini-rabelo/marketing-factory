@@ -6,10 +6,15 @@ import { DatabaseSync } from 'node:sqlite'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
+import type { ResearchMaterialHttp } from '@infra/http/presenters/research-material-presenter'
 import type { YoutubeResearchHttp } from '@infra/http/presenters/youtube-research-presenter'
 import { createTestApp, TestApp } from '@infra/http/__tests__/utils/create-test-app'
 import { sendJson } from '@infra/http/__tests__/utils/http-client'
-import { createResearchSource, CURATED_CHANNEL_ID } from './fixtures/youtube-research-source'
+import {
+  createResearchSource,
+  CURATED_CHANNEL_ID,
+  type FixtureMaterial,
+} from './fixtures/youtube-research-source'
 import { EXAMPLE_COLLECTION_DIRECTORY, readCreatorTexts } from './youtube-research/curated-data'
 import { CURATED_CHAPTERS_DIRECTORY, readChapters } from './youtube-research/read-chapters'
 
@@ -23,6 +28,57 @@ const comments = [
   { videoId: LISTED_VIDEO_ID, position: 43, text: '@alguem concordo', likes: 2 },
   { videoId: LISTED_VIDEO_ID, position: 44, text: 'e gratis ou pago por mes?', likes: 1 },
 ]
+
+const COLLECTED_MATERIAL: FixtureMaterial = {
+  videos: [
+    {
+      video_id: LISTED_VIDEO_ID,
+      titulo: 'Como gravar a aula',
+      descricao: 'Passo a passo',
+      mais_repetido: '[]',
+      coletado_em: '2026-12-20 10:00:00',
+    },
+  ],
+  canais: [
+    { chave: '@inventado', canal_id: 'channel-9', nome: 'Canal inventado', coletado_em: '2026-12-20 11:00:00' },
+  ],
+  buscas: [{ id: 2, termo: 'gravar aula', idioma: 'pt', n_resultados: 2, em: '2026-12-21 09:00:00' }],
+  resultados_busca: [
+    { busca_id: 2, posicao: 1, tipo: 'video', video_id: 'found000001', titulo: 'Achado' },
+    { busca_id: 2, posicao: 2, tipo: 'canal', canal_id: 'channel-8', canal: 'Canal achado' },
+  ],
+  transcricoes: [
+    {
+      video_id: LISTED_VIDEO_ID,
+      status: 'ok',
+      idioma: 'pt',
+      origem: 'auto',
+      segmentos: JSON.stringify([
+        [0, 'Bom dia'],
+        [7, 'Vamos gravar'],
+      ]),
+    },
+    { video_id: 'mute0000001', status: 'sem_legenda' },
+  ],
+  comentarios: [
+    { video_id: LISTED_VIDEO_ID, 'n': 1, texto: 'gostei muito, @[removido]', likes: 2, eh_resposta: 1 },
+    { video_id: LISTED_VIDEO_ID, 'n': 2, texto: '@alguem olha isso', likes: 1, eh_resposta: 0 },
+    { video_id: LISTED_VIDEO_ID, 'n': 44, texto: 'e gratis ou pago por mes?', likes: 1, eh_resposta: 0 },
+  ],
+  class_afirmacoes: [
+    {
+      video_id: 'official001',
+      marca: 'tldv',
+      natureza: 'elogio',
+      tema: 'preco',
+      afirmacao: 'tem plano gratis',
+      trecho: 'e gratis',
+    },
+  ],
+  class_comentarios: [
+    { video_id: LISTED_VIDEO_ID, 'n': 1, natureza: 'elogio', tema: 'aula', marca: null, resumo: 'gostou' },
+  ],
+}
 
 describe('load-youtube-research script', () => {
   let app: TestApp
@@ -56,6 +112,39 @@ describe('load-youtube-research script', () => {
     })
   }
 
+  async function createProject(name: string) {
+    const project = await sendJson<ProjectHttp>({
+      baseUrl: app.baseUrl,
+      method: 'POST',
+      path: '/projects',
+      body: { name, platform: 'web', phase: 'no_customers', description: 'Projeto de demonstração' },
+    })
+
+    return project.body.id
+  }
+
+  async function readMaterials<Body>(id: string, rest = '') {
+    const response = await sendJson<Body>({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${id}/research-materials/youtube${rest}`,
+    })
+
+    return response.body
+  }
+
+  async function countByKind(id: string) {
+    const { counts } = await readMaterials<{ counts: { kind: string; count: number }[] }>(id)
+
+    return Object.fromEntries(counts.map(({ kind, count }) => [kind, count]))
+  }
+
+  async function readFirstItem(id: string, kind: string) {
+    const { items } = await readMaterials<{ items: { id: string }[] }>(id, `/items?kind=${kind}`)
+
+    return readMaterials<ResearchMaterialHttp>(id, `/items/${items[0].id}`)
+  }
+
   async function readResearch() {
     const response = await sendJson<YoutubeResearchHttp>({
       baseUrl: app.baseUrl,
@@ -78,6 +167,50 @@ describe('load-youtube-research script', () => {
     expect(research.creators[0]).toMatchObject({ country: 'Brasil', subscribers: null })
     expect(research.creators[0].commercialNotes).toBe('Afiliado da ferramenta')
     expect(research.suggestions[0].language).toBe('pt')
+  })
+
+  it('stores the items of every kind through the route and does not repeat them', async () => {
+    const materialPath = join(directory, 'material.sqlite')
+    createResearchSource(materialPath, comments, undefined, COLLECTED_MATERIAL)
+    const id = await createProject('Material')
+    const args = [materialPath, id, EXAMPLE_COLLECTION_DIRECTORY]
+
+    const { stdout } = await load(args)
+    const counts = await countByKind(id)
+
+    expect(counts).toEqual({ video: 2, channel: 2, search: 2, transcript: 1, comments: 1, reading: 2 })
+    expect(stdout).toContain('Pesquisa do YouTube carregada:')
+    expect(stdout).toContain('Material guardado: 10 itens; 1 comentários retidos')
+    expect(stdout).not.toContain('Aviso:')
+    expect((await readFirstItem(id, 'transcript')).data).toEqual({
+      language: 'pt',
+      origin: 'auto',
+      segments: [
+        { startSeconds: 0, text: 'Bom dia' },
+        { startSeconds: 7, text: 'Vamos gravar' },
+      ],
+    })
+    expect(await readFirstItem(id, 'comments')).toMatchObject({
+      title: 'Como gravar a aula',
+      data: { comments: [{ position: 1, text: 'gostei muito, @[removido]', isReply: true }] },
+    })
+    for (const kind of ['video', 'channel', 'search', 'reading']) {
+      expect(await readFirstItem(id, kind)).toMatchObject({ data: { details: expect.any(Array) } })
+    }
+
+    await load(args)
+
+    expect(await countByKind(id)).toEqual(counts)
+  })
+
+  it('loads a collection without transcripts and comments as before', async () => {
+    const id = await createProject('Sem textos')
+
+    const { stdout } = await load([sourcePath, id, EXAMPLE_COLLECTION_DIRECTORY])
+
+    expect(stdout).toContain('3 comentários (2 sem trecho)')
+    expect(stdout).toContain('0 comentários retidos')
+    expect(await countByKind(id)).toEqual({ video: 1, search: 1 })
   })
 
   it('sends the six curated chapters', async () => {
@@ -197,6 +330,7 @@ describe('load-youtube-research script', () => {
     let otherDirectory: string
     let otherProjectId: string
     let research: YoutubeResearchHttp
+    let output: string
 
     beforeAll(async () => {
       otherDirectory = mkdtempSync(join(tmpdir(), 'marketing-factory-youtube-other-'))
@@ -209,10 +343,12 @@ describe('load-youtube-research script', () => {
       })
       otherProjectId = project.body.id
 
-      await run(TSX_BIN, ['scripts/load-youtube-research.ts', join(otherDirectory, 'pesquisa.sqlite'), otherProjectId], {
-        cwd: PACKAGE_ROOT,
-        env: { ...process.env, API_URL: app.baseUrl },
-      })
+      const loaded = await run(
+        TSX_BIN,
+        ['scripts/load-youtube-research.ts', join(otherDirectory, 'pesquisa.sqlite'), otherProjectId],
+        { cwd: PACKAGE_ROOT, env: { ...process.env, API_URL: app.baseUrl } },
+      )
+      output = loaded.stdout
       const response = await sendJson<YoutubeResearchHttp>({
         baseUrl: app.baseUrl,
         method: 'GET',
@@ -253,6 +389,10 @@ describe('load-youtube-research script', () => {
       database.exec(`INSERT INTO class_videos VALUES ('older', 'metadados', 'resumo antigo')`)
       database.close()
     }
+
+    it('warns when the collection has no curated list of comments to withhold', () => {
+      expect(output).toContain('Aviso: comments-without-quote.json não encontrado')
+    })
 
     it('dates the research by the last request of the collection', () => {
       expect(research.collectedAt).toBe('2031-03-10')

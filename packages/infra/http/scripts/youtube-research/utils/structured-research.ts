@@ -3,6 +3,7 @@ export type StructuredResearch = {
   competitors: { videos: { id: string }[] }[]
   topics?: { videos: { id: string }[] }
   creators: { channelId: string }[]
+  comments: { videoId: string; quote: string | null }[]
 }
 
 export function documentedVideoIds(research: StructuredResearch) {
