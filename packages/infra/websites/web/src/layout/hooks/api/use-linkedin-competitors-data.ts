@@ -26,6 +26,7 @@ export function useLinkedinCompetitorsData({ projectId, enabled }: UseLinkedinCo
       isFetching: query.isFetching,
       isError: query.isError && !isNotFound,
       error: query.error,
+      hasFailedBefore: query.errorUpdateCount > 0,
     },
     actions: {
       refetch: query.refetch,

@@ -3,7 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
-import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import {
+  holdReply,
+  holdSecondReply,
+  holdThirdReply,
+  letQueriesRender,
+  regainWindowFocus,
+} from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { LinkedinChannelPage } from '@/pages/linkedin/page'
@@ -599,9 +605,44 @@ describe('asking again for a list that failed on the LinkedIn page', () => {
 
       expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
       expect(screen.queryByText(channelErrorSentence)).not.toBeInTheDocument()
+      expect(screen.getByRole('button', { name: 'Material coletado' })).toBe(toggle)
       expect(toggle).toHaveAttribute('aria-expanded', 'true')
     },
   )
+
+  it('keeps the error, the trying signal and the open material while the details load after the collections come back', async () => {
+    const listReply = holdSecondReply(failure, { body: { competitors: [summary] } })
+    const detailReply = holdReply({ body: buildCompetitorData() })
+    const { user, requestsTo } = renderPage({
+      [channelRoute]: notCollected,
+      ...material,
+      [linkedinListRoute]: listReply.handler,
+      [linkedinDetailRoute]: detailReply.handler,
+    })
+    const message = await screen.findByText(channelErrorSentence)
+    const toggle = await openMaterial(user)
+    const retry = within(message.parentElement!).getByRole('button', { name: 'Tentar de novo' })
+    await user.click(retry)
+
+    listReply.release()
+    await waitFor(() =>
+      expect(requestsTo('GET', API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, COMPETITOR_NAME))).toHaveLength(1),
+    )
+    await act(letQueriesRender)
+
+    expect(queryLoadingPage()).not.toBeInTheDocument()
+    expect(screen.getByText(channelErrorSentence)).toBe(message)
+    expect(retry).toHaveTextContent('Tentando de novo…')
+    expect(screen.getByRole('button', { name: 'Material coletado' })).toBe(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+    detailReply.release()
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+    await waitFor(() => expect(screen.queryByText(channelErrorSentence)).not.toBeInTheDocument())
+    expect(screen.getByRole('button', { name: 'Material coletado' })).toBe(toggle)
+    expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  })
 
   it.each(failedLists)('offers to try again once more when the new attempt for the $list also fails', async ({ route }) => {
     const secondReply = holdSecondReply(failure)

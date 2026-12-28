@@ -2,6 +2,20 @@ import { act } from '@testing-library/react'
 
 type HeldReply = { status?: number; body?: unknown }
 
+export function holdReply(reply: HeldReply) {
+  let release = () => {}
+  const released = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return {
+    release: () => release(),
+    handler: async () => {
+      await released
+      return reply
+    },
+  }
+}
+
 export function holdSecondReply(reply: HeldReply, nextReply: HeldReply = reply) {
   let calls = 0
   let release = () => {}
