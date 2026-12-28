@@ -45,23 +45,32 @@ export function createCopyWithholding(source: ResearchSource, withheldComments: 
     return (publicTexts.get(videoId) ?? []).some((candidate) => candidate.text.includes(text))
   }
 
-  function isCopy(videoId: string, column: string, value: SourceRow[string] | undefined) {
+  function repeatsComment(videoId: string, value: SourceRow[string] | undefined) {
     const text = normalizeText(String(value ?? ''))
 
-    if (text === '') {
-      return false
-    }
+    return (commentTexts.get(videoId) ?? []).some((comment) => {
+      const quotesComment = comment.text.length >= MIN_COPY_LENGTH && text.includes(comment.text)
 
+      return (text === comment.text || quotesComment) && !isPublic(videoId, comment.text)
+    })
+  }
+
+  function isExcerptCopy(videoId: string, column: string, value: SourceRow[string] | undefined) {
+    const text = normalizeText(String(value ?? ''))
     const isLongEnough =
       LITERAL_COPY_COLUMNS.includes(column) || text.split(' ').length >= MIN_COPIED_WORDS
 
-    return (commentTexts.get(videoId) ?? []).some((comment) => {
-      const isExcerpt = isLongEnough && text.length >= MIN_COPY_LENGTH && comment.text.includes(text)
-      const isFromComment = (text === comment.text || isExcerpt) && !isPublic(videoId, text)
-      const quotesComment = comment.text.length >= MIN_COPY_LENGTH && text.includes(comment.text)
+    if (!isLongEnough || text.length < MIN_COPY_LENGTH) {
+      return false
+    }
 
-      return isFromComment || (quotesComment && !isPublic(videoId, comment.text))
-    })
+    const isInComment = (commentTexts.get(videoId) ?? []).some((comment) => comment.text.includes(text))
+
+    return isInComment && !isPublic(videoId, text)
+  }
+
+  function isCopy(videoId: string, column: string, value: SourceRow[string] | undefined) {
+    return repeatsComment(videoId, value) || isExcerptCopy(videoId, column, value)
   }
 
   function copiedColumns(row: SourceRow) {
@@ -69,6 +78,7 @@ export function createCopyWithholding(source: ResearchSource, withheldComments: 
   }
 
   return {
+    repeatsComment,
     dropCopies(rows: SourceRow[]) {
       const kept = rows.filter((row) => copiedColumns(row).length === 0)
       withheld += rows.length - kept.length

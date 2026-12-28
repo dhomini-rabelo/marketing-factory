@@ -135,7 +135,9 @@ export function readTextMaterial({
     collectedAt: null,
   })
   const unquoted = readUnquotedComments(source, research)
-  const kept = unquoted.filter((row) => !isWithheld(row, withoutQuote))
+  const kept = unquoted.filter(
+    (row) => !isWithheld(row, withoutQuote) && !copies.repeatsComment(String(row.video_id), row.texto),
+  )
   const readings = new Map([
     ...readStatementReadings(source, copies),
     ...readCommentReadings({ source, withoutQuote, copies }),

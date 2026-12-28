@@ -513,6 +513,51 @@ describe('readMaterial', () => {
       expect(withheldCopies).toBe(2)
     })
 
+    describe('repeated by another comment', () => {
+      function readComments(texts: string[], publicTexts: FixtureMaterial = {}) {
+        const read = readCopies({
+          ...publicTexts,
+          comentarios: texts.map((texto, position) => ({
+            video_id: 'spoken',
+            'n': position + 1,
+            texto,
+            eh_resposta: 0,
+            do_dono_do_canal: 0,
+          })),
+        })
+        const [item] = find(read.items, 'comments', 'spoken')
+        const kept = item ? (item.data as ResearchComments).comments.map((comment) => comment.text) : []
+
+        return { kept, withheldComments: read.withheldComments }
+      }
+
+      it.each([
+        ['the same text with other case, accents and spaces', 'O PÃDEIRO da  esquina azul assa melhor'],
+        ['the whole text inside a longer comment', `ouvi que ${CURATED.toLowerCase()}, será?`],
+      ])('leaves out %s', (_, repeated) => {
+        expect(readComments([CURATED, 'que aula boa', 'bom demais', repeated])).toEqual({
+          kept: ['que aula boa'],
+          withheldComments: 3,
+        })
+      })
+
+      it.each([
+        ['shares only a word', 'o padeiro explica bem'],
+        ['quotes only a part', 'padeiro da Esquina Azul'],
+      ])('keeps a comment that %s with the withheld one', (_, other) => {
+        expect(readComments([CURATED, 'que aula boa', 'bom demais', other]).kept).toEqual(['que aula boa', other])
+      })
+
+      it('keeps a repeat of a withheld comment that is also in a public text of the video', () => {
+        const transcript = { transcricoes: [{ video_id: 'spoken', status: 'ok', texto: CURATED }] }
+
+        expect(readComments([CURATED, 'que aula boa', 'bom demais', CURATED], transcript).kept).toEqual([
+          'que aula boa',
+          CURATED,
+        ])
+      })
+    })
+
     describe('in a column written by the classifier', () => {
       const LABELLED = '@alguem eu recomendaria, apesar da demora no atendimento'
 
