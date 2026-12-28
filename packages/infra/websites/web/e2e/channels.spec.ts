@@ -224,7 +224,7 @@ test('regrava o canal pela API e vê a análise nova sem duplicar, e mantém o c
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'youtube', buildAnalysis({ score: 4, rationale: 'Primeira leitura' }))
 
-  await page.goto(channelHref(project.id, 'youtube'))
+  await page.goto(`${channelHref(project.id, 'youtube')}/pesquisa-inicial`)
   await expect(page.getByText('Primeira leitura')).toBeVisible()
 
   const rewrite = await saveChannelViaApi(
@@ -248,7 +248,7 @@ test('regrava o canal pela API e vê a análise nova sem duplicar, e mantém o c
   expect((await listChannelsViaApi(request, project.id)).filter((summary) => summary.collected)).toHaveLength(1)
 
   await page.reload()
-  await expect(page).toHaveURL(channelHref(project.id, 'youtube'))
+  await expect(page).toHaveURL(`${channelHref(project.id, 'youtube')}/pesquisa-inicial`)
   await expect(page.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
   await expect(page.getByText('Segunda leitura')).toBeVisible()
 })

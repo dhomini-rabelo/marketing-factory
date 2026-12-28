@@ -65,15 +65,19 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     await page.goto(youtubeUrl)
 
     await test.step('estado vazio: projeto sem pesquisa não tem capítulos', async () => {
-      await expect(initialTab).toHaveAttribute('aria-current', 'page')
-      await expect(initial).toContainText(INITIAL_RATIONALE)
-
-      await advancedTab.click()
       await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-avancada`)
       await expect(advancedTab).toHaveAttribute('aria-current', 'page')
       await expect(content).toContainText('Nenhuma pesquisa do YouTube gravada')
       await expect(chapterNav).toHaveCount(0)
       await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE])
+
+      await initialTab.click()
+      await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-inicial`)
+      await expect(initialTab).toHaveAttribute('aria-current', 'page')
+      await expect(initial).toContainText(INITIAL_RATIONALE)
+
+      await advancedTab.click()
+      await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-avancada`)
     })
 
     await test.step('gravação pela API: a tela passa a mostrar a pesquisa', async () => {
@@ -203,7 +207,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
 
     await test.step('aba inicial intacta: as duas abas não se misturam', async () => {
       await initialTab.click()
-      await expect(page).toHaveURL(youtubeUrl)
+      await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-inicial`)
       await expect(initialTab).toHaveAttribute('aria-current', 'page')
       await expect(advancedTab).not.toHaveAttribute('aria-current', 'page')
       await expect(initial).toContainText(INITIAL_RATIONALE)

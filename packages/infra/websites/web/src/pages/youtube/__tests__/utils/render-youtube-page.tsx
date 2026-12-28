@@ -8,6 +8,7 @@ import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture
 
 export const YOUTUBE_PATH = '/projects/p1/channels/youtube'
 export const ADVANCED_PATH = `${YOUTUBE_PATH}/pesquisa-avancada`
+export const INITIAL_PATH = `${YOUTUBE_PATH}/pesquisa-inicial`
 
 const YOUTUBE_ANALYSIS: ChannelAnalysis = {
   channel: Channel.YOUTUBE,
@@ -34,7 +35,8 @@ export function buildYoutubeRoutes(overrides: MockRoutes = {}): MockRoutes {
 }
 
 function CurrentLocation() {
-  return <p data-testid="current-path">{useLocation().pathname}</p>
+  const { pathname, search, hash } = useLocation()
+  return <p data-testid="current-path">{pathname + search + hash}</p>
 }
 
 export function renderYoutubePage(path: string, overrides: MockRoutes = {}) {

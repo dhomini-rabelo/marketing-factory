@@ -101,6 +101,7 @@ test('marca um concorrente, aprova a lista, vê o prompt 2 liberado e o canal se
 
   await sidebar.getByRole('link', { name: /8\s*YouTube/ }).click()
   await expect(page.getByRole('heading', { name: 'YouTube', level: 1 })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Abas do YouTube' }).getByRole('link', { name: 'Pesquisa inicial' }).click()
   await expect(page.getByText('Posta tutoriais')).toBeVisible()
   await expect(page.getByText('Posta comparativos')).toBeVisible()
   await expect(page.getByText('Posta sorteios')).toHaveCount(0)
