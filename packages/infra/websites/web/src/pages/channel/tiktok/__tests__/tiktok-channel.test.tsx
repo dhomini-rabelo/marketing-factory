@@ -15,7 +15,6 @@ import { ChannelSection } from '@/pages/channel/tiktok/components/chapters/chann
 
 function renderChannel(channel: Partial<TiktokChannelStudy> = {}) {
   return renderTiktokRound(<ChannelSection />, {
-    isNotCollected: true,
     data: { channel: { opening: null, reach: [], trending: [], cases: [], measures: [], ...channel } },
   })
 }
@@ -25,7 +24,7 @@ function getPart(name: string) {
 }
 
 describe('TikTok channel chapter', () => {
-  it('answers the opening and lists the parts with the initial research last', () => {
+  it('answers the opening and lists the parts of the chapter, without the initial research', () => {
     renderChannel({
       opening: {
         question: 'Vale a pena estar no TikTok?',
@@ -43,7 +42,6 @@ describe('TikTok channel chapter', () => {
       'Uso e busca',
       'Em alta',
       'Casos de software',
-      'Pesquisa inicial',
     ])
     const headings = screen.getAllByRole('heading', { level: 3 })
     expect(headings.map((heading) => heading.textContent)).toEqual([
@@ -51,9 +49,8 @@ describe('TikTok channel chapter', () => {
       'Uso e busca',
       'Em alta',
       'Casos de software no TikTok',
-      'Pesquisa inicial',
     ])
-    expect(screen.getByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
+    expect(screen.queryByText('Este canal ainda não foi coletado.')).not.toBeInTheDocument()
   })
 
   it('shows what each study measured, its sample, author and what it does not prove', async () => {

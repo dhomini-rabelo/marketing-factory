@@ -3,11 +3,9 @@ import type { Competitor } from '@/api/models/competitor'
 import type { TiktokRoundDetails } from '@/api/models/tiktok'
 
 export type TiktokRoundContextValue = {
-  projectId: string
   round: TiktokRoundDetails
   competitors: Competitor[]
   hasCompetitorsError: boolean
-  isNotCollected: boolean
 }
 
 export const TiktokRoundContext = createContext<TiktokRoundContextValue | null>(null)

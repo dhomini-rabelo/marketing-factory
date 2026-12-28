@@ -2,7 +2,6 @@ import { TiktokChapterId, type TiktokRoundData } from '@/api/models/tiktok-round
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
 
 export const SCRIPT_ID = 'roteiro'
-export const INITIAL_RESEARCH_ID = 'inicial'
 
 export const CHAPTER_PARTS = [
   { id: TiktokChapterId.SUMMARY, label: 'Resumo' },

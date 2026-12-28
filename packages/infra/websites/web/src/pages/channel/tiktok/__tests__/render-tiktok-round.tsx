@@ -13,10 +13,8 @@ type TiktokRoundDetailsOptions = {
 }
 
 type RenderTiktokRoundOptions = TiktokRoundDetailsOptions & {
-  projectId?: string
   competitors?: Competitor[]
   hasCompetitorsError?: boolean
-  isNotCollected?: boolean
 }
 
 export function makeTiktokRoundDetails({ data, round }: TiktokRoundDetailsOptions = {}): TiktokRoundDetails {
@@ -53,11 +51,9 @@ export function makeTiktokRoundDetails({ data, round }: TiktokRoundDetailsOption
 
 export function renderTiktokRound(ui: ReactElement, options: RenderTiktokRoundOptions = {}) {
   const value: TiktokRoundContextValue = {
-    projectId: options.projectId ?? 'p1',
     round: makeTiktokRoundDetails(options),
     competitors: options.competitors ?? [],
     hasCompetitorsError: options.hasCompetitorsError ?? false,
-    isNotCollected: options.isNotCollected ?? false,
   }
   const view = renderWithProviders(<TiktokRoundContext.Provider value={value}>{ui}</TiktokRoundContext.Provider>)
 

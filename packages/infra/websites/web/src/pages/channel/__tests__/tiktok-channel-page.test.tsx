@@ -7,9 +7,9 @@ import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { API_URL } from '@/core/config'
-import { ChannelPage } from '@/pages/channel/page'
 import { makeTiktokRoundDetails } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
+import { TiktokChannelPage } from '@/pages/channel/tiktok/tiktok-page'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 import {
   buildBlockScript,
@@ -47,6 +47,8 @@ const NEW_SCRIPT = buildResearchScript(PAGES_RESEARCH_SCRIPT)
 const PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL })
 const NEW_PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL, scriptVersion: 2 })
 const [FIRST_BLOCK] = PAGES_RESEARCH_SCRIPT.blocks
+const ADVANCED_TAB = 'pesquisa-avancada'
+const INITIAL_TAB = 'pesquisa-inicial'
 
 const channelRoute = `GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
@@ -129,19 +131,34 @@ const newRoundRoutes = (): MockRoutes => ({
 })
 const roundNotFound = { status: 404, body: { error: { code: 'TIKTOK_ROUND_NOT_FOUND', message: 'Sem rodada' } } }
 
-function renderPage(routes: MockRoutes = {}, search = '') {
+function renderPage(routes: MockRoutes = {}, search = '', tab = ADVANCED_TAB) {
   const api = mockApi({
     [channelRoute]: { body: analysis },
     [competitorsRoute]: { body: competitorsList },
     [roundsRoute]: { body: { rounds: [] } },
     ...routes,
   })
-  const view = renderWithProviders(<ChannelPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/tiktok${search}`,
-    routePath: '/projects/:projectId/channels/:channel',
+  const view = renderWithProviders(<TiktokChannelPage />, {
+    initialEntry: `/projects/${PROJECT_ID}/channels/tiktok/${tab}${search}`,
+    routePath: '/projects/:projectId/channels/tiktok/:tab?',
   })
   const writeText = vi.spyOn(navigator.clipboard, 'writeText')
   return { ...view, ...api, writeText }
+}
+
+function renderInitialTab(routes: MockRoutes = {}) {
+  return renderPage(routes, '', INITIAL_TAB)
+}
+
+function getTab(name: string) {
+  return within(screen.getByRole('navigation', { name: 'Abas do TikTok' })).getByRole('link', { name })
+}
+
+function expectNotCollected() {
+  return waitFor(() => {
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    expect(screen.getByText(NOT_COLLECTED)).toBeInTheDocument()
+  })
 }
 
 function findScript() {
@@ -186,31 +203,49 @@ describe('TiktokChannelPage', () => {
   })
 
   it.each([
-    ['the channel', channelRoute],
     ['the competitors', competitorsRoute],
     ['the rounds', roundsRoute],
-  ])('waits while %s is loading', async (_, route) => {
+  ])('waits while %s is loading, under the title and the tabs', async (_, route) => {
     renderPage({ [route]: neverReplies })
 
-    await new Promise((resolve) => setTimeout(resolve, 20))
-
-    expect(screen.getByRole('status')).toHaveTextContent('Carregando canal...')
-    expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
+    expect(await screen.findByRole('status')).toHaveTextContent('Carregando canal...')
+    expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
+    expect(getTab('Pesquisa avançada')).toHaveAttribute('aria-current', 'page')
+    expect(queryStep(SCRIPT_STEP)).not.toBeInTheDocument()
+    expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()
   })
 
-  it('shows the header, the empty sentence and the initial research, without the bar', async () => {
+  it('does not wait for the initial research to show the steps', async () => {
+    renderPage({ [channelRoute]: neverReplies })
+
+    expect(await screen.findByRole('group', { name: ANALYSIS_STEP })).toBeInTheDocument()
+    expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
+  })
+
+  it('shows the header and the empty sentence in the advanced research, without the initial one', async () => {
     renderPage()
 
-    const research = await screen.findByRole('region', { name: 'Pesquisa inicial' })
+    await findScript()
 
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
-    expect(screen.getAllByText(/^Coletado /)).toHaveLength(1)
-    expect(within(research).getByText(/^Coletado /)).toBeInTheDocument()
-    expect(within(research).getByLabelText('Nota 7 de 10')).toBeInTheDocument()
-    expect(within(research).getByText(analysis.rationale)).toBeInTheDocument()
-    expect(within(research).getByText('Abre os vídeos com a tela do produto.')).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
     expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Pesquisa inicial' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
+    expect(screen.queryByText(analysis.rationale)).not.toBeInTheDocument()
+  })
+
+  it('shows the score, the rationale and the findings in the initial research tab', async () => {
+    renderInitialTab()
+
+    expect(await screen.findByLabelText('Nota 7 de 10')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
+    expect(getTab('Pesquisa inicial')).toHaveAttribute('aria-current', 'page')
+    expect(screen.getAllByText(/^Coletado /)).toHaveLength(1)
+    expect(screen.getByText(analysis.rationale)).toBeInTheDocument()
+    expect(screen.getByText('Abre os vídeos com a tela do produto.')).toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
+    expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()
   })
 
   it('keeps the script closed until asked to a project without initial research', async () => {
@@ -223,28 +258,31 @@ describe('TiktokChannelPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByRole('navigation', { name: 'Caminho' })).toHaveTextContent('Projeto / Pesquisa inicial / TikTok')
-    expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
-    const research = screen.getByRole('region', { name: 'Pesquisa inicial' })
-    expect(within(research).getByText(NOT_COLLECTED)).toBeInTheDocument()
-    expect(within(research).getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute(
-      'href',
-      `/projects/${PROJECT_ID}`,
-    )
+    expect(screen.getByText('Redes sociais / TikTok')).toBeInTheDocument()
+    expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
+    expect(screen.queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
     expect(getItemNumbers()).toHaveLength(51)
     expect(within(getStep(ANALYSIS_STEP)).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
   })
 
+  it('tells in the initial research tab that the channel was not collected', async () => {
+    renderInitialTab({ [channelRoute]: notCollected })
+
+    await expectNotCollected()
+    expect(screen.getByText('Redes sociais / TikTok')).toBeInTheDocument()
+    expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+  })
+
   it('shows the channel failure in the initial research and tries again', async () => {
     let isFailing = true
-    const { user } = renderPage({ [channelRoute]: () => (isFailing ? serverError : { body: analysis }) })
+    const { user } = renderInitialTab({ [channelRoute]: () => (isFailing ? serverError : { body: analysis }) })
 
     const alert = await screen.findByRole('alert')
 
     expect(alert).toHaveTextContent('Não foi possível carregar o canal.')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -253,10 +291,23 @@ describe('TiktokChannelPage', () => {
     expect(screen.getAllByText(/^Coletado /)).toHaveLength(1)
   })
 
+  it('keeps the script open to use when the initial research fails', async () => {
+    renderPage({ [channelRoute]: serverError })
+
+    expect(await findScript()).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('shows the initial research when the competitors fail', async () => {
+    renderInitialTab({ [competitorsRoute]: serverError })
+
+    expect(await screen.findByLabelText('Nota 7 de 10')).toBeInTheDocument()
+  })
+
   it('settles when the competitors fail instead of reloading forever', async () => {
     const { requestsTo } = renderPage({ [competitorsRoute]: serverError })
 
-    expect(await screen.findByLabelText('Nota 7 de 10')).toBeInTheDocument()
+    expect(await findScript()).toBeInTheDocument()
     await new Promise((resolve) => setTimeout(resolve, 50))
 
     expect(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).toBeInTheDocument()
@@ -385,7 +436,7 @@ describe('TiktokChannelPage', () => {
   })
 })
 
-function renderRoundPage(routes: MockRoutes = {}, search = '') {
+function renderRoundPage(routes: MockRoutes = {}, search = '', tab = ADVANCED_TAB) {
   return renderPage(
     {
       [roundsRoute]: { body: { rounds: [round, olderRound] } },
@@ -394,6 +445,7 @@ function renderRoundPage(routes: MockRoutes = {}, search = '') {
       ...routes,
     },
     search,
+    tab,
   )
 }
 
@@ -430,16 +482,43 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
     expect(getStep(SCRIPT_STEP)).toHaveAttribute('data-estado', 'partial')
     expect(within(getStep(SCRIPT_STEP)).getByText('Próximo passo')).toBeInTheDocument()
-    expect(await within(channel).findByText(analysis.rationale)).toBeInTheDocument()
-    expect(within(channel).getByText(/^Coletado /)).toBeInTheDocument()
+    expect(within(channel).queryByText(analysis.rationale)).not.toBeInTheDocument()
+    expect(within(channel).queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
   })
 
-  it('keeps the initial research part of a project without it', async () => {
+  it('shows the initial research of a project with a round only in its tab', async () => {
+    renderRoundPage({}, '', INITIAL_TAB)
+
+    expect(await screen.findByText(analysis.rationale)).toBeInTheDocument()
+    expect(screen.getByText(/^Coletado /)).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Canal' })).not.toBeInTheDocument()
+    expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()
+  })
+
+  it('keeps the chapter of a project without initial research free of its notice', async () => {
     renderRoundPage({ [channelRoute]: notCollected })
 
     const channel = await findChapter('Canal')
 
-    expect(await within(channel).findByText(NOT_COLLECTED)).toBeInTheDocument()
+    expect(within(channel).queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
+  })
+
+  it('tells only in the initial research tab that a project with a round was not collected', async () => {
+    renderRoundPage({ [channelRoute]: notCollected }, '', INITIAL_TAB)
+
+    await expectNotCollected()
+  })
+
+  it('keeps the round of the address after going to the initial research and back', async () => {
+    const { user } = renderRoundPage({}, '?round=r1')
+    await findChapter('Resumo')
+
+    await user.click(getTab('Pesquisa inicial'))
+    expect(await screen.findByText(analysis.rationale)).toBeInTheDocument()
+    await user.click(getTab('Pesquisa avançada'))
+
+    await findChapter('Resumo')
+    expect(screen.getByRole('combobox', { name: 'Rodada' })).toHaveDisplayValue('Rodada 01 fev')
   })
 
   it('switches the round and says what the complete one asks for', async () => {

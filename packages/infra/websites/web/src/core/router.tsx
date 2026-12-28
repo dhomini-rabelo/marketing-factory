@@ -21,6 +21,9 @@ const InstagramBrandPage = lazy(() =>
 )
 const SeoPage = lazy(() => import('@/pages/seo/page').then((module) => ({ default: module.SeoPage })))
 const XPage = lazy(() => import('@/pages/x/page').then((module) => ({ default: module.XPage })))
+const TiktokChannelPage = lazy(() =>
+  import('@/pages/channel/tiktok/tiktok-page').then((module) => ({ default: module.TiktokChannelPage })),
+)
 const YoutubePage = lazy(() => import('@/pages/youtube/page').then((module) => ({ default: module.YoutubePage })))
 const SearchPerformancePage = lazy(() =>
   import('@/pages/search-performance/page').then((module) => ({ default: module.SearchPerformancePage })),
@@ -36,6 +39,7 @@ export const router = createBrowserRouter([
       { path: '/projects/:projectId/channels/seo/:tab?', element: <SeoPage /> },
       { path: '/projects/:projectId/channels/youtube/:tab?', element: <YoutubePage /> },
       { path: '/projects/:projectId/channels/x/:tab?', element: <XPage /> },
+      { path: '/projects/:projectId/channels/tiktok/:tab?', element: <TiktokChannelPage /> },
       { path: '/projects/:projectId/channels/instagram/:tab?', element: <InstagramPage /> },
       { path: '/projects/:projectId/channels/instagram/brands/:competitorId', element: <InstagramBrandPage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },

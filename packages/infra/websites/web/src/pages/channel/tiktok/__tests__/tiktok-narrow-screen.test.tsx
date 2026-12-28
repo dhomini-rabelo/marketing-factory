@@ -11,7 +11,7 @@ import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
 describe('TikTok em tela estreita', () => {
   it('mantém a página dentro da tela, sem puxá-la para baixo da barra lateral', () => {
     renderWithProviders(
-      <TiktokFrame projectId="p1">
+      <TiktokFrame>
         <p>conteúdo</p>
       </TiktokFrame>,
     )

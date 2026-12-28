@@ -51,8 +51,8 @@ function renderPage(routes: MockRoutes = {}, search = '') {
   })
 
   return renderWithProviders(<TiktokChannelPage />, {
-    initialEntry: `/projects/${PROJECT_ID}${search}`,
-    routePath: '/projects/:projectId',
+    initialEntry: `/projects/${PROJECT_ID}/channels/tiktok/pesquisa-avancada${search}`,
+    routePath: '/projects/:projectId/channels/tiktok/:tab?',
   })
 }
 

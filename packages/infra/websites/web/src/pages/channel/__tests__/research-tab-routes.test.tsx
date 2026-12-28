@@ -29,6 +29,11 @@ function renderApp(path: string) {
       status: 404,
       body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } },
     },
+    [`GET ${API_ROUTES.tiktok.rounds(PROJECT_ID)}`]: { body: { rounds: [] } },
+    [`GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK)}`]: {
+      status: 404,
+      body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } },
+    },
   })
 
   const memoryRouter = createMemoryRouter(router.routes, { initialEntries: [path] })
@@ -53,13 +58,17 @@ function findMenuItem(path: string) {
   })
 }
 
-describe.each([{ channel: Channel.X_NETWORK, channelName: 'X' }])(
+describe.each([
+  { channel: Channel.X_NETWORK, channelName: 'X' },
+  { channel: Channel.TIKTOK, channelName: 'TikTok' },
+])(
   '$channelName research tab routes',
   ({ channel, channelName }) => {
     const channelPath = `/projects/${PROJECT_ID}/channels/${channel}`
 
     beforeAll(async () => {
       await import('@/pages/x/page')
+      await import('@/pages/channel/tiktok/tiktok-page')
     })
 
     it('should redirect the address without a tab to the advanced research, keeping search and hash', async () => {
