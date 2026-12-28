@@ -15,6 +15,8 @@ import { ScriptBlockTable } from '@/pages/channel/tiktok/components/script-block
 import { StartOffer } from '@/pages/channel/tiktok/components/start-offer'
 import { TiktokStartSection } from '@/pages/channel/tiktok/components/start/tiktok-start-section'
 import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
+import { TiktokPageContent } from '@/pages/channel/tiktok/components/tiktok-page-content'
+import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 import { useChapterParts } from '@/pages/channel/tiktok/hooks/use-chapter-parts'
 import { useOpenRound } from '@/pages/channel/tiktok/hooks/use-open-round'
 import { PAGES_RESEARCH_SCRIPT } from '@/pages/channel/tiktok/utils/build-research-script'
@@ -39,23 +41,19 @@ export function TiktokChannelPage() {
     return <ChannelLoading />
   }
 
-  const { data: analysis, error } = channelRequest.state
+  const { error } = channelRequest.state
   const rounds = roundsRequest.state.data
   const isNotCollected = error instanceof ApiError && error.code === ANALYSIS_NOT_FOUND_CODE
 
-  const header = {
-    projectId,
-    analysis: isNotCollected ? undefined : analysis,
-    competitors: competitorsRequest.state.data?.competitors ?? [],
-  }
-
   if (!rounds) {
     return (
-      <TiktokFrame {...header} items={[]}>
-        <RoundError
-          message="Não foi possível carregar a pesquisa do TikTok."
-          onRetry={() => roundsRequest.actions.refetch()}
-        />
+      <TiktokFrame projectId={projectId}>
+        <TiktokPageContent>
+          <RoundError
+            message="Não foi possível carregar a pesquisa do TikTok."
+            onRetry={() => roundsRequest.actions.refetch()}
+          />
+        </TiktokPageContent>
       </TiktokFrame>
     )
   }
@@ -63,35 +61,36 @@ export function TiktokChannelPage() {
   const hasRounds = rounds.length > 0
 
   return (
-    <TiktokFrame
-      {...header}
-      items={hasRounds ? chapters.parts : START_PARTS}
-      status={hasRounds ? <RoundSwitch rounds={rounds} /> : <span className="text-ink-3">ainda sem rodada</span>}
-    >
-      {hasRounds ? (
-        <>
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-            <TiktokStartSection id={START_ID} rounds={rounds} openRound={openRound?.data} />
-            {openRound && <RoundScripts data={openRound.data} />}
-          </div>
-          <RoundContent rounds={rounds} />
-        </>
-      ) : (
-        <>
-          <TiktokStartSection id={START_ID} rounds={rounds} />
-          <ResearchSection id={SCRIPT_ID} title="Roteiro">
-            <StartOffer />
-          </ResearchSection>
-          {BLOCK_SECTIONS.map(({ id, note, block }) => (
-            <ResearchSection key={id} id={id} title={block.title} note={note}>
-              <ScriptBlockTable block={block} script={PAGES_RESEARCH_SCRIPT} />
+    <TiktokFrame projectId={projectId}>
+      <TopNav items={hasRounds ? chapters.parts : START_PARTS}>
+        {hasRounds ? <RoundSwitch rounds={rounds} /> : <span className="text-ink-3">ainda sem rodada</span>}
+      </TopNav>
+      <TiktokPageContent>
+        {hasRounds ? (
+          <>
+            <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+              <TiktokStartSection id={START_ID} rounds={rounds} openRound={openRound?.data} />
+              {openRound && <RoundScripts data={openRound.data} />}
+            </div>
+            <RoundContent rounds={rounds} />
+          </>
+        ) : (
+          <>
+            <TiktokStartSection id={START_ID} rounds={rounds} />
+            <ResearchSection id={SCRIPT_ID} title="Roteiro">
+              <StartOffer />
             </ResearchSection>
-          ))}
-          <ResearchSection id={INITIAL_RESEARCH_ID} title="Pesquisa inicial" note="a nota e os achados do canal, como hoje">
-            <InitialResearchContent projectId={projectId} isNotCollected={isNotCollected} />
-          </ResearchSection>
-        </>
-      )}
+            {BLOCK_SECTIONS.map(({ id, note, block }) => (
+              <ResearchSection key={id} id={id} title={block.title} note={note}>
+                <ScriptBlockTable block={block} script={PAGES_RESEARCH_SCRIPT} />
+              </ResearchSection>
+            ))}
+            <ResearchSection id={INITIAL_RESEARCH_ID} title="Pesquisa inicial" note="a nota e os achados do canal, como hoje">
+              <InitialResearchContent projectId={projectId} isNotCollected={isNotCollected} />
+            </ResearchSection>
+          </>
+        )}
+      </TiktokPageContent>
     </TiktokFrame>
   )
 }

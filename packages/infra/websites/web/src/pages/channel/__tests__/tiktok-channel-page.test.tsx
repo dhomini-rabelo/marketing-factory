@@ -195,6 +195,7 @@ describe('TiktokChannelPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.getAllByText(/^Coletado /)).toHaveLength(1)
+    expect(within(research).getByText(/^Coletado /)).toBeInTheDocument()
     expect(within(research).getByLabelText('Nota 7 de 10')).toBeInTheDocument()
     expect(within(research).getByText(analysis.rationale)).toBeInTheDocument()
     expect(within(research).getByText('Abre os vídeos com a tela do produto.')).toBeInTheDocument()
@@ -416,6 +417,7 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(getStrip().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
     expect(screen.queryByRole('heading', { name: START_TITLE })).not.toBeInTheDocument()
     expect(await within(channel).findByText(analysis.rationale)).toBeInTheDocument()
+    expect(within(channel).getByText(/^Coletado /)).toBeInTheDocument()
   })
 
   it('keeps the initial research part of a project without it', async () => {

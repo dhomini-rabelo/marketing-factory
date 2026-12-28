@@ -11,12 +11,12 @@ import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
 describe('TikTok em tela estreita', () => {
   it('mantém a página dentro da tela, sem puxá-la para baixo da barra lateral', () => {
     renderWithProviders(
-      <TiktokFrame projectId="p1" analysis={undefined} competitors={[]} items={[]}>
+      <TiktokFrame projectId="p1">
         <p>conteúdo</p>
       </TiktokFrame>,
     )
 
-    const page = screen.getByText('conteúdo').parentElement?.parentElement
+    const page = screen.getByText('conteúdo').parentElement
 
     expect(page).toHaveClass('max-md:px-3')
     expect(page?.className).not.toMatch(/-ml-|w-screen/)

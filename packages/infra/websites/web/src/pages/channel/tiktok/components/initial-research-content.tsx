@@ -9,7 +9,7 @@ type InitialResearchContentProps = {
 
 export function InitialResearchContent({ projectId, isNotCollected }: InitialResearchContentProps) {
   if (!isNotCollected) {
-    return <ChannelAnalysis projectId={projectId} channel={Channel.TIKTOK} hideHeader />
+    return <ChannelAnalysis projectId={projectId} channel={Channel.TIKTOK} embedded />
   }
 
   return (
