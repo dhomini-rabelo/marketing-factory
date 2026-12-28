@@ -72,8 +72,10 @@ describe('Reddit advanced research', () => {
     renderRedditPage(buildResearchRoutes())
 
     await findResearch()
+    await screen.findByRole('region', { name: 'Status da pesquisa e próximo passo' })
     const names = screen.getAllByRole('heading', { level: 2 }).map((heading) => heading.textContent)
     expect(names).toEqual([
+      'Status da pesquisa e próximo passo',
       'Mercado de hortas em vaso',
       'Síntese do mercado',
       'parte 01 Dúvidas de quem planta',
