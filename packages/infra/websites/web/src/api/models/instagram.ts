@@ -478,6 +478,11 @@ export type InstagramLibrary = {
   topicOrder: InstagramTopic[]
   topics: InstagramTopicSummary[]
   posts: InstagramLibraryPost[]
+  postsWithoutConfirmedTopic: InstagramUnconfirmedPost[]
+}
+
+export type InstagramUnconfirmedPost = InstagramLibraryPost & {
+  topicChecks: Pick<InstagramPostTopic, 'topic' | 'reason'>[]
 }
 
 export type InstagramCreatorFollowers = {

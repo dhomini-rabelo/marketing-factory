@@ -44,6 +44,7 @@ export type PostInput = {
   likes: number
   firstSentence: string
   speech?: string
+  unconfirmedReason?: string
 }
 
 export function instagramCollectionsUrl(projectId: string): string {
@@ -146,7 +147,13 @@ export async function saveInstagramPostViaApi(
       publishedAtSource: 'post-page',
       format: 'video',
       topics: [
-        { topic: post.topic, confirmed: true, reason: 'O vídeo trata do tema', origin: 'hashtag', source: 'meetingminutes' },
+        {
+          topic: post.topic,
+          confirmed: !post.unconfirmedReason,
+          reason: post.unconfirmedReason ?? 'O vídeo trata do tema',
+          origin: 'hashtag',
+          source: 'meetingminutes',
+        },
       ],
       facts: {
         followers: 1200,

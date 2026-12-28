@@ -166,6 +166,7 @@ export function buildInstagramLibrary(
       buildInstagramTopicSummary({ topic, posts: 0, accounts: 0 }),
     ),
     posts,
+    postsWithoutConfirmedTopic: [],
     ...overrides,
   }
 }

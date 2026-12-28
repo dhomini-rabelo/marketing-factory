@@ -1,4 +1,5 @@
 import { act, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import {
   InstagramLanguage,
@@ -8,6 +9,7 @@ import {
   InstagramTopic,
   type InstagramTopicSummary,
   InstagramTypicalViewsReason,
+  type InstagramUnconfirmedPost,
 } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
@@ -366,5 +368,91 @@ describe('PostLibrary', () => {
     expect(findThemeToggle('anotar reunião com IA')).toHaveTextContent(
       '0 em português · 1 em inglês · 1 de idioma não medido',
     )
+  })
+})
+
+describe('PostLibrary, posts without a confirmed topic', () => {
+  const refusedLink = 'https://www.instagram.com/p/exemplo-recusado/'
+  const uncheckedLink = 'https://www.instagram.com/p/exemplo-sem-conferencia/'
+  const unconfirmedPosts: InstagramUnconfirmedPost[] = [
+    {
+      ...buildInstagramPost({ code: 'exemplo-recusado', account: 'conta-ficticia', topics: [] }),
+      topicChecks: [
+        { topic: InstagramTopic.AI_MEETING_NOTES, reason: 'Anotação inventada do exemplo' },
+        { topic: InstagramTopic.TRANSCRIPTION, reason: 'Outra anotação inventada' },
+      ],
+    },
+    { ...buildInstagramPost({ code: 'exemplo-sem-conferencia', topics: [] }), topicChecks: [] },
+  ]
+
+  function renderWithUnconfirmed(posts: InstagramLibraryPost[], unconfirmed = unconfirmedPosts) {
+    const library = { ...buildLibrary(posts), postsWithoutConfirmedTopic: unconfirmed }
+    return renderPostLibrary({ [libraryRoute]: { body: library } })
+  }
+
+  async function findBlock() {
+    const title = await screen.findByText('Posts sem tema confirmado')
+    return title.closest('details')!
+  }
+
+  it('should list each of them apart, with link, tag and collection annotation', async () => {
+    renderWithUnconfirmed([buildInstagramPost({ code: 'exemplo-confirmado' })])
+    const block = await findBlock()
+
+    await userEvent.click(within(block).getByText('Posts sem tema confirmado'))
+
+    expect(block).toHaveAttribute('open')
+    expect(block).toHaveTextContent('2 posts')
+    expect(block).toHaveTextContent(
+      'Foram gravados, mas nenhum tema foi confirmado. Não entram nas contagens por tema.',
+    )
+    const links = within(block).getAllByRole('link')
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([refusedLink, uncheckedLink])
+    expect(within(block).getAllByText('tema não confirmado')).toHaveLength(2)
+    expect(block).toHaveTextContent('@conta-ficticia')
+    expect(block).toHaveTextContent(
+      'tema conferido: anotar reunião com IA · anotação da coleta: Anotação inventada do exemplo',
+    )
+    expect(block).toHaveTextContent('anotação da coleta: Outra anotação inventada')
+  })
+
+  it('should keep them out of the library counts and of every theme', async () => {
+    renderWithUnconfirmed([buildInstagramPost({ code: 'exemplo-confirmado' })])
+    await findBlock()
+
+    expect(screen.getByText(/^1 post real em 1 de 24 temas/)).toBeInTheDocument()
+    await userEvent.click(findThemeToggle('anotar reunião com IA'))
+    expect(screen.getAllByRole('link', { name: /exemplo-recusado/ })).toHaveLength(1)
+  })
+
+  it('should not show the block without such posts', async () => {
+    renderWithUnconfirmed([buildInstagramPost()], [])
+    await findLoadedLibrary()
+
+    expect(screen.queryByText('Posts sem tema confirmado')).not.toBeInTheDocument()
+  })
+
+  it('should show the empty library and the block when no post has a confirmed topic', async () => {
+    renderWithUnconfirmed([])
+    const block = await findBlock()
+
+    expect(screen.getByText('Esta coleta ainda não tem post no acervo.')).toBeInTheDocument()
+    expect(within(block).getAllByRole('link')).toHaveLength(2)
+  })
+
+  it('should keep the block, out of the filtered total, while a filter is on', async () => {
+    renderWithUnconfirmed([buildInstagramPost({ code: 'exemplo-confirmado' })])
+    const block = await findBlock()
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Idioma' }),
+      InstagramLanguage.PORTUGUESE,
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 3, name: '1 post com este filtro' }),
+    ).toBeInTheDocument()
+    expect(block).toBeInTheDocument()
+    expect(within(block).getAllByRole('link')).toHaveLength(2)
   })
 })

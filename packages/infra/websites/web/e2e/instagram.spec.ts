@@ -40,6 +40,8 @@ const FIRST_STARTED_AT = '2026-03-10'
 const SECOND_STARTED_AT = '2026-04-20'
 const THIRD_STARTED_AT = '2026-05-15'
 const BRAND_CODE = 'DAAAAAAAAA1'
+const UNCONFIRMED_CODE = 'DEEEEEEEEE5'
+const UNCONFIRMED_REASON = `Anotação inventada, vista em https://exemplo.invalid/${'semespaco'.repeat(20)}`
 const CREATOR_CODE = 'DBBBBBBBBB2'
 const CREATOR_HANDLE = 'maria.reunioes'
 const EMPTY_TEXT = 'Nenhuma pesquisa avançada do Instagram gravada ainda.'
@@ -230,6 +232,43 @@ test('mantém marcado o atalho clicado até a pessoa rolar a página', async ({ 
   await page.mouse.wheel(0, -2000)
 
   await expect(creators).not.toHaveAttribute('aria-current')
+})
+
+test('mostra num bloco fechado, com link, o post gravado sem tema confirmado', async ({ page, request }) => {
+  const project = await createProjectWithCompetitor(request)
+  const collectionId = await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
+  const post = {
+    accountType: 'creator',
+    language: 'pt',
+    publishedAt: '2026-03-02',
+    topic: 'ai-meeting-notes',
+    likes: 40,
+    firstSentence: 'Frase inventada do exemplo',
+  } as const
+  await saveInstagramPostViaApi(request, project.id, collectionId, { ...post, code: BRAND_CODE, account: CREATOR_HANDLE })
+  await saveInstagramPostViaApi(request, project.id, collectionId, {
+    ...post,
+    code: UNCONFIRMED_CODE,
+    account: 'conta.ficticia',
+    unconfirmedReason: UNCONFIRMED_REASON,
+  })
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+
+  await expect(page.getByRole('list', { name: 'Medidas da coleta' })).toContainText('1 post no acervo')
+  await expect(page.getByText('1 fora do acervo').first()).toBeVisible()
+  const block = page.getByRole('group').filter({ hasText: 'Posts sem tema confirmado' })
+  const link = block.getByRole('link', { name: `instagram.com/reel/${UNCONFIRMED_CODE} ↗` })
+  await expect(block).toBeVisible()
+  await expect(link).toBeHidden()
+
+  await block.getByText('Posts sem tema confirmado').click()
+
+  await expect(link).toBeVisible()
+  await expect(link).toHaveAttribute('href', reelUrl(UNCONFIRMED_CODE))
+  await expect(block.getByText('tema não confirmado', { exact: true })).toBeVisible()
+  await expect(block.getByText(`anotação da coleta: ${UNCONFIRMED_REASON}`)).toBeVisible()
+  await page.setViewportSize({ width: 600, height: 900 })
+  expect(await block.evaluate((element) => element.scrollWidth - element.clientWidth)).toBe(0)
 })
 
 test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ page, request }) => {

@@ -4,6 +4,7 @@ import { PostLibraryContent } from '@/pages/instagram/components/post-library/po
 import { PostLibraryEmpty } from '@/pages/instagram/components/post-library/post-library-empty'
 import { PostLibraryError } from '@/pages/instagram/components/post-library/post-library-error'
 import { PostLibraryLoading } from '@/pages/instagram/components/post-library/post-library-loading'
+import { UnconfirmedPosts } from '@/pages/instagram/components/post-library/unconfirmed-posts'
 import { PostLibraryContext } from '@/pages/instagram/contexts/post-library-context'
 
 type PostLibraryProps = {
@@ -21,11 +22,16 @@ export function PostLibrary({ collectionId }: PostLibraryProps) {
   if (state.isLoading) return <PostLibraryLoading />
   if (state.isError && !state.data) return <PostLibraryError onRetry={() => actions.refetch()} />
   if (!state.data) return null
-  if (state.data.totalPosts === 0) return <PostLibraryEmpty />
-
   return (
-    <PostLibraryContext.Provider value={{ collectionId, library: state.data }}>
-      <PostLibraryContent key={collectionId} />
-    </PostLibraryContext.Provider>
+    <>
+      {state.data.totalPosts === 0 ? (
+        <PostLibraryEmpty />
+      ) : (
+        <PostLibraryContext.Provider value={{ collectionId, library: state.data }}>
+          <PostLibraryContent key={collectionId} />
+        </PostLibraryContext.Provider>
+      )}
+      <UnconfirmedPosts posts={state.data.postsWithoutConfirmedTopic} />
+    </>
   )
 }
