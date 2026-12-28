@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import type { ResearchSection } from '@/pages/reddit/utils/build-research-page'
-import { scrollToSection } from '@/pages/reddit/utils/reddit-sections'
 
 type UseOpenAppendicesInput = {
   sections: ResearchSection[]

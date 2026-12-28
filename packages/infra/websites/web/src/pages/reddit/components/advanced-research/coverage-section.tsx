@@ -23,7 +23,7 @@ export function CoverageSection({ coverage }: CoverageSectionProps) {
       <CoverageSummary coverage={coverage} />
       {coverage.openParts.map((openPart) => (
         <div key={openPart.partId} className="grid grid-cols-1 gap-3">
-          <h3 id={`aberto-${openPart.partId}`} className="scroll-mt-16 text-sm font-bold">
+          <h3 id={`aberto-${openPart.partId}`} className="scroll-mt-16 text-sm font-bold max-xl:scroll-mt-24">
             {openPart.partName}
           </h3>
           {openPart.segments.map((segment, index) => (

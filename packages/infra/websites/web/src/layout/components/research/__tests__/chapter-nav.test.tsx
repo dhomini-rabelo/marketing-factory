@@ -15,10 +15,10 @@ const CHAPTERS = [
 const SECTION_IDS = CHAPTERS.map((chapter) => chapter.anchor)
 const PAGE_END = SECTION_HEIGHT * SECTION_IDS.length - VIEWPORT_HEIGHT
 
-function buildPage(chapters: typeof CHAPTERS) {
+function buildPage(chapters: typeof CHAPTERS, isLinked = false) {
   return (
     <>
-      <ChapterNav chapters={chapters} />
+      <ChapterNav chapters={chapters} isLinked={isLinked} />
       {SECTION_IDS.map((id) => (
         <section key={id} id={id}>
           conteúdo de {id}
@@ -39,10 +39,10 @@ function scrollTo(position: number) {
   fireEvent.scroll(window)
 }
 
-function currentChapters() {
+function currentChapters(role: 'button' | 'link' = 'button') {
   const nav = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
   return within(nav)
-    .getAllByRole('button')
+    .getAllByRole(role)
     .filter((button) => button.hasAttribute('aria-current'))
     .map((button) => button.textContent)
 }
@@ -110,6 +110,20 @@ describe('Chapter bar', () => {
     scrollTo(PAGE_END)
 
     expect(currentChapters()).toEqual(['Compradores'])
+  })
+
+  it('links each chapter to its address and takes the focus to the section when linked', async () => {
+    const user = userEvent.setup()
+    render(buildPage(CHAPTERS, true))
+    const link = screen.getByRole('link', { name: 'Compradores' })
+    expect(link).toHaveAttribute('href', '#compradores')
+
+    await user.click(link)
+    scrollTo(SECTION_HEIGHT)
+
+    expect(document.getElementById('compradores')).toHaveFocus()
+    expect(currentChapters('link')).toEqual(['Compradores'])
+    expect(window.location.hash).toBe('')
   })
 
   it.each([

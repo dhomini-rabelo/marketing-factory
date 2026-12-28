@@ -27,7 +27,7 @@ async function renderResearch() {
   })
   const view = renderRedditPage(buildResearchRoutes())
   await screen.findByRole('region', { name: 'Síntese do mercado' })
-  const bar = within(screen.getByRole('navigation', { name: 'Partes da pesquisa' }))
+  const bar = within(screen.getByRole('navigation', { name: 'Capítulos da pesquisa' }))
   const currentName = () => bar.getAllByRole('link').filter((link) => link.hasAttribute('aria-current'))
 
   return { ...view, bar, currentName }
@@ -69,5 +69,22 @@ describe('Reddit section bar', () => {
     await view.user.click(view.bar.getByRole('link', { name: 'Público' }))
 
     expect(view.currentName().map((link) => link.textContent)).toEqual(['Público'])
+  })
+
+  it('should take the focus to the clicked section', async () => {
+    const view = await renderResearch()
+
+    await view.user.click(view.bar.getByRole('link', { name: 'Público' }))
+
+    expect(document.getElementById('p01')).toHaveFocus()
+  })
+
+  it('should mark the coverage and focus it from the unanswered count', async () => {
+    const view = await renderResearch()
+
+    await view.user.click(screen.getByRole('link', { name: '2 sem resposta' }))
+
+    expect(view.currentName().map((link) => link.textContent)).toEqual(['Cobertura'])
+    expect(document.getElementById('cobertura')).toHaveFocus()
   })
 })

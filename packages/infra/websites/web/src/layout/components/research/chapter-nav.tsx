@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { MouseEvent, ReactNode } from 'react'
 import { cn } from '@/layout/utils/styles'
 import { useCenteredItem } from '@/layout/hooks/use-centered-item'
 import { useCurrentChapter } from '@/layout/hooks/use-current-chapter'
@@ -14,12 +14,14 @@ const GUTTER_CLASS_NAMES = {
 type ChapterNavProps = {
   chapters: ResearchChapterLink[]
   gutter?: keyof typeof GUTTER_CLASS_NAMES
+  isLinked?: boolean
   children?: ReactNode
 }
 
-export function ChapterNav({ chapters, gutter = 'narrow', children }: ChapterNavProps) {
+export function ChapterNav({ chapters, gutter = 'narrow', isLinked = false, children }: ChapterNavProps) {
   const { state } = useCurrentChapter(chapters.map((chapter) => chapter.anchor))
   const navRef = useCenteredItem(state.currentId)
+  const Item = isLinked ? 'a' : 'button'
 
   return (
     <div
@@ -34,18 +36,22 @@ export function ChapterNav({ chapters, gutter = 'narrow', children }: ChapterNav
         className="relative flex min-w-0 items-stretch overflow-x-auto [scrollbar-width:none] max-xl:h-11"
       >
         {chapters.map((chapter) => (
-          <button
+          <Item
             key={chapter.anchor}
-            type="button"
+            {...(isLinked ? { href: `#${chapter.anchor}` } : { type: 'button' as const })}
             aria-current={chapter.anchor === state.currentId ? 'true' : undefined}
             className={cn(
               'whitespace-nowrap border-y-[3px] border-t-transparent px-2 text-[12.5px] font-semibold',
               chapter.anchor === state.currentId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
+              isLinked && 'flex items-center',
             )}
-            onClick={() => scrollToSection(chapter.anchor)}
+            onClick={(event: MouseEvent) => {
+              event.preventDefault()
+              scrollToSection(chapter.anchor)
+            }}
           >
             {chapter.label}
-          </button>
+          </Item>
         ))}
       </nav>
       {children && (
