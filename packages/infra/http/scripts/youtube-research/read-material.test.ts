@@ -399,8 +399,17 @@ describe('readMaterial', () => {
         statementRow('official', 'tldv', 'tem plano gratis'),
         statementRow('official', 'otter', 'tem plano gratis'),
       ],
+      v_r_afirmacoes_base: ['tldv', 'otter'].map((marca) => ({
+        video_id: 'official',
+        marca,
+        natureza: 'elogio',
+        afirmacao: 'tem plano gratis',
+        trecho: 'tem plano gratis',
+        autoria: 'oficial',
+      })),
       comentarios: [commentRow(2, 'que aula boa')],
       class_comentarios: [commentReading(2)],
+      v_r_comentarios_base: [{ video_id: CLASSIFIED_VIDEO, 'n': 2, sobre_o_video: 1 }],
     })
     const statements = keysOf(items, 'reading').filter((key) => key.startsWith('statement:'))
     const [reading] = find(items, 'reading', `comment:${CLASSIFIED_VIDEO}:2`)
