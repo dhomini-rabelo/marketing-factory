@@ -7,7 +7,7 @@ const PAGES_STEP_INSTRUCTIONS = {
 }
 
 const QUERIES_STEP_INSTRUCTIONS = {
-  script: 'Rodada antiga, sem páginas: faça as consultas do roteiro.',
+  script: 'Roteiro antigo: faça as consultas, sem salvar páginas.',
   analysis: 'Cole no Claude, com as anotações.',
 }
 

@@ -61,7 +61,7 @@ describe('TiktokResearchSteps', () => {
       'with an old round, which has no pages',
       true,
       makeOpenRound(TiktokRoundStatus.PARTIAL, [1]),
-      'Rodada antiga, sem páginas: faça as consultas do roteiro.',
+      'Roteiro antigo: faça as consultas, sem salvar páginas.',
       'Cole no Claude, com as anotações.',
     ],
   ])('tells each step what to do %s', (_, hasRounds, openRound, scriptText, analysisText) => {
