@@ -271,21 +271,23 @@ describe('collected material section', () => {
     held.release()
   })
 
-  it('does not read the open list again on window focus', async () => {
+  it('keeps the open list while the window focus reads it again', async () => {
     const heldCounts = holdSecondReply(countsOf(['video', 1]))
+    const heldList = holdSecondReply(listOf([buildItem()]))
     const { user, api } = renderSection({
       [`GET ${COUNTS_PATH}`]: heldCounts.handler,
-      [`GET ${listPath('video')}`]: listOf([buildItem()]),
+      [`GET ${listPath('video')}`]: heldList.handler,
     })
     await openSection(user)
     await screen.findByText('Como sovar a massa')
 
     await regainWindowFocus()
 
-    expect(api.requestsTo('GET', COUNTS_PATH)).toHaveLength(2)
-    expect(api.requestsTo('GET', listPath('video'))).toHaveLength(1)
+    expect(api.requestsTo('GET', listPath('video'))).toHaveLength(2)
     expect(screen.getByText('Como sovar a massa')).toBeInTheDocument()
+    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument()
     heldCounts.release()
+    heldList.release()
   })
 
   it('announces that the list is loading', async () => {
