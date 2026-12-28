@@ -87,6 +87,17 @@ test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava
   await expect(start.getByText('Não feito')).toHaveCount(0)
   const roundBox = await measureInPlace(page)
   await expectPanelAboveBar(page, roundBox, tabs)
+  const roundPicker = page.getByRole('combobox', { name: 'Rodada' })
+  const roundDate = page.locator('[data-secao="barra"]').getByText(/^Coletada em/)
+  for (const width of [390, 600, 900, 1024]) {
+    await page.setViewportSize({ width, height: 900 })
+    await expect(roundPicker).toBeVisible()
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+    expect(overflow, `${width} px`).toBe(0)
+    const pickerBox = (await roundPicker.boundingBox())!
+    expect(pickerBox.x + pickerBox.width, `${width} px`).toBeLessThanOrEqual(width)
+    expect((await roundDate.boundingBox())!.y, `${width} px`).toBeGreaterThanOrEqual(pickerBox.y + pickerBox.height)
+  }
   await page.setViewportSize({ width: 600, height: 900 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   expect(await measureOverflow()).toBe(0)
