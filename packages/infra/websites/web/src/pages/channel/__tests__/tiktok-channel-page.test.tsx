@@ -154,11 +154,9 @@ function getTab(name: string) {
   return within(screen.getByRole('navigation', { name: 'Abas do TikTok' })).getByRole('link', { name })
 }
 
-function expectNotCollected() {
-  return waitFor(() => {
-    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
-    expect(screen.getByText(NOT_COLLECTED)).toBeInTheDocument()
-  })
+async function expectNotCollected() {
+  expect(await screen.findByText(NOT_COLLECTED)).toBeInTheDocument()
+  expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
 }
 
 function findScript() {
