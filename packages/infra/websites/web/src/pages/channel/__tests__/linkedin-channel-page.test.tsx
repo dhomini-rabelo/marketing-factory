@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
@@ -162,5 +162,25 @@ describe('linkedin channel page', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
     expect(screen.queryByText(SEAL_TEXT)).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
+  })
+  it('shows the link of a hypothesis, still marked as one', async () => {
+    const hypothesis = {
+      competitor: COMPETITOR_NAME,
+      aspect: FindingAspect.TOPIC,
+      kind: FindingKind.HYPOTHESIS,
+      statement: 'Parecem falar com pesquisadores.',
+      url: 'https://alfa.example/sobre',
+      excerpt: null,
+      tool: null,
+    }
+    renderPage({
+      [channelRoute('linkedin')]: { body: { ...analysis, findings: [...analysis.findings, hypothesis] } },
+      [linkedinListRoute]: { body: { competitors: [] } },
+    })
+
+    const block = await screen.findByRole('region', { name: 'Assunto' })
+
+    expect(within(block).getByText('Hipótese')).toBeInTheDocument()
+    expect(within(block).getByRole('link')).toHaveAttribute('href', hypothesis.url)
   })
 })

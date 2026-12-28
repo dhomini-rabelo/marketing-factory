@@ -1,5 +1,6 @@
 import { FindingKind } from '@/api/models/channel-analysis'
 import { ROLE_KEYS } from '@/layout/utils/competitor-analysis/keys'
+import { cn } from '@/layout/utils/styles'
 import { isHttpUrl } from '@/pages/channel/utils/is-http-url'
 import type { GroupedFinding } from '@/pages/channel/utils/group-findings-by-aspect'
 
@@ -30,6 +31,7 @@ function FindingSource({ url, tool }: { url: string; tool: string | null }) {
 export function FindingRow({ grouped }: FindingRowProps) {
   const { finding, competitorName, role } = grouped
   const isFact = finding.kind === FindingKind.FACT
+  const hasSource = Boolean(finding.url || (isFact && finding.excerpt))
   const roleLabel = ROLE_KEYS.find((item) => item.key === role)?.label
 
   return (
@@ -57,10 +59,17 @@ export function FindingRow({ grouped }: FindingRowProps) {
         </span>
         <p className="mt-1.5 break-words text-sm leading-normal">{finding.statement}</p>
       </div>
-      {isFact && (finding.excerpt || finding.url) && (
-        <div className="grid min-w-0 content-start gap-1.5 border-l-[3px] border-support pl-3.5">
-          {finding.excerpt && <blockquote className="break-words text-[12.5px] text-ink-2">{finding.excerpt}</blockquote>}
-          {finding.url && <FindingSource url={finding.url} tool={finding.tool} />}
+      {hasSource && (
+        <div
+          className={cn(
+            'grid min-w-0 content-start gap-1.5 border-l-[3px] pl-3.5',
+            isFact ? 'border-support' : 'border-attention',
+          )}
+        >
+          {isFact && finding.excerpt && (
+            <blockquote className="break-words text-[12.5px] text-ink-2">{finding.excerpt}</blockquote>
+          )}
+          {finding.url && <FindingSource url={finding.url} tool={isFact ? finding.tool : null} />}
         </div>
       )}
     </li>

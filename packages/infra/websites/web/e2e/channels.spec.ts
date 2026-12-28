@@ -38,7 +38,13 @@ function buildAnalysis(overrides: Partial<ChannelAnalysisInput> = {}): ChannelAn
         excerpt: 'Três vídeos por semana',
         tool: 'browser',
       },
-      { competitor: 'Mobilplan', aspect: 'topic', kind: 'hypothesis', statement: 'Foca em dicas de uso' },
+      {
+        competitor: 'Mobilplan',
+        aspect: 'topic',
+        kind: 'hypothesis',
+        statement: 'Foca em dicas de uso',
+        url: 'https://mobilplan.example/dicas',
+      },
       { competitor: 'Fora da Lista', aspect: 'cta', kind: 'hypothesis', statement: 'Chama para teste grátis' },
     ],
     ...overrides,
@@ -140,6 +146,13 @@ test('grava cinco canais pela API e mostra a barra por nota, com a marca parcial
   await expect(sourceLink).toHaveAttribute('target', '_blank')
   await expect(sourceLink).toHaveAttribute('rel', 'noopener noreferrer')
   await expect(page.getByText('Três vídeos por semana')).toBeVisible()
+
+  const topic = page.getByRole('region', { name: 'Assunto' })
+  await expect(topic.getByText('Hipótese', { exact: true })).toBeVisible()
+  await expect(topic.getByRole('link', { name: 'https://mobilplan.example/dicas' })).toHaveAttribute(
+    'href',
+    'https://mobilplan.example/dicas',
+  )
 
   await sidebar.getByRole('link', { name: /8\s*X\s*parcial sem login/ }).click()
   await expect(page.getByRole('note')).toContainText('Parcial sem login')

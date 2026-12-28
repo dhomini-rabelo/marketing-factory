@@ -155,15 +155,36 @@ describe('ChannelPage', () => {
     expect(screen.getByText('WebFetch')).toBeInTheDocument()
   })
 
-  it('shows a hypothesis without link and without excerpt', async () => {
+  it('shows the link of a hypothesis, still marked as one and without the excerpt', async () => {
     renderPage({ [channelRoute('instagram')]: { body: buildAnalysis() } })
 
     const block = await screen.findByRole('region', { name: 'Assunto' })
 
     expect(within(block).getByText('Hipótese')).toBeInTheDocument()
+    expect(within(block).queryByText('Fato')).not.toBeInTheDocument()
     expect(within(block).getByText('Parecem mirar quem compara preços.')).toBeInTheDocument()
-    expect(within(block).queryByRole('link')).not.toBeInTheDocument()
+    expect(within(block).getByRole('link')).toHaveAttribute('href', 'https://promob.example/escondido')
     expect(screen.queryByText('Trecho que não deve aparecer')).not.toBeInTheDocument()
+  })
+
+  it('shows no link for a hypothesis without an address', async () => {
+    const finding = { ...hypothesisFinding, url: null }
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ findings: [finding] }) } })
+
+    const block = await screen.findByRole('region', { name: 'Assunto' })
+
+    expect(within(block).getByText('Hipótese')).toBeInTheDocument()
+    expect(within(block).queryByRole('link')).not.toBeInTheDocument()
+  })
+
+  it('shows a hypothesis address that is not http or https as text', async () => {
+    const finding = { ...hypothesisFinding, url: 'javascript:alert(1)' }
+    renderPage({ [channelRoute('instagram')]: { body: buildAnalysis({ findings: [finding] }) } })
+
+    const block = await screen.findByRole('region', { name: 'Assunto' })
+
+    expect(within(block).getByText('javascript:alert(1)')).toBeInTheDocument()
+    expect(within(block).queryByRole('link')).not.toBeInTheDocument()
   })
 
   it('does not turn a link that is not http or https into a link', async () => {
