@@ -1034,6 +1034,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
   it.each([
     ['a file that is not JSON', 'Forno Inventado', 'LinkedIn: Arquivo inválido'],
     ['a file without the list of competitors', { forno: [] }, 'LinkedIn: Arquivo inválido'],
+    ['a file with an unknown field at the top', { competitors: [newPage], forno: 'inventado' }, 'LinkedIn: Arquivo inválido'],
     ['a page without the slug', { competitors: [newPage, { ...newPage, slug: ' ' }] }, 'LinkedIn, página 2: sem o slug'],
   ])('refuses %s as the LinkedIn file, without showing content', async (_, content, message) => {
     saveCollectedPage(pageOf(SAVED_SLUG))
@@ -1045,6 +1046,29 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(output).toContain(message)
     expectNoLinkedinSecrets(output)
     expect(materials()).toEqual([])
+  })
+
+  const PAGE_READ_AT = '2026-12-20T08:00:00-03:00'
+  const FILE_READ_AT = '2026-12-24T10:00:00-03:00'
+
+  it.each([
+    { rule: 'the date of the page over the date of the file', fileReadAt: FILE_READ_AT, pageReadAt: PAGE_READ_AT, kept: PAGE_READ_AT },
+    { rule: 'the date of the page when the file has none', fileReadAt: undefined, pageReadAt: PAGE_READ_AT, kept: PAGE_READ_AT },
+    { rule: 'the date of the file when the one of the page is blank', fileReadAt: FILE_READ_AT, pageReadAt: ' ', kept: FILE_READ_AT },
+  ])('keeps, for a LinkedIn page, $rule', async ({ fileReadAt, pageReadAt, kept }) => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writeLinkedin({ collectedAt: fileReadAt, competitors: [{ ...unlinkedPage, collectedAt: pageReadAt }] })
+
+    const { failed } = await write()
+
+    expect(failed).toBe(false)
+    expect(detailedMaterials()).toEqual([
+      {
+        ...linkedinPage(UNLINKED_SLUG, 'Miolo Inventado', null),
+        collected_at: kept.slice(0, 10),
+        details: [detail('collectedAt', kept)],
+      },
+    ])
   })
 
   it('refuses the LinkedIn file when the project has no collected competitor', async () => {

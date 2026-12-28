@@ -11,7 +11,7 @@ const LINK_FIELD = 'linkedinUrl'
 const READ_AT_FIELD = 'collectedAt'
 const DAY_LENGTH = 'AAAA-MM-DD'.length
 
-const pageListSchema = z.object({
+const pageListSchema = z.strictObject({
   collectedAt: z.string().optional(),
   competitors: z.array(z.record(z.string(), z.unknown())),
 })
@@ -39,7 +39,9 @@ function buildPageItem(
   readAt: string | undefined,
   position: string,
 ): ResearchMaterialItem {
-  const row = new Map(Object.entries({ ...page, [READ_AT_FIELD]: readAt }).flatMap(toFilledEntry))
+  const pageReadAt = new Map(Object.entries(page).flatMap(toFilledEntry)).get(READ_AT_FIELD)
+  const row = new Map(Object.entries({ ...page, [READ_AT_FIELD]: pageReadAt ?? readAt }).flatMap(toFilledEntry))
+  const collectedAt = row.get(READ_AT_FIELD)
   const slug = row.get(SLUG_FIELD)
 
   if (slug === undefined) {
@@ -55,7 +57,7 @@ function buildPageItem(
     linkColumn: LINK_FIELD,
   })
 
-  return { ...item, collectedAt: readAt?.slice(0, DAY_LENGTH) ?? null }
+  return { ...item, collectedAt: collectedAt === undefined ? null : String(collectedAt).slice(0, DAY_LENGTH) }
 }
 
 export function readPageList(path: string, position: string) {
