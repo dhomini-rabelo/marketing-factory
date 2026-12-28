@@ -30,6 +30,7 @@ describe('buildAdsResearchPrompts', () => {
       expect(prompt).toContain('projeto "Padaria da Ribeira"')
       expect(prompt).toContain('\n- Padaria Ribeiro\n- Forno do Bairro\n')
       expect(prompt).toContain(`${API_URL}/projects/${PROJECT_ID}`)
+      expect(prompt).toContain(`PROJETO = "${API_URL}/projects/${PROJECT_ID}"`)
       expect(prompt).not.toMatch(/\{\{[A-Z_]+\}\}/)
     }
   })
@@ -88,7 +89,8 @@ describe('buildAdsResearchPrompts', () => {
       'pergunte se é para substituir',
       'gravar-analise.py --enviar',
     ])
-    expect(prompts.analysis).toContain('pedir("GET", "/channels/ads")')
+    expect(prompts.analysis).toContain('"analise": pedir("GET", "/channels/ads")[1]')
+    expect(prompts.analysis).toContain(`FRASE = "${ADS_COLLECTION_RATIONALE_PREFIX}"`)
   })
 
   it('writes only to the ads channel route', () => {

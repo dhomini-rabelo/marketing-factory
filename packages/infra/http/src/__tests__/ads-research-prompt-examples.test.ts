@@ -13,8 +13,26 @@ const MARKDOWN_EXAMPLE_PATTERN = /^```markdown\n([\s\S]*?)\n```$/gm
 const JSON_EXAMPLE_PATTERN = /^```json\n([\s\S]*?)\n```$/gm
 const COLLECTION_DESCRIPTION = /^Coleta (?:completa|parcial) de Anúncios: (\d+) anúncios$/
 const AD_HEADING = /^### A\d+ /gm
+const AD_FIELDS = [
+  'Biblioteca',
+  'Link',
+  'Texto',
+  'Formato',
+  'Início da veiculação',
+  'Última exibição',
+  'Chamada',
+  'Destino',
+  'Ferramenta',
+]
+const COVERAGE_HEADER = '| Concorrente | Biblioteca | Modo | Situação | Anúncios | Link | Observação |'
 
-type ExampleFinding = { kind: string; url: string | null; excerpt: string | null }
+type ExampleFinding = {
+  competitor: string
+  kind: string
+  url: string | null
+  excerpt: string | null
+  tool: string | null
+}
 type ExampleAnalysis = { rationale: string; findings: ExampleFinding[] }
 
 function readPrompt(fileName: string): string {
@@ -30,6 +48,20 @@ function readCollectionExample(): string {
   expect(examples).toHaveLength(1)
 
   return examples[0]
+}
+
+function readCollectionAds() {
+  const [, ...blocks] = readCollectionExample().split(/^### A\d+ · /m)
+
+  return blocks.map((block) => {
+    const fields = [...block.split('\n## ')[0].matchAll(/^- ([^:\n]+): (.+)$/gm)]
+
+    return {
+      competitor: block.split('\n', 1)[0],
+      labels: fields.map((field) => field[1]),
+      values: Object.fromEntries(fields.map((field) => [field[1], field[2]])),
+    }
+  })
 }
 
 function readAnalysisExample(): ExampleAnalysis {
@@ -112,19 +144,28 @@ describe('Ads research prompt examples', () => {
     expect(read.body.findings).toEqual(example.findings)
   })
 
-  it('takes the link and the excerpt of every fact from the collection example', () => {
-    const collection = readCollectionExample()
+  it('writes every ad of the collection example with the nine fields, in order', () => {
+    expect(readCollectionExample()).toContain(COVERAGE_HEADER)
+
+    for (const { labels } of readCollectionAds()) {
+      expect(labels).toEqual(AD_FIELDS)
+    }
+  })
+
+  it('takes the link, the excerpt and the tool of every fact from one ad of the same competitor', () => {
+    const ads = readCollectionAds()
     const { findings } = readAnalysisExample()
     const facts = findings.filter((finding) => finding.kind === 'fact')
 
     expect(facts.length).toBeGreaterThan(0)
     expect(findings.some((finding) => finding.kind === 'hypothesis')).toBe(true)
 
-    for (const { url, excerpt } of facts) {
-      expect(url).toBeTruthy()
+    for (const { competitor, url, excerpt, tool } of facts) {
+      const source = ads.find((ad) => ad.competitor === competitor && ad.values.Link === url)
+
       expect(excerpt).toBeTruthy()
-      expect(collection).toContain(url)
-      expect(collection).toContain(excerpt)
+      expect(source?.values.Texto).toContain(excerpt)
+      expect(source?.values.Ferramenta).toBe(tool)
     }
   })
 
