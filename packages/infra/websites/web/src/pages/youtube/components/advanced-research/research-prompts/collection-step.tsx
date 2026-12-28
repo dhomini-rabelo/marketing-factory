@@ -38,7 +38,6 @@ export function CollectionStep({ status, collection, promptText }: CollectionSte
         {isNextStep ? 'Cole este prompt no Claude Code' : 'Prompt da coleta, para coletar de novo'}
       </p>
       <ResearchPromptBox
-        promptKind="claude"
         promptText={promptText}
         promptLabel="Prompt da coleta"
         copyLabel="Copiar prompt da coleta"

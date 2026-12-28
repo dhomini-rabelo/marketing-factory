@@ -29,7 +29,6 @@ export function AnalysisStep({ status, hasCollection, promptText }: AnalysisStep
             {isNextStep ? 'Cole este prompt no Claude Code' : 'Prompt da análise, para refazer a pesquisa'}
           </p>
           <ResearchPromptBox
-            promptKind="claude"
             promptText={promptText}
             promptLabel="Prompt da análise"
             copyLabel="Copiar prompt da análise"

@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import type { CompetitorsList } from '@/api/models/competitor'
 import type { MarketResearch } from '@/api/models/market-research'
 import { API_URL } from '@/core/config'
+import { ResearchStepGrid } from '@/layout/components/research/research-step-grid'
 import { listApprovedCompetitorNames } from '@/layout/utils/research/list-approved-competitor-names'
 import { GrokResearchStep } from '@/pages/project-home/components/advanced-research/research-prompts/grok-research-step'
 import { SummaryStep } from '@/pages/project-home/components/advanced-research/research-prompts/summary-step'
@@ -29,9 +30,9 @@ export function MarketResearchSteps({ projectName, list, chapters }: MarketResea
   })
 
   return (
-    <div className="grid grid-cols-2 items-start gap-3 max-[819px]:grid-cols-1">
+    <ResearchStepGrid>
       <GrokResearchStep status={status} promptText={prompts.research} />
       <SummaryStep status={status} promptText={prompts.summary} />
-    </div>
+    </ResearchStepGrid>
   )
 }

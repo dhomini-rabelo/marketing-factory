@@ -31,7 +31,6 @@ export function SummaryStep({ status, promptText }: SummaryStepProps) {
             {isNextStep ? 'Cole este prompt no Claude Code' : 'Prompt do Claude Code, para refazer o Resumo'}
           </p>
           <ResearchPromptBox
-            promptKind="claude"
             promptText={promptText}
             promptLabel="Prompt para o Claude Code"
             copyLabel="Copiar prompt do Claude Code"

@@ -36,7 +36,6 @@ export function ResearchCollectStep({ status, grokPromptText }: ResearchCollectS
         {isNextStep ? 'Cole este prompt no Grok' : 'Prompt do Grok, para coletar de novo ou completar'}
       </p>
       <ResearchPromptBox
-        promptKind="grok"
         promptText={grokPromptText}
         promptLabel="Prompt para o Grok"
         copyLabel="Copiar prompt do Grok"

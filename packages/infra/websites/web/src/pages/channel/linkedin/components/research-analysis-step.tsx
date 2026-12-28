@@ -47,7 +47,6 @@ export function ResearchAnalysisStep({ status, analysisStatus, promptText }: Res
             {isDone ? 'Prompt do Claude Code, para refazer a análise' : 'Cole este prompt no Claude Code'}
           </p>
           <ResearchPromptBox
-            promptKind="claude"
             promptText={promptText}
             promptLabel="Prompt para o Claude Code"
             copyLabel="Copiar prompt"

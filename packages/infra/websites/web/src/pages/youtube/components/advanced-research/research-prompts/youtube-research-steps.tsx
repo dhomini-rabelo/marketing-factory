@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import type { YoutubeCollection } from '@/api/models/youtube-collection'
 import type { YoutubeResearch } from '@/api/models/youtube-research'
 import { API_URL } from '@/core/config'
+import { ResearchStepGrid } from '@/layout/components/research/research-step-grid'
 import { AnalysisStep } from '@/pages/youtube/components/advanced-research/research-prompts/analysis-step'
 import { CollectionStep } from '@/pages/youtube/components/advanced-research/research-prompts/collection-step'
 import { buildYoutubeResearchPrompts } from '@/pages/youtube/utils/build-youtube-research-prompts'
@@ -28,9 +29,9 @@ export function YoutubeResearchSteps(props: YoutubeResearchStepsProps) {
   })
 
   return (
-    <div className="grid grid-cols-2 items-start gap-3 max-[819px]:grid-cols-1">
+    <ResearchStepGrid>
       <CollectionStep status={status} collection={collection} promptText={prompts.collection} />
       <AnalysisStep status={status} hasCollection={collection !== null} promptText={prompts.analysis} />
-    </div>
+    </ResearchStepGrid>
   )
 }
