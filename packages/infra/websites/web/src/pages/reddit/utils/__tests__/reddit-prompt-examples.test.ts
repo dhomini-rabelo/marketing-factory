@@ -80,8 +80,6 @@ describe('examples of the Reddit prompts, read by the screen reader', () => {
   })
 
   it('reads every pattern with its size, confidence and reasoning, and uses every field', () => {
-    const labels = analyses.flatMap((card) => card.details.map((detail) => detail.label))
-
     expect(analyses.length).toBeGreaterThan(0)
     for (const card of analyses) {
       expect(card.size).not.toBeNull()
@@ -99,11 +97,14 @@ describe('examples of the Reddit prompts, read by the screen reader', () => {
       expect(card.reasoning).not.toBeNull()
     }
 
-    const written = researchDocuments.map((item) => item.body).join('\n')
+    const { evidence, reasoning, exception, meaning } = FIELD_LABELS
 
-    expect(labels).toContain(FIELD_LABELS.reasoning)
-    for (const label of Object.values(FIELD_LABELS)) {
-      expect(written).toContain(`**${label}:**`)
+    for (const card of analyses) {
+      const expected = synthesisCards.includes(card)
+        ? [meaning, evidence, exception]
+        : [evidence, reasoning, exception, meaning]
+
+      expect(card.details.map((detail) => detail.label)).toEqual(expected)
     }
   })
 
