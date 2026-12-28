@@ -33,16 +33,16 @@ function parsePost(content: string, position: string) {
 
 function buildPostItem(content: string, position: string): ResearchMaterialItem {
   const row = new Map(Object.entries(parsePost(content, position)).flatMap(toFilledEntry))
-  const code = row.get(CODE_FIELD)
+  const code = String(row.get(CODE_FIELD) ?? '').trim()
   const readAt = row.get(READ_AT_FIELD)
 
-  if (code === undefined) {
+  if (code === '') {
     throw new ImportRefusal(`${position}: post sem o código`)
   }
 
   const item = buildSheetItem({
     kind: ResearchMaterialKind.POST,
-    itemKey: String(code),
+    itemKey: code,
     cells: [...row],
     keyColumn: CODE_FIELD,
     linkColumn: LINK_FIELD,
@@ -59,6 +59,10 @@ export function readPostFolder(folder: string, position: string) {
   }
 
   const names = readdirSync(postsFolder).filter((name) => name.endsWith(POST_EXTENSION))
+
+  if (names.length === 0) {
+    throw new ImportRefusal(`${position}: subpasta ${POSTS_FOLDER} sem arquivo ${POST_EXTENSION}`)
+  }
 
   return names
     .sort()

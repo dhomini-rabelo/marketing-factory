@@ -848,7 +848,12 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
 
   it('saves only the Instagram posts that the collection does not have, the untyped one as such', async () => {
     saveCollectedPost(SAVED_CODE)
-    writeInstagram({ ...readPost, codigo: SAVED_CODE, link: addressOf(SAVED_CODE) }, readPost, untypedPost)
+    writeInstagram(
+      { ...readPost, codigo: SAVED_CODE, link: addressOf(SAVED_CODE) },
+      readPost,
+      untypedPost,
+      { ...readPost, codigo: ` ${SAVED_CODE} `, link: addressOf(SAVED_CODE) },
+    )
     const before = collectedPosts()
 
     const first = await write()
@@ -882,6 +887,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a file that is not a record', ['["Pão de centeio"]'], 'Instagram, arquivo 1: Arquivo inválido'],
     ['a post without the code', [{ ...readPost, codigo: '' }], 'Instagram, arquivo 1: post sem o código'],
     ['a link that is not http', [{ ...readPost, link: 'javascript:alert(1)' }], 'limites da rota'],
+    ['a posts folder without any JSON file', [], 'Instagram: subpasta posts sem arquivo .json'],
   ])('refuses %s in the Instagram folder, without showing content', async (_, files, message) => {
     saveCollectedPost(SAVED_CODE)
     writeInstagram(...files)
@@ -892,6 +898,27 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(output).toContain(message)
     expectNoInstagramSecrets(output)
     expect(materials()).toEqual([])
+  })
+
+  it('does not take the collection of another project as collected', async () => {
+    saveCollectedPost(SAVED_CODE)
+    execute(
+      databasePath,
+      `CREATE TABLE other_project AS SELECT * FROM projects WHERE id = '${projectId}';
+        UPDATE other_project SET id = 'outro';
+        INSERT INTO projects SELECT * FROM other_project;
+        DROP TABLE other_project;
+        INSERT INTO instagram_collections (id, project_id, started_at, opened_by, created_at)
+          VALUES ('c2', 'outro', '2026-12-23', 'claude', '2026-12-23');
+        INSERT INTO instagram_posts
+          (collection_id, code, link, published_at, published_at_source, format, read_at, data, not_measured)
+          VALUES ('c2', '${NEW_CODE}', '${addressOf(NEW_CODE)}', '2026-12-01', 'page', 'video', '2026-12-23', '{}', '{}')`,
+    )
+    writeInstagram(readPost)
+
+    const { output } = await write()
+
+    expect(output).toContain('instagram/post: 1 novos, 0 já estavam')
   })
 
   it('refuses an Instagram folder without the posts inside', async () => {
