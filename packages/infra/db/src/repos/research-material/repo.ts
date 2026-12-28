@@ -34,12 +34,13 @@ export class SqliteResearchMaterialRepository extends ResearchMaterialRepository
   async saveMany(materials: ResearchMaterial[]): Promise<ResearchMaterialSaveResult> {
     const save = this.database.transaction(() => {
       const upsert = this.database.prepare(UPSERT_MATERIAL)
+      const findByKey = this.database.prepare(FIND_BY_KEY)
       const result = { created: 0, updated: 0 }
 
       for (const material of materials) {
         const record = ResearchMaterialMapper.toPersistence(material)
 
-        if (this.findByKey(record)) {
+        if (findByKey.get(record)) {
           result.updated += 1
         } else {
           result.created += 1
@@ -57,11 +58,12 @@ export class SqliteResearchMaterialRepository extends ResearchMaterialRepository
   async addMissing(materials: ResearchMaterial[]): Promise<ResearchMaterialAddResult> {
     const add = this.database.transaction(() => {
       const insert = this.database.prepare(INSERT_MATERIAL)
+      const findByKey = this.database.prepare(FIND_BY_KEY)
       const result: ResearchMaterialAddResult = { added: 0, alreadySaved: 0, conflicts: [] }
 
       for (const material of materials) {
         const record = ResearchMaterialMapper.toPersistence(material)
-        const saved = this.findByKey(record)
+        const saved = findByKey.get(record) as ResearchMaterialRecord | undefined
 
         if (!saved) {
           insert.run(record)
@@ -135,9 +137,5 @@ export class SqliteResearchMaterialRepository extends ResearchMaterialRepository
       | undefined
 
     return record ? ResearchMaterialMapper.toDomain(record) : null
-  }
-
-  private findByKey(record: ResearchMaterialRecord): ResearchMaterialRecord | undefined {
-    return this.database.prepare(FIND_BY_KEY).get(record) as ResearchMaterialRecord | undefined
   }
 }

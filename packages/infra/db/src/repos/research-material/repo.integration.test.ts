@@ -110,6 +110,37 @@ describe('SqliteResearchMaterialRepository', () => {
     expect(countRows()).toBe(2)
   })
 
+  it('keeps the last item when the same key comes twice in one save', async () => {
+    const first = buildMaterial(project.id)
+
+    const result = await repository.saveMany([first, buildMaterial(project.id, { title: 'Pão novo' })])
+    const found = await repository.findById({ ...scope(), id: first.id })
+
+    expect(result).toEqual({ created: 1, updated: 1 })
+    expect(found?.props.title).toBe('Pão novo')
+    expect(countRows()).toBe(1)
+  })
+
+  it('adds nothing when the same key comes twice with different content in one batch', async () => {
+    const result = await repository.addMissing([
+      buildMaterial(project.id),
+      buildMaterial(project.id, { title: 'Pão novo' }),
+    ])
+
+    expect(result.added).toBe(0)
+    expect(result.conflicts).toHaveLength(1)
+    expect(countRows()).toBe(0)
+  })
+
+  it('saves nothing when one item of the batch fails', async () => {
+    const orphan = buildMaterial(createID('missing-project'), { itemKey: 'orphan' })
+
+    await expect(repository.saveMany([buildMaterial(project.id), orphan])).rejects.toThrow(
+      'FOREIGN KEY constraint failed',
+    )
+    expect(countRows()).toBe(0)
+  })
+
   it('does not touch the same item of another project', async () => {
     const other = buildProject('Talho')
     await new SqliteProjectRepository(temporary.database).create(other)
