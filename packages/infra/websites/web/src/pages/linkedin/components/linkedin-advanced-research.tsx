@@ -17,9 +17,13 @@ export function LinkedinAdvancedResearch({ projectId }: LinkedinAdvancedResearch
   const analysisRequest = useLinkedinAnalysisData({ projectId, enabled: true })
   const approved = competitorsRequest.state.data?.competitors ?? []
   const hasNoCollection = fullRequest.state.competitors.length === 0
-  const hasError = competitorsRequest.state.isError || fullRequest.state.hasError
+  const hasCompetitorsError =
+    competitorsRequest.state.isError || (competitorsRequest.state.isFetched && !competitorsRequest.state.data)
+  const hasError = hasCompetitorsError || fullRequest.state.hasError
+  const isRetrying =
+    fullRequest.state.isRetrying || (hasCompetitorsError && competitorsRequest.state.isFetching)
   const isLoading =
-    competitorsRequest.state.isLoading ||
+    !competitorsRequest.state.isFetched ||
     fullRequest.state.isLoading ||
     (hasNoCollection && !analysisRequest.state.isFetched)
 
@@ -52,7 +56,7 @@ export function LinkedinAdvancedResearch({ projectId }: LinkedinAdvancedResearch
           analysis={analysisRequest}
           approved={approved}
           collection={fullRequest}
-          hasError={hasError}
+          failure={{ hasError, isRetrying }}
           onRetry={handleRetry}
         />
       )}

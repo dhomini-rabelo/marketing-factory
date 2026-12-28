@@ -13,6 +13,7 @@ export function useCompetitorsData(projectId: string) {
       data: query.data,
       isLoading: query.isLoading,
       isFetched: query.isFetched,
+      isFetching: query.isFetching,
       isError: query.isError,
       error: query.error,
     },

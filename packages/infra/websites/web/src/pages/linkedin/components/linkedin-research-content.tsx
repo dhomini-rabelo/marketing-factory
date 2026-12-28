@@ -13,14 +13,13 @@ type LinkedinResearchContentProps = {
   analysis: UseLinkedinAnalysisDataResult
   approved: Competitor[]
   collection: ReturnType<typeof useLinkedinCompetitorsFullData>
-  hasError: boolean
+  failure: { hasError: boolean; isRetrying: boolean }
   onRetry: () => void
 }
 
-export function LinkedinResearchContent({ analysis, approved, collection, hasError, onRetry }: LinkedinResearchContentProps) {
+export function LinkedinResearchContent({ analysis, approved, collection, failure, onRetry }: LinkedinResearchContentProps) {
   const entries = buildCompetitorEntries(approved, collection.state.competitors)
   const researchStatus = buildResearchStatus(approved, collection.state.competitors)
-  const { isRetrying } = collection.state
 
   return (
     <div className="mt-5 grid grid-cols-[minmax(0,1fr)] content-start gap-5">
@@ -34,12 +33,16 @@ export function LinkedinResearchContent({ analysis, approved, collection, hasErr
         <CompetitorsSection
           entries={entries}
           hasError={collection.state.hasError}
-          isRetrying={isRetrying}
+          isRetrying={collection.state.isRetrying}
           onRetry={onRetry}
         />
       )}
       {entries.length === 0 &&
-        (hasError ? <ChannelError onRetry={onRetry} isRetrying={isRetrying} /> : <LinkedinPostsNotSaved />)}
+        (failure.hasError ? (
+          <ChannelError onRetry={onRetry} isRetrying={failure.isRetrying} />
+        ) : (
+          <LinkedinPostsNotSaved />
+        ))}
     </div>
   )
 }

@@ -535,6 +535,116 @@ describe('linkedin channel page', () => {
   })
 })
 
+describe('asking again for a list that failed on the LinkedIn page', () => {
+  const countsRoute = `GET ${API_ROUTES.researchMaterials.counts(PROJECT_ID, 'linkedin')}`
+  const material: MockRoutes = { [countsRoute]: { body: { counts: [{ kind: 'page', count: 2 }] } } }
+  const channelErrorSentence = 'Não foi possível carregar o canal.'
+  const failedLists = [
+    {
+      list: 'approved competitors',
+      route: competitorsRoute,
+      path: API_ROUTES.competitors.list(PROJECT_ID),
+      recovered: { body: competitorsList },
+    },
+    {
+      list: 'collections',
+      route: linkedinListRoute,
+      path: API_ROUTES.linkedinCompetitors.list(PROJECT_ID),
+      recovered: { body: { competitors: [summary] } },
+    },
+  ]
+  const queryLoadingPage = () => screen.queryByText('Carregando canal...')
+
+  async function openMaterial(user: ReturnType<typeof renderPage>['user']) {
+    const toggle = await screen.findByRole('button', { name: 'Material coletado' })
+    await user.click(toggle)
+    return toggle
+  }
+
+  it.each(failedLists.flatMap((failed) => [
+    { ...failed, trigger: 'Tentar de novo' },
+    { ...failed, trigger: 'window focus' },
+  ]))(
+    'keeps the error, the trying signal and the open material while it asks again for the $list, after $trigger',
+    async ({ route, path, recovered, trigger }) => {
+      const secondReply = holdSecondReply(failure, recovered)
+      const { user, queryClient, requestsTo } = renderPage({
+        [channelRoute]: notCollected,
+        ...savedCollection,
+        ...material,
+        [route]: secondReply.handler,
+      })
+      const message = await screen.findByText(channelErrorSentence)
+      const tabs = await findTabs()
+      const toggle = await openMaterial(user)
+      const retry = within(message.parentElement!).getByRole('button', { name: 'Tentar de novo' })
+      await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+      if (trigger === 'Tentar de novo') {
+        await user.click(retry)
+        await act(letQueriesRender)
+      } else {
+        await regainWindowFocus()
+      }
+
+      expect(requestsTo('GET', path)).toHaveLength(2)
+      expect(queryLoadingPage()).not.toBeInTheDocument()
+      expect(screen.getByText(channelErrorSentence)).toBe(message)
+      expect(retry).toHaveTextContent('Tentando de novo…')
+      expect(screen.getByRole('navigation', { name: 'Abas do LinkedIn' })).toBe(tabs)
+      expect(screen.getByRole('button', { name: 'Material coletado' })).toBe(toggle)
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+
+      secondReply.release()
+
+      expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+      expect(screen.queryByText(channelErrorSentence)).not.toBeInTheDocument()
+      expect(toggle).toHaveAttribute('aria-expanded', 'true')
+    },
+  )
+
+  it.each(failedLists)('offers to try again once more when the new attempt for the $list also fails', async ({ route }) => {
+    const secondReply = holdSecondReply(failure)
+    const { user } = renderPage({ [channelRoute]: notCollected, ...savedCollection, ...material, [route]: secondReply.handler })
+    const message = await screen.findByText(channelErrorSentence)
+    const retry = screen.getByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    secondReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
+    expect(screen.getByText(channelErrorSentence)).toBe(message)
+  })
+
+  it('shows the trying signal when the approved competitors, already loaded once, fail and are asked again', async () => {
+    const thirdReply = holdThirdReply({ body: competitorsList }, failure)
+    const { user, queryClient } = renderPage({
+      [channelRoute]: notCollected,
+      ...noCollection,
+      ...material,
+      [competitorsRoute]: thirdReply.handler,
+    })
+    await screen.findByText(EMPTY_SENTENCE)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
+  })
+})
+
 describe('collected material on the LinkedIn page', () => {
   const countsPath = API_ROUTES.researchMaterials.counts(PROJECT_ID, 'linkedin')
   const withMaterial: MockRoutes = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'page', count: 2 }] } } }

@@ -29,13 +29,16 @@ export function useLinkedinCompetitorsFullData({
     .filter((data): data is LinkedinCompetitorHttp => data != null)
 
   const isLoading =
-    listRequest.state.isLoading || detailQueries.some((query) => query.isLoading && !query.isFetched)
+    (listRequest.state.isLoading && !listRequest.state.isFetched) ||
+    detailQueries.some((query) => query.isLoading && !query.isFetched)
+  const hasListError =
+    listRequest.state.isError || (listRequest.state.isLoading && listRequest.state.isFetched)
   const hasError =
-    listRequest.state.isError ||
+    hasListError ||
     detailQueries.some((query) => query.isError || (query.isLoading && query.isFetched))
 
   const isRetrying =
-    (listRequest.state.isError && listRequest.state.isFetching) ||
+    (hasListError && listRequest.state.isFetching) ||
     detailQueries.some((query) => query.isFetching && query.isFetched && !query.isSuccess)
 
   function refetch() {
