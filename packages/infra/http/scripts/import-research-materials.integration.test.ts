@@ -718,7 +718,9 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
 
     expect(first.failed).toBe(false)
     expect(first.output).toContain('x/post: 2 novos, 0 já estavam')
-    expect(first.output).toContain('x: 0 retidos, 0 textos copiados de comentário retido, 1 linhas vazias')
+    expect(first.output).toContain(
+      'x: 0 retidos, 0 textos copiados de comentário retido, 1 linhas vazias, 1 repetidas idênticas',
+    )
     expectNoXSecrets(first.output)
     expect(detailedMaterials()).toEqual([
       {
@@ -751,7 +753,22 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(second.output).toContain('x/post: 0 novos, 2 já estavam')
   })
 
+  it('takes the X address from both domains, over http and https', async () => {
+    const addresses = ['http://twitter.com/forno_inventado/status/7', 'https://www.x.com/forno_inventado/status/8']
+    writeX(...addresses.map((url) => ({ ...pilot, url })))
+
+    const { failed } = await write()
+
+    expect(failed).toBe(false)
+    expect(materials().map(({ link }) => link)).toEqual(addresses)
+  })
+
   it.each([
+    ['an address of another domain', [{ ...pilot, url: 'https://forno.example/status/1001' }], 'X, linha 1: endereço sem o id'],
+    ['a domain that only starts as X', [{ ...pilot, url: 'https://x.com.forno.example/a/status/1001' }], 'X, linha 1: endereço sem o id'],
+    ['an address that is not http', [{ ...pilot, url: 'javascript://x.com/a/status/1001' }], 'X, linha 1: endereço sem o id'],
+    ['a number that loses digits', [pilot, '{"url":"https://x.com/a/status/1002","numero":9007199254740993}'], 'X, linha 2: número grande demais'],
+    ['a nested number that loses digits', ['{"url":"https://x.com/a/status/1002","dados":{"numero":-9007199254740993}}'], 'X, linha 1: número grande demais'],
     ['a post repeated with another content', [pilot, { ...pilot, likes: 9 }], 'X, linha 2: post repetido'],
     ['a filled line without the address', [pilot, { handle: 'forno_inventado', video: 0 }], 'X, linha 2: linha preenchida sem'],
     ['an address without the post id', [{ ...pilot, url: 'https://x.com/padaria_inventada' }], 'X, linha 1: endereço sem o id'],
@@ -863,6 +880,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a file that is not JSON', [readPost, 'Pão de centeio'], 'Instagram, arquivo 2: Arquivo inválido'],
     ['a file that is not a record', ['["Pão de centeio"]'], 'Instagram, arquivo 1: Arquivo inválido'],
     ['a post without the code', [{ ...readPost, codigo: '' }], 'Instagram, arquivo 1: post sem o código'],
+    ['a link that is not http', [{ ...readPost, link: 'javascript:alert(1)' }], 'limites da rota'],
   ])('refuses %s in the Instagram folder, without showing content', async (_, files, message) => {
     saveCollectedPost(SAVED_CODE)
     writeInstagram(...files)

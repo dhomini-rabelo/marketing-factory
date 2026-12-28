@@ -6,9 +6,10 @@ export function formatReport(report: Awaited<ReturnType<typeof importMaterials>>
       ({ label, added, alreadySaved }) => `${label}: ${added} novos, ${alreadySaved} já estavam`,
     ),
     ...report.readings.map(
-      ({ research, withheld, withheldCopies, emptyRows }) =>
+      ({ research, withheld, withheldCopies, emptyRows, repeatedRows }) =>
         `${research}: ${withheld} retidos, ${withheldCopies} textos copiados de comentário retido, ` +
-        `${emptyRows} linhas vazias`,
+        `${emptyRows} linhas vazias` +
+        (repeatedRows === undefined ? '' : `, ${repeatedRows} repetidas idênticas`),
     ),
     `Total: ${report.added} novos, ${report.alreadySaved} já estavam`,
   ].join('\n')

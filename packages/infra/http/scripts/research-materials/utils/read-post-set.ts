@@ -6,7 +6,7 @@ import type { SheetRow } from './sheet'
 
 const ADDRESS_FIELD = 'url'
 const FIELDS_OF_EMPTY_LINE = new Set(['video', 'photo'])
-const POST_ID = /\/status\/(\d+)(?=$|[/?#])/
+const POST_ID = /^https?:\/\/(?:www\.)?(?:x|twitter)\.com\/[^?#]*\/status\/(\d+)(?=$|[/?#])/
 
 function findPostId(row: SheetRow, position: string) {
   const address = row.get(ADDRESS_FIELD)
@@ -18,7 +18,7 @@ function findPostId(row: SheetRow, position: string) {
   const id = POST_ID.exec(String(address))?.[1]
 
   if (id === undefined) {
-    throw new ImportRefusal(`${position}: endereço sem o id do post`)
+    throw new ImportRefusal(`${position}: endereço sem o id de um post do X`)
   }
 
   return id
@@ -31,6 +31,7 @@ function toContent(row: SheetRow) {
 export function readPostSet(path: string, position: string) {
   const posts = new Map<string, { content: string; item: ResearchMaterialItem }>()
   let emptyRows = 0
+  let repeatedRows = 0
 
   for (const [index, row] of readLinesSheet(path, position).entries()) {
     if ([...row.keys()].every((field) => FIELDS_OF_EMPTY_LINE.has(field))) {
@@ -43,8 +44,13 @@ export function readPostSet(path: string, position: string) {
     const content = toContent(row)
     const saved = posts.get(id)
 
-    if (saved && saved.content !== content) {
-      throw new ImportRefusal(`${line}: post repetido com conteúdo diferente`)
+    if (saved) {
+      if (saved.content !== content) {
+        throw new ImportRefusal(`${line}: post repetido com conteúdo diferente`)
+      }
+
+      repeatedRows += 1
+      continue
     }
 
     const item = buildSheetItem({
@@ -55,8 +61,8 @@ export function readPostSet(path: string, position: string) {
       linkColumn: ADDRESS_FIELD,
     })
 
-    posts.set(id, saved ?? { content, item })
+    posts.set(id, { content, item })
   }
 
-  return { items: [...posts.values()].map(({ item }) => item), emptyRows }
+  return { items: [...posts.values()].map(({ item }) => item), emptyRows, repeatedRows }
 }

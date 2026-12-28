@@ -6,6 +6,16 @@ import { toFilledEntry } from './to-filled-entry'
 
 const recordSchema = z.record(z.string(), z.unknown())
 
+function refuseInexactNumbers(line: string, position: string) {
+  JSON.parse(line, (_, value) => {
+    if (typeof value === 'number' && Math.abs(value) > Number.MAX_SAFE_INTEGER) {
+      throw new ImportRefusal(`${position}: número grande demais para ser lido sem perder dígitos`)
+    }
+
+    return value
+  })
+}
+
 function parseLine(line: string, position: string) {
   const refusal = new ImportRefusal(`${position}: Arquivo inválido; esperado um registro JSON por linha`)
 
@@ -34,7 +44,10 @@ export function readLinesSheet(path: string, position: string): SheetRow[] {
       return new Map()
     }
 
-    const record = parseLine(line, `${position}, linha ${index + 1}`)
+    const linePosition = `${position}, linha ${index + 1}`
+    const record = parseLine(line, linePosition)
+
+    refuseInexactNumbers(line, linePosition)
 
     return new Map(Object.entries(record).flatMap(toFilledEntry))
   })
