@@ -1,3 +1,4 @@
+import { useScrollToHash } from '@/layout/hooks/use-scroll-to-hash'
 import { CollectionMeasures } from '@/pages/instagram/components/collection-header/collection-measures'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
 import { Questions } from '@/pages/instagram/components/questions/questions'
@@ -5,7 +6,6 @@ import { ResearchShortcuts } from '@/pages/instagram/components/research/researc
 import { SummaryFindings } from '@/pages/instagram/components/summary/summary-findings'
 import { SummarySection } from '@/pages/instagram/components/summary/summary-section'
 import { useInstagramCollectionId } from '@/pages/instagram/hooks/use-instagram-collection-id'
-import { useScrollToHash } from '@/pages/instagram/hooks/use-scroll-to-hash'
 import { LIBRARY_SECTION } from '@/pages/instagram/utils/research-sections'
 
 export function ResearchContent() {

@@ -15,7 +15,7 @@ function scrollTo(position: number) {
   })
 }
 
-async function renderResearch() {
+async function renderResearch(hash = '') {
   vi.stubGlobal('innerHeight', VIEWPORT_HEIGHT)
   vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(PAGE_HEIGHT)
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function getRect(this: Element) {
@@ -25,7 +25,7 @@ async function renderResearch() {
   Element.prototype.scrollIntoView = vi.fn(function scrollIntoView(this: Element) {
     scrollTo(Math.min(SECTION_IDS.indexOf(this.id) * SECTION_HEIGHT, PAGE_HEIGHT - VIEWPORT_HEIGHT))
   })
-  const view = renderRedditPage(buildResearchRoutes())
+  const view = renderRedditPage(buildResearchRoutes(), `/pesquisa-avancada${hash}`)
   await screen.findByRole('region', { name: 'Síntese do mercado' })
   const bar = within(screen.getByRole('navigation', { name: 'Capítulos da pesquisa' }))
   const currentName = () => bar.getAllByRole('link').filter((link) => link.hasAttribute('aria-current'))
@@ -57,6 +57,14 @@ describe('Reddit section bar', () => {
     scrollTo(PAGE_HEIGHT - VIEWPORT_HEIGHT)
 
     expect(view.currentName().map((link) => link.textContent)).toEqual(['Apêndices'])
+  })
+
+  it('should open on the part named in the address, marked and focused', async () => {
+    const view = await renderResearch('#cobertura')
+
+    expect(view.currentName().map((link) => link.textContent)).toEqual(['Cobertura'])
+    expect(document.getElementById('cobertura')).toHaveFocus()
+    expect(Element.prototype.scrollIntoView).toHaveBeenLastCalledWith({ behavior: 'instant', block: 'start' })
   })
 
   it('should scroll to the clicked section and mark it', async () => {

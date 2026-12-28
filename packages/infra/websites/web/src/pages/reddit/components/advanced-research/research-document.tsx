@@ -1,4 +1,5 @@
 import { ChapterNav } from '@/layout/components/research/chapter-nav'
+import { useScrollToHash } from '@/layout/hooks/use-scroll-to-hash'
 import { AppendixProvider } from '@/pages/reddit/components/advanced-research/appendix/appendix-provider'
 import { AppendixSection } from '@/pages/reddit/components/advanced-research/appendix/appendix-section'
 import { CoverageSection } from '@/pages/reddit/components/advanced-research/coverage-section'
@@ -15,6 +16,8 @@ type ResearchDocumentProps = {
 }
 
 export function ResearchDocument({ projectId, index, page }: ResearchDocumentProps) {
+  useScrollToHash()
+
   return (
     <AppendixProvider sections={page.sections} knownSlugs={index.knownSlugs}>
       <div className="grid grid-cols-1 gap-5">
