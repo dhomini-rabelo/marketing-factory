@@ -25,6 +25,8 @@ const POST_URL_PREFIX = 'https://www.linkedin.com/feed/update/urn:li:activity:70
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
 const TABS_NAME = 'Visão geral ou um concorrente'
 const NOT_SHOWN = 'não aparece'
+const ADVANCED_EMPTY_TEXT = 'Nenhuma pesquisa avançada do LinkedIn gravada ainda.'
+const NOT_COLLECTED_TEXT = 'Este canal ainda não foi coletado.'
 const VISIBLE_POSTS = 5
 const ALFA_POST_COUNT = 10
 const READING_KEYS = ['format', 'topics', 'frequency', 'tone', 'cta', 'topPost']
@@ -44,6 +46,11 @@ async function createLinkedinProject(request: APIRequestContext, scenario: Linke
 
 async function openLinkedinPage(page: Page, projectId: string): Promise<void> {
   await page.goto(`/projects/${projectId}/channels/linkedin`)
+  await expect(page.getByRole('heading', { name: /LinkedIn/, level: 1 })).toBeVisible()
+}
+
+async function openLinkedinInitialTab(page: Page, projectId: string): Promise<void> {
+  await page.goto(`/projects/${projectId}/channels/linkedin/pesquisa-inicial`)
   await expect(page.getByRole('heading', { name: /LinkedIn/, level: 1 })).toBeVisible()
 }
 
@@ -92,7 +99,7 @@ test.describe('linkedin channel page', () => {
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'full')
-    await openLinkedinPage(page, projectId)
+    await openLinkedinInitialTab(page, projectId)
 
     await expect(page.getByLabel('Nota 7 de 10')).toBeVisible()
     await expect(page.getByText(/^Canal de peso médio para o projeto\./)).toBeVisible()
@@ -118,7 +125,7 @@ test.describe('linkedin channel page', () => {
         { competitor: FIXTURES.competitors[0].name, aspect: 'format', kind: 'hypothesis', statement, url },
       ],
     })
-    await openLinkedinPage(page, projectId)
+    await openLinkedinInitialTab(page, projectId)
 
     const row = page.getByRole('region', { name: 'Formato', exact: true }).getByRole('listitem').filter({ hasText: statement })
     await expect(row.getByText('Hipótese', { exact: true })).toBeVisible()
@@ -130,7 +137,7 @@ test.describe('linkedin channel page', () => {
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'full')
-    await openLinkedinPage(page, projectId)
+    await openLinkedinInitialTab(page, projectId)
 
     const formatBlock = page.getByRole('region', { name: 'Formato', exact: true })
     const supportLine = formatBlock.locator(`li[data-post="${postUrl('105')}"]`)
@@ -161,11 +168,13 @@ test.describe('linkedin channel page', () => {
     const unsavedUrl = unsavedFinding?.url ?? ''
 
     const projectId = await createLinkedinProject(request, 'full')
-    await openLinkedinPage(page, projectId)
+    await openLinkedinInitialTab(page, projectId)
 
     const row = page.locator('li[data-kind="fact"]', { hasText: unsavedFinding?.statement })
     await expect(row.locator('blockquote')).toContainText(unsavedFinding?.excerpt ?? '')
     await expect(row.getByRole('link', { name: unsavedUrl })).toHaveAttribute('href', unsavedUrl)
+    const formatBlock = page.getByRole('region', { name: 'Formato', exact: true })
+    await expect(formatBlock.locator(`li[data-post="${postUrl('105')}"]`)).toBeVisible()
     await expect(page.locator(`[data-post="${unsavedUrl}"]`)).toHaveCount(0)
     await expect(row.locator('xpath=following-sibling::li[@data-post]')).toHaveCount(0)
   })
@@ -312,18 +321,36 @@ test.describe('linkedin channel page', () => {
     await expect(section(page, 'Os 5 posts de maior reação')).toHaveCount(0)
   })
 
-  test('com só a síntese gravada a página aparece como hoje e avisa que os posts não foram gravados, sem erro', async ({
+  test('com só a inicial gravada, a avançada mostra a frase única e a nota fica na aba inicial', async ({
     page,
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'synthesis-only')
     await openLinkedinPage(page, projectId)
 
-    await expect(page.getByLabel('Nota 7 de 10')).toBeVisible()
-    await expect(page.getByText('Os posts dos concorrentes não foram gravados nesta coleta.')).toBeVisible()
+    await expect(page.getByText(ADVANCED_EMPTY_TEXT)).toBeVisible()
+    await expect(page.getByLabel('Nota 7 de 10')).toHaveCount(0)
+    await expect(page.getByText('Os posts dos concorrentes não foram gravados nesta coleta.')).toHaveCount(0)
     await expect(page.getByRole('alert')).toHaveCount(0)
     await expect(page.getByRole('navigation', { name: TABS_NAME })).toHaveCount(0)
-    await expect(page.getByText('Post que sustenta')).toHaveCount(0)
+
+    const researchTabs = page.getByRole('navigation', { name: 'Abas do LinkedIn' })
+    await researchTabs.getByRole('link', { name: 'Pesquisa inicial', exact: true }).click()
+
+    await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/channels/linkedin/pesquisa-inicial$`))
+    await expect(page.getByLabel('Nota 7 de 10')).toBeVisible()
+  })
+
+  test('com a coleta gravada e sem a inicial, a avançada abre com os concorrentes', async ({ page, request }) => {
+    const projectId = await createLinkedinProject(request, 'collection-only')
+    await openLinkedinPage(page, projectId)
+
+    const competitorTabs = page.getByRole('navigation', { name: TABS_NAME })
+    await expect(competitorTabs.getByRole('button')).toHaveCount(FIXTURES.competitors.length + 1)
+    await expect(page.getByText(ADVANCED_EMPTY_TEXT)).toHaveCount(0)
+
+    await openLinkedinInitialTab(page, projectId)
+    await expect(page.getByText(NOT_COLLECTED_TEXT)).toBeVisible()
   })
 
   test('sem coleta diz que não há pesquisa avançada gravada e não manda procurar o prompt na página do projeto', async ({
@@ -331,11 +358,16 @@ test.describe('linkedin channel page', () => {
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'none')
-    await page.goto(`/projects/${projectId}/channels/linkedin`)
+    await openLinkedinPage(page, projectId)
 
-    await expect(page.getByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Voltar ao projeto' })).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`/projects/${projectId}/channels/linkedin/pesquisa-avancada$`))
+    await expect(page.getByText(ADVANCED_EMPTY_TEXT)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Voltar ao projeto' })).toHaveCount(0)
     await expect(page.getByText('página do projeto')).toHaveCount(0)
+
+    await openLinkedinInitialTab(page, projectId)
+    await expect(page.getByText(NOT_COLLECTED_TEXT)).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Voltar ao projeto' })).toBeVisible()
   })
 
   test('o canal instagram não mostra as abas do LinkedIn nem o selo', async ({ page, request }) => {
@@ -1096,7 +1128,7 @@ test.describe('linkedin channel page analysis section', () => {
     await captureAnalysisProof(page, 'r35-analise-avisos')
   })
 
-  test('S57 o chip da navegação rola até a parte e a seção Análise vem antes do bloco de achados', async ({ page, request }) => {
+  test('S57 o chip da navegação rola até a parte e a seção Análise vem antes dos concorrentes', async ({ page, request }) => {
     const projectId = await createLinkedinProject(request, 'full')
     await putLinkedinAnalysis(request, projectId, buildLinkedinAnalysisBody())
     await page.setViewportSize({ width: 1440, height: 700 })
@@ -1104,14 +1136,12 @@ test.describe('linkedin channel page analysis section', () => {
 
     const analysis = analysisSection(page)
     const part = analysis.locator('[data-parte="premissas"]')
+    await expect(analysis.locator('[data-conclusao="1"]')).toBeVisible()
     const analysisBox = await analysis.boundingBox()
-    const scoreBox = await page.getByRole('region', { name: 'Nota do canal' }).boundingBox()
-    const findingsBox = await page.getByRole('region', { name: 'Formato', exact: true }).boundingBox()
+    const competitorTabsBox = await page.getByRole('navigation', { name: TABS_NAME }).boundingBox()
     expect(analysisBox).not.toBeNull()
-    expect(scoreBox).not.toBeNull()
-    expect(findingsBox).not.toBeNull()
-    expect((analysisBox?.y ?? 0) + (analysisBox?.height ?? 0)).toBeLessThanOrEqual(scoreBox?.y ?? 0)
-    expect((analysisBox?.y ?? 0) + (analysisBox?.height ?? 0)).toBeLessThanOrEqual(findingsBox?.y ?? 0)
+    expect(competitorTabsBox).not.toBeNull()
+    expect((analysisBox?.y ?? 0) + (analysisBox?.height ?? 0)).toBeLessThanOrEqual(competitorTabsBox?.y ?? 0)
 
     await expect(part).not.toBeInViewport()
     await analysis.getByRole('navigation', { name: 'Partes da análise' }).getByRole('button', { name: 'Premissas' }).click()

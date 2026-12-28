@@ -15,7 +15,7 @@ const HTTP_OK = 200
 const HTTP_CREATED = 201
 const FIXTURES_DIRECTORY = new URL('../../../../http/scripts/fixtures/linkedin/', import.meta.url)
 
-export type LinkedinScenario = 'full' | 'synthesis-only' | 'none'
+export type LinkedinScenario = 'full' | 'collection-only' | 'synthesis-only' | 'none'
 
 export type LinkedinCompetitorFixture = Omit<LinkedinCompetitorHttp, 'name' | 'normalizedName'>
 
@@ -73,13 +73,15 @@ export async function saveLinkedinFixturesViaApi(
   await saveCompetitorsViaApi(request, projectId, competitors)
   await approveCompetitorsViaApi(request, projectId)
 
-  if (scenario === 'full') {
+  if (scenario !== 'synthesis-only') {
     for (const [index, competitor] of competitors.entries()) {
       await saveLinkedinCompetitorViaApi(request, projectId, competitor.name, competitorFiles[index])
     }
   }
 
-  await saveChannelViaApi(request, projectId, 'linkedin', synthesis)
+  if (scenario !== 'collection-only') {
+    await saveChannelViaApi(request, projectId, 'linkedin', synthesis)
+  }
 }
 
 export const ANALYSIS_EVIDENCE_URL = 'https://www.linkedin.com/feed/update/urn:li:activity:7000000000000000101/'
