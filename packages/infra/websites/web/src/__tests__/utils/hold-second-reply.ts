@@ -1,6 +1,8 @@
 import { act } from '@testing-library/react'
 
-export function holdSecondReply(reply: { status?: number; body?: unknown }) {
+type HeldReply = { status?: number; body?: unknown }
+
+export function holdSecondReply(reply: HeldReply, nextReply: HeldReply = reply) {
   let calls = 0
   let release = () => {}
   const released = new Promise<void>((resolve) => {
@@ -10,8 +12,9 @@ export function holdSecondReply(reply: { status?: number; body?: unknown }) {
     release: () => release(),
     handler: async () => {
       calls += 1
-      if (calls > 1) await released
-      return reply
+      if (calls === 1) return reply
+      await released
+      return nextReply
     },
   }
 }

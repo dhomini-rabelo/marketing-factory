@@ -2,6 +2,7 @@ import { QueryClientProvider } from '@tanstack/react-query'
 import { act, renderHook, waitFor } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { describe, expect, it } from 'vitest'
+import { holdSecondReply, letQueriesRender } from '@/__tests__/utils/hold-second-reply'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { useLinkedinAnalysisData } from '@/layout/hooks/api/use-linkedin-analysis-data'
 import { createQueryClient } from '@/core/query-client'
@@ -28,24 +29,6 @@ function renderAnalysisHook(enabled = true, onRender: (state: AnalysisState) => 
     { wrapper },
   )
 }
-
-function holdSecondReply(reply: { status?: number; body?: unknown }) {
-  let calls = 0
-  let release = () => {}
-  const released = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  return {
-    release: () => release(),
-    handler: async () => {
-      calls += 1
-      if (calls > 1) await released
-      return reply
-    },
-  }
-}
-
-const letQueriesRender = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 describe('useLinkedinAnalysisData', () => {
   it('returns the saved analysis', async () => {

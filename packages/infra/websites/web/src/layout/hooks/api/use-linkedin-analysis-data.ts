@@ -31,6 +31,7 @@ export function useLinkedinAnalysisData({ projectId, enabled }: UseLinkedinAnaly
     state: {
       data: query.data ?? undefined,
       isLoading: query.isLoading,
+      isFetched: query.isFetched,
       isError: query.isError,
       error: query.error,
       isNotSaved: query.data === null && !query.isError,

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
+import { holdSecondReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
@@ -90,24 +91,6 @@ function failOnce(body: unknown) {
     return calls === 1 ? failure : { body }
   }
 }
-
-function holdSecondReply(reply: { status?: number; body?: unknown }) {
-  let calls = 0
-  let release = () => {}
-  const released = new Promise<void>((resolve) => {
-    release = resolve
-  })
-  return {
-    release: () => release(),
-    handler: async () => {
-      calls += 1
-      if (calls > 1) await released
-      return reply
-    },
-  }
-}
-
-const letQueriesRender = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 function renderPage(routes: MockRoutes, tab = '') {
   const api = mockApi({
@@ -369,5 +352,136 @@ describe('linkedin channel page', () => {
     expect(await screen.findByRole('button', { name: otherName })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
     expect(screen.queryByText('Alguns concorrentes não carregaram')).not.toBeInTheDocument()
+  })
+
+  const otherName = 'Beta Pesquisa'
+  const otherSummary = { ...summary, name: otherName, normalizedName: 'beta pesquisa' }
+  const otherCompetitor = { ...competitorsList.competitors[0]!, id: 'beta', name: otherName }
+  const otherDetailRoute = `GET ${API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, otherName)}`
+  const otherData = buildCompetitorData({ name: otherName, normalizedName: otherSummary.normalizedName })
+  const twoCompetitors: MockRoutes = {
+    [channelRoute]: notCollected,
+    [competitorsRoute]: { body: { ...competitorsList, competitors: [...competitorsList.competitors, otherCompetitor] } },
+    [linkedinListRoute]: { body: { competitors: [summary, otherSummary] } },
+    [linkedinDetailRoute]: { body: buildCompetitorData() },
+  }
+  const postsNotFound = { status: 404, body: { error: { code: 'LINKEDIN_POSTS_NOT_FOUND', message: 'Sem posts' } } }
+  const queryLoadingPage = () => screen.queryByText('Carregando canal...')
+
+  it.each([
+    { trigger: 'Tentar de novo' },
+    { trigger: 'window focus' },
+  ])('keeps the chosen competitor tab and the notice while it asks again for the one that failed, after $trigger', async ({ trigger }) => {
+    const secondReply = holdSecondReply(failure, { body: otherData })
+    const { user, queryClient, requestsTo } = renderPage({ ...twoCompetitors, [otherDetailRoute]: secondReply.handler })
+    const notice = await screen.findByText('Alguns concorrentes não carregaram')
+    const chosenTab = screen.getByRole('button', { name: COMPETITOR_NAME })
+    await user.click(chosenTab)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    if (trigger === 'Tentar de novo') {
+      await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+      await act(letQueriesRender)
+    } else {
+      await regainWindowFocus()
+    }
+
+    expect(requestsTo('GET', API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, otherName))).toHaveLength(2)
+    expect(queryLoadingPage()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
+    expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Alguns concorrentes não carregaram')).toBe(notice)
+
+    secondReply.release()
+
+    expect(await screen.findByRole('button', { name: otherName })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
+    expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.queryByText('Alguns concorrentes não carregaram')).not.toBeInTheDocument()
+  })
+
+  it('keeps the error, without saying the posts were not saved, while it asks again for the only competitor', async () => {
+    const secondReply = holdSecondReply(failure, { body: buildCompetitorData() })
+    const { user } = renderPage({
+      [channelRoute]: notCollected,
+      ...savedCollection,
+      [linkedinDetailRoute]: secondReply.handler,
+    })
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(queryLoadingPage()).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBe(retry)
+    expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+
+    secondReply.release()
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+  })
+
+  it('keeps the page when the window regains focus and the posts of a competitor were not saved', async () => {
+    const secondReply = holdSecondReply(postsNotFound)
+    const { queryClient, requestsTo } = renderPage({ ...twoCompetitors, [otherDetailRoute]: secondReply.handler })
+    const tabs = await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await regainWindowFocus()
+
+    expect(requestsTo('GET', API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, otherName))).toHaveLength(2)
+    expect(queryLoadingPage()).not.toBeInTheDocument()
+    expect(screen.getByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBe(tabs)
+    expect(screen.queryByText('Alguns concorrentes não carregaram')).not.toBeInTheDocument()
+    secondReply.release()
+  })
+
+  it.each([
+    { situation: 'the server fails', reply: failure },
+    {
+      situation: 'the project does not exist',
+      reply: { status: 404, body: { error: { code: 'PROJECT_NOT_FOUND', message: 'Sem projeto' } } },
+    },
+  ])('treats a competitor detail as error when $situation', async ({ reply }) => {
+    renderPage({ [channelRoute]: notCollected, ...savedCollection, [linkedinDetailRoute]: reply })
+
+    expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+    expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { situation: 'nothing was collected', channel: notCollected, trigger: 'Tentar de novo' },
+    { situation: 'only the initial research was collected', channel: { body: analysis }, trigger: 'Tentar de novo' },
+    { situation: 'nothing was collected', channel: notCollected, trigger: 'window focus' },
+  ])('keeps the step cards while it asks again for a failed analysis, $situation, after $trigger', async ({ channel, trigger }) => {
+    const secondReply = holdSecondReply(failure)
+    const { user, queryClient, requestsTo } = renderPage({
+      [channelRoute]: channel,
+      [linkedinAnalysisRoute]: secondReply.handler,
+      ...noCollection,
+    })
+    const message = await screen.findByText('Não foi possível carregar a análise.')
+    const panel = await findPanel()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    if (trigger === 'Tentar de novo') {
+      await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+      await act(letQueriesRender)
+    } else {
+      await regainWindowFocus()
+    }
+
+    expect(requestsTo('GET', API_ROUTES.linkedinAnalysis.detail(PROJECT_ID))).toHaveLength(2)
+    expect(queryLoadingPage()).not.toBeInTheDocument()
+    expect(panel).toBeInTheDocument()
+    expect(message).not.toBeInTheDocument()
+    expect(screen.getByText('Carregando a análise…')).toBeInTheDocument()
+
+    secondReply.release()
+
+    expect(await screen.findByText('Não foi possível carregar a análise.')).toBeInTheDocument()
+    expect(await findPanel()).toBe(panel)
   })
 })

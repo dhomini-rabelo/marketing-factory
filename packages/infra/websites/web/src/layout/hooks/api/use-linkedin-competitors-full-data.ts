@@ -1,19 +1,12 @@
 import { useQueries } from '@tanstack/react-query'
-import { ApiError } from '@/api/client'
 import type { LinkedinCompetitorHttp } from '@/api/models/linkedin-competitor'
 import { QUERY_KEYS } from '@/api/query-keys'
 import { getLinkedinCompetitorRequest } from '@/api/requests/linkedin-competitor'
 import { useLinkedinCompetitorsData } from '@/layout/hooks/api/use-linkedin-competitors-data'
 
-const POSTS_NOT_FOUND_CODE = 'LINKEDIN_POSTS_NOT_FOUND'
-
 type UseLinkedinCompetitorsFullDataInput = {
   projectId: string
   enabled: boolean
-}
-
-function isPostsNotFound(error: unknown): boolean {
-  return error instanceof ApiError && error.code === POSTS_NOT_FOUND_CODE
 }
 
 export function useLinkedinCompetitorsFullData({
@@ -33,12 +26,13 @@ export function useLinkedinCompetitorsFullData({
 
   const competitors = detailQueries
     .map((query) => query.data)
-    .filter((data): data is LinkedinCompetitorHttp => data !== undefined)
+    .filter((data): data is LinkedinCompetitorHttp => data != null)
 
-  const isLoading = listRequest.state.isLoading || detailQueries.some((query) => query.isLoading)
+  const isLoading =
+    listRequest.state.isLoading || detailQueries.some((query) => query.isLoading && !query.isFetched)
   const hasError =
     listRequest.state.isError ||
-    detailQueries.some((query) => query.isError && !isPostsNotFound(query.error))
+    detailQueries.some((query) => query.isError || (query.isLoading && query.isFetched))
 
   function refetch() {
     listRequest.actions.refetch()

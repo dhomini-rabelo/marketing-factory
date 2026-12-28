@@ -9,7 +9,7 @@ type StateOverrides = Partial<UseLinkedinAnalysisDataResult['state']>
 
 function buildResult(overrides: StateOverrides = {}, refetch = vi.fn()): UseLinkedinAnalysisDataResult {
   return {
-    state: { data: undefined, isLoading: false, isError: false, error: null, isNotSaved: false, ...overrides },
+    state: { data: undefined, isLoading: false, isFetched: true, isError: false, error: null, isNotSaved: false, ...overrides },
     actions: { refetch } as unknown as UseLinkedinAnalysisDataResult['actions'],
   }
 }

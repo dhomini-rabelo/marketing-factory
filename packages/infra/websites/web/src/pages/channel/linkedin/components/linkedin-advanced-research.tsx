@@ -20,7 +20,7 @@ export function LinkedinAdvancedResearch({ projectId }: LinkedinAdvancedResearch
   const isLoading =
     competitorsRequest.state.isLoading ||
     fullRequest.state.isLoading ||
-    (hasNoCollection && analysisRequest.state.isLoading)
+    (hasNoCollection && !analysisRequest.state.isFetched)
 
   function handleRetry() {
     competitorsRequest.actions.refetch()

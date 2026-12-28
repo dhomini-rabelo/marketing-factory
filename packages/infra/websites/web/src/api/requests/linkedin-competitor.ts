@@ -4,6 +4,7 @@ import type {
   LinkedinCompetitorSummaryHttp,
 } from '@/api/models/linkedin-competitor'
 import { API_ROUTES } from '@/api/routes'
+import { LINKEDIN_POSTS_NOT_FOUND_CODE, nullWhenNotFound } from '@/api/utils/not-saved'
 
 type LinkedinCompetitorsResponse = {
   competitors: LinkedinCompetitorSummaryHttp[]
@@ -21,8 +22,9 @@ export async function listLinkedinCompetitorsRequest(
 export function getLinkedinCompetitorRequest(
   projectId: string,
   competitorName: string,
-): Promise<LinkedinCompetitorHttp> {
-  return apiFetch<LinkedinCompetitorHttp>(
+): Promise<LinkedinCompetitorHttp | null> {
+  const request = apiFetch<LinkedinCompetitorHttp>(
     API_ROUTES.linkedinCompetitors.detail(projectId, competitorName),
   )
+  return nullWhenNotFound(request, LINKEDIN_POSTS_NOT_FOUND_CODE)
 }
