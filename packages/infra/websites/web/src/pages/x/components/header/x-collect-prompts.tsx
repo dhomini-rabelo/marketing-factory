@@ -8,6 +8,10 @@ import { buildXChoicePrompt } from '@/pages/x/components/header/build-x-choice-p
 import { XDisabledCopyButton } from '@/pages/x/components/header/x-disabled-copy-button'
 import { XListFailure } from '@/pages/x/components/header/x-list-failure'
 import { useXCollectAccess, XCollectAccess } from '@/pages/x/hooks/use-x-collect-access'
+import {
+  X_COPY_PROMPT_LABEL,
+  X_NEW_COLLECTION_LABEL,
+} from '@/pages/x/utils/x-collect-labels'
 import { describeXPromptTime } from '@/pages/x/utils/x-collect-time'
 import {
   canStartNewXCollection,
@@ -19,9 +23,6 @@ import {
 type XCollectPromptsProps = {
   rounds: XRoundSummary[]
 }
-
-const COPY_LABEL = 'Copiar prompt'
-const NEW_COLLECTION_LABEL = 'Começar nova coleta'
 
 export function XCollectPrompts({ rounds }: XCollectPromptsProps) {
   const { projectId = '' } = useParams()
@@ -40,13 +41,13 @@ export function XCollectPrompts({ rounds }: XCollectPromptsProps) {
           <ResearchPromptBox
             promptText={buildXChoicePrompt(choice, projectId)}
             promptLabel="Prompt da coleta do X"
-            copyLabel={COPY_LABEL}
+            copyLabel={X_COPY_PROMPT_LABEL}
             copyVariant={getXCollectState(rounds) === 'done' ? 'secondary' : 'primary'}
           >
             <p className="text-xs text-ink-2">O prompt {describeXPromptChoice(choice)}.</p>
           </ResearchPromptBox>
         ) : (
-          <XDisabledCopyButton label={COPY_LABEL} />
+          <XDisabledCopyButton label={X_COPY_PROMPT_LABEL} />
         )}
         {canStartNewXCollection(rounds) &&
           (isOpen ? (
@@ -56,13 +57,13 @@ export function XCollectPrompts({ rounds }: XCollectPromptsProps) {
                 projectId,
               )}
               promptLabel="Prompt da nova coleta"
-              copyLabel={NEW_COLLECTION_LABEL}
+              copyLabel={X_NEW_COLLECTION_LABEL}
               copyVariant="secondary"
             >
               <p className="text-xs text-ink-2">A coleta parcial fica guardada. Nada é apagado.</p>
             </ResearchPromptBox>
           ) : (
-            <XDisabledCopyButton label={NEW_COLLECTION_LABEL} />
+            <XDisabledCopyButton label={X_NEW_COLLECTION_LABEL} />
           ))}
       </ResearchStepGrid>
       {state.access === XCollectAccess.FAILED && <XListFailure onRetry={actions.retry} />}
