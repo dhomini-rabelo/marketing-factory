@@ -47,6 +47,10 @@ const VIDEO_COMPARISONS: Record<TopicVideoOrder, VideoComparison> = {
   recent: (first, second) => (second.publishedAt ?? '').localeCompare(first.publishedAt ?? ''),
 }
 
+export function findNextVideoLimit(limit: number): number {
+  return limit < EXPANDED_TOPIC_VIDEOS ? EXPANDED_TOPIC_VIDEOS : limit + EXPANDED_TOPIC_VIDEOS
+}
+
 export function selectTopicVideos(videos: YoutubeTopicVideo[], selection: TopicVideoSelection): YoutubeTopicVideo[] {
   return videos
     .filter((video) => selection.verdict === 'all' || video.verdict === selection.verdict)

@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { API_ROUTES } from '@/api/routes'
 import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { ADVANCED_PATH, renderYoutubePage } from '@/pages/youtube/__tests__/utils/render-youtube-page'
-import { TOPICS, TOPICS_RESEARCH } from '@/pages/youtube/__tests__/utils/topics-fixture'
+import { makeTopic, makeTopicVideo, TOPICS, TOPICS_RESEARCH } from '@/pages/youtube/__tests__/utils/topics-fixture'
 import { TopicsChapter } from '@/pages/youtube/components/chapters/topics/topics-chapter'
 
 function renderChapter() {
@@ -13,6 +13,27 @@ function renderChapter() {
   const listRows = (topicId: string) => [...card(topicId).querySelectorAll('[data-video]')]
   const listVideoIds = (topicId: string) => listRows(topicId).map((row) => row.getAttribute('data-video'))
   return { ...view, card, listRows, listVideoIds }
+}
+
+const INVENTED_LONG_VIDEOS = Array.from({ length: 60 }, (_, position) =>
+  makeTopicVideo(`longo-${position + 1}`, {
+    topicId: 'longo',
+    language: position % 2 === 0 ? 'pt' : 'en',
+    views: 1000 + position,
+    timesChannelMedian: 60 - position,
+    verdict: position < 50 ? 'performed' : 'underperformed',
+  }),
+)
+const INVENTED_LONG_VIDEO_IDS = INVENTED_LONG_VIDEOS.map((video) => video.id)
+
+function renderLongTopic() {
+  const topics = { ...TOPICS, topics: [makeTopic('longo', INVENTED_LONG_VIDEOS)], videos: INVENTED_LONG_VIDEOS }
+  const { container } = render(<TopicsChapter research={{ ...TOPICS_RESEARCH, topics }} />)
+  const card = container.querySelector<HTMLDetailsElement>('#tema-longo')!
+  const listVideoIds = () => [...card.querySelectorAll('[data-video]')].map((row) => row.getAttribute('data-video'))
+  const topic = within(card)
+  const click = (name: string) => userEvent.click(topic.getByRole('button', { name }))
+  return { topic, click, listVideoIds }
 }
 
 function listTopicRows(container: HTMLElement) {
@@ -138,6 +159,59 @@ describe('YouTube topics chapter', () => {
 
     expect(listRows('consent')).toHaveLength(25)
     expect(consent.getByText('25 de 30, na ordem escolhida')).toBeInTheDocument()
+
+    await userEvent.click(consent.getByRole('button', { name: 'ver mais 5' }))
+
+    expect(listRows('consent')).toHaveLength(30)
+  })
+
+  it('reaches every video of a long topic, 25 more at a time, and closes back to 5', async () => {
+    const { topic, click, listVideoIds } = renderLongTopic()
+
+    await click('ver mais 20')
+    await click('ver mais 25')
+
+    expect(listVideoIds()).toHaveLength(50)
+    expect(topic.getByText('50 de 60, na ordem escolhida')).toBeInTheDocument()
+
+    await click('ver mais 10')
+
+    expect(listVideoIds()).toEqual(INVENTED_LONG_VIDEO_IDS)
+    expect(topic.queryByText(/na ordem escolhida/)).not.toBeInTheDocument()
+
+    await click('mostrar menos')
+
+    expect(listVideoIds()).toEqual(INVENTED_LONG_VIDEO_IDS.slice(0, 5))
+  })
+
+  it('keeps the whole list open when the language filter and the order change', async () => {
+    const { topic, click, listVideoIds } = renderLongTopic()
+    await click('ver mais 20')
+    await click('ver mais 25')
+    await click('ver mais 10')
+
+    await click('Português')
+
+    expect(listVideoIds()).toEqual(INVENTED_LONG_VIDEO_IDS.filter((_, position) => position % 2 === 0))
+
+    await click('Português')
+    await userEvent.selectOptions(topic.getByRole('combobox'), 'views')
+
+    expect(listVideoIds()).toEqual([...INVENTED_LONG_VIDEO_IDS].reverse())
+  })
+
+  it('does not shrink the list limit after a filter that leaves few videos', async () => {
+    const { topic, click, listVideoIds } = renderLongTopic()
+
+    await click('Não renderam')
+    await click('ver mais 5')
+
+    expect(listVideoIds()).toHaveLength(10)
+
+    await click('Todos')
+
+    expect(listVideoIds()).toEqual(INVENTED_LONG_VIDEO_IDS.slice(0, 25))
+    expect(topic.getByText('25 de 60, na ordem escolhida')).toBeInTheDocument()
   })
 
   it('explains the rule and the gaps with numbers from the document', () => {

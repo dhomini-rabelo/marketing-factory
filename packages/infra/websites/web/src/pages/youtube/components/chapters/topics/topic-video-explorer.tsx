@@ -7,7 +7,7 @@ import { TopicVideoControls } from '@/pages/youtube/components/chapters/topics/t
 import { TopicVideoRow } from '@/pages/youtube/components/chapters/topics/topic-video-row'
 import {
   COLLAPSED_TOPIC_VIDEOS,
-  EXPANDED_TOPIC_VIDEOS,
+  findNextVideoLimit,
   selectTopicVideos,
   type TopicVerdictFilter,
   type TopicVideoSelection,
@@ -29,11 +29,13 @@ type TopicVideoExplorerProps = {
 
 export function TopicVideoExplorer({ topicName, videos, topicNames }: TopicVideoExplorerProps) {
   const [selection, setSelection] = useState<TopicVideoSelection>({ verdict: 'all', language: 'all', order: 'performance' })
-  const [isExpanded, setIsExpanded] = useState(false)
+  const [videoLimit, setVideoLimit] = useState(COLLAPSED_TOPIC_VIDEOS)
   const selectedVideos = selectTopicVideos(videos, selection)
-  const reachableVideos = selectedVideos.slice(0, EXPANDED_TOPIC_VIDEOS)
-  const visibleVideos = isExpanded ? reachableVideos : reachableVideos.slice(0, COLLAPSED_TOPIC_VIDEOS)
-  const isListCut = isExpanded && selectedVideos.length > EXPANDED_TOPIC_VIDEOS
+  const visibleVideos = selectedVideos.slice(0, videoLimit)
+  const hiddenVideosCount = selectedVideos.length - visibleVideos.length
+  const isFullyOpen = selectedVideos.length > COLLAPSED_TOPIC_VIDEOS && hiddenVideosCount === 0
+  const nextBatchCount = Math.min(findNextVideoLimit(videoLimit), selectedVideos.length) - visibleVideos.length
+  const isListCut = videoLimit > COLLAPSED_TOPIC_VIDEOS && hiddenVideosCount > 0
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
@@ -48,13 +50,13 @@ export function TopicVideoExplorer({ topicName, videos, topicNames }: TopicVideo
         </DataTable>
       )}
       <ShowMoreButton
-        hiddenCount={Math.max(reachableVideos.length - COLLAPSED_TOPIC_VIDEOS, 0)}
-        isExpanded={isExpanded}
-        onClick={() => setIsExpanded((current) => !current)}
+        hiddenCount={isFullyOpen ? selectedVideos.length - COLLAPSED_TOPIC_VIDEOS : nextBatchCount}
+        isExpanded={isFullyOpen}
+        onClick={() => setVideoLimit(isFullyOpen ? COLLAPSED_TOPIC_VIDEOS : findNextVideoLimit)}
       />
       {isListCut && (
         <p className="text-[12px] text-ink-3">
-          {EXPANDED_TOPIC_VIDEOS} de {formatNumber(selectedVideos.length)}, na ordem escolhida
+          {formatNumber(visibleVideos.length)} de {formatNumber(selectedVideos.length)}, na ordem escolhida
         </p>
       )}
     </div>
