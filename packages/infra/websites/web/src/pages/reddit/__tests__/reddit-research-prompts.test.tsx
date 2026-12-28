@@ -98,7 +98,8 @@ describe('Reddit research prompts', () => {
     expect(analysisStep).toHaveAttribute('data-estado', 'blocked')
     expect(analysisStep).toHaveTextContent('Registre a coleta no passo 1 para liberar a análise.')
     expect(within(analysisStep).queryByRole('button')).not.toBeInTheDocument()
-    expect(isBefore(await findPanel(), screen.getByText(/ainda não foi gravada neste projeto/))).toBe(true)
+    const emptyText = screen.getByText(/pesquisa avançada do Reddit/i, { selector: 'p' })
+    expect(isBefore(await findPanel(), emptyText)).toBe(true)
   })
 
   it('should show a partial collection and release the analysis prompt', async () => {
