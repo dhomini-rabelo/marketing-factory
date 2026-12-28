@@ -67,7 +67,8 @@ export function watchConsoleErrors(page: Page): string[] {
 export function findHorizontalOverflows(page: Page): Promise<string[]> {
   return page.evaluate(() => {
     const overflows: string[] = []
-    let element: Element | null = document.querySelector('[aria-label="Partes da pesquisa"]')
+    let element: Element | null = document.querySelector('[aria-label="Capítulos da pesquisa"]')
+    if (!element) throw new Error('Barra de capítulos não encontrada')
 
     while (element) {
       if (element.tagName !== 'NAV' && element.scrollWidth > element.clientWidth) {

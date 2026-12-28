@@ -115,7 +115,7 @@ async function topOf(locator: Locator) {
 }
 
 function chapterMenuOf(page: Page) {
-  return page.getByRole('navigation', { name: 'Partes da pesquisa' })
+  return page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
 }
 
 async function expectChapterOrder(page: Page, names: string[]) {
