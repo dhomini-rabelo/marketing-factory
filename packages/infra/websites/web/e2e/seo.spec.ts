@@ -19,7 +19,7 @@ const COMPETITOR_TAB_NAME = 'Fireflies.ai'
 const NO_IMAGE_KINDS_TAB_NAME = 'tl;dv'
 const STUCK_BAR_MAX_TOP = 1
 
-test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava a rodada pela API, o bloco some e a Visão geral, uma aba e uma janela de detalhe abrem', async ({
+test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava a rodada pela API, o card passa para a Pesquisa avançada e a Visão geral, uma aba e uma janela de detalhe abrem', async ({
   page,
   request,
 }) => {
@@ -83,7 +83,18 @@ test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava
   await expect(tabs.getByRole('button', { name: 'Visão geral' })).toHaveAttribute('aria-pressed', 'true')
   await expect(tabs.getByRole('button')).toHaveCount(SEO_DEMO_COMPETITORS.length + 1)
   await expect(page.getByRole('heading', { name: 'Comparativo dos concorrentes', level: 3 })).toBeVisible()
-  await expect(start).toHaveCount(0)
+  await expect(step).toHaveAttribute('data-estado', 'done')
+  await expect(start.getByText('Não feito')).toHaveCount(0)
+  const roundBox = await measureInPlace(page)
+  await expectPanelAboveBar(page, roundBox, tabs)
+  await page.setViewportSize({ width: 600, height: 900 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  expect(await measureOverflow()).toBe(0)
+  await start.getByText('Ver prompt', { exact: true }).click()
+  await expect(start.locator('details')).toHaveAttribute('open', '')
+  expect(await measureOverflow()).toBe(0)
+  await start.getByText('Ver prompt', { exact: true }).click()
+  await page.setViewportSize(originalViewport)
   await expect(page.getByText('Nenhuma pesquisa avançada de SEO gravada ainda.')).toHaveCount(0)
   await openSeoTab(page, 'Calendário')
   await expect(page.getByText('Ainda não há calendário.')).toBeVisible()

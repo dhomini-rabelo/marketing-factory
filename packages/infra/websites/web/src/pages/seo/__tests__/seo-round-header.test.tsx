@@ -1,11 +1,18 @@
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CompetitorRole } from '@/api/models/competitor'
+import { CompetitorApproval, CompetitorRole } from '@/api/models/competitor'
 import { SeoRoundStatus, SeoTool, type SeoRound, type SeoRoundSummary } from '@/api/models/seo'
 import { API_ROUTES } from '@/api/routes'
+import { API_URL } from '@/core/config'
+import { buildSeoPrompt } from '@/layout/utils/prompts/build-seo-prompt'
+import type { MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-tab'
 
 const PROJECT_ID = 'p1'
+const PANEL_TITLE = 'Status da pesquisa e próximo passo'
+const STEP_TITLE = '1 · Coletar e analisar'
+const NEW_ROUND_NOTE = 'Abre uma rodada nova. Para completar a última, use o comando no aviso dela.'
+const COMPLETE_COMMAND_LABEL = 'Copiar comando para completar'
 
 const summary: SeoRoundSummary = {
   id: 'r1',
@@ -40,14 +47,36 @@ function buildRound(overrides: Partial<SeoRound> = {}): SeoRound {
   }
 }
 
-function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary]) {
+const partialSummary: SeoRoundSummary = { ...summary, status: SeoRoundStatus.PARTIAL }
+
+function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary], routes: MockRoutes = {}, search = '') {
   return renderSeoTab({
     tab: 'pesquisa-avancada',
+    search,
     routes: {
       [`GET ${API_ROUTES.seo.rounds(PROJECT_ID)}`]: { body: { rounds } },
       [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: { body: round },
+      ...routes,
     },
   })
+}
+
+function renderPartialPage(routes: MockRoutes = {}) {
+  return renderPage(buildRound({ status: SeoRoundStatus.PARTIAL, missing: ['Faltante'] }), [partialSummary], routes)
+}
+
+async function findPanel() {
+  return screen.findByRole('region', { name: PANEL_TITLE })
+}
+
+async function findStep() {
+  return within(await findPanel()).findByRole('group', { name: STEP_TITLE })
+}
+
+function expectDoneStep(step: HTMLElement) {
+  expect(step).toHaveAttribute('data-estado', 'done')
+  expect(within(step).queryByText('Próximo passo')).not.toBeInTheDocument()
+  expect(within(step).queryByText(NEW_ROUND_NOTE)).not.toBeInTheDocument()
 }
 
 afterEach(() => {
@@ -55,15 +84,86 @@ afterEach(() => {
 })
 
 describe('SeoRoundHeader', () => {
-  it('keeps the copy prompt button with an open round and has no import button', async () => {
+  it('shows the collection card done above the competitor tabs, with no copy button in the round bar', async () => {
+    renderPage(buildRound())
+
+    const step = await findStep()
+    expectDoneStep(step)
+
+    const tabs = await screen.findByRole('navigation', { name: 'Visão geral ou um concorrente' })
+    expect((await findPanel()).compareDocumentPosition(tabs)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    const bar = document.querySelector<HTMLElement>('[data-secao="barra"]')!
+    expect(within(bar).queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/importar/i)).not.toBeInTheDocument()
+  })
+
+  it('shows the card partial for a partial last round, copying the prompt that opens a new round', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined)
-    const { user } = renderPage(buildRound())
+    const { user } = renderPartialPage()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
-    await user.click(await screen.findByRole('button', { name: 'Copiar prompt' }))
+    const step = await findStep()
+    expect(step).toHaveAttribute('data-estado', 'partial')
+    expect(within(step).queryByText('Próximo passo')).not.toBeInTheDocument()
+    expect(within(step).getByText(NEW_ROUND_NOTE)).toBeInTheDocument()
 
-    expect(writeText.mock.calls[0][0]).toContain(`/projects/${PROJECT_ID}`)
-    expect(screen.queryByText(/importar/i)).not.toBeInTheDocument()
+    await user.click(within(step).getByRole('button', { name: 'Copiar prompt' }))
+
+    expect(writeText).toHaveBeenCalledWith(buildSeoPrompt({ projectId: PROJECT_ID, apiUrl: API_URL }))
+    expect(await screen.findByRole('button', { name: COMPLETE_COMMAND_LABEL })).toBeInTheDocument()
+  })
+
+  it('locks the card while the competitors are not approved, keeping the command to complete the partial round', async () => {
+    renderPartialPage({
+      [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: {
+        body: { approval: CompetitorApproval.PENDING, competitors: [] },
+      },
+    })
+
+    const panel = within(await findPanel())
+
+    expect(panel.getByRole('link', { name: 'Ir para Concorrentes' })).toHaveAttribute(
+      'href',
+      `/projects/${PROJECT_ID}/competitors`,
+    )
+    expect(await screen.findByRole('button', { name: COMPLETE_COMMAND_LABEL })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+  })
+
+  it('follows the last round in the card while an older round is open', async () => {
+    const olderSummary: SeoRoundSummary = { ...summary, isLatest: false }
+    const latestSummary: SeoRoundSummary = { ...partialSummary, id: 'r2', number: 2 }
+    renderPage(
+      buildRound(),
+      [olderSummary, latestSummary],
+      { [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'r1')}`]: { body: buildRound() } },
+      '?round=r1',
+    )
+
+    expect(await screen.findByText('53 páginas lidas')).toBeInTheDocument()
+    expect(await findStep()).toHaveAttribute('data-estado', 'partial')
+  })
+
+  it('keeps the card while the open round is loading', async () => {
+    const api = renderPage(buildRound(), [summary], {
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: () => new Promise<never>(() => {}),
+    })
+
+    expectDoneStep(await findStep())
+    await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.seo.round(PROJECT_ID, 'latest'))).toHaveLength(1))
+    expect(screen.getByText('Carregando a rodada de SEO...')).toBeInTheDocument()
+  })
+
+  it('keeps the card when the open round fails to load', async () => {
+    renderPage(buildRound(), [summary], {
+      [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'latest')}`]: {
+        status: 500,
+        body: { error: { code: 'INTERNAL', message: 'Falhou' } },
+      },
+    })
+
+    expect(await screen.findByText('Não foi possível carregar a rodada.')).toBeInTheDocument()
+    expectDoneStep(await findStep())
   })
 
   it('shows the pages read, the documents received and the agent note of the round', async () => {

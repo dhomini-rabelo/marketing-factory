@@ -9,11 +9,16 @@ import { ResearchStepCard } from '@/layout/components/research/research-step-car
 import { ResearchStepGrid } from '@/layout/components/research/research-step-grid'
 import { ResearchStepInstruction } from '@/layout/components/research/research-step-instruction'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
+import { useSeoRoundsData } from '@/layout/hooks/api/use-seo-rounds-data'
 import { buildSeoPrompt } from '@/layout/utils/prompts/build-seo-prompt'
+import { resolveSeoCollectState } from '@/pages/seo/utils/seo-collect-step'
 
 export function SeoCollectPanel() {
   const { projectId = '' } = useParams()
   const competitorsRequest = useCompetitorsData(projectId)
+  const rounds = useSeoRoundsData(projectId).state.data
+  const state = resolveSeoCollectState(rounds?.find((round) => round.isLatest))
+  const isNextStep = state === 'not-done'
 
   if (competitorsRequest.state.isLoading) return null
 
@@ -28,13 +33,18 @@ export function SeoCollectPanel() {
 
     return (
       <ResearchStepGrid>
-        <ResearchStepCard title="1 · Coletar e analisar" state="not-done" isNextStep>
+        <ResearchStepCard title="1 · Coletar e analisar" state={state} isNextStep={isNextStep}>
           <ResearchStepInstruction>Cole no Claude Code.</ResearchStepInstruction>
+          {state === 'partial' && (
+            <ResearchStepInstruction>
+              Abre uma rodada nova. Para completar a última, use o comando no aviso dela.
+            </ResearchStepInstruction>
+          )}
           <ResearchPromptBox
             promptText={buildSeoPrompt({ projectId, apiUrl: API_URL })}
             promptLabel="Prompt da coleta de SEO"
             copyLabel="Copiar prompt"
-            copyVariant="primary"
+            copyVariant={isNextStep ? 'primary' : 'secondary'}
           >
             <p className="text-xs text-ink-2">Quando o agente terminar, recarregue esta tela para ver a rodada.</p>
           </ResearchPromptBox>
