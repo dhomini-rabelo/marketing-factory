@@ -2,7 +2,22 @@ import { execFile } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
-import { API_URL, createProjectViaApi } from '@e2e/helpers/project-api'
+import {
+  API_URL,
+  approveCompetitorsViaApi,
+  createProjectViaApi,
+  saveCompetitorsViaApi,
+  saveDocumentViaApi,
+} from '@e2e/helpers/project-api'
+import {
+  expectPanelAboveBar,
+  expectPromptCopied,
+  expectResearchLocked,
+  expectStepsStacked,
+  findStep,
+  measureInPlace,
+} from '@e2e/helpers/research-panel'
+import { uniqueName } from '@e2e/helpers/unique-name'
 
 const run = promisify(execFile)
 const HTTP_FOLDER = fileURLToPath(new URL('../../../http/', import.meta.url))
@@ -15,6 +30,10 @@ const ERROR_MESSAGE = 'Não foi possível carregar a pesquisa avançada.'
 const STICKY_BAR_HEIGHT = 48
 const ACTIVATION_OFFSET = 96
 const WHEEL_TO_END = 100_000
+const COMPETITOR_NAMES = ['Oficina Aurora', 'Pedal Certo']
+const COLLECTION_DOCUMENT_TITLE = 'Reddit apendice-coleta'
+const PARTIAL_COLLECTION = 'Coleta parcial do Reddit: 2 buscas inventadas, o teto de páginas acabou'
+const COMPLETE_COLLECTION = 'Coleta completa do Reddit: 5 buscas inventadas'
 
 async function createProjectWithResearch(request: APIRequestContext) {
   const project = await createProjectViaApi(request)
@@ -79,6 +98,26 @@ async function expectSectionUnderBar(section: Locator) {
       return top >= STICKY_BAR_HEIGHT && top <= ACTIVATION_OFFSET
     })
     .toBe(true)
+}
+
+function saveCollection(request: APIRequestContext, projectId: string, description: string) {
+  return saveDocumentViaApi(request, projectId, {
+    title: COLLECTION_DOCUMENT_TITLE,
+    description,
+    body: 'Coleta inventada pelo e2e.',
+  })
+}
+
+function stepsOf(page: Page) {
+  const collectionStep = findStep(page, '1 · Coletar')
+  const analysisStep = findStep(page, '2 · Analisar')
+
+  return {
+    collectionStep,
+    analysisStep,
+    collectionCopy: { step: collectionStep, copyLabel: 'Copiar prompt da coleta', promptLabel: 'Prompt da coleta' },
+    analysisCopy: { step: analysisStep, copyLabel: 'Copiar prompt da análise', promptLabel: 'Prompt da análise' },
+  }
 }
 
 test('entra pela barra lateral, abre a pesquisa avançada e continua na aba ao recarregar', async ({
@@ -231,4 +270,101 @@ test('avisa quando a pesquisa não carrega e recupera ao tentar de novo', async 
   await page.unroute(documentsUrl)
   await page.getByRole('button', { name: 'Tentar de novo' }).click()
   await expect(reportHeading(page)).toBeVisible()
+})
+
+test('passa de bloqueada a completa e copia os dois prompts', async ({ page, request }) => {
+  const project = await createProjectViaApi(request, { name: uniqueName('Oficina') })
+  const promptParts = [project.name, project.id, API_URL, ...COMPETITOR_NAMES]
+  const { collectionStep, analysisStep, collectionCopy, analysisCopy } = stepsOf(page)
+  let emptyPanelBox: Awaited<ReturnType<typeof measureInPlace>>
+
+  await page.goto(redditPath(project.id, 'pesquisa-avancada'))
+
+  await test.step('bloqueada: sem lista de concorrentes e com a lista ainda não aprovada', async () => {
+    await expectResearchLocked(page, project.id)
+
+    await saveCompetitorsViaApi(
+      request,
+      project.id,
+      COMPETITOR_NAMES.map((name) => ({ name, role: 'main' as const })),
+    )
+    await page.reload()
+    await expectResearchLocked(page, project.id)
+  })
+
+  await test.step('sem pesquisa: a coleta é o próximo passo e a análise fica bloqueada', async () => {
+    await approveCompetitorsViaApi(request, project.id)
+    await page.reload()
+
+    await expect(collectionStep).toHaveAttribute('data-estado', 'not-done')
+    await expect(collectionStep).toContainText('Próximo passo')
+    await expect(collectionStep).toContainText('O Reddit pede que programas não leiam o site')
+    await expect(analysisStep).toHaveAttribute('data-estado', 'blocked')
+    await expect(analysisStep.getByRole('button')).toHaveCount(0)
+    await expect(partsBar(page)).toHaveCount(0)
+    await expectPromptCopied(page, collectionCopy, promptParts)
+    emptyPanelBox = await measureInPlace(page)
+  })
+
+  await test.step('coleta parcial: libera a análise sem tirar os cards do lugar', async () => {
+    await saveCollection(request, project.id, PARTIAL_COLLECTION)
+    await page.reload()
+
+    await expect(collectionStep).toHaveAttribute('data-estado', 'partial')
+    await expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
+    await expect(analysisStep).toContainText('Próximo passo')
+    await expectPromptCopied(page, analysisCopy, promptParts)
+    await page.reload()
+    await measureInPlace(page, emptyPanelBox)
+  })
+
+  await test.step('com a pesquisa gravada: os cards ficam acima da barra de partes', async () => {
+    await importResearch(project.id)
+    await page.reload()
+
+    await expect(reportHeading(page)).toBeVisible()
+    await expect(collectionStep).toHaveAttribute('data-estado', 'partial')
+    await expect(analysisStep).toHaveAttribute('data-estado', 'done')
+    await expectPanelAboveBar(page, emptyPanelBox, partsBar(page))
+  })
+
+  await test.step('coleta mais nova que a pesquisa: o passo 2 volta a ser o próximo', async () => {
+    await saveCollection(request, project.id, COMPLETE_COLLECTION)
+    await page.reload()
+
+    await expect(reportHeading(page)).toBeVisible()
+    await expect(collectionStep).toHaveAttribute('data-estado', 'done')
+    await expect(analysisStep).toHaveAttribute('data-estado', 'outdated')
+    await expect(analysisStep).toContainText('Próximo passo')
+    await measureInPlace(page, emptyPanelBox)
+  })
+
+  await test.step('tela estreita: os dois cards empilham sem rolagem lateral', async () => {
+    await page.reload()
+    await expect(reportHeading(page)).toBeVisible()
+    await expectStepsStacked(page)
+  })
+})
+
+test('mostra os dois passos feitos na pesquisa gravada sem coleta', async ({ page, request }) => {
+  const project = await createProjectViaApi(request, { name: uniqueName('Oficina') })
+  await saveCompetitorsViaApi(
+    request,
+    project.id,
+    COMPETITOR_NAMES.map((name) => ({ name, role: 'main' as const })),
+  )
+  await approveCompetitorsViaApi(request, project.id)
+  await importResearch(project.id)
+  const { collectionStep, analysisStep, collectionCopy } = stepsOf(page)
+
+  await openAdvancedResearch(page, project.id)
+
+  await expect(collectionStep).toHaveAttribute('data-estado', 'done')
+  await expect(analysisStep).toHaveAttribute('data-estado', 'done')
+  await expect(collectionStep).not.toContainText('Próximo passo')
+  await expect(analysisStep).not.toContainText('Próximo passo')
+  await expect(collectionStep.getByText('A pesquisa gravada não tem coleta registrada neste app.')).toBeVisible()
+  await expect(collectionStep.getByRole('button', { name: collectionCopy.copyLabel, exact: true })).toBeVisible()
+  await expect(analysisStep.getByRole('button')).toHaveCount(0)
+  await measureInPlace(page)
 })

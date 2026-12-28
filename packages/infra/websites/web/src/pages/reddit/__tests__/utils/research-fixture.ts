@@ -1,8 +1,30 @@
+import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
 import type { Document, DocumentSummary } from '@/api/models/document'
 import { API_ROUTES } from '@/api/routes'
 import type { MockRoutes } from '@/__tests__/utils/mock-api'
 
 export const PROJECT_ID = 'p1'
+export const PROJECT_NAME = 'Horta em Vaso'
+export const COMPETITOR_NAME = 'Semente Clara'
+
+export const APPROVED_COMPETITORS: CompetitorsList = {
+  approval: CompetitorApproval.APPROVED,
+  competitors: [
+    {
+      id: 'semente-clara',
+      name: COMPETITOR_NAME,
+      role: CompetitorRole.MAIN,
+      marketFocus: 'apartamentos',
+      services: 'entrega de mudas',
+      features: 'lembrete de rega',
+      audience: 'quem planta em vaso',
+      rationale: 'disputa o mesmo cliente',
+      url: null,
+      incorrect: false,
+      qualifiedAt: '2026-03-01T12:00:00.000Z',
+    },
+  ],
+}
 
 function buildDocument(slug: string, description: string, lines: string[]): Document {
   return {
@@ -68,6 +90,8 @@ export function toSummary({ slug, title, description, updatedAt }: Document): Do
 export function buildResearchRoutes(documents: Document[] = RESEARCH_DOCUMENTS): MockRoutes {
   return {
     [LIST_ROUTE]: { body: { documents: documents.map(toSummary) } },
+    [`GET ${API_ROUTES.competitors.list(PROJECT_ID)}`]: { body: APPROVED_COMPETITORS },
+    [`GET ${API_ROUTES.projects.detail(PROJECT_ID)}`]: { body: { id: PROJECT_ID, name: PROJECT_NAME } },
     ...Object.fromEntries(documents.map((item) => [detailRoute(item.slug), { body: item }])),
   }
 }

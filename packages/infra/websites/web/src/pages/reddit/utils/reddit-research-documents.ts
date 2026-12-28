@@ -1,7 +1,7 @@
 import type { DocumentSummary } from '@/api/models/document'
 import { isRedditResearchDocument, REDDIT_DOCUMENT_PREFIX } from '@/layout/utils/reddit-research-documents'
 
-const REPORT_SLUG = `${REDDIT_DOCUMENT_PREFIX}relatorio`
+export const REPORT_SLUG = `${REDDIT_DOCUMENT_PREFIX}relatorio`
 const PART_SLUG = new RegExp(`^${REDDIT_DOCUMENT_PREFIX}(0\\d)-`)
 const APPENDIX_PREFIX = `${REDDIT_DOCUMENT_PREFIX}apendice`
 

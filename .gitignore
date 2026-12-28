@@ -159,5 +159,9 @@ test-results
 
 # pesquisa do YouTube: coletas locais, venv e cache do Python
 docs/pesquisa-youtube/coletas/
+# pesquisa do Reddit: coletas locais
+docs/pesquisa-reddit/coletas/
+# pesquisa de Anúncios: coletas locais
+docs/pesquisa-anuncios/coletas/
 .venv/
 __pycache__/
