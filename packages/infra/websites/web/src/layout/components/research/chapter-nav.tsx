@@ -46,7 +46,7 @@ export function ChapterNav({ chapters, gutter = 'narrow', isLinked = false, chil
             {...(isLinked ? { href: `#${chapter.anchor}` } : { type: 'button' as const })}
             aria-current={chapter.anchor === state.currentId ? 'true' : undefined}
             className={cn(
-              'whitespace-nowrap border-y-[3px] border-t-transparent px-2 text-[12.5px] font-semibold',
+              'whitespace-nowrap border-y-[3px] border-t-transparent px-2 text-[12.5px] font-semibold focus-visible:-outline-offset-2',
               chapter.anchor === state.currentId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
               isLinked && 'flex items-center',
             )}
