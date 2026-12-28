@@ -18,6 +18,14 @@ describe('describeFailure', () => {
     expect(describeFailure(error)).toBe(`Falha inesperada (${type}); a mensagem não é mostrada`)
   })
 
+  it.each(['SQLITE_BUSY', 'SQLITE_BUSY_SNAPSHOT'])('says the database is in use on %s', (code) => {
+    const error = Object.assign(new Error('padeiro inventado'), { code })
+
+    expect(describeFailure(error)).toBe(
+      'O banco está em uso por outro processo; nada foi gravado. Feche o app e repita com outro arquivo de backup',
+    )
+  })
+
   it('does not show a thrown value that is not an error', () => {
     expect(describeFailure('padeiro inventado')).toBe('Falha desconhecida')
   })

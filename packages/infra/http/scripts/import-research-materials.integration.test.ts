@@ -342,6 +342,24 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(countByTable(databasePath)).toEqual(tables)
   })
 
+  it('says the database is in use when another process holds the write lock', async () => {
+    const holder = new DatabaseSync(databasePath)
+    holder.exec('BEGIN IMMEDIATE')
+
+    try {
+      const { failed, output } = await write()
+
+      expect(failed).toBe(true)
+      expect(output).toContain('O banco está em uso por outro processo; nada foi gravado')
+      expectNoSecrets(output)
+    } finally {
+      holder.exec('ROLLBACK')
+      holder.close()
+    }
+
+    expect(materials()).toEqual([])
+  })
+
   it('refuses a backup path that already exists', async () => {
     writeFileSync(backupPath, '')
     const hash = hashOf(databasePath)
