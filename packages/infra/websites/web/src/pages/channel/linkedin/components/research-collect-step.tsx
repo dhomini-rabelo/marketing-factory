@@ -1,19 +1,10 @@
 import { ResearchPromptBox } from '@/layout/components/research/research-prompt-box'
-import { ResearchStepCard, type ResearchStepState } from '@/layout/components/research/research-step-card'
+import { ResearchStepCard } from '@/layout/components/research/research-step-card'
 import { ResearchStepInstruction } from '@/layout/components/research/research-step-instruction'
 import { ResearchNameList } from '@/pages/channel/linkedin/components/research-name-list'
-import {
-  formatCollectionDate,
-  type CollectionState,
-  type ResearchStatus,
-} from '@/pages/channel/linkedin/utils/research-status'
+import { formatCollectionDate, type ResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
+import { COLLECTION_CARD_STATES } from '@/pages/channel/linkedin/utils/research-steps'
 import { GROK_PROMPT_PATH } from '@/pages/channel/linkedin/utils/research-texts'
-
-const COLLECTION_CARD_STATES: Record<CollectionState, ResearchStepState> = {
-  'not-done': 'not-done',
-  partial: 'partial',
-  complete: 'done',
-}
 
 type ResearchCollectStepProps = {
   status: ResearchStatus

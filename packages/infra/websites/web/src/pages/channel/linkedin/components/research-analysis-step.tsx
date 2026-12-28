@@ -4,17 +4,12 @@ import { ResearchStepInstruction } from '@/layout/components/research/research-s
 import { ResearchStepWarning } from '@/layout/components/research/research-step-warning'
 import type { AnalysisStatus } from '@/pages/channel/linkedin/utils/analysis-status'
 import type { ResearchStatus } from '@/pages/channel/linkedin/utils/research-status'
+import { buildAnalysisInstruction } from '@/pages/channel/linkedin/utils/research-steps'
 
 type ResearchAnalysisStepProps = {
   status: ResearchStatus
   analysisStatus: AnalysisStatus
   promptText: string
-}
-
-function buildInstruction({ state, label }: AnalysisStatus, hasCollection: boolean): string {
-  if (hasCollection) return 'Cole no Claude Code.'
-  if (state === 'done' || state === 'outdated') return `${label}. Para refazer, colete ao menos um concorrente no passo 1.`
-  return 'Falta coletar ao menos um concorrente no passo 1.'
 }
 
 export function ResearchAnalysisStep({ status, analysisStatus, promptText }: ResearchAnalysisStepProps) {
@@ -26,7 +21,7 @@ export function ResearchAnalysisStep({ status, analysisStatus, promptText }: Res
 
   return (
     <ResearchStepCard title="2 · Analisar" state={isBlocked ? 'blocked' : state} isNextStep={isNextStep}>
-      <ResearchStepInstruction>{buildInstruction(analysisStatus, hasCollection)}</ResearchStepInstruction>
+      <ResearchStepInstruction>{buildAnalysisInstruction(analysisStatus, hasCollection)}</ResearchStepInstruction>
       {isUnavailable && <ResearchStepWarning>{label}</ResearchStepWarning>}
       {hasCollection && (
         <ResearchPromptBox
