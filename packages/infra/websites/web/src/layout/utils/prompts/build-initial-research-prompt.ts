@@ -1,3 +1,4 @@
+import { ADS_COLLECTION_RATIONALE_PREFIX } from '@/layout/utils/ads-research-documents'
 import { ASPECT_KEYS, CHANNEL_KEYS } from '@/layout/utils/competitor-analysis/keys'
 
 type PromptInput = {
@@ -22,6 +23,8 @@ export function buildInitialResearchPrompt({ projectId, apiUrl }: PromptInput): 
     '- Pule os concorrentes marcados. Analise todos os outros, os principais ("main") primeiro e com mais peso na nota do canal que os secundários ("secondary").',
     '- Use só leitura pública: não entre em nenhuma conta, não faça login e não use serviço pago. Onde a leitura pública não alcança, diga isso na justificativa e marque os achados como hipótese.',
     '- Escreva o nome de cada concorrente exatamente como está na lista, para os achados se juntarem ao concorrente certo.',
+    '',
+    `Antes de acionar os agentes auxiliares, leia GET ${projectUrl}/channels/ads. Se a resposta for 200 e "rationale" começar por "${ADS_COLLECTION_RATIONALE_PREFIX}", essa análise veio de uma coleta própria. Mostre ao fundador a data ("collectedAt") e a nota, diga que gravar de novo substitui essa análise sem volta e pergunte se pode substituir. Sem um "sim" claro, não pesquise nem grave "ads" e siga com os outros sete canais. Com o "sim", não comece a nova justificativa por essa frase.`,
     '',
     'Cubra os oito canais, dividindo o trabalho por canal: use um agente auxiliar para cada canal. Chaves dos canais:',
     ...channelLines,

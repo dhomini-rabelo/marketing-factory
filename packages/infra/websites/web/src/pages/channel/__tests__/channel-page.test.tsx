@@ -12,6 +12,7 @@ import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { EmbeddedChannelNotCollected } from '@/pages/channel/components/embedded-channel-not-collected'
 import { ChannelPage } from '@/pages/channel/page'
 
 const PROJECT_ID = 'p1'
@@ -227,6 +228,27 @@ describe('ChannelPage', () => {
 
     expect(await screen.findByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+  })
+
+  it('points to Concorrentes, where the initial research prompt is', async () => {
+    const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
+    renderPage({ [channelRoute('instagram')]: notCollected })
+
+    expect(await screen.findByRole('link', { name: 'Concorrentes' })).toHaveAttribute(
+      'href',
+      `/projects/${PROJECT_ID}/competitors`,
+    )
+    expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
+  })
+
+  it('points to Concorrentes in the embedded notice of a channel not collected', () => {
+    renderWithProviders(<EmbeddedChannelNotCollected projectId={PROJECT_ID} />)
+
+    expect(screen.getByRole('link', { name: 'Concorrentes' })).toHaveAttribute(
+      'href',
+      `/projects/${PROJECT_ID}/competitors`,
+    )
+    expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
   })
 
   it('shows "Canal não encontrado" when the address points to a channel that does not exist', async () => {

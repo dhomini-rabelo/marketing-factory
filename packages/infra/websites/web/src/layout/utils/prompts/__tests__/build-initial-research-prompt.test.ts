@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { ADS_COLLECTION_RATIONALE_PREFIX } from '@/layout/utils/ads-research-documents'
 import { buildInitialResearchPrompt } from '@/layout/utils/prompts/build-initial-research-prompt'
 
 const PROJECT_ID = '3f1c2a9e-7b4d-4e0a-9d51-0c6a8e2b7f14'
@@ -96,6 +97,17 @@ describe('buildInitialResearchPrompt', () => {
     expect(prompt).toContain('só o que tem link (url), trecho (excerpt) e a ferramenta usada (tool)')
     expect(prompt).toContain('O que não tiver os três é "hypothesis"')
     expect(prompt).toContain('Não invente fonte')
+  })
+
+  it('asks to read the saved ads analysis before the helper agents and to replace a collected one only with a yes', () => {
+    const readPosition = prompt.indexOf(`GET ${API_URL}/projects/${PROJECT_ID}/channels/ads`)
+
+    expect(readPosition).toBeGreaterThan(-1)
+    expect(readPosition).toBeLessThan(prompt.indexOf('Cubra os oito canais'))
+    expect(prompt).toContain(`começar por "${ADS_COLLECTION_RATIONALE_PREFIX}"`)
+    expect(prompt).toContain('pergunte se pode substituir')
+    expect(prompt).toContain('Sem um "sim" claro, não pesquise nem grave "ads" e siga com os outros sete canais')
+    expect(prompt).toContain('não comece a nova justificativa por essa frase')
   })
 
   it('asks to save one channel at a time, replacing the previous analysis when run again', () => {
