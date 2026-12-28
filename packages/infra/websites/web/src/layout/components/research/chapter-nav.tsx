@@ -23,6 +23,11 @@ export function ChapterNav({ chapters, gutter = 'narrow', isLinked = false, chil
   const navRef = useCenteredItem(state.currentId)
   const Item = isLinked ? 'a' : 'button'
 
+  function handleClick(event: MouseEvent, anchor: string) {
+    event.preventDefault()
+    scrollToSection(anchor)
+  }
+
   return (
     <div
       className={cn(
@@ -45,10 +50,7 @@ export function ChapterNav({ chapters, gutter = 'narrow', isLinked = false, chil
               chapter.anchor === state.currentId ? 'border-b-brand text-ink' : 'border-b-transparent text-ink-3 hover:text-ink',
               isLinked && 'flex items-center',
             )}
-            onClick={(event: MouseEvent) => {
-              event.preventDefault()
-              scrollToSection(chapter.anchor)
-            }}
+            onClick={(event: MouseEvent) => handleClick(event, chapter.anchor)}
           >
             {chapter.label}
           </Item>
