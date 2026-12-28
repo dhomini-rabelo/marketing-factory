@@ -657,7 +657,7 @@ describe('X prompts', () => {
     },
     {
       search: 'best',
-      direct: 'from:{conta} -is:retweet',
+      direct: 'na aba Destaques: from:{conta} -is:retweet, com início em {start}',
     },
     {
       search: 'person in sequence',
@@ -666,7 +666,7 @@ describe('X prompts', () => {
     },
     {
       search: 'person best',
-      direct: 'from:{pessoa} -is:reply -is:retweet',
+      direct: 'nos 12 meses: from:{pessoa} -is:reply -is:retweet',
     },
   ])('writes the $search search in every prompt', ({ direct }) => {
     EVERY_PROMPT.forEach((prompt) => {
