@@ -1,0 +1,20 @@
+import { isMoreSavedThanLiked, type InsideVideoReading } from '@/pages/tiktok/utils/inside-videos'
+import { joinNames } from '@/pages/tiktok/utils/number-format'
+import { describeViews } from '@/pages/tiktok/utils/post-views'
+import { VIDEO_ORIGINS, ORIGIN_PHRASES } from '@/pages/tiktok/utils/video-origin'
+
+export function describeInsideFinding(videos: InsideVideoReading[]): string {
+  if (videos.length === 0) return 'Nenhum vídeo foi visto por dentro ainda.'
+
+  const counts = VIDEO_ORIGINS.map(
+    (origin) => `${videos.filter((video) => video.origin.origin === origin).length} ${ORIGIN_PHRASES[origin]}`,
+  )
+  const seen = `Vistos por dentro: ${joinNames(counts)}.`
+  const mostSaved = videos.find((video) => isMoreSavedThanLiked(video.inside))
+
+  if (mostSaved === undefined) return seen
+
+  const { saves, likes } = mostSaved.inside
+
+  return `${seen} O de ${mostSaved.item.publisher} foi mais salvo (${describeViews(saves)}) do que curtido (${describeViews(likes)}).`
+}

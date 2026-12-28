@@ -25,7 +25,7 @@ const LinkedinChannelPage = lazy(() =>
   import('@/pages/linkedin/page').then((module) => ({ default: module.LinkedinChannelPage })),
 )
 const TiktokChannelPage = lazy(() =>
-  import('@/pages/channel/tiktok/tiktok-page').then((module) => ({ default: module.TiktokChannelPage })),
+  import('@/pages/tiktok/page').then((module) => ({ default: module.TiktokChannelPage })),
 )
 const YoutubePage = lazy(() => import('@/pages/youtube/page').then((module) => ({ default: module.YoutubePage })))
 const SearchPerformancePage = lazy(() =>

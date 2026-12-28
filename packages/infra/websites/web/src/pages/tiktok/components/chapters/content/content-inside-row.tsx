@@ -1,0 +1,62 @@
+import type { TiktokValue } from '@/api/models/tiktok-round-data'
+import { ABSENCE_CLASSES } from '@/pages/tiktok/components/chapters/content/content-class-names'
+import { ContentInsideDetail } from '@/pages/tiktok/components/chapters/content/content-inside-detail'
+import { describeAccount } from '@/pages/tiktok/utils/describe-account'
+import { quoteOpening } from '@/pages/tiktok/utils/quote-opening'
+import { ExpandableRow } from '@/pages/tiktok/components/expandable-row'
+import { ValueText } from '@/pages/tiktok/components/shared/value-text'
+import { describeFormat } from '@/pages/tiktok/utils/annotated-items'
+import type { InsideVideoReading } from '@/pages/tiktok/utils/inside-videos'
+import { formatDay } from '@/pages/tiktok/utils/number-format'
+import { describeDisclosure, PaidDisclosure } from '@/pages/tiktok/utils/paid-disclosure'
+import { readPostSeconds, toBrazilDay } from '@/pages/tiktok/utils/post-dates'
+import { describeViews } from '@/pages/tiktok/utils/post-views'
+import { isMissing, readListed } from '@/pages/tiktok/utils/round-values'
+
+export function ContentInsideRow({ video }: { video: InsideVideoReading }) {
+  const { inside, post, origin, disclosure, item } = video
+  const numbers: [string, TiktokValue][] = [
+    ['likes', inside.likes],
+    ['saves', inside.saves],
+    ['comments', inside.comments],
+  ]
+
+  return (
+    <ExpandableRow
+      label={`Ficha de ${item.publisher}: ${item.opening || quoteOpening(item.opening)}`}
+      cells={[
+        <div className="grid gap-0.5 break-words">
+          <a
+            href={post.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-bold text-brand"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {describeAccount(post.account)}
+          </a>
+          <span className="text-[11.5px] text-ink-3">
+            {origin.country ?? <span className={ABSENCE_CLASSES}>país não confirmado</span>}
+          </span>
+          <span className="text-[11.5px] text-ink-3">{formatDay(toBrazilDay(readPostSeconds(post.videoId)))}</span>
+        </div>,
+        <div className="grid gap-0.5 leading-snug">
+          <p className={item.opening ? 'font-bold' : ABSENCE_CLASSES}>{quoteOpening(item.opening)}</p>
+          <p className="text-[11.5px] text-ink-3">
+            {describeFormat(item)} · {readListed(item.sheet.speaker)}
+          </p>
+        </div>,
+        <span className={disclosure.status === PaidDisclosure.NOT_CHECKED ? ABSENCE_CLASSES : undefined}>
+          {describeDisclosure(disclosure)}
+        </span>,
+        ...numbers.map(([name, value]) => (
+          <span key={name} className="tabular-nums">
+            <ValueText value={isMissing(value) ? value : describeViews(value)} fallback="sem dado" />
+          </span>
+        )),
+      ]}
+    >
+      <ContentInsideDetail video={video} />
+    </ExpandableRow>
+  )
+}

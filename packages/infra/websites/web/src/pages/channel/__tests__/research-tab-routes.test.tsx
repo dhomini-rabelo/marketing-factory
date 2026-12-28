@@ -79,7 +79,7 @@ describe.each([
 
     beforeAll(async () => {
       await import('@/pages/x/page')
-      await import('@/pages/channel/tiktok/tiktok-page')
+      await import('@/pages/tiktok/page')
       await import('@/pages/linkedin/page')
     })
 

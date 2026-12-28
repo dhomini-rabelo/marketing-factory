@@ -1,0 +1,137 @@
+import {
+  TiktokMarket,
+  TiktokStatementKind,
+  type TiktokInsideVideo,
+  type TiktokPagesStudy,
+  type TiktokPost,
+  type TiktokRoundData,
+  type TiktokValue,
+} from '@/api/models/tiktok-round-data'
+import type { AnnotatedItem } from '@/pages/tiktok/utils/annotated-items'
+import { readTiktokPages } from '@/pages/tiktok/utils/brand-readings'
+import { describeAccount } from '@/pages/tiktok/utils/describe-account'
+import { findPageReadDay } from '@/pages/tiktok/utils/page-read-day'
+import { readPaidDisclosure, type DisclosureReading } from '@/pages/tiktok/utils/paid-disclosure'
+import { toCalendarDate } from '@/pages/tiktok/utils/post-dates'
+import { readViews } from '@/pages/tiktok/utils/post-views'
+import { isMissing } from '@/pages/tiktok/utils/round-values'
+import { readVideoOrigin, VideoOrigin, type OriginReading } from '@/pages/tiktok/utils/video-origin'
+
+export type SheetItem = Omit<AnnotatedItem, 'market'>
+
+export type InsideVideoReading = {
+  inside: TiktokInsideVideo
+  post: TiktokPost
+  origin: OriginReading
+  disclosure: DisclosureReading
+  item: SheetItem
+}
+
+const SHORT_NUMBER = /(?:[.,](\d+))?\s*(k|mil|m|mi)$/i
+const THOUSAND_SUFFIXES = ['k', 'mil']
+
+const MARKET_ORIGINS: Record<TiktokMarket, VideoOrigin> = {
+  [TiktokMarket.BRAZIL]: VideoOrigin.BRAZIL,
+  [TiktokMarket.ABROAD]: VideoOrigin.ABROAD,
+}
+
+function listFirstSightings(insideVideos: TiktokInsideVideo[]): TiktokInsideVideo[] {
+  const sightings = new Map<string, TiktokInsideVideo>()
+
+  for (const inside of [...insideVideos].sort((left, right) => left.item - right.item)) {
+    if (!sightings.has(inside.videoId)) sightings.set(inside.videoId, inside)
+  }
+
+  return [...sightings.values()]
+}
+
+function buildItem(input: { inside: TiktokInsideVideo; post: TiktokPost; readDay: number }): SheetItem {
+  const { inside, post, readDay } = input
+
+  return {
+    id: `inside-${inside.item}`,
+    source: 'video',
+    publisher: describeAccount(post.account),
+    opening: inside.opening,
+    callToAction: inside.callToAction,
+    sheet: inside.sheet,
+    views: post.views,
+    likes: null,
+    clickRank: null,
+    evidence: {
+      origin: 'annotation',
+      kind: TiktokStatementKind.FACT,
+      tool: 'TikTok',
+      queryNumber: inside.item,
+      collectedAt: toCalendarDate(readDay),
+      url: post.url,
+      example: false,
+    },
+  }
+}
+
+function readInsideVideo(study: TiktokPagesStudy, inside: TiktokInsideVideo): InsideVideoReading | null {
+  const post = study.posts.find((candidate) => candidate.videoId === inside.videoId)
+  const readDay = findPageReadDay(study.pages, inside.item)
+
+  if (post === undefined || readDay === null) return null
+
+  return {
+    inside,
+    post,
+    origin: readVideoOrigin(study, inside.videoId),
+    disclosure: readPaidDisclosure(study, post),
+    item: buildItem({ inside, post, readDay }),
+  }
+}
+
+function readAmount(value: TiktokValue): number | null {
+  return readViews(value)?.amount ?? null
+}
+
+export function listInsideVideos(study: TiktokPagesStudy): InsideVideoReading[] {
+  return listFirstSightings(study.insideVideos)
+    .flatMap((inside) => readInsideVideo(study, inside) ?? [])
+    .sort((left, right) => (readAmount(right.inside.saves) ?? -1) - (readAmount(left.inside.saves) ?? -1))
+}
+
+function listInsideVideosOfRound(data: TiktokRoundData): InsideVideoReading[] {
+  const study = readTiktokPages(data)
+
+  return study === null ? [] : listInsideVideos(study)
+}
+
+export function listInsideItems(data: TiktokRoundData, market: TiktokMarket): AnnotatedItem[] {
+  return listInsideVideosOfRound(data)
+    .filter((reading) => reading.origin.origin === MARKET_ORIGINS[market])
+    .map((reading) => ({ ...reading.item, market }))
+}
+
+export function countUnconfirmedInside(data: TiktokRoundData): number {
+  return listInsideVideosOfRound(data).filter((reading) => reading.origin.origin === VideoOrigin.UNCONFIRMED).length
+}
+
+function readShortStep(value: TiktokValue): number {
+  if (isMissing(value)) return 0
+
+  const short = SHORT_NUMBER.exec(value.trim())
+
+  if (short === null) return 0
+
+  const [, decimals = '', suffix] = short
+  const unit = THOUSAND_SUFFIXES.includes(suffix.toLowerCase()) ? 1000 : 1_000_000
+
+  return unit / 10 ** decimals.length
+}
+
+export function isMoreSavedThanLiked(inside: TiktokInsideVideo): boolean {
+  const saves = readViews(inside.saves)
+  const likes = readViews(inside.likes)
+
+  if (saves === null || likes === null) return false
+
+  const difference = saves.amount - likes.amount
+  const hidden = saves.isRounded === likes.isRounded ? 0 : readShortStep(inside.saves) + readShortStep(inside.likes)
+
+  return difference > 0 && difference >= hidden
+}

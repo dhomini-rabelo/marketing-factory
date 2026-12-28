@@ -1,0 +1,62 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { describe, expect, it, vi } from 'vitest'
+import { ScriptBlockTable } from '@/pages/tiktok/components/script-block-table'
+import { StartOffer } from '@/pages/tiktok/components/start-offer'
+import {
+  buildBlockScript,
+  buildBlockSheets,
+  FIRST_RESEARCH_SCRIPT,
+} from '@/pages/tiktok/utils/build-research-script'
+import { SCRIPT_BLOCKS } from '@/pages/tiktok/utils/script-blocks'
+
+function renderWithClipboard(ui: Parameters<typeof render>[0]) {
+  const user = userEvent.setup()
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText')
+  render(ui)
+
+  return { user, writeText }
+}
+
+describe('StartOffer', () => {
+  it('says which category the script was written for and leaves the copy to the script below', () => {
+    render(<StartOffer />)
+
+    expect(screen.getByText('Roteiro feito para a categoria de reuniões.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('ScriptBlockTable', () => {
+  it('numbers the queries from 1 to 33 across the blocks', () => {
+    render(SCRIPT_BLOCKS.map((block) => <ScriptBlockTable key={block.id} block={block} script={FIRST_RESEARCH_SCRIPT} />))
+
+    const numbers = screen
+      .getAllByRole('button', { name: /^Modelo da consulta/ })
+      .map((button) => Number(button.closest('tr')?.firstElementChild?.textContent))
+
+    expect(numbers).toEqual(Array.from({ length: 33 }, (_, index) => index + 1))
+  })
+
+  it('opens a query with its second word, what to write down and the sheets of the block', async () => {
+    const block = SCRIPT_BLOCKS[0]!
+    const query = block.queries[0]!
+    const { user } = renderWithClipboard(<ScriptBlockTable block={block} script={FIRST_RESEARCH_SCRIPT} />)
+
+    await user.click(screen.getByRole('button', { name: `Modelo da consulta ${query.number} de ${block.title}` }))
+
+    const detail = within(screen.getByRole('table')).getByText(/Modelo para preencher/).closest('td')!
+    expect(detail).toHaveTextContent(query.fallbackWord!)
+    expect(detail).toHaveTextContent(query.note)
+    expect(detail.querySelector('pre')?.textContent).toBe(buildBlockSheets(block))
+  })
+
+  it('copies the queries of its block', async () => {
+    const block = SCRIPT_BLOCKS[1]!
+    const { user, writeText } = renderWithClipboard(<ScriptBlockTable block={block} script={FIRST_RESEARCH_SCRIPT} />)
+
+    await user.click(screen.getByRole('button', { name: `Copiar o bloco ${block.title}` }))
+
+    expect(writeText).toHaveBeenCalledWith(buildBlockScript(block))
+  })
+})
