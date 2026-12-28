@@ -155,7 +155,10 @@ test('grava cinco canais pela API e mostra a barra por nota, com a marca parcial
   )
 
   await sidebar.getByRole('link', { name: /8\s*X\s*parcial sem login/ }).click()
+  await expect(page).toHaveURL(`${channelHref(project.id, 'x')}/pesquisa-avancada`)
+  await page.getByRole('navigation', { name: 'Abas do X' }).getByRole('link', { name: 'Pesquisa inicial' }).click()
   await expect(page.getByRole('note')).toContainText('Parcial sem login')
+  await expect(page.getByLabel('Nota 8 de 10')).toBeVisible()
 })
 
 test('grava um achado por aspecto pela API e mostra os cinco blocos na ordem fixa', async ({ page, request }) => {

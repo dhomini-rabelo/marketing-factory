@@ -7,7 +7,7 @@ import {
   measureResearchPanel,
   PROMPT_PANEL_TITLE,
 } from '@e2e/helpers/research-panel'
-import { API_URL, createProjectViaApi, saveCompetitorsViaApi } from '@e2e/helpers/project-api'
+import { API_URL, createProjectViaApi, saveChannelViaApi, saveCompetitorsViaApi } from '@e2e/helpers/project-api'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
   createXProjectViaApi,
@@ -130,6 +130,35 @@ test('o card da etapa fica no mesmo lugar com e sem rodada', async ({ page, requ
   await openXChannel(page, complete.projectId)
   await expect(navOf(page)).toBeVisible()
   await expectPanelAboveBar(page, emptyBox, navOf(page))
+})
+
+test('com rodada gravada a pesquisa inicial aparece só na aba dela, com o link da hipótese', async ({
+  page,
+  request,
+}) => {
+  const rationale = 'Justificativa inventada para a nota do X'
+  const statement = 'Achado inventado sobre os assuntos do X'
+  const url = 'https://example.com/achado-inventado'
+  const projectId = await createXProjectViaApi()
+  await saveXCompetitorViaApi(request, await createXRoundViaApi(request, projectId, 'grok-bot'), 0)
+  await saveChannelViaApi(request, projectId, 'x', {
+    score: 6,
+    rationale,
+    bestContent: { type: 'Vídeo curto', evidence: 'Evidência inventada', basis: 'fact' },
+    findings: [{ competitor: PILOT_NAME, aspect: 'topic', kind: 'hypothesis', statement, url }],
+  })
+
+  await openXChannel(page, projectId)
+  await expect(page).toHaveURL(`/projects/${projectId}/channels/x/pesquisa-avancada`)
+  await expect(navOf(page)).toBeVisible()
+  await expect(page.getByText(rationale)).toHaveCount(0)
+
+  await page.getByRole('navigation', { name: 'Abas do X' }).getByRole('link', { name: 'Pesquisa inicial' }).click()
+
+  await expect(page.getByText(rationale)).toBeVisible()
+  const finding = page.getByRole('listitem').filter({ hasText: statement })
+  await expect(finding.getByText('Hipótese', { exact: true })).toBeVisible()
+  await expect(finding.getByRole('link', { name: url })).toHaveAttribute('href', url)
 })
 
 test('sem a lista aprovada o card não oferece prompt', async ({ page, request }) => {

@@ -4,6 +4,7 @@ import type { XIndicators, XRound, XRoundSummary } from '@/api/models/x'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import type { ResearchPageTabSlug } from '@/layout/utils/research/research-page-tabs'
 import { COMPETITOR_NAMES } from '@/pages/x/__tests__/x-util-fixtures'
 import { XPage } from '@/pages/x/page'
 
@@ -33,11 +34,15 @@ export function buildRoundRoutes(round: XRound, indicators = buildIndicators()):
   }
 }
 
-export function renderXRoutes(routes: MockRoutes, search = '') {
+export function renderXRoutes(
+  routes: MockRoutes,
+  search = '',
+  tab: ResearchPageTabSlug = 'pesquisa-avancada',
+) {
   const api = mockApi({ [competitorsRoute]: { body: buildCompetitorsList() }, ...routes })
   const view = renderWithProviders(<XPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/x${search}`,
-    routePath: '/projects/:projectId/channels/x',
+    initialEntry: `/projects/${PROJECT_ID}/channels/x/${tab}${search}`,
+    routePath: '/projects/:projectId/channels/x/:tab?',
   })
   const writeText = vi.fn().mockResolvedValue(undefined)
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })

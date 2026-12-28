@@ -35,7 +35,7 @@ export const router = createBrowserRouter([
       { path: '/projects/:projectId', element: <ProjectHomePage /> },
       { path: '/projects/:projectId/channels/seo/:tab?', element: <SeoPage /> },
       { path: '/projects/:projectId/channels/youtube/:tab?', element: <YoutubePage /> },
-      { path: '/projects/:projectId/channels/x', element: <XPage /> },
+      { path: '/projects/:projectId/channels/x/:tab?', element: <XPage /> },
       { path: '/projects/:projectId/channels/instagram/:tab?', element: <InstagramPage /> },
       { path: '/projects/:projectId/channels/instagram/brands/:competitorId', element: <InstagramBrandPage /> },
       { path: '/projects/:projectId/channels/:channel', element: <ChannelPage /> },

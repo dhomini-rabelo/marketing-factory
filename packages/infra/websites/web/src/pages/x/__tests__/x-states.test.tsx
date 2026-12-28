@@ -65,6 +65,22 @@ const olderComplete = buildCompleteRound({
   createdAt: '2026-06-02T12:00:00.000Z',
 })
 
+const RATIONALE = 'Três concorrentes postam toda semana.'
+const HYPOTHESIS_STATEMENT = 'Achado inventado sobre os assuntos do X'
+const HYPOTHESIS_URL = 'https://example.com/achado-inventado'
+
+const initialResearch = {
+  channel: 'x',
+  partial: true,
+  score: 6,
+  rationale: RATIONALE,
+  bestContent: { type: 'Vídeo curto', evidence: 'Mais respostas.', basis: 'fact' },
+  findings: [
+    { competitor: PILOT, aspect: 'topic', kind: 'hypothesis', statement: HYPOTHESIS_STATEMENT, url: HYPOTHESIS_URL },
+  ],
+  collectedAt: '2026-03-15T12:00:00.000Z',
+}
+
 function getSection(name: 'avisos' | 'barra' | 'faixa'): HTMLElement {
   const section = document.querySelector<HTMLElement>(`[data-secao="${name}"]`)
 
@@ -233,25 +249,78 @@ describe('XPage without a round', () => {
     expect(screen.queryByRole('button', { name: 'Começar nova coleta' })).not.toBeInTheDocument()
   })
 
-  it('keeps the old synthesis of the channel below the card', async () => {
-    renderXRoutes({
+  it('shows the initial research only in its tab', async () => {
+    const { user } = renderXRoutes({
       [roundsRoute]: { body: { rounds: [] } },
-      [channelRoute]: {
-        body: {
-          channel: 'x',
-          partial: true,
-          score: 6,
-          rationale: 'Três concorrentes postam toda semana.',
-          bestContent: { type: 'Vídeo curto', evidence: 'Mais respostas.', basis: 'fact' },
-          findings: [],
-          collectedAt: '2026-03-15T12:00:00.000Z',
-        },
-      },
+      [channelRoute]: { body: initialResearch },
     })
 
-    expect(await screen.findByText('Três concorrentes postam toda semana.')).toBeInTheDocument()
+    expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
+    expect(await findCard()).toBeInTheDocument()
+    expect(screen.queryByText(RATIONALE)).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Pesquisa inicial' }))
+
+    expect(await screen.findByText(RATIONALE)).toBeInTheDocument()
     expect(screen.getByText(/^Parcial sem login/)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(queryCard()).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+  })
+
+  it('shows the initial research with its hypothesis link while a round is saved', async () => {
+    const round = buildPilotRound()
+
+    renderXRoutes(
+      {
+        ...buildRoundRoutes(round),
+        [roundsRoute]: { body: { collectionFormat: 2, rounds: [round] } },
+        [channelRoute]: { body: initialResearch },
+      },
+      '',
+      'pesquisa-inicial',
+    )
+
+    const finding = (await screen.findByText(HYPOTHESIS_STATEMENT)).closest('li') as HTMLLIElement
+
+    expect(within(finding).getByText('Hipótese')).toBeInTheDocument()
+    expect(within(finding).getByRole('link', { name: HYPOTHESIS_URL })).toHaveAttribute('href', HYPOTHESIS_URL)
+  })
+
+  it('reopens the same round after a visit to the initial research', async () => {
+    const newer = buildCompleteRound()
+    const { user } = renderXRoutes(
+      {
+        ...buildRoundRoutes(newer),
+        ...buildRoundRoutes(olderComplete),
+        [roundsRoute]: { body: { collectionFormat: 2, rounds: [newer, olderComplete] } },
+        [channelRoute]: { body: initialResearch },
+      },
+      '?round=round-0',
+    )
+    const picker = await screen.findByRole('combobox', { name: 'Rodada' })
+    expect(picker).toHaveValue('round-0')
+
+    await user.click(screen.getByRole('link', { name: 'Pesquisa inicial' }))
+    expect(await screen.findByText(RATIONALE)).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Pesquisa avançada' }))
+
+    expect(await screen.findByRole('combobox', { name: 'Rodada' })).toHaveValue('round-0')
+  })
+
+  it('shows the same path above both tabs', async () => {
+    const { user } = renderXRoutes({
+      ...noRounds,
+      [channelRoute]: { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } },
+    })
+
+    expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
+    expect(screen.getByText('Redes sociais / X')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('link', { name: 'Pesquisa inicial' }))
+
+    expect(await screen.findByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+    expect(screen.getByText('Redes sociais / X')).toBeInTheDocument()
   })
 
   it('says that the round does not exist and opens the latest one', async () => {

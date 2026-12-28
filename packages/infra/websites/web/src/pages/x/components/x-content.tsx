@@ -19,9 +19,7 @@ export function XContent() {
 
   return (
     <>
-      <div className="mt-4">
-        <XCollectPanel />
-      </div>
+      <XCollectPanel />
       <XRoundContent rounds={roundsRequest.state.data ?? []} />
     </>
   )
