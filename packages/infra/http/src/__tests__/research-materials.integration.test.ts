@@ -254,6 +254,11 @@ describe('research material routes', () => {
       }),
       'items[1].data.segments',
     ],
+    [
+      'a comment text that is too long',
+      makeComments([makeComment({ text: 'a'.repeat(20001) })]),
+      'items[1].data.comments[0].text',
+    ],
   ])('refuses %s and saves nothing of the batch', async (_, item, field) => {
     const response = await save<ErrorBody>([makeVideo({ itemKey: 'valid' }), item])
 
@@ -268,6 +273,12 @@ describe('research material routes', () => {
       title: 'a'.repeat(500),
       data: { details: [{ label: 'resultado', value: 'a'.repeat(20000) }] },
     })
+
+    expect((await save([item])).status).toBe(200)
+  })
+
+  it('accepts a comment text at its limit', async () => {
+    const item = makeComments([makeComment({ text: 'a'.repeat(20000) })])
 
     expect((await save([item])).status).toBe(200)
   })

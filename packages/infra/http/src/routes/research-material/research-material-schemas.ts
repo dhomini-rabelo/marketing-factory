@@ -3,24 +3,26 @@ import { ResearchMaterialKind, ResearchName } from '@domain/competitor-analysis'
 import { count, day, listOf, shortText, webUrl } from '@infra/http/routes/research/research-fields'
 import {
   MAXIMUM_BATCH_ITEMS,
+  MAXIMUM_COMMENT_TEXT_LENGTH,
   MAXIMUM_DETAIL_LENGTH,
   MAXIMUM_DETAILS,
   MAXIMUM_ENTRIES,
-  MAXIMUM_ENTRY_TEXT_LENGTH,
+  MAXIMUM_SEGMENT_TEXT_LENGTH,
   MAXIMUM_TITLE_LENGTH,
 } from '@infra/http/routes/research-material/utils/research-material-limits'
-
-const entryText = z.string().max(MAXIMUM_ENTRY_TEXT_LENGTH)
 
 const transcriptDataSchema = z.strictObject({
   language: shortText.nullable(),
   origin: shortText.nullable(),
-  segments: listOf(z.strictObject({ startSeconds: z.number().min(0), text: entryText }), MAXIMUM_ENTRIES),
+  segments: listOf(
+    z.strictObject({ startSeconds: z.number().min(0), text: z.string().max(MAXIMUM_SEGMENT_TEXT_LENGTH) }),
+    MAXIMUM_ENTRIES,
+  ),
 })
 
 const commentSchema = z.strictObject({
   position: count,
-  text: entryText,
+  text: z.string().max(MAXIMUM_COMMENT_TEXT_LENGTH),
   likes: count.nullable(),
   isReply: z.boolean(),
   isFromChannelOwner: z.boolean(),
