@@ -28,6 +28,24 @@ const TABLES: Record<string, string> = {
     'video_id, n, marca, natureza, grupo, idioma, resumo, texto, likes, sobre_o_video',
 }
 
+const MATERIAL_TABLES: Record<string, string> = {
+  buscas: 'id, termo, idioma, filtro, grupo, marca, n_resultados, em',
+  resultados_busca:
+    'busca_id, posicao, tipo, video_id, canal_id, canal, titulo, descricao, views, duracao, publicado_aprox, verificado, inscritos',
+  videos:
+    'video_id, canal_id, canal, titulo, descricao, publicado, duracao, views, likes, n_comentarios, inscritos, tags, capitulos, categoria, idioma, mais_repetido, coletado_em',
+  videos_do_canal: 'canal_id, posicao, video_id, titulo, views, duracao, publicado_aprox',
+  canais:
+    'chave, canal_id, handle, nome, verificado, inscritos, views_totais, n_videos, pais, entrou_em, links, descricao, inscritos_texto, sobre_ok, coletado_em',
+  class_canais: 'canal_id, tipo_criador, nicho, adequacao_projeto',
+  descartes: 'video_id, titulo, motivo',
+  videos_fora_do_assunto: 'video_id, motivo',
+  video_temas: 'video_id, tema, oficial',
+  selecao: 'tipo, chave, ordem, motivo',
+}
+
+export type FixtureMaterial = Record<string, Record<string, string | number | null>[]>
+
 export type FixtureComment = { videoId: string; position: number; text: string; likes: number }
 
 export type FixtureCollection = { brandKeys: string[]; channelKeys: string[]; requestedAt: string[] }
@@ -42,11 +60,12 @@ export function createResearchSource(
   path: string,
   comments: FixtureComment[],
   { brandKeys, channelKeys, requestedAt }: FixtureCollection = EXAMPLE_COLLECTION,
+  material?: FixtureMaterial,
 ) {
   const [mainBrand] = brandKeys
   const database = new DatabaseSync(path)
 
-  for (const [table, columns] of Object.entries(TABLES)) {
+  for (const [table, columns] of Object.entries({ ...TABLES, ...(material && MATERIAL_TABLES) })) {
     database.exec(`CREATE TABLE ${table} (${columns})`)
   }
 
@@ -62,7 +81,7 @@ export function createResearchSource(
     insert('requisicoes', [moment])
   }
 
-  insert('buscas', [1])
+  database.exec('INSERT INTO buscas (id) VALUES (1)')
   insert('sugestoes', ['pt-BR', 'gravar reuniao', 1, 'gravar reuniao no meet'])
   insert('class_videos', [videoId, 'transcricao', 'Aula pratica de gravacao: elogia e critica'])
   insert('v_r_base', [
@@ -102,6 +121,17 @@ export function createResearchSource(
       comment.videoId, comment.position, mainBrand, 'pergunta', 'outros', 'pt', 'pergunta se e gratis por mes',
       comment.text, comment.likes, 0,
     ])
+  }
+
+  for (const [table, rows] of Object.entries(material ?? {})) {
+    for (const row of rows) {
+      const columns = Object.keys(row)
+      const placeholders = columns.map(() => '?').join(', ')
+
+      database
+        .prepare(`INSERT INTO ${table} (${columns.join(', ')}) VALUES (${placeholders})`)
+        .run(...Object.values(row))
+    }
   }
 
   database.close()
