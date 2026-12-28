@@ -30,7 +30,11 @@ export function XRoundContent({ rounds }: XRoundContentProps) {
   }
 
   if (roundRequest.state.isError) {
-    return <XError onRetry={handleRetry} />
+    return (
+      <div className="mt-6">
+        <XError onRetry={handleRetry} />
+      </div>
+    )
   }
 
   if (!summary) {
@@ -38,7 +42,11 @@ export function XRoundContent({ rounds }: XRoundContentProps) {
   }
 
   if (!round || indicatorsRequest.state.isLoading) {
-    return <XLoading />
+    return (
+      <div className="mt-4">
+        <XLoading />
+      </div>
+    )
   }
 
   const value = {

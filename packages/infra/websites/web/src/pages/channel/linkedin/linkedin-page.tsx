@@ -38,7 +38,13 @@ export function LinkedinChannelPage() {
   const analysisRequest = useLinkedinAnalysisData({ projectId, enabled: true })
   const { data: analysis, isLoading, isError, error } = channelRequest.state
 
-  if (isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) return <ChannelLoading />
+  if (isLoading || competitorsRequest.state.isLoading || fullRequest.state.isLoading) {
+    return (
+      <div className="px-9 pb-10 pt-7">
+        <ChannelLoading />
+      </div>
+    )
+  }
 
   const approved = competitorsRequest.state.data?.competitors ?? []
   const statusPanel = (
@@ -55,10 +61,20 @@ export function LinkedinChannelPage() {
     const code = error instanceof ApiError ? error.code : null
     if (code === CHANNEL_NOT_FOUND_CODE) return <ChannelNotFound />
     if (code === ANALYSIS_NOT_FOUND_CODE) return <LinkedinNotCollected channelName={CHANNEL_NAME} projectId={projectId} statusPanel={statusPanel} />
-    return <ChannelError onRetry={() => channelRequest.actions.refetch()} />
+    return (
+      <div className="px-9 pb-10 pt-7">
+        <ChannelError onRetry={() => channelRequest.actions.refetch()} />
+      </div>
+    )
   }
 
-  if (!analysis) return <ChannelLoading />
+  if (!analysis) {
+    return (
+      <div className="px-9 pb-10 pt-7">
+        <ChannelLoading />
+      </div>
+    )
+  }
 
   const findingsByAspect = groupFindingsByAspect(analysis.findings, approved)
   const entries = buildCompetitorEntries(approved, fullRequest.state.competitors)

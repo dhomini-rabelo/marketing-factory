@@ -1,9 +1,6 @@
-import { useState } from 'react'
-import { flushSync } from 'react-dom'
 import { useParams } from 'react-router'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 import { useTiktokRoundsData } from '@/layout/hooks/api/use-tiktok-rounds-data'
-import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { cn } from '@/layout/utils/styles'
 import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { RoundContent } from '@/pages/channel/tiktok/components/round/round-content'
@@ -17,7 +14,7 @@ import { TiktokPageContent } from '@/pages/channel/tiktok/components/tiktok-page
 import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 import { useChapterParts } from '@/pages/channel/tiktok/hooks/use-chapter-parts'
 import { useOpenRound } from '@/pages/channel/tiktok/hooks/use-open-round'
-import { SCRIPT_ID } from '@/pages/channel/tiktok/utils/page-parts'
+import { useTiktokScript } from '@/pages/channel/tiktok/hooks/use-tiktok-script'
 
 export function TiktokAdvancedResearch() {
   const { projectId = '' } = useParams()
@@ -25,19 +22,14 @@ export function TiktokAdvancedResearch() {
   const roundsRequest = useTiktokRoundsData(projectId)
   const { state: chapters } = useChapterParts(projectId, roundsRequest.state.data ?? [])
   const { round: openRound } = useOpenRound(projectId, roundsRequest.state.data ?? []).state
-  const [isScriptOpen, setIsScriptOpen] = useState(false)
-
-  function handleOpenScript() {
-    flushSync(() => setIsScriptOpen(true))
-    scrollToSection(SCRIPT_ID)
-  }
-
-  function handleToggleScript() {
-    setIsScriptOpen(!isScriptOpen)
-  }
+  const { state: script, actions: scriptActions } = useTiktokScript()
 
   if (!competitorsRequest.state.isFetched || !roundsRequest.state.isFetched) {
-    return <ChannelLoading />
+    return (
+      <TiktokFrame>
+        <ChannelLoading />
+      </TiktokFrame>
+    )
   }
 
   const rounds = roundsRequest.state.data
@@ -60,7 +52,7 @@ export function TiktokAdvancedResearch() {
   return (
     <TiktokFrame>
       <div className={cn(hasRounds && 'pb-5')}>
-        <TiktokResearchSteps hasRounds={hasRounds} openRound={openRound} onOpenScript={handleOpenScript} />
+        <TiktokResearchSteps hasRounds={hasRounds} openRound={openRound} onOpenScript={scriptActions.open} />
       </div>
       {hasRounds && (
         <TopNav items={chapters.parts}>
@@ -70,11 +62,11 @@ export function TiktokAdvancedResearch() {
       <TiktokPageContent>
         {hasRounds ? (
           <>
-            {openRound && <RoundScripts data={openRound.data} isOpen={isScriptOpen} onToggle={handleToggleScript} />}
+            {openRound && <RoundScripts data={openRound.data} isOpen={script.isOpen} onToggle={scriptActions.toggle} />}
             <RoundContent rounds={rounds} />
           </>
         ) : (
-          <StartContent isScriptOpen={isScriptOpen} onToggleScript={handleToggleScript} />
+          <StartContent isScriptOpen={script.isOpen} onToggleScript={scriptActions.toggle} />
         )}
       </TiktokPageContent>
     </TiktokFrame>

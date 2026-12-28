@@ -4,7 +4,7 @@ type XErrorProps = {
 
 export function XError({ onRetry }: XErrorProps) {
   return (
-    <div role="alert" className="mt-6">
+    <div role="alert">
       <p className="font-semibold text-attention">Não foi possível carregar a pesquisa do X.</p>
       <button
         type="button"

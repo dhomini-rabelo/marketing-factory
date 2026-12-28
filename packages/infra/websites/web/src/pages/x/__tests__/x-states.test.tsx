@@ -249,6 +249,18 @@ describe('XPage without a round', () => {
     expect(screen.queryByRole('button', { name: 'Começar nova coleta' })).not.toBeInTheDocument()
   })
 
+  it('says that the round does not exist and opens the latest one', async () => {
+    const { user } = renderXRounds([buildPilotRound()], { search: '?round=gone' })
+    expect(await findCard()).toBeInTheDocument()
+
+    await user.click(await screen.findByRole('button', { name: 'Ver a mais recente' }))
+
+    expect(await screen.findByRole('combobox', { name: 'Rodada' })).toHaveValue('round-1')
+    expect(screen.queryByText('Esta rodada não existe')).not.toBeInTheDocument()
+  })
+})
+
+describe('XPage research tabs', () => {
   it('shows the initial research only in its tab', async () => {
     const { user } = renderXRoutes({
       [roundsRoute]: { body: { rounds: [] } },
@@ -321,16 +333,6 @@ describe('XPage without a round', () => {
     expect(await screen.findByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
     expect(screen.getByText('Redes sociais / X')).toBeInTheDocument()
-  })
-
-  it('says that the round does not exist and opens the latest one', async () => {
-    const { user } = renderXRounds([buildPilotRound()], { search: '?round=gone' })
-    expect(await findCard()).toBeInTheDocument()
-
-    await user.click(await screen.findByRole('button', { name: 'Ver a mais recente' }))
-
-    expect(await screen.findByRole('combobox', { name: 'Rodada' })).toHaveValue('round-1')
-    expect(screen.queryByText('Esta rodada não existe')).not.toBeInTheDocument()
   })
 })
 

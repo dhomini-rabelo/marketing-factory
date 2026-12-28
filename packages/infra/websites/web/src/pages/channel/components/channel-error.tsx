@@ -4,7 +4,7 @@ type ChannelErrorProps = {
 
 export function ChannelError({ onRetry }: ChannelErrorProps) {
   return (
-    <div role="alert" className="px-9 pb-10 pt-7">
+    <div role="alert">
       <p className="font-semibold text-attention">Não foi possível carregar o canal.</p>
       <button
         type="button"

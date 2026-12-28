@@ -466,7 +466,7 @@ describe('TiktokChannelPage with a saved round', () => {
   })
 
   it('opens the latest round with the eight chapters, the switch and the small strip', async () => {
-    renderRoundPage()
+    const { requestsTo } = renderRoundPage()
 
     const channel = await findChapter('Canal')
 
@@ -482,6 +482,7 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(within(getStep(SCRIPT_STEP)).getByText('Próximo passo')).toBeInTheDocument()
     expect(within(channel).queryByText(analysis.rationale)).not.toBeInTheDocument()
     expect(within(channel).queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
+    expect(requestsTo('GET', API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK))).toHaveLength(0)
   })
 
   it('shows the initial research of a project with a round only in its tab', async () => {
@@ -494,11 +495,12 @@ describe('TiktokChannelPage with a saved round', () => {
   })
 
   it('keeps the chapter of a project without initial research free of its notice', async () => {
-    renderRoundPage({ [channelRoute]: notCollected })
+    const { requestsTo } = renderRoundPage({ [channelRoute]: notCollected })
 
     const channel = await findChapter('Canal')
 
     expect(within(channel).queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
+    expect(requestsTo('GET', API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK))).toHaveLength(0)
   })
 
   it('tells only in the initial research tab that a project with a round was not collected', async () => {
