@@ -5,6 +5,7 @@ export const YOUTUBE_RESEARCH_NOT_FOUND_CODE = 'YOUTUBE_RESEARCH_NOT_FOUND'
 export const YOUTUBE_COLLECTION_NOT_FOUND_CODE = 'YOUTUBE_COLLECTION_NOT_FOUND'
 export const ANALYSIS_NOT_FOUND_CODE = 'ANALYSIS_NOT_FOUND'
 export const LINKEDIN_POSTS_NOT_FOUND_CODE = 'LINKEDIN_POSTS_NOT_FOUND'
+export const LINKEDIN_ANALYSIS_NOT_FOUND_CODE = 'LINKEDIN_ANALYSIS_NOT_FOUND'
 
 export async function nullWhenNotFound<Data>(request: Promise<Data>, notFoundCode: string): Promise<Data | null> {
   try {

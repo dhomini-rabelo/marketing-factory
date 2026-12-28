@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
-import { holdSecondReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
@@ -329,6 +329,32 @@ describe('linkedin channel page', () => {
     expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
   })
 
+  it('shows that it is trying again after an analysis not saved yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(
+      { status: 404, body: { error: { code: 'LINKEDIN_ANALYSIS_NOT_FOUND', message: 'Sem análise' } } },
+      failure,
+    )
+    const { user, queryClient } = renderPage({
+      [channelRoute]: { body: analysis },
+      [linkedinAnalysisRoute]: thirdReply.handler,
+      ...noCollection,
+    })
+    await findPanel()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
+  })
+
   it('keeps the competitors that loaded and offers to try again for the one that failed', async () => {
     const otherName = 'Beta Pesquisa'
     const otherSummary = { ...summary, name: otherName, normalizedName: 'beta pesquisa' }
@@ -391,6 +417,7 @@ describe('linkedin channel page', () => {
     expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
     expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
     expect(screen.getByText('Alguns concorrentes não carregaram')).toBe(notice)
+    expect(screen.getByRole('button', { name: 'Tentando de novo…' })).toBeInTheDocument()
 
     secondReply.release()
 
@@ -413,13 +440,35 @@ describe('linkedin channel page', () => {
     await act(letQueriesRender)
 
     expect(queryLoadingPage()).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Tentar de novo' })).toBe(retry)
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
     expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
     expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
 
     secondReply.release()
 
     expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+  })
+
+  it('offers to try again once more, on the chosen tab, when the new attempt also fails', async () => {
+    const secondReply = holdSecondReply(failure)
+    const { user } = renderPage({ ...twoCompetitors, [otherDetailRoute]: secondReply.handler })
+    const notice = await screen.findByText('Alguns concorrentes não carregaram')
+    const chosenTab = screen.getByRole('button', { name: COMPETITOR_NAME })
+    await user.click(chosenTab)
+    const retry = screen.getByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    secondReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
+    expect(screen.getByText('Alguns concorrentes não carregaram')).toBe(notice)
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBe(chosenTab)
+    expect(chosenTab).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('keeps the page when the window regains focus and the posts of a competitor were not saved', async () => {

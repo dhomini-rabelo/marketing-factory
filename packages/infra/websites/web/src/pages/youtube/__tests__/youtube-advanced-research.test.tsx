@@ -1,8 +1,8 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { CompetitorApproval, CompetitorRole } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
-import { holdSecondReply, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { ADVANCED_PATH, renderYoutubePage } from '@/pages/youtube/__tests__/utils/render-youtube-page'
 import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { TOPICS_RESEARCH } from '@/pages/youtube/__tests__/utils/topics-fixture'
@@ -86,6 +86,24 @@ describe('YouTube advanced research', () => {
 
     expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument()
     expect(screen.queryByText(EMPTY_NOTICE)).not.toBeInTheDocument()
+  })
+
+  it('shows that it is trying again after a research not saved yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(notSaved, failure)
+    const { user } = renderYoutubePage(ADVANCED_PATH, { [RESEARCH_ROUTE]: thirdReply.handler })
+    await screen.findByText(EMPTY_NOTICE)
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
   })
 
   it('shows the error, not the empty notice, when the project does not exist', async () => {

@@ -18,7 +18,9 @@ export function AdvancedResearch({ projectId }: AdvancedResearchProps) {
   const research = state.data?.chapters ? state.data : null
 
   if (!research && !isNotCollected) {
-    if (state.isError) return <AdvancedResearchError onRetry={() => actions.refetch()} />
+    if (state.isError) {
+      return <AdvancedResearchError onRetry={() => actions.refetch()} isRetrying={state.isFetching} />
+    }
     if (!state.data) return <AdvancedResearchLoading />
   }
 

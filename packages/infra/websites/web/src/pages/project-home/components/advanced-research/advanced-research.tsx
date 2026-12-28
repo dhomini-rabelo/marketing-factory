@@ -16,7 +16,11 @@ export function AdvancedResearch() {
   const research = state.data ?? null
 
   if (!research && !isNotResearched) {
-    return state.isError ? <AdvancedResearchError onRetry={() => actions.refetch()} /> : <AdvancedResearchLoading />
+    return state.isError ? (
+      <AdvancedResearchError onRetry={() => actions.refetch()} isRetrying={state.isFetching} />
+    ) : (
+      <AdvancedResearchLoading />
+    )
   }
 
   return (

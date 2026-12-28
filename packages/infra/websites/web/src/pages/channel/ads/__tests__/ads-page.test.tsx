@@ -1,7 +1,8 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { FindingKind } from '@/api/models/channel-analysis'
 import { CompetitorApproval } from '@/api/models/competitor'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import {
@@ -212,6 +213,40 @@ describe('Ads page', () => {
 
     expect(await findPanel()).toBeInTheDocument()
     expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
+  })
+
+  it('should keep the cards when the window regains focus and nothing is saved', async () => {
+    const secondReply = holdSecondReply(analysisNotFound)
+    const { queryClient } = renderAdsPage({ ...buildAdsRoutes(), [ANALYSIS_ROUTE]: secondReply.handler })
+    const panel = await findPanel()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await regainWindowFocus()
+
+    expect(queryPanel()).toBe(panel)
+
+    secondReply.release()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(queryPanel()).toBe(panel)
+  })
+
+  it('should show that it is trying again after an analysis not saved yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(analysisNotFound, serverError)
+    const { user } = renderAdsPage({ ...buildAdsRoutes(), [ANALYSIS_ROUTE]: thirdReply.handler })
+    await findPanel()
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+    expect(queryPanel()).not.toBeInTheDocument()
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
   })
 
   it('should show the loading message while the analysis is on its way', () => {

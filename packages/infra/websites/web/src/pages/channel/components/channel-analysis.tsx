@@ -29,7 +29,7 @@ type ChannelAnalysisProps = {
 export function ChannelAnalysis({ projectId, channel, embedded = false, renderFindings }: ChannelAnalysisProps) {
   const channelRequest = useChannelData({ projectId, channel, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
-  const { data: analysis, isLoading, isError, error } = channelRequest.state
+  const { data: analysis, isLoading, isFetching, isError, error } = channelRequest.state
   const channelName = CHANNEL_KEYS.find((item) => item.key === channel)?.label ?? channel
 
   if (isLoading) return <ChannelLoading />
@@ -45,7 +45,7 @@ export function ChannelAnalysis({ projectId, channel, embedded = false, renderFi
   if (isError) {
     const code = error instanceof ApiError ? error.code : null
     if (code === CHANNEL_NOT_FOUND_CODE) return <ChannelNotFound />
-    return <ChannelError onRetry={() => channelRequest.actions.refetch()} />
+    return <ChannelError onRetry={() => channelRequest.actions.refetch()} isRetrying={isFetching} />
   }
 
   if (!analysis || competitorsRequest.state.isLoading) return <ChannelLoading />
