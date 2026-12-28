@@ -14,6 +14,12 @@ export function readTableSheet(content: string, position: string): Sheet {
   const [header = '', ...body] = lines
   const columns = header.split('\t')
 
+  const unnamed = columns.findIndex((column) => column.trim() === '')
+
+  if (unnamed >= 0) {
+    throw new ImportRefusal(`${position}: coluna ${unnamed + 1} sem nome no cabeçalho`)
+  }
+
   if (new Set(columns).size !== columns.length) {
     throw new ImportRefusal(`${position}: coluna repetida no cabeçalho`)
   }
@@ -21,10 +27,14 @@ export function readTableSheet(content: string, position: string): Sheet {
   const rows = body.map((line, index) => {
     const cells = line.split('\t')
 
+    const rowPosition = `${position}, linha ${index + FIRST_BODY_LINE}`
+
     if (cells.slice(columns.length).some((cell) => cell.trim() !== '')) {
-      throw new ImportRefusal(
-        `${position}, linha ${index + FIRST_BODY_LINE}: colunas a mais que o cabeçalho`,
-      )
+      throw new ImportRefusal(`${rowPosition}: colunas a mais que o cabeçalho`)
+    }
+
+    if (cells.length < columns.length && cells.some((cell) => cell.trim() !== '')) {
+      throw new ImportRefusal(`${rowPosition}: colunas a menos que o cabeçalho`)
     }
 
     const filled = columns.map((column, cell) => [column, cells[cell] ?? ''] as const)

@@ -553,7 +553,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
         'planilha-b.tsv': toTable(
           ['chave_forno', 'rotulo_forno', 'massa', 'fermento'],
           ['P1', 'Pão de "centeio"', 'integral', 'natural'],
-          ['P2', 'Broa de milho', 'fina', ''],
+          ['P2 ', 'Broa de milho', 'fina', ''],
         ),
         'lista-a.json': JSON.stringify([
           { chave_forno: 'P1', rotulo_forno: null, endereco_forno: '', fatias: 8, quente: false, fornadas: ['manhã'] },
@@ -647,6 +647,8 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a key repeated in one file', 'planilha-a.tsv', toTable(HEADER, ROW, ROW), 'chave repetida'],
     ['a filled line without the key', 'planilha-a.tsv', toTable(HEADER, ['', 'Pão', '']), 'sem a chave'],
     ['a line with more cells than the header', 'planilha-a.tsv', toTable(HEADER, [...ROW, 'Pão']), 'colunas a mais'],
+    ['a line with fewer cells than the header', 'planilha-a.tsv', toTable(HEADER, ['P1', 'Pão']), 'linha 2: colunas a menos'],
+    ['a column without a name', 'planilha-a.tsv', toTable([...HEADER, ''], [...ROW, 'Pão']), 'coluna 4 sem nome'],
     ['a repeated column', 'planilha-a.tsv', toTable([...HEADER, 'rotulo_forno'], ROW), 'coluna repetida'],
     ['a title column in no file', 'planilha-a.tsv', toTable(['chave_forno', 'endereco_forno'], ['P1', '']), 'título'],
     ['a link column in no file', 'planilha-a.tsv', toTable(['chave_forno', 'rotulo_forno'], ['P1', 'Pão']), 'link'],
@@ -660,6 +662,21 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
 
     expect(failed).toBe(true)
     expect(output).toContain(message)
+    expectNoRedditSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('stops when two sets give the same prefixed key', async () => {
+    const sheet = toTable(HEADER, ROW)
+    writeReddit({ 'planilha-a.tsv': sheet, 'planilha-b.tsv': sheet }, [
+      { ...posts, files: ['planilha-a.tsv'] },
+      { ...posts, files: ['planilha-b.tsv'] },
+    ])
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Chaves repetidas no lote; nada foi gravado: reddit/post')
     expectNoRedditSecrets(output)
     expect(materials()).toEqual([])
   })

@@ -1,22 +1,22 @@
-import type { ResearchMaterialKind } from '@domain/competitor-analysis'
-import { buildSheetItem, type SheetColumns } from './build-sheet-item'
+import type { Manifest } from '../read-manifest'
+import { buildSheetItem } from './build-sheet-item'
 import { ImportRefusal } from './import-refusal'
 import { readSheet } from './read-sheet'
 import type { Sheet, SheetValue } from './sheet'
 
-export type SheetSet = SheetColumns & {
-  kind: ResearchMaterialKind
-  keyPrefix: string
-  files: string[]
-}
+export type SheetSet = NonNullable<Manifest['reddit']>[number]
 
-function requireColumn(sheets: Sheet[], column: string | undefined, refusal: string) {
+type RequiredColumn = { sheets: Sheet[]; column: string | undefined; refusal: string }
+
+type Merge = { sheets: Sheet[]; keyColumn: string; position: string }
+
+function requireColumn({ sheets, column, refusal }: RequiredColumn) {
   if (column !== undefined && !sheets.some(({ columns }) => columns.includes(column))) {
     throw new ImportRefusal(refusal)
   }
 }
 
-function mergeByKey(sheets: Sheet[], keyColumn: string, position: string) {
+function mergeByKey({ sheets, keyColumn, position }: Merge) {
   const merged = new Map<string, Map<string, [string, SheetValue]>>()
   let emptyRows = 0
 
@@ -35,7 +35,7 @@ function mergeByKey(sheets: Sheet[], keyColumn: string, position: string) {
         throw new ImportRefusal(`${position}, arquivo ${file + 1}: linha preenchida sem a chave`)
       }
 
-      const key = String(value)
+      const key = String(value).trim()
 
       if (keys.has(key)) {
         throw new ImportRefusal(`${position}, arquivo ${file + 1}: chave repetida no mesmo arquivo`)
@@ -59,10 +59,18 @@ function mergeByKey(sheets: Sheet[], keyColumn: string, position: string) {
 export function readSheetSet(set: SheetSet, position: string) {
   const sheets = set.files.map((path, file) => readSheet(path, `${position}, arquivo ${file + 1}`))
 
-  requireColumn(sheets, set.titleColumn, `${position}: nenhum arquivo tem a coluna de título do manifesto`)
-  requireColumn(sheets, set.linkColumn, `${position}: nenhum arquivo tem a coluna de link do manifesto`)
+  requireColumn({
+    sheets,
+    column: set.titleColumn,
+    refusal: `${position}: nenhum arquivo tem a coluna de título do manifesto`,
+  })
+  requireColumn({
+    sheets,
+    column: set.linkColumn,
+    refusal: `${position}: nenhum arquivo tem a coluna de link do manifesto`,
+  })
 
-  const { merged, emptyRows } = mergeByKey(sheets, set.keyColumn, position)
+  const { merged, emptyRows } = mergeByKey({ sheets, keyColumn: set.keyColumn, position })
   const items = [...merged].map(([key, cells]) =>
     buildSheetItem({ ...set, itemKey: `${set.keyPrefix}:${key}`, cells: [...cells.values()] }),
   )
