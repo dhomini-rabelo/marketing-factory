@@ -14,6 +14,9 @@ const DAY_LENGTH = 'AAAA-MM-DD'.length
 const LINKEDIN_ADDRESS = /^https?:\/\/(?:[a-z0-9-]+\.)*linkedin\.com\//i
 
 const pageListSchema = z.strictObject({
+  projectId: z.string().optional(),
+  projectName: z.string().optional(),
+  apiBaseUsed: z.string().optional(),
   collectedAt: z.string().optional(),
   competitors: z.array(z.record(z.string(), z.unknown())),
 })
@@ -65,9 +68,15 @@ function buildPageItem({ page, readAt, position }: PageOptions): ResearchMateria
   return { ...item, collectedAt: collectedAt === undefined ? null : String(collectedAt).slice(0, DAY_LENGTH) }
 }
 
-export function readPageList(path: string, position: string) {
+type PageListOptions = { path: string; position: string; projectId: string }
+
+export function readPageList({ path, position, projectId }: PageListOptions) {
   const content = readFileSync(path, 'utf8')
-  const { collectedAt, competitors } = parsePageList(content, position)
+  const { projectId: collectedFor, collectedAt, competitors } = parsePageList(content, position)
+
+  if (collectedFor?.trim() && collectedFor.trim() !== projectId) {
+    throw new ImportRefusal(`${position}: a coleta é de outro projeto, não do destino da carga`)
+  }
 
   refuseInexactNumbers(content, position)
 

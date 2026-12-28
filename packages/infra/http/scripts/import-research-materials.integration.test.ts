@@ -1113,6 +1113,39 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(output).toContain('linkedin/page: 1 novos, 0 já estavam')
   })
 
+  const collectionOf = (id: string) => ({
+    projectId: id,
+    projectName: 'Padaria Inventada',
+    apiBaseUsed: 'https://forno.example/api',
+  })
+
+  it.each([
+    ['for the destination project', () => projectId],
+    ['with a blank project', () => ' '],
+  ])('accepts the LinkedIn file that says it was collected %s, without saving that', async (_, fileProject) => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writeLinkedin({ ...collectionOf(fileProject()), competitors: [unlinkedPage] })
+
+    const { failed } = await write()
+
+    expect(failed).toBe(false)
+    expect(detailedMaterials()).toEqual([
+      { ...linkedinPage(UNLINKED_SLUG, 'Miolo Inventado', null), collected_at: null, details: [] },
+    ])
+  })
+
+  it('refuses the LinkedIn file collected for another project, without saying which', async () => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writeLinkedin({ ...collectionOf('projeto-inventado'), competitors: [newPage] })
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('LinkedIn: a coleta é de outro projeto')
+    expectNoLinkedinSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
   it('refuses the LinkedIn file when the project has no collected competitor', async () => {
     writePages(newPage)
 
