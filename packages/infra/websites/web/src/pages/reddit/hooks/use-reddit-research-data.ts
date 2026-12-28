@@ -38,6 +38,7 @@ export function useRedditResearchData(projectId: string) {
 
   return {
     state: {
+      documents: summaries,
       index,
       page,
       isLoading: list.state.isLoading || bodies.isLoading,
