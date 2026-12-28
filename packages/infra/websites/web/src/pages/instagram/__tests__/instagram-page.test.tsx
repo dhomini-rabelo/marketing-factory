@@ -20,7 +20,7 @@ import {
 const PROJECT_ID = 'p1'
 const PAGE_PATH = `/projects/${PROJECT_ID}/channels/instagram`
 const RATIONALE = 'Os concorrentes publicam pouco.'
-const EMPTY_TEXT = /Ainda não há coleta avançada do Instagram\./
+const EMPTY_TEXT = /Nenhuma pesquisa avançada do Instagram gravada ainda\./
 
 const collectionsRoute = `GET ${API_ROUTES.instagram.collections(PROJECT_ID)}`
 const analysisRoute = `GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.INSTAGRAM)}`
@@ -147,15 +147,26 @@ describe('InstagramPage', () => {
     expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
   })
 
-  it('should title the collection steps and say where to paste each prompt', async () => {
+  it('should put the step cards above the shortcuts when there is a collection', async () => {
     renderInstagramPage(collectedRoutes)
 
-    const steps = within(await screen.findByRole('region', { name: 'Etapas da coleta' }))
-    expect(steps.getByRole('heading', { level: 2, name: 'Etapas da coleta' })).toBeInTheDocument()
-    expect(
-      steps.getByText('copie o prompt 1 e cole no Grok; depois copie o 2 e cole no Claude Code'),
-    ).toBeInTheDocument()
-    expect(await steps.findByRole('group', { name: '1 · Ler com a sua conta' })).toBeInTheDocument()
+    const shortcuts = await screen.findByRole('navigation', { name: 'Atalhos da pesquisa' })
+    await screen.findByRole('group', { name: '1 · Ler com a sua conta' })
+    const panel = screen.getByRole('region', { name: 'Status da pesquisa e próximo passo' })
+
+    expect(panel.compareDocumentPosition(shortcuts)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  })
+
+  it('should put the step cards above the empty sentence when there is no collection', async () => {
+    renderInstagramPage({
+      [collectionsRoute]: { body: { collections: [] } },
+      [competitorsRoute]: { body: { approval: 'approved', competitors: [] } },
+    })
+
+    await screen.findByRole('group', { name: '1 · Ler com a sua conta' })
+    const panel = screen.getByRole('region', { name: 'Status da pesquisa e próximo passo' })
+
+    expect(panel.compareDocumentPosition(screen.getByText(EMPTY_TEXT))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('should open the collection named in the address', async () => {
@@ -201,7 +212,6 @@ describe('InstagramPage', () => {
 })
 
 const SHORTCUTS = [
-  { shortcut: 'Etapas', section: 'Etapas da coleta' },
   { shortcut: 'Acervo', section: 'Acervo de posts por tema' },
   { shortcut: 'Resumo', section: 'Resumo' },
   { shortcut: 'Mercado', section: 'Mercado' },
@@ -282,7 +292,7 @@ describe('InstagramPage research shortcuts', () => {
     renderInstagramPage(collectedRoutes)
     const shortcuts = await findShortcuts()
     await screen.findByRole('region', { name: 'Acervo de posts por tema' })
-    const passedIds = ['etapas', 'acervo', 'mercado']
+    const passedIds = ['acervo', 'mercado']
     Object.defineProperty(document.documentElement, 'scrollHeight', { configurable: true, value: 10_000 })
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       return { top: passedIds.includes(this.id) ? 0 : 500 } as DOMRect
@@ -291,7 +301,7 @@ describe('InstagramPage research shortcuts', () => {
     scrollPage()
 
     expect(shortcuts.getByRole('button', { name: 'Mercado' })).toHaveAttribute('aria-current', 'location')
-    expect(shortcuts.getByRole('button', { name: 'Etapas' })).not.toHaveAttribute('aria-current')
+    expect(shortcuts.getByRole('button', { name: 'Acervo' })).not.toHaveAttribute('aria-current')
   })
 
   it('should keep the clicked section marked while its own scroll reaches the end of the page', async () => {
@@ -347,7 +357,7 @@ function listSectionNames(container: HTMLElement) {
 }
 
 describe('InstagramPage findings and summary', () => {
-  it('should put the findings above the steps, the library, the summary and the chapters', async () => {
+  it('should put the findings above the library, the summary and the chapters', async () => {
     const view = renderInstagramPage({
       ...collectedRoutes,
       [summaryRoute]: { body: buildInstagramSummaryResponse() },
@@ -361,24 +371,23 @@ describe('InstagramPage findings and summary', () => {
     )
     const names = listSectionNames(view.container)
     expect(names[0]).toMatch(/mostra/)
-    expect(names.indexOf('Etapas da coleta')).toBe(1)
+    expect(names.indexOf('Acervo de posts por tema')).toBe(1)
     expect(names.indexOf('Resumo')).toBeGreaterThan(1)
     expect(names.indexOf('Resumo')).toBeLessThan(names.indexOf('Mercado'))
     const shortcuts = await findShortcuts()
-    expect(shortcuts.getAllByRole('button').map((button) => button.textContent).slice(0, 4)).toEqual([
+    expect(shortcuts.getAllByRole('button').map((button) => button.textContent).slice(0, 3)).toEqual([
       'Achados',
-      'Etapas',
       'Acervo',
       'Resumo',
     ])
     expect(screen.getByText('O que a pesquisa mostrou')).toBeInTheDocument()
   })
 
-  it('should start on the steps while no finding was recorded', async () => {
+  it('should start on the library while no finding was recorded', async () => {
     const view = renderInstagramPage(collectedRoutes)
 
     expect(await screen.findByText('As 9 respostas centrais')).toBeInTheDocument()
-    expect(listSectionNames(view.container)[0]).toBe('Etapas da coleta')
+    expect(listSectionNames(view.container)[0]).toBe('Acervo de posts por tema')
     const shortcuts = await findShortcuts()
     expect(shortcuts.queryByRole('button', { name: 'Achados' })).not.toBeInTheDocument()
   })

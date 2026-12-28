@@ -1,5 +1,6 @@
 import { useParams } from 'react-router'
 import { useInstagramCollectionsData } from '@/layout/hooks/api/use-instagram-collections-data'
+import { CollectionSteps } from '@/pages/instagram/components/collection-steps/collection-steps'
 import { PostSelectionProvider } from '@/pages/instagram/components/post-library/post-selection-provider'
 import { ResearchContent } from '@/pages/instagram/components/research/research-content'
 import { ResearchEmpty } from '@/pages/instagram/components/research/research-empty'
@@ -14,11 +15,19 @@ export function Research() {
 
   if (state.isLoading) return <ResearchLoading />
   if (state.isError && !state.data) return <ResearchError onRetry={() => actions.refetch()} />
-  if ((state.data ?? []).length === 0) return <ResearchEmpty />
+
+  const hasCollections = (state.data ?? []).length > 0
 
   return (
-    <PostSelectionProvider collectionId={collectionId}>
-      <ResearchContent />
-    </PostSelectionProvider>
+    <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
+      <CollectionSteps />
+      {hasCollections ? (
+        <PostSelectionProvider collectionId={collectionId}>
+          <ResearchContent />
+        </PostSelectionProvider>
+      ) : (
+        <ResearchEmpty />
+      )}
+    </div>
   )
 }

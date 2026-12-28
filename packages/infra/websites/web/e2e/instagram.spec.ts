@@ -16,7 +16,12 @@ import {
   saveCompetitorsViaApi,
   type ChannelAnalysisInput,
 } from '@e2e/helpers/project-api'
-import { findStep } from '@e2e/helpers/research-panel'
+import {
+  expectPanelAboveBar,
+  expectStepsStacked,
+  findStep,
+  measureInPlace,
+} from '@e2e/helpers/research-panel'
 import { seoTabBar } from '@e2e/helpers/seo-tabs'
 import {
   INSTAGRAM_DEMO_BRAND,
@@ -36,7 +41,7 @@ const THIRD_STARTED_AT = '2026-05-15'
 const BRAND_CODE = 'DAAAAAAAAA1'
 const CREATOR_CODE = 'DBBBBBBBBB2'
 const CREATOR_HANDLE = 'maria.reunioes'
-const EMPTY_TEXT = 'Ainda não há coleta avançada do Instagram.'
+const EMPTY_TEXT = 'Nenhuma pesquisa avançada do Instagram gravada ainda.'
 const ANALYSIS: ChannelAnalysisInput = {
   score: 7,
   rationale: 'O concorrente publica vídeos curtos sobre atas toda semana',
@@ -157,6 +162,30 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await expect(measures).toContainText('2 posts no acervo')
 })
 
+test('deixa os cards no topo e baixos sem coleta, com a primeira parte e completo', async ({ page, request }) => {
+  const project = await createProjectWithCompetitor(request)
+  const acceptance = page.getByRole('checkbox', { name: 'Li o aviso (libera o prompt do Grok)' })
+  await page.goto(`/projects/${project.id}/channels/instagram`)
+  await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
+  const emptyBox = await measureInPlace(page)
+  await acceptance.check()
+  await measureInPlace(page, emptyBox)
+
+  const collectionId = await saveFirstPartViaApi(request, project.id)
+  await page.reload()
+  await expect(page.locator('[data-collection]')).toHaveAttribute('data-collection', collectionId)
+  const shortcuts = page.getByRole('navigation', { name: 'Atalhos da pesquisa' })
+  await expectPanelAboveBar(page, emptyBox, shortcuts)
+
+  await saveRestViaApi(request, project.id, collectionId)
+  await page.reload()
+  await expect(findStep(page, '1 · Ler com a sua conta').getByText('Feito', { exact: true })).toBeVisible()
+  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await acceptance.check()
+  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await expectStepsStacked(page)
+})
+
 test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({ page, request }) => {
   const project = await createProjectWithCompetitor(request)
   const oldestCollectionId = await openInstagramCollectionViaApi(request, project.id, { startedAt: FIRST_STARTED_AT })
@@ -232,13 +261,12 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
 })
 
-test('abre a pesquisa com achados, etapas, acervo, resumo e capítulos nessa ordem', async ({ page, request }) => {
+test('abre a pesquisa com etapas, achados, acervo, resumo e capítulos nessa ordem', async ({ page, request }) => {
   await openInstagramDemo(page, request)
 
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
-    'O que 4 posts reais mostram',
-    'Etapas da coleta',
     'Status da pesquisa e próximo passo',
+    'O que 4 posts reais mostram',
     'Acervo de posts por tema',
     'Resumo',
     'Mercado',
