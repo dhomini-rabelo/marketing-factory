@@ -5,11 +5,11 @@ import { CopyButton } from '@/layout/components/common/copy-button/copy-button'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 
 type TiktokCopyPromptProps = {
-  scriptVersion?: 2
-  label?: string
+  scriptVersion: 2
+  label: string
 }
 
-export function TiktokCopyPrompt({ scriptVersion, label = 'Copiar prompt' }: TiktokCopyPromptProps) {
+export function TiktokCopyPrompt({ scriptVersion, label }: TiktokCopyPromptProps) {
   const { projectId = '' } = useParams()
   const promptRef = useRef<HTMLPreElement>(null)
   const [isPromptVisible, setIsPromptVisible] = useState(false)

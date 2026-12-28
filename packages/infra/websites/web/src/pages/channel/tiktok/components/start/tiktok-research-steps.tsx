@@ -17,7 +17,7 @@ export function TiktokResearchSteps({ hasRounds, openRound, onOpenScript }: Tikt
   return (
     <ResearchPromptPanel>
       <ResearchStepGrid>
-        <ScriptStep state={state} onOpenScript={onOpenScript} />
+        <ScriptStep state={state} openRound={openRound} onOpenScript={onOpenScript} />
         <AnalysisStep state={state} openRound={openRound} />
       </ResearchStepGrid>
     </ResearchPromptPanel>

@@ -1,6 +1,6 @@
 import { TiktokRoundStatus } from '@/api/models/tiktok'
 
-export function describeRoundNotice(status: TiktokRoundStatus, missingCount: number | undefined): string {
+export function describeRoundNotice(status: TiktokRoundStatus, missingCount: number): string {
   if (status === TiktokRoundStatus.COMPLETE) {
     return 'para uma nova rodada, refaça as consultas e copie o prompt'
   }

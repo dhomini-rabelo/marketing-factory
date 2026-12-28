@@ -5,6 +5,7 @@ import { ResearchPromptBox } from '@/layout/components/research/research-prompt-
 import { ResearchStepCard, type ResearchStepState } from '@/layout/components/research/research-step-card'
 import { ResearchStepInstruction } from '@/layout/components/research/research-step-instruction'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
+import { getTiktokStepInstructions } from '@/pages/channel/tiktok/utils/research-steps'
 import { describeRoundNotice } from '@/pages/channel/tiktok/utils/round-notice'
 
 type AnalysisStepProps = {
@@ -22,7 +23,7 @@ export function AnalysisStep({ state, openRound }: AnalysisStepProps) {
         <ResearchStepInstruction>O prompt aparece quando a rodada abrir.</ResearchStepInstruction>
       ) : (
         <>
-          <ResearchStepInstruction>Cole no Claude, com a pasta das páginas e as anotações.</ResearchStepInstruction>
+          <ResearchStepInstruction>{getTiktokStepInstructions(openRound).analysis}</ResearchStepInstruction>
           <ResearchPromptBox
             promptText={buildAnalysisPrompt({ projectId, apiUrl: API_URL, scriptVersion })}
             promptLabel="Prompt da análise"

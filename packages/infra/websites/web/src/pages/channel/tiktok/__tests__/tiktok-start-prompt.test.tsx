@@ -42,6 +42,35 @@ describe('TiktokResearchSteps', () => {
     expect(within(getStep('2 · Analisar')).queryByText('Próximo passo')).not.toBeInTheDocument()
   })
 
+  it.each([
+    [
+      'without a round',
+      false,
+      undefined,
+      'Salve as páginas e faça as consultas do roteiro.',
+      'Cole no Claude, com a pasta das páginas e as anotações.',
+    ],
+    [
+      'with a round of the pages script',
+      true,
+      makeOpenRound(TiktokRoundStatus.PARTIAL, [1], 2),
+      'Salve as páginas e faça as consultas do roteiro.',
+      'Cole no Claude, com a pasta das páginas e as anotações.',
+    ],
+    [
+      'with an old round, which has no pages',
+      true,
+      makeOpenRound(TiktokRoundStatus.PARTIAL, [1]),
+      'Rodada antiga, sem páginas: faça as consultas do roteiro.',
+      'Cole no Claude, com as anotações.',
+    ],
+  ])('tells each step what to do %s', (_, hasRounds, openRound, scriptText, analysisText) => {
+    renderInProject(<TiktokResearchSteps hasRounds={hasRounds} openRound={openRound} onOpenScript={vi.fn()} />)
+
+    expect(within(getStep('1 · Salvar as páginas')).getByText(scriptText)).toBeInTheDocument()
+    expect(within(getStep('2 · Analisar')).getByText(analysisText)).toBeInTheDocument()
+  })
+
   it('asks for the script from the first step, which has no prompt to copy', async () => {
     const onOpenScript = vi.fn()
     const { user } = renderInProject(<TiktokResearchSteps hasRounds={false} onOpenScript={onOpenScript} />)
@@ -84,23 +113,23 @@ describe('TiktokResearchSteps', () => {
 
 describe('TiktokCopyPrompt', () => {
   it('is only the button and copies the prompt of the project', async () => {
-    const { user, writeText, getText } = renderInProject(<TiktokCopyPrompt />)
+    const { user, writeText, getText } = renderInProject(<TiktokCopyPrompt scriptVersion={2} label="Copiar o prompt da rodada nova" />)
 
     expect(getText()).toBeNull()
 
-    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(screen.getByRole('button', { name: 'Copiar o prompt da rodada nova' }))
 
-    expect(writeText).toHaveBeenCalledWith(PROMPT)
+    expect(writeText).toHaveBeenCalledWith(NEW_PROMPT)
   })
 
   it('shows the prompt when the clipboard refuses', async () => {
-    const { user, writeText, getText } = renderInProject(<TiktokCopyPrompt />)
+    const { user, writeText, getText } = renderInProject(<TiktokCopyPrompt scriptVersion={2} label="Copiar o prompt da rodada nova" />)
     writeText.mockRejectedValue(new Error('denied'))
 
-    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(screen.getByRole('button', { name: 'Copiar o prompt da rodada nova' }))
 
     expect(await screen.findByRole('alert')).toBeInTheDocument()
-    expect(getText()?.textContent).toBe(PROMPT)
+    expect(getText()?.textContent).toBe(NEW_PROMPT)
 
     await user.click(screen.getByRole('button', { name: 'fechar' }))
 
