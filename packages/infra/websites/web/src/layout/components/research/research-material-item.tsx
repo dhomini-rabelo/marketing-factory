@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { ResearchMaterialListItem } from '@/api/models/research-material'
 import { ExternalLink } from '@/layout/components/common/external-link'
 import { ResearchMaterialContent } from '@/layout/components/research/research-material-content'
+import { isWebAddress } from '@/layout/utils/research/research-material'
 
 export function ResearchMaterialItem({ item }: { item: ResearchMaterialListItem }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -20,10 +21,10 @@ export function ResearchMaterialItem({ item }: { item: ResearchMaterialListItem 
             {isOpen ? '▾' : '▸'}
           </span>
         </button>
-        {item.link ? (
+        {item.link && isWebAddress(item.link) ? (
           <ExternalLink href={item.link}>abrir publicação</ExternalLink>
         ) : (
-          <span className="text-ink-3">sem link na origem</span>
+          <span className="min-w-0 text-ink-3">{item.link || 'sem link na origem'}</span>
         )}
       </div>
       {isOpen && <ResearchMaterialContent item={item} />}

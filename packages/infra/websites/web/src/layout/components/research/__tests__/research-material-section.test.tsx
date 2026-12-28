@@ -107,6 +107,21 @@ describe('collected material section', () => {
     )
   })
 
+  it.each(['javascript:alert(1)', 'data:text/html,forno', 'ftp://forno.example/a', 'www.forno.example/a'])(
+    'shows the address %s as text, without a link, because it is not http or https',
+    async (link) => {
+      const { user } = renderSection({
+        [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
+        [`GET ${listPath('video')}`]: listOf([buildItem({ link })]),
+      })
+
+      await openSection(user)
+
+      expect(await screen.findByText(link)).toBeInTheDocument()
+      expect(findSection().querySelector('a')).toBeNull()
+    },
+  )
+
   it('says an item without link has none in the origin and uses its key as title', async () => {
     const { user } = renderSection({
       [`GET ${COUNTS_PATH}`]: countsOf(['search', 1]),

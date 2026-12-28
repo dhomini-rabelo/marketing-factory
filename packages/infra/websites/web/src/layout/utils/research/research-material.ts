@@ -25,6 +25,11 @@ const KIND_ORDER = Object.keys(MATERIAL_KIND_LABELS)
 const SECONDS_PER_MINUTE = 60
 const MINUTES_PER_HOUR = 60
 const ISO_DATE_PREFIX = /^\d{4}-\d{2}-\d{2}/
+const WEB_ADDRESS = /^https?:\/\//i
+
+export function isWebAddress(value: string) {
+  return WEB_ADDRESS.test(value)
+}
 
 export function sortMaterialCounts(counts: ResearchMaterialCount[]) {
   return [...counts].sort((first, second) => KIND_ORDER.indexOf(first.kind) - KIND_ORDER.indexOf(second.kind))
