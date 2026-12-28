@@ -12,7 +12,7 @@ import {
   expectStepsStacked,
   findResearchPanel,
   findStep,
-  measureResearchPanel,
+  measureInPlace,
   PROMPT_PANEL_TITLE,
 } from '@e2e/helpers/research-panel'
 import { uniqueName } from '@e2e/helpers/unique-name'
@@ -248,7 +248,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     const collectionCopy = { step: collectionStep, copyLabel: 'Copiar prompt da coleta', promptLabel: 'Prompt da coleta' }
     const analysisCopy = { step: analysisStep, copyLabel: 'Copiar prompt da análise', promptLabel: 'Prompt da análise' }
     const chapterNav = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
-    let emptyPanelBox: PanelBox
+    let emptyPanelBox: Awaited<ReturnType<typeof measureInPlace>>
 
     await page.goto(`/projects/${project.id}/channels/youtube/pesquisa-avancada`)
 
@@ -339,17 +339,6 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     })
   })
 })
-
-type PanelBox = Awaited<ReturnType<typeof measureResearchPanel>>
-
-async function measureInPlace(page: Page, referenceBox?: PanelBox) {
-  const viewport = page.viewportSize()!
-  const box = await measureResearchPanel(page)
-  if (referenceBox) expect(Math.abs(box.y - referenceBox.y)).toBeLessThanOrEqual(1)
-  await page.setViewportSize(viewport)
-
-  return box
-}
 
 function findChapter(page: Page, label: string): Locator {
   return page.getByRole('region', { name: label, exact: true })

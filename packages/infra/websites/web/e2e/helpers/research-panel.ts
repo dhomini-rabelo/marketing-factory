@@ -54,6 +54,17 @@ export async function measureResearchPanel(page: Page) {
   return box!
 }
 
+type PanelBox = Awaited<ReturnType<typeof measureResearchPanel>>
+
+export async function measureInPlace(page: Page, referenceBox?: PanelBox) {
+  const viewport = page.viewportSize()!
+  const box = await measureResearchPanel(page)
+  if (referenceBox) expect(Math.abs(box.y - referenceBox.y)).toBeLessThanOrEqual(1)
+  await page.setViewportSize(viewport)
+
+  return box
+}
+
 export async function expectStepsStacked(page: Page) {
   await page.setViewportSize({ width: 600, height: 900 })
   const panel = findResearchPanel(page)

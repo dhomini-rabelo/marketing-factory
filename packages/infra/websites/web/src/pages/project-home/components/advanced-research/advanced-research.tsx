@@ -16,16 +16,16 @@ export function AdvancedResearch() {
   if (state.isLoading) return <AdvancedResearchLoading />
 
   const isNotResearched = state.error instanceof ApiError && state.error.code === RESEARCH_NOT_FOUND_CODE
-  if (isNotResearched) {
-    return (
-      <div className="grid gap-3">
-        <AdvancedResearchEmpty />
-        <MarketResearchPromptPanel chapters={null} />
-      </div>
-    )
-  }
-  if (state.data) return <MarketResearchChapters research={state.data} />
-  if (state.isError) return <AdvancedResearchError onRetry={() => actions.refetch()} />
+  const research = isNotResearched ? null : (state.data ?? null)
 
-  return <AdvancedResearchLoading />
+  if (!research && !isNotResearched) {
+    return state.isError ? <AdvancedResearchError onRetry={() => actions.refetch()} /> : <AdvancedResearchLoading />
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 break-words">
+      <MarketResearchPromptPanel chapters={research?.chapters ?? null} />
+      {research ? <MarketResearchChapters research={research} /> : <AdvancedResearchEmpty />}
+    </div>
+  )
 }

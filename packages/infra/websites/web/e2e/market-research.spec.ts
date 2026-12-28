@@ -1,12 +1,18 @@
 import { expect, test } from '@playwright/test'
 import { CLINIC_CHAPTERS, CLINIC_COMPETITOR_NAMES, saveMarketChapterViaApi } from '@e2e/helpers/market-research'
 import { API_URL, approveCompetitorsViaApi, createProjectViaApi, saveCompetitorsViaApi } from '@e2e/helpers/project-api'
-import { expectPromptCopied, expectResearchLocked, findStep } from '@e2e/helpers/research-panel'
+import {
+  expectPromptCopied,
+  expectResearchLocked,
+  expectStepsStacked,
+  findStep,
+  measureInPlace,
+} from '@e2e/helpers/research-panel'
 import { uniqueName } from '@e2e/helpers/unique-name'
 import { MARKET_CHAPTERS } from '../src/pages/project-home/utils/market-chapters'
 
-const RESEARCH_STEP = 'Passo 1 · Pesquisa no Grok'
-const SUMMARY_STEP = 'Passo 2 · Resumo no Claude Code'
+const RESEARCH_STEP = '1 · Pesquisar'
+const SUMMARY_STEP = '2 · Resumir'
 
 test.describe('pesquisa avançada de Início', () => {
   test('passa de bloqueada para sem pesquisa, parcial e completa, e copia o prompt dos dois passos', async ({
@@ -25,6 +31,8 @@ test.describe('pesquisa avançada de Início', () => {
     }
     const chapterNav = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
     const emptyMessage = page.getByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')
+
+    let emptyPanelBox: Awaited<ReturnType<typeof measureInPlace>>
 
     await page.goto(`/projects/${project.id}/pesquisa-avancada`)
 
@@ -51,6 +59,8 @@ test.describe('pesquisa avançada de Início', () => {
       await expect(summaryStep.getByRole('button')).toHaveCount(0)
       await expect(chapterNav).toHaveCount(0)
       await expectPromptCopied(page, researchCopy, promptParts)
+      await page.reload()
+      emptyPanelBox = await measureInPlace(page)
     })
 
     await test.step('parcial: só o capítulo gravado aparece e o Resumo continua bloqueado', async () => {
@@ -64,6 +74,7 @@ test.describe('pesquisa avançada de Início', () => {
       await expect(summaryStep).toContainText(
         `Falta gravar: ${MARKET_CHAPTERS.customers.label}, ${MARKET_CHAPTERS.competitors.label}.`,
       )
+      await measureInPlace(page, emptyPanelBox)
     })
 
     await test.step('três capítulos: o Resumo vira o próximo passo e os dois prompts são copiados', async () => {
@@ -76,6 +87,8 @@ test.describe('pesquisa avançada de Início', () => {
       await expect(summaryStep).toContainText('Próximo passo')
       await expectPromptCopied(page, summaryCopy, promptParts)
       await expectPromptCopied(page, researchCopy, promptParts)
+      await page.reload()
+      await measureInPlace(page, emptyPanelBox)
     })
 
     await test.step('completa: a conclusão do Resumo leva ao capítulo da evidência', async () => {
@@ -84,6 +97,9 @@ test.describe('pesquisa avançada de Início', () => {
 
       await expect(summaryStep).toHaveAttribute('data-estado', 'done')
       await expect(chapterNav.getByRole('button')).toHaveText(Object.values(MARKET_CHAPTERS).map(({ label }) => label))
+      const fullPanelBox = await measureInPlace(page, emptyPanelBox)
+      const chapterNavBox = await chapterNav.boundingBox()
+      expect(fullPanelBox.y + fullPanelBox.height).toBeLessThanOrEqual(chapterNavBox!.y)
 
       const [conclusion] = CLINIC_CHAPTERS.summary.conclusions
       const [evidence] = conclusion!.evidences
@@ -98,6 +114,11 @@ test.describe('pesquisa avançada de Início', () => {
         .getByRole('button', { name: MARKET_CHAPTERS[evidence!.chapterId].label, exact: true })
         .click()
       await expect(chapterTitle).toBeInViewport()
+    })
+
+    await test.step('tela estreita: os passos empilham e o prompt aberto não estoura a largura', async () => {
+      await page.reload()
+      await expectStepsStacked(page)
     })
   })
 })

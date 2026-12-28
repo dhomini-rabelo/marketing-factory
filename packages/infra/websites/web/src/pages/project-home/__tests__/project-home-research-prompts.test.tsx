@@ -18,8 +18,8 @@ import { MARKET_RESEARCH_PROMPT_TEMPLATES } from '@/pages/project-home/utils/mar
 
 const PROJECT_ID = 'p1'
 const RESEARCH_PATH = `/projects/${PROJECT_ID}/pesquisa-avancada`
-const GROK_STEP = 'Passo 1 · Pesquisa no Grok'
-const SUMMARY_STEP = 'Passo 2 · Resumo no Claude Code'
+const GROK_STEP = '1 · Pesquisar'
+const SUMMARY_STEP = '2 · Resumir'
 const GROK_PROMPT = 'Prompt para o Grok'
 const CLAUDE_PROMPT = 'Prompt para o Claude Code'
 
@@ -102,6 +102,14 @@ async function findSteps() {
   const grok = await screen.findByRole('group', { name: GROK_STEP })
   const summary = screen.getByRole('group', { name: SUMMARY_STEP })
   return { grok, summary }
+}
+
+function findPanel() {
+  return screen.getByRole('region', { name: 'Status da pesquisa e próximo passo' })
+}
+
+function isBefore(first: Node, second: Node) {
+  return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
 
 function expectNoPrompt() {
@@ -221,6 +229,50 @@ describe('ProjectHomePage: market research prompts, by state of the research', (
     expect(summary).toHaveAttribute('data-estado', 'outdated')
     expect(summary).toHaveTextContent('Próximo passo')
     expect(summary).toHaveTextContent('A pesquisa mudou depois deste Resumo. Rode o passo 2 de novo.')
+  })
+})
+
+describe('ProjectHomePage: market research prompts, place and notes', () => {
+  it('puts the steps before the chapter navigation and the gaps note after it', async () => {
+    renderTab({ research: marketOnly })
+
+    await findSteps()
+    const chapterNav = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+    expect(isBefore(findPanel(), chapterNav)).toBe(true)
+    expect(isBefore(chapterNav, screen.getByRole('note'))).toBe(true)
+  })
+
+  it('puts the steps before the empty message when there is no research', async () => {
+    renderTab()
+
+    await findSteps()
+    const emptyMessage = screen.getByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')
+    expect(isBefore(findPanel(), emptyMessage)).toBe(true)
+  })
+
+  it('keeps what step 1 saves and asks inside "Ver prompt"', async () => {
+    const { user } = renderTab({ research: marketOnly })
+    const { grok } = await findSteps()
+    const savedCount = within(grok).getByText('1 de 3 capítulos gravados.')
+    const question = within(grok).getByText(/Se o país do projeto não estiver claro/)
+    expect(savedCount).not.toBeVisible()
+    expect(question).not.toBeVisible()
+
+    await user.click(within(grok).getByText('Ver prompt'))
+
+    expect(savedCount).toBeVisible()
+    expect(question).toBeVisible()
+  })
+
+  it('keeps the reason of an outdated Resumo inside "Ver prompt"', async () => {
+    const { user } = renderTab({ research: withSummary('2026-12-22T12:00:00.000Z') })
+    const { summary } = await findSteps()
+    const reason = within(summary).getByText(/A pesquisa mudou depois deste Resumo/)
+    expect(reason).not.toBeVisible()
+
+    await user.click(within(summary).getByText('Ver prompt'))
+
+    expect(reason).toBeVisible()
   })
 })
 

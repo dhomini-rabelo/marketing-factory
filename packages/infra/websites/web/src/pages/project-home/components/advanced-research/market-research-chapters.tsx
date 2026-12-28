@@ -2,7 +2,6 @@ import type { MarketResearch } from '@/api/models/market-research'
 import { ResearchDocument } from '@/layout/components/research/research-document'
 import { formatCalendarDate } from '@/layout/utils/format-calendar-date'
 import { ResearchGaps } from '@/pages/project-home/components/advanced-research/research-gaps'
-import { MarketResearchPromptPanel } from '@/pages/project-home/components/advanced-research/research-prompts/market-research-prompt-panel'
 import { CompetitorsChapter } from '@/pages/project-home/components/chapters/competitors/competitors-chapter'
 import { CustomersChapter } from '@/pages/project-home/components/chapters/customers/customers-chapter'
 import { MarketChapter } from '@/pages/project-home/components/chapters/market/market-chapter'
@@ -34,7 +33,6 @@ export function MarketResearchChapters({ research }: { research: MarketResearch 
       }
     >
       <ResearchGaps chapters={research.chapters} />
-      <MarketResearchPromptPanel chapters={research.chapters} />
       {summary && <SummaryChapter chapter={summary.data} scope={scope} />}
       {market && <MarketChapter chapter={market.data} scope={scope} />}
       {customers && <CustomersChapter chapter={customers.data} scope={scope} />}
