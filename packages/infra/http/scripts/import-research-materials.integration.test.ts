@@ -1237,6 +1237,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a file that is not JSON', 'centeio inventado', 'TikTok: Arquivo inválido'],
     ['a file that is not a list', { text: 'centeio inventado' }, 'TikTok: Arquivo inválido'],
     ['a search without the text', [searchAt(NEW_SEARCH, false), searchAt(' ', false)], 'TikTok, busca 2: sem o texto'],
+    ['an empty list of searches', [], 'TikTok: Arquivo inválido'],
   ])('refuses %s as the TikTok file, without showing content', async (_, content, message) => {
     saveRound('r1', SAVED_SEARCH)
     writeTiktok(content)
@@ -1249,13 +1250,17 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(materials()).toEqual([])
   })
 
-  it('refuses the TikTok file when the project has no saved round', async () => {
+  it.each([
+    ['saved round', []],
+    ['search in its saved round', ['r1']],
+  ])('refuses the TikTok file when the project has no %s', async (_, roundsWithoutSearch) => {
+    roundsWithoutSearch.forEach((id) => saveRound(id))
     writeTiktok([searchAt(NEW_SEARCH, false)])
 
     const { failed, output } = await write()
 
     expect(failed).toBe(true)
-    expect(output).toContain('O projeto não tem rodada do TikTok gravada no banco')
+    expect(output).toContain('O projeto não tem busca de rodada do TikTok gravada no banco')
     expectNoTiktokSecrets(output)
     expect(materials()).toEqual([])
   })

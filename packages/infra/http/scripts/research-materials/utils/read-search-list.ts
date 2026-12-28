@@ -9,7 +9,7 @@ const TEXT_FIELD = 'text'
 const READ_AT_FIELD = 'ts'
 const DAY_LENGTH = 'AAAA-MM-DD'.length
 
-const searchListSchema = z.array(z.record(z.string(), z.unknown()))
+const searchListSchema = z.array(z.record(z.string(), z.unknown())).min(1)
 
 function parseJson(content: string): unknown {
   try {

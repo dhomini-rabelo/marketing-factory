@@ -11,8 +11,8 @@ const ROUND_SEARCHES = `
 export function findRoundSearches(database: Database, projectId: string) {
   const rows = database.prepare(ROUND_SEARCHES).all(projectId) as { text: string | null }[]
 
-  if (rows.length === 0) {
-    throw new ImportRefusal('O projeto não tem rodada do TikTok gravada no banco')
+  if (rows.every(({ text }) => text === null)) {
+    throw new ImportRefusal('O projeto não tem busca de rodada do TikTok gravada no banco')
   }
 
   return new Set(rows.map(({ text }) => text?.trim()))
