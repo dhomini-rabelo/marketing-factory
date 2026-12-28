@@ -52,7 +52,7 @@ function buildPageItem({ page, readAt, position }: PageOptions): ResearchMateria
     throw new ImportRefusal(`${position}: sem o slug`)
   }
 
-  if (link !== undefined && !LINKEDIN_ADDRESS.test(String(link))) {
+  if (link !== undefined && !LINKEDIN_ADDRESS.test(String(link).trim())) {
     throw new ImportRefusal(`${position}: endereço fora do LinkedIn`)
   }
 

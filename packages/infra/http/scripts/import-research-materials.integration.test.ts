@@ -1146,6 +1146,16 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(materials()).toEqual([])
   })
 
+  it('accepts a LinkedIn page address with spaces around it and saves it without them', async () => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writePages({ ...newPage, linkedinUrl: ` ${pageOf(NEW_SLUG)} ` })
+
+    const { failed } = await write()
+
+    expect(failed).toBe(false)
+    expect(materials()).toEqual([expect.objectContaining({ item_key: NEW_SLUG, link: pageOf(NEW_SLUG) })])
+  })
+
   it('refuses the LinkedIn file when the project has no collected competitor', async () => {
     writePages(newPage)
 
