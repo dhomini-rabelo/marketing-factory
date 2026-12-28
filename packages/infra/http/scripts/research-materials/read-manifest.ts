@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { z } from 'zod'
+import { ResearchMaterialKind } from '@domain/competitor-analysis'
 import { ImportRefusal } from './utils/import-refusal'
 
 function manifestSchema(directory: string) {
@@ -10,9 +11,20 @@ function manifestSchema(directory: string) {
     .transform((path) => resolve(directory, path))
     .refine((path) => existsSync(path), 'arquivo não encontrado')
 
+  const column = z.string().min(1)
+  const sheetSet = z.strictObject({
+    kind: z.enum([ResearchMaterialKind.POST, ResearchMaterialKind.AD, ResearchMaterialKind.CREATOR]),
+    keyPrefix: z.string().min(1),
+    files: z.array(file).min(1),
+    keyColumn: column,
+    titleColumn: column.optional(),
+    linkColumn: column.optional(),
+  })
+
   return z
     .strictObject({
       youtube: z.strictObject({ collection: file, commentsWithoutQuote: file }).optional(),
+      reddit: z.array(sheetSet).min(1).optional(),
     })
     .refine((manifest) => Object.values(manifest).some(Boolean), 'nenhuma origem informada')
 }

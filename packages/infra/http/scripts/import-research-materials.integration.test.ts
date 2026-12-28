@@ -494,4 +494,173 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(output.length).toBeLessThan(2000)
     expect(materials()).toEqual([])
   })
+
+  const RYE_LINK = 'https://example.com/centeio'
+  const OTHER_LINK = 'https://example.com/outro'
+  const POST_COLUMNS = { keyColumn: 'chave_forno', titleColumn: 'rotulo_forno', linkColumn: 'endereco_forno' }
+  const REDDIT_SECRETS = ['_forno', 'centeio', 'Pão', 'Padeira', 'P1', 'planilha-a', 'lista-a']
+  const posts = { kind: 'post', keyPrefix: 'planilha', ...POST_COLUMNS }
+
+  function toTable(...lines: string[][]) {
+    return `${lines.map((cells) => cells.join('\t')).join('\n')}\n`
+  }
+
+  function writeReddit(files: Record<string, string>, sets: Record<string, unknown>[]) {
+    for (const [name, content] of Object.entries(files)) {
+      writeFileSync(join(directory, name), content)
+    }
+
+    writeFileSync(manifestPath, JSON.stringify({ reddit: sets }))
+  }
+
+  function redditMaterials() {
+    return materials().map(({ research, kind, item_key, title, link, collected_at, data }) => ({
+      research,
+      kind,
+      item_key,
+      title,
+      link,
+      collected_at,
+      details: (JSON.parse(data as string) as { details: unknown[] }).details,
+    }))
+  }
+
+  const detail = (label: string, value: string | number | boolean) => ({ label, value })
+
+  const item = (kind: string, itemKey: string, title: string | null, link: string | null) => ({
+    research: 'reddit',
+    kind,
+    item_key: itemKey,
+    title,
+    link,
+    collected_at: null,
+  })
+
+  function expectNoRedditSecrets(output: string) {
+    for (const secret of REDDIT_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  function writePostSets() {
+    writeReddit(
+      {
+        'planilha-a.tsv': toTable(
+          ['chave_forno', 'rotulo_forno', 'massa', 'endereco_forno', 'outro_endereco'],
+          ['P1', 'Pão de "centeio"', 'integral', '', OTHER_LINK],
+          ['P2', 'Pão de milho', '', RYE_LINK, ''],
+        ),
+        'planilha-b.tsv': toTable(
+          ['chave_forno', 'rotulo_forno', 'massa', 'fermento'],
+          ['P1', 'Pão de "centeio"', 'integral', 'natural'],
+          ['P2', 'Broa de milho', 'fina', ''],
+        ),
+        'lista-a.json': JSON.stringify([
+          { chave_forno: 'P1', rotulo_forno: null, endereco_forno: '', fatias: 8, quente: false, fornadas: ['manhã'] },
+        ]),
+      },
+      [
+        { ...posts, files: ['planilha-a.tsv', 'planilha-b.tsv'] },
+        { ...posts, keyPrefix: 'lista', files: ['lista-a.json'] },
+      ],
+    )
+  }
+
+  it('merges the two sheets into one item per key and keeps another set apart by its prefix', async () => {
+    writePostSets()
+
+    const first = await write()
+
+    expect(first.failed).toBe(false)
+    expect(first.output).toContain('reddit/post: 3 novos, 0 já estavam')
+    expect(first.output).toContain('reddit: 0 retidos, 0 textos copiados de comentário retido, 0 linhas vazias')
+    expectNoRedditSecrets(first.output)
+    expect(redditMaterials()).toEqual([
+      {
+        ...item('post', 'lista:P1', null, null),
+        details: [detail('fatias', 8), detail('quente', false), detail('fornadas', '["manhã"]')],
+      },
+      {
+        ...item('post', 'planilha:P1', 'Pão de "centeio"', null),
+        details: [
+          detail('massa', 'integral'),
+          detail('outro_endereco', OTHER_LINK),
+          detail('fermento', 'natural'),
+        ],
+      },
+      {
+        ...item('post', 'planilha:P2', 'Pão de milho', RYE_LINK),
+        details: [detail('rotulo_forno', 'Broa de milho'), detail('massa', 'fina')],
+      },
+    ])
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain('reddit/post: 0 novos, 3 já estavam')
+  })
+
+  it('saves ads and creators, the creator keyed by the name, and counts the empty lines', async () => {
+    writeReddit(
+      {
+        'anuncios.tsv': toTable(['chave_forno', 'rotulo_forno'], ['1', 'Forno novo'], ['', '']),
+        'criadores.tsv': toTable(['quem_assa', 'massa'], ['Padeira Inventada', 'doce']),
+      },
+      [
+        {
+          kind: 'ad',
+          keyPrefix: 'anuncio',
+          keyColumn: 'chave_forno',
+          titleColumn: 'rotulo_forno',
+          files: ['anuncios.tsv'],
+        },
+        {
+          kind: 'creator',
+          keyPrefix: 'criador',
+          keyColumn: 'quem_assa',
+          titleColumn: 'quem_assa',
+          files: ['criadores.tsv'],
+        },
+      ],
+    )
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(false)
+    expect(output).toContain('reddit/ad: 1 novos, 0 já estavam')
+    expect(output).toContain('reddit/creator: 1 novos, 0 já estavam')
+    expect(output).toContain('1 linhas vazias')
+    expectNoRedditSecrets(output)
+    expect(redditMaterials()).toEqual([
+      { ...item('ad', 'anuncio:1', 'Forno novo', null), details: [] },
+      {
+        ...item('creator', 'criador:Padeira Inventada', 'Padeira Inventada', null),
+        details: [detail('massa', 'doce')],
+      },
+    ])
+  })
+
+  const HEADER = ['chave_forno', 'rotulo_forno', 'endereco_forno']
+  const ROW = ['P1', 'Pão de centeio', RYE_LINK]
+
+  it.each([
+    ['a key repeated in one file', 'planilha-a.tsv', toTable(HEADER, ROW, ROW), 'chave repetida'],
+    ['a filled line without the key', 'planilha-a.tsv', toTable(HEADER, ['', 'Pão', '']), 'sem a chave'],
+    ['a line with more cells than the header', 'planilha-a.tsv', toTable(HEADER, [...ROW, 'Pão']), 'colunas a mais'],
+    ['a repeated column', 'planilha-a.tsv', toTable([...HEADER, 'rotulo_forno'], ROW), 'coluna repetida'],
+    ['a title column in no file', 'planilha-a.tsv', toTable(['chave_forno', 'endereco_forno'], ['P1', '']), 'título'],
+    ['a link column in no file', 'planilha-a.tsv', toTable(['chave_forno', 'rotulo_forno'], ['P1', 'Pão']), 'link'],
+    ['a list that is not JSON', 'lista-a.json', 'Pão de centeio', 'Arquivo inválido'],
+    ['a list that is not a list', 'lista-a.json', JSON.stringify({ chave_forno: 'P1' }), 'Arquivo inválido'],
+    ['a link that is not an address', 'planilha-a.tsv', toTable(HEADER, ['P1', 'Pão', 'centeio']), 'limites da rota'],
+  ])('refuses %s, without showing names or content', async (_, name, content, message) => {
+    writeReddit({ [name]: content }, [{ ...posts, files: [name] }])
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(message)
+    expectNoRedditSecrets(output)
+    expect(materials()).toEqual([])
+  })
 })

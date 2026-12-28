@@ -12,6 +12,7 @@ import {
   toSummary,
 } from '@/pages/reddit/__tests__/utils/research-fixture'
 import { API_ROUTES } from '@/api/routes'
+import { letQueriesRender } from '@/__tests__/utils/hold-second-reply'
 
 const scrolledIds: string[] = []
 const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
@@ -149,5 +150,41 @@ describe('Reddit advanced research', () => {
     await view.user.click(screen.getByRole('link', { name: 'a parte das dúvidas' }))
 
     expect(scrolledIds).toEqual(['p01'])
+  })
+})
+
+describe('collected material on the Reddit page', () => {
+  const countsPath = API_ROUTES.researchMaterials.counts('p1', 'reddit')
+  const withMaterial = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'post', count: 2 }] } } }
+
+  it('should close the advanced research tab with the collected material, after the chapters', async () => {
+    renderRedditPage({ ...buildResearchRoutes(), ...withMaterial })
+
+    await findResearch()
+    const section = await screen.findByRole('region', { name: 'Material coletado' })
+    const chapterNav = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+
+    expect(chapterNav.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('should stay out of the initial research tab', async () => {
+    const view = renderRedditPage(withMaterial, '/pesquisa-inicial')
+
+    await screen.findByRole('heading', { level: 1, name: /Reddit/ })
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('should show neither section nor warning for a project without material', async () => {
+    const view = renderRedditPage(buildResearchRoutes())
+
+    await findResearch()
+    await waitFor(() => expect(view.requestsTo('GET', countsPath)).toHaveLength(1))
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })

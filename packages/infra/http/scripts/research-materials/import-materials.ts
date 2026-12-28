@@ -3,6 +3,7 @@ import { AddMissingResearchMaterialsUseCase } from '@domain/competitor-analysis'
 import { openDatabase, SqliteProjectRepository, SqliteResearchMaterialRepository } from '@infra/db'
 import { checkDatabase } from './check-database'
 import type { Manifest } from './read-manifest'
+import { readRedditOrigin } from './read-reddit-origin'
 import { readYoutubeOrigin } from './read-youtube-origin'
 import { countByLabel } from './utils/count-items'
 import { countRows } from './utils/count-rows'
@@ -17,6 +18,7 @@ type Options = { databasePath: string; projectId: string; manifest: Manifest }
 function readOrigins(database: Database, projectId: string, manifest: Manifest): Promise<OriginReading[]> {
   const readings = [
     manifest.youtube && readYoutubeOrigin({ database, projectId, origin: manifest.youtube }),
+    manifest.reddit && readRedditOrigin(manifest.reddit),
   ]
 
   return Promise.all(readings.filter((reading) => reading !== undefined))
