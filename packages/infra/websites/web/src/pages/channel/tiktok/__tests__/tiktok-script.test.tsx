@@ -1,10 +1,8 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { ScriptBlockTable } from '@/pages/channel/tiktok/components/script-block-table'
 import { StartOffer } from '@/pages/channel/tiktok/components/start-offer'
-import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 import {
   buildBlockScript,
   buildBlockSheets,
@@ -60,31 +58,5 @@ describe('ScriptBlockTable', () => {
     await user.click(screen.getByRole('button', { name: `Copiar o bloco ${block.title}` }))
 
     expect(writeText).toHaveBeenCalledWith(buildBlockScript(block))
-  })
-})
-
-describe('TopNav', () => {
-  it('marks the current part and scrolls to the one clicked', async () => {
-    const scrollIntoView = vi.fn()
-    Element.prototype.scrollIntoView = scrollIntoView
-    const { user } = renderWithClipboard(
-      <>
-        <TopNav
-          items={[
-            { id: 'first', label: 'Começo' },
-            { id: 'second', label: 'Roteiro' },
-          ]}
-        >
-          ainda sem rodada
-        </TopNav>
-        <ResearchSection id="second" title="Roteiro" />
-      </>,
-    )
-
-    expect(screen.getByRole('button', { name: 'Começo' })).toHaveAttribute('aria-current', 'true')
-
-    await user.click(screen.getByRole('button', { name: 'Roteiro' }))
-
-    expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole('region', { name: 'Roteiro' })])
   })
 })

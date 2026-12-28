@@ -1,6 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
 import { TiktokChapterId, type TiktokRoundData } from '@/api/models/tiktok-round-data'
 import { API_ROUTES } from '@/api/routes'
@@ -57,7 +57,7 @@ function renderPage(routes: MockRoutes = {}, search = '') {
 }
 
 function getMenuLabels() {
-  const navigation = screen.getByRole('navigation', { name: 'Partes da pesquisa' })
+  const navigation = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
   return within(navigation)
     .getAllByRole('button')
     .map((button) => button.textContent)
@@ -120,6 +120,22 @@ describe('chapter order', () => {
 
     expect(getMenuLabels()).toEqual(FIRST_ORDER)
     expect(getChapterNames()).toEqual(FIRST_ORDER)
+  })
+
+  it('keeps a single chapter marked when the round changes after a jump', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    renderPage()
+    await findChapter('Clientes')
+    const getMenu = () => screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+    await userEvent.click(within(getMenu()).getByRole('button', { name: 'Clientes' }))
+
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'r1')
+    await findChapter('Mercado')
+
+    const marked = within(getMenu())
+      .getAllByRole('button')
+      .filter((button) => button.hasAttribute('aria-current'))
+    expect(marked.map((button) => button.textContent)).toEqual(['Clientes'])
   })
 
   it('keeps the menu as it was while the round is loading', async () => {
