@@ -65,7 +65,13 @@ const analysisRoutes: MockRoutes = {
 }
 
 function AddressProbe() {
-  return <span data-testid="address-search">{useLocation().search}</span>
+  const { pathname, search, hash } = useLocation()
+  return (
+    <>
+      <span data-testid="address-search">{search}</span>
+      <span data-testid="current-path">{pathname + search + hash}</span>
+    </>
+  )
 }
 
 function renderInstagramPage(routes: MockRoutes, path = '') {
@@ -92,13 +98,17 @@ function getShownCollectionId(container: HTMLElement) {
 }
 
 describe('InstagramPage', () => {
-  it('should open on the research tab with the two tabs under a single title', async () => {
+  it('should open on the advanced research tab with the two tabs under a single title', async () => {
     renderInstagramPage({ [collectionsRoute]: { body: { collections: [] } } })
 
     expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument()
     const tabs = within(screen.getByRole('navigation', { name: 'Abas do Instagram' }))
-    expect(tabs.getByRole('link', { name: 'Pesquisa' })).toHaveAttribute('aria-current', 'page')
-    expect(tabs.getByRole('link', { name: 'Análise inicial' })).not.toHaveAttribute('aria-current')
+    expect(tabs.getByRole('link', { name: 'Pesquisa avançada' })).toHaveAttribute('aria-current', 'page')
+    expect(tabs.getByRole('link', { name: 'Pesquisa inicial' })).not.toHaveAttribute('aria-current')
+    expect(tabs.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Pesquisa avançada', '/projects/p1/channels/instagram/pesquisa-avancada'],
+      ['Pesquisa inicial', '/projects/p1/channels/instagram/pesquisa-inicial'],
+    ])
     expect(screen.getAllByRole('heading', { level: 1, name: 'Instagram' })).toHaveLength(1)
   })
 
@@ -181,18 +191,18 @@ describe('InstagramPage', () => {
     await waitFor(() => expect(getShownCollectionId(view.container)).toBe('latest'))
   })
 
-  it('should show the channel analysis on the initial analysis tab without reading the collections', async () => {
-    const view = renderInstagramPage(analysisRoutes, '/analise-inicial')
+  it('should show the channel analysis on the initial research tab without reading the collections', async () => {
+    const view = renderInstagramPage(analysisRoutes, '/pesquisa-inicial')
 
     expect(await screen.findByText(RATIONALE)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Análise inicial' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Pesquisa inicial' })).toHaveAttribute('aria-current', 'page')
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
     expect(view.requestsTo('GET', API_ROUTES.instagram.collections(PROJECT_ID))).toHaveLength(0)
   })
 
   it('should keep a single page title when the channel was not collected yet', async () => {
     const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
-    const view = renderInstagramPage({ ...analysisRoutes, [analysisRoute]: notCollected }, '/analise-inicial')
+    const view = renderInstagramPage({ ...analysisRoutes, [analysisRoute]: notCollected }, '/pesquisa-inicial')
 
     await waitFor(() => {
       expect(screen.getByText('Este canal ainda não foi coletado.')).toBeInTheDocument()
@@ -207,7 +217,27 @@ describe('InstagramPage', () => {
     renderInstagramPage({ [collectionsRoute]: { body: { collections: [] } } }, '/outra')
 
     expect(await screen.findByText(EMPTY_TEXT)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Pesquisa' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Pesquisa avançada' })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('should keep the collection and the question when the address has no tab', async () => {
+    Element.prototype.scrollIntoView = () => undefined
+
+    renderInstagramPage(collectedRoutes, '?collection=older#pergunta-3.1')
+
+    await waitFor(() =>
+      expect(screen.getByTestId('current-path').textContent).toBe(
+        `${PAGE_PATH}/pesquisa-avancada?collection=older#pergunta-3.1`,
+      ),
+    )
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('should send the old initial analysis address to the initial research, keeping the collection', async () => {
+    renderInstagramPage(analysisRoutes, '/analise-inicial?collection=older')
+
+    expect(await screen.findByText(RATIONALE)).toBeInTheDocument()
+    expect(screen.getByTestId('current-path').textContent).toBe(`${PAGE_PATH}/pesquisa-inicial?collection=older`)
   })
 })
 

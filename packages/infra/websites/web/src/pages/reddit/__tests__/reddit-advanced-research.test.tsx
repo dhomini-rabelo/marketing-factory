@@ -64,7 +64,7 @@ describe('Reddit advanced research', () => {
     expect(await screen.findByText(/ainda não foi gravada neste projeto/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ver a pesquisa inicial' })).toHaveAttribute(
       'href',
-      '/projects/p1/channels/reddit',
+      '/projects/p1/channels/reddit/pesquisa-inicial',
     )
   })
 

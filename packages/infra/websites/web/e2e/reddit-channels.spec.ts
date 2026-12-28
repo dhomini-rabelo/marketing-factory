@@ -31,7 +31,7 @@ async function importResearch(projectId: string) {
   expect(stdout).toContain('Pesquisa do Reddit gravada: 5 documentos')
 }
 
-function redditPath(projectId: string, tab: '' | 'pesquisa-avancada' = '') {
+function redditPath(projectId: string, tab: '' | 'pesquisa-avancada' | 'pesquisa-inicial' = '') {
   const root = `/projects/${projectId}/channels/reddit`
   return tab ? `${root}/${tab}` : root
 }
@@ -95,10 +95,14 @@ test('entra pela barra lateral, abre a pesquisa avançada e continua na aba ao r
 
   const redditLink = sidebar.getByRole('link', { name: /Reddit/ })
   await redditLink.click()
-  await expect(page).toHaveURL(redditPath(project.id))
-  await expect(redditTab(page, 'Pesquisa inicial')).toHaveAttribute('aria-current', 'page')
+  await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-avancada'))
+  await expect(redditTab(page, 'Pesquisa avançada')).toHaveAttribute('aria-current', 'page')
   await expect(redditLink).toHaveAttribute('aria-current', 'page')
   await expect.poll(() => sidebarHrefs(page)).toEqual(hrefsBefore)
+
+  await redditTab(page, 'Pesquisa inicial').click()
+  await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-inicial'))
+  await expect(redditTab(page, 'Pesquisa inicial')).toHaveAttribute('aria-current', 'page')
 
   await redditTab(page, 'Pesquisa avançada').click()
   await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-avancada'))
@@ -205,13 +209,12 @@ test('mostra o estado vazio no projeto sem a pesquisa gravada', async ({ page, r
   const redditLink = sidebarOf(page).getByRole('link', { name: /Reddit/ })
   await redditLink.click()
 
-  await redditTab(page, 'Pesquisa avançada').click()
   await expect(page.getByText(EMPTY_MESSAGE)).toBeVisible()
   await expect(partsBar(page)).toHaveCount(0)
   await expect(redditLink).toHaveAttribute('aria-current', 'page')
 
   await page.getByRole('link', { name: 'Ver a pesquisa inicial' }).click()
-  await expect(page).toHaveURL(redditPath(project.id))
+  await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-inicial'))
   await expect(redditTab(page, 'Pesquisa inicial')).toHaveAttribute('aria-current', 'page')
 })
 

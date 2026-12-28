@@ -1,24 +1,22 @@
-import { Navigate, useLocation, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Channel } from '@/api/models/channel-analysis'
-import { PageTabBar } from '@/layout/components/common/page-tab-bar'
 import { PageTitle } from '@/layout/components/common/page-title'
+import { ResearchTabBar } from '@/layout/components/research/research-tab-bar'
+import { ResearchTabRedirect } from '@/layout/components/research/research-tab-redirect'
+import { findResearchPageTab } from '@/layout/utils/research/research-page-tabs'
 import { EmbeddedChannelAnalysis } from '@/pages/channel/components/embedded-channel-analysis'
 import { AdvancedResearch } from '@/pages/reddit/components/advanced-research/advanced-research'
-import { buildRedditPageTabPath, findRedditPageTab, REDDIT_PAGE_TABS } from '@/pages/reddit/utils/reddit-page-tabs'
 
 export function RedditPage() {
   const { projectId = '', tab } = useParams()
-  const { search } = useLocation()
-  const activeTab = findRedditPageTab(tab)
+  const activeTab = findResearchPageTab(tab)
 
-  if (!activeTab) return <Navigate replace to={{ pathname: buildRedditPageTabPath(projectId, ''), search }} />
-
-  const tabs = REDDIT_PAGE_TABS.map(({ slug, label }) => ({ path: buildRedditPageTabPath(projectId, slug), label }))
+  if (!activeTab) return <ResearchTabRedirect channel={Channel.REDDIT} />
 
   return (
     <div className="grid w-0 min-w-full grid-cols-1 content-start">
       <PageTitle channelName="Reddit" />
-      <PageTabBar label="Abas do Reddit" tabs={tabs} />
+      <ResearchTabBar channel={Channel.REDDIT} channelName="Reddit" />
       <div className="grid grid-cols-1 content-start gap-5 px-9 pb-12 pt-6">
         {activeTab.slug === 'pesquisa-avancada' ? (
           <AdvancedResearch projectId={projectId} />

@@ -31,11 +31,14 @@ function renderApp(path: string) {
     },
   })
 
+  const memoryRouter = createMemoryRouter(router.routes, { initialEntries: [path] })
+
   render(
     <QueryClientProvider client={createQueryClient()}>
-      <RouterProvider router={createMemoryRouter(router.routes, { initialEntries: [path] })} />
+      <RouterProvider router={memoryRouter} />
     </QueryClientProvider>,
   )
+  return memoryRouter
 }
 
 describe('Instagram route', () => {
@@ -44,15 +47,18 @@ describe('Instagram route', () => {
   })
 
   it.each([
-    { path: PAGE_PATH, tab: 'Pesquisa' },
-    { path: `${PAGE_PATH}/analise-inicial`, tab: 'Análise inicial' },
-  ])('should open its own page at $path and keep Instagram marked in the menu', async ({ path, tab }) => {
-    renderApp(path)
+    { path: PAGE_PATH, tab: 'Pesquisa avançada', isRedirected: true },
+    { path: `${PAGE_PATH}/pesquisa-avancada`, tab: 'Pesquisa avançada', isRedirected: false },
+    { path: `${PAGE_PATH}/pesquisa-inicial`, tab: 'Pesquisa inicial', isRedirected: false },
+    { path: `${PAGE_PATH}/analise-inicial`, tab: 'Pesquisa inicial', isRedirected: true },
+  ])('should open its own page at $path and keep Instagram marked in the menu', async ({ path, tab, isRedirected }) => {
+    const memoryRouter = renderApp(path)
 
     const tabLink = await screen.findByRole('link', { name: tab }, { timeout: LAZY_ROUTE_TIMEOUT_MS })
 
     expect(tabLink).toHaveAttribute('aria-current', 'page')
     expect(await screen.findByRole('link', { name: /Instagram/ })).toHaveAttribute('aria-current', 'page')
     expect(screen.getByRole('link', { name: /LinkedIn/ })).not.toHaveAttribute('aria-current')
+    expect(memoryRouter.state.historyAction).toBe(isRedirected ? 'REPLACE' : 'POP')
   })
 })

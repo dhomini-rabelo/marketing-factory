@@ -218,7 +218,12 @@ describe('Instagram brand sheet page', () => {
     const { router: memoryRouter } = renderSheet(buildInstagramBrandSheet())
     await findSection('tl;dv no Instagram')
 
-    await userEvent.click(screen.getByRole('link', { name: 'Voltar à pesquisa' }))
+    const backLink = screen.getByRole('link', { name: 'Voltar à pesquisa' })
+    expect(backLink).toHaveAttribute(
+      'href',
+      `/projects/${PROJECT_ID}/channels/instagram/pesquisa-avancada?collection=c1#pergunta-3.1`,
+    )
+    await userEvent.click(backLink)
 
     await vi.waitFor(() => expect(scrolledIds).toContain('pergunta-3.1'), { timeout: LAZY_ROUTE_TIMEOUT_MS })
     expect(memoryRouter.state.location.search).toBe('?collection=c1')

@@ -280,9 +280,12 @@ test('mantém a análise inicial, o menu, os outros canais e o SEO', async ({ pa
   await expect(menu.getByRole('link', { name: /LinkedIn/ })).not.toHaveAttribute('aria-current', 'page')
   await expect(menu.getByRole('link', { name: /Instagram/ })).toHaveText(/^–\s*Instagram/)
   const tabs = page.getByRole('navigation', { name: 'Abas do Instagram' })
-  await tabs.getByRole('link', { name: 'Análise inicial' }).click()
-  await expect(page).toHaveURL(`/projects/${project.id}/channels/instagram/analise-inicial`)
+  await tabs.getByRole('link', { name: 'Pesquisa inicial' }).click()
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/instagram/pesquisa-inicial`)
   await expect(page.getByText('Este canal ainda não foi coletado.')).toBeVisible()
+
+  await page.goto(`/projects/${project.id}/channels/instagram/analise-inicial`)
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/instagram/pesquisa-inicial`)
 
   await saveChannelViaApi(request, project.id, 'instagram', ANALYSIS)
   await page.reload()

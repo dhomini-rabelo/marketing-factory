@@ -1,30 +1,26 @@
-import { Navigate, useLocation, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { Channel } from '@/api/models/channel-analysis'
-import { PageTabBar } from '@/layout/components/common/page-tab-bar'
 import { PageTitle } from '@/layout/components/common/page-title'
+import { ResearchTabBar } from '@/layout/components/research/research-tab-bar'
+import { ResearchTabRedirect } from '@/layout/components/research/research-tab-redirect'
+import { findResearchPageTab } from '@/layout/utils/research/research-page-tabs'
 import { EmbeddedChannelAnalysis } from '@/pages/channel/components/embedded-channel-analysis'
 import { Research } from '@/pages/instagram/components/research/research'
-import {
-  buildInstagramPageTabPath,
-  findInstagramPageTab,
-  INSTAGRAM_PAGE_TABS,
-} from '@/pages/instagram/utils/instagram-page-tabs'
+import { LEGACY_INITIAL_TAB } from '@/pages/instagram/utils/legacy-initial-tab'
 
 export function InstagramPage() {
   const { projectId = '', tab } = useParams()
-  const { search } = useLocation()
-  const activeTab = findInstagramPageTab(tab)
+  const activeTab = findResearchPageTab(tab)
 
-  if (!activeTab) return <Navigate replace to={{ pathname: buildInstagramPageTabPath(projectId, ''), search }} />
-
-  const tabs = INSTAGRAM_PAGE_TABS.map(({ slug, label }) => ({ path: buildInstagramPageTabPath(projectId, slug), label }))
+  if (tab === LEGACY_INITIAL_TAB) return <ResearchTabRedirect channel={Channel.INSTAGRAM} slug="pesquisa-inicial" />
+  if (!activeTab) return <ResearchTabRedirect channel={Channel.INSTAGRAM} />
 
   return (
     <div className="grid w-0 min-w-full grid-cols-1 content-start">
       <PageTitle channelName="Instagram" />
-      <PageTabBar label="Abas do Instagram" tabs={tabs} />
+      <ResearchTabBar channel={Channel.INSTAGRAM} channelName="Instagram" />
       <div className="grid grid-cols-1 content-start gap-5 px-9 pb-12 pt-6">
-        {activeTab.slug === 'analise-inicial' ? (
+        {activeTab.slug === 'pesquisa-inicial' ? (
           <EmbeddedChannelAnalysis projectId={projectId} channel={Channel.INSTAGRAM} />
         ) : (
           <Research />

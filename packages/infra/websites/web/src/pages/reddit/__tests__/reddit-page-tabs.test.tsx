@@ -21,7 +21,7 @@ const initialRoutes = {
 
 describe('RedditPage tabs', () => {
   it('should show the two tabs and the channel analysis on the initial one', async () => {
-    renderRedditPage(initialRoutes, '')
+    renderRedditPage(initialRoutes, '/pesquisa-inicial')
 
     expect(await screen.findByText('Há conversa sobre o tema, mas pouca marca presente.')).toBeInTheDocument()
     const tabs = within(screen.getByRole('navigation', { name: 'Abas do Reddit' }))
@@ -34,7 +34,7 @@ describe('RedditPage tabs', () => {
     const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
     renderRedditPage(
       { ...initialRoutes, [`GET ${API_ROUTES.channels.detail(PROJECT_ID, 'reddit')}`]: notCollected },
-      '',
+      '/pesquisa-inicial',
     )
 
     await waitFor(() => {
@@ -44,16 +44,32 @@ describe('RedditPage tabs', () => {
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
   })
 
-  it('should open the advanced research from its tab', async () => {
-    const view = renderRedditPage({ ...initialRoutes, ...buildResearchRoutes() }, '')
+  it.each([{ path: '' }, { path: '/outra' }])(
+    'should open the advanced research when the address is "$path"',
+    async ({ path }) => {
+      renderRedditPage({ ...initialRoutes, ...buildResearchRoutes() }, path)
 
-    await view.user.click(screen.getByRole('link', { name: 'Pesquisa avançada' }))
+      expect(await screen.findByRole('region', { name: 'Síntese do mercado' })).toBeInTheDocument()
+      const tabs = within(screen.getByRole('navigation', { name: 'Abas do Reddit' }))
+      expect(tabs.getByRole('link', { name: 'Pesquisa avançada' })).toHaveAttribute('aria-current', 'page')
+      expect(tabs.getByRole('link', { name: 'Pesquisa inicial' })).not.toHaveAttribute('aria-current')
+    },
+  )
 
-    expect(await screen.findByRole('region', { name: 'Síntese do mercado' })).toBeInTheDocument()
+  it('should list the advanced research tab first, each tab with its own address', async () => {
+    renderRedditPage({ ...initialRoutes, ...buildResearchRoutes() }, '')
+
+    const tabs = within(await screen.findByRole('navigation', { name: 'Abas do Reddit' }))
+    expect(tabs.getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Pesquisa avançada', '/projects/p1/channels/reddit/pesquisa-avancada'],
+      ['Pesquisa inicial', '/projects/p1/channels/reddit/pesquisa-inicial'],
+    ])
   })
 
-  it('should send an unknown tab back to the initial research', async () => {
-    renderRedditPage(initialRoutes, '/outra')
+  it('should open the initial research from its tab', async () => {
+    const view = renderRedditPage({ ...initialRoutes, ...buildResearchRoutes() }, '')
+
+    await view.user.click(await screen.findByRole('link', { name: 'Pesquisa inicial' }))
 
     expect(await screen.findByText('Há conversa sobre o tema, mas pouca marca presente.')).toBeInTheDocument()
   })
