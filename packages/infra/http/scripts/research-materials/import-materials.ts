@@ -2,6 +2,7 @@ import { DomainError } from '@domain/base'
 import { AddMissingResearchMaterialsUseCase } from '@domain/competitor-analysis'
 import { openDatabase, SqliteProjectRepository, SqliteResearchMaterialRepository } from '@infra/db'
 import { checkDatabase } from './check-database'
+import { readInstagramOrigin } from './read-instagram-origin'
 import type { Manifest } from './read-manifest'
 import { readRedditOrigin } from './read-reddit-origin'
 import { readXOrigin } from './read-x-origin'
@@ -21,6 +22,9 @@ function readOrigins(database: Database, projectId: string, manifest: Manifest):
     manifest.youtube && readYoutubeOrigin({ database, projectId, origin: manifest.youtube }),
     manifest.reddit && readRedditOrigin(manifest.reddit),
     manifest.x ? readXOrigin(manifest.x) : undefined,
+    manifest.instagram
+      ? readInstagramOrigin({ database, projectId, folder: manifest.instagram })
+      : undefined,
   ]
 
   return Promise.all(readings.filter((reading) => reading !== undefined))

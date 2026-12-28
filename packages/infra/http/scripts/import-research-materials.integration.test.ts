@@ -1,6 +1,6 @@
 import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
@@ -765,6 +765,134 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expect(failed).toBe(true)
     expect(output).toContain(message)
     expectNoXSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  const SAVED_CODE = 'PaoSalvo001'
+  const NEW_CODE = 'BroaNova002'
+  const UNTYPED_CODE = 'MiolNovo003'
+  const INSTAGRAM_SECRETS = ['PaoSalvo', 'BroaNova', 'MiolNovo', 'centeio', 'padaria_inventada']
+  const addressOf = (code: string) => `https://www.instagram.com/p/${code}/`
+  const readPost = {
+    codigo: NEW_CODE,
+    link: addressOf(NEW_CODE),
+    tema_confirmado: null,
+    tipo: 'GraphVideo',
+    conta: 'padaria_inventada',
+    curtidas: 0,
+    legenda_trecho: '',
+    fala: [{ ini: 0, fim: 2, texto: 'centeio' }],
+    lido_em: '2026-12-24T10:00:00-03:00',
+  }
+  const untypedPost = { codigo: UNTYPED_CODE, link: addressOf(UNTYPED_CODE), tipo: null, conta: null }
+
+  function writeInstagram(...files: (string | object)[]) {
+    mkdirSync(join(directory, 'leitura', 'posts'), { recursive: true })
+
+    for (const [index, file] of files.entries()) {
+      const content = typeof file === 'string' ? file : JSON.stringify(file)
+
+      writeFileSync(join(directory, 'leitura', 'posts', `${index}.json`), content)
+    }
+
+    writeFileSync(manifestPath, JSON.stringify({ instagram: 'leitura' }))
+  }
+
+  function saveCollectedPost(code: string) {
+    execute(
+      databasePath,
+      `INSERT INTO instagram_collections (id, project_id, started_at, opened_by, created_at)
+         VALUES ('c1', '${projectId}', '2026-12-23', 'claude', '2026-12-23');
+       INSERT INTO instagram_posts
+         (collection_id, code, link, published_at, published_at_source, format, read_at, data, not_measured)
+         VALUES ('c1', '${code}', '${addressOf(code)}', '2026-12-01', 'page', 'video', '2026-12-23', '{}', '{}')`,
+    )
+  }
+
+  function collectedPosts() {
+    return query(databasePath, 'SELECT * FROM instagram_posts')
+  }
+
+  function expectNoInstagramSecrets(output: string) {
+    for (const secret of INSTAGRAM_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  const instagramPost = (itemKey: string, collectedAt: string | null) => ({
+    research: 'instagram',
+    kind: 'post',
+    item_key: itemKey,
+    title: null,
+    link: addressOf(itemKey),
+    collected_at: collectedAt,
+  })
+
+  it('saves only the Instagram posts that the collection does not have, the untyped one as such', async () => {
+    saveCollectedPost(SAVED_CODE)
+    writeInstagram({ ...readPost, codigo: SAVED_CODE, link: addressOf(SAVED_CODE) }, readPost, untypedPost)
+    const before = collectedPosts()
+
+    const first = await write()
+
+    expect(first.failed).toBe(false)
+    expect(first.output).toContain('instagram/post: 2 novos, 0 já estavam')
+    expectNoInstagramSecrets(first.output)
+    expect(collectedPosts()).toEqual(before)
+    expect(detailedMaterials()).toEqual([
+      {
+        ...instagramPost(NEW_CODE, '2026-12-24'),
+        details: [
+          detail('tipo', 'GraphVideo'),
+          detail('conta', 'padaria_inventada'),
+          detail('curtidas', 0),
+          detail('fala', JSON.stringify(readPost.fala)),
+          detail('lido_em', readPost.lido_em),
+        ],
+      },
+      { ...instagramPost(UNTYPED_CODE, null), details: [] },
+    ])
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain('instagram/post: 0 novos, 2 já estavam')
+  })
+
+  it.each([
+    ['a file that is not JSON', [readPost, 'Pão de centeio'], 'Instagram, arquivo 2: Arquivo inválido'],
+    ['a file that is not a record', ['["Pão de centeio"]'], 'Instagram, arquivo 1: Arquivo inválido'],
+    ['a post without the code', [{ ...readPost, codigo: '' }], 'Instagram, arquivo 1: post sem o código'],
+  ])('refuses %s in the Instagram folder, without showing content', async (_, files, message) => {
+    saveCollectedPost(SAVED_CODE)
+    writeInstagram(...files)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(message)
+    expectNoInstagramSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('refuses an Instagram folder without the posts inside', async () => {
+    saveCollectedPost(SAVED_CODE)
+    writeFileSync(manifestPath, JSON.stringify({ instagram: '.' }))
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Instagram: pasta sem a subpasta posts')
+  })
+
+  it('refuses the Instagram folder when the project has no collected post', async () => {
+    writeInstagram(readPost)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('O projeto não tem posts do Instagram gravados no banco')
+    expectNoInstagramSecrets(output)
     expect(materials()).toEqual([])
   })
 })

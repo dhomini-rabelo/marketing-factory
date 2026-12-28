@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { Channel } from '@/api/models/channel-analysis'
 import { PageTitle } from '@/layout/components/common/page-title'
+import { ResearchMaterialSection } from '@/layout/components/research/research-material-section'
 import { ResearchTabBar } from '@/layout/components/research/research-tab-bar'
 import { ResearchTabRedirect } from '@/layout/components/research/research-tab-redirect'
 import { findResearchPageTab } from '@/layout/utils/research/research-page-tabs'
@@ -23,7 +24,10 @@ export function InstagramPage() {
         {activeTab.slug === 'pesquisa-inicial' ? (
           <EmbeddedChannelAnalysis projectId={projectId} channel={Channel.INSTAGRAM} />
         ) : (
-          <Research />
+          <>
+            <Research />
+            <ResearchMaterialSection projectId={projectId} research="instagram" />
+          </>
         )}
       </div>
     </div>

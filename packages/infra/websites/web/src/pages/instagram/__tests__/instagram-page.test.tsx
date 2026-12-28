@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Channel } from '@/api/models/channel-analysis'
 import { InstagramAnswerState } from '@/api/models/instagram'
 import { API_ROUTES } from '@/api/routes'
+import { letQueriesRender } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { InstagramPage } from '@/pages/instagram/page'
@@ -478,5 +479,43 @@ describe('InstagramPage findings and summary', () => {
     await view.user.click(within(alert).getByRole('button', { name: 'Tentar de novo' }))
 
     expect(await summary.findByText('As 9 respostas centrais')).toBeInTheDocument()
+  })
+})
+
+describe('collected material on the Instagram page', () => {
+  const countsPath = API_ROUTES.researchMaterials.counts(PROJECT_ID, 'instagram')
+  const withMaterial = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'post', count: 2 }] } } }
+
+  it('closes the advanced research tab with the collected material, after the research', async () => {
+    renderInstagramPage({ ...collectedRoutes, ...withMaterial })
+
+    const cards = await screen.findByRole('group', { name: '1 · Ler com a sua conta' })
+    const section = await screen.findByRole('region', { name: 'Material coletado' })
+
+    expect(cards.compareDocumentPosition(section) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  it('stays out of the initial research tab', async () => {
+    const view = renderInstagramPage({ ...analysisRoutes, ...withMaterial }, '/pesquisa-inicial')
+
+    await screen.findByText(RATIONALE)
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('shows neither section nor warning for a project without material', async () => {
+    const view = renderInstagramPage({
+      [collectionsRoute]: { body: { collections: [] } },
+      [competitorsRoute]: { body: { approval: 'approved', competitors: [] } },
+    })
+
+    await screen.findByText(EMPTY_TEXT)
+    await waitFor(() => expect(view.requestsTo('GET', countsPath)).toHaveLength(1))
+    await letQueriesRender()
+
+    expect(screen.queryByRole('region', { name: 'Material coletado' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
