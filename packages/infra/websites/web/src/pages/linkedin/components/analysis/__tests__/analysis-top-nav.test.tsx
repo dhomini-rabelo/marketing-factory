@@ -102,10 +102,10 @@ describe('AnalysisTopNav', () => {
     expect(recommendation).toHaveFocus()
   })
 
-  it('keeps no empty area beside the parts', () => {
-    renderBar({ data: buildAnalysis() })
+  it('shows beside the parts the date of the collection the analysis was made from', () => {
+    renderBar({ data: buildAnalysis({ analyzedAt: '2026-12-10', collectedAt: '2026-12-06T15:20:00-03:00' }) })
 
     const navigation = screen.getByRole('navigation', { name: NAVIGATION_NAME })
-    expect(navigation.parentElement?.querySelector('[data-secao="barra"]')).toBeNull()
+    expect(navigation.parentElement?.querySelector('[data-secao="barra"]')).toHaveTextContent('Coletada em 06/12/2026')
   })
 })
