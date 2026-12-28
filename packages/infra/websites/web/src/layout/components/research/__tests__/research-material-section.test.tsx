@@ -163,6 +163,7 @@ describe('collected material section', () => {
             comments: [
               { position: 1, text: 'Comentário inventado', likes: 12, isReply: false, isFromChannelOwner: false, publishedAt: '2026-11-02T10:00:00.000Z' },
               { position: 2, text: 'Resposta inventada', likes: null, isReply: true, isFromChannelOwner: true, publishedAt: null },
+              { position: 3, text: 'Elogio inventado', likes: 1, isReply: false, isFromChannelOwner: false, publishedAt: 'há 2 semanas' },
             ],
           },
         },
@@ -174,7 +175,8 @@ describe('collected material section', () => {
 
     expect(await screen.findByText('Comentário inventado')).toBeInTheDocument()
     expect(screen.getByText('#1 · 12 curtidas · 02/11/2026')).toBeInTheDocument()
-    expect(screen.getByText('#2 · resposta · do dono do canal')).toBeInTheDocument()
+    expect(screen.getByText('#2 · resposta · do autor da publicação')).toBeInTheDocument()
+    expect(screen.getByText('#3 · 1 curtida · há 2 semanas')).toBeInTheDocument()
   })
 
   it('loads the details of an opened item', async () => {
@@ -269,59 +271,87 @@ describe('collected material section', () => {
     held.release()
   })
 
-  it('keeps the open list while the window focus reads it again', async () => {
+  it('does not read the open list again on window focus', async () => {
     const heldCounts = holdSecondReply(countsOf(['video', 1]))
-    const heldList = holdSecondReply(listOf([buildItem()]))
     const { user, api } = renderSection({
       [`GET ${COUNTS_PATH}`]: heldCounts.handler,
-      [`GET ${listPath('video')}`]: heldList.handler,
+      [`GET ${listPath('video')}`]: listOf([buildItem()]),
     })
     await openSection(user)
     await screen.findByText('Como sovar a massa')
 
     await regainWindowFocus()
 
-    expect(api.requestsTo('GET', listPath('video'))).toHaveLength(2)
+    expect(api.requestsTo('GET', COUNTS_PATH)).toHaveLength(2)
+    expect(api.requestsTo('GET', listPath('video'))).toHaveLength(1)
     expect(screen.getByText('Como sovar a massa')).toBeInTheDocument()
-    expect(screen.queryByText('Carregando…')).not.toBeInTheDocument()
     heldCounts.release()
-    heldList.release()
   })
 
-  it('warns when the list fails and recovers on retry', async () => {
-    let calls = 0
+  it('announces that the list is loading', async () => {
     const { user } = renderSection({
       [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
-      [`GET ${listPath('video')}`]: () => {
-        calls += 1
-        return calls === 1 ? failure : listOf([buildItem()])
-      },
+      [`GET ${listPath('video')}`]: () => new Promise<never>(() => {}),
+    })
+
+    await openSection(user)
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Carregando…')
+  })
+
+  it('announces that an opened item is loading', async () => {
+    const { user } = renderSection({
+      [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
+      [`GET ${listPath('video')}`]: listOf([buildItem()]),
+      [`GET ${itemPath('m1')}`]: () => new Promise<never>(() => {}),
+    })
+
+    await openSection(user)
+    await user.click(await screen.findByRole('button', { name: 'Como sovar a massa' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Carregando…')
+  })
+
+  it('warns when the list fails and recovers on retry without blinking', async () => {
+    const held = holdSecondReply(failure, listOf([buildItem()]))
+    const { user } = renderSection({
+      [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
+      [`GET ${listPath('video')}`]: held.handler,
     })
 
     await openSection(user)
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a lista.')
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await letQueriesRender()
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentando de novo…' })).toBeInTheDocument()
+
+    held.release()
 
     expect(await screen.findByText('Como sovar a massa')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('warns when an item fails and recovers on retry', async () => {
+  it('warns when an item fails and recovers on retry without blinking', async () => {
     const item = buildItem()
-    let calls = 0
+    const held = holdSecondReply(failure, { body: { ...item, data: { details: [{ label: 'Visualizações', value: 9 }] } } })
     const { user } = renderSection({
       [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
       [`GET ${listPath('video')}`]: listOf([item]),
-      [`GET ${itemPath('m1')}`]: () => {
-        calls += 1
-        return calls === 1 ? failure : { body: { ...item, data: { details: [{ label: 'Visualizações', value: 9 }] } } }
-      },
+      [`GET ${itemPath('m1')}`]: held.handler,
     })
 
     await openSection(user)
     await user.click(await screen.findByRole('button', { name: 'Como sovar a massa' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar este item.')
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+    await letQueriesRender()
+
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Tentando de novo…' })).toBeInTheDocument()
+
+    held.release()
 
     expect(await screen.findByText('Visualizações')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()

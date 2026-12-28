@@ -417,8 +417,16 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(section.getByRole('link')).toHaveCount(0)
     })
 
-    await test.step('a 600 px a seção aberta não alarga a página', async () => {
+    await test.step('a 600 px a página não tem sobra com a seção fechada', async () => {
+      await section.getByRole('button', { name: 'Material coletado' }).click()
+      await expect(section.getByRole('button', { name: 'Material coletado' })).toHaveAttribute('aria-expanded', 'false')
       await page.setViewportSize({ width: NARROW_WIDTH, height: VIEWPORT_HEIGHT })
+
+      await expectNoHorizontalOverflow(page)
+    })
+
+    await test.step('a 600 px a seção aberta não alarga a página', async () => {
+      await section.getByRole('button', { name: 'Material coletado' }).click()
       await kinds.getByRole('button', { name: `Vídeos · ${COLLECTED_VIDEO_COUNT}` }).click()
       await section.getByRole('button', { name: UNBROKEN_VIDEO_TITLE }).click()
 

@@ -10,6 +10,7 @@ export function useResearchMaterialsData(projectId: string, research: ResearchNa
     queryFn: ({ pageParam }) => getResearchMaterialPage({ projectId, research, kind, offset: pageParam }),
     initialPageParam: 0,
     getNextPageParam: (lastPage, pages) => findNextMaterialOffset(lastPage, pages),
+    refetchOnWindowFocus: false,
   })
 
   return {

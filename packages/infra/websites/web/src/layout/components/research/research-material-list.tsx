@@ -21,7 +21,7 @@ export function ResearchMaterialList({ projectId, research, kind }: ResearchMate
       />
     )
   }
-  if (!state.items) return <p className="text-[13px] text-ink-3">Carregando…</p>
+  if (!state.items) return <p role="status" className="text-[13px] text-ink-3">Carregando…</p>
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">

@@ -17,7 +17,7 @@ export function ResearchMaterialContent({ item }: { item: ResearchMaterialListIt
       />
     )
   }
-  if (!state.material) return <p className="text-[13px] text-ink-3">Carregando…</p>
+  if (!state.material) return <p role="status" className="text-[13px] text-ink-3">Carregando…</p>
 
   const { data } = state.material
   if ('segments' in data) return <ResearchMaterialTranscript transcript={data} />
