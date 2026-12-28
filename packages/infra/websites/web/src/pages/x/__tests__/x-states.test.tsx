@@ -83,7 +83,7 @@ const initialResearch = {
   collectedAt: '2026-03-15T12:00:00.000Z',
 }
 
-function getSection(name: 'avisos' | 'barra' | 'faixa'): HTMLElement {
+function getSection(name: 'avisos' | 'situacao' | 'faixa'): HTMLElement {
   const section = document.querySelector<HTMLElement>(`[data-secao="${name}"]`)
 
   if (!section) {
@@ -95,7 +95,7 @@ function getSection(name: 'avisos' | 'barra' | 'faixa'): HTMLElement {
 
 async function findHeader() {
   await screen.findByRole('combobox', { name: 'Rodada' })
-  return within(getSection('barra'))
+  return within(getSection('situacao'))
 }
 
 async function findEnabledButton(name: string) {
@@ -504,6 +504,20 @@ describe('XPage header', () => {
     expect(
       header.getByText('Primeira coleta: ainda não há com o que comparar'),
     ).toBeInTheDocument()
+  })
+
+  it('comes after the chapter bar and before the first chapter', async () => {
+    renderXRounds([buildPilotRound()])
+    await findEnabledButton('Copiar prompt')
+
+    const bar = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+    const status = screen.getByText('01/12/2025 a 01/12/2026')
+    const strip = getSection('faixa')
+    const firstChapter = screen.getByRole('region', { name: 'Resumo' })
+
+    expect(bar.compareDocumentPosition(status)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(bar.compareDocumentPosition(strip)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    expect(strip.compareDocumentPosition(firstChapter)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
   })
 
   it('keeps the progress and the comparison in one strip, without buttons', async () => {

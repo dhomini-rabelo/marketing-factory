@@ -13,7 +13,7 @@ export function XHeader({ rounds }: XHeaderProps) {
   const { start, end } = summary.period
 
   return (
-    <header data-secao="barra" className="mt-2">
+    <header data-secao="situacao">
       <p className="text-[13px] text-ink-2">
         <span className="font-semibold text-ink">{X_ROUND_STATUS_LABELS[summary.status]}</span>
         {' · '}

@@ -27,12 +27,12 @@ export function XRoundView({ rounds }: XRoundViewProps) {
 
   return (
     <>
-      <XHeader rounds={rounds} />
       <div className="mt-4">
         <ResearchDocument
           chapters={Object.values(X_CHAPTERS)}
           barContent={<XBarContent rounds={rounds} />}
         >
+          <XHeader rounds={rounds} />
           <XOverviewChapter />
           <XMentionsChapter />
           <XPeopleChapter />
