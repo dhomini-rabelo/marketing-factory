@@ -283,6 +283,7 @@ export function describeNotFound(code: string, variables?: string[]): string {
     YOUTUBE_RESEARCH_NOT_FOUND: 'YouTube research not collected yet',
     TIKTOK_ROUND_NOT_FOUND: 'TikTok round not found',
     X_ROUND_NOT_FOUND: 'X round not found',
+    RESEARCH_MATERIAL_NOT_FOUND: 'Research material not found',
     X_COMPETITOR_NOT_FOUND: 'Competitor has no data in this X round',
   }
 

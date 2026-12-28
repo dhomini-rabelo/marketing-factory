@@ -1,0 +1,6 @@
+export const MAXIMUM_BATCH_ITEMS = 500
+export const MAXIMUM_TITLE_LENGTH = 500
+export const MAXIMUM_ENTRIES = 5000
+export const MAXIMUM_ENTRY_TEXT_LENGTH = 5000
+export const MAXIMUM_DETAILS = 100
+export const MAXIMUM_DETAIL_LENGTH = 20000

@@ -66,6 +66,10 @@ import { getSeoRound } from '@infra/http/routes/seo/get-seo-round'
 import { listSeoRounds } from '@infra/http/routes/seo/list-seo-rounds'
 import { saveSeoCompetitor } from '@infra/http/routes/seo/save-seo-competitor'
 import { saveSeoDocument } from '@infra/http/routes/seo/save-seo-document'
+import { countResearchMaterials } from '@infra/http/routes/research-material/count-research-materials'
+import { getResearchMaterial } from '@infra/http/routes/research-material/get-research-material'
+import { listResearchMaterials } from '@infra/http/routes/research-material/list-research-materials'
+import { saveResearchMaterials } from '@infra/http/routes/research-material/save-research-materials'
 import { getYoutubeCollection } from '@infra/http/routes/youtube-research/get-youtube-collection'
 import { saveYoutubeCollection } from '@infra/http/routes/youtube-research/save-youtube-collection'
 import { getYoutubeResearch } from '@infra/http/routes/youtube-research/get-youtube-research'
@@ -188,6 +192,10 @@ app.get('/projects/:id/search-snapshots/:snapshotId', getSearchSnapshot)
 app.get('/projects/:id/youtube-research', getYoutubeResearch)
 app.put('/projects/:id/youtube-research/collection', saveYoutubeCollection)
 app.get('/projects/:id/youtube-research/collection', getYoutubeCollection)
+app.put('/projects/:id/research-materials/:research', saveResearchMaterials)
+app.get('/projects/:id/research-materials/:research', countResearchMaterials)
+app.get('/projects/:id/research-materials/:research/items', listResearchMaterials)
+app.get('/projects/:id/research-materials/:research/items/:materialId', getResearchMaterial)
 app.put('/projects/:id/market-research/chapters/:chapterId', saveMarketResearchChapter)
 app.get('/projects/:id/market-research', getMarketResearch)
 app.post('/projects/:id/channels/x/rounds', createXRound)

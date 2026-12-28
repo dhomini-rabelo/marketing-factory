@@ -17,6 +17,7 @@ import {
   SqliteMarketResearchRepository,
   SqlitePostImageRepository,
   SqliteProjectRepository,
+  SqliteResearchMaterialRepository,
   SqliteSearchSnapshotRepository,
   SqliteSeoRoundRepository,
   SqliteTiktokRoundRepository,
@@ -47,6 +48,7 @@ export const instagramExternalPageRepository = new SqliteInstagramExternalPageRe
 export const instagramPostRepository = new SqliteInstagramPostRepository(database)
 export const instagramSessionRepository = new SqliteInstagramSessionRepository(database)
 export const instagramSummaryRepository = new SqliteInstagramSummaryRepository(database)
+export const researchMaterialRepository = new SqliteResearchMaterialRepository(database)
 export const searchSnapshotRepository = new SqliteSearchSnapshotRepository(database)
 export const marketResearchRepository = new SqliteMarketResearchRepository(database)
 export const youtubeCollectionRepository = new SqliteYoutubeCollectionRepository(database)
