@@ -189,6 +189,16 @@ describe('InstagramPage', () => {
     await waitFor(() => expect(getShownCollectionId(view.container)).toBe('older'))
   })
 
+  it('should change the address and the content when another collection is chosen', async () => {
+    const view = renderInstagramPage(collectedRoutes, '?collection=older')
+    const picker = await screen.findByRole('combobox', { name: 'Rodada' })
+
+    await view.user.selectOptions(picker, 'latest')
+
+    expect(screen.getByTestId('address-search')).toHaveTextContent('?collection=latest')
+    expect(getShownCollectionId(view.container)).toBe('latest')
+  })
+
   it('should fall back to the latest collection when the address names an unknown one', async () => {
     const view = renderInstagramPage(collectedRoutes, '?collection=other-project')
 
@@ -245,8 +255,8 @@ describe('InstagramPage', () => {
 })
 
 const SHORTCUTS = [
-  { shortcut: 'Acervo', section: 'Acervo de posts por tema' },
   { shortcut: 'Resumo', section: 'Resumo' },
+  { shortcut: 'Acervo', section: 'Acervo de posts por tema' },
   { shortcut: 'Mercado', section: 'Mercado' },
   { shortcut: 'Clientes', section: 'Clientes' },
   { shortcut: 'Concorrentes', section: 'Concorrentes' },
@@ -391,7 +401,7 @@ function listSectionNames(container: HTMLElement) {
 }
 
 describe('InstagramPage findings and summary', () => {
-  it('should put the findings above the library, the summary and the chapters', async () => {
+  it('should put the findings above the summary, the library and the chapters', async () => {
     const view = renderInstagramPage({
       ...collectedRoutes,
       [summaryRoute]: { body: buildInstagramSummaryResponse() },
@@ -405,23 +415,21 @@ describe('InstagramPage findings and summary', () => {
     )
     const names = listSectionNames(view.container)
     expect(names[0]).toMatch(/mostra/)
-    expect(names.indexOf('Acervo de posts por tema')).toBe(1)
-    expect(names.indexOf('Resumo')).toBeGreaterThan(1)
-    expect(names.indexOf('Resumo')).toBeLessThan(names.indexOf('Mercado'))
+    expect(names.slice(1, 4)).toEqual(['Resumo', 'Acervo de posts por tema', 'Mercado'])
     const shortcuts = await findShortcuts()
     expect(shortcuts.getAllByRole('button').map((button) => button.textContent).slice(0, 3)).toEqual([
       'Achados',
-      'Acervo',
       'Resumo',
+      'Acervo',
     ])
     expect(screen.getByText('O que a pesquisa mostrou')).toBeInTheDocument()
   })
 
-  it('should start on the library while no finding was recorded', async () => {
+  it('should start on the summary while no finding was recorded', async () => {
     const view = renderInstagramPage(collectedRoutes)
 
     expect(await screen.findByText('As 9 respostas centrais')).toBeInTheDocument()
-    expect(listSectionNames(view.container)[0]).toBe('Acervo de posts por tema')
+    expect(listSectionNames(view.container).slice(0, 2)).toEqual(['Resumo', 'Acervo de posts por tema'])
     const shortcuts = await findShortcuts()
     expect(shortcuts.queryByRole('button', { name: 'Achados' })).not.toBeInTheDocument()
   })

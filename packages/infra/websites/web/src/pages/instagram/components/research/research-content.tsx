@@ -1,4 +1,4 @@
-import { CollectionHeader } from '@/pages/instagram/components/collection-header/collection-header'
+import { CollectionMeasures } from '@/pages/instagram/components/collection-header/collection-measures'
 import { PostLibrary } from '@/pages/instagram/components/post-library/post-library'
 import { Questions } from '@/pages/instagram/components/questions/questions'
 import { ResearchShortcuts } from '@/pages/instagram/components/research/research-shortcuts'
@@ -17,13 +17,13 @@ export function ResearchContent() {
       data-collection={state.collectionId}
       className="flex flex-col gap-8"
     >
-      <CollectionHeader />
       <ResearchShortcuts />
+      <CollectionMeasures />
       <SummaryFindings />
+      <SummarySection />
       <div id={LIBRARY_SECTION.id} tabIndex={-1} className="scroll-mt-16 max-xl:scroll-mt-24">
         <PostLibrary collectionId={state.collectionId} />
       </div>
-      <SummarySection />
       <Questions />
     </div>
   )

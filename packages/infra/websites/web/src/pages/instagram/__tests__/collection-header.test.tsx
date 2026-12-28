@@ -15,7 +15,8 @@ import {
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { CollectionHeader } from '@/pages/instagram/components/collection-header/collection-header'
+import { CollectionMeasures } from '@/pages/instagram/components/collection-header/collection-measures'
+import { CollectionPicker } from '@/pages/instagram/components/collection-header/collection-picker'
 import {
   buildInstagramAnswer,
   buildInstagramCollectedLinks,
@@ -135,10 +136,22 @@ function renderHeader(routes: MockRoutes) {
   mockApi(routes)
   return renderWithProviders(
     <Routes>
-      <Route path="/projects/:projectId/channels/instagram" element={<CollectionHeader />} />
+      <Route
+        path="/projects/:projectId/channels/instagram"
+        element={
+          <>
+            <CollectionPicker />
+            <CollectionMeasures />
+          </>
+        }
+      />
     </Routes>,
     { initialEntry: PAGE_PATH },
   )
+}
+
+function getChosenCollection() {
+  return within(screen.getByRole('combobox', { name: 'Rodada' })).getByRole('option', { selected: true })
 }
 
 async function findMeasures() {
@@ -182,8 +195,7 @@ describe('CollectionHeader', () => {
       '0 de 27 perguntas com resposta',
       'lido em 20/12/2026',
     ])
-    const picker = screen.getByRole('button', { name: /Coleta de 20\/12\/2026 · a última/ })
-    expect(picker).toHaveTextContent('parcial')
+    expect(getChosenCollection()).toHaveTextContent('Coleta de 20/12/2026 · a última · parcial')
   })
 
   it.each([
@@ -211,14 +223,22 @@ describe('CollectionHeader', () => {
 
     expect(await findMeasures()).toContain('7 páginas fora do Instagram')
 
-    await view.user.click(screen.getByRole('button', { name: /Coleta de 20\/12\/2026/ }))
-    await view.user.click(screen.getByRole('option', { name: /Coleta de 02\/11\/2026/ }))
+    await view.user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'older')
 
     expect(await screen.findByText('4 páginas fora do Instagram')).toBeInTheDocument()
-    expect(screen.queryByRole('listbox')).not.toBeInTheDocument()
-    const picker = screen.getByRole('button', { name: /Coleta de 02\/11\/2026/ })
-    expect(picker).toHaveTextContent('completa')
-    expect(picker).not.toHaveTextContent('a última')
+    expect(getChosenCollection()).toHaveTextContent('Coleta de 02/11/2026 · completa')
+    expect(getChosenCollection()).not.toHaveTextContent('a última')
+  })
+
+  it('should ask for a collection instead of marking one while none is chosen', async () => {
+    renderHeader({
+      [collectionsRoute]: { body: { collections: [olderCollection] } },
+      ...buildCompetitorsRoutes([]),
+    })
+
+    await screen.findByRole('option', { name: 'Coleta de 02/11/2026 · completa' })
+
+    expect(getChosenCollection()).toHaveTextContent('Escolha a rodada')
   })
 
   it('should count once a discarded post that belongs to two topics', async () => {
@@ -261,7 +281,7 @@ describe('CollectionHeader', () => {
             resolve({ status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } })
         }),
     })
-    await screen.findByRole('button', { name: /Coleta de 20\/12\/2026/ })
+    await screen.findByRole('combobox', { name: 'Rodada' })
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 20))
     })

@@ -1,10 +1,10 @@
 import type { InstagramAnswer } from '@/api/models/instagram'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { usePostSelection } from '@/pages/instagram/contexts/post-selection-context'
 import { useCollectionLibrary } from '@/pages/instagram/hooks/use-collection-library'
 import { listAnswerPostCodes, usesOnlyExternalPages } from '@/pages/instagram/utils/answer-sources'
 import { INITIAL_SELECTION } from '@/pages/instagram/utils/post-filters'
 import { LIBRARY_SECTION } from '@/pages/instagram/utils/research-sections'
-import { scrollToSection } from '@/layout/utils/scroll-to-section'
 
 type QuestionPostsButtonProps = {
   answer: InstagramAnswer
