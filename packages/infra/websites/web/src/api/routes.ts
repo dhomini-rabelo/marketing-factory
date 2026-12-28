@@ -48,6 +48,13 @@ export const API_ROUTES = {
     research: (projectId: string) => `/projects/${projectId}/youtube-research`,
     collection: (projectId: string) => `/projects/${projectId}/youtube-research/collection`,
   },
+  researchMaterials: {
+    counts: (projectId: string, research: string) => `/projects/${projectId}/research-materials/${research}`,
+    items: (projectId: string, research: string, kind: string, offset: number) =>
+      `/projects/${projectId}/research-materials/${research}/items?kind=${kind}&offset=${offset}`,
+    item: (projectId: string, research: string, materialId: string) =>
+      `/projects/${projectId}/research-materials/${research}/items/${materialId}`,
+  },
   instagram: {
     collections: (projectId: string) => `/projects/${projectId}/channels/instagram/collections`,
     collection: (projectId: string, collectionId: string) =>

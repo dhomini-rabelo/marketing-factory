@@ -26,6 +26,12 @@ function toResponse(reply: MockReply): Response {
   return new Response(body, { status, headers: { 'Content-Type': 'application/json' } })
 }
 
+const RESEARCH_MATERIAL_COUNTS_REQUEST = /^GET \/projects\/[^/]+\/research-materials\/[^/?]+$/
+
+function findDefaultReply(route: string): MockReply | undefined {
+  return RESEARCH_MATERIAL_COUNTS_REQUEST.test(route) ? { body: { counts: [] } } : undefined
+}
+
 export function mockApi(routes: MockRoutes) {
   const requests: MockRequest[] = []
 
@@ -35,7 +41,7 @@ export function mockApi(routes: MockRoutes) {
     const request: MockRequest = { method, path, body: readBody(init) }
     requests.push(request)
 
-    const handler = routes[`${method} ${path}`]
+    const handler = routes[`${method} ${path}`] ?? findDefaultReply(`${method} ${path}`)
     if (!handler) throw new TypeError(`No mock for ${method} ${path}`)
     const reply = typeof handler === 'function' ? await handler(request) : handler
     return toResponse(reply)

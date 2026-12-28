@@ -20,11 +20,19 @@ import { uniqueName } from '@e2e/helpers/unique-name'
 import {
   BAKERY_COMPETITOR_NAMES,
   BAKERY_YOUTUBE_RESEARCH,
+  COLLECTED_VIDEO_COUNT,
+  COLLECTED_VIDEO_URL,
+  COMMENTS_TITLE,
   COMPETITOR_WITH_VIDEOS,
   COMPETITOR_WITHOUT_VIDEOS,
   EVERYDAY_VIDEOS,
+  LAST_VIDEO_TITLE,
   saveYoutubeCollectionViaApi,
+  saveYoutubeMaterialViaApi,
   saveYoutubeResearchViaApi,
+  SEARCH_TERM,
+  TRANSCRIPT_TITLE,
+  UNBROKEN_VIDEO_TITLE,
   UNCOLLECTED_COMPETITOR,
   YOUTUBE_RESEARCH,
 } from '@e2e/helpers/youtube-research'
@@ -36,6 +44,7 @@ import { CHAPTERS } from '../src/pages/youtube/utils/chapters'
 const INITIAL_RATIONALE = 'Motivo inventado da nota do canal de vídeos'
 const CHECKED_WIDTHS = [768, 1024]
 const VIEWPORT_HEIGHT = 900
+const NARROW_WIDTH = 600
 const COLLECTION_STEP = '1 · Coletar'
 const ANALYSIS_STEP = '2 · Analisar'
 
@@ -339,6 +348,89 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await page.reload()
       await expect(findResearchPanel(page)).toBeVisible()
       await expectStepsStacked(page)
+    })
+  })
+
+  test('mostra o material coletado fechado no fim da aba avançada, com o link de cada item', async ({ page, request }) => {
+    const project = await createProjectViaApi(request, { name: uniqueName('Padaria') })
+    const youtubeUrl = `/projects/${project.id}/channels/youtube`
+    const section = page.getByRole('region', { name: 'Material coletado', exact: true })
+    const kinds = section.getByRole('group', { name: 'Tipos de material' })
+    const listRequests: string[] = []
+    page.on('request', (sent) => {
+      if (sent.url().includes('/research-materials/youtube/items')) listRequests.push(sent.url())
+    })
+
+    await test.step('sem material: a seção não aparece', async () => {
+      const counted = page.waitForResponse((response) => response.url().endsWith('/research-materials/youtube'))
+      await page.goto(`${youtubeUrl}/pesquisa-avancada`)
+      await counted
+
+      await expect(findResearchPanel(page)).toBeVisible()
+      await expect(section).toHaveCount(0)
+    })
+
+    await test.step('com material: a seção chega fechada e não lê a lista', async () => {
+      await saveYoutubeMaterialViaApi(request, project.id)
+      await page.reload()
+
+      await expect(section.getByRole('button', { name: 'Material coletado' })).toHaveAttribute('aria-expanded', 'false')
+      expect(listRequests).toEqual([])
+    })
+
+    await test.step('aberta: tipos com contagem, link e detalhes do vídeo', async () => {
+      await section.getByRole('button', { name: 'Material coletado' }).click()
+
+      await expect(kinds.getByRole('button')).toHaveText([
+        `Vídeos · ${COLLECTED_VIDEO_COUNT}`,
+        'Transcrições · 1',
+        'Comentários · 1',
+        'Buscas · 1',
+      ])
+      const first = section.getByRole('listitem').filter({ hasText: UNBROKEN_VIDEO_TITLE })
+      await expect(first.getByRole('link', { name: 'abrir publicação' })).toHaveAttribute('href', COLLECTED_VIDEO_URL)
+      await first.getByRole('button', { name: UNBROKEN_VIDEO_TITLE }).click()
+      await expect(first.getByRole('definition')).toHaveText('1500')
+    })
+
+    await test.step('"ver mais" traz a segunda página e some no fim', async () => {
+      await expect(section.getByRole('button', { name: LAST_VIDEO_TITLE })).toHaveCount(0)
+      await section.getByRole('button', { name: 'ver mais', exact: true }).click()
+
+      await expect(section.getByRole('button', { name: LAST_VIDEO_TITLE })).toBeVisible()
+      await expect(section.getByRole('button', { name: 'ver mais', exact: true })).toHaveCount(0)
+    })
+
+    await test.step('transcrição, comentários e busca sem link', async () => {
+      await kinds.getByRole('button', { name: 'Transcrições · 1' }).click()
+      await section.getByRole('button', { name: TRANSCRIPT_TITLE }).click()
+      await expect(section).toContainText('Trecho inventado da transcrição')
+      await expect(section).toContainText('1:05')
+
+      await kinds.getByRole('button', { name: 'Comentários · 1' }).click()
+      await section.getByRole('button', { name: COMMENTS_TITLE }).click()
+      await expect(section).toContainText('Comentário inventado sobre o forno')
+
+      await kinds.getByRole('button', { name: 'Buscas · 1' }).click()
+      await expect(section).toContainText(SEARCH_TERM)
+      await expect(section).toContainText('sem link na origem')
+      await expect(section.getByRole('link')).toHaveCount(0)
+    })
+
+    await test.step('a 600 px a seção aberta não alarga a página', async () => {
+      await page.setViewportSize({ width: NARROW_WIDTH, height: VIEWPORT_HEIGHT })
+      await kinds.getByRole('button', { name: `Vídeos · ${COLLECTED_VIDEO_COUNT}` }).click()
+      await section.getByRole('button', { name: UNBROKEN_VIDEO_TITLE }).click()
+
+      await expect(section.getByRole('definition')).toHaveText('1500')
+      await expectNoHorizontalOverflow(page)
+    })
+
+    await test.step('a aba da pesquisa inicial não mostra a seção', async () => {
+      await page.getByRole('navigation', { name: 'Abas do YouTube' }).getByRole('link', { name: 'Pesquisa inicial', exact: true }).click()
+
+      await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-inicial`)
+      await expect(section).toHaveCount(0)
     })
   })
 })

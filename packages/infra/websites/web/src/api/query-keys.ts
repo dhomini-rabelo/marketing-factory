@@ -26,6 +26,12 @@ export const QUERY_KEYS = {
   marketResearch: (projectId: string) => ['projects', projectId, 'market-research'] as const,
   youtubeResearch: (projectId: string) => ['projects', projectId, 'youtube-research'] as const,
   youtubeCollection: (projectId: string) => ['projects', projectId, 'youtube-collection'] as const,
+  researchMaterialCounts: (projectId: string, research: string) =>
+    ['projects', projectId, 'research-materials', research, 'counts'] as const,
+  researchMaterials: (projectId: string, research: string, kind: string) =>
+    ['projects', projectId, 'research-materials', research, 'items', kind] as const,
+  researchMaterial: (projectId: string, research: string, materialId: string) =>
+    ['projects', projectId, 'research-materials', research, 'item', materialId] as const,
   instagramCollections: (projectId: string) =>
     ['projects', projectId, 'instagram', 'collections'] as const,
   instagramCollection: (projectId: string, collectionId: string) =>

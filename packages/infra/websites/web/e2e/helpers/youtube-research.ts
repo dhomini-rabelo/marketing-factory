@@ -46,6 +46,41 @@ export const BAKERY_YOUTUBE_RESEARCH: YoutubeResearch = {
   competitors: BAKERY_COMPETITORS,
 }
 
+const COLLECTED_DAY = '2026-11-20'
+export const COLLECTED_VIDEO_COUNT = 51
+export const UNBROKEN_VIDEO_TITLE = `Video-inventado-${'semespaco'.repeat(30)}`
+export const LAST_VIDEO_TITLE = `Vídeo inventado ${COLLECTED_VIDEO_COUNT}`
+export const COLLECTED_VIDEO_URL = 'https://www.youtube.com/watch?v=inventado-01'
+export const TRANSCRIPT_TITLE = 'Vídeo inventado com transcrição'
+export const COMMENTS_TITLE = 'Vídeo inventado com comentários'
+export const SEARCH_TERM = 'pão de fermentação natural'
+
+function buildCollectedVideo(position: number) {
+  const number = String(position + 1).padStart(2, '0')
+  return {
+    kind: 'video',
+    itemKey: `inventado-${number}`,
+    title: position === 0 ? UNBROKEN_VIDEO_TITLE : `Vídeo inventado ${number}`,
+    link: `https://www.youtube.com/watch?v=inventado-${number}`,
+    collectedAt: COLLECTED_DAY,
+    data: { details: [{ label: 'Visualizações', value: 1500 + position }] },
+  }
+}
+
+export async function saveYoutubeMaterialViaApi(request: APIRequestContext, projectId: string): Promise<void> {
+  const link = COLLECTED_VIDEO_URL
+  const transcript = { language: 'pt-BR', origin: 'automática', segments: [{ startSeconds: 65, text: 'Trecho inventado da transcrição' }] }
+  const comment = { position: 1, text: 'Comentário inventado sobre o forno', likes: 3, isReply: false, isFromChannelOwner: false, publishedAt: null }
+  const items = [
+    ...Array.from({ length: COLLECTED_VIDEO_COUNT }, (_, position) => buildCollectedVideo(position)),
+    { kind: 'transcript', itemKey: 'inventado-01', title: TRANSCRIPT_TITLE, link, collectedAt: null, data: transcript },
+    { kind: 'comments', itemKey: 'inventado-01', title: COMMENTS_TITLE, link, collectedAt: null, data: { comments: [comment] } },
+    { kind: 'search', itemKey: '1', title: SEARCH_TERM, link: null, collectedAt: COLLECTED_DAY, data: { details: [{ label: '1', value: '{"titulo":"Resultado inventado"}' }] } },
+  ]
+  const response = await request.put(`${API_URL}/projects/${projectId}/research-materials/youtube`, { data: { items } })
+  expect(response.status(), await response.text()).toBe(HTTP_OK)
+}
+
 export async function saveYoutubeCollectionViaApi(
   request: APIRequestContext,
   projectId: string,
