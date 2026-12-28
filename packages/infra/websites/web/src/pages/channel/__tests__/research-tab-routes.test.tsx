@@ -80,7 +80,7 @@ describe.each([
     beforeAll(async () => {
       await import('@/pages/x/page')
       await import('@/pages/channel/tiktok/tiktok-page')
-      await import('@/pages/channel/linkedin/linkedin-page')
+      await import('@/pages/linkedin/page')
     })
 
     it('should redirect the address without a tab to the advanced research, keeping search and hash', async () => {

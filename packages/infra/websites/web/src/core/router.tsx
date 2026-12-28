@@ -22,7 +22,7 @@ const InstagramBrandPage = lazy(() =>
 const SeoPage = lazy(() => import('@/pages/seo/page').then((module) => ({ default: module.SeoPage })))
 const XPage = lazy(() => import('@/pages/x/page').then((module) => ({ default: module.XPage })))
 const LinkedinChannelPage = lazy(() =>
-  import('@/pages/channel/linkedin/linkedin-page').then((module) => ({ default: module.LinkedinChannelPage })),
+  import('@/pages/linkedin/page').then((module) => ({ default: module.LinkedinChannelPage })),
 )
 const TiktokChannelPage = lazy(() =>
   import('@/pages/channel/tiktok/tiktok-page').then((module) => ({ default: module.TiktokChannelPage })),

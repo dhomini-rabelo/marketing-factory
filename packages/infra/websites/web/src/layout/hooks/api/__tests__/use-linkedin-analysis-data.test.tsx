@@ -6,7 +6,7 @@ import { holdSecondReply, letQueriesRender } from '@/__tests__/utils/hold-second
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { useLinkedinAnalysisData } from '@/layout/hooks/api/use-linkedin-analysis-data'
 import { createQueryClient } from '@/core/query-client'
-import { buildAnalysis } from '@/pages/channel/linkedin/utils/__tests__/analysis-factory'
+import { buildAnalysis } from '@/pages/linkedin/utils/__tests__/analysis-factory'
 
 const route = 'GET /projects/p1/channels/linkedin/analysis'
 
