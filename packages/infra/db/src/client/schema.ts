@@ -361,5 +361,17 @@ export function createSchema(database: Database): void {
       updated_at TEXT NOT NULL,
       data TEXT NOT NULL
     );
+    CREATE TABLE IF NOT EXISTS research_materials (
+      id TEXT PRIMARY KEY,
+      project_id TEXT NOT NULL REFERENCES projects(id),
+      research TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      item_key TEXT NOT NULL,
+      title TEXT,
+      link TEXT,
+      collected_at TEXT,
+      data TEXT NOT NULL,
+      UNIQUE (project_id, research, kind, item_key)
+    );
   `)
 }

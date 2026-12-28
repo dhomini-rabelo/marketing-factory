@@ -11,6 +11,7 @@ import type { InstagramSummaryRepository } from '@domain/competitor-analysis/app
 import type { LinkedinAnalysisRepository } from '@domain/competitor-analysis/application/repositories/linkedin-analysis'
 import type { LinkedinCompetitorRepository } from '@domain/competitor-analysis/application/repositories/linkedin-competitor'
 import type { MarketResearchRepository } from '@domain/competitor-analysis/application/repositories/market-research'
+import type { ResearchMaterialRepository } from '@domain/competitor-analysis/application/repositories/research-material'
 import type { SeoRoundRepository } from '@domain/competitor-analysis/application/repositories/seo-round'
 import type { TiktokRoundRepository } from '@domain/competitor-analysis/application/repositories/tiktok-round'
 import type { XRoundRepository } from '@domain/competitor-analysis/application/repositories/x-round'
@@ -33,6 +34,7 @@ export type CompetitorAnalysisRepos = {
   linkedinAnalysis: LinkedinAnalysisRepository
   linkedinCompetitor: LinkedinCompetitorRepository
   marketResearch: MarketResearchRepository
+  researchMaterial: ResearchMaterialRepository
   seoRound: SeoRoundRepository
   tiktokRound: TiktokRoundRepository
   xRound: XRoundRepository

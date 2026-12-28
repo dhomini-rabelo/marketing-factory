@@ -1,0 +1,1 @@
+export const RESEARCH_MATERIALS_PAGE_SIZE = 50
