@@ -647,6 +647,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a key repeated in one file', 'planilha-a.tsv', toTable(HEADER, ROW, ROW), 'chave repetida'],
     ['a filled line without the key', 'planilha-a.tsv', toTable(HEADER, ['', 'Pão', '']), 'sem a chave'],
     ['a line with more cells than the header', 'planilha-a.tsv', toTable(HEADER, [...ROW, 'Pão']), 'colunas a mais'],
+    ['a line with an extra cell that is empty', 'planilha-a.tsv', toTable(HEADER, ['P1', 'Pão', 'doce', '']), 'colunas a mais'],
     ['a line with fewer cells than the header', 'planilha-a.tsv', toTable(HEADER, ['P1', 'Pão']), 'linha 2: colunas a menos'],
     ['a column without a name', 'planilha-a.tsv', toTable([...HEADER, ''], [...ROW, 'Pão']), 'coluna 4 sem nome'],
     ['a repeated column', 'planilha-a.tsv', toTable([...HEADER, 'rotulo_forno'], ROW), 'coluna repetida'],

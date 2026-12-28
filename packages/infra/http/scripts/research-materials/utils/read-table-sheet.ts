@@ -29,7 +29,7 @@ export function readTableSheet(content: string, position: string): Sheet {
 
     const rowPosition = `${position}, linha ${index + FIRST_BODY_LINE}`
 
-    if (cells.slice(columns.length).some((cell) => cell.trim() !== '')) {
+    if (cells.length > columns.length && cells.some((cell) => cell.trim() !== '')) {
       throw new ImportRefusal(`${rowPosition}: colunas a mais que o cabeçalho`)
     }
 
