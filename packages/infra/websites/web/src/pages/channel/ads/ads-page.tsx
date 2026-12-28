@@ -15,7 +15,7 @@ export function AdsPage() {
   const channelRequest = useChannelData({ projectId, channel: Channel.ADS, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const documentsRequest = useDocumentsData(projectId)
-  const { data: analysis, isLoading, isError } = channelRequest.state
+  const { data: analysis, isLoading, isFetching, isError } = channelRequest.state
   const documents = documentsRequest.state.data
 
   if (isLoading || !competitorsRequest.state.isFetched) {
@@ -29,7 +29,7 @@ export function AdsPage() {
   if (isError) {
     return (
       <div className="px-9 pb-10 pt-7">
-        <ChannelError onRetry={() => channelRequest.actions.refetch()} />
+        <ChannelError onRetry={() => channelRequest.actions.refetch()} isRetrying={isFetching} />
       </div>
     )
   }
