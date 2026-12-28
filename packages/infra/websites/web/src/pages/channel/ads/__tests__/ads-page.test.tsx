@@ -108,6 +108,10 @@ describe('Ads page', () => {
     expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
     expect(within(analysisStep).getByText('Próximo passo')).toBeInTheDocument()
     expect(within(analysisStep).getByRole('button', { name: COPY_ANALYSIS })).toBeInTheDocument()
+    const collectionPrompt = within(collectionStep).getByLabelText('Prompt da coleta')
+    const analysisPrompt = within(analysisStep).getByLabelText('Prompt da análise')
+    expect(collectionPrompt).toHaveTextContent('Você vai preparar e fazer a coleta de anúncios dos concorrentes')
+    expect(analysisPrompt).toHaveTextContent('Você vai analisar a coleta de anúncios já gravada')
 
     const section = screen.getByRole('region', { name: COLLECTION_SECTION })
     expect(isBefore(screen.getByText(EMPTY_TEXT), section)).toBe(true)
