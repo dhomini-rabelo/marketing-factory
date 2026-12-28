@@ -42,6 +42,10 @@ async function expectText(scope: Locator, text: string) {
   await expect(scope.getByText(text).first()).toBeVisible()
 }
 
+async function openInitialResearchTab(page: Page) {
+  await page.getByRole('navigation', { name: 'Abas do TikTok' }).getByRole('link', { name: 'Pesquisa inicial' }).click()
+}
+
 function readClipboard(page: Page) {
   return page.evaluate(() => navigator.clipboard.readText())
 }
@@ -73,7 +77,7 @@ test('a project without initial research reaches the script from the sidebar', a
   await page.goto(`/projects/${project.id}`)
   await page.getByRole('complementary').getByRole('link', { name: /TikTok/ }).click()
 
-  await expect(page).toHaveURL(`/projects/${project.id}/channels/tiktok`)
+  await expect(page).toHaveURL(`/projects/${project.id}/channels/tiktok/pesquisa-avancada`)
   await expect(page.getByRole('heading', { name: 'TikTok', level: 1 })).toBeVisible()
   await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
   await expect(page.getByRole('navigation', { name: 'Partes da pesquisa' })).toHaveCount(0)
@@ -82,19 +86,38 @@ test('a project without initial research reaches the script from the sidebar', a
   await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toBeVisible()
   await expect(page.getByText('Roteiro feito para a categoria de reuniões.')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Modelo do item/ })).toHaveCount(51)
-  await expect(page.getByRole('region', { name: 'Pesquisa inicial' })).toContainText('Este canal ainda não foi coletado.')
+  await openInitialResearchTab(page)
+  await expect(page.getByText('Este canal ainda não foi coletado.')).toBeVisible()
 })
 
-test('a project with initial research shows the score in the last part', async ({ page, request }) => {
+test('a project with initial research shows the score only in its tab', async ({ page, request }) => {
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'tiktok', analysis)
 
-  await page.goto(`/projects/${project.id}/channels/tiktok`)
+  await openTiktok(page, project.id)
 
-  const research = page.getByRole('region', { name: 'Pesquisa inicial' })
-  await expect(research.getByLabel('Nota 7 de 10')).toBeVisible()
-  await expect(research.getByText(RATIONALE)).toBeVisible()
+  await expect(findStep(page, ANALYSIS_STEP)).toBeVisible()
+  await expect(page.getByText(RATIONALE)).toHaveCount(0)
+  await expect(page.getByText(/^Coletado /)).toHaveCount(0)
+
+  await openInitialResearchTab(page)
+
+  await expect(page.getByLabel('Nota 7 de 10')).toBeVisible()
+  await expect(page.getByText(RATIONALE)).toBeVisible()
   await expect(page.getByText(/^Coletado /)).toHaveCount(1)
+  await expect(page.getByText(/^Coletado /)).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Pesquisa inicial' })).toHaveCount(0)
+})
+
+test('the initial research tab never scrolls the page sideways on a phone', async ({ page, request }) => {
+  const project = await createProjectViaApi(request)
+  await saveChannelViaApi(request, project.id, 'tiktok', analysis)
+  await page.setViewportSize({ width: 390, height: SCREEN_HEIGHT })
+
+  await page.goto(`/projects/${project.id}/channels/tiktok/pesquisa-inicial`)
+
+  await expect(page.getByText(RATIONALE)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
 
 test('copying the prompt confirms it and takes the project with it', async ({ page, request }) => {
@@ -375,7 +398,7 @@ test('a round that does not exist offers the latest one', async ({ page, request
   await expect(page.getByRole('alert')).toContainText('Esta rodada não existe.')
   await page.getByRole('button', { name: 'Abrir a mais recente' }).click()
 
-  await expect(page).toHaveURL(`/projects/${projectId}/channels/tiktok`)
+  await expect(page).toHaveURL(`/projects/${projectId}/channels/tiktok/pesquisa-avancada`)
   await expect(page.getByRole('combobox', { name: 'Rodada' })).toHaveValue(rounds[0].id)
   await expect(chapterOf(page, 'Resumo')).toBeVisible()
 })
