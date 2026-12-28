@@ -1,10 +1,10 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CompetitorApproval, CompetitorRole, type Competitor, type CompetitorsList } from '@/api/models/competitor'
 import type { MarketResearch } from '@/api/models/market-research'
 import { ProjectPhase, ProjectPlatform, type Project } from '@/api/models/project'
 import { API_ROUTES } from '@/api/routes'
-import { holdSecondReply, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { COMPETITORS_CHAPTER, MARKET_RESEARCH, SUMMARY_CHAPTER } from '@/pages/project-home/__tests__/utils/market-research-fixture'
@@ -164,6 +164,27 @@ describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa de mercado.')
     expect(screen.queryByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).not.toBeInTheDocument()
+  })
+
+  it('shows that it is trying again after a research not saved yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(
+      { status: 404, body: { error: { code: 'MARKET_RESEARCH_NOT_FOUND', message: 'sem pesquisa' } } },
+      { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'falhou' } } },
+    )
+    const { user } = renderPage(thirdReply.handler)
+    await screen.findByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
   })
 
   it('shows the error, not the empty notice, when the project does not exist', async () => {

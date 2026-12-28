@@ -12,6 +12,7 @@ export function useYoutubeResearchData(projectId: string) {
     state: {
       data: query.data,
       isLoading: query.isLoading,
+      isFetching: query.isFetching,
       isError: query.isError,
       error: query.error,
     },

@@ -19,6 +19,19 @@ export function holdSecondReply(reply: HeldReply, nextReply: HeldReply = reply) 
   }
 }
 
+export function holdThirdReply(first: HeldReply, then: HeldReply) {
+  const held = holdSecondReply(then)
+  let isFirst = true
+  return {
+    release: held.release,
+    handler: async () => {
+      if (!isFirst) return held.handler()
+      isFirst = false
+      return first
+    },
+  }
+}
+
 export const letQueriesRender = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 export async function regainWindowFocus() {

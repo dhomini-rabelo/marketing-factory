@@ -1,6 +1,6 @@
-import { screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
-import { holdSecondReply, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { Channel } from '@/api/models/channel-analysis'
@@ -86,6 +86,25 @@ describe('ChannelAnalysis of a channel not collected yet', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar o canal.')
     expect(screen.queryByText(NOT_COLLECTED)).not.toBeInTheDocument()
+  })
+
+  it('shows that it is trying again after a channel not collected yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(notCollected, failure)
+    mockApi({ [`GET ${detailPath}`]: thirdReply.handler, ...noCompetitors })
+    const { user } = renderWithProviders(<ChannelAnalysis projectId={PROJECT_ID} channel={Channel.TIKTOK} embedded />)
+    await screen.findByText(NOT_COLLECTED)
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
   })
 
   it('shows the error, not the notice, when the project does not exist', async () => {
