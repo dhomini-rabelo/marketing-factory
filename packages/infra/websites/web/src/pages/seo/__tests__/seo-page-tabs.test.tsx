@@ -207,9 +207,10 @@ describe('SeoPage links between tabs', () => {
     const link = await getRegion(TAB_REGIONS.desempenho).findByRole('link', {
       name: 'Ver o prompt da coleta no topo desta tela',
     })
-    const start = await screen.findByRole('region', { name: 'Comece pela pesquisa de SEO' })
+    const panel = await screen.findByRole('region', { name: 'Status da pesquisa e próximo passo' })
 
-    expect(link).toHaveAttribute('href', `#${start.id}`)
+    expect(link).toHaveAttribute('href', '#inicio-pesquisa-seo')
+    expect(document.getElementById('inicio-pesquisa-seo')).toContainElement(panel)
   })
 
   it('points the calendar without a document to Planejamento', async () => {

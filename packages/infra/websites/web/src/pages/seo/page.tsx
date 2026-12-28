@@ -18,7 +18,7 @@ export function SeoPage() {
   }
 
   return (
-    <div className="grid min-w-0 content-start">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start">
       <PageTitle channelName="SEO" />
       <SeoStart />
       <div ref={anchorRef} className="relative top-4" />

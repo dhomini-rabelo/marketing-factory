@@ -359,7 +359,7 @@ test.describe('linkedin channel page', () => {
     await page.goto(`/projects/${projectId}/channels/seo`)
     await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
     await openSeoTab(page, 'Pesquisa avançada')
-    await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
+    await expect(page.getByText('Nenhuma pesquisa avançada de SEO gravada ainda.')).toBeVisible()
     await expect(page.getByText(SEAL_TEXT)).toHaveCount(0)
   })
 })

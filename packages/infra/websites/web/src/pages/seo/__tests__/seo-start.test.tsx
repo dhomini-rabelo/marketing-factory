@@ -9,7 +9,8 @@ import { getRegion, renderSeoTab } from '@/pages/seo/__tests__/utils/render-seo-
 import { buildRoundRoutes, PROJECT_ID } from '@/pages/seo/__tests__/utils/seo-round-fixtures'
 import { SEO_PAGE_TABS } from '@/pages/seo/utils/seo-page-tabs'
 
-const START_TITLE = 'Comece pela pesquisa de SEO'
+const PANEL_TITLE = 'Status da pesquisa e próximo passo'
+const STEP_TITLE = '1 · Coletar e analisar'
 const NOTICE_LINK = 'Ver o prompt da coleta no topo desta tela'
 const PROMPT_EXCERPT = `/projects/${PROJECT_ID}/seo/rounds`
 
@@ -20,12 +21,20 @@ const pendingRoutes: MockRoutes = {
   [competitorsRoute]: { body: { approval: CompetitorApproval.PENDING, competitors: [] } },
 }
 
-function queryStart() {
-  return screen.queryByRole('region', { name: START_TITLE })
+function queryPanel() {
+  return screen.queryByRole('region', { name: PANEL_TITLE })
 }
 
-async function findStart() {
-  return within(await screen.findByRole('region', { name: START_TITLE }))
+async function findPanel() {
+  return within(await screen.findByRole('region', { name: PANEL_TITLE }))
+}
+
+async function findStep() {
+  return (await findPanel()).findByRole('group', { name: STEP_TITLE })
+}
+
+function getPromptDetails(step: HTMLElement) {
+  return within(step).getByText('Ver prompt').closest('details')
 }
 
 afterEach(() => {
@@ -34,20 +43,18 @@ afterEach(() => {
 
 describe('SeoPage research start, without a round', () => {
   it.each(SEO_PAGE_TABS.map((tab) => [tab.label, tab.slug] as const))(
-    'shows the prompt and the three steps above the tabs on %s',
+    'shows the collection step card above the tabs on %s',
     async (_label, slug) => {
       renderSeoTab({ tab: slug })
 
-      const start = await findStart()
+      const step = await findStep()
       const bar = screen.getByRole('navigation', { name: 'Abas de SEO' })
 
-      expect(start.getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
-      expect(start.getAllByRole('listitem').map((step) => step.lastChild?.textContent)).toEqual([
-        'Copie o prompt.',
-        'Cole no Claude Code e espere o agente terminar.',
-        'Recarregue esta tela para ver a rodada.',
-      ])
-      expect(screen.getByRole('region', { name: START_TITLE }).compareDocumentPosition(bar)).toBe(
+      expect(step).toHaveAttribute('data-estado', 'not-done')
+      expect(within(step).getByText('Próximo passo')).toBeInTheDocument()
+      expect(within(step).getByText('Cole no Claude Code.')).toBeInTheDocument()
+      expect(within(step).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+      expect(screen.getByRole('region', { name: PANEL_TITLE }).compareDocumentPosition(bar)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       )
       const collectionPrompt = buildSeoPrompt({ projectId: PROJECT_ID, apiUrl: API_URL })
@@ -60,62 +67,82 @@ describe('SeoPage research start, without a round', () => {
     const { user } = renderSeoTab()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
 
-    await user.click((await findStart()).getByRole('button', { name: 'Copiar prompt' }))
+    await user.click((await findPanel()).getByRole('button', { name: 'Copiar prompt' }))
 
     expect(writeText).toHaveBeenCalledTimes(1)
     expect(writeText.mock.calls[0][0]).toContain(PROMPT_EXCERPT)
   })
 
-  it('opens and closes the prompt text on demand', async () => {
+  it('opens the prompt text on demand, with what to do after the agent finishes', async () => {
     const { user } = renderSeoTab()
-    const start = await findStart()
-    const toggle = start.getByRole('button', { name: /Ver o prompt/ })
+    const step = await findStep()
 
-    expect(toggle).toHaveAttribute('aria-expanded', 'false')
-    expect(start.getByText((text) => text.includes(PROMPT_EXCERPT))).toHaveAttribute('aria-hidden', 'true')
+    expect(getPromptDetails(step)).not.toHaveAttribute('open')
 
-    await user.click(toggle)
+    await user.click(within(step).getByText('Ver prompt'))
 
-    expect(start.getByRole('button', { name: /Ocultar o prompt/ })).toHaveAttribute('aria-expanded', 'true')
-    expect(start.getByText((text) => text.includes(PROMPT_EXCERPT))).toHaveAttribute('aria-hidden', 'false')
+    expect(getPromptDetails(step)).toHaveAttribute('open')
+    expect(within(step).getByLabelText('Prompt da coleta de SEO')).toHaveTextContent(PROMPT_EXCERPT)
+    expect(
+      within(step).getByText('Quando o agente terminar, recarregue esta tela para ver a rodada.'),
+    ).toBeInTheDocument()
   })
 
   it('shows the prompt text when the copy fails', async () => {
     const writeText = vi.fn().mockRejectedValue(new Error('denied'))
     const { user } = renderSeoTab()
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
-    const start = await findStart()
+    const step = await findStep()
 
-    await user.click(start.getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(within(step).getByRole('button', { name: 'Copiar prompt' }))
 
-    expect(start.getByRole('button', { name: /Ocultar o prompt/ })).toBeInTheDocument()
-    expect(start.getByRole('alert')).toHaveTextContent('Selecione o texto e copie à mão.')
+    expect(getPromptDetails(step)).toHaveAttribute('open')
+    expect(within(step).getByRole('alert')).toHaveTextContent('Selecione o texto e copie à mão.')
   })
 
   it('keeps the prompt locked, with no way to open its text, while the competitors are not approved', async () => {
     renderSeoTab({ routes: pendingRoutes })
 
-    const start = await findStart()
+    const panel = await findPanel()
 
-    expect(start.getByRole('link', { name: 'Ir para Concorrentes' })).toHaveAttribute(
+    expect(panel.getByRole('link', { name: 'Ir para Concorrentes' })).toHaveAttribute(
       'href',
       `/projects/${PROJECT_ID}/competitors`,
     )
-    expect(start.getByRole('button', { name: 'Aprove a lista para liberar' })).toBeDisabled()
-    expect(start.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
-    expect(start.queryByRole('button', { name: /Ver o prompt/ })).not.toBeInTheDocument()
+    expect(panel.getByText('Aprove a lista de concorrentes para liberar a pesquisa.')).toBeInTheDocument()
+    expect(panel.queryByRole('group')).not.toBeInTheDocument()
+    expect(panel.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(panel.queryByText('Ver prompt')).not.toBeInTheDocument()
     expect(screen.queryByText((text) => text.includes(PROMPT_EXCERPT))).not.toBeInTheDocument()
-    expect(start.getAllByRole('listitem')).toHaveLength(3)
+  })
+
+  it('offers to check the competitor list again when it fails, without asking to approve it', async () => {
+    const api = renderSeoTab({
+      routes: { [competitorsRoute]: { status: 500, body: { error: { code: 'INTERNAL', message: 'Falhou' } } } },
+    })
+
+    const panel = await findPanel()
+
+    expect(panel.queryByText(/Aprove a lista/)).not.toBeInTheDocument()
+    expect(panel.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(api.requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID))).toHaveLength(1)
+
+    await api.user.click(panel.getByRole('button', { name: 'Conferir de novo' }))
+
+    await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID))).toHaveLength(2))
   })
 
   it('points the empty Pesquisa avançada to the block on top, without repeating the prompt', async () => {
     renderSeoTab({ tab: 'pesquisa-avancada' })
 
     const link = await getRegion('Pesquisa avançada').findByRole('link', { name: NOTICE_LINK })
-    const start = await screen.findByRole('region', { name: START_TITLE })
+    const panel = await screen.findByRole('region', { name: PANEL_TITLE })
 
-    expect(link).toHaveAttribute('href', `#${start.id}`)
-    expect(getRegion('Pesquisa avançada').getByText('Nenhuma rodada de SEO gravada ainda.')).toBeInTheDocument()
+    expect(link).toHaveAttribute('href', '#inicio-pesquisa-seo')
+    expect(document.getElementById('inicio-pesquisa-seo')).toContainElement(panel)
+    expect(
+      getRegion('Pesquisa avançada').getByText('Nenhuma pesquisa avançada de SEO gravada ainda.'),
+    ).toBeInTheDocument()
     expect(getRegion('Pesquisa avançada').queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
   })
 })
@@ -125,17 +152,17 @@ describe('SeoPage research start, hidden', () => {
     renderSeoTab({ routes: buildRoundRoutes([]) })
 
     expect(await screen.findByText('pesquisa de 01/12/2026')).toBeInTheDocument()
-    expect(queryStart()).not.toBeInTheDocument()
+    expect(queryPanel()).not.toBeInTheDocument()
     expect(screen.queryByText('ainda sem rodada')).not.toBeInTheDocument()
   })
 
   it('is absent while the rounds are loading', async () => {
     const api = renderSeoTab({ routes: { [roundsRoute]: () => new Promise<never>(() => {}) } })
 
-    await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID))).toHaveLength(1))
+    await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.seo.rounds(PROJECT_ID))).toHaveLength(1))
     await waitFor(() => expect(api.queryClient.isFetching()).toBe(1))
 
-    expect(queryStart()).not.toBeInTheDocument()
+    expect(queryPanel()).not.toBeInTheDocument()
     expect(screen.queryByText('ainda sem rodada')).not.toBeInTheDocument()
   })
 
@@ -147,7 +174,7 @@ describe('SeoPage research start, hidden', () => {
     await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.seo.rounds(PROJECT_ID))).toHaveLength(1))
     await waitFor(() => expect(api.queryClient.isFetching()).toBe(0))
 
-    expect(queryStart()).not.toBeInTheDocument()
+    expect(queryPanel()).not.toBeInTheDocument()
     expect(screen.queryByText('ainda sem rodada')).not.toBeInTheDocument()
   })
 
@@ -157,6 +184,6 @@ describe('SeoPage research start, hidden', () => {
     expect(await screen.findByText('ainda sem rodada')).toBeInTheDocument()
     await waitFor(() => expect(api.queryClient.isFetching()).toBe(1))
 
-    expect(queryStart()).not.toBeInTheDocument()
+    expect(queryPanel()).not.toBeInTheDocument()
   })
 })

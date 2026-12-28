@@ -86,7 +86,7 @@ test('mostra na barra os sete canais sem coleta, na ordem da API e sem o Site e 
   await expect(page).toHaveURL(channelHref(project.id, 'seo'))
   await expect(page.getByRole('heading', { name: 'SEO', level: 1, exact: true })).toBeVisible()
   await openSeoTab(page, 'Pesquisa avançada')
-  await expect(page.getByText('Nenhuma rodada de SEO gravada ainda.')).toBeVisible()
+  await expect(page.getByText('Nenhuma pesquisa avançada de SEO gravada ainda.')).toBeVisible()
 })
 
 test('grava cinco canais pela API e mostra a barra por nota, com a marca parcial e o canal aberto', async ({
