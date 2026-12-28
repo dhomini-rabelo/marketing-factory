@@ -1005,6 +1005,7 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
 
     expect(first.failed).toBe(false)
     expect(first.output).toContain('linkedin/page: 2 novos, 0 já estavam')
+    expect(first.output).toContain('linhas vazias, 1 fora por já coletadas')
     expectNoLinkedinSecrets(first.output)
     expect(collectedPages()).toEqual(before)
     expect(detailedMaterials()).toEqual([
@@ -1036,6 +1037,16 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a file without the list of competitors', { forno: [] }, 'LinkedIn: Arquivo inválido'],
     ['a file with an unknown field at the top', { competitors: [newPage], forno: 'inventado' }, 'LinkedIn: Arquivo inválido'],
     ['a page without the slug', { competitors: [newPage, { ...newPage, slug: ' ' }] }, 'LinkedIn, página 2: sem o slug'],
+    [
+      'a page address on another domain',
+      { competitors: [newPage, { ...unlinkedPage, linkedinUrl: 'https://linkedin.com.forno.example/company/inventada' }] },
+      'LinkedIn, página 2: endereço fora do LinkedIn',
+    ],
+    [
+      'a page address on a domain that only ends like LinkedIn',
+      { competitors: [{ ...newPage, linkedinUrl: 'https://forno-inventadolinkedin.com/company/x' }] },
+      'LinkedIn, página 1: endereço fora do LinkedIn',
+    ],
   ])('refuses %s as the LinkedIn file, without showing content', async (_, content, message) => {
     saveCollectedPage(pageOf(SAVED_SLUG))
     writeLinkedin(content)
@@ -1069,6 +1080,27 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
         details: [detail('collectedAt', kept)],
       },
     ])
+  })
+
+  it('counts every LinkedIn page left out, even when none is saved', async () => {
+    saveCollectedPage(pageOf(NEW_SLUG))
+    writePages(newPage)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(false)
+    expect(output).toContain('linkedin: 0 retidos')
+    expect(output).toContain('1 fora por já coletadas')
+    expect(materials()).toEqual([])
+  })
+
+  it('accepts a LinkedIn page address on a country subdomain', async () => {
+    saveCollectedPage(pageOf(SAVED_SLUG))
+    writePages({ ...newPage, linkedinUrl: `https://br.linkedin.com/company/${NEW_SLUG}` })
+
+    const { output } = await write()
+
+    expect(output).toContain('linkedin/page: 1 novos, 0 já estavam')
   })
 
   it('refuses the LinkedIn file when the project has no collected competitor', async () => {

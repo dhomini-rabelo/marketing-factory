@@ -8,7 +8,16 @@ type Options = { database: Database; projectId: string; path: string }
 
 export function readLinkedinOrigin({ database, projectId, path }: Options): OriginReading {
   const saved = findSavedPageSlugs(database, projectId)
-  const items = readPageList(path, 'LinkedIn').filter(({ itemKey }) => !saved.has(itemKey.toLowerCase()))
+  const pages = readPageList(path, 'LinkedIn')
+  const items = pages.filter(({ itemKey }) => !saved.has(itemKey.toLowerCase()))
+  const alreadyCollected = pages.length - items.length
 
-  return { research: ResearchName.LINKEDIN, items, withheld: 0, withheldCopies: 0, emptyRows: 0 }
+  return {
+    research: ResearchName.LINKEDIN,
+    items,
+    withheld: 0,
+    withheldCopies: 0,
+    emptyRows: 0,
+    alreadyCollected,
+  }
 }

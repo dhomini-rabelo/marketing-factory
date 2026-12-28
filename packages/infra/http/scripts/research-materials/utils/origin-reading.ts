@@ -7,4 +7,5 @@ export type OriginReading = {
   withheldCopies: number
   emptyRows: number
   repeatedRows?: number
+  alreadyCollected?: number
 }

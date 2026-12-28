@@ -10,6 +10,7 @@ const NAME_FIELD = 'competitor'
 const LINK_FIELD = 'linkedinUrl'
 const READ_AT_FIELD = 'collectedAt'
 const DAY_LENGTH = 'AAAA-MM-DD'.length
+const LINKEDIN_ADDRESS = /^https?:\/\/(?:[a-z0-9-]+\.)*linkedin\.com\//i
 
 const pageListSchema = z.strictObject({
   collectedAt: z.string().optional(),
@@ -34,18 +35,21 @@ function parsePageList(content: string, position: string) {
   throw refusal
 }
 
-function buildPageItem(
-  page: Record<string, unknown>,
-  readAt: string | undefined,
-  position: string,
-): ResearchMaterialItem {
+type PageOptions = { page: Record<string, unknown>; readAt: string | undefined; position: string }
+
+function buildPageItem({ page, readAt, position }: PageOptions): ResearchMaterialItem {
   const pageReadAt = new Map(Object.entries(page).flatMap(toFilledEntry)).get(READ_AT_FIELD)
   const row = new Map(Object.entries({ ...page, [READ_AT_FIELD]: pageReadAt ?? readAt }).flatMap(toFilledEntry))
   const collectedAt = row.get(READ_AT_FIELD)
   const slug = row.get(SLUG_FIELD)
+  const link = row.get(LINK_FIELD)
 
   if (slug === undefined) {
     throw new ImportRefusal(`${position}: sem o slug`)
+  }
+
+  if (link !== undefined && !LINKEDIN_ADDRESS.test(String(link))) {
+    throw new ImportRefusal(`${position}: endereço fora do LinkedIn`)
   }
 
   const item = buildSheetItem({
@@ -63,5 +67,7 @@ function buildPageItem(
 export function readPageList(path: string, position: string) {
   const { collectedAt, competitors } = parsePageList(readFileSync(path, 'utf8'), position)
 
-  return competitors.map((page, index) => buildPageItem(page, collectedAt, `${position}, página ${index + 1}`))
+  return competitors.map((page, index) =>
+    buildPageItem({ page, readAt: collectedAt, position: `${position}, página ${index + 1}` }),
+  )
 }
