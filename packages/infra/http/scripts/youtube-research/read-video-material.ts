@@ -52,7 +52,7 @@ export function readVideoMaterial(source: ResearchSource, research: StructuredRe
     const results = found.get(videoId) ?? []
     const outsideRows = listRows.length > 0 ? listRows : results.slice(0, 1)
     const newRows = documented.has(videoId) ? [] : outsideRows
-    const rows = extraRows.length > 0 ? extraRows : newRows
+    const rows = [...extraRows, ...newRows]
 
     return rows.length > 0 ? [toItem(videoId, rows, [...extraRows, ...listRows, ...results])] : []
   })

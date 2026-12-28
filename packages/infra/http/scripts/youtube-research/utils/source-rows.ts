@@ -4,7 +4,13 @@ import { groupBy } from '../values'
 export type SourceRow = Record<string, string | number | null>
 
 function byContent(left: SourceRow, right: SourceRow) {
-  return JSON.stringify(left).localeCompare(JSON.stringify(right))
+  const [first, second] = [JSON.stringify(left), JSON.stringify(right)]
+
+  if (first === second) {
+    return 0
+  }
+
+  return first < second ? -1 : 1
 }
 
 export function readTableRows(source: ResearchSource, table: string): SourceRow[] {
@@ -12,6 +18,10 @@ export function readTableRows(source: ResearchSource, table: string): SourceRow[
 }
 
 export function groupByColumn(rows: SourceRow[], column: string) {
+  if (rows.length > 0 && !(column in rows[0])) {
+    throw new Error(`Coluna de chave ausente na coleta: ${column}`)
+  }
+
   const filled = rows.filter((row) => row[column] !== null && row[column] !== undefined)
 
   return groupBy(filled, (row) => String(row[column]))

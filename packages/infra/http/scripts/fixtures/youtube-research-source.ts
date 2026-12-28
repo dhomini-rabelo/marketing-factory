@@ -37,7 +37,7 @@ const MATERIAL_TABLES: Record<string, string> = {
   videos_do_canal: 'canal_id, posicao, video_id, titulo, views, duracao, publicado_aprox',
   canais:
     'chave, canal_id, handle, nome, verificado, inscritos, views_totais, n_videos, pais, entrou_em, links, descricao, inscritos_texto, sobre_ok, coletado_em',
-  class_canais: 'canal_id, tipo_criador, nicho, adequacao_projeto',
+  class_canais: 'canal_id, tipo_criador, nicho, adequacao_projeto, coluna_nova',
   descartes: 'video_id, titulo, motivo',
   videos_fora_do_assunto: 'video_id, motivo',
   video_temas: 'video_id, tema, oficial',

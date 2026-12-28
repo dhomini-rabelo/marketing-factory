@@ -137,6 +137,58 @@ describe('readMaterial', () => {
     expect(detailsOf(item)).toContainEqual({ label: 'Tema', value: 'atas' })
   })
 
+  it('keeps the list numbers of a discarded video outside the document', () => {
+    const items = read({
+      descartes: [{ video_id: 'discarded', titulo: 'Descartado', motivo: 'curto demais' }],
+      videos_do_canal: [{ canal_id: 'channel-1', video_id: 'discarded', views: 10, duracao: 60 }],
+    })
+    const found = find(items, 'video', 'discarded')
+
+    expect(found).toHaveLength(1)
+    expect(detailsOf(found[0])).toContainEqual({ label: 'Motivo', value: 'curto demais' })
+    expect(detailsOf(found[0])).toContainEqual({ label: 'Visualizações', value: 10 })
+    expect(detailsOf(found[0])).toContainEqual({ label: 'Duração (s)', value: 60 })
+  })
+
+  it('keeps the search result of an off topic video outside the document', () => {
+    const items = read({
+      videos_fora_do_assunto: [{ video_id: 'off-topic', motivo: 'outro assunto' }],
+      resultados_busca: [
+        { busca_id: 1, posicao: 1, tipo: 'video', video_id: 'off-topic', titulo: 'Achado', views: 7 },
+      ],
+    })
+    const [item] = find(items, 'video', 'off-topic')
+
+    expect(item.title).toBe('Achado')
+    expect(detailsOf(item)).toContainEqual({ label: 'Motivo', value: 'outro assunto' })
+    expect(detailsOf(item)).toContainEqual({ label: 'Visualizações', value: 7 })
+  })
+
+  it.each([
+    ['videos', { videos: [{ id: 'documented' }] }],
+    ['competitors', { competitors: [{ videos: [{ id: 'documented' }] }] }],
+    ['topics', { topics: { videos: [{ id: 'documented' }] } }],
+  ])('leaves out a listed video the document has in %s', (_origin, documented) => {
+    const items = read(
+      { videos_do_canal: [{ canal_id: 'channel-1', video_id: 'documented', titulo: 'Já está' }] },
+      { ...EMPTY_RESEARCH, ...documented },
+    )
+
+    expect(find(items, 'video', 'documented')).toEqual([])
+  })
+
+  it('orders rows that differ only by an invisible character the same way', () => {
+    const rows = ['Aula', 'Aula\u200b'].map((titulo) => ({
+      canal_id: 'channel-1',
+      video_id: 'invisible',
+      titulo,
+    }))
+    const [written] = find(read({ videos_do_canal: rows }), 'video', 'invisible')
+    const [reversed] = find(read({ videos_do_canal: [...rows].reverse() }), 'video', 'invisible')
+
+    expect(reversed.data).toEqual(written.data)
+  })
+
   it('brings the collected channels with their reading under the translated or own column name', () => {
     const items = read(
       {
@@ -149,7 +201,9 @@ describe('readMaterial', () => {
             coletado_em: '2026-12-21 08:00:00',
           },
         ],
-        class_canais: [{ canal_id: 'UC-collected', nicho: 'pão', adequacao_projeto: 2 }],
+        class_canais: [
+          { canal_id: 'UC-collected', nicho: 'pão', adequacao_projeto: 2, coluna_nova: 'sem tradução' },
+        ],
       },
       { ...EMPTY_RESEARCH, creators: [{ channelId: 'UC-collected' }] },
     )
@@ -163,6 +217,7 @@ describe('readMaterial', () => {
     expect(detailsOf(channel)).toContainEqual({ label: 'Descrição', value: 'Pães' })
     expect(detailsOf(channel)).toContainEqual({ label: 'Nicho', value: 'pão' })
     expect(detailsOf(channel)).toContainEqual({ label: 'Adequação ao projeto', value: 2 })
+    expect(detailsOf(channel)).toContainEqual({ label: 'coluna_nova', value: 'sem tradução' })
   })
 
   it('brings a channel found by a search only when it is not a creator of the document', () => {
