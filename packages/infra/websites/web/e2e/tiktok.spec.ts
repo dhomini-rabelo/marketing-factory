@@ -93,10 +93,16 @@ test('a project without initial research reaches the script from the sidebar', a
 test('a project with initial research shows the score only in its tab', async ({ page, request }) => {
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'tiktok', analysis)
+  const initialRequests: string[] = []
+  page.on('request', (sent) => {
+    const isInitialResearch = new URL(sent.url()).pathname.endsWith('/channels/tiktok')
+    if (sent.resourceType() === 'fetch' && isInitialResearch) initialRequests.push(sent.url())
+  })
 
   await openTiktok(page, project.id)
 
   await expect(findStep(page, ANALYSIS_STEP)).toBeVisible()
+  expect(initialRequests).toEqual([])
   await expect(page.getByText(RATIONALE)).toHaveCount(0)
   await expect(page.getByText(/^Coletado /)).toHaveCount(0)
 
@@ -107,6 +113,7 @@ test('a project with initial research shows the score only in its tab', async ({
   await expect(page.getByText(/^Coletado /)).toHaveCount(1)
   await expect(page.getByText(/^Coletado /)).toBeVisible()
   await expect(page.getByRole('region', { name: 'Pesquisa inicial' })).toHaveCount(0)
+  expect(initialRequests.length).toBeGreaterThan(0)
 })
 
 test('the initial research tab never scrolls the page sideways on a phone', async ({ page, request }) => {
@@ -117,6 +124,7 @@ test('the initial research tab never scrolls the page sideways on a phone', asyn
   await page.goto(`/projects/${project.id}/channels/tiktok/pesquisa-inicial`)
 
   await expect(page.getByText(RATIONALE)).toBeVisible()
+  expect((await boxOf(page.getByText(RATIONALE))).width).toBeGreaterThan(150)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true)
 })
 
@@ -173,6 +181,20 @@ test('the steps stay in the same place, up to 225 px, before and after the resea
 
   await expectPanelAboveBar(page, emptyBox, page.getByRole('navigation', { name: 'Partes da pesquisa' }))
   await expectStepsStacked(page)
+})
+
+test('the failure to read the rounds starts where the steps start', async ({ page, request }) => {
+  const project = await createProjectViaApi(request)
+  await openTiktok(page, project.id)
+  await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
+  const stepsBox = await boxOf(findResearchPanel(page))
+
+  await page.route('**/channels/tiktok/rounds', (route) => route.abort())
+  await page.reload()
+
+  const failure = page.getByRole('alert')
+  await expect(failure).toContainText('Não foi possível carregar a pesquisa do TikTok.')
+  expect(Math.abs((await boxOf(failure)).y - stepsBox.y)).toBeLessThanOrEqual(1)
 })
 
 test('the script is copied, the round is written by the API and the screen reads it', async ({ page, request }) => {

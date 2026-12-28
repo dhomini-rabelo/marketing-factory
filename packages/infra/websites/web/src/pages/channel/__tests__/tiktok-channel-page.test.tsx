@@ -419,6 +419,7 @@ describe('TiktokChannelPage', () => {
     })
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa do TikTok.')
+    expect(screen.getByRole('alert').parentElement).toHaveClass('pt-4')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
     expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()

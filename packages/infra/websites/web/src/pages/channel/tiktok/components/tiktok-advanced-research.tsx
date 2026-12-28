@@ -37,12 +37,10 @@ export function TiktokAdvancedResearch() {
   if (!rounds) {
     return (
       <TiktokFrame>
-        <TiktokPageContent>
-          <RoundError
-            message="Não foi possível carregar a pesquisa do TikTok."
-            onRetry={() => roundsRequest.actions.refetch()}
-          />
-        </TiktokPageContent>
+        <RoundError
+          message="Não foi possível carregar a pesquisa do TikTok."
+          onRetry={() => roundsRequest.actions.refetch()}
+        />
       </TiktokFrame>
     )
   }
