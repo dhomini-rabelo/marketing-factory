@@ -162,6 +162,7 @@ describe('SeoPage research start, hidden', () => {
     await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.seo.rounds(PROJECT_ID))).toHaveLength(1))
     await waitFor(() => expect(api.queryClient.isFetching()).toBe(1))
 
+    expect(api.requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID))).toHaveLength(0)
     expect(queryPanel()).not.toBeInTheDocument()
     expect(screen.queryByText('ainda sem rodada')).not.toBeInTheDocument()
   })

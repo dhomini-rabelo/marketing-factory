@@ -22,31 +22,26 @@ export function YoutubeResearchPromptPanel({ research }: { research: YoutubeRese
 
   const list = competitorsRequest.state.data
   const collection = collectionRequest.state.data
+  const approvedCompetitorNames = list ? listApprovedCompetitorNames(list) : []
 
-  function renderContent() {
-    if (!list) return <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
-
-    if (list.approval !== CompetitorApproval.APPROVED) {
-      return <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
-    }
-
-    const approvedCompetitorNames = listApprovedCompetitorNames(list)
-
-    if (approvedCompetitorNames.length === 0) {
-      return <ResearchPromptsLocked reason="A lista aprovada não tem nenhum concorrente para pesquisar." />
-    }
-
-    if (collection === undefined) return <CollectionUnavailable onRetry={() => collectionRequest.actions.refetch()} />
-
-    return (
-      <YoutubeResearchSteps
-        projectName={projectRequest.state.data?.name ?? projectId}
-        approvedCompetitorNames={approvedCompetitorNames}
-        collection={collection}
-        research={research}
-      />
-    )
-  }
-
-  return <ResearchPromptPanel>{renderContent()}</ResearchPromptPanel>
+  return (
+    <ResearchPromptPanel>
+      {!list ? (
+        <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
+      ) : list.approval !== CompetitorApproval.APPROVED ? (
+        <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
+      ) : approvedCompetitorNames.length === 0 ? (
+        <ResearchPromptsLocked reason="A lista aprovada não tem nenhum concorrente para pesquisar." />
+      ) : collection === undefined ? (
+        <CollectionUnavailable onRetry={() => collectionRequest.actions.refetch()} />
+      ) : (
+        <YoutubeResearchSteps
+          projectName={projectRequest.state.data?.name ?? projectId}
+          approvedCompetitorNames={approvedCompetitorNames}
+          collection={collection}
+          research={research}
+        />
+      )}
+    </ResearchPromptPanel>
+  )
 }

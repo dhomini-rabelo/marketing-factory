@@ -18,25 +18,21 @@ export function MarketResearchPromptPanel({ chapters }: { chapters: MarketResear
 
   const list = competitorsRequest.state.data
 
-  function renderContent() {
-    if (!list) return <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
-
-    if (list.approval !== CompetitorApproval.APPROVED) {
-      return <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
-    }
-
-    if (listApprovedCompetitorNames(list).length === 0) {
-      return <ResearchPromptsLocked reason="A lista aprovada não tem nenhum concorrente para pesquisar." />
-    }
-
-    return (
-      <MarketResearchSteps
-        projectName={projectRequest.state.data?.name ?? projectId}
-        list={list}
-        chapters={chapters}
-      />
-    )
-  }
-
-  return <ResearchPromptPanel>{renderContent()}</ResearchPromptPanel>
+  return (
+    <ResearchPromptPanel>
+      {!list ? (
+        <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
+      ) : list.approval !== CompetitorApproval.APPROVED ? (
+        <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
+      ) : listApprovedCompetitorNames(list).length === 0 ? (
+        <ResearchPromptsLocked reason="A lista aprovada não tem nenhum concorrente para pesquisar." />
+      ) : (
+        <MarketResearchSteps
+          projectName={projectRequest.state.data?.name ?? projectId}
+          list={list}
+          chapters={chapters}
+        />
+      )}
+    </ResearchPromptPanel>
+  )
 }

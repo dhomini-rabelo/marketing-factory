@@ -24,34 +24,32 @@ export function SeoCollectPanel() {
 
   const list = competitorsRequest.state.data
 
-  function renderContent() {
-    if (!list) return <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
-
-    if (list.approval !== CompetitorApproval.APPROVED) {
-      return <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
-    }
-
-    return (
-      <ResearchStepGrid>
-        <ResearchStepCard title="1 · Coletar e analisar" state={state} isNextStep={isNextStep}>
-          <ResearchStepInstruction>Cole no Claude Code.</ResearchStepInstruction>
-          {state === 'partial' && (
-            <ResearchStepInstruction>
-              Abre uma rodada nova. Para completar a última, use o comando no aviso dela.
-            </ResearchStepInstruction>
-          )}
-          <ResearchPromptBox
-            promptText={buildSeoPrompt({ projectId, apiUrl: API_URL })}
-            promptLabel="Prompt da coleta de SEO"
-            copyLabel="Copiar prompt"
-            copyVariant={isNextStep ? 'primary' : 'secondary'}
-          >
-            <p className="text-xs text-ink-2">Quando o agente terminar, recarregue esta tela para ver a rodada.</p>
-          </ResearchPromptBox>
-        </ResearchStepCard>
-      </ResearchStepGrid>
-    )
-  }
-
-  return <ResearchPromptPanel>{renderContent()}</ResearchPromptPanel>
+  return (
+    <ResearchPromptPanel>
+      {!list ? (
+        <CompetitorsUnavailable onRetry={() => competitorsRequest.actions.refetch()} />
+      ) : list.approval !== CompetitorApproval.APPROVED ? (
+        <ResearchPromptsLocked reason="Aprove a lista de concorrentes para liberar a pesquisa." />
+      ) : (
+        <ResearchStepGrid>
+          <ResearchStepCard title="1 · Coletar e analisar" state={state} isNextStep={isNextStep}>
+            <ResearchStepInstruction>Cole no Claude Code.</ResearchStepInstruction>
+            {state === 'partial' && (
+              <ResearchStepInstruction>
+                Abre uma rodada nova. Para completar a última, use o comando no aviso dela.
+              </ResearchStepInstruction>
+            )}
+            <ResearchPromptBox
+              promptText={buildSeoPrompt({ projectId, apiUrl: API_URL })}
+              promptLabel="Prompt da coleta de SEO"
+              copyLabel="Copiar prompt"
+              copyVariant={isNextStep ? 'primary' : 'secondary'}
+            >
+              <p className="text-xs text-ink-2">Quando o agente terminar, recarregue esta tela para ver a rodada.</p>
+            </ResearchPromptBox>
+          </ResearchStepCard>
+        </ResearchStepGrid>
+      )}
+    </ResearchPromptPanel>
+  )
 }
