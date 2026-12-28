@@ -187,7 +187,7 @@ describe('YouTube research prompts', () => {
     renderTab()
     const panel = await findPanel()
 
-    expect(isBefore(panel, screen.getByText(/Nenhuma pesquisa do YouTube gravada/))).toBe(true)
+    expect(isBefore(panel, screen.getByText('Nenhuma pesquisa avançada do YouTube gravada ainda.'))).toBe(true)
   })
 
   it('shows the reason of a blocked collection in the open, before the button', async () => {

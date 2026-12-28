@@ -119,7 +119,7 @@ describe('ProjectHomePage: "Pesquisa avançada" tab', () => {
   it('says there is no research yet, without treating it as an error', async () => {
     renderPage({ status: 404, body: { error: { code: 'MARKET_RESEARCH_NOT_FOUND', message: 'sem pesquisa' } } })
 
-    expect(await screen.findByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
   })

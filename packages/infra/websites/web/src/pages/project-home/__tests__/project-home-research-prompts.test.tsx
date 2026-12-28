@@ -175,7 +175,7 @@ describe('ProjectHomePage: market research prompts, by state of the research', (
     expect(summary).toHaveAttribute('data-estado', 'blocked')
     expect(summary).toHaveTextContent('Falta gravar: Mercado, Clientes, Concorrentes.')
     expect(within(summary).queryByLabelText(CLAUDE_PROMPT)).not.toBeInTheDocument()
-    expect(screen.getByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')).toBeInTheDocument()
+    expect(screen.getByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')).toBeInTheDocument()
   })
 
   it('names the missing chapters when the research is partial', async () => {
@@ -246,7 +246,7 @@ describe('ProjectHomePage: market research prompts, place and notes', () => {
     renderTab()
 
     await findSteps()
-    const emptyMessage = screen.getByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')
+    const emptyMessage = screen.getByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')
     expect(isBefore(findPanel(), emptyMessage)).toBe(true)
   })
 

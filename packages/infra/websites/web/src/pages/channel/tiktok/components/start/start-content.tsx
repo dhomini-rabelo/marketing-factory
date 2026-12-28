@@ -3,6 +3,7 @@ import { InitialResearchContent } from '@/pages/channel/tiktok/components/initia
 import { ResearchSection } from '@/pages/channel/tiktok/components/research-section'
 import { StartScript } from '@/pages/channel/tiktok/components/start/start-script'
 import { INITIAL_RESEARCH_ID } from '@/pages/channel/tiktok/utils/page-parts'
+import { buildEmptyResearchText } from '@/layout/utils/research/build-empty-research-text'
 
 type StartContentProps = {
   isNotCollected: boolean
@@ -15,7 +16,7 @@ export function StartContent({ isNotCollected, isScriptOpen, onToggleScript }: S
 
   return (
     <>
-      <p className="text-sm text-ink-2">Nenhuma pesquisa avançada do TikTok gravada ainda.</p>
+      <p className="text-sm text-ink-2">{buildEmptyResearchText('do TikTok')}</p>
       <StartScript isOpen={isScriptOpen} onToggle={onToggleScript} />
       <ResearchSection id={INITIAL_RESEARCH_ID} title="Pesquisa inicial" note="a nota e os achados do canal, como hoje">
         <InitialResearchContent projectId={projectId} isNotCollected={isNotCollected} />

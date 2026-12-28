@@ -14,7 +14,7 @@ export function AdvancedResearch({ projectId }: AdvancedResearchProps) {
 
   if (isLoading) return <AdvancedResearchLoading />
   if (isError) return <AdvancedResearchError onRetry={research.actions.refetch} />
-  if (!index || !page) return <AdvancedResearchEmpty projectId={projectId} />
+  if (!index || !page) return <AdvancedResearchEmpty />
 
   return <ResearchDocument projectId={projectId} index={index} page={page} />
 }

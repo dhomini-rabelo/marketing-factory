@@ -58,14 +58,11 @@ describe('Reddit advanced research', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa avançada.')
   })
 
-  it('should tell the research was not saved and link to the initial research', async () => {
+  it('should tell there is no advanced research without a link to the initial one', async () => {
     renderRedditPage(buildResearchRoutes([OTHER_DOCUMENT]))
 
-    expect(await screen.findByText(/ainda não foi gravada neste projeto/)).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Ver a pesquisa inicial' })).toHaveAttribute(
-      'href',
-      '/projects/p1/channels/reddit/pesquisa-inicial',
-    )
+    expect(await screen.findByText('Nenhuma pesquisa avançada do Reddit gravada ainda.')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver a pesquisa inicial' })).not.toBeInTheDocument()
   })
 
   it('should draw synthesis, parts, coverage and appendices in order with totals', async () => {

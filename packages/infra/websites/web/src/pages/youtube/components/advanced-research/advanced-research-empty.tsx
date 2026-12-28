@@ -1,3 +1,5 @@
+import { buildEmptyResearchText } from '@/layout/utils/research/build-empty-research-text'
+
 export function AdvancedResearchEmpty() {
-  return <p className="text-ink-2">Nenhuma pesquisa do YouTube gravada ainda para este projeto.</p>
+  return <p className="text-ink-2">{buildEmptyResearchText('do YouTube')}</p>
 }

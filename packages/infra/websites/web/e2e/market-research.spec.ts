@@ -31,7 +31,7 @@ test.describe('pesquisa avançada de Início', () => {
       promptLabel: 'Prompt para o Claude Code',
     }
     const chapterNav = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
-    const emptyMessage = page.getByText('Nenhuma pesquisa de mercado gravada ainda para este projeto.')
+    const emptyMessage = page.getByText('Nenhuma pesquisa avançada de Mercado gravada ainda.')
 
     let emptyPanelBox: Awaited<ReturnType<typeof measureInPlace>>
 

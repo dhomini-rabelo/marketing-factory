@@ -10,7 +10,7 @@ const FIXTURE_FOLDER = `${HTTP_FOLDER}scripts/fixtures/reddit`
 const REPORT_TITLE = 'Agendas para oficinas de bicicleta: o que descobrimos'
 const SOURCES_APPENDIX = 'Apêndice: fontes e trechos lidos'
 const PRICES_APPENDIX = 'Apêndice: preços vistos nas páginas'
-const EMPTY_MESSAGE = 'A pesquisa avançada do Reddit ainda não foi gravada neste projeto.'
+const EMPTY_MESSAGE = 'Nenhuma pesquisa avançada do Reddit gravada ainda.'
 const ERROR_MESSAGE = 'Não foi possível carregar a pesquisa avançada.'
 const STICKY_BAR_HEIGHT = 48
 const ACTIVATION_OFFSET = 96
@@ -213,7 +213,9 @@ test('mostra o estado vazio no projeto sem a pesquisa gravada', async ({ page, r
   await expect(partsBar(page)).toHaveCount(0)
   await expect(redditLink).toHaveAttribute('aria-current', 'page')
 
-  await page.getByRole('link', { name: 'Ver a pesquisa inicial' }).click()
+  await expect(page.getByRole('link', { name: 'Ver a pesquisa inicial' })).toHaveCount(0)
+
+  await redditTab(page, 'Pesquisa inicial').click()
   await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-inicial'))
   await expect(redditTab(page, 'Pesquisa inicial')).toHaveAttribute('aria-current', 'page')
 })

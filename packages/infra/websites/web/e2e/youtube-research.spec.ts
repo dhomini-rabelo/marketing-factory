@@ -67,7 +67,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     await test.step('estado vazio: projeto sem pesquisa não tem capítulos', async () => {
       await expect(page).toHaveURL(`${youtubeUrl}/pesquisa-avancada`)
       await expect(advancedTab).toHaveAttribute('aria-current', 'page')
-      await expect(content).toContainText('Nenhuma pesquisa do YouTube gravada')
+      await expect(content).toContainText('Nenhuma pesquisa avançada do YouTube gravada ainda.')
       await expect(chapterNav).toHaveCount(0)
       await expect(content.getByRole('heading', { level: 2 })).toHaveText([PROMPT_PANEL_TITLE])
 

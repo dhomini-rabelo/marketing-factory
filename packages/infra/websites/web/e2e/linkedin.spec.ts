@@ -326,14 +326,14 @@ test.describe('linkedin channel page', () => {
     await expect(page.getByText('Post que sustenta')).toHaveCount(0)
   })
 
-  test('sem coleta diz que a pesquisa avançada ainda não foi coletada e não manda procurar o prompt na página do projeto', async ({
+  test('sem coleta diz que não há pesquisa avançada gravada e não manda procurar o prompt na página do projeto', async ({
     page,
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'none')
     await page.goto(`/projects/${projectId}/channels/linkedin`)
 
-    await expect(page.getByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')).toBeVisible()
+    await expect(page.getByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Voltar ao projeto' })).toBeVisible()
     await expect(page.getByText('página do projeto')).toHaveCount(0)
   })
@@ -775,14 +775,14 @@ test.describe('linkedin channel page research status panel', () => {
     await expect(panel(page)).not.toContainText('Análise feita')
   })
 
-  test('S46 sem sintese nem coleta o painel aparece na página "não foi coletada" com o passo 2 bloqueado', async ({
+  test('S46 sem sintese nem coleta o painel aparece na página sem pesquisa avançada com o passo 2 bloqueado', async ({
     page,
     request,
   }) => {
     const projectId = await createLinkedinProject(request, 'none')
     await page.goto(`/projects/${projectId}/channels/linkedin`)
 
-    await expect(page.getByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')).toBeVisible()
+    await expect(page.getByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')).toBeVisible()
     await expect(collectStep(page)).toHaveAttribute('data-estado', 'not-done')
     await expect(collectStep(page)).toContainText('0 de 0 concorrentes aprovados coletados')
     await expect(analysisStep(page)).toHaveAttribute('data-estado', 'blocked')

@@ -111,7 +111,7 @@ describe('linkedin channel page', () => {
   it('shows the path, the title with the seal, the step cards and the empty sentence when nothing was collected', async () => {
     renderPage({ [channelRoute('linkedin')]: notCollected })
 
-    const sentence = await screen.findByText('A pesquisa avançada do LinkedIn ainda não foi coletada.')
+    const sentence = await screen.findByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')
     const panel = await findPanel()
     const heading = screen.getByRole('heading', { level: 1 })
 
@@ -175,13 +175,13 @@ describe('linkedin channel page', () => {
     expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
   })
 
-  it('shows that the advanced research was not collected and does not point to the project page', async () => {
+  it('shows that there is no advanced research and does not point to the project page', async () => {
     renderPage({
       [channelRoute('linkedin')]: notCollected,
       [linkedinListRoute]: { body: { competitors: [] } },
     })
 
-    expect(await screen.findByText(/ainda não foi coletada/)).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')).toBeInTheDocument()
     expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
   })

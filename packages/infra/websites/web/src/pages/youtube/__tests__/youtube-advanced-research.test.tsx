@@ -20,7 +20,7 @@ describe('YouTube advanced research', () => {
       [RESEARCH_ROUTE]: { status: 404, body: { error: { code: 'YOUTUBE_RESEARCH_NOT_FOUND', message: 'x' } } },
     })
 
-    expect(await screen.findByText('Nenhuma pesquisa do YouTube gravada ainda para este projeto.')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma pesquisa avançada do YouTube gravada ainda.')).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
@@ -42,7 +42,7 @@ describe('YouTube advanced research', () => {
   it('treats a research saved without chapters as not collected', async () => {
     renderYoutubePage(ADVANCED_PATH, { [RESEARCH_ROUTE]: { body: YOUTUBE_RESEARCH } })
 
-    expect(await screen.findByText('Nenhuma pesquisa do YouTube gravada ainda para este projeto.')).toBeInTheDocument()
+    expect(await screen.findByText('Nenhuma pesquisa avançada do YouTube gravada ainda.')).toBeInTheDocument()
     expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
   })
 
