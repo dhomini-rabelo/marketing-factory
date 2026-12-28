@@ -31,15 +31,15 @@ import { formatCalendarDate } from '../src/layout/utils/format-calendar-date'
 
 const QUERIES_TABLE_NAME = 'Consultas quase no top 10 (posição 8 a 20)'
 const HEADER_ROW_COUNT = 1
-const TAB_HEADINGS = [
-  'Calendário (blog)',
-  'Desempenho dos posts',
-  'Planejamento de posts',
-  'Site no Google',
-  'Palavras-chave',
-  'Pesquisa inicial',
-  'Pesquisa avançada',
-]
+const TAB_HEADINGS = {
+  calendario: 'Calendário (blog)',
+  desempenho: 'Desempenho dos posts',
+  planejamento: 'Planejamento de posts',
+  'site-no-google': 'Site no Google',
+  'palavras-chave': 'Palavras-chave',
+  'pesquisa-inicial': 'Pesquisa inicial',
+  'pesquisa-avancada': 'Pesquisa avançada',
+}
 const OLDER_NEWS_AGE_DAYS = 2
 
 test.describe('aba SEO e navegação do projeto', () => {
@@ -105,13 +105,13 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(page).toHaveURL(`${projectUrl}/channels/seo`)
       await expect(seoTabBar(page).getByRole('link')).toHaveText(SEO_TAB_LABELS)
       await expect(seoTabBar(page).getByRole('link', { name: 'Calendário', exact: true })).toHaveAttribute('aria-current', 'page')
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[0])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS.calendario)
 
       await expect(calendarGrid.getByText('Ainda não há calendário.')).toBeVisible()
       await expect(planning).toHaveCount(0)
       await calendarGrid.getByRole('link', { name: 'Gerar o calendário em Planejamento' }).click()
       await expect(page).toHaveURL(`${projectUrl}/channels/seo/planejamento`)
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[2])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS.planejamento)
       await expect(planning.getByText('Nenhum calendário de posts gravado ainda')).toBeVisible()
       await expect(planning.locator('ol > li').first()).toBeVisible()
       await expect(planning.getByRole('button', { name: 'Copiar prompt do calendário' })).toBeVisible()
@@ -119,11 +119,11 @@ test.describe('aba SEO e navegação do projeto', () => {
 
       await openSeoTab(page, 'Site no Google')
       await expect(page).toHaveURL(`${projectUrl}/channels/seo/site-no-google`)
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[3])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS['site-no-google'])
       await expect(page.getByRole('region', { name: 'Site no Google', exact: true })).toContainText('1.240')
 
       await openSeoTab(page, 'Palavras-chave')
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[4])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS['palavras-chave'])
       await expect(
         page
           .getByRole('region', { name: 'Palavras-chave', exact: true })
@@ -132,12 +132,12 @@ test.describe('aba SEO e navegação do projeto', () => {
       ).toHaveCount(NEAR_TOP_TEN_QUERY_COUNT + HEADER_ROW_COUNT)
 
       await openSeoTab(page, 'Pesquisa inicial')
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS[5])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText(TAB_HEADINGS['pesquisa-inicial'])
       await expect(page.getByRole('region', { name: 'Pesquisa inicial', exact: true })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Visão geral' })).toHaveCount(0)
 
       await openSeoTab(page, 'Pesquisa avançada')
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText([TAB_HEADINGS[6], PROMPT_PANEL_TITLE, 'Rodada da pesquisa'])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText([TAB_HEADINGS['pesquisa-avancada'], PROMPT_PANEL_TITLE, 'Rodada da pesquisa'])
       await expect(
         page
           .getByRole('region', { name: 'Pesquisa avançada', exact: true })

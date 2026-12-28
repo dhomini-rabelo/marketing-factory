@@ -207,6 +207,7 @@ describe('Ads page', () => {
 
     const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
     expect(queryPanel()).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Anúncios' })).toBeInTheDocument()
 
     isBroken = false
     await view.user.click(retry)
@@ -254,6 +255,7 @@ describe('Ads page', () => {
     renderAdsPage({ ...buildAdsRoutes(), [ANALYSIS_ROUTE]: () => new Promise<never>(() => undefined) })
 
     expect(screen.getByRole('status')).toHaveTextContent('Carregando canal...')
+    expect(screen.getByRole('heading', { level: 1, name: 'Anúncios' })).toBeInTheDocument()
   })
 
   it('should hold the cards back while the documents are on their way', async () => {

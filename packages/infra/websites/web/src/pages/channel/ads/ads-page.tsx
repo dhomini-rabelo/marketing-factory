@@ -20,17 +20,23 @@ export function AdsPage() {
 
   if (isLoading || !competitorsRequest.state.isFetched) {
     return (
-      <div className="px-9 pb-10 pt-7">
-        <ChannelLoading />
-      </div>
+      <>
+        <PageTitle channelName="Anúncios" />
+        <div className="px-9 pb-10 pt-7">
+          <ChannelLoading />
+        </div>
+      </>
     )
   }
 
   if (isError) {
     return (
-      <div className="px-9 pb-10 pt-7">
-        <ChannelError onRetry={() => channelRequest.actions.refetch()} isRetrying={isFetching} />
-      </div>
+      <>
+        <PageTitle channelName="Anúncios" />
+        <div className="px-9 pb-10 pt-7">
+          <ChannelError onRetry={() => channelRequest.actions.refetch()} isRetrying={isFetching} />
+        </div>
+      </>
     )
   }
 
