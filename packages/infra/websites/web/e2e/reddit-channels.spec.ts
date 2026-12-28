@@ -208,6 +208,19 @@ test('marca na barra de partes a seção à vista, no fim da página e ao clicar
   await expect(page).toHaveURL(redditPath(project.id, 'pesquisa-avancada'))
 })
 
+test('o link do resumo da cobertura leva à parte em aberto, com foco e abaixo da barra', async ({ page, request }) => {
+  const project = await createProjectWithResearch(request)
+  await openAdvancedResearch(page, project.id)
+  const coverage = page.getByRole('region', { name: 'Cobertura', exact: true })
+  const openPart = page.locator('#aberto-p01')
+
+  await coverage.locator('a[href="#aberto-p01"]').click()
+
+  await expect(page).toHaveURL(`${redditPath(project.id, 'pesquisa-avancada')}#aberto-p01`)
+  await expect(openPart).toBeFocused()
+  await expectSectionUnderBar(openPart)
+})
+
 for (const viewport of NARROW_VIEWPORTS) {
   test(`em ${viewport.width} px a barra fica presa no topo, não cobre o título e a página não rola para o lado`, async ({
     page,

@@ -1,7 +1,7 @@
 import { listenToReaderMoves } from '@/layout/utils/listen-to-reader-moves'
 import { SECTION_JUMP_EVENT } from '@/layout/utils/section-jump'
 
-const TAKE_OVER_EVENTS = ['pointerdown', 'keydown', SECTION_JUMP_EVENT]
+const TAKE_OVER_EVENTS = ['pointerdown', 'keydown', 'click', SECTION_JUMP_EVENT]
 
 export function holdSectionInPlace(sectionId: string) {
   if (typeof ResizeObserver === 'undefined') return

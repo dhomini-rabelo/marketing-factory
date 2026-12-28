@@ -64,6 +64,7 @@ describe('useScrollToHash', () => {
     ['turns the wheel', () => fireEvent.wheel(window)],
     ['presses the pointer', () => fireEvent.pointerDown(document.body)],
     ['presses a key', () => fireEvent.keyDown(document.body, { key: 'Enter' })],
+    ['clicks without a pointer', () => fireEvent.click(document.body)],
     ['jumps to another section', () => announceSectionJump('outra')],
   ])('should leave the page alone after the reader %s', (_, takeOver) => {
     openAtSection()

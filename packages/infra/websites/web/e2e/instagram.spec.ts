@@ -285,7 +285,7 @@ test('mantém a barra em uma linha, com o item atual inteiro, em telas largas', 
   for (const viewport of WIDE_VIEWPORTS) {
     await page.setViewportSize(viewport)
     for (const item of await chapters.getByRole('button').all()) {
-      await item.click()
+      await item.evaluate((element: HTMLElement) => element.click())
       await expect(item).toHaveAttribute('aria-current', 'true')
       await expect.poll(() => isWhollyInside(item, chapters), `${viewport.width} px`).toBe(true)
     }
@@ -309,6 +309,7 @@ test('abre com a âncora de uma parte e a mostra abaixo da barra', async ({ page
     const bar = page.getByRole('navigation', { name: CHAPTERS_NAME }).locator('..')
     const chapter = page.locator(`#${ANCHORED_CHAPTER_ID}`)
     await expect(chapter).toBeFocused()
+    await expect(bar.getByRole('button')).toHaveCount(10)
     await page.evaluate(() => document.fonts.ready)
     await expect.poll(async () => Math.abs((await chapter.boundingBox())!.y - scrollMargin)).toBeLessThanOrEqual(2)
 
