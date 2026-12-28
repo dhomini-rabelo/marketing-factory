@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
@@ -90,6 +90,24 @@ function failOnce(body: unknown) {
     return calls === 1 ? failure : { body }
   }
 }
+
+function holdSecondReply(reply: { status?: number; body?: unknown }) {
+  let calls = 0
+  let release = () => {}
+  const released = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  return {
+    release: () => release(),
+    handler: async () => {
+      calls += 1
+      if (calls > 1) await released
+      return reply
+    },
+  }
+}
+
+const letQueriesRender = () => new Promise((resolve) => setTimeout(resolve, 20))
 
 function renderPage(routes: MockRoutes, tab = '') {
   const api = mockApi({
@@ -282,5 +300,49 @@ describe('linkedin channel page', () => {
 
     expect(within(block).getByText('Hipótese')).toBeInTheDocument()
     expect(within(block).getByRole('link')).toHaveAttribute('href', hypothesis.url)
+  })
+
+  it.each([
+    { situation: 'nothing was collected', channel: notCollected },
+    { situation: 'only the initial research was collected', channel: { body: analysis } },
+  ])('keeps the step cards, the sentence and the open prompt when the window regains focus and $situation', async ({ channel }) => {
+    const secondReply = holdSecondReply({
+      status: 404,
+      body: { error: { code: 'LINKEDIN_ANALYSIS_NOT_FOUND', message: 'A análise ainda não foi gravada.' } },
+    })
+    const { user, queryClient, requestsTo } = renderPage({
+      [channelRoute]: channel,
+      [linkedinAnalysisRoute]: secondReply.handler,
+      ...noCollection,
+    })
+
+    const sentence = await screen.findByText(EMPTY_SENTENCE)
+    const panel = await findPanel()
+    await user.click(within(panel).getByText('Ver prompt'))
+    const prompt = within(panel).getByText('Ver prompt').closest('details')
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await act(async () => {
+      window.dispatchEvent(new Event('visibilitychange'))
+      await letQueriesRender()
+    })
+
+    expect(requestsTo('GET', API_ROUTES.linkedinAnalysis.detail(PROJECT_ID))).toHaveLength(2)
+    expect(screen.getByText(EMPTY_SENTENCE)).toBe(sentence)
+    expect(prompt).toHaveAttribute('open')
+
+    secondReply.release()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    expect(screen.getByText(EMPTY_SENTENCE)).toBe(sentence)
+    expect(await findPanel()).toBe(panel)
+    expect(prompt).toBeInTheDocument()
+    expect(prompt).toHaveAttribute('open')
+  })
+
+  it('shows the analysis error, not the empty sentence, when the analysis fails and nothing was collected', async () => {
+    renderPage({ [channelRoute]: notCollected, [linkedinAnalysisRoute]: failure, ...noCollection })
+
+    expect(await screen.findByText('Não foi possível carregar a análise.')).toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
   })
 })

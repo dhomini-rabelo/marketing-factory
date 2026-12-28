@@ -10,23 +10,30 @@ type UseLinkedinAnalysisDataInput = {
   enabled: boolean
 }
 
+async function fetchSavedAnalysis(projectId: string) {
+  try {
+    return await getLinkedinAnalysisRequest(projectId)
+  } catch (error) {
+    if (error instanceof ApiError && error.code === ANALYSIS_NOT_SAVED_CODE) return null
+    throw error
+  }
+}
+
 export function useLinkedinAnalysisData({ projectId, enabled }: UseLinkedinAnalysisDataInput) {
   const query = useQuery({
     queryKey: QUERY_KEYS.linkedinAnalysis(projectId),
-    queryFn: () => getLinkedinAnalysisRequest(projectId),
+    queryFn: () => fetchSavedAnalysis(projectId),
     enabled,
     retry: false,
   })
 
-  const isNotSaved = query.error instanceof ApiError && query.error.code === ANALYSIS_NOT_SAVED_CODE
-
   return {
     state: {
-      data: query.data,
+      data: query.data ?? undefined,
       isLoading: query.isLoading,
-      isError: query.isError && !isNotSaved,
+      isError: query.isError,
       error: query.error,
-      isNotSaved,
+      isNotSaved: query.data === null && !query.isError,
     },
     actions: {
       refetch: query.refetch,
