@@ -1,13 +1,15 @@
-import { DomainError, createID } from '@domain/base'
+import { DomainError } from '@domain/base'
 import { AddMissingResearchMaterialsUseCase } from '@domain/competitor-analysis'
 import { openDatabase, SqliteProjectRepository, SqliteResearchMaterialRepository } from '@infra/db'
-import { checkDatabase, countRows } from './check-database'
+import { checkDatabase } from './check-database'
 import type { Manifest } from './read-manifest'
 import { readYoutubeOrigin } from './read-youtube-origin'
 import { countByLabel } from './utils/count-items'
+import { countRows } from './utils/count-rows'
 import type { Database } from './utils/database'
 import { ImportRefusal } from './utils/import-refusal'
 import type { OriginReading } from './utils/origin-reading'
+import { requireProject } from './utils/require-project'
 import { refuseRepeatedKeys, validateItems } from './utils/validate-items'
 
 type Options = { databasePath: string; projectId: string; manifest: Manifest }
@@ -52,7 +54,7 @@ export async function importMaterials({ databasePath, projectId, manifest }: Opt
   const database = openDatabase(databasePath)
 
   try {
-    await new SqliteProjectRepository(database).getOrThrow(createID(projectId))
+    await requireProject(database, projectId)
 
     const readings = await readOrigins(database, projectId, manifest)
 

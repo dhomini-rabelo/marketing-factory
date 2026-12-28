@@ -95,7 +95,7 @@ function hashOf(path: string) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
 }
 
-describe('import-research-materials script', () => {
+describe('import-research-materials script', { timeout: 30_000 }, () => {
   let seedDirectory: string
   let projectId: string
   let directory: string
@@ -166,8 +166,12 @@ describe('import-research-materials script', () => {
     writeFileSync(manifestPath, JSON.stringify({ youtube }))
   }
 
-  async function importMaterials(...flags: string[]) {
-    const args = ['scripts/import-research-materials.ts', databasePath, projectId, manifestPath, ...flags]
+  function importMaterials(...flags: string[]) {
+    return runScript([databasePath, projectId, manifestPath, ...flags])
+  }
+
+  async function runScript(scriptArguments: string[]) {
+    const args = ['scripts/import-research-materials.ts', ...scriptArguments]
 
     try {
       const { stdout, stderr } = await run(TSX_BIN, args, { cwd: PACKAGE_ROOT })
@@ -208,6 +212,66 @@ describe('import-research-materials script', () => {
     expectNoSecrets(output)
     expect(hashOf(databasePath)).toBe(hash)
     expect(countByTable(databasePath)).toEqual(tables)
+  })
+
+  it('does not create in the database a table it does not have, when rehearsing', async () => {
+    execute(databasePath, 'DROP TABLE research_materials')
+    const hash = hashOf(databasePath)
+    const tables = countByTable(databasePath)
+
+    const { failed, output } = await importMaterials()
+
+    expect(failed).toBe(false)
+    expect(output).toContain('Ensaio')
+    expect(hashOf(databasePath)).toBe(hash)
+    expect(countByTable(databasePath)).toEqual(tables)
+    expect(tables).not.toHaveProperty('research_materials')
+
+    const written = await write()
+
+    expect(written.failed).toBe(false)
+    expect(countByTable(databasePath)).toEqual({ ...tables, research_materials: materials().length })
+  })
+
+  it('keeps in the backup the rows that another open connection still holds only in the WAL', async () => {
+    const connection = new DatabaseSync(databasePath)
+
+    try {
+      connection.exec(
+        `PRAGMA journal_mode = WAL;
+         PRAGMA wal_autocheckpoint = 0;
+         CREATE TABLE probe (mark);
+         INSERT INTO probe VALUES (1)`,
+      )
+      const mainFileOnly = join(directory, 'main-file-only.sqlite')
+      copyFileSync(databasePath, mainFileOnly)
+      expect(countByTable(mainFileOnly)).not.toHaveProperty('probe')
+
+      const { failed } = await write()
+
+      expect(failed).toBe(false)
+      expect(query(backupPath, 'SELECT mark FROM probe')).toEqual([{ mark: 1 }])
+      expect(query(databasePath, 'SELECT mark FROM probe')).toEqual([{ mark: 1 }])
+    } finally {
+      connection.close()
+    }
+  })
+
+  it('refuses a backup that fails the integrity check, before writing', async () => {
+    execute(
+      databasePath,
+      `CREATE TABLE probe (x);
+       INSERT INTO probe VALUES (NULL);
+       PRAGMA writable_schema = ON;
+       UPDATE sqlite_schema SET sql = 'CREATE TABLE probe (x NOT NULL)' WHERE name = 'probe'`,
+    )
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('O backup não confere')
+    expect(output).toContain('nada foi gravado')
+    expect(materials()).toEqual([])
   })
 
   it('writes after a backup, adds nothing the second time and keeps the other tables', async () => {
@@ -329,6 +393,42 @@ describe('import-research-materials script', () => {
 
     expect(failed).toBe(true)
     expect(output).toContain('Lista curada de comentários inválida')
+    expect(output).not.toContain('padeiro')
+    expectNoSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('tells that the project does not exist', async () => {
+    const { failed, output } = await runScript([databasePath, 'missing-project', manifestPath])
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Projeto não encontrado')
+  })
+
+  it('tells that the manifest cannot be read', async () => {
+    rmSync(manifestPath)
+
+    const { failed, output } = await importMaterials()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Manifesto ausente ou com JSON inválido')
+  })
+
+  it('refuses an unknown option, telling the usage', async () => {
+    const { failed, output } = await importMaterials('--apagar')
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Opção desconhecida')
+    expect(output).toContain('Uso')
+  })
+
+  it('tells only the type of an unexpected error', async () => {
+    writeOrigins(makeMaterial({ transcricoes: [{ ...transcript, segmentos: `padeiro ${CURATED_TEXT}` }] }))
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Falha inesperada (SyntaxError)')
     expect(output).not.toContain('padeiro')
     expectNoSecrets(output)
     expect(materials()).toEqual([])

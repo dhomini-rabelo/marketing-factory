@@ -20,7 +20,14 @@ function manifestSchema(directory: string) {
 export type Manifest = z.infer<ReturnType<typeof manifestSchema>>
 
 export function readManifest(path: string): Manifest {
-  const content: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  let content: unknown
+
+  try {
+    content = JSON.parse(readFileSync(path, 'utf8'))
+  } catch {
+    throw new ImportRefusal(`Manifesto ausente ou com JSON inválido: ${path}`)
+  }
+
   const manifest = manifestSchema(dirname(resolve(path))).safeParse(content)
 
   if (!manifest.success) {

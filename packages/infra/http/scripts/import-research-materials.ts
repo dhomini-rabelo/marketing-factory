@@ -1,34 +1,12 @@
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { parseArgs } from 'node:util'
 import { copyDatabase } from './research-materials/copy-database'
 import { importMaterials } from './research-materials/import-materials'
 import { readManifest } from './research-materials/read-manifest'
 import { formatReport } from './research-materials/utils/format-report'
-import { describeFailure, ImportRefusal } from './research-materials/utils/import-refusal'
-
-const USAGE =
-  'Uso (em packages/infra/http): import-research-materials.ts <banco> <id-do-projeto> <manifesto.json> ' +
-  '[--gravar --backup <arquivo>]'
-
-function readArguments() {
-  const { values, positionals } = parseArgs({
-    allowPositionals: true,
-    options: { gravar: { type: 'boolean', default: false }, backup: { type: 'string' } },
-  })
-  const [databasePath, projectId, manifestPath] = positionals
-
-  if (!databasePath || !projectId || !manifestPath || values.gravar !== Boolean(values.backup)) {
-    throw new ImportRefusal(`--gravar e --backup só valem juntos. ${USAGE}`)
-  }
-
-  if (!existsSync(databasePath)) {
-    throw new ImportRefusal(`Banco não encontrado: ${databasePath}`)
-  }
-
-  return { databasePath, projectId, manifestPath, backupPath: values.backup }
-}
+import { describeFailure } from './research-materials/utils/import-refusal'
+import { readArguments } from './research-materials/utils/read-arguments'
 
 async function rehearse(options: Parameters<typeof importMaterials>[0]) {
   const directory = mkdtempSync(join(tmpdir(), 'research-materials-rehearsal-'))

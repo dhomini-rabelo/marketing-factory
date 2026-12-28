@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
+import { checkBackup } from './check-backup'
 import { ImportRefusal } from './utils/import-refusal'
 
 export function copyDatabase(from: string, to: string) {
@@ -14,4 +15,6 @@ export function copyDatabase(from: string, to: string) {
   } finally {
     database.close()
   }
+
+  checkBackup(from, to)
 }

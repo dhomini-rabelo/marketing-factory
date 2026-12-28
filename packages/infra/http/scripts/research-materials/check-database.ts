@@ -1,21 +1,8 @@
+import { countRows } from './utils/count-rows'
 import type { Database } from './utils/database'
 import { ImportRefusal } from './utils/import-refusal'
 
 const MATERIAL_TABLE = 'research_materials'
-
-export function countRows(database: Database) {
-  const tables = database
-    .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'")
-    .all() as { name: string }[]
-
-  return new Map(
-    tables.map(({ name }) => {
-      const { total } = database.prepare(`SELECT COUNT(*) AS total FROM "${name}"`).get() as { total: number }
-
-      return [name, total]
-    }),
-  )
-}
 
 export function checkDatabase(database: Database, before: Map<string, number>, added: number) {
   const after = countRows(database)
