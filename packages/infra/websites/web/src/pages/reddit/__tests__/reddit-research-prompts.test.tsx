@@ -112,6 +112,10 @@ describe('Reddit research prompts', () => {
     expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
     expect(within(analysisStep).getByText('Próximo passo')).toBeInTheDocument()
     expect(within(analysisStep).getByRole('button', { name: COPY_ANALYSIS })).toBeInTheDocument()
+    const collectionPrompt = within(collectionStep).getByLabelText('Prompt da coleta')
+    const analysisPrompt = within(analysisStep).getByLabelText('Prompt da análise')
+    expect(collectionPrompt).toHaveTextContent('Você vai preparar e fazer a coleta do Reddit')
+    expect(analysisPrompt).toHaveTextContent('Você vai analisar o que já foi coletado do Reddit')
   })
 
   it('should ask for a new analysis when the collection is newer than the research', async () => {

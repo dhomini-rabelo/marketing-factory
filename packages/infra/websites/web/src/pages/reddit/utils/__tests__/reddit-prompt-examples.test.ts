@@ -97,6 +97,8 @@ describe('examples of the Reddit prompts, read by the screen reader', () => {
       expect(card.reasoning).not.toBeNull()
     }
 
+    expect(analyses.length).toBeGreaterThan(synthesisCards.length)
+
     const { evidence, reasoning, exception, meaning } = FIELD_LABELS
 
     for (const card of analyses) {
