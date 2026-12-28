@@ -2,6 +2,7 @@ import { useParams } from 'react-router'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 import { useTiktokRoundsData } from '@/layout/hooks/api/use-tiktok-rounds-data'
 import { ChapterNav } from '@/layout/components/research/chapter-nav'
+import { ResearchMaterialSection } from '@/layout/components/research/research-material-section'
 import { cn } from '@/layout/utils/styles'
 import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { RoundContent } from '@/pages/channel/tiktok/components/round/round-content'
@@ -66,6 +67,7 @@ export function TiktokAdvancedResearch() {
         ) : (
           <StartContent isScriptOpen={script.isOpen} onToggleScript={scriptActions.toggle} />
         )}
+        <ResearchMaterialSection projectId={projectId} research="tiktok" />
       </TiktokPageContent>
     </TiktokFrame>
   )

@@ -1057,4 +1057,107 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     expectNoLinkedinSecrets(output)
     expect(materials()).toEqual([])
   })
+
+  const SAVED_SEARCH = 'centeio inventado'
+  const OTHER_SAVED_SEARCH = 'farinha inventada'
+  const NEW_SEARCH = 'levain inventado'
+  const LAST_SEARCH = 'massa inventada'
+  const TIKTOK_SECRETS = ['inventad', 'centeio', 'levain']
+  const searchAt = (text: string, listed: boolean) => ({
+    ts: '2026-12-24T10:00:00.000Z',
+    text,
+    entrega: 'entrega-um',
+    naLista: listed,
+  })
+
+  function writeTiktok(content: string | object) {
+    writeFileSync(join(directory, 'buscas.json'), typeof content === 'string' ? content : JSON.stringify(content))
+    writeFileSync(manifestPath, JSON.stringify({ tiktok: 'buscas.json' }))
+  }
+
+  function saveRound(id: string, ...texts: string[]) {
+    const data = { web: { searches: texts.map((text) => ({ text, competitor: null })) } }
+
+    execute(
+      databasePath,
+      `INSERT INTO tiktok_rounds (id, project_id, collected_at, created_at, saved_at, data)
+         VALUES ('${id}', '${projectId}', '2026-12-23', '2026-12-23', '2026-12-23', '${JSON.stringify(data)}')`,
+    )
+  }
+
+  function savedRounds() {
+    return query(databasePath, 'SELECT * FROM tiktok_rounds ORDER BY id')
+  }
+
+  function expectNoTiktokSecrets(output: string) {
+    for (const secret of TIKTOK_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  const tiktokSearch = (text: string, listed: boolean) => ({
+    research: 'tiktok',
+    kind: 'search',
+    item_key: text,
+    title: text,
+    link: null,
+    collected_at: '2026-12-24',
+    details: [
+      detail('ts', '2026-12-24T10:00:00.000Z'),
+      detail('entrega', 'entrega-um'),
+      detail('naLista', listed),
+    ],
+  })
+
+  it('saves only the TikTok searches that no round has, without a link and without touching the rounds', async () => {
+    saveRound('r1', SAVED_SEARCH)
+    saveRound('r2', OTHER_SAVED_SEARCH)
+    writeTiktok([
+      searchAt(SAVED_SEARCH, true),
+      searchAt(OTHER_SAVED_SEARCH, false),
+      searchAt(NEW_SEARCH, false),
+      searchAt(LAST_SEARCH, true),
+    ])
+    const before = savedRounds()
+
+    const first = await write()
+
+    expect(first.failed).toBe(false)
+    expect(first.output).toContain('tiktok/search: 2 novos, 0 já estavam')
+    expectNoTiktokSecrets(first.output)
+    expect(savedRounds()).toEqual(before)
+    expect(detailedMaterials()).toEqual([tiktokSearch(NEW_SEARCH, false), tiktokSearch(LAST_SEARCH, true)])
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain('tiktok/search: 0 novos, 2 já estavam')
+  })
+
+  it.each([
+    ['a file that is not JSON', 'centeio inventado', 'TikTok: Arquivo inválido'],
+    ['a file that is not a list', { text: 'centeio inventado' }, 'TikTok: Arquivo inválido'],
+    ['a search without the text', [searchAt(NEW_SEARCH, false), searchAt(' ', false)], 'TikTok, busca 2: sem o texto'],
+  ])('refuses %s as the TikTok file, without showing content', async (_, content, message) => {
+    saveRound('r1', SAVED_SEARCH)
+    writeTiktok(content)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(message)
+    expectNoTiktokSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('refuses the TikTok file when the project has no saved round', async () => {
+    writeTiktok([searchAt(NEW_SEARCH, false)])
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('O projeto não tem rodada do TikTok gravada no banco')
+    expectNoTiktokSecrets(output)
+    expect(materials()).toEqual([])
+  })
 })

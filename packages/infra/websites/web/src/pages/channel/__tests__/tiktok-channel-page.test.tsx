@@ -6,6 +6,7 @@ import { TiktokRoundStatus, type TiktokRoundSummary } from '@/api/models/tiktok'
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { letQueriesRender } from '@/__tests__/utils/hold-second-reply'
 import { API_URL } from '@/core/config'
 import { makeTiktokRoundDetails } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { RoundSwitch } from '@/pages/channel/tiktok/components/round/round-switch'
@@ -654,6 +655,59 @@ describe('TiktokChannelPage with a saved round', () => {
     await user.click(getStrip().getByText('Copiar prompt', { selector: 'button' }))
     expect(writeText).toHaveBeenLastCalledWith(PROMPT)
     expect(screen.queryByText(new RegExp(NEW_SCRIPT_TOGGLE), { selector: 'button' })).not.toBeInTheDocument()
+  })
+})
+
+describe('collected material on the TikTok page', () => {
+  const countsPath = API_ROUTES.researchMaterials.counts(PROJECT_ID, 'tiktok')
+  const withMaterial: MockRoutes = { [`GET ${countsPath}`]: { body: { counts: [{ kind: 'search', count: 2 }] } } }
+  const findMaterial = () => screen.findByRole('region', { name: 'Material coletado' })
+  const queryMaterial = () => screen.queryByRole('region', { name: 'Material coletado' })
+  const expectAfter = (earlier: Element, later: Element) =>
+    expect(earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  it('ends the advanced research without a round with the collected material', async () => {
+    renderPage(withMaterial)
+
+    const script = await findScript()
+
+    expectAfter(script, await findMaterial())
+  })
+
+  it('ends the advanced research with a round with the collected material, after the chapters', async () => {
+    renderRoundPage(withMaterial)
+
+    const lastChapter = await findChapter('Oportunidades')
+
+    expectAfter(lastChapter, await findMaterial())
+  })
+
+  it.each([
+    { state: 'loading', routes: { [roundsRoute]: neverReplies }, tab: ADVANCED_TAB },
+    { state: 'failure of the rounds', routes: { [roundsRoute]: serverError }, tab: ADVANCED_TAB },
+    { state: 'initial research', routes: {}, tab: INITIAL_TAB },
+  ])('stays out of the page while showing the $state', async ({ routes, tab }) => {
+    const view = renderPage({ ...routes, ...withMaterial }, '', tab)
+
+    await letQueriesRender()
+    await letQueriesRender()
+
+    expect(queryMaterial()).not.toBeInTheDocument()
+    expect(view.requestsTo('GET', countsPath)).toHaveLength(0)
+  })
+
+  it('shows neither section nor warning for a project without material', async () => {
+    const view = renderPage()
+
+    await findScript()
+    await waitFor(() => expect(view.requestsTo('GET', countsPath)).toHaveLength(1))
+    await letQueriesRender()
+
+    expect(queryMaterial()).not.toBeInTheDocument()
   })
 })
 

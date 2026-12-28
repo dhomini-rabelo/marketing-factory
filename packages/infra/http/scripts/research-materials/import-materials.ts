@@ -6,6 +6,7 @@ import { readInstagramOrigin } from './read-instagram-origin'
 import { readLinkedinOrigin } from './read-linkedin-origin'
 import type { Manifest } from './read-manifest'
 import { readRedditOrigin } from './read-reddit-origin'
+import { readTiktokOrigin } from './read-tiktok-origin'
 import { readXOrigin } from './read-x-origin'
 import { readYoutubeOrigin } from './read-youtube-origin'
 import { countByLabel } from './utils/count-items'
@@ -27,6 +28,7 @@ function readOrigins(database: Database, projectId: string, manifest: Manifest):
       ? readInstagramOrigin({ database, projectId, folder: manifest.instagram })
       : undefined,
     manifest.linkedin ? readLinkedinOrigin({ database, projectId, path: manifest.linkedin }) : undefined,
+    manifest.tiktok ? readTiktokOrigin({ database, projectId, path: manifest.tiktok }) : undefined,
   ]
 
   return Promise.all(readings.filter((reading) => reading !== undefined))

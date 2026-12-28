@@ -28,6 +28,7 @@ function manifestSchema(directory: string) {
       'x': file.optional(),
       instagram: file.optional(),
       linkedin: file.optional(),
+      tiktok: file.optional(),
     })
     .refine((manifest) => Object.values(manifest).some(Boolean), 'nenhuma origem informada')
 }
