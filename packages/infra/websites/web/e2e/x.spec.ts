@@ -1,4 +1,5 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
+import { findStep, PROMPT_PANEL_TITLE } from '@e2e/helpers/research-panel'
 import { API_URL } from '@e2e/helpers/project-api'
 import { returnToWindow } from '@e2e/helpers/window'
 import {
@@ -91,7 +92,9 @@ test('canal vazio com a lista aprovada copia o prompt que grava na rodada do pro
 
   await openXChannel(page, projectId)
 
-  await expect(page.getByRole('heading', { name: 'Comece pela pesquisa do X' })).toBeVisible()
+  const step = findStep(page, '1 · Coletar e analisar')
+  await expect(step.getByText('Cole no Grok bot.')).toBeVisible()
+  await expect(step.locator('p', { hasText: 'com até 300 posts por dia' })).toBeVisible()
   expect(await copyPrompt(page)).toContain(`/projects/${projectId}/channels/x/rounds`)
 })
 
@@ -275,12 +278,13 @@ test('nenhum detalhe fica sem texto e nenhuma chave de indicador aparece', async
   await openXChannel(page, projectId)
 
   await expect(navOf(page)).toBeVisible()
+  const researchDetails = page.locator(`details:not([aria-label="${PROMPT_PANEL_TITLE}"] details)`)
 
   for (const name of X_COMPANY_NAMES) {
     const company = await openCompany(page, name)
     for (const part of COMPANY_PARTS) await openCompanyPart(company, part)
-    await expect(page.locator('details').first()).toBeAttached()
-    const emptyDetails = await page.locator('details').evaluateAll((elements) =>
+    await expect(researchDetails.first()).toBeAttached()
+    const emptyDetails = await researchDetails.evaluateAll((elements) =>
       (elements as HTMLDetailsElement[])
         .filter((details) => {
           details.open = true
@@ -440,7 +444,9 @@ test('"Começar nova coleta" copia o prompt de início e guarda a rodada abandon
   const abandoned = await createXRoundViaApi(request, projectId, 'grok-bot')
   await saveXCompetitorViaApi(request, abandoned, 0)
   await page.reload()
-  await expect(page.getByText('A coleta parcial fica guardada. Nada é apagado.')).toBeVisible()
+  const step = findStep(page, '1 · Coletar e analisar')
+  await step.getByText('Ver prompt', { exact: true }).nth(1).click()
+  await expect(step.getByText('A coleta parcial fica guardada. Nada é apagado.')).toBeVisible()
   const restartPrompt = await copyPrompt(page, 'Começar nova coleta')
 
   expect(restartPrompt).not.toBe(startPrompt)

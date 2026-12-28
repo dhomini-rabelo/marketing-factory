@@ -7,7 +7,7 @@ export function XDisabledCopyButton({ label }: XDisabledCopyButtonProps) {
     <button
       type="button"
       disabled
-      className="w-full cursor-not-allowed rounded-2 bg-[#d9d9d6] p-[11px] text-sm font-bold text-ink-3"
+      className="cursor-not-allowed justify-self-start rounded-2 bg-[#d9d9d6] px-4 py-2 text-sm font-bold text-ink-3"
     >
       {label}
     </button>

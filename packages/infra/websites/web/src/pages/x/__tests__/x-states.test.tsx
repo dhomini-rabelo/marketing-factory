@@ -14,8 +14,6 @@ import {
   buildIndicators,
   buildRoundRoutes,
   channelRoute,
-  competitorsRoute,
-  buildCompetitorsList,
   PROJECT_ID,
   renderXRounds,
   renderXRoutes,
@@ -31,12 +29,9 @@ import {
 
 const PILOT = COMPETITOR_NAMES[0]
 const OTHERS = COMPETITOR_NAMES.slice(1)
-const EMPTY_TITLE = 'Comece pela pesquisa do X'
-const EMPTY_STEPS = [
-  '1Copie o prompt.',
-  '2Cole no Grok bot.',
-  '3Volte aqui para ver a rodada.',
-]
+const CARD = '1 · Coletar e analisar'
+const EMPTY_SENTENCE = 'Nenhuma pesquisa avançada do X gravada ainda.'
+const LOGIN_WORDS = /suspenda a conta|login|entre no X/i
 const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 13 dias, com até 300 posts por dia.`
 const WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 
@@ -98,6 +93,27 @@ async function copyWith(user: UserEvent, writeText: Mock, name: string) {
   return writeText.mock.lastCall?.[0] as string
 }
 
+async function findCard() {
+  return screen.findByRole('group', { name: CARD })
+}
+
+async function findCardQueries() {
+  return within(await findCard())
+}
+
+function queryCard() {
+  return screen.queryByRole('group', { name: CARD })
+}
+
+function getDetails(card: HTMLElement) {
+  return card.querySelector('details') as HTMLDetailsElement
+}
+
+const noRounds = {
+  [roundsRoute]: { body: { rounds: [] } },
+  [channelRoute]: { status: 404, body: {} },
+}
+
 function getCompany(name: string) {
   const picker = within(screen.getByRole('group', { name: 'Empresa' }))
   return picker.getByRole('button', { name: new RegExp(`^${name}`) })
@@ -141,91 +157,83 @@ describe('XPage without a round', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+    expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
+    expect(await findCard()).toBeInTheDocument()
   })
 
   it('has no bar and no chapter navigation before the first round', async () => {
     renderXRounds([])
 
-    expect(await screen.findByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
+    expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Rodada' })).not.toBeInTheDocument()
     expect(document.querySelector('[data-secao="barra"]')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
   })
 
-  it('shows the prompt, the steps and the time when the list is approved', async () => {
-    const { user, writeText } = renderXRoutes({
-      [roundsRoute]: { body: { rounds: [] } },
-      [channelRoute]: { status: 404, body: {} },
-    })
+  it('shows the card with the prompt and the time when the list is approved', async () => {
+    const { user, writeText } = renderXRoutes(noRounds)
 
     const prompt = await copyWith(user, writeText, 'Copiar prompt')
+    const card = await findCardQueries()
 
     expect(prompt).toContain(PROJECT_ID)
-    expect(screen.getByRole('heading', { name: EMPTY_TITLE })).toBeInTheDocument()
-    expect(screen.getByText('ainda não há rodada')).toBeInTheDocument()
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(EMPTY_STEPS)
-    expect(screen.getByText(PILOT_TIME)).toBeInTheDocument()
-    expect(screen.queryByText(/suspenda a conta/)).not.toBeInTheDocument()
+    expect(card.getByText('Cole no Grok bot.')).toBeInTheDocument()
+    expect(card.getByText(PILOT_TIME)).toBeInTheDocument()
+    expect(card.queryByText(LOGIN_WORDS, { ignore: 'pre' })).not.toBeInTheDocument()
+  })
+
+  it('does not ask for a login in the card of a round', async () => {
+    renderXRounds([buildPilotRound()])
+    await findEnabledButton('Copiar prompt')
+    const card = await findCardQueries()
+
+    expect(card.getByText('Cole no Grok bot.')).toBeInTheDocument()
+    expect(card.queryByText(LOGIN_WORDS, { ignore: 'pre' })).not.toBeInTheDocument()
   })
 
   it('keeps the prompt closed until it is asked for and closes it again', async () => {
-    const { user, writeText } = renderXRoutes({
-      [roundsRoute]: { body: { rounds: [] } },
-      [channelRoute]: { status: 404, body: {} },
-    })
+    const { user, writeText } = renderXRoutes(noRounds)
     const prompt = await copyWith(user, writeText, 'Copiar prompt')
-    const open = screen.getByRole('button', { name: '▸ Ver o prompt' })
-    const text = document.querySelector('pre') as HTMLPreElement
+    const card = await findCard()
+    const details = getDetails(card)
 
-    expect(open).toHaveAttribute('aria-expanded', 'false')
-    expect(text).toHaveAttribute('aria-hidden', 'true')
-    expect(text.textContent).toBe(prompt)
+    expect(details).not.toHaveAttribute('open')
+    expect(within(card).getByLabelText('Prompt da coleta do X').textContent).toBe(prompt)
 
-    await user.click(open)
-
-    const close = screen.getByRole('button', { name: '▾ Ocultar o prompt' })
-    expect(close).toHaveAttribute('aria-expanded', 'true')
-    expect(text).toHaveAttribute('aria-hidden', 'false')
-
-    await user.click(close)
-
-    expect(text).toHaveAttribute('aria-hidden', 'true')
+    await user.click(within(card).getByText('Ver prompt'))
+    await waitFor(() => expect(details).toHaveAttribute('open'))
+    await user.click(within(card).getByText('Ver prompt'))
+    await waitFor(() => expect(details).not.toHaveAttribute('open'))
   })
 
   it('opens the prompt to copy by hand when the clipboard refuses', async () => {
-    const { user, writeText } = renderXRoutes({
-      [roundsRoute]: { body: { rounds: [] } },
-      [channelRoute]: { status: 404, body: {} },
-    })
+    const { user, writeText } = renderXRoutes(noRounds)
     writeText.mockRejectedValue(new Error('denied'))
 
     await user.click(await findEnabledButton('Copiar prompt'))
+    const card = await findCard()
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
-    expect(screen.getByRole('button', { name: '▾ Ocultar o prompt' })).toBeInTheDocument()
-    expect(document.querySelector('pre')).toHaveAttribute('aria-hidden', 'false')
-    expect(document.querySelector('pre')).toHaveTextContent(PROJECT_ID)
+    expect(getDetails(card)).toHaveAttribute('open')
+    expect(within(card).getByLabelText('Prompt da coleta do X')).toHaveTextContent(PROJECT_ID)
   })
 
-  it('locks the prompt and links to the competitors while the list is not approved', async () => {
-    renderXRoutes({
-      [roundsRoute]: { body: { rounds: [] } },
-      [competitorsRoute]: { body: buildCompetitorsList(CompetitorApproval.PENDING) },
-      [channelRoute]: { status: 404, body: {} },
-    })
+  it.each<[string, XRound[]]>([
+    ['without a round', []],
+    ['with a round', [buildPilotRound()]],
+  ])('locks the research and links to the competitors %s', async (_, rounds) => {
+    renderXRounds(rounds, { approval: CompetitorApproval.PENDING })
 
     const link = await screen.findByRole('link', { name: 'Ir para Concorrentes' })
 
     expect(link).toHaveAttribute('href', `/projects/${PROJECT_ID}/competitors`)
+    expect(screen.getByText(/Aprove a lista de concorrentes para liberar a pesquisa\./)).toBeInTheDocument()
+    expect(queryCard()).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: /Aprove a lista/ })).toBeDisabled()
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(EMPTY_STEPS)
-    expect(screen.queryByRole('button', { name: /Ver o prompt/ })).not.toBeInTheDocument()
-    expect(document.querySelector('pre')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Começar nova coleta' })).not.toBeInTheDocument()
   })
 
-  it('keeps the old synthesis of the channel below the prompt', async () => {
+  it('keeps the old synthesis of the channel below the card', async () => {
     renderXRoutes({
       [roundsRoute]: { body: { rounds: [] } },
       [channelRoute]: {
@@ -248,11 +256,51 @@ describe('XPage without a round', () => {
 
   it('says that the round does not exist and opens the latest one', async () => {
     const { user } = renderXRounds([buildPilotRound()], { search: '?round=gone' })
+    expect(await findCard()).toBeInTheDocument()
 
     await user.click(await screen.findByRole('button', { name: 'Ver a mais recente' }))
 
     expect(await screen.findByRole('combobox', { name: 'Rodada' })).toHaveValue('round-1')
     expect(screen.queryByText('Esta rodada não existe')).not.toBeInTheDocument()
+  })
+})
+
+describe('XPage step card', () => {
+  it.each<[string, XRound[], string, boolean]>([
+    ['not done', [], 'not-done', true],
+    ['partial', [buildPilotRound()], 'partial', true],
+    ['done', [buildCompleteRound()], 'done', false],
+    ['outdated', [buildCompleteRound({ staleSynthesis: true })], 'outdated', true],
+  ])('says that the collection is %s', async (_, rounds, state, isNextStep) => {
+    renderXRounds(rounds)
+    const card = await findCard()
+
+    expect(card).toHaveAttribute('data-estado', state)
+    expect(within(card).queryAllByText('Próximo passo')).toHaveLength(isNextStep ? 1 : 0)
+  })
+
+  it('stays on screen while the round is loading', async () => {
+    const round = buildPilotRound()
+    const routes = buildRoundRoutes(round)
+    const pending = Object.fromEntries(
+      Object.keys(routes).map((key) => [key, () => new Promise<never>(() => undefined)]),
+    )
+    renderXRoutes({ [roundsRoute]: { body: { rounds: [round] } }, ...pending })
+
+    expect(await findCard()).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Carregando a pesquisa do X' })).toBeInTheDocument()
+  })
+
+  it('stays on screen when the round fails to load', async () => {
+    const round = buildPilotRound()
+    const routes = buildRoundRoutes(round)
+    const failing = Object.fromEntries(
+      Object.keys(routes).map((key) => [key, { status: 500, body: {} }]),
+    )
+    renderXRoutes({ [roundsRoute]: { body: { rounds: [round] } }, ...failing })
+
+    expect(await screen.findByRole('button', { name: 'Tentar de novo' })).toBeInTheDocument()
+    expect(await findCard()).toBeInTheDocument()
   })
 })
 
@@ -385,7 +433,7 @@ describe('XPage header', () => {
     ).toBeInTheDocument()
   })
 
-  it('keeps the progress, the comparison and the buttons in one strip', async () => {
+  it('keeps the progress and the comparison in one strip, without buttons', async () => {
     renderXRounds([buildPilotRound()])
     await findEnabledButton('Copiar prompt')
 
@@ -393,8 +441,7 @@ describe('XPage header', () => {
 
     expect(strip.getByRole('status')).toHaveTextContent('1 de 6 gravado.')
     expect(strip.getByText('Primeira coleta: ainda não há com o que comparar')).toBeInTheDocument()
-    expect(strip.getByRole('button', { name: 'Copiar prompt' })).toBeEnabled()
-    expect(strip.getByRole('button', { name: 'Começar nova coleta' })).toBeInTheDocument()
+    expect(strip.queryByRole('button')).not.toBeInTheDocument()
   })
 
   it.each<[string, XRound]>([
@@ -421,9 +468,10 @@ describe('XPage header', () => {
     ],
   ])('says "%s" for what the round still lacks', async (text, round) => {
     renderXRounds([round])
-    const header = await findHeader()
+    await findEnabledButton('Copiar prompt')
+    const card = await findCardQueries()
 
-    expect(header.getByText(text)).toBeInTheDocument()
+    expect(await card.findByText(text)).toBeInTheDocument()
   })
 
   it.each<[string, XRound]>([
@@ -432,9 +480,10 @@ describe('XPage header', () => {
     ['an old sample', buildPilotRound({ tool: XTool.CLAUDE_CODE })],
   ])('estimates no collection days for %s', async (_, round) => {
     renderXRounds([round])
-    const header = await findHeader()
+    await findEnabledButton('Copiar prompt')
+    const card = await findCardQueries()
 
-    expect(header.queryByText(/de coleta\.$/)).not.toBeInTheDocument()
+    expect(card.queryByText(/de coleta\.$/)).not.toBeInTheDocument()
   })
 
   it('tells apart two rounds started on the same day', async () => {
@@ -479,9 +528,11 @@ describe('XPage collection prompt', () => {
     ['começa pelo piloto', buildCompleteRound({ tool: XTool.EXAMPLE })],
   ])('says that the prompt "%s"', async (description, round) => {
     renderXRounds([round])
-    const header = await findHeader()
+    await findEnabledButton('Copiar prompt')
+    const card = await findCard()
+    const note = await within(card).findByText(`O prompt ${description}.`)
 
-    expect(await header.findByText(description)).toBeInTheDocument()
+    expect(getDetails(card)).toContainElement(note)
   })
 
   it('offers a new collection while the last one is partial, keeping what was saved', async () => {
@@ -520,17 +571,6 @@ describe('XPage collection prompt', () => {
     expect(screen.getByRole('button', { name: 'Começar nova coleta' })).toBeEnabled()
   })
 
-  it('locks both actions while the competitors list is not approved', async () => {
-    renderXRounds([buildPilotRound()], { approval: CompetitorApproval.PENDING })
-    const header = await findHeader()
-
-    expect(
-      await header.findByText('Aprove a lista de concorrentes para liberar'),
-    ).toBeInTheDocument()
-    expect(header.getByRole('button', { name: 'Copiar prompt' })).toBeDisabled()
-    expect(header.getByRole('button', { name: 'Começar nova coleta' })).toBeDisabled()
-  })
-
   it('shows the prompt to copy by hand when the clipboard refuses', async () => {
     const { user, writeText } = renderXRounds([buildCompleteRound()])
     writeText.mockRejectedValue(new Error('denied'))
@@ -538,7 +578,9 @@ describe('XPage collection prompt', () => {
     await user.click(await findEnabledButton('Copiar prompt'))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
-    expect(getSection('barra').querySelector('pre')).toHaveTextContent(PROJECT_ID)
+    const card = await findCard()
+    expect(getDetails(card)).toHaveAttribute('open')
+    expect(card.querySelector('pre')).toHaveTextContent(PROJECT_ID)
   })
 })
 

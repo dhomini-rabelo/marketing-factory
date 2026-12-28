@@ -71,7 +71,7 @@ describe('X empty state when the competitors list fails', () => {
     })
 
     const message = await screen.findByText(LOAD_FAILED)
-    const empty = within(screen.getByRole('region', { name: 'Comece pela pesquisa do X' }))
+    const empty = within(screen.getByRole('group', { name: '1 · Coletar e analisar' }))
     expect(message).toBeInTheDocument()
     expect(empty.getByRole('button', { name: 'Copiar prompt' })).toBeDisabled()
     expect(screen.queryByText(FALSE_MESSAGE)).not.toBeInTheDocument()
