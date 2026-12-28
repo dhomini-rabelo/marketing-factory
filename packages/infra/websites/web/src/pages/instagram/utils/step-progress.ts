@@ -4,18 +4,16 @@ import {
   type InstagramMissingPart,
   type InstagramPageUsage,
 } from '@/api/models/instagram'
+import type { ResearchStepState } from '@/layout/components/research/research-step-card'
 import { COLLECTION_STEPS, StepDestination } from '@/pages/instagram/utils/collection-steps'
 import { formatAmount } from '@/pages/instagram/utils/format'
 
-export enum StepSituation {
-  SAVED = 'saved',
-  STOPPED = 'stopped',
-  NEXT = 'next',
+const STEP_CARD_STATES: Record<InstagramStepStatus, ResearchStepState> = {
+  [InstagramStepStatus.NOT_STARTED]: 'not-done',
+  [InstagramStepStatus.HALF]: 'partial',
+  [InstagramStepStatus.DONE]: 'done',
 }
-
-const SHOWN_MISSING_PARTS = 3
 const READING_STEP = 2
-type StepProgress = InstagramCollectionProgress['steps'][number]
 
 function findStep(progress: InstagramCollectionProgress | null, stepNumber: number) {
   return progress?.steps.find((step) => step.step === stepNumber)
@@ -43,27 +41,23 @@ function describeAwaitingPosts(awaitingPosts: number) {
   })}.`
 }
 
-export function listStepSituations({
-  progress,
-  stepNumber,
-}: {
+type StepLookup = {
   progress: InstagramCollectionProgress | null
   stepNumber: number
-}): StepSituation[] {
+}
+
+export function getStepState({ progress, stepNumber }: StepLookup): ResearchStepState {
   const current = findStep(progress, stepNumber)
+
+  return current ? STEP_CARD_STATES[current.status] : 'not-done'
+}
+
+export function isNextStep({ progress, stepNumber }: StepLookup): boolean {
   const nextStep = COLLECTION_STEPS.find(
     ({ number }) => findStep(progress, number)?.status !== InstagramStepStatus.DONE,
   )
-  const situations: StepSituation[] = []
-  const isSaved = current?.status === InstagramStepStatus.DONE
-  const isStopped = current?.status === InstagramStepStatus.HALF
-  const isNext = nextStep?.number === stepNumber
 
-  if (isSaved) situations.push(StepSituation.SAVED)
-  if (isStopped) situations.push(StepSituation.STOPPED)
-  if (isNext) situations.push(StepSituation.NEXT)
-
-  return situations
+  return nextStep?.number === stepNumber
 }
 
 function describeUsage({ used, limit }: InstagramPageUsage) {
@@ -110,34 +104,9 @@ function describePages({
   return `${describeUsage(pages.claudeInstagram)} do Instagram sem login · ${describeExternalPages({ usage: pages.external, saved: savedExternalPages })}`
 }
 
-function describeMissingPart({ part, reason }: InstagramMissingPart) {
-  return `${part} — ${reason.replace(/\.+$/, '')}`
-}
-
-function describeMissing({
-  step,
-  destination,
-}: {
-  step: StepProgress
-  destination: StepDestination
-}) {
-  const { missing } = step
-
-  if (missing.length === 0) {
-    return step.status === InstagramStepStatus.DONE ? 'Nada falta nesta etapa.' : null
-  }
-
-  const shown = missing.slice(0, SHOWN_MISSING_PARTS).map(describeMissingPart)
-  const hidden = missing.length - shown.length
-  const rest = hidden > 0 ? ` e mais ${hidden}` : ''
-
-  return `Falta no ${destination}: ${shown.join('; ')}${rest}.`
-}
-
 export type StepProgressSummary = {
   usage: string
   awaitingSummary: string | null
-  missingSummary: string | null
   missing: InstagramMissingPart[]
 }
 
@@ -161,7 +130,6 @@ export function summarizeStepProgress({
   return {
     usage: `${sessions} · ${describePages({ pages: progress.pages, destination, savedExternalPages })}`,
     awaitingSummary: describeAwaitingPosts(awaitingPosts),
-    missingSummary: describeMissing({ step, destination }),
     missing: step.missing,
   }
 }

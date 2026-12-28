@@ -1,4 +1,5 @@
 import { useParams } from 'react-router'
+import { ResearchPromptPanel } from '@/layout/components/research/research-prompt-panel'
 import { useInstagramCollectionData } from '@/layout/hooks/api/use-instagram-collection-data'
 import { useInstagramLinksData } from '@/layout/hooks/api/use-instagram-links-data'
 import { CollectionStepsBoard } from '@/pages/instagram/components/collection-steps/collection-steps-board'
@@ -22,9 +23,19 @@ export function CollectionSteps() {
   }
 
   if (!hasCollection) return <CollectionStepsBoard projectId={projectId} collection={null} />
-  if (requests.some((request) => request.state.isLoading)) return <CollectionStepsLoading />
+  if (requests.some((request) => request.state.isLoading)) {
+    return (
+      <ResearchPromptPanel>
+        <CollectionStepsLoading />
+      </ResearchPromptPanel>
+    )
+  }
   if (requests.some((request) => request.state.isError && !request.state.data)) {
-    return <CollectionStepsError onRetry={handleRetry} />
+    return (
+      <ResearchPromptPanel>
+        <CollectionStepsError onRetry={handleRetry} />
+      </ResearchPromptPanel>
+    )
   }
   if (!progress.state.data || !links.state.data) return null
 

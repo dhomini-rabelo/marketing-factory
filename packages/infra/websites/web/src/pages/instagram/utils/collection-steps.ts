@@ -11,6 +11,7 @@ export type CollectionStep = {
   number: number
   destination: StepDestination
   title: string
+  instruction: string
   summary: string
   delivers: string
   moveOnWhen: string
@@ -23,6 +24,7 @@ export const COLLECTION_STEPS: CollectionStep[] = [
     number: 1,
     destination: StepDestination.GROK,
     title: 'Ler com a sua conta',
+    instruction: 'Cole no Grok.',
     summary: 'Junta posts, marcações e criadores que só aparecem com login.',
     delivers:
       'As contas e as hashtags confirmadas, os links de posts, marcações e hashtags, as visualizações e os criadores de cada tema.',
@@ -36,6 +38,7 @@ export const COLLECTION_STEPS: CollectionStep[] = [
     number: 2,
     destination: StepDestination.CLAUDE_CODE,
     title: 'Assistir e analisar',
+    instruction: 'Cole no Claude Code.',
     summary: 'Pesquisa fora do Instagram, assiste aos vídeos e responde às 27 perguntas.',
     delivers:
       'A pesquisa fora do Instagram, a categoria, os posts, os vídeos assistidos, os criadores e as respostas, com o link de cada conclusão.',

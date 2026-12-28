@@ -155,7 +155,7 @@ describe('InstagramPage', () => {
     expect(
       steps.getByText('copie o prompt 1 e cole no Grok; depois copie o 2 e cole no Claude Code'),
     ).toBeInTheDocument()
-    expect(await steps.findByRole('group', { name: 'Etapas da coleta' })).toBeInTheDocument()
+    expect(await steps.findByRole('group', { name: '1 · Ler com a sua conta' })).toBeInTheDocument()
   })
 
   it('should open the collection named in the address', async () => {

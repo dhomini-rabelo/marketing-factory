@@ -16,6 +16,7 @@ import {
   saveCompetitorsViaApi,
   type ChannelAnalysisInput,
 } from '@e2e/helpers/project-api'
+import { findStep } from '@e2e/helpers/research-panel'
 import { seoTabBar } from '@e2e/helpers/seo-tabs'
 import {
   INSTAGRAM_DEMO_BRAND,
@@ -73,10 +74,12 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await page.reload()
 
   await expect(page.getByText(EMPTY_TEXT)).toBeHidden()
-  const grok = page.getByRole('region', { name: 'Etapa 1: Grok' })
-  await expect(grok.getByText('Parou no meio')).toBeVisible()
+  const grok = findStep(page, '1 · Ler com a sua conta')
+  await expect(grok.getByText('Parcial', { exact: true })).toBeVisible()
+  await expect(grok.getByText('Tema transcrição: a busca parou')).toBeHidden()
+  await grok.getByText('Ver detalhes', { exact: true }).click()
   await expect(grok.getByText('1 sessão · 1 de 120 páginas do Grok')).toBeVisible()
-  await expect(grok.getByText('Falta no Grok: Tema transcrição — a busca parou.')).toBeVisible()
+  await expect(grok.getByText('Tema transcrição: a busca parou')).toBeVisible()
   const measures = page.getByRole('list', { name: 'Medidas da coleta' })
   await expect(measures).toContainText('1 post no acervo')
   await expect(measures).toContainText('0 de 27 perguntas com resposta')
@@ -104,11 +107,13 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   await saveRestViaApi(request, project.id, collectionId)
   await page.reload()
 
-  await expect(grok.getByText('✓ Gravou', { exact: true })).toBeVisible()
-  await expect(grok.getByText('Nada falta nesta etapa.')).toBeVisible()
-  const claude = page.getByRole('region', { name: 'Etapa 2: Claude Code' })
-  await expect(claude.getByText('Parou no meio')).toBeVisible()
-  await expect(claude.getByText(/^Falta no Claude Code: respostas — /)).toBeVisible()
+  await expect(grok.getByText('Feito', { exact: true })).toBeVisible()
+  await grok.getByText('Ver detalhes', { exact: true }).click()
+  await expect(grok.getByText(/^O que falta no/)).toHaveCount(0)
+  const claude = findStep(page, '2 · Assistir e analisar')
+  await expect(claude.getByText('Parcial', { exact: true })).toBeVisible()
+  await claude.getByText('Ver prompt', { exact: true }).click()
+  await expect(claude.getByText(/^respostas: /)).toBeVisible()
   await expect(measures).toContainText('2 posts no acervo')
   await expect(page.getByText('2 posts reais em 2 de 24 temas')).toBeVisible()
 
@@ -140,7 +145,7 @@ test('leva a coleta do Instagram dos prompts ao acervo, aos filtros e à troca d
   const research = page.locator('[data-collection]')
   await expect(research).toHaveAttribute('data-collection', secondCollectionId)
   await expect(measures).toContainText('0 posts no acervo')
-  await expect(grok.getByText('É a próxima')).toBeVisible()
+  await expect(grok.getByText('Próximo passo')).toBeVisible()
 
   await page.getByRole('button', { name: / · a última/ }).click()
   const dates = page.getByRole('listbox', { name: 'Coletas por data' })
@@ -233,6 +238,7 @@ test('abre a pesquisa com achados, etapas, acervo, resumo e capítulos nessa ord
   await expect(page.getByRole('heading', { level: 2 })).toHaveText([
     'O que 4 posts reais mostram',
     'Etapas da coleta',
+    'Status da pesquisa e próximo passo',
     'Acervo de posts por tema',
     'Resumo',
     'Mercado',
