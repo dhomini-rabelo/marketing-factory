@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Channel, FindingAspect, FindingKind, type ChannelAnalysis } from '@/api/models/channel-analysis'
 import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/models/competitor'
 import { API_ROUTES } from '@/api/routes'
-import { holdSecondReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
+import { holdSecondReply, holdThirdReply, letQueriesRender, regainWindowFocus } from '@/__tests__/utils/hold-second-reply'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
 import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
@@ -327,6 +327,32 @@ describe('linkedin channel page', () => {
 
     expect(await screen.findByText('Não foi possível carregar a análise.')).toBeInTheDocument()
     expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+  })
+
+  it('shows that it is trying again after an analysis not saved yet failed to be asked again', async () => {
+    const thirdReply = holdThirdReply(
+      { status: 404, body: { error: { code: 'LINKEDIN_ANALYSIS_NOT_FOUND', message: 'Sem análise' } } },
+      failure,
+    )
+    const { user, queryClient } = renderPage({
+      [channelRoute]: { body: analysis },
+      [linkedinAnalysisRoute]: thirdReply.handler,
+      ...noCollection,
+    })
+    await findPanel()
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+    await regainWindowFocus()
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    await user.click(retry)
+    await act(letQueriesRender)
+
+    expect(retry).toBeInTheDocument()
+    expect(retry).toHaveTextContent('Tentando de novo…')
+
+    thirdReply.release()
+
+    await waitFor(() => expect(retry).toHaveTextContent('Tentar de novo'))
   })
 
   it('keeps the competitors that loaded and offers to try again for the one that failed', async () => {

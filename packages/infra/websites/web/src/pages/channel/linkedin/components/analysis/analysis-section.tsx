@@ -1,4 +1,5 @@
 import type { UseLinkedinAnalysisDataResult } from '@/layout/hooks/api/use-linkedin-analysis-data'
+import { buildRetryLabel } from '@/layout/utils/retry-label'
 import { AnalysisChapter } from '@/pages/channel/linkedin/components/analysis/analysis-chapter'
 import { AnalysisContent } from '@/pages/channel/linkedin/components/analysis/analysis-content'
 import { AnalysisNoticesView } from '@/pages/channel/linkedin/components/analysis/analysis-notices'
@@ -17,7 +18,7 @@ const EMPTY_TEXT =
   'A análise ainda não foi feita. Cole o prompt do passo 2 do painel no Claude Code; ela aparece aqui quando for gravada.'
 
 export function AnalysisSection({ analysis, approvedCount, latestCollectedAt }: AnalysisSectionProps) {
-  const { data, isLoading, isError, isNotSaved } = analysis.state
+  const { data, isLoading, isFetching, isError, isNotSaved } = analysis.state
 
   if (isLoading) {
     return (
@@ -39,7 +40,7 @@ export function AnalysisSection({ analysis, approvedCount, latestCollectedAt }: 
             className="rounded-2 bg-card px-3 py-1 text-[12.5px] font-semibold text-ink shadow-1"
             onClick={() => analysis.actions.refetch()}
           >
-            Tentar de novo
+            {buildRetryLabel(isFetching)}
           </button>
         </AnalysisStateMessage>
       </AnalysisChapter>
