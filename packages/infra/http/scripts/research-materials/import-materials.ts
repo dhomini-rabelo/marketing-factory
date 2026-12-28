@@ -59,6 +59,8 @@ export async function importMaterials({ databasePath, projectId, manifest }: Opt
     refuseRepeatedKeys(readings)
 
     const items = validateItems(readings)
+    database.exec('BEGIN IMMEDIATE')
+
     const rowsBefore = countRows(database)
     const savedBefore = countSaved(database, projectId)
     const result = await addItems(database, projectId, items)
@@ -66,6 +68,9 @@ export async function importMaterials({ databasePath, projectId, manifest }: Opt
     checkDatabase(database, rowsBefore, result.added)
 
     const savedAfter = countSaved(database, projectId)
+
+    database.exec('COMMIT')
+
     const read = countByLabel(items.map(({ research, kind }) => `${research}/${kind}`))
     const kinds = [...read].map(([label, total]) => {
       const added = (savedAfter.get(label) ?? 0) - (savedBefore.get(label) ?? 0)
@@ -74,6 +79,12 @@ export async function importMaterials({ databasePath, projectId, manifest }: Opt
     })
 
     return { kinds, added: result.added, alreadySaved: result.alreadySaved, readings }
+  } catch (error) {
+    if (database.inTransaction) {
+      database.exec('ROLLBACK')
+    }
+
+    throw error
   } finally {
     database.close()
   }

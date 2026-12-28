@@ -26,7 +26,7 @@ export function checkDatabase(database: Database, before: Map<string, number>, a
   if (shrunk.length > 0 || growth !== added || integrity !== 'ok') {
     throw new ImportRefusal(
       `Conferência final falhou (tabelas que perderam linhas: ${shrunk.map(([table]) => table).join(', ') || 'nenhuma'}; ` +
-        `crescimento ${growth} de ${added}; integridade ${String(integrity)}). Restaure o banco pelo backup`,
+        `crescimento ${growth} de ${added}; integridade ${String(integrity)}). A importação inteira foi desfeita`,
     )
   }
 }

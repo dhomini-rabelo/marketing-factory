@@ -76,6 +76,13 @@ function query(path: string, sql: string) {
   return rows
 }
 
+function execute(path: string, sql: string) {
+  const database = new DatabaseSync(path)
+
+  database.exec(sql)
+  database.close()
+}
+
 function countByTable(path: string) {
   const tables = query(path, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
 
@@ -249,6 +256,26 @@ describe('import-research-materials script', () => {
     expect(output).toContain('desfeita')
     expectNoSecrets(output)
     expect(materials()).toEqual(rows)
+  })
+
+  it('undoes everything when the final check fails', async () => {
+    execute(
+      databasePath,
+      `CREATE TABLE probe (x);
+       INSERT INTO probe VALUES (1);
+       CREATE TRIGGER empty_probe AFTER INSERT ON research_materials BEGIN DELETE FROM probe; END`,
+    )
+    const tables = countByTable(databasePath)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Conferência final falhou')
+    expect(output).toContain('probe')
+    expect(output).toContain('desfeita')
+    expectNoSecrets(output)
+    expect(materials()).toEqual([])
+    expect(countByTable(databasePath)).toEqual(tables)
   })
 
   it('refuses a backup path that already exists', async () => {
