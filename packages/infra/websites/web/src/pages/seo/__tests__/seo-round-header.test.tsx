@@ -48,6 +48,15 @@ function buildRound(overrides: Partial<SeoRound> = {}): SeoRound {
 }
 
 const partialSummary: SeoRoundSummary = { ...summary, status: SeoRoundStatus.PARTIAL }
+const olderPartialSummary: SeoRoundSummary = {
+  ...partialSummary,
+  tool: SeoTool.GROK_BOT,
+  collectedAt: '2026-11-14',
+  isLatest: false,
+}
+const newerSummary: SeoRoundSummary = { ...summary, id: 'r2', number: 2 }
+const LATEST_LABEL = 'Rodada 2 de 2 · a última · 21/11/2026 · Claude Code · completa'
+const OLDER_LABEL = 'Rodada 1 de 2 · 14/11/2026 · Grok Bot · parcial'
 
 function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary], routes: MockRoutes = {}, search = '') {
   return renderSeoTab({
@@ -63,6 +72,16 @@ function renderPage(round: SeoRound, rounds: SeoRoundSummary[] = [summary], rout
 
 function renderPartialPage(routes: MockRoutes = {}) {
   return renderPage(buildRound({ status: SeoRoundStatus.PARTIAL, missing: ['Faltante'] }), [partialSummary], routes)
+}
+
+function renderTwoRounds() {
+  return renderPage(buildRound({ id: 'r2' }), [olderPartialSummary, newerSummary], {
+    [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'r1')}`]: { body: buildRound({ pagesRead: 12 }) },
+  })
+}
+
+async function findRoundSelect() {
+  return screen.findByRole('combobox', { name: 'Rodada' })
 }
 
 async function findPanel() {
@@ -221,5 +240,30 @@ describe('SeoRoundHeader', () => {
 
     expect(await screen.findByText(/Ainda faltam: Faltante/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Copiar comando para completar' })).toBeInTheDocument()
+  })
+
+  it('shows the last round selected, with its position, date, tool and status', async () => {
+    renderTwoRounds()
+
+    expect(await findRoundSelect()).toHaveDisplayValue(LATEST_LABEL)
+  })
+
+  it('lists every round in the order received, each one ending with its status', async () => {
+    renderTwoRounds()
+
+    const options = within(await findRoundSelect()).getAllByRole('option')
+
+    expect(options.map((option) => option.textContent)).toEqual([OLDER_LABEL, LATEST_LABEL])
+  })
+
+  it('requests the older round chosen in the selector and shows its data', async () => {
+    const api = renderTwoRounds()
+    expect(await screen.findByText('53 páginas lidas')).toBeInTheDocument()
+
+    await api.user.selectOptions(await findRoundSelect(), 'r1')
+
+    expect(await screen.findByText('12 páginas lidas')).toBeInTheDocument()
+    expect(api.requestsTo('GET', API_ROUTES.seo.round(PROJECT_ID, 'r1'))).toHaveLength(1)
+    expect(await findRoundSelect()).toHaveDisplayValue(OLDER_LABEL)
   })
 })
