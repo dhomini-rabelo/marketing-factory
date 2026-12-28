@@ -430,7 +430,7 @@ describe('X prompts', () => {
     'status: found|not_found|unavailable',
     'handleSource?: official_site|x_search|user',
     'verification: none|blue|gold|grey|unknown',
-    'method?: top_tab|latest_min_likes|advanced_form|profile_scroll',
+    'method?: top_tab,',
     'status: done|confirmed_empty|unavailable|interrupted|not_started',
     'searchCheck: {status: passed|failed|not_possible',
     'source: recent|search|pinned|reply',
@@ -478,8 +478,6 @@ describe('X prompts', () => {
     'wasInterrupted = parou antes dos 90 dias e do limite',
     'reachedLimit = parou nos 15 vistos',
     'os 3 posts de recent com mais interações, sem repost nem resposta e com data até o end do trimestre 4',
-    'rolar o perfil (só serve para o trimestre que os 15 vistos alcançam)',
-    'ou rolar o perfil não alcançou este (nunca confirmed_empty)',
   ])('states the reading rule "%s"', (rule) => {
     expect(START_FULL).toContain(rule)
   })
@@ -490,8 +488,6 @@ describe('X prompts', () => {
     'Se houver corpo salvo desta rodada em ~/pesquisa-x/, ou se eu colar um na conversa, grave-o no app, confira com GET e apague o arquivo',
     'App fora do ar ou resposta 5xx',
     'sem acesso a arquivo, cole os dois na conversa',
-    'comece n com as curtidas do menos forte dos posts do searchCheck (sem esse número, 10)',
-    'vieram menos de 6 posts, corte n pela metade, dentro dos 15 vistos',
     'preencha theme em cada post (null só se nenhum servir)',
     'mentionedCompetitors: [nomes]',
     'rivals: [nomes]',
@@ -508,7 +504,6 @@ describe('X prompts', () => {
     'post, menção, post de pessoa ou o perfil no X, nunca o site',
     '(trimestres 1 e 2, ou 3 e 4)',
     'handle, url e handleSource só podem ser null em not_found',
-    'Em profile_scroll, query = endereço do perfil',
     'full ou partial pedem ao menos 2 beats; productAtSecond só com productAppears true',
     'vídeo hospedado fora do X',
     'disclosureEvidence é obrigatório em declared',
@@ -522,20 +517,12 @@ describe('X prompts', () => {
   })
 
   it.each([
-    'Se o searchCheck falhar e recent tiver parado no limite antes de completar os 90 dias, refaça também o 4 por essa ordem, com 15 vistos, que saem do teto de inside',
-  ])('redoes the newest quarter "%s"', (rule) => {
-    expect(START_FULL).toContain(rule)
-  })
-
-  it.each([
     'collectionFormat precisa ser 2',
     'Se a chave não existir ou for menor que 2, pare',
-    'Conta logada ou acesso direto?',
-    'Só mude de modo se eu pedir',
     'Leia até 300 posts por dia, somando tudo, e pare ao chegar lá',
-    'espere 8 s entre ações na página e 90 s entre etapas',
+    'espere 8 s entre chamadas',
     'Não resolva o captcha',
-    'não troque de modo, conta, navegador, rede ou endereço',
+    'não troque de conta, navegador, rede ou endereço',
     'Resposta com erro nunca é busca vazia',
     'confirmed_empty',
     'operator_failed',
@@ -550,10 +537,28 @@ describe('X prompts', () => {
     })
   })
 
-  it('never assumes the account is already logged in', () => {
+  it('reads the X only by direct access, without an account', () => {
     EVERY_PROMPT.forEach((prompt) => {
-      expect(prompt).not.toContain('conta já logada')
+      expect(prompt).toContain('sem navegador e sem login')
+      expect(prompt).not.toMatch(
+        /logada|min_faves|profile_scroll|busca avançada|aba (Pessoas|Posts|Respostas)|filter:|since:|until|texto acessível/i,
+      )
+      expect(prompt).not.toContain('Direto:')
     })
+  })
+
+  it.each([
+    'Em cada uma, 10 vistos em Destaques, nos 12 meses',
+    'com início em {start} e fim no dia seguinte ao end do trimestre',
+    'Trimestre vazio: olhe em Mais recentes, dentro dos mesmos 15',
+  ])('keeps in every prompt the dates and the order "%s"', (rule) => {
+    EVERY_PROMPT.forEach((prompt) => {
+      expect(prompt).toContain(rule)
+    })
+  })
+
+  it.each(WHOLE_ROUND_PROMPTS)('starts each request search 30 days before collectedAt', (prompt) => {
+    expect(prompt.match(/com início 30 dias antes de collectedAt/g)).toHaveLength(2)
   })
 
   it('no longer asks for any field of an action plan', () => {
@@ -622,94 +627,73 @@ describe('X prompts', () => {
   it.each([
     {
       search: 'handle',
-      logged: '"@{conta}" -from:{conta} since:{ini} until:{fim+1}',
       direct: '"@{conta}" -from:{conta} -is:retweet',
     },
     {
       search: 'brand',
-      logged: '"{marca}" -from:{conta} since:{ini} until:{fim+1}',
       direct: '"{marca}" -from:{conta} -is:retweet',
     },
     {
       search: 'comparison',
-      logged:
-        '"{marca}" (vs OR alternative OR alternativa) -from:{conta} since:{ini} until:{fim+1}',
       direct: '"{marca}" (vs OR alternative OR alternativa) -from:{conta} -is:retweet',
     },
     {
       search: 'complaint',
-      logged:
-        '"{marca}" (support OR bug OR refund OR cancel OR privacy OR scam) -from:{conta} since:{ini} until:{fim+1}',
       direct:
         '"{marca}" (support OR bug OR refund OR cancel OR privacy OR scam) -from:{conta} -is:retweet',
     },
     {
       search: 'switch',
-      logged:
-        '"{marca}" ("switched from" OR "switched to" OR "instead of" OR "used to use" OR replaced) -from:{conta} since:{ini} until:{fim+1}',
       direct:
         '"{marca}" ("switched from" OR "switched to" OR "instead of" OR "used to use" OR replaced) -from:{conta} -is:retweet',
     },
     {
       search: 'portuguese',
-      logged: '"{marca}" lang:pt -from:{conta} since:{ini} until:{fim+1}',
       direct: '"{marca}" lang:pt -from:{conta} -is:retweet',
     },
     {
       search: 'brandReplySearch',
-      logged: 'from:{conta} filter:replies since:{ini} until:{fim+1}',
       direct: 'from:{conta} is:reply',
     },
     {
       search: 'best',
-      logged: 'from:{conta} since:{start} until:{dia seguinte ao end}',
       direct: 'from:{conta} -is:retweet',
     },
     {
       search: 'person in sequence',
-      logged: 'from:{pessoa} -filter:replies until:{hoje − 6 dias}',
       direct:
         'from:{pessoa} -is:reply -is:retweet, com início em period.start e fim em {hoje − 6 dias}',
     },
     {
       search: 'person best',
-      logged: 'from:{pessoa} -filter:replies since:{ini} until:{fim+1}',
       direct: 'from:{pessoa} -is:reply -is:retweet',
     },
-  ])('writes the $search search of both modes in every prompt', ({ logged, direct }) => {
+  ])('writes the $search search in every prompt', ({ direct }) => {
     EVERY_PROMPT.forEach((prompt) => {
-      expect(prompt).toContain(`Logada: ${logged}`)
-      expect(prompt).toContain(`Direto: ${direct}`)
+      expect(prompt).toContain(direct)
     })
   })
 
   it.each([
     {
       search: 'problem',
-      logged: '"{problema}" lang:pt -filter:replies since:{ini} until:{fim+1}',
       direct: '"{problema}" lang:pt -is:reply -is:retweet',
     },
     {
       search: 'request in Portuguese',
-      logged:
-        '"{categoria}" (recomendam OR indicam OR "alguém usa") lang:pt since:{hoje − 30 dias}',
       direct: '"{categoria}" (recomendam OR indicam OR "alguém usa") lang:pt -is:retweet',
     },
     {
       search: 'request in English',
-      logged:
-        '"{categoria}" (recommend OR "looking for" OR "anyone use") lang:en since:{hoje − 30 dias}',
       direct: '"{categoria}" (recommend OR "looking for" OR "anyone use") lang:en -is:retweet',
     },
     {
       search: 'video',
-      logged: '{termo} filter:videos (lang:pt OR lang:en) since:{ini} until:{fim+1}',
       direct: '{termo} has:videos (lang:pt OR lang:en) -is:retweet',
     },
-  ])('writes the $search search of both modes for the whole round', ({ logged, direct }) => {
+  ])('writes the $search search for the whole round', ({ direct }) => {
     WHOLE_ROUND_PROMPTS.forEach((prompt) => {
-      expect(prompt).toContain(`Logada: ${logged}`)
-      expect(prompt).toContain(`Direto: ${direct}`)
+      expect(prompt).toContain(direct)
     })
   })
 
@@ -719,8 +703,8 @@ describe('X prompts', () => {
     '"{marca}" vs e "{marca}" alternative',
     '"{marca}" (reunião OR ferramenta)',
     'o termo em inglês sem lang:, descartando outros idiomas',
-    'a aba Respostas do perfil; no acesso direto, from:{conta}',
-    'a aba Posts do perfil, pulando respostas',
+    'is:reply: from:{conta}, ficando só com as respostas',
+    '-is:reply: from:{pessoa}, pulando respostas',
     'o termo sem o operador, ficando só com posts que têm vídeo',
     'se não chegar nela, reachedLimit true',
     'sem ele, descartando os posts da conta',

@@ -28,6 +28,7 @@ import {
   XEventKind,
   XMentionSearch,
   XSearchOutcome,
+  XSearchMethod,
   XSpeakerInterest,
   XSpeakerRelation,
   XSwitchStatus,
@@ -162,6 +163,17 @@ describe('SaveXCompetitorUseCase', () => {
     expect(response.wasCreated).toBe(false)
     expect(xRoundRepository.competitors).toHaveLength(1)
     expect(xRoundRepository.competitors[0].props.data.posts).toHaveLength(2)
+  })
+
+  it.each(Object.values(XSearchMethod))('keeps saving a quarter read by %s', async (method) => {
+    const base = makeFullDocument()
+
+    await save({
+      ...base,
+      coverage: [{ ...base.coverage[0], method }, ...base.coverage.slice(1)],
+    })
+
+    expect(xRoundRepository.competitors).toHaveLength(1)
   })
 
   it('refuses a competitor outside the expected ones, a missing round and project', async () => {
