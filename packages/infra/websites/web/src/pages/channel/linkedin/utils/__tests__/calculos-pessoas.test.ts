@@ -7,6 +7,7 @@ import {
   describeTopRole,
   hasCommentersSample,
   isSmallSample,
+  listEngagedPosts,
   rankRoles,
   sortRepresentatives,
   totalsBySeniority,
@@ -96,5 +97,21 @@ describe('linkedin people calculations', () => {
     expect(describeRepresentatives(buildPeople())).toBe('1 (Marina Teixeira, C-level)')
     expect(describeRepresentatives(buildPeople({ representatives: [] }))).toBe('nenhum representante apareceu na amostra')
     expect(describeRepresentatives(buildPeople({ commenters: null }))).toBe('não aparece')
+  })
+
+  it('lists each engaged post once, with its kinds in the standard order', () => {
+    const representative = buildRepresentative({
+      engagement: [
+        { postUrl: 'post-a', kind: 'comment' },
+        { postUrl: 'post-a', kind: 'reaction' },
+        { postUrl: 'post-b', kind: 'reaction' },
+      ],
+    })
+
+    expect(listEngagedPosts(representative)).toEqual([
+      { url: 'post-a', kinds: ['reaction', 'comment'] },
+      { url: 'post-b', kinds: ['reaction'] },
+    ])
+    expect(listEngagedPosts(buildRepresentative({ engagement: [] }))).toEqual([])
   })
 })

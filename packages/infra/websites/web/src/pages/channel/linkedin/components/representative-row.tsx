@@ -1,10 +1,11 @@
 import type { Representative } from '@/api/models/linkedin-competitor'
+import { EngagedPosts } from '@/pages/channel/linkedin/components/engaged-posts'
 import {
   ENGAGEMENT_KINDS,
   POSTS_STATUS_LABELS,
   SENIORITY_LABELS,
-  countEngagedPosts,
   countEngagement,
+  listEngagedPosts,
 } from '@/pages/channel/linkedin/utils/calculos-pessoas'
 import { CELL_CLASS, NUMBER_CELL_CLASS } from '@/pages/seo/utils/table-styles'
 
@@ -37,7 +38,7 @@ export function RepresentativeRow({ representative, postsRead }: RepresentativeR
         <td key={kind} className={NUMBER_CELL_CLASS}>{counts[kind]}</td>
       ))}
       <td className={NUMBER_CELL_CLASS}>
-        {countEngagedPosts(representative)} de {postsRead}
+        <EngagedPosts posts={listEngagedPosts(representative)} postsRead={postsRead} />
       </td>
       <td className={CELL_CLASS}>{POSTS_STATUS_LABELS[representative.postsStatus]}</td>
     </tr>

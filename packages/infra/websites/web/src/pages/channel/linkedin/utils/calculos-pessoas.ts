@@ -55,6 +55,11 @@ export type RoleStat = RoleComments & {
   share: number
 }
 
+export type EngagedPost = {
+  url: string
+  kinds: EngagementKind[]
+}
+
 export function isSmallSample(people: PeopleData): boolean {
   return people.sample.commentsRead < SMALL_SAMPLE_LIMIT
 }
@@ -99,8 +104,14 @@ export function countEngagement(representative: Representative): Record<Engageme
   return counts
 }
 
-export function countEngagedPosts(representative: Representative): number {
-  return new Set(representative.engagement.map((item) => item.postUrl)).size
+export function listEngagedPosts(representative: Representative): EngagedPost[] {
+  const urls = [...new Set(representative.engagement.map((item) => item.postUrl))]
+  return urls.map((url) => ({
+    url,
+    kinds: ENGAGEMENT_KINDS.filter((kind) =>
+      representative.engagement.some((item) => item.postUrl === url && item.kind === kind),
+    ),
+  }))
 }
 
 export function sortRepresentatives(representatives: Representative[]): Representative[] {

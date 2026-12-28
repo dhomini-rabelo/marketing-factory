@@ -408,6 +408,13 @@ test.describe('linkedin channel page people', () => {
     await expect(row).toContainText('C-level')
     const engagedPosts = new Set(representative?.engagement.map((item) => item.postUrl)).size
     await expect(row).toContainText(`${engagedPosts} de ${file.people?.sample.postsRead}`)
+
+    await row.getByText(`${engagedPosts} de ${file.people?.sample.postsRead}`).click()
+    const links = row.getByRole('group').getByRole('link')
+    await expect(links).toHaveCount(engagedPosts)
+    await expect(links.first()).toBeVisible()
+    const hrefs = await links.evaluateAll((anchors) => anchors.map((anchor) => anchor.getAttribute('href')))
+    expect(new Set(hrefs)).toEqual(new Set(representative?.engagement.map((item) => item.postUrl)))
   })
 
   test('sem representante na amostra diz quantos comentários foram lidos', async ({ page, request }) => {
