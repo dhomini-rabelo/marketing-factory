@@ -325,6 +325,31 @@ describe('load-youtube-research script', () => {
     expect(await readResearch()).toEqual(saved)
   })
 
+  it.each([
+    ['that is not JSON', 'padeiro daquela esquina'],
+    ['with a key it does not know', JSON.stringify([{ videoId: LISTED_VIDEO_ID, 'n': 1, texto: 'padeiro' }])],
+  ])('refuses a curated list %s before saving anything, without showing it', async (_, content) => {
+    const collectionDirectory = mkdtempSync(join(directory, 'invalid-list-'))
+    cpSync(EXAMPLE_COLLECTION_DIRECTORY, collectionDirectory, { recursive: true })
+    writeFileSync(join(collectionDirectory, 'comments-without-quote.json'), content)
+    const id = await createProject('Lista inválida')
+
+    const failure = await load([sourcePath, id, collectionDirectory]).then(
+      () => undefined,
+      (error: { stdout: string; stderr: string }) => error.stdout + error.stderr,
+    )
+
+    expect(failure).toContain('Lista curada de comentários inválida')
+    expect(failure).not.toContain('padeiro')
+    const saved = await sendJson({
+      baseUrl: app.baseUrl,
+      method: 'GET',
+      path: `/projects/${id}/youtube-research`,
+    })
+    expect(saved.status).toBe(404)
+    expect(await countByKind(id)).toEqual({})
+  })
+
   it('fails with the usage when the project is missing', async () => {
     await expect(load([sourcePath])).rejects.toMatchObject({ stderr: expect.stringContaining('Uso:') })
   })

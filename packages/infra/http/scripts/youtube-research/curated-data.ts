@@ -3,14 +3,13 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { YoutubeCreator, YoutubeThirdPartyVideo } from '@domain/competitor-analysis'
 import { readProjectSettings } from './project-settings'
+import { parseCuratedCommentKeys } from './utils/parse-curated-comment-keys'
 
 export const EXAMPLE_COLLECTION_DIRECTORY = fileURLToPath(
   new URL('../../../../../docs/pesquisa-youtube/exemplo-cally/', import.meta.url),
 )
 
 export const COMMENTS_WITHOUT_QUOTE_FILE = 'comments-without-quote.json'
-
-type CommentKey = { videoId: string; n: number }
 
 export type CreatorTexts = Record<string, Partial<Pick<YoutubeCreator, 'niche' | 'commercialNotes'>>>
 
@@ -57,14 +56,12 @@ export function hasCommentsWithoutQuote(directory: string) {
   return existsSync(join(directory, COMMENTS_WITHOUT_QUOTE_FILE))
 }
 
-function toCommentKeys(keys: CommentKey[]) {
-  return new Set(keys.map((key) => commentKey(key.videoId, key.n)))
+export function readCommentsWithoutQuoteFile(path: string) {
+  return new Set(parseCuratedCommentKeys(path).map((key) => commentKey(key.videoId, key.n)))
 }
 
 export function readCommentsWithoutQuote(directory: string) {
-  return toCommentKeys(readOptionalData<CommentKey[]>(directory, COMMENTS_WITHOUT_QUOTE_FILE, []))
-}
-
-export function readCommentsWithoutQuoteFile(path: string) {
-  return toCommentKeys(JSON.parse(readFileSync(path, 'utf8')) as CommentKey[])
+  return hasCommentsWithoutQuote(directory)
+    ? readCommentsWithoutQuoteFile(join(directory, COMMENTS_WITHOUT_QUOTE_FILE))
+    : new Set<string>()
 }

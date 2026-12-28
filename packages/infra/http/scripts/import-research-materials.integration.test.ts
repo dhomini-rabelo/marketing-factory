@@ -317,6 +317,23 @@ describe('import-research-materials script', () => {
     expect(materials()).toEqual([])
   })
 
+  it.each([
+    ['that is not JSON', `padeiro ${CURATED_TEXT}`],
+    ['that is not a list', JSON.stringify({ videoId: LISTED_VIDEO, 'n': 3 })],
+    ['with a key it does not know', JSON.stringify([{ videoId: LISTED_VIDEO, 'n': 3, texto: CURATED_TEXT }])],
+    ['with the position written as text', JSON.stringify([{ videoId: LISTED_VIDEO, 'n': '3' }])],
+  ])('refuses a curated list %s, without showing it', async (_, content) => {
+    writeFileSync(join(directory, 'curated.json'), content)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('Lista curada de comentários inválida')
+    expect(output).not.toContain('padeiro')
+    expectNoSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
   it('keeps a classification copy of a withheld comment out of the database and counts it', async () => {
     const statement = {
       video_id: LISTED_VIDEO,
