@@ -560,14 +560,22 @@ for (const viewport of [
     }
 
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
-
-    await navOf(page).getByRole('button', { name: CHAPTER_NAMES[1], exact: true }).focus()
-    await page.keyboard.press('Shift+Tab')
-    const firstItem = navOf(page).getByRole('button', { name: CHAPTER_NAMES[0], exact: true })
-    await expect(firstItem).toBeFocused()
-    await expect(firstItem).toHaveCSS('outline-offset', '-2px')
   })
 }
+
+test('o foco por teclado na barra mostra o contorno para dentro do botão', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { projectId } = await seedCompleteXRound(API_URL, new Date())
+  await openXChannel(page, projectId)
+  const firstItem = navOf(page).getByRole('button', { name: CHAPTER_NAMES[0], exact: true })
+
+  await navOf(page).getByRole('button', { name: CHAPTER_NAMES[1], exact: true }).focus()
+  await page.keyboard.press('Shift+Tab')
+
+  await expect(firstItem).toBeFocused()
+  await expect(firstItem).not.toHaveCSS('outline-style', 'none')
+  await expect(firstItem).toHaveCSS('outline-offset', '-2px')
+})
 
 test('em 390 px a rolagem da página marca o capítulo atual e o deixa visível na barra', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })

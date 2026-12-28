@@ -46,8 +46,10 @@ test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava
   await expect(page.getByText('Nenhuma pesquisa avançada de SEO gravada ainda.')).toBeVisible()
   await expectPanelAboveBar(page, calendarBox, seoTabBar(page))
   const originalViewport = page.viewportSize()!
+  const measurePageOverflow = () =>
+    page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
   await page.setViewportSize({ width: 600, height: 900 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
+  expect(await measurePageOverflow()).toBe(0)
   const measureOverflow = () => start.evaluate((element) => element.scrollWidth - element.clientWidth)
   expect(await measureOverflow()).toBe(0)
   await start.getByText('Ver prompt', { exact: true }).click()
@@ -92,14 +94,14 @@ test('sem rodada o prompt fica no topo das abas com a barra fixa; o agente grava
   for (const width of [390, 600, 900, 1024]) {
     await page.setViewportSize({ width, height: 900 })
     await expect(roundPicker).toBeVisible()
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
-    expect(overflow, `${width} px`).toBe(0)
+    expect(await measurePageOverflow(), `${width} px`).toBe(0)
     const pickerBox = (await roundPicker.boundingBox())!
     expect(pickerBox.x + pickerBox.width, `${width} px`).toBeLessThanOrEqual(width)
-    expect((await roundDate.boundingBox())!.y, `${width} px`).toBeGreaterThanOrEqual(pickerBox.y + pickerBox.height)
+    const dateBox = (await roundDate.boundingBox())!
+    expect(dateBox.y, `${width} px`).toBeGreaterThanOrEqual(pickerBox.y + pickerBox.height)
+    expect(dateBox.x, `${width} px`).toBeLessThan(pickerBox.x + pickerBox.width)
   }
   await page.setViewportSize({ width: 600, height: 900 })
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0)
   expect(await measureOverflow()).toBe(0)
   await start.getByText('Ver prompt', { exact: true }).click()
   await expect(start.locator('details')).toHaveAttribute('open', '')
