@@ -11,9 +11,10 @@ import { OVERVIEW_TAB_KEY } from '@/pages/channel/linkedin/utils/tabs'
 type CompetitorsSectionProps = {
   entries: CompetitorEntry[]
   hasError: boolean
+  onRetry: () => void
 }
 
-export function CompetitorsSection({ entries, hasError }: CompetitorsSectionProps) {
+export function CompetitorsSection({ entries, hasError, onRetry }: CompetitorsSectionProps) {
   const [activeTab, setActiveTab] = useState(OVERVIEW_TAB_KEY)
   const tabs = [
     { key: OVERVIEW_TAB_KEY, label: 'Visão geral' },
@@ -25,7 +26,7 @@ export function CompetitorsSection({ entries, hasError }: CompetitorsSectionProp
     <section aria-label="Pesquisa por concorrente" className="grid gap-1">
       <h2 className="font-brand text-[22px] font-extrabold tracking-[-0.02em]">Os concorrentes, post a post, as pessoas e a newsletter</h2>
       {hasError && (
-        <StateMessage state="concorrentes-com-erro" tone="attention">
+        <StateMessage state="concorrentes-com-erro" tone="attention" onRetry={onRetry}>
           Alguns concorrentes não carregaram
         </StateMessage>
       )}

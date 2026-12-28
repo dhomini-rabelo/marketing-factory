@@ -345,4 +345,29 @@ describe('linkedin channel page', () => {
     expect(await screen.findByText('Não foi possível carregar a análise.')).toBeInTheDocument()
     expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
   })
+
+  it('keeps the competitors that loaded and offers to try again for the one that failed', async () => {
+    const otherName = 'Beta Pesquisa'
+    const otherSummary = { ...summary, name: otherName, normalizedName: 'beta pesquisa' }
+    const otherCompetitor = { ...competitorsList.competitors[0]!, id: 'beta', name: otherName }
+    const { user } = renderPage({
+      [channelRoute]: notCollected,
+      [competitorsRoute]: { body: { ...competitorsList, competitors: [...competitorsList.competitors, otherCompetitor] } },
+      [linkedinListRoute]: { body: { competitors: [summary, otherSummary] } },
+      [linkedinDetailRoute]: { body: buildCompetitorData() },
+      [`GET ${API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, otherName)}`]: failOnce(
+        buildCompetitorData({ name: otherName, normalizedName: otherSummary.normalizedName }),
+      ),
+    })
+
+    expect(await screen.findByText('Alguns concorrentes não carregaram')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: otherName })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
+
+    expect(await screen.findByRole('button', { name: otherName })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
+    expect(screen.queryByText('Alguns concorrentes não carregaram')).not.toBeInTheDocument()
+  })
 })

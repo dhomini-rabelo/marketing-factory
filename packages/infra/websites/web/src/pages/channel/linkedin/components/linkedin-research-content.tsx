@@ -30,7 +30,9 @@ export function LinkedinResearchContent({ analysis, approved, collection, hasErr
           approvedCount={researchStatus.approvedTotal}
           latestCollectedAt={researchStatus.latestCollectedAt}
         />
-        {entries.length > 0 && <CompetitorsSection entries={entries} hasError={collection.state.hasError} />}
+        {entries.length > 0 && (
+          <CompetitorsSection entries={entries} hasError={collection.state.hasError} onRetry={onRetry} />
+        )}
         {entries.length === 0 && (hasError ? <ChannelError onRetry={onRetry} /> : <LinkedinPostsNotSaved />)}
       </div>
     </>
