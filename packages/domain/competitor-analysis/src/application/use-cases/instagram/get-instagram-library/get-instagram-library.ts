@@ -12,6 +12,8 @@ import {
   summarizeTopic,
 } from "@domain/competitor-analysis/application/use-cases/instagram/get-instagram-library/summarize-topic";
 import { resolveInstagramCollection } from "@domain/competitor-analysis/application/use-cases/instagram/resolve-instagram-collection";
+import type { InstagramCommentReading } from "@domain/competitor-analysis/enterprise/entities/instagram-comment-reading";
+import type { InstagramLink } from "@domain/competitor-analysis/enterprise/entities/instagram-link";
 import { InstagramTopic } from "@domain/competitor-analysis/enterprise/entities/instagram-topic";
 
 export type InstagramListedPost = InstagramDescribedPost & {
@@ -70,16 +72,12 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
       readings.map((reading) => [reading.code, reading]),
     );
     const topicOrder = Object.values(InstagramTopic);
-    const listPosts = (selected: InstagramPostState[]) =>
-      this.sortByPublicPageViews(
-        selected.map((state) => ({
-          ...describeInstagramPost({ state, posts: states, links }),
-          readCommentsCount: countReadComments(
-            readingByCode.get(state.post.code) ?? null,
-          ),
-        })),
-      );
-    const posts = listPosts(states.filter(hasConfirmedTopic));
+    const posts = this.buildListedPosts({
+      selected: states.filter(hasConfirmedTopic),
+      states,
+      links,
+      readingByCode,
+    });
 
     return {
       collectionId: collection.id,
@@ -89,10 +87,33 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
         summarizeTopic({ topic, posts: states, hashtags, profiles, links }),
       ),
       posts,
-      postsWithoutConfirmedTopic: listPosts(
-        states.filter((state) => !hasConfirmedTopic(state)),
-      ),
+      postsWithoutConfirmedTopic: this.buildListedPosts({
+        selected: states.filter((state) => !hasConfirmedTopic(state)),
+        states,
+        links,
+        readingByCode,
+      }),
     };
+  }
+
+  private buildListedPosts(input: {
+    selected: InstagramPostState[];
+    states: InstagramPostState[];
+    links: InstagramLink[];
+    readingByCode: Map<string, InstagramCommentReading>;
+  }): InstagramListedPost[] {
+    return this.sortByPublicPageViews(
+      input.selected.map((state) => ({
+        ...describeInstagramPost({
+          state,
+          posts: input.states,
+          links: input.links,
+        }),
+        readCommentsCount: countReadComments(
+          input.readingByCode.get(state.post.code) ?? null,
+        ),
+      })),
+    );
   }
 
   private sortByPublicPageViews(

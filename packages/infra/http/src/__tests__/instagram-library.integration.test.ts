@@ -111,6 +111,7 @@ describe("instagram library routes", () => {
     expect(
       library.body.postsWithoutConfirmedTopic[0].facts,
     ).not.toHaveProperty("speech");
+    expect(JSON.stringify(library.body)).not.toContain("Invented line");
     expect(library.body.topicOrder).toHaveLength(24);
     expect(library.body.topics.map(({ topic }) => topic)).toEqual(
       library.body.topicOrder,
