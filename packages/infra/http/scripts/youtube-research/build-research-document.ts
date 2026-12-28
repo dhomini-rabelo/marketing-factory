@@ -15,11 +15,14 @@ import { readCompetitors } from './read-competitors'
 import { readCreators } from './read-creators'
 import { readComments, readStatements } from './read-discussion'
 import { readSearches, readSuggestions, readVideoTypes } from './read-market'
+import { readWithheldComments } from './read-text-material'
 import { readTopicReadings } from './read-topic-readings'
 import { readTopics } from './read-topics'
 import { readVideos } from './read-videos'
 import { ResearchSource } from './research-source'
 import { createAccentRestorer } from './restore-accents'
+import { withholdDocumentCopies } from './utils/withhold-document-copies'
+import { createCopyWithholding } from './utils/withheld-copies'
 
 function readCollectedAt(source: ResearchSource) {
   const [{ day }] = source.rows<{ day: string | null }>('SELECT max(date(em)) AS day FROM requisicoes')
@@ -58,6 +61,8 @@ export function buildResearchDocument(
   const collectedAt = readCollectedAt(source)
   const suggestions = readSuggestions(source)
   const curatedSummaries = readVideoSummaries(collectionDirectory)
+  const withoutQuote = readCommentsWithoutQuote(collectionDirectory)
+  const copies = createCopyWithholding(source, readWithheldComments(source, withoutQuote))
   const chaptersDirectory = join(collectionDirectory, 'chapters')
   const topics = readTopics(source, accents, {
     referenceDay: collectedAt,
@@ -86,15 +91,14 @@ export function buildResearchDocument(
     searches: readSearches(source, brands),
     suggestions,
     statements: readStatements(source, accents, brands),
-    comments: readComments(source, accents, {
-      withoutQuote: readCommentsWithoutQuote(collectionDirectory),
-      brands,
-    }),
+    comments: readComments(source, accents, { withoutQuote, brands }),
     chapters: readChapters(chaptersDirectory),
     ...(topics && { topics }),
   }
 
+  const document = { ...research, ...withholdDocumentCopies(research, copies) }
+
   source.close()
 
-  return research
+  return document
 }

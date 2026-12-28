@@ -78,6 +78,7 @@ export function createCopyWithholding(source: ResearchSource, withheldComments: 
   }
 
   return {
+    isCopy,
     repeatsComment,
     dropCopies(rows: SourceRow[]) {
       const kept = rows.filter((row) => copiedColumns(row).length === 0)
