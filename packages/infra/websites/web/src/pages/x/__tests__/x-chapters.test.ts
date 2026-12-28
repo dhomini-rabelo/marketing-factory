@@ -4,7 +4,7 @@ import { X_CHAPTERS } from '@/pages/x/utils/x-chapters'
 describe('X research chapters', () => {
   it('has the nine chapters in the reading order', () => {
     expect(Object.values(X_CHAPTERS).map((chapter) => [chapter.anchor, chapter.label])).toEqual([
-      ['x-visao-geral', 'Visão geral'],
+      ['x-visao-geral', 'Resumo'],
       ['x-o-que-falam', 'O que falam'],
       ['x-pessoas', 'Pessoas'],
       ['x-o-que-publicam', 'O que publicam'],

@@ -144,7 +144,7 @@ afterEach(() => {
 })
 
 const CHAPTER_LABELS = [
-  'Visão geral',
+  'Resumo',
   'O que falam',
   'Pessoas',
   'O que publicam',
@@ -183,7 +183,7 @@ describe('XPage without a round', () => {
     expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
     expect(screen.queryByRole('combobox', { name: 'Rodada' })).not.toBeInTheDocument()
     expect(document.querySelector('[data-secao="barra"]')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Resumo' })).not.toBeInTheDocument()
   })
 
   it('shows the card with the prompt and the time when the list is approved', async () => {
@@ -678,7 +678,7 @@ describe('XPage chapters and companies', () => {
       .map((button) => button.textContent)
     expect(chapters).toEqual(CHAPTER_LABELS)
     for (const label of CHAPTER_LABELS) {
-      expect(screen.getByRole('region', { name: label })).toBeInTheDocument()
+      expect(screen.getAllByRole('region', { name: label })[0]).toBeInTheDocument()
     }
     const companies = within(screen.getByRole('group', { name: 'Empresa' }))
       .getAllByRole('button')

@@ -58,11 +58,17 @@ function getRegion(name: string) {
   return within(screen.getByRole('region', { name }))
 }
 
+function getSummaryChapter() {
+  const chapter = screen.getAllByRole('region', { name: 'Resumo' })[0]!
+  expect(chapter).toHaveAttribute('id', 'x-visao-geral')
+  return within(chapter)
+}
+
 describe('X page with documents of the previous format', () => {
   it('shows old conclusions without certainty nor chapter link', async () => {
     await renderOldRound()
 
-    const overview = getRegion('Visão geral')
+    const overview = getSummaryChapter()
     expect(overview.getByText('Primeira antiga')).toBeVisible()
     const card = within(overview.getByRole('article', { name: 'Segunda antiga' }))
     expect(card.getByText('Limite: Limite da leitura')).toBeVisible()
@@ -87,7 +93,7 @@ describe('X page with documents of the previous format', () => {
     expect(gaps.getByText('Ainda não lido. Vai mostrar assunto saturado.')).toBeVisible()
     expect(gaps.getByText('Ainda não coletado')).toBeVisible()
     expect(
-      getRegion('Visão geral').getByText('Ainda não lido. Vai mostrar as frases do público.'),
+      getSummaryChapter().getByText('Ainda não lido. Vai mostrar as frases do público.'),
     ).toBeVisible()
   })
 })
