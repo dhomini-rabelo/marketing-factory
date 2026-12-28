@@ -6,15 +6,14 @@ import { buildResearchPageTabPath, RESEARCH_PAGE_TABS } from '@/layout/utils/res
 type ResearchTabBarProps = {
   channel: Channel
   channelName: string
-  className?: string
 }
 
-export function ResearchTabBar({ channel, channelName, className }: ResearchTabBarProps) {
+export function ResearchTabBar({ channel, channelName }: ResearchTabBarProps) {
   const { projectId = '' } = useParams()
   const tabs = RESEARCH_PAGE_TABS.map(({ slug, label }) => ({
     path: buildResearchPageTabPath({ projectId, channel, slug }),
     label,
   }))
 
-  return <PageTabBar label={`Abas do ${channelName}`} tabs={tabs} className={className} />
+  return <PageTabBar label={`Abas do ${channelName}`} tabs={tabs} />
 }
