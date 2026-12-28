@@ -1,4 +1,5 @@
-import { type XRoundMissing, XStage, XStageStatus } from '@/api/models/x'
+import { type XRoundMissing, type XRoundSummary, XStage, XStageStatus } from '@/api/models/x'
+import { type XPromptChoice, XPromptKind } from '@/layout/utils/prompts/build-x-prompt'
 
 const POSTS_PER_STAGE: Record<XStage, number> = {
   [XStage.RECENT]: 40,
@@ -33,4 +34,35 @@ export function countXMissingCollectDays({ competitors, category, creators }: XR
 export function describeXCollectTime(competitorNames: string[]): string {
   const days = countXCollectDays(competitorNames.length)
   return `Primeiro o piloto: só ${competitorNames[0]}, 2 dias. Depois, até ${days} dias, com até ${POSTS_PER_DAY} posts por dia.`
+}
+
+export function describeXPromptTime({
+  rounds,
+  choice,
+  competitorNames,
+}: {
+  rounds: XRoundSummary[]
+  choice: XPromptChoice
+  competitorNames: string[]
+}): string | null {
+  if (competitorNames.length === 0) {
+    return null
+  }
+
+  if (choice.kind === XPromptKind.START) {
+    return choice.pilot
+      ? describeXCollectTime(competitorNames)
+      : `Até ${countXCollectDays(competitorNames.length)} dias, com até ${POSTS_PER_DAY} posts por dia.`
+  }
+
+  const round = rounds.find(({ id }) => id === choice.roundId)
+  return round ? describeXMissingTime(countXMissingCollectDays(round.missing)) : null
+}
+
+function describeXMissingTime(days: number): string | null {
+  if (days === 0) {
+    return null
+  }
+
+  return days === 1 ? 'Falta até 1 dia de coleta.' : `Faltam até ${days} dias de coleta.`
 }

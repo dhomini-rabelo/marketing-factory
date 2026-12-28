@@ -10,6 +10,7 @@ import {
   describeXRoundPosition,
   findXLastCompleteRound,
   getXBanner,
+  getXCollectState,
   selectXRound,
   XBannerKind,
 } from '../utils/x-round-state'
@@ -219,5 +220,33 @@ describe('choosing the round', () => {
   it('allows a new collection only while the latest real round is partial', () => {
     expect(canStartNewXCollection(rounds)).toBe(true)
     expect(canStartNewXCollection([complete])).toBe(false)
+  })
+})
+
+describe('getXCollectState', () => {
+  const grokBot = (overrides: Parameters<typeof buildRound>[0]) =>
+    buildRound({ tool: XTool.GROK_BOT, ...overrides })
+  const newerExample = grokBot({
+    id: 'example',
+    tool: XTool.EXAMPLE,
+    status: XRoundStatus.PARTIAL,
+    startedAt: '2026-12-20T12:00:00.000Z',
+  })
+  const complete = grokBot({ id: 'complete', status: XRoundStatus.COMPLETE })
+
+  it('is not done when the Grok bot never collected', () => {
+    expect(getXCollectState([])).toBe('not-done')
+    expect(getXCollectState([newerExample, buildRound({ tool: XTool.CLAUDE_CODE })])).toBe(
+      'not-done',
+    )
+  })
+
+  it('follows the latest Grok bot round, whatever newer samples say', () => {
+    expect(getXCollectState([grokBot({ status: XRoundStatus.PARTIAL })])).toBe('partial')
+    expect(getXCollectState([complete, newerExample])).toBe('done')
+  })
+
+  it('is outdated when the complete round has a stale synthesis', () => {
+    expect(getXCollectState([{ ...complete, staleSynthesis: true }])).toBe('outdated')
   })
 })

@@ -26,6 +26,8 @@ export type XBanner = {
   text: string
 }
 
+export type XCollectState = 'not-done' | 'partial' | 'done' | 'outdated'
+
 export const X_WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 
 export function sortXRounds(rounds: XRoundSummary[]): XRoundSummary[] {
@@ -69,9 +71,26 @@ export function findXLastCompleteRound(
   return complete ?? null
 }
 
+export function findXLastCollection(rounds: XRoundSummary[]): XRoundSummary | undefined {
+  return sortXRounds(rounds).find((round) => round.tool === XTool.GROK_BOT)
+}
+
 export function canStartNewXCollection(rounds: XRoundSummary[]): boolean {
-  const lastReal = sortXRounds(rounds).find((round) => round.tool === XTool.GROK_BOT)
-  return lastReal?.status === XRoundStatus.PARTIAL
+  return findXLastCollection(rounds)?.status === XRoundStatus.PARTIAL
+}
+
+export function getXCollectState(rounds: XRoundSummary[]): XCollectState {
+  const lastCollection = findXLastCollection(rounds)
+
+  if (!lastCollection) {
+    return 'not-done'
+  }
+
+  if (lastCollection.status === XRoundStatus.PARTIAL) {
+    return 'partial'
+  }
+
+  return lastCollection.staleSynthesis ? 'outdated' : 'done'
 }
 
 export function describeXPromptChoice(choice: XPromptChoice): string {
