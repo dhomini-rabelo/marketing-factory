@@ -888,6 +888,11 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
     ['a post without the code', [{ ...readPost, codigo: '' }], 'Instagram, arquivo 1: post sem o código'],
     ['a link that is not http', [{ ...readPost, link: 'javascript:alert(1)' }], 'limites da rota'],
     ['a posts folder without any JSON file', [], 'Instagram: subpasta posts sem arquivo .json'],
+    [
+      'a number too large to keep its digits',
+      ['{"codigo":"Inventado9","curtidas":9007199254740993}'],
+      'Instagram, arquivo 1: número grande demais',
+    ],
   ])('refuses %s in the Instagram folder, without showing content', async (_, files, message) => {
     saveCollectedPost(SAVED_CODE)
     writeInstagram(...files)
@@ -1046,6 +1051,11 @@ describe('import-research-materials script', { timeout: 30_000 }, () => {
       'a page address on a domain that only ends like LinkedIn',
       { competitors: [{ ...newPage, linkedinUrl: 'https://forno-inventadolinkedin.com/company/x' }] },
       'LinkedIn, página 1: endereço fora do LinkedIn',
+    ],
+    [
+      'a number too large to keep its digits',
+      '{"competitors":[{"slug":"forno-inventado","followers":9007199254740993}]}',
+      'LinkedIn: número grande demais',
     ],
   ])('refuses %s as the LinkedIn file, without showing content', async (_, content, message) => {
     saveCollectedPage(pageOf(SAVED_SLUG))

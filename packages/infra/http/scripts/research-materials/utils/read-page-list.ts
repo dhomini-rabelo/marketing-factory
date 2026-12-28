@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { ResearchMaterialKind, type ResearchMaterialItem } from '@domain/competitor-analysis'
 import { buildSheetItem } from './build-sheet-item'
 import { ImportRefusal } from './import-refusal'
+import { refuseInexactNumbers } from './refuse-inexact-numbers'
 import { toFilledEntry } from './to-filled-entry'
 
 const SLUG_FIELD = 'slug'
@@ -65,7 +66,10 @@ function buildPageItem({ page, readAt, position }: PageOptions): ResearchMateria
 }
 
 export function readPageList(path: string, position: string) {
-  const { collectedAt, competitors } = parsePageList(readFileSync(path, 'utf8'), position)
+  const content = readFileSync(path, 'utf8')
+  const { collectedAt, competitors } = parsePageList(content, position)
+
+  refuseInexactNumbers(content, position)
 
   return competitors.map((page, index) =>
     buildPageItem({ page, readAt: collectedAt, position: `${position}, página ${index + 1}` }),

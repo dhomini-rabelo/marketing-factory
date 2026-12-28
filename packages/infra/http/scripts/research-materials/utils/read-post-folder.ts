@@ -4,6 +4,7 @@ import { z } from 'zod'
 import { ResearchMaterialKind, type ResearchMaterialItem } from '@domain/competitor-analysis'
 import { buildSheetItem } from './build-sheet-item'
 import { ImportRefusal } from './import-refusal'
+import { refuseInexactNumbers } from './refuse-inexact-numbers'
 import { toFilledEntry } from './to-filled-entry'
 
 const POSTS_FOLDER = 'posts'
@@ -32,7 +33,11 @@ function parsePost(content: string, position: string) {
 }
 
 function buildPostItem(content: string, position: string): ResearchMaterialItem {
-  const row = new Map(Object.entries(parsePost(content, position)).flatMap(toFilledEntry))
+  const post = parsePost(content, position)
+
+  refuseInexactNumbers(content, position)
+
+  const row = new Map(Object.entries(post).flatMap(toFilledEntry))
   const code = String(row.get(CODE_FIELD) ?? '').trim()
   const readAt = row.get(READ_AT_FIELD)
 

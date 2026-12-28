@@ -1,20 +1,11 @@
 import { readFileSync } from 'node:fs'
 import { z } from 'zod'
 import { ImportRefusal } from './import-refusal'
+import { refuseInexactNumbers } from './refuse-inexact-numbers'
 import type { SheetRow } from './sheet'
 import { toFilledEntry } from './to-filled-entry'
 
 const recordSchema = z.record(z.string(), z.unknown())
-
-function refuseInexactNumbers(line: string, position: string) {
-  JSON.parse(line, (_, value) => {
-    if (typeof value === 'number' && Math.abs(value) > Number.MAX_SAFE_INTEGER) {
-      throw new ImportRefusal(`${position}: número grande demais para ser lido sem perder dígitos`)
-    }
-
-    return value
-  })
-}
 
 function parseLine(line: string, position: string) {
   const refusal = new ImportRefusal(`${position}: Arquivo inválido; esperado um registro JSON por linha`)
