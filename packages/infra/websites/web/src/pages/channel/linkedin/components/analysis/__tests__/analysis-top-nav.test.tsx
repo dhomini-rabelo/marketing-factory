@@ -91,6 +91,7 @@ describe('AnalysisTopNav', () => {
 
     expect(recommendation.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
   })
+
   it('moves the focus to the part when the item is clicked', async () => {
     const user = userEvent.setup()
     const [, , recommendation] = mountParts({ resumo: 0, 'entre-concorrentes': 800, recomendacao: 1600 })

@@ -14,6 +14,7 @@ const CHAPTERS = [
 ]
 const SECTION_IDS = CHAPTERS.map((chapter) => chapter.anchor)
 const PAGE_END = SECTION_HEIGHT * SECTION_IDS.length - VIEWPORT_HEIGHT
+const PAGE_EVENTS = ['click', 'keydown', 'pointerdown', 'research:section-jump', 'resize', 'scroll', 'touchmove', 'wheel']
 
 function buildPage(chapters: typeof CHAPTERS, isLinked = false) {
   return (
@@ -83,6 +84,18 @@ describe('Chapter bar', () => {
     render(<ChapterNav chapters={CHAPTERS}>Coletada hoje</ChapterNav>)
 
     expect(document.querySelector('[data-secao="barra"]')).toHaveTextContent('Coletada hoje')
+  })
+
+  it('stops listening to the page once it leaves the screen', () => {
+    const added = vi.spyOn(window, 'addEventListener')
+    const removed = vi.spyOn(window, 'removeEventListener')
+    const view = render(<ChapterNav chapters={CHAPTERS} />)
+    const listened = added.mock.calls.filter(([type]) => PAGE_EVENTS.includes(type))
+
+    view.unmount()
+
+    expect(listened.map(([type]) => type).sort()).toEqual(PAGE_EVENTS)
+    for (const [type, listener] of listened) expect(removed).toHaveBeenCalledWith(type, listener)
   })
 
   it('marks the chapter in view when the page is already scrolled', () => {
