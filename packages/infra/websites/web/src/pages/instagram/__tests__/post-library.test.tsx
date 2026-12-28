@@ -414,6 +414,19 @@ describe('PostLibrary, posts without a confirmed topic', () => {
       'tema conferido: anotar reunião com IA · anotação da coleta: Anotação inventada do exemplo',
     )
     expect(block).toHaveTextContent('anotação da coleta: Outra anotação inventada')
+    expect(within(block).getAllByText('nenhum tema conferido na coleta')).toHaveLength(1)
+  })
+
+  it('should flag one that is no longer available', async () => {
+    renderWithUnconfirmed(
+      [buildInstagramPost({ code: 'exemplo-confirmado' })],
+      [{ ...unconfirmedPosts[0]!, unavailableSince: '2026-12-22T12:00:00.000Z' }],
+    )
+    const block = await findBlock()
+
+    expect(
+      within(block).getByText('post não disponível no Instagram, visto em 22/12/2026'),
+    ).toBeInTheDocument()
   })
 
   it('should keep them out of the library counts and of every theme', async () => {

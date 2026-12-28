@@ -36,6 +36,9 @@ export function UnconfirmedPostRow({ post }: UnconfirmedPostRowProps) {
         {describeLink(post)} ↗
       </a>
       {unavailability && <p className="text-[11.5px] font-bold text-attention">{unavailability}</p>}
+      {post.topicChecks.length === 0 && (
+        <p className="text-[12px] text-ink-2">nenhum tema conferido na coleta</p>
+      )}
       {post.topicChecks.map(({ topic, reason }) => (
         <p key={topic} className="break-words text-[12px] text-ink-2">
           tema conferido: {TOPIC_LABELS[topic]} · anotação da coleta: {reason}
