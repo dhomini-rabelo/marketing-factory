@@ -107,7 +107,18 @@ describe('collected material section', () => {
     )
   })
 
-  it.each(['javascript:alert(1)', 'data:text/html,forno', 'ftp://forno.example/a', 'www.forno.example/a'])(
+  it('links an address that is http without s', async () => {
+    const { user } = renderSection({
+      [`GET ${COUNTS_PATH}`]: countsOf(['video', 1]),
+      [`GET ${listPath('video')}`]: listOf([buildItem({ link: 'http://forno.example/a' })]),
+    })
+
+    await openSection(user)
+
+    expect(await screen.findByRole('link', { name: 'abrir publicação' })).toHaveAttribute('href', 'http://forno.example/a')
+  })
+
+  it.each(['javascript:alert(1)','data:text/html,forno', 'ftp://forno.example/a', 'www.forno.example/a'])(
     'shows the address %s as text, without a link, because it is not http or https',
     async (link) => {
       const { user } = renderSection({
