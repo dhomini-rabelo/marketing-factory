@@ -6,6 +6,10 @@ export const STATEMENT_KEY_HASH_LENGTH = 16
 
 export const MIN_COPY_LENGTH = 8
 
+export const MIN_COPIED_WORDS = 5
+
+export const LITERAL_COPY_COLUMNS = ['trecho', 'sinal_trecho']
+
 export const COMMENT_COPY_COLUMNS = [
   'trecho',
   'sinal_trecho',

@@ -2,7 +2,12 @@ import type { ResearchSource } from '../research-source'
 import { groupBy } from '../values'
 import { normalizeText } from './normalize-text'
 import { readTableRows, type SourceRow } from './source-rows'
-import { COMMENT_COPY_COLUMNS, MIN_COPY_LENGTH } from './text-material-rules'
+import {
+  COMMENT_COPY_COLUMNS,
+  LITERAL_COPY_COLUMNS,
+  MIN_COPIED_WORDS,
+  MIN_COPY_LENGTH,
+} from './text-material-rules'
 
 type VideoText = { videoId: string; text: string | number | null }
 
@@ -40,15 +45,18 @@ export function createCopyWithholding(source: ResearchSource, withheldComments: 
     return (publicTexts.get(videoId) ?? []).some((candidate) => candidate.text.includes(text))
   }
 
-  function isCopy(videoId: string, value: SourceRow[string] | undefined) {
+  function isCopy(videoId: string, column: string, value: SourceRow[string] | undefined) {
     const text = normalizeText(String(value ?? ''))
 
     if (text === '') {
       return false
     }
 
+    const isLongEnough =
+      LITERAL_COPY_COLUMNS.includes(column) || text.split(' ').length >= MIN_COPIED_WORDS
+
     return (commentTexts.get(videoId) ?? []).some((comment) => {
-      const isExcerpt = text.length >= MIN_COPY_LENGTH && comment.text.includes(text)
+      const isExcerpt = isLongEnough && text.length >= MIN_COPY_LENGTH && comment.text.includes(text)
       const isFromComment = (text === comment.text || isExcerpt) && !isPublic(videoId, text)
       const quotesComment = comment.text.length >= MIN_COPY_LENGTH && text.includes(comment.text)
 
@@ -57,7 +65,7 @@ export function createCopyWithholding(source: ResearchSource, withheldComments: 
   }
 
   function copiedColumns(row: SourceRow) {
-    return COMMENT_COPY_COLUMNS.filter((column) => isCopy(String(row.video_id), row[column]))
+    return COMMENT_COPY_COLUMNS.filter((column) => isCopy(String(row.video_id), column, row[column]))
   }
 
   return {

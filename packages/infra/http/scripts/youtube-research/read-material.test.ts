@@ -513,6 +513,52 @@ describe('readMaterial', () => {
       expect(withheldCopies).toBe(2)
     })
 
+    describe('in a column written by the classifier', () => {
+      const LABELLED = '@alguem eu recomendaria, apesar da demora no atendimento'
+
+      function readLabels(material: FixtureMaterial) {
+        return readCopies({
+          comentarios: [{ video_id: 'spoken', 'n': 1, texto: LABELLED }],
+          transcricoes: [{ video_id: 'spoken', status: 'ok', texto: 'a aula fala do forno' }],
+          ...material,
+        })
+      }
+
+      function videoDetails(items: ResearchMaterialItem[]) {
+        return detailsOf(find(items, 'video', 'spoken')[0])
+      }
+
+      it('keeps a verdict that is inside a word of a withheld comment', () => {
+        const { items, withheldCopies } = readLabels({
+          class_mencoes: [{ video_id: 'spoken', marca: 'otter', tom: 'positivo', veredito: 'recomenda' }],
+        })
+
+        expect(videoDetails(items)).toContainEqual({ label: 'Veredito', value: 'recomenda' })
+        expect(withheldCopies).toBe(0)
+      })
+
+      it('keeps a statement whose short theme is also in a withheld comment', () => {
+        const { items, withheldCopies } = readLabels({
+          class_afirmacoes: [{ ...statement('a aula fala do forno'), tema: 'demora no atendimento' }],
+        })
+
+        expect(statementDetails(items)).toContainEqual({ label: 'Tema', value: 'demora no atendimento' })
+        expect(withheldCopies).toBe(0)
+      })
+
+      it.each([
+        ['keeps four', 'apesar da demora no', 'apesar da demora no', 0],
+        ['blanks five', 'apesar da demora no atendimento', null, 1],
+      ])('%s words in a row of a withheld comment', (_, summary, value, copied) => {
+        const { items, withheldCopies } = readLabels({
+          class_videos: [{ video_id: 'spoken', resumo: summary }],
+        })
+
+        expect(videoDetails(items)).toContainEqual({ label: 'Resumo', value })
+        expect(withheldCopies).toBe(copied)
+      })
+    })
+
     it('carries no withheld text in any item', () => {
       const { items } = readCopies({
         class_videos: [{ video_id: 'spoken', sinal_trecho: CURATED }],
