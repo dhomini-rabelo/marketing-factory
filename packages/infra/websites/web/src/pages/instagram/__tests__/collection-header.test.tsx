@@ -161,7 +161,7 @@ async function findMeasures() {
     .map((item) => item.textContent)
 }
 
-describe('CollectionHeader', () => {
+describe('CollectionPicker and CollectionMeasures', () => {
   it('should show the date, the status and what was measured in the only collection', async () => {
     const library = buildInstagramLibrary({
       totalPosts: 2,
