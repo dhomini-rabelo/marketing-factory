@@ -233,6 +233,27 @@ describe('research material routes', () => {
     ['a key that is too long', makeVideo({ itemKey: 'a'.repeat(301) }), 'items[1].itemKey'],
     ['a title that is too long', makeVideo({ title: 'a'.repeat(501) }), 'items[1].title'],
     ['a day with time', makeVideo({ collectedAt: '2030-05-10T10:00:00Z' }), 'items[1].collectedAt'],
+    [
+      'a hundred and one details',
+      makeVideo({ data: { details: Array.from({ length: 101 }, () => ({ label: 'views', value: 1 })) } }),
+      'items[1].data.details',
+    ],
+    [
+      'a detail value that is too long',
+      makeVideo({ data: { details: [{ label: 'resultado', value: 'a'.repeat(20001) }] } }),
+      'items[1].data.details[0].value',
+    ],
+    [
+      'five thousand and one segments',
+      makeTranscript({
+        data: {
+          language: 'pt',
+          origin: 'auto',
+          segments: Array.from({ length: 5001 }, (_, second) => ({ startSeconds: second, text: 'pão' })),
+        },
+      }),
+      'items[1].data.segments',
+    ],
   ])('refuses %s and saves nothing of the batch', async (_, item, field) => {
     const response = await save<ErrorBody>([makeVideo({ itemKey: 'valid' }), item])
 
@@ -308,8 +329,9 @@ describe('research material routes', () => {
       )
     const before = await readYoutube()
 
-    await save([makeTranscript(), makeComments(), makeVideo()])
+    const saved = await save([makeTranscript(), makeComments(), makeVideo()])
 
+    expect(saved.status).toBe(200)
     expect(before.map((response) => response.status)).toEqual([200, 200])
     expect(await readYoutube()).toEqual(before)
   })
