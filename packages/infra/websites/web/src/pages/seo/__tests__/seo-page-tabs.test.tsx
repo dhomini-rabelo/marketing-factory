@@ -25,8 +25,8 @@ const TAB_LABELS = [
   'Planejamento',
   'Site no Google',
   'Palavras-chave',
-  'Pesquisa inicial',
   'Pesquisa avançada',
+  'Pesquisa inicial',
 ]
 const TAB_REGIONS: Record<SeoPageTabSlug, string> = {
   calendario: 'Calendário (blog)',

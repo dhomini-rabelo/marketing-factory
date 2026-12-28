@@ -6,8 +6,8 @@ export const SEO_TAB_LABELS = [
   'Planejamento',
   'Site no Google',
   'Palavras-chave',
-  'Pesquisa inicial',
   'Pesquisa avançada',
+  'Pesquisa inicial',
 ]
 
 export const SEO_MENU_LINK_NAME = /^(\d+\s*)?SEO$/

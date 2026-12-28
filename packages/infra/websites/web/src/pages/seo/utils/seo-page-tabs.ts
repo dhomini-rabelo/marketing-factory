@@ -1,11 +1,12 @@
+import { RESEARCH_PAGE_TABS } from '@/layout/utils/research/research-page-tabs'
+
 export const SEO_PAGE_TABS = [
   { slug: 'calendario', label: 'Calendário' },
   { slug: 'desempenho', label: 'Desempenho dos posts' },
   { slug: 'planejamento', label: 'Planejamento' },
   { slug: 'site-no-google', label: 'Site no Google' },
   { slug: 'palavras-chave', label: 'Palavras-chave' },
-  { slug: 'pesquisa-inicial', label: 'Pesquisa inicial' },
-  { slug: 'pesquisa-avancada', label: 'Pesquisa avançada' },
+  ...RESEARCH_PAGE_TABS,
 ] as const
 
 export type SeoPageTabSlug = (typeof SEO_PAGE_TABS)[number]['slug']
