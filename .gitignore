@@ -161,5 +161,7 @@ test-results
 docs/pesquisa-youtube/coletas/
 # pesquisa do Reddit: coletas locais
 docs/pesquisa-reddit/coletas/
+# pesquisa de Anúncios: coletas locais
+docs/pesquisa-anuncios/coletas/
 .venv/
 __pycache__/
