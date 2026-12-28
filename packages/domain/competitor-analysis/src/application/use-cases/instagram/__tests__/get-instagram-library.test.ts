@@ -150,6 +150,55 @@ describe('GetInstagramLibraryUseCase', () => {
     expect(sales).toMatchObject({ posts: 1, discarded: 0 })
   })
 
+  function listCodes(posts: { post: InstagramPost }[]) {
+    return posts.map(({ post }) => post.code)
+  }
+
+  it('brings a post with only refused topics apart, out of the posts and of the total', async () => {
+    const refused = savePost({}, [makeInstagramPostTopic({ confirmed: false })])
+
+    const library = await execute()
+
+    expect(listCodes(library.postsWithoutConfirmedTopic)).toEqual([refused.code])
+    expect(library.posts).toEqual([])
+    expect(library.totalPosts).toBe(0)
+  })
+
+  it('keeps a post with a confirmed and a refused topic only among the posts', async () => {
+    const post = savePost({}, [
+      makeInstagramPostTopic(),
+      makeInstagramPostTopic({ topic: InstagramTopic.SALES, confirmed: false }),
+    ])
+
+    const library = await execute()
+
+    expect(listCodes(library.posts)).toEqual([post.code])
+    expect(library.postsWithoutConfirmedTopic).toEqual([])
+  })
+
+  it('brings a post with no topic at all apart', async () => {
+    const post = savePost({}, [])
+
+    const library = await execute()
+
+    expect(listCodes(library.postsWithoutConfirmedTopic)).toEqual([post.code])
+    expect(library.posts).toEqual([])
+  })
+
+  it('orders the posts without a confirmed topic by the public page views', async () => {
+    const notMeasured = savePost({ facts: readViews(null) }, [])
+    const small = savePost({ facts: readViews(10) }, [])
+    const big = savePost({ facts: readViews(1000) }, [])
+
+    const library = await execute()
+
+    expect(listCodes(library.postsWithoutConfirmedTopic)).toEqual([
+      big.code,
+      small.code,
+      notMeasured.code,
+    ])
+  })
+
   it('reads the video tab of the post account apart from the public page number', async () => {
     const post = savePost({ account: 'creator', facts: readViews(3949) })
     const link = makeInstagramLink({

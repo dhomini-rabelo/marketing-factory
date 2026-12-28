@@ -74,15 +74,19 @@ describe("instagram library routes", () => {
         ],
       }),
     );
-    await sendPost(
-      target,
-      REAL_CODE,
-      makeFullPost(REAL_CODE, {
-        topics: [
-          makePostTopic({ confirmed: false, reason: "about another subject" }),
-        ],
-      }),
-    );
+    const refused = makeFullPost(REAL_CODE, {
+      topics: [
+        makePostTopic({ confirmed: false, reason: "about another subject" }),
+      ],
+    });
+
+    await sendPost(target, REAL_CODE, {
+      ...refused,
+      facts: {
+        ...refused.facts,
+        speech: [{ startSeconds: 0, endSeconds: 2, text: "Invented line" }],
+      },
+    });
     const library = await readLibrary(target);
     const progress = await readProgress(target);
 
@@ -94,6 +98,19 @@ describe("instagram library routes", () => {
     ).toEqual([
       { code: FIRST_CODE, topics: ["ai-meeting-notes", "transcription"] },
     ]);
+    expect(library.body.postsWithoutConfirmedTopic).toEqual([
+      expect.objectContaining({
+        code: REAL_CODE,
+        link: refused.link,
+        topics: [],
+        topicChecks: [
+          { topic: refused.topics[0].topic, reason: "about another subject" },
+        ],
+      }),
+    ]);
+    expect(
+      library.body.postsWithoutConfirmedTopic[0].facts,
+    ).not.toHaveProperty("speech");
     expect(library.body.topicOrder).toHaveLength(24);
     expect(library.body.topics.map(({ topic }) => topic)).toEqual(
       library.body.topicOrder,

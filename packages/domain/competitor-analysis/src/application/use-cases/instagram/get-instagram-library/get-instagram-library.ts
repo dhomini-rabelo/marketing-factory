@@ -1,4 +1,5 @@
 import { ID, UseCase, createID } from "@domain/base";
+import type { InstagramPostState } from "@domain/competitor-analysis/application/repositories/instagram-post";
 import type { CompetitorAnalysisRepos } from "@domain/competitor-analysis/application/types/repositories";
 import {
   InstagramDescribedPost,
@@ -23,6 +24,7 @@ export type InstagramLibrary = {
   topicOrder: InstagramTopic[];
   topics: InstagramTopicSummary[];
   posts: InstagramListedPost[];
+  postsWithoutConfirmedTopic: InstagramListedPost[];
 };
 
 interface Payload {
@@ -68,16 +70,16 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
       readings.map((reading) => [reading.code, reading]),
     );
     const topicOrder = Object.values(InstagramTopic);
-    const posts = this.sortByPublicPageViews(
-      states
-        .filter(hasConfirmedTopic)
-        .map((state) => ({
+    const listPosts = (selected: InstagramPostState[]) =>
+      this.sortByPublicPageViews(
+        selected.map((state) => ({
           ...describeInstagramPost({ state, posts: states, links }),
           readCommentsCount: countReadComments(
             readingByCode.get(state.post.code) ?? null,
           ),
         })),
-    );
+      );
+    const posts = listPosts(states.filter(hasConfirmedTopic));
 
     return {
       collectionId: collection.id,
@@ -87,6 +89,9 @@ export class GetInstagramLibraryUseCase implements UseCase<Payload, Response> {
         summarizeTopic({ topic, posts: states, hashtags, profiles, links }),
       ),
       posts,
+      postsWithoutConfirmedTopic: listPosts(
+        states.filter((state) => !hasConfirmedTopic(state)),
+      ),
     };
   }
 

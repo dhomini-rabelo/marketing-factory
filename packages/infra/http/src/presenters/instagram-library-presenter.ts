@@ -42,12 +42,17 @@ export type InstagramLibraryPostHttp = Omit<InstagramDescribedPostHttp, 'facts' 
   topics: InstagramTopic[]
 }
 
+export type InstagramUnconfirmedPostHttp = InstagramLibraryPostHttp & {
+  topicChecks: Omit<InstagramPostHttp['topics'][number], 'confirmed' | 'origin' | 'source'>[]
+}
+
 export type InstagramLibraryHttp = {
   collectionId: string
   totalPosts: number
   topicOrder: InstagramTopic[]
   topics: InstagramTopicSummary[]
   posts: InstagramLibraryPostHttp[]
+  postsWithoutConfirmedTopic: InstagramUnconfirmedPostHttp[]
 }
 
 export class InstagramLibraryPresenter {
@@ -57,6 +62,7 @@ export class InstagramLibraryPresenter {
     topicOrder,
     topics,
     posts,
+    postsWithoutConfirmedTopic,
   }: InstagramLibrary): InstagramLibraryHttp {
     return {
       collectionId: collectionId.toString(),
@@ -64,6 +70,9 @@ export class InstagramLibraryPresenter {
       topicOrder,
       topics,
       posts: posts.map((post) => InstagramLibraryPresenter.toLibraryPostHttp(post)),
+      postsWithoutConfirmedTopic: postsWithoutConfirmedTopic.map((post) =>
+        InstagramLibraryPresenter.toUnconfirmedPostHttp(post),
+      ),
     }
   }
 
@@ -102,6 +111,13 @@ export class InstagramLibraryPresenter {
       commentReading: commentReading
         ? InstagramCommentReadingPresenter.toPostHttp(commentReading)
         : null,
+    }
+  }
+
+  private static toUnconfirmedPostHttp(listed: InstagramListedPost): InstagramUnconfirmedPostHttp {
+    return {
+      ...InstagramLibraryPresenter.toLibraryPostHttp(listed),
+      topicChecks: listed.topics.map(({ topic, reason }) => ({ topic, reason })),
     }
   }
 
