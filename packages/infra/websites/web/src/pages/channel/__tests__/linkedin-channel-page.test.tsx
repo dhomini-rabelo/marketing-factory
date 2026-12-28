@@ -5,15 +5,19 @@ import { CompetitorApproval, CompetitorRole, type CompetitorsList } from '@/api/
 import { API_ROUTES } from '@/api/routes'
 import { mockApi, type MockRoutes } from '@/__tests__/utils/mock-api'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
-import { ChannelPage } from '@/pages/channel/page'
+import { LinkedinChannelPage } from '@/pages/channel/linkedin/linkedin-page'
+import { buildAnalysis } from '@/pages/channel/linkedin/utils/__tests__/analysis-factory'
 import { buildCompetitorData, buildPost } from '@/pages/channel/linkedin/utils/__tests__/linkedin-factory'
 
 const PROJECT_ID = 'p1'
 const SEAL_TEXT = 'Pesquisa avançada · Grok bot'
 const COMPETITOR_NAME = 'Alfa Pesquisa'
+const EMPTY_SENTENCE = 'Nenhuma pesquisa avançada do LinkedIn gravada ainda.'
+const POSTS_NOT_SAVED_SENTENCE = 'Os posts dos concorrentes não foram gravados nesta coleta.'
+const COMPETITOR_TABS_NAME = 'Visão geral ou um concorrente'
 
 const projectRoute = `GET ${API_ROUTES.projects.detail(PROJECT_ID)}`
-const channelRoute = (channel: string) => `GET ${API_ROUTES.channels.detail(PROJECT_ID, channel)}`
+const channelRoute = `GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.LINKEDIN)}`
 const competitorsRoute = `GET ${API_ROUTES.competitors.list(PROJECT_ID)}`
 const linkedinAnalysisRoute = `GET ${API_ROUTES.linkedinAnalysis.detail(PROJECT_ID)}`
 const linkedinListRoute = `GET ${API_ROUTES.linkedinCompetitors.list(PROJECT_ID)}`
@@ -72,8 +76,22 @@ const analysis: ChannelAnalysis = {
 }
 
 const notCollected = { status: 404, body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } } }
+const failure = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Falhou' } } }
+const savedCollection: MockRoutes = {
+  [linkedinListRoute]: { body: { competitors: [summary] } },
+  [linkedinDetailRoute]: { body: buildCompetitorData() },
+}
+const noCollection: MockRoutes = { [linkedinListRoute]: { body: { competitors: [] } } }
 
-function renderPage(routes: MockRoutes, channel = 'linkedin') {
+function failOnce(body: unknown) {
+  let calls = 0
+  return () => {
+    calls += 1
+    return calls === 1 ? failure : { body }
+  }
+}
+
+function renderPage(routes: MockRoutes, tab = '') {
   const api = mockApi({
     [projectRoute]: { body: { id: PROJECT_ID, name: 'Bancada' } },
     [competitorsRoute]: { body: competitorsList },
@@ -83,14 +101,17 @@ function renderPage(routes: MockRoutes, channel = 'linkedin') {
     },
     ...routes,
   })
-  const view = renderWithProviders(<ChannelPage />, {
-    initialEntry: `/projects/${PROJECT_ID}/channels/${channel}`,
-    routePath: '/projects/:projectId/channels/:channel',
+  const view = renderWithProviders(<LinkedinChannelPage />, {
+    initialEntry: `/projects/${PROJECT_ID}/channels/linkedin${tab && `/${tab}`}`,
+    routePath: '/projects/:projectId/channels/linkedin/:tab?',
   })
   return { ...view, ...api }
 }
 
+const renderInitialTab = (routes: MockRoutes) => renderPage(routes, 'pesquisa-inicial')
+
 const findPanel = () => screen.findByRole('region', { name: 'Status da pesquisa e próximo passo' })
+const findTabs = () => screen.findByRole('navigation', { name: 'Abas do LinkedIn' })
 
 function expectInDocumentOrder(...elements: Element[]) {
   elements.slice(1).forEach((element, index) => {
@@ -99,46 +120,95 @@ function expectInDocumentOrder(...elements: Element[]) {
 }
 
 describe('linkedin channel page', () => {
-  it('puts the step cards between the title and the collection line', async () => {
-    renderPage({ [channelRoute('linkedin')]: { body: analysis } })
+  it('puts the tabs and the step cards between the title and the analysis chapter', async () => {
+    const { user } = renderPage({ [channelRoute]: { body: analysis }, ...savedCollection })
 
-    const panel = await findPanel()
-    const collectionLine = await screen.findByText(/^Coletado /)
+    const chapter = await screen.findByRole('region', { name: 'Análise' })
 
-    expectInDocumentOrder(screen.getByRole('heading', { level: 1 }), panel, collectionLine)
+    expectInDocumentOrder(
+      screen.getByRole('heading', { level: 1 }),
+      await findTabs(),
+      await findPanel(),
+      chapter,
+    )
+
+    await user.click(screen.getByRole('link', { name: 'Pesquisa inicial' }))
+
+    expect(await screen.findByText(/^Coletado /)).toBeInTheDocument()
   })
 
-  it('shows the path, the title with the seal, the step cards and the empty sentence when nothing was collected', async () => {
-    renderPage({ [channelRoute('linkedin')]: notCollected })
+  it('shows the title with the seal, the tabs, the step cards and the empty sentence when nothing was collected', async () => {
+    renderPage({ [channelRoute]: notCollected, ...noCollection })
 
-    const sentence = await screen.findByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')
-    const panel = await findPanel()
+    const sentence = await screen.findByText(EMPTY_SENTENCE)
     const heading = screen.getByRole('heading', { level: 1 })
 
     expect(within(heading).getByText(SEAL_TEXT)).toBeInTheDocument()
-    expectInDocumentOrder(screen.getByRole('navigation', { name: 'Caminho' }), heading, panel, sentence)
+    expectInDocumentOrder(heading, await findTabs(), await findPanel(), sentence)
+    expect(screen.queryByRole('link', { name: 'Voltar ao projeto' })).not.toBeInTheDocument()
+    expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
   })
 
-  it('shows the origin seal inside the title and the competitor tabs when the synthesis and the posts are saved', async () => {
+  it('opens the advanced research with the competitors when the initial research was not collected', async () => {
+    renderPage({ [channelRoute]: notCollected, ...savedCollection })
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+  })
+
+  it('shows the saved analysis when there is no initial research and no collection', async () => {
     renderPage({
-      [channelRoute('linkedin')]: { body: analysis },
-      [linkedinListRoute]: { body: { competitors: [summary] } },
-      [linkedinDetailRoute]: { body: buildCompetitorData() },
+      [channelRoute]: notCollected,
+      [linkedinAnalysisRoute]: { body: buildAnalysis() },
+      ...noCollection,
     })
 
-    const heading = await screen.findByRole('heading', { level: 1, name: /LinkedIn/ })
+    const chapter = await screen.findByRole('region', { name: 'Análise' })
 
-    expect(heading).toHaveTextContent(SEAL_TEXT)
-    expect(await screen.findByRole('navigation', { name: 'Visão geral ou um concorrente' })).toBeInTheDocument()
+    expect(await within(chapter).findByText(/feita no Claude Code/)).toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+  })
+
+  it('shows the empty sentence, without the score, when only the initial research was collected', async () => {
+    renderPage({ [channelRoute]: { body: analysis }, ...noCollection })
+
+    expect(await screen.findByText(EMPTY_SENTENCE)).toBeInTheDocument()
+    expect(await findPanel()).toBeInTheDocument()
+    expect(screen.queryByLabelText('Nota 7 de 10')).not.toBeInTheDocument()
+    expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
+  })
+
+  it.each([
+    { source: 'collections', routes: { ...noCollection, [linkedinListRoute]: failOnce({ competitors: [summary] }) } },
+    { source: 'competitors', routes: { ...savedCollection, [competitorsRoute]: failOnce(competitorsList) } },
+  ])('offers to try again, without denying the saved data, when the $source fail to load', async ({ routes }) => {
+    const { user } = renderPage({
+      [channelRoute]: notCollected,
+      [linkedinDetailRoute]: { body: buildCompetitorData() },
+      ...routes,
+    })
+
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' })
+
+    expect(screen.queryByText(EMPTY_SENTENCE)).not.toBeInTheDocument()
+    expect(screen.queryByText(POSTS_NOT_SAVED_SENTENCE)).not.toBeInTheDocument()
+
+    await user.click(retry)
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
+  })
+
+  it('shows the origin seal inside the title and the competitor tabs when the analysis posts are saved', async () => {
+    renderPage({ [channelRoute]: { body: analysis }, ...savedCollection })
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: /LinkedIn/ })).toHaveTextContent(SEAL_TEXT)
     expect(screen.getByRole('button', { name: COMPETITOR_NAME })).toBeInTheDocument()
   })
 
   it('opens the competitor tab with the saved posts', async () => {
-    const { user } = renderPage({
-      [channelRoute('linkedin')]: { body: analysis },
-      [linkedinListRoute]: { body: { competitors: [summary] } },
-      [linkedinDetailRoute]: { body: buildCompetitorData() },
-    })
+    const { user } = renderPage({ [channelRoute]: { body: analysis }, ...savedCollection })
 
     await user.click(await screen.findByRole('button', { name: COMPETITOR_NAME }))
 
@@ -149,8 +219,8 @@ describe('linkedin channel page', () => {
   it('ends the full text with the ellipsis and keeps the warning and the link when the post was cut by the app limit', async () => {
     const truncatedPost = buildPost({ text: `Título do post cortado. ${'a'.repeat(1476)}`, textTruncated: true })
     const { user } = renderPage({
-      [channelRoute('linkedin')]: { body: analysis },
-      [linkedinListRoute]: { body: { competitors: [summary] } },
+      [channelRoute]: { body: analysis },
+      ...savedCollection,
       [linkedinDetailRoute]: { body: buildCompetitorData({ posts: [truncatedPost] }) },
     })
 
@@ -163,36 +233,36 @@ describe('linkedin channel page', () => {
     expect(screen.getByRole('link', { name: 'abrir o post no LinkedIn' })).toHaveAttribute('href', truncatedPost.url)
   })
 
-  it('shows that the posts were not saved, without error, when the list of competitors is empty', async () => {
+  it('shows that the posts were not saved, without error, when there is an analysis and no collection', async () => {
     renderPage({
-      [channelRoute('linkedin')]: { body: analysis },
-      [linkedinListRoute]: { body: { competitors: [] } },
+      [channelRoute]: { body: analysis },
+      [linkedinAnalysisRoute]: { body: buildAnalysis() },
+      ...noCollection,
     })
 
-    expect(await screen.findByText('Os posts dos concorrentes não foram gravados nesta coleta.')).toBeInTheDocument()
+    expect(await screen.findByText(POSTS_NOT_SAVED_SENTENCE)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Tentar de novo' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: COMPETITOR_TABS_NAME })).not.toBeInTheDocument()
+  })
+
+  it('shows the supporting post under the finding of the initial research', async () => {
+    renderInitialTab({ [channelRoute]: { body: analysis }, ...savedCollection })
+
+    expect(await screen.findByText('Post que sustenta')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'ver o texto completo' })).toBeInTheDocument()
     expect(screen.getByLabelText('Nota 7 de 10')).toBeInTheDocument()
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
   })
 
-  it('shows that there is no advanced research and does not point to the project page', async () => {
-    renderPage({
-      [channelRoute('linkedin')]: notCollected,
-      [linkedinListRoute]: { body: { competitors: [] } },
-    })
+  it('keeps the finding with its excerpt and link when the collections fail on the initial research', async () => {
+    renderInitialTab({ [channelRoute]: { body: analysis }, [linkedinListRoute]: failure })
 
-    expect(await screen.findByText('Nenhuma pesquisa avançada do LinkedIn gravada ainda.')).toBeInTheDocument()
-    expect(screen.queryByText(/página do projeto/)).not.toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Voltar ao projeto' })).toHaveAttribute('href', `/projects/${PROJECT_ID}`)
+    const block = await screen.findByRole('region', { name: 'Formato' })
+
+    expect(within(block).getByRole('link')).toHaveAttribute('href', analysis.findings[0]!.url)
+    expect(within(block).getByText(new RegExp('Você ainda valida hipótese'))).toBeInTheDocument()
+    expect(screen.queryByText('Post que sustenta')).not.toBeInTheDocument()
   })
 
-  it('keeps another channel without the seal and without tabs', async () => {
-    renderPage({ [channelRoute('instagram')]: { body: { ...analysis, channel: Channel.INSTAGRAM } } }, 'instagram')
-
-    expect(await screen.findByRole('heading', { level: 1, name: 'Instagram' })).toBeInTheDocument()
-    expect(screen.queryByText(SEAL_TEXT)).not.toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Visão geral ou um concorrente' })).not.toBeInTheDocument()
-  })
   it('shows the link of a hypothesis, still marked as one', async () => {
     const hypothesis = {
       competitor: COMPETITOR_NAME,
@@ -203,9 +273,9 @@ describe('linkedin channel page', () => {
       excerpt: null,
       tool: null,
     }
-    renderPage({
-      [channelRoute('linkedin')]: { body: { ...analysis, findings: [...analysis.findings, hypothesis] } },
-      [linkedinListRoute]: { body: { competitors: [] } },
+    renderInitialTab({
+      [channelRoute]: { body: { ...analysis, findings: [...analysis.findings, hypothesis] } },
+      ...noCollection,
     })
 
     const block = await screen.findByRole('region', { name: 'Assunto' })

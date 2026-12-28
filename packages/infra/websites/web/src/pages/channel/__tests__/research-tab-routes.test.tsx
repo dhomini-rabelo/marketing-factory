@@ -29,6 +29,16 @@ function renderApp(path: string) {
       status: 404,
       body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } },
     },
+    [`GET ${API_ROUTES.projects.detail(PROJECT_ID)}`]: { body: { id: PROJECT_ID, name: 'Bancada' } },
+    [`GET ${API_ROUTES.linkedinCompetitors.list(PROJECT_ID)}`]: { body: { competitors: [] } },
+    [`GET ${API_ROUTES.linkedinAnalysis.detail(PROJECT_ID)}`]: {
+      status: 404,
+      body: { error: { code: 'LINKEDIN_ANALYSIS_NOT_FOUND', message: 'Sem análise' } },
+    },
+    [`GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.LINKEDIN)}`]: {
+      status: 404,
+      body: { error: { code: 'ANALYSIS_NOT_FOUND', message: 'Sem coleta' } },
+    },
     [`GET ${API_ROUTES.tiktok.rounds(PROJECT_ID)}`]: { body: { rounds: [] } },
     [`GET ${API_ROUTES.channels.detail(PROJECT_ID, Channel.TIKTOK)}`]: {
       status: 404,
@@ -61,6 +71,7 @@ function findMenuItem(path: string) {
 describe.each([
   { channel: Channel.X_NETWORK, channelName: 'X' },
   { channel: Channel.TIKTOK, channelName: 'TikTok' },
+  { channel: Channel.LINKEDIN, channelName: 'LinkedIn' },
 ])(
   '$channelName research tab routes',
   ({ channel, channelName }) => {
@@ -69,6 +80,7 @@ describe.each([
     beforeAll(async () => {
       await import('@/pages/x/page')
       await import('@/pages/channel/tiktok/tiktok-page')
+      await import('@/pages/channel/linkedin/linkedin-page')
     })
 
     it('should redirect the address without a tab to the advanced research, keeping search and hash', async () => {

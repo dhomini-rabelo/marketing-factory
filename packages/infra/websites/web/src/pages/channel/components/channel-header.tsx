@@ -1,4 +1,3 @@
-import type { ReactNode } from 'react'
 import { cn } from '@/layout/utils/styles'
 import { ChannelTitle } from '@/pages/channel/components/channel-title'
 import { formatDate } from '@/pages/project/utils/format-date'
@@ -9,7 +8,6 @@ type ChannelHeaderProps = {
   channelName: string
   collectedAt: string
   findingsByAspect: FindingsByAspect
-  titleAddon?: ReactNode
   embedded?: boolean
 }
 
@@ -22,14 +20,13 @@ export function ChannelHeader({
   channelName,
   collectedAt,
   findingsByAspect,
-  titleAddon,
   embedded = false,
 }: ChannelHeaderProps) {
   const { findingsCount, factsCount, hypothesesCount, competitorsWithFinding, activeCompetitorsCount } = findingsByAspect
 
   return (
     <header>
-      {!embedded && <ChannelTitle projectId={projectId} channelName={channelName} titleAddon={titleAddon} />}
+      {!embedded && <ChannelTitle projectId={projectId} channelName={channelName} />}
       <p className={cn('flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-ink-2', !embedded && 'mt-2.5')}>
         <span>Coletado {formatDate(collectedAt)}</span>
         {activeCompetitorsCount > 0 && (

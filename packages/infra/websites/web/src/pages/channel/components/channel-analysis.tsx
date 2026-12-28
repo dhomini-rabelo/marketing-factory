@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { ApiError } from '@/api/client'
 import { useChannelData } from '@/layout/hooks/api/use-channel-data'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
@@ -13,15 +14,19 @@ import { EmbeddedChannelNotCollected } from '@/pages/channel/components/embedded
 import { FindingsByAspect } from '@/pages/channel/components/findings-by-aspect'
 import { PartialNotice } from '@/pages/channel/components/partial-notice'
 import { ANALYSIS_NOT_FOUND_CODE, CHANNEL_NOT_FOUND_CODE } from '@/pages/channel/utils/channel-error-codes'
-import { groupFindingsByAspect } from '@/pages/channel/utils/group-findings-by-aspect'
+import {
+  groupFindingsByAspect,
+  type FindingsByAspect as FindingsByAspectData,
+} from '@/pages/channel/utils/group-findings-by-aspect'
 
 type ChannelAnalysisProps = {
   projectId: string
   channel: string
   embedded?: boolean
+  renderFindings?: (findingsByAspect: FindingsByAspectData) => ReactNode
 }
 
-export function ChannelAnalysis({ projectId, channel, embedded = false }: ChannelAnalysisProps) {
+export function ChannelAnalysis({ projectId, channel, embedded = false, renderFindings }: ChannelAnalysisProps) {
   const channelRequest = useChannelData({ projectId, channel, enabled: true })
   const competitorsRequest = useCompetitorsData(projectId)
   const { data: analysis, isLoading, isError, error } = channelRequest.state
@@ -60,7 +65,7 @@ export function ChannelAnalysis({ projectId, channel, embedded = false }: Channe
         <ChannelScore score={analysis.score} rationale={analysis.rationale} />
         <BestContent bestContent={analysis.bestContent} />
       </div>
-      <FindingsByAspect findingsByAspect={findingsByAspect} />
+      {renderFindings ? renderFindings(findingsByAspect) : <FindingsByAspect findingsByAspect={findingsByAspect} />}
     </div>
   )
 }
