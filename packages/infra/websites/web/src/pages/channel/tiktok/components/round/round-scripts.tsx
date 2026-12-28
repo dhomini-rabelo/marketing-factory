@@ -1,21 +1,27 @@
 import type { TiktokRoundData } from '@/api/models/tiktok-round-data'
+import { NewRoundScript } from '@/pages/channel/tiktok/components/round/new-round-script'
 import { RoundScript } from '@/pages/channel/tiktok/components/round/round-script'
-import { TiktokCopyPrompt } from '@/pages/channel/tiktok/components/start/tiktok-copy-prompt'
+import { RoundScriptBlocks } from '@/pages/channel/tiktok/components/round/round-script-blocks'
 import { getResearchScript, PAGES_RESEARCH_SCRIPT } from '@/pages/channel/tiktok/utils/build-research-script'
+import { SCRIPT_ID } from '@/pages/channel/tiktok/utils/page-parts'
 
-export function RoundScripts({ data }: { data: Pick<TiktokRoundData, 'scriptVersion'> }) {
+type RoundScriptsProps = {
+  data: Pick<TiktokRoundData, 'scriptVersion'>
+  isOpen: boolean
+  onToggle: () => void
+}
+
+export function RoundScripts({ data, isOpen, onToggle }: RoundScriptsProps) {
   const script = getResearchScript(data)
 
   return (
     <>
-      <RoundScript script={script} />
-      {script !== PAGES_RESEARCH_SCRIPT && (
-        <RoundScript
-          script={PAGES_RESEARCH_SCRIPT}
-          label={`Roteiro da rodada nova (${PAGES_RESEARCH_SCRIPT.countLabel})`}
-          action={<TiktokCopyPrompt scriptVersion={2} label="Copiar o prompt da rodada nova" />}
-        />
-      )}
+      <section id={SCRIPT_ID} aria-label="Roteiro" className="scroll-mt-16 max-xl:scroll-mt-24">
+        <RoundScript label={script.toggleLabel} isOpen={isOpen} onToggle={onToggle}>
+          <RoundScriptBlocks script={script} />
+        </RoundScript>
+      </section>
+      {script !== PAGES_RESEARCH_SCRIPT && <NewRoundScript />}
     </>
   )
 }

@@ -1,34 +1,8 @@
 import { TiktokChapterId, type TiktokRoundData } from '@/api/models/tiktok-round-data'
 import { readTiktokPages } from '@/pages/channel/tiktok/utils/brand-readings'
-import { PAGES_SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/pages-script-blocks'
 
-export const START_ID = 'entrega'
 export const SCRIPT_ID = 'roteiro'
 export const INITIAL_RESEARCH_ID = 'inicial'
-
-const SHORT_LABELS: Record<string, string> = {
-  'Perfis das marcas': 'Perfis',
-  'Buscas da categoria': 'Categoria',
-  'Vídeos por dentro': 'Vídeos',
-  'Perfis de criadores': 'Criadores',
-  'Anúncios do Brasil e dos EUA': 'Anúncios',
-  'Temas buscados no Brasil': 'Temas',
-  'Anúncios da tl;dv': 'tl;dv',
-}
-
-export const BLOCK_SECTIONS = PAGES_SCRIPT_BLOCKS.map((block, index) => ({
-  id: `bloco-${index + 1}`,
-  label: SHORT_LABELS[block.title] ?? block.title,
-  note: `bloco ${index + 1} · ${block.queries.length} ${block.queries.length === 1 ? 'item' : 'itens'}; abra a linha para ver o modelo`,
-  block,
-}))
-
-export const START_PARTS = [
-  { id: START_ID, label: 'Começo' },
-  { id: SCRIPT_ID, label: 'Roteiro' },
-  ...BLOCK_SECTIONS,
-  { id: INITIAL_RESEARCH_ID, label: 'Pesquisa inicial' },
-]
 
 export const CHAPTER_PARTS = [
   { id: TiktokChapterId.SUMMARY, label: 'Resumo' },

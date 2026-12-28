@@ -34,7 +34,7 @@ export function ResearchPromptBox({ promptText, promptLabel, copyLabel, copyVari
         <pre
           ref={promptRef}
           aria-label={promptLabel}
-          className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap break-words rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs leading-[1.55] text-code-text"
+          className="mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap rounded-1 bg-code-bg px-3 py-2.5 font-mono text-xs leading-[1.55] text-code-text [overflow-wrap:anywhere]"
         >
           {promptText}
         </pre>

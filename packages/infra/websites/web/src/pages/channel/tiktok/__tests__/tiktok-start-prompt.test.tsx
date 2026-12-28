@@ -1,9 +1,11 @@
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/__tests__/utils/render-with-providers'
+import { TiktokRoundStatus } from '@/api/models/tiktok'
 import { API_URL } from '@/core/config'
+import { makeTiktokRoundDetails } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { TiktokCopyPrompt } from '@/pages/channel/tiktok/components/start/tiktok-copy-prompt'
-import { TiktokStartReady } from '@/pages/channel/tiktok/components/start/tiktok-start-ready'
+import { TiktokResearchSteps } from '@/pages/channel/tiktok/components/start/tiktok-research-steps'
 import { buildAnalysisPrompt } from '@/pages/channel/tiktok/utils/build-analysis-prompt'
 
 const PROMPT = buildAnalysisPrompt({ projectId: 'p1', apiUrl: API_URL })
@@ -17,44 +19,66 @@ function renderInProject(ui: Parameters<typeof renderWithProviders>[0]) {
   return { ...view, writeText, getText }
 }
 
-describe('TiktokStartReady', () => {
-  it('shows the three steps in order and copies the prompt of the project', async () => {
-    const { user, writeText } = renderInProject(<TiktokStartReady />)
+function makeOpenRound(status: TiktokRoundStatus, missingQueries: number[] = [], scriptVersion?: 2) {
+  return makeTiktokRoundDetails({ data: { scriptVersion }, round: { status, missingQueries } })
+}
 
-    expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '1Salve as páginas e faça as consultas do roteiro.',
-      '2Copie o prompt.',
-      '3Cole no Claude com a pasta das páginas e as anotações.',
-    ])
+function getStep(title: string) {
+  return screen.getByRole('group', { name: title })
+}
 
-    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
+describe('TiktokResearchSteps', () => {
+  it.each([
+    ['without a round', false, undefined, 'not-done', true],
+    ['with a partial round', true, makeOpenRound(TiktokRoundStatus.PARTIAL, [1]), 'partial', true],
+    ['with a complete round', true, makeOpenRound(TiktokRoundStatus.COMPLETE), 'done', false],
+    ['while the round is not open', true, undefined, 'loading', false],
+  ])('gives both steps the state of the research %s', (_, hasRounds, openRound, state, isScriptNext) => {
+    renderInProject(<TiktokResearchSteps hasRounds={hasRounds} openRound={openRound} onOpenScript={vi.fn()} />)
 
-    expect(writeText).toHaveBeenCalledWith(NEW_PROMPT)
-    expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument()
+    expect(getStep('1 · Salvar as páginas')).toHaveAttribute('data-estado', state)
+    expect(getStep('2 · Analisar')).toHaveAttribute('data-estado', state)
+    expect(within(getStep('1 · Salvar as páginas')).queryAllByText('Próximo passo')).toHaveLength(isScriptNext ? 1 : 0)
+    expect(within(getStep('2 · Analisar')).queryByText('Próximo passo')).not.toBeInTheDocument()
   })
 
-  it('keeps the prompt closed until it is asked for and closes it again', async () => {
-    const { user, getText } = renderInProject(<TiktokStartReady />)
+  it('asks for the script from the first step, which has no prompt to copy', async () => {
+    const onOpenScript = vi.fn()
+    const { user } = renderInProject(<TiktokResearchSteps hasRounds={false} onOpenScript={onOpenScript} />)
+    const step = within(getStep('1 · Salvar as páginas'))
 
-    expect(getText()).toHaveAttribute('aria-hidden', 'true')
+    expect(step.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument()
+    await user.click(step.getByRole('button', { name: 'Ver o roteiro' }))
 
-    await user.click(screen.getByRole('button', { name: '▸ Ver o prompt' }))
+    expect(onOpenScript).toHaveBeenCalledOnce()
+  })
 
-    expect(getText()).toHaveAttribute('aria-hidden', 'false')
+  it('copies the prompt of the version of the open round, with what it still asks for', async () => {
+    const openRound = makeOpenRound(TiktokRoundStatus.PARTIAL, [32, 33])
+    const { user, writeText } = renderInProject(<TiktokResearchSteps hasRounds openRound={openRound} onOpenScript={vi.fn()} />)
 
-    await user.click(screen.getByRole('button', { name: '▾ Ocultar o prompt' }))
+    expect(screen.getByText('rodada parcial: faltam 2 consultas; anote-as e copie o prompt para completar')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
 
-    expect(getText()).toHaveAttribute('aria-hidden', 'true')
+    expect(writeText).toHaveBeenCalledWith(PROMPT)
+  })
+
+  it('shows no button while the round is not open', () => {
+    renderInProject(<TiktokResearchSteps hasRounds onOpenScript={vi.fn()} />)
+
+    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.getByText('O prompt aparece quando a rodada abrir.')).toBeInTheDocument()
   })
 
   it('opens the prompt to copy by hand when the clipboard refuses', async () => {
-    const { user, writeText, getText } = renderInProject(<TiktokStartReady />)
+    const { user, writeText } = renderInProject(<TiktokResearchSteps hasRounds={false} onOpenScript={vi.fn()} />)
     writeText.mockRejectedValue(new Error('denied'))
 
     await user.click(screen.getByRole('button', { name: 'Copiar prompt' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
-    expect(getText()).toHaveAttribute('aria-hidden', 'false')
+    expect(screen.getByText('Ver prompt').closest('details')).toHaveAttribute('open')
+    expect(screen.getByLabelText('Prompt da análise').textContent).toBe(NEW_PROMPT)
   })
 })
 

@@ -8,9 +8,7 @@ import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 import {
   buildBlockScript,
   buildBlockSheets,
-  buildResearchScript,
   FIRST_RESEARCH_SCRIPT,
-  PAGES_RESEARCH_SCRIPT,
 } from '@/pages/channel/tiktok/utils/build-research-script'
 import { SCRIPT_BLOCKS } from '@/pages/channel/tiktok/utils/script-blocks'
 
@@ -23,18 +21,11 @@ function renderWithClipboard(ui: Parameters<typeof render>[0]) {
 }
 
 describe('StartOffer', () => {
-  it('copies the whole script and says which category it was written for', async () => {
-    const { user, writeText } = renderWithClipboard(<StartOffer />)
+  it('says which category the script was written for and leaves the copy to the script below', () => {
+    render(<StartOffer />)
 
     expect(screen.getByText('Roteiro feito para a categoria de reuniões.')).toBeInTheDocument()
-
-    const button = screen.getByRole('button', { name: 'Copiar o roteiro inteiro (51 itens)' })
-    expect(button).not.toHaveClass('bg-brand')
-
-    await user.click(button)
-
-    expect(writeText).toHaveBeenCalledWith(buildResearchScript(PAGES_RESEARCH_SCRIPT))
-    expect(screen.getByRole('button', { name: 'Copiado' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument()
   })
 })
 

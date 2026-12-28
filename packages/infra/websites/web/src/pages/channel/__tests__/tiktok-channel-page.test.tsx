@@ -19,8 +19,10 @@ import {
 } from '@/pages/channel/tiktok/utils/build-research-script'
 
 const PROJECT_ID = 'p1'
-const START_TITLE = 'Comece pela pesquisa do TikTok'
-const NO_ROUND_NOTE = 'ainda não há rodada'
+const EMPTY_TEXT = 'Nenhuma pesquisa avançada do TikTok gravada ainda.'
+const SCRIPT_STEP = '1 · Salvar as páginas'
+const ANALYSIS_STEP = '2 · Analisar'
+const OPEN_SCRIPT = 'Ver o roteiro'
 const COMPLETE_NOTICE = 'para uma nova rodada, refaça as consultas e copie o prompt'
 const PARTIAL_NOTICE = 'rodada parcial: faltam 21 consultas; anote-as e copie o prompt para completar'
 const LOADING_ROUND = 'Carregando rodada…'
@@ -143,7 +145,11 @@ function renderPage(routes: MockRoutes = {}, search = '') {
 }
 
 function findScript() {
-  return screen.findByRole('button', { name: NEW_COPY_SCRIPT })
+  return screen.findByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })
+}
+
+async function openScript(user: ReturnType<typeof renderPage>['user']) {
+  await user.click(await findScript())
 }
 
 function getButton(text: string | RegExp) {
@@ -166,8 +172,12 @@ function getQueryNumbers() {
     .map((button) => Number(button.getAttribute('aria-label')?.match(/consulta (\d+)/)?.[1]))
 }
 
-function getPromptText() {
-  return within(screen.getByRole('region', { name: START_TITLE }))
+function getStep(title: string) {
+  return screen.getByRole('group', { name: title })
+}
+
+function queryStep(title: string) {
+  return screen.queryByRole('group', { name: title })
 }
 
 describe('TiktokChannelPage', () => {
@@ -188,7 +198,7 @@ describe('TiktokChannelPage', () => {
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
   })
 
-  it('shows the header, the parts in order and the initial research in the last one', async () => {
+  it('shows the header, the empty sentence and the initial research, without the bar', async () => {
     renderPage()
 
     const research = await screen.findByRole('region', { name: 'Pesquisa inicial' })
@@ -199,26 +209,17 @@ describe('TiktokChannelPage', () => {
     expect(within(research).getByLabelText('Nota 7 de 10')).toBeInTheDocument()
     expect(within(research).getByText(analysis.rationale)).toBeInTheDocument()
     expect(within(research).getByText('Abre os vídeos com a tela do produto.')).toBeInTheDocument()
-    const navigation = screen.getByRole('navigation', { name: 'Partes da pesquisa' })
-    expect(within(navigation).getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Começo',
-      'Roteiro',
-      'Perfis',
-      'Buscas de marca',
-      'Categoria',
-      'Vídeos',
-      'Criadores',
-      'Anúncios',
-      'Temas',
-      'tl;dv',
-      'Pesquisa inicial',
-    ])
+    expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
+    expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
   })
 
-  it('keeps the script open to a project without initial research', async () => {
-    renderPage({ [channelRoute]: notCollected })
+  it('keeps the script closed until asked to a project without initial research', async () => {
+    const { user } = renderPage({ [channelRoute]: notCollected })
 
-    await findScript()
+    const toggle = await findScript()
+    expect(toggle).toHaveAttribute('aria-expanded', 'false')
+    expect(screen.queryByRole('button', { name: NEW_COPY_SCRIPT })).not.toBeInTheDocument()
+    await user.click(toggle)
 
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
@@ -231,7 +232,7 @@ describe('TiktokChannelPage', () => {
       `/projects/${PROJECT_ID}`,
     )
     expect(getItemNumbers()).toHaveLength(51)
-    expect(getPromptText().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+    expect(within(getStep(ANALYSIS_STEP)).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
   })
 
   it('shows the channel failure in the initial research and tries again', async () => {
@@ -243,7 +244,7 @@ describe('TiktokChannelPage', () => {
     expect(alert).toHaveTextContent('Não foi possível carregar o canal.')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: NEW_COPY_SCRIPT })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -258,42 +259,54 @@ describe('TiktokChannelPage', () => {
     expect(await screen.findByLabelText('Nota 7 de 10')).toBeInTheDocument()
     await new Promise((resolve) => setTimeout(resolve, 50))
 
-    expect(screen.getByRole('button', { name: NEW_COPY_SCRIPT })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).toBeInTheDocument()
     expect(requestsTo('GET', API_ROUTES.competitors.list(PROJECT_ID)).length).toBeLessThan(4)
   })
 
-  it('opens with the small prompt above the script while there is no round', async () => {
+  it('opens with the two steps above the closed script while there is no round', async () => {
     renderPage()
 
     const script = await findScript()
-    const start = getPromptText()
+    const scriptStep = within(getStep(SCRIPT_STEP))
+    const analysisStep = within(getStep(ANALYSIS_STEP))
 
-    expect(within(getStatusBar()).getByText('ainda sem rodada')).toBeInTheDocument()
-    expect(start.getByText(NO_ROUND_NOTE)).toBeInTheDocument()
-    expect(start.getAllByRole('listitem').map((item) => item.textContent)).toEqual([
-      '1Salve as páginas e faça as consultas do roteiro.',
-      '2Copie o prompt.',
-      '3Cole no Claude com a pasta das páginas e as anotações.',
-    ])
-    expect(start.getByRole('button', { name: '▸ Ver o prompt' })).toHaveAttribute('aria-expanded', 'false')
-    const copy = start.getByRole('button', { name: 'Copiar prompt' })
-    expect(copy.compareDocumentPosition(script) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(getStep(SCRIPT_STEP)).toHaveAttribute('data-estado', 'not-done')
+    expect(getStep(ANALYSIS_STEP)).toHaveAttribute('data-estado', 'not-done')
+    expect(scriptStep.getByText('Próximo passo')).toBeInTheDocument()
+    expect(analysisStep.queryByText('Próximo passo')).not.toBeInTheDocument()
+    expect(scriptStep.getByText('Salve as páginas e faça as consultas do roteiro.')).toBeInTheDocument()
+    expect(scriptStep.getByRole('button', { name: OPEN_SCRIPT })).toBeInTheDocument()
+    expect(scriptStep.queryByRole('button', { name: /Copiar/ })).not.toBeInTheDocument()
+    expect(analysisStep.getByText('Cole no Claude, com a pasta das páginas e as anotações.')).toBeInTheDocument()
+    expect(analysisStep.getByLabelText('Prompt da análise').textContent).toBe(NEW_PROMPT)
+    const empty = screen.getByText(EMPTY_TEXT)
+    expect(getStep(ANALYSIS_STEP).compareDocumentPosition(empty) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(empty.compareDocumentPosition(script) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('opens, closes and, when the clipboard refuses, opens the prompt by itself', async () => {
+  it('opens the script and scrolls to it from the first step', async () => {
+    const scrollIntoView = vi.fn()
+    Element.prototype.scrollIntoView = scrollIntoView
+    const { user } = renderPage()
+    await findScript()
+
+    await user.click(screen.getByRole('button', { name: OPEN_SCRIPT }))
+
+    expect(screen.getByRole('button', { name: `▾ ${NEW_SCRIPT_TOGGLE}` })).toHaveAttribute('aria-expanded', 'true')
+    expect(scrollIntoView.mock.contexts).toEqual([screen.getByRole('region', { name: 'Roteiro' })])
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
+  })
+
+  it('opens the prompt by itself when the clipboard refuses', async () => {
     const { user, writeText } = renderPage()
     await findScript()
-    const start = getPromptText()
-
-    await user.click(start.getByRole('button', { name: '▸ Ver o prompt' }))
-    await user.click(start.getByRole('button', { name: '▾ Ocultar o prompt' }))
-    expect(start.getByRole('button', { name: '▸ Ver o prompt' })).toHaveAttribute('aria-expanded', 'false')
+    const step = within(getStep(ANALYSIS_STEP))
 
     writeText.mockRejectedValue(new Error('denied'))
-    await user.click(start.getByRole('button', { name: 'Copiar prompt' }))
+    await user.click(step.getByRole('button', { name: 'Copiar prompt' }))
 
-    expect(await start.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
-    expect(start.getByRole('button', { name: '▾ Ocultar o prompt' })).toHaveAttribute('aria-expanded', 'true')
+    expect(await step.findByRole('alert')).toHaveTextContent('Não foi possível copiar')
+    expect(step.getByText('Ver prompt').closest('details')).toHaveAttribute('open')
   })
 
   it.each([
@@ -302,7 +315,7 @@ describe('TiktokChannelPage', () => {
     ['the prompt', 'Copiar prompt', NEW_PROMPT],
   ])('copies %s and confirms it', async (_, label, text) => {
     const { user, writeText } = renderPage()
-    await findScript()
+    await openScript(user)
 
     const button = screen.getByRole('button', { name: label })
     await user.click(button)
@@ -313,29 +326,27 @@ describe('TiktokChannelPage', () => {
 
   it('numbers the items from 1 to 51 and shows the sheet of an open line', async () => {
     const { user } = renderPage()
-    await findScript()
+    await openScript(user)
 
     expect(getItemNumbers()).toEqual(Array.from({ length: 51 }, (_, index) => index + 1))
 
     const [query] = FIRST_BLOCK.queries
     await user.click(screen.getByRole('button', { name: `Modelo do item 1 de ${FIRST_BLOCK.title}` }))
 
-    const region = screen.getByRole('region', { name: FIRST_BLOCK.title })
-    const detail = within(region).getByText('Modelo para preencher com as suas palavras').closest('td')!
+    const table = within(
+      screen.getByRole('button', { name: `Modelo do item 1 de ${FIRST_BLOCK.title}` }).closest('table')!,
+    )
+    const detail = table.getByText('Modelo para preencher com as suas palavras').closest('td')!
     expect(detail).toHaveTextContent(`O que abrir: ${query!.where}.`)
     expect(detail).toHaveTextContent(`O que salvar: ${query!.note}.`)
-    expect(within(region).getByRole('columnheader', { name: 'O que salvar' })).toBeInTheDocument()
-    expect(region.querySelector('td pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK, PAGES_RESEARCH_SCRIPT))
-    expect(region).toHaveTextContent('bloco 1 · ')
-    expect(region).toHaveTextContent(`${FIRST_BLOCK.queries.length} itens; abra a linha para ver o modelo`)
-    expect(screen.getByRole('region', { name: 'Anúncios da tl;dv' })).toHaveTextContent(
-      'bloco 8 · 1 item; abra a linha para ver o modelo',
-    )
+    expect(table.getByRole('columnheader', { name: 'O que salvar' })).toBeInTheDocument()
+    expect(detail.querySelector('pre')?.textContent).toBe(buildBlockSheets(FIRST_BLOCK, PAGES_RESEARCH_SCRIPT))
   })
 
   it('tells what the 51 items are and what comes out of them', async () => {
-    renderPage()
-    const research = within(await screen.findByRole('region', { name: 'Roteiro' }))
+    const { user } = renderPage()
+    await openScript(user)
+    const research = within(screen.getByRole('region', { name: 'Roteiro' }))
 
     expect(research.getByText('51 itens').closest('p')).toHaveTextContent(
       '51 itens em 8 blocos: 44 páginas do TikTok que você salva e 7 consultas.',
@@ -360,15 +371,15 @@ describe('TiktokChannelPage', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa do TikTok.')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: START_TITLE })).not.toBeInTheDocument()
+    expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: NEW_COPY_SCRIPT })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).not.toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
 
-    expect(await screen.findByRole('region', { name: START_TITLE })).toBeInTheDocument()
-    expect(within(getStatusBar()).getByText('ainda sem rodada')).toBeInTheDocument()
+    expect(await screen.findByRole('group', { name: ANALYSIS_STEP })).toBeInTheDocument()
+    expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
@@ -390,7 +401,7 @@ function findChapter(name: string) {
 }
 
 function getStrip() {
-  return within(screen.getByLabelText('Começo', { selector: 'section' }))
+  return within(getStep(ANALYSIS_STEP))
 }
 
 function getNavigationLabels() {
@@ -415,7 +426,9 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(within(getStatusBar()).getByRole('button', { name: '12 de 33 consultas' })).toBeInTheDocument()
     expect(await getStrip().findByText(PARTIAL_NOTICE)).toBeInTheDocument()
     expect(getStrip().getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: START_TITLE })).not.toBeInTheDocument()
+    expect(screen.queryByText(EMPTY_TEXT)).not.toBeInTheDocument()
+    expect(getStep(SCRIPT_STEP)).toHaveAttribute('data-estado', 'partial')
+    expect(within(getStep(SCRIPT_STEP)).getByText('Próximo passo')).toBeInTheDocument()
     expect(await within(channel).findByText(analysis.rationale)).toBeInTheDocument()
     expect(within(channel).getByText(/^Coletado /)).toBeInTheDocument()
   })
@@ -435,6 +448,8 @@ describe('TiktokChannelPage with a saved round', () => {
     await user.selectOptions(screen.getByRole('combobox', { name: 'Rodada' }), 'r1')
 
     expect(await getStrip().findByText(COMPLETE_NOTICE)).toBeInTheDocument()
+    expect(getStep(SCRIPT_STEP)).toHaveAttribute('data-estado', 'done')
+    expect(screen.queryByText('Próximo passo')).not.toBeInTheDocument()
     expect(within(getStatusBar()).getByRole('button', { name: '30 de 33 consultas' })).toBeInTheDocument()
     expect(await findChapter('Resumo')).toBeInTheDocument()
     expect(requestsTo('GET', API_ROUTES.tiktok.round(PROJECT_ID, 'r1'))).toHaveLength(1)
@@ -449,12 +464,16 @@ describe('TiktokChannelPage with a saved round', () => {
     expect(requestsTo('GET', API_ROUTES.tiktok.round(PROJECT_ID, 'r2'))).toHaveLength(0)
   })
 
-  it('keeps the bar and the strip while the round is loading', async () => {
+  it('keeps the bar and the two steps without buttons while the round is loading', async () => {
     renderRoundPage({ [roundRoute('r2')]: neverReplies })
 
     expect(await screen.findByText(LOADING_ROUND)).toBeInTheDocument()
     expect(getNavigationLabels()).toEqual(CHAPTERS)
-    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(getStep(SCRIPT_STEP)).toHaveAttribute('data-estado', 'loading')
+    expect(getStep(ANALYSIS_STEP)).toHaveAttribute('data-estado', 'loading')
+    expect(within(getStep(ANALYSIS_STEP)).getByText('O prompt aparece quando a rodada abrir.')).toBeInTheDocument()
+    expect(within(getStep(SCRIPT_STEP)).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(getStep(ANALYSIS_STEP)).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Roteiro d/ })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
   })
@@ -463,7 +482,8 @@ describe('TiktokChannelPage with a saved round', () => {
     const { user } = renderRoundPage({ [roundRoute('gone')]: roundNotFound }, '?round=gone')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Esta rodada não existe.')
-    expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
+    expect(within(getStep(SCRIPT_STEP)).queryByRole('button')).not.toBeInTheDocument()
+    expect(within(getStep(ANALYSIS_STEP)).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Roteiro d/ })).not.toBeInTheDocument()
 
     await user.click(screen.getByRole('button', { name: 'Abrir a mais recente' }))
@@ -480,6 +500,7 @@ describe('TiktokChannelPage with a saved round', () => {
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar esta rodada.')
     expect(getNavigationLabels()).toEqual(CHAPTERS)
+    expect(within(getStep(ANALYSIS_STEP)).queryByRole('button')).not.toBeInTheDocument()
 
     isFailing = false
     await user.click(screen.getByRole('button', { name: 'Tentar de novo' }))
@@ -544,7 +565,7 @@ describe('TiktokChannelPage with a saved round', () => {
 
     await user.selectOptions(screen.getByLabelText('Rodada', { selector: 'select' }), 'r1')
 
-    await user.click(await screen.findByText(new RegExp(SCRIPT_TOGGLE), { selector: 'button' }))
+    expect(await screen.findByText(new RegExp(SCRIPT_TOGGLE), { selector: 'button' })).toHaveAttribute('aria-expanded', 'true')
     await user.click(getButton(COPY_SCRIPT))
     expect(writeText).toHaveBeenLastCalledWith(buildResearchScript())
 

@@ -8,8 +8,17 @@ import {
   tiktokRoundsPath,
   watchConsoleErrors,
 } from '@e2e/helpers/tiktok-rounds'
+import {
+  expectPanelAboveBar,
+  expectStepsStacked,
+  findResearchPanel,
+  findStep,
+  measureInPlace,
+} from '@e2e/helpers/research-panel'
 
-const START_TITLE = 'Comece pela pesquisa do TikTok'
+const EMPTY_TEXT = 'Nenhuma pesquisa avançada do TikTok gravada ainda.'
+const SCRIPT_STEP = '1 · Salvar as páginas'
+const ANALYSIS_STEP = '2 · Analisar'
 const RATIONALE = 'Dois concorrentes publicam vídeo toda semana.'
 const CHAPTERS = ['Resumo', 'Mercado', 'Clientes', 'Concorrentes', 'Canal', 'Conteúdo', 'Criadores', 'Oportunidades']
 const WIDTHS = [1280, 1024, 768]
@@ -66,7 +75,10 @@ test('a project without initial research reaches the script from the sidebar', a
 
   await expect(page).toHaveURL(`/projects/${project.id}/channels/tiktok`)
   await expect(page.getByRole('heading', { name: 'TikTok', level: 1 })).toBeVisible()
-  await expect(page.getByRole('region', { name: START_TITLE })).toContainText('ainda não há rodada')
+  await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Partes da pesquisa' })).toHaveCount(0)
+  await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toHaveCount(0)
+  await page.getByRole('button', { name: NEW_SCRIPT_TOGGLE }).click()
   await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toBeVisible()
   await expect(page.getByText('Roteiro feito para a categoria de reuniões.')).toBeVisible()
   await expect(page.getByRole('button', { name: /^Modelo do item/ })).toHaveCount(51)
@@ -89,17 +101,14 @@ test('copying the prompt confirms it and takes the project with it', async ({ pa
   const project = await createProjectViaApi(request)
 
   await page.goto(`/projects/${project.id}/channels/tiktok`)
-  const start = page.getByRole('region', { name: START_TITLE })
+  const start = findStep(page, ANALYSIS_STEP)
   await start.getByRole('button', { name: 'Copiar prompt' }).click()
 
   await expect(start.getByRole('button', { name: 'Copiado' })).toBeVisible()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(project.id)
 })
 
-test('a project without a round keeps the script page, with the prompt block on top and the steps in a row', async ({
-  page,
-  request,
-}) => {
+test('a project without a round has the two steps side by side over the closed script', async ({ page, request }) => {
   const errors = watchConsoleErrors(page)
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'tiktok', analysis)
@@ -107,23 +116,40 @@ test('a project without a round keeps the script page, with the prompt block on 
 
   await openTiktok(page, project.id)
 
-  const start = chapterOf(page, START_TITLE)
-  await expect(start).toBeVisible()
+  const scriptStep = findStep(page, SCRIPT_STEP)
+  const analysisStep = findStep(page, ANALYSIS_STEP)
+  await expect(analysisStep).toBeVisible()
   await expect(page.getByRole('combobox', { name: 'Rodada' })).toHaveCount(0)
   await expect(chapterOf(page, 'Resumo')).toHaveCount(0)
-  const startBox = await boxOf(start)
-  expect(startBox.y).toBeLessThan(300)
-  expect(startBox.height).toBeLessThan(200)
-  const steps = start.getByRole('listitem')
-  await expect(steps).toHaveCount(3)
-  const stepTops = await Promise.all((await steps.all()).map(async (step) => Math.round((await boxOf(step)).y)))
-  expect(new Set(stepTops).size).toBe(1)
+  expect(Math.round((await boxOf(scriptStep)).y)).toBe(Math.round((await boxOf(analysisStep)).y))
+  expect((await boxOf(findResearchPanel(page))).y).toBeLessThan(250)
 
-  await start.getByRole('button', { name: /Ver o prompt/ }).click()
-  await expect(start.getByText(tiktokRoundsPath(project.id))).toBeVisible()
-  await start.getByRole('button', { name: 'Copiar prompt' }).click()
+  await scriptStep.getByRole('button', { name: 'Ver o roteiro' }).click()
+  await expect(page.getByRole('button', { name: COPY_NEW_SCRIPT })).toBeInViewport()
+
+  await analysisStep.getByText('Ver prompt', { exact: true }).click()
+  await expect(analysisStep.getByLabel('Prompt da análise')).toContainText(tiktokRoundsPath(project.id))
+  await analysisStep.getByRole('button', { name: 'Copiar prompt' }).click()
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain(tiktokRoundsPath(project.id))
   expect(errors).toEqual([])
+})
+
+test('the steps stay in the same place, up to 225 px, before and after the research', async ({ page, request }) => {
+  const project = await createProjectViaApi(request)
+  await openTiktok(page, project.id)
+  await expect(page.getByText(EMPTY_TEXT)).toBeVisible()
+  const emptyBox = await measureInPlace(page)
+
+  await saveChannelViaApi(request, project.id, 'tiktok', analysis)
+  const source = await createTiktokProjectViaApi(request, 'partial')
+  const { data } = await readTiktokRoundViaApi(request, source.projectId, source.rounds[0].id)
+  await writeRound(request, project.id, data)
+  await page.reload()
+  await expect(chapterOf(page, 'Resumo')).toBeVisible()
+  await expect(page.getByText(EMPTY_TEXT)).toHaveCount(0)
+
+  await expectPanelAboveBar(page, emptyBox, page.getByRole('navigation', { name: 'Partes da pesquisa' }))
+  await expectStepsStacked(page)
 })
 
 test('the script is copied, the round is written by the API and the screen reads it', async ({ page, request }) => {
@@ -131,6 +157,7 @@ test('the script is copied, the round is written by the API and the screen reads
   const project = await createProjectViaApi(request)
   await saveChannelViaApi(request, project.id, 'tiktok', analysis)
   await openTiktok(page, project.id)
+  await page.getByRole('button', { name: NEW_SCRIPT_TOGGLE }).click()
   await page.getByRole('button', { name: COPY_NEW_SCRIPT }).click()
   expect(await readClipboard(page)).toContain('Buscas de marca')
 
@@ -140,7 +167,7 @@ test('the script is copied, the round is written by the API and the screen reads
   await page.reload()
 
   await expect(chapterOf(page, 'Resumo')).toBeVisible()
-  await expect(chapterOf(page, START_TITLE)).toHaveCount(0)
+  await expect(page.getByText(EMPTY_TEXT)).toHaveCount(0)
   await expectText(chapterOf(page, 'Resumo'), data.summary.conclusions[0].text)
 
   const pagesSource = await createTiktokProjectViaApi(request, 'pages')
@@ -251,10 +278,11 @@ test('with a round the prompt block is small, on top, and copies the prompt', as
   await page.setViewportSize({ width: 1280, height: SCREEN_HEIGHT })
   await openTiktok(page, projectId)
 
-  const start = chapterOf(page, 'Começo')
-  await expect(start).toContainText('para uma nova rodada')
-  const startBox = await boxOf(start)
-  expect(startBox.height).toBeLessThan(60)
+  const start = findStep(page, ANALYSIS_STEP)
+  await start.getByText('Ver prompt', { exact: true }).click()
+  await expect(start.getByText(/para uma nova rodada/)).toBeVisible()
+  await start.getByText('Ver prompt', { exact: true }).click()
+  const startBox = await boxOf(findResearchPanel(page))
   expect(startBox.y).toBeLessThan(250)
   expect(startBox.y).toBeLessThan((await boxOf(chapterOf(page, 'Resumo'))).y)
   await start.getByRole('button', { name: 'Copiar prompt' }).click()
@@ -276,7 +304,9 @@ test('a partial round says what is missing and why', async ({ page, request }) =
 
   await openTiktok(page, projectId)
 
-  await expect(chapterOf(page, 'Começo')).toContainText(`faltam ${round.missingQueries.length} consultas`)
+  const step = findStep(page, ANALYSIS_STEP)
+  await step.getByText('Ver prompt', { exact: true }).click()
+  await expect(step.getByText(new RegExp(`faltam ${round.missingQueries.length} consultas`))).toBeVisible()
   await expectText(chapterOf(page, 'Resumo'), '13 de 33')
   await expectText(chapterOf(page, 'Resumo'), `Consultas que faltam: ${round.missingQueries.join(', ')}`)
   await expectText(chapterOf(page, 'Criadores'), 'sem conta de anunciante')

@@ -1,6 +1,4 @@
-import { useRef } from 'react'
-import { CopyButton } from '@/layout/components/common/copy-button/copy-button'
-import { buildResearchScript, PAGES_RESEARCH_SCRIPT } from '@/pages/channel/tiktok/utils/build-research-script'
+import { PAGES_RESEARCH_SCRIPT } from '@/pages/channel/tiktok/utils/build-research-script'
 
 const DELIVERABLES = [
   'O que cada concorrente posta no TikTok e com que frequência',
@@ -11,8 +9,6 @@ const DELIVERABLES = [
 ]
 
 export function StartOffer() {
-  const textRef = useRef<HTMLPreElement>(null)
-  const text = buildResearchScript(PAGES_RESEARCH_SCRIPT)
   const { countLabel, blocks } = PAGES_RESEARCH_SCRIPT
 
   return (
@@ -33,8 +29,6 @@ export function StartOffer() {
         <p>Roteiro feito para a categoria de reuniões.</p>
         <p>Pode fazer um bloco por dia e entregar ao Claude só os que terminou. A rodada entra como parcial e pode ser completada depois.</p>
         <p>Se uma consulta não abrir, marque “não consegui ver”, com o motivo, e siga para a próxima.</p>
-        <pre ref={textRef} className="sr-only">{text}</pre>
-        <CopyButton textToCopy={text} selectableRef={textRef} label={`Copiar o roteiro inteiro (${countLabel})`} variant="secondary" />
       </div>
     </div>
   )
