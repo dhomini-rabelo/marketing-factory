@@ -23,25 +23,23 @@ export function LinkedinResearchContent({ analysis, approved, collection, hasErr
   const { isRetrying } = collection.state
 
   return (
-    <>
+    <div className="mt-5 grid grid-cols-[minmax(0,1fr)] content-start gap-5">
       <AnalysisTopNav analysis={analysis} />
-      <div className="mt-5 grid content-start gap-5">
-        <AnalysisSection
-          analysis={analysis}
-          approvedCount={researchStatus.approvedTotal}
-          latestCollectedAt={researchStatus.latestCollectedAt}
+      <AnalysisSection
+        analysis={analysis}
+        approvedCount={researchStatus.approvedTotal}
+        latestCollectedAt={researchStatus.latestCollectedAt}
+      />
+      {entries.length > 0 && (
+        <CompetitorsSection
+          entries={entries}
+          hasError={collection.state.hasError}
+          isRetrying={isRetrying}
+          onRetry={onRetry}
         />
-        {entries.length > 0 && (
-          <CompetitorsSection
-            entries={entries}
-            hasError={collection.state.hasError}
-            isRetrying={isRetrying}
-            onRetry={onRetry}
-          />
-        )}
-        {entries.length === 0 &&
-          (hasError ? <ChannelError onRetry={onRetry} isRetrying={isRetrying} /> : <LinkedinPostsNotSaved />)}
-      </div>
-    </>
+      )}
+      {entries.length === 0 &&
+        (hasError ? <ChannelError onRetry={onRetry} isRetrying={isRetrying} /> : <LinkedinPostsNotSaved />)}
+    </div>
   )
 }

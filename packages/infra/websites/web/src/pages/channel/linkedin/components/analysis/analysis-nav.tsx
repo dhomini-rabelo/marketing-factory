@@ -1,5 +1,5 @@
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import type { AnalysisPartLink } from '@/pages/channel/linkedin/utils/analysis-parts'
-import { scrollToSection } from '@/pages/channel/linkedin/utils/scroll-to-section'
 
 export function AnalysisNav({ parts }: { parts: AnalysisPartLink[] }) {
   return (
