@@ -5,7 +5,7 @@ import { chooseXPrompt } from '@/layout/utils/prompts/build-x-prompt'
 import { cn } from '@/layout/utils/styles'
 import { buildXChoicePrompt } from '@/pages/x/components/header/build-x-choice-prompt'
 import { XEmptySteps } from '@/pages/x/components/states/x-empty-steps'
-import { describeXCollectTime, X_COLLECT_RISK } from '@/pages/x/utils/x-collect-time'
+import { describeXCollectTime } from '@/pages/x/utils/x-collect-time'
 
 type XEmptyReadyProps = {
   names: string[]
@@ -31,10 +31,7 @@ export function XEmptyReady({ names }: XEmptyReadyProps) {
           />
         </div>
       </div>
-      <p className="flex flex-wrap gap-x-3 gap-y-1 text-[12.5px] text-ink-2">
-        {names.length > 0 && <span>{describeXCollectTime(names)}</span>}
-        <span>{X_COLLECT_RISK}</span>
-      </p>
+      {names.length > 0 && <p className="text-[12.5px] text-ink-2">{describeXCollectTime(names)}</p>}
       <button
         type="button"
         aria-expanded={isPromptOpen}

@@ -33,13 +33,11 @@ const PILOT = COMPETITOR_NAMES[0]
 const OTHERS = COMPETITOR_NAMES.slice(1)
 const EMPTY_TITLE = 'Comece pela pesquisa do X'
 const EMPTY_STEPS = [
-  '1Entre no X com a sua conta.',
-  '2Copie o prompt.',
-  '3Cole no Grok bot.',
-  '4Volte aqui para ver a rodada.',
+  '1Copie o prompt.',
+  '2Cole no Grok bot.',
+  '3Volte aqui para ver a rodada.',
 ]
 const PILOT_TIME = `Primeiro o piloto: só ${PILOT}, 2 dias. Depois, até 13 dias, com até 300 posts por dia.`
-const COLLECT_RISK = 'Ir devagar não garante que o X não bloqueie ou suspenda a conta.'
 const WAITS_FOR_PILOT = 'Ainda não coletado: entra depois que você conferir o piloto'
 
 function buildPilotRound(overrides: Partial<XRound> = {}): XRound {
@@ -155,7 +153,7 @@ describe('XPage without a round', () => {
     expect(screen.queryByRole('button', { name: 'Visão geral' })).not.toBeInTheDocument()
   })
 
-  it('shows the prompt, the steps, the time and the risk when the list is approved', async () => {
+  it('shows the prompt, the steps and the time when the list is approved', async () => {
     const { user, writeText } = renderXRoutes({
       [roundsRoute]: { body: { rounds: [] } },
       [channelRoute]: { status: 404, body: {} },
@@ -168,7 +166,7 @@ describe('XPage without a round', () => {
     expect(screen.getByText('ainda não há rodada')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem').map((item) => item.textContent)).toEqual(EMPTY_STEPS)
     expect(screen.getByText(PILOT_TIME)).toBeInTheDocument()
-    expect(screen.getByText(COLLECT_RISK)).toBeInTheDocument()
+    expect(screen.queryByText(/suspenda a conta/)).not.toBeInTheDocument()
   })
 
   it('keeps the prompt closed until it is asked for and closes it again', async () => {

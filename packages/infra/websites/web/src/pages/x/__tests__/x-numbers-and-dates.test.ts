@@ -19,7 +19,6 @@ import {
   countXCollectDays,
   countXMissingCollectDays,
   describeXCollectTime,
-  X_COLLECT_RISK,
 } from '../utils/x-collect-time'
 import { buildCoverage, buildPostIndicator } from './x-competitor-fixtures'
 import { buildIndicator, buildStages, COMPETITOR_NAMES } from './x-util-fixtures'
@@ -139,12 +138,9 @@ describe('X dates and collect time', () => {
     ).toBe(13)
   })
 
-  it('starts by the first competitor and warns about the account risk', () => {
+  it('starts by the first competitor', () => {
     expect(describeXCollectTime(COMPETITOR_NAMES)).toBe(
       'Primeiro o piloto: só tl;dv, 2 dias. Depois, até 13 dias, com até 300 posts por dia.',
-    )
-    expect(X_COLLECT_RISK).toBe(
-      'Ir devagar não garante que o X não bloqueie ou suspenda a conta.',
     )
   })
 })
