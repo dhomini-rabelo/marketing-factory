@@ -9,6 +9,17 @@ import { INSTAGRAM_DEMO_BRAND, saveInstagramDemo } from '../../../../http/script
 
 const HTTP_OK = 200
 const HTTP_CREATED = 201
+const SETTLED_ANSWER = {
+  state: 'unanswered',
+  answers: [],
+  shortAnswer: null,
+  certainty: null,
+  sources: { posts: [], facts: [], creators: [], profiles: [], comments: [] },
+  counts: [],
+  patterns: [],
+  visuals: [],
+  unanswered: [{ item: 'Pergunta do exemplo', reason: 'Nenhuma página lida informa', step: null }],
+}
 
 export type CollectionInput = {
   startedAt: string
@@ -97,6 +108,23 @@ export async function saveInstagramSessionViaApi(
     },
   })
   await expectStatus(response, HTTP_CREATED)
+}
+
+export async function answerOpenInstagramQuestionsViaApi(
+  request: APIRequestContext,
+  projectId: string,
+  collectionId: string,
+): Promise<void> {
+  const url = `${instagramCollectionsUrl(projectId)}/${collectionId}`
+  const response = await request.get(url)
+  expect(response.status()).toBe(HTTP_OK)
+  const { steps } = (await response.json()) as { steps: { missing: { part: string; reason: string }[] }[] }
+  const openAnswers = steps[1].missing.find(({ part }) => part === 'respostas')!
+
+  for (const questionId of openAnswers.reason.split(': ')[1].split(', ')) {
+    const saved = await request.put(`${url}/answers/${questionId}`, { data: SETTLED_ANSWER })
+    expect(saved.ok(), await saved.text()).toBe(true)
+  }
 }
 
 export async function saveInstagramPostViaApi(

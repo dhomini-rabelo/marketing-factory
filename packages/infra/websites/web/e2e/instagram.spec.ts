@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test'
 import {
+  answerOpenInstagramQuestionsViaApi,
   createInstagramDemoProjectViaApi,
   findCompetitorIdViaApi,
   instagramCollectionsUrl,
@@ -185,8 +186,8 @@ test('deixa os cards no topo e baixos sem coleta, com a primeira parte e complet
   await expectPanelAboveBar(page, emptyBox, shortcuts)
   await expectStepsStacked(page)
 
-  const demo = await createInstagramDemoProjectViaApi(request)
-  await page.goto(`/projects/${demo.id}/channels/instagram`)
+  await answerOpenInstagramQuestionsViaApi(request, project.id, collectionId)
+  await page.goto(`/projects/${project.id}/channels/instagram`)
   for (const title of ['1 · Ler com a sua conta', '2 · Assistir e analisar']) {
     await expect(findStep(page, title).getByText('Feito', { exact: true })).toBeVisible()
   }
