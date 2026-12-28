@@ -644,6 +644,33 @@ describe('asking again for a list that failed on the LinkedIn page', () => {
     expect(toggle).toHaveAttribute('aria-expanded', 'true')
   })
 
+  it('does not report a failure while a competitor collected after the recovery loads', async () => {
+    const listReplies = [failure, { body: { competitors: [] } }, { body: { competitors: [summary] } }]
+    const detailReply = holdReply({ body: buildCompetitorData() })
+    const { user, queryClient, requestsTo } = renderPage({
+      [channelRoute]: notCollected,
+      ...material,
+      [linkedinListRoute]: () => listReplies.shift()!,
+      [linkedinDetailRoute]: detailReply.handler,
+    })
+    await user.click(await screen.findByRole('button', { name: 'Tentar de novo' }))
+    await screen.findByText(EMPTY_SENTENCE)
+    await waitFor(() => expect(queryClient.isFetching()).toBe(0))
+
+    await regainWindowFocus()
+    await waitFor(() =>
+      expect(requestsTo('GET', API_ROUTES.linkedinCompetitors.detail(PROJECT_ID, COMPETITOR_NAME))).toHaveLength(1),
+    )
+    await act(letQueriesRender)
+
+    expect(screen.queryByText(channelErrorSentence)).not.toBeInTheDocument()
+    expect(queryLoadingPage()).toBeInTheDocument()
+
+    detailReply.release()
+
+    expect(await screen.findByRole('navigation', { name: COMPETITOR_TABS_NAME })).toBeInTheDocument()
+  })
+
   it.each(failedLists)('offers to try again once more when the new attempt for the $list also fails', async ({ route }) => {
     const secondReply = holdSecondReply(failure)
     const { user } = renderPage({ [channelRoute]: notCollected, ...savedCollection, ...material, [route]: secondReply.handler })
