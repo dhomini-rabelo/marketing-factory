@@ -45,7 +45,7 @@ const itemFields = {
   collectedAt: day.nullable(),
 }
 
-const itemSchema = z.discriminatedUnion('kind', [
+export const researchMaterialItemSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     ...itemFields,
     kind: z.literal(ResearchMaterialKind.TRANSCRIPT),
@@ -68,7 +68,7 @@ export const researchMaterialsParamsSchema = z.object({ id: z.string(), research
 export const researchMaterialParamsSchema = researchMaterialsParamsSchema.extend({ materialId: z.string() })
 
 export const researchMaterialsBodySchema = z.strictObject({
-  items: listOf(itemSchema, MAXIMUM_BATCH_ITEMS),
+  items: listOf(researchMaterialItemSchema, MAXIMUM_BATCH_ITEMS),
 })
 
 export const researchMaterialsQuerySchema = z.object({

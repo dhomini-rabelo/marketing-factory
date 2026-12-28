@@ -1,0 +1,33 @@
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { z } from 'zod'
+import { ImportRefusal } from './utils/import-refusal'
+
+function manifestSchema(directory: string) {
+  const file = z
+    .string()
+    .min(1)
+    .transform((path) => resolve(directory, path))
+    .refine((path) => existsSync(path), 'arquivo não encontrado')
+
+  return z
+    .strictObject({
+      youtube: z.strictObject({ collection: file, commentsWithoutQuote: file }).optional(),
+    })
+    .refine((manifest) => Object.values(manifest).some(Boolean), 'nenhuma origem informada')
+}
+
+export type Manifest = z.infer<ReturnType<typeof manifestSchema>>
+
+export function readManifest(path: string): Manifest {
+  const content: unknown = JSON.parse(readFileSync(path, 'utf8'))
+  const manifest = manifestSchema(dirname(resolve(path))).safeParse(content)
+
+  if (!manifest.success) {
+    const problems = manifest.error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`)
+
+    throw new ImportRefusal(`Manifesto inválido. ${problems.join('; ')}`)
+  }
+
+  return manifest.data
+}

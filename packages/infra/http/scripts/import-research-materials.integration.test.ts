@@ -1,0 +1,316 @@
+import { execFile } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { copyFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
+import { promisify } from 'node:util'
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { openDatabase } from '@infra/db'
+import type { ProjectHttp } from '@infra/http/presenters/project-presenter'
+import { createTestApp } from '@infra/http/__tests__/utils/create-test-app'
+import { sendJson } from '@infra/http/__tests__/utils/http-client'
+import { createResearchSource, type FixtureMaterial } from './fixtures/youtube-research-source'
+import { buildResearchDocument } from './youtube-research/build-research-document'
+import { EXAMPLE_COLLECTION_DIRECTORY } from './youtube-research/curated-data'
+
+const run = promisify(execFile)
+const PACKAGE_ROOT = join(__dirname, '..')
+const TSX_BIN = join(PACKAGE_ROOT, 'node_modules', '.bin', 'tsx')
+
+const CLASSIFIED_VIDEO = 'classified1'
+const LISTED_VIDEO = 'listed00001'
+const STORED_VIDEO = 'stored00001'
+const KEPT_TEXT = 'o forno novo assa por igual'
+const NAMED_TEXT = '@alguem olha isso'
+const CURATED_TEXT = 'o padeiro daquela esquina'
+const FIXTURE_SECRETS = [
+  CLASSIFIED_VIDEO,
+  LISTED_VIDEO,
+  KEPT_TEXT,
+  NAMED_TEXT,
+  CURATED_TEXT,
+  'Receita inventada',
+  'UC-invented',
+]
+
+const comment = (position: number, text: string) => ({
+  video_id: LISTED_VIDEO,
+  'n': position,
+  texto: text,
+  likes: 1,
+  eh_resposta: 0,
+})
+
+const transcript = {
+  video_id: LISTED_VIDEO,
+  status: 'ok',
+  idioma: 'pt',
+  origem: 'auto',
+  segmentos: JSON.stringify([[0, 'Bom dia']]),
+}
+
+function makeMaterial(overrides: FixtureMaterial = {}): FixtureMaterial {
+  return {
+    videos_do_canal: [
+      { canal_id: 'UC-invented', video_id: LISTED_VIDEO, titulo: 'Receita inventada' },
+      { canal_id: 'UC-invented', video_id: STORED_VIDEO, titulo: 'Receita guardada' },
+    ],
+    canais: [{ chave: '@inventado', canal_id: 'UC-invented', nome: 'Canal inventado' }],
+    buscas: [{ id: 2, termo: 'assar pão', idioma: 'pt', n_resultados: 1, em: '2030-05-10 09:00:00' }],
+    resultados_busca: [{ busca_id: 2, posicao: 1, tipo: 'video', video_id: LISTED_VIDEO }],
+    transcricoes: [transcript],
+    comentarios: [comment(1, KEPT_TEXT), comment(2, NAMED_TEXT), comment(3, CURATED_TEXT)],
+    ...overrides,
+  }
+}
+
+type Row = Record<string, string | number>
+
+function query(path: string, sql: string) {
+  const database = new DatabaseSync(path)
+  const rows = database.prepare(sql).all() as Row[]
+
+  database.close()
+
+  return rows
+}
+
+function countByTable(path: string) {
+  const tables = query(path, "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+
+  return Object.fromEntries(
+    tables.map(({ name }) => [name, query(path, `SELECT COUNT(*) AS total FROM ${name}`)[0].total]),
+  )
+}
+
+function hashOf(path: string) {
+  return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+describe('import-research-materials script', () => {
+  let seedDirectory: string
+  let projectId: string
+  let directory: string
+  let databasePath: string
+  let backupPath: string
+  let manifestPath: string
+
+  beforeAll(async () => {
+    const app = await createTestApp()
+    seedDirectory = mkdtempSync(join(tmpdir(), 'import-materials-seed-'))
+    const sourcePath = join(seedDirectory, 'research.sqlite')
+    createResearchSource(sourcePath, [
+      { videoId: CLASSIFIED_VIDEO, position: 1, text: 'Quanto custa?', likes: 1 },
+    ])
+    const project = await sendJson<ProjectHttp>({
+      baseUrl: app.baseUrl,
+      method: 'POST',
+      path: '/projects',
+      body: { name: 'Demo', platform: 'web', phase: 'no_customers', description: 'Projeto de demonstração' },
+    })
+    projectId = project.body.id
+    const document = buildResearchDocument(sourcePath, EXAMPLE_COLLECTION_DIRECTORY)
+    const saved = await sendJson({
+      baseUrl: app.baseUrl,
+      method: 'PUT',
+      path: `/projects/${projectId}/youtube-research`,
+      body: { ...document, videos: [...document.videos, { ...document.videos[0], id: STORED_VIDEO }] },
+    })
+    expect(saved.status).toBeLessThan(300)
+    app.database.prepare('VACUUM INTO ?').run(join(seedDirectory, 'database.sqlite'))
+    await app.dispose()
+  })
+
+  afterAll(() => {
+    rmSync(seedDirectory, { recursive: true, force: true })
+  })
+
+  beforeEach(() => {
+    directory = mkdtempSync(join(tmpdir(), 'import-materials-'))
+    databasePath = join(directory, 'database.sqlite')
+    backupPath = join(directory, 'backup.sqlite')
+    manifestPath = join(directory, 'manifest.json')
+    copyFileSync(join(seedDirectory, 'database.sqlite'), databasePath)
+    openDatabase(databasePath).close()
+    writeOrigins()
+  })
+
+  afterEach(() => {
+    rmSync(directory, { recursive: true, force: true })
+  })
+
+  function writeOrigins(
+    material = makeMaterial(),
+    youtube: Record<string, string> = {
+      collection: 'collection.sqlite',
+      commentsWithoutQuote: 'curated.json',
+    },
+  ) {
+    const collectionPath = join(directory, 'collection.sqlite')
+    rmSync(collectionPath, { force: true })
+    createResearchSource(
+      collectionPath,
+      [{ videoId: CLASSIFIED_VIDEO, position: 1, text: 'Quanto custa?', likes: 1 }],
+      undefined,
+      material,
+    )
+    writeFileSync(join(directory, 'curated.json'), JSON.stringify([{ videoId: LISTED_VIDEO, 'n': 3 }]))
+    writeFileSync(manifestPath, JSON.stringify({ youtube }))
+  }
+
+  async function importMaterials(...flags: string[]) {
+    const args = ['scripts/import-research-materials.ts', databasePath, projectId, manifestPath, ...flags]
+
+    try {
+      const { stdout, stderr } = await run(TSX_BIN, args, { cwd: PACKAGE_ROOT })
+
+      return { failed: false, output: stdout + stderr }
+    } catch (error) {
+      const { stdout, stderr } = error as { stdout: string; stderr: string }
+
+      return { failed: true, output: stdout + stderr }
+    }
+  }
+
+  function write() {
+    return importMaterials('--gravar', '--backup', backupPath)
+  }
+
+  function materials() {
+    return query(databasePath, 'SELECT * FROM research_materials ORDER BY kind, item_key')
+  }
+
+  function expectNoSecrets(output: string) {
+    for (const secret of FIXTURE_SECRETS) {
+      expect(output).not.toContain(secret)
+    }
+  }
+
+  it('rehearses on a copy and leaves the database as it was', async () => {
+    const hash = hashOf(databasePath)
+    const tables = countByTable(databasePath)
+
+    const { failed, output } = await importMaterials()
+
+    expect(failed).toBe(false)
+    expect(output).toContain('Ensaio')
+    expect(output).toContain('youtube/transcript: 1 novos, 0 já estavam')
+    expect(output).toContain('youtube/comments: 1 novos, 0 já estavam')
+    expect(output).toContain('youtube: 2 retidos')
+    expectNoSecrets(output)
+    expect(hashOf(databasePath)).toBe(hash)
+    expect(countByTable(databasePath)).toEqual(tables)
+  })
+
+  it('writes after a backup, adds nothing the second time and keeps the other tables', async () => {
+    const tables = countByTable(databasePath)
+
+    const first = await write()
+
+    const rows = materials()
+    expect(first.failed).toBe(false)
+    expectNoSecrets(first.output)
+    expect(rows.length).toBeGreaterThan(0)
+    expect(first.output).toContain(`Total: ${rows.length} novos, 0 já estavam`)
+    expect(countByTable(databasePath)).toEqual({ ...tables, research_materials: rows.length })
+    expect(countByTable(backupPath)).toEqual(tables)
+
+    backupPath = join(directory, 'second-backup.sqlite')
+    const second = await write()
+
+    expect(second.output).toContain(`Total: 0 novos, ${rows.length} já estavam`)
+    expect(materials()).toEqual(rows)
+  })
+
+  it('compares the videos with the document saved in the database', async () => {
+    await write()
+
+    const videos = materials()
+      .filter((row) => row.kind === 'video')
+      .map((row) => row.item_key)
+
+    expect(videos).toContain(LISTED_VIDEO)
+    expect(videos).not.toContain(STORED_VIDEO)
+  })
+
+  it('undoes the whole import when a saved item has another content', async () => {
+    await write()
+    const transcriptId = materials().find((row) => row.kind === 'transcript')?.id as string
+    query(databasePath, `UPDATE research_materials SET title = 'Outro' WHERE id = '${transcriptId}'`)
+    query(databasePath, "DELETE FROM research_materials WHERE kind = 'comments'")
+    const rows = materials()
+    backupPath = join(directory, 'second-backup.sqlite')
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain(`youtube/transcript/${transcriptId}`)
+    expect(output).toContain('desfeita')
+    expectNoSecrets(output)
+    expect(materials()).toEqual(rows)
+  })
+
+  it('refuses a backup path that already exists', async () => {
+    writeFileSync(backupPath, '')
+    const hash = hashOf(databasePath)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('backup')
+    expect(hashOf(databasePath)).toBe(hash)
+    expect(hashOf(backupPath)).toBe(createHash('sha256').digest('hex'))
+  })
+
+  it.each([
+    ['to write without a backup', ['--gravar']],
+    ['a backup without writing', ['--backup', 'unused.sqlite']],
+  ])('refuses %s', async (_, flags) => {
+    const hash = hashOf(databasePath)
+
+    const { failed, output } = await importMaterials(...flags)
+
+    expect(failed).toBe(true)
+    expect(output).toContain('--gravar')
+    expect(hashOf(databasePath)).toBe(hash)
+  })
+
+  it.each([
+    ['without the curated list', { collection: 'collection.sqlite' }],
+    ['with a curated list that does not exist', { collection: 'collection.sqlite', commentsWithoutQuote: 'x' }],
+  ])('refuses a YouTube manifest %s', async (_, youtube: Record<string, string>) => {
+    writeOrigins(makeMaterial(), youtube)
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('commentsWithoutQuote')
+    expect(existsSync(backupPath)).toBe(false)
+    expect(materials()).toEqual([])
+  })
+
+  it('stops on a repeated key, telling the kind and how many without the key', async () => {
+    writeOrigins(makeMaterial({ transcricoes: [transcript, { ...transcript, idioma: 'en' }] }))
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('youtube/transcript: 1')
+    expectNoSecrets(output)
+    expect(materials()).toEqual([])
+  })
+
+  it('stops on an item above the limits of the route, without its content', async () => {
+    const long = comment(1, `${KEPT_TEXT} ${'a'.repeat(20000)}`)
+    writeOrigins(makeMaterial({ comentarios: [long] }))
+
+    const { failed, output } = await write()
+
+    expect(failed).toBe(true)
+    expect(output).toContain('youtube/comments: 1')
+    expectNoSecrets(output)
+    expect(output.length).toBeLessThan(2000)
+    expect(materials()).toEqual([])
+  })
+})

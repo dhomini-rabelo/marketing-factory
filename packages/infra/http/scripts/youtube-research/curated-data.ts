@@ -57,8 +57,14 @@ export function hasCommentsWithoutQuote(directory: string) {
   return existsSync(join(directory, COMMENTS_WITHOUT_QUOTE_FILE))
 }
 
-export function readCommentsWithoutQuote(directory: string) {
-  const keys = readOptionalData<CommentKey[]>(directory, COMMENTS_WITHOUT_QUOTE_FILE, [])
-
+function toCommentKeys(keys: CommentKey[]) {
   return new Set(keys.map((key) => commentKey(key.videoId, key.n)))
+}
+
+export function readCommentsWithoutQuote(directory: string) {
+  return toCommentKeys(readOptionalData<CommentKey[]>(directory, COMMENTS_WITHOUT_QUOTE_FILE, []))
+}
+
+export function readCommentsWithoutQuoteFile(path: string) {
+  return toCommentKeys(JSON.parse(readFileSync(path, 'utf8')) as CommentKey[])
 }
