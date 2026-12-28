@@ -6,7 +6,15 @@ import {
   saveChannelViaApi,
   saveCompetitorsViaApi,
 } from '@e2e/helpers/project-api'
-import { expectPromptCopied, expectResearchLocked, findStep, PROMPT_PANEL_TITLE } from '@e2e/helpers/research-panel'
+import {
+  expectPromptCopied,
+  expectResearchLocked,
+  expectStepsStacked,
+  findResearchPanel,
+  findStep,
+  measureResearchPanel,
+  PROMPT_PANEL_TITLE,
+} from '@e2e/helpers/research-panel'
 import { uniqueName } from '@e2e/helpers/unique-name'
 import {
   BAKERY_COMPETITOR_NAMES,
@@ -27,8 +35,8 @@ import { CHAPTERS } from '../src/pages/youtube/utils/chapters'
 const INITIAL_RATIONALE = 'Motivo inventado da nota do canal de vídeos'
 const CHECKED_WIDTHS = [768, 1024]
 const VIEWPORT_HEIGHT = 900
-const COLLECTION_STEP = 'Passo 1 · Coletar no YouTube'
-const ANALYSIS_STEP = 'Passo 2 · Analisar e gravar'
+const COLLECTION_STEP = '1 · Coletar'
+const ANALYSIS_STEP = '2 · Analisar'
 
 test.describe('pesquisa avançada do canal YouTube', () => {
   test('sai do estado vazio e mostra os sete capítulos, os temas, as evidências, o concorrente e a lista completa', async ({
@@ -240,6 +248,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
     const collectionCopy = { step: collectionStep, copyLabel: 'Copiar prompt da coleta', promptLabel: 'Prompt da coleta' }
     const analysisCopy = { step: analysisStep, copyLabel: 'Copiar prompt da análise', promptLabel: 'Prompt da análise' }
     const chapterNav = page.getByRole('navigation', { name: 'Capítulos da pesquisa' })
+    let emptyPanelBox: PanelBox
 
     await page.goto(`/projects/${project.id}/channels/youtube/pesquisa-avancada`)
 
@@ -266,6 +275,7 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(analysisStep.getByRole('button')).toHaveCount(0)
       await expect(chapterNav).toHaveCount(0)
       await expectPromptCopied(page, collectionCopy, promptParts)
+      emptyPanelBox = await measureInPlace(page)
     })
 
     await test.step('parcial: a coleta parada mostra o motivo e libera a análise', async () => {
@@ -277,6 +287,16 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(analysisStep).toHaveAttribute('data-estado', 'not-done')
       await expect(analysisStep).toContainText('Próximo passo')
       await expectPromptCopied(page, analysisCopy, promptParts)
+      await page.reload()
+      await measureInPlace(page, emptyPanelBox)
+    })
+
+    await test.step('bloqueada pelo YouTube: o motivo fica à vista e os cards não saem do lugar', async () => {
+      await saveYoutubeCollectionViaApi(request, project.id, 'blocked')
+      await page.reload()
+
+      await expect(collectionStep.getByText(/^Não tente de novo para contornar/)).toBeVisible()
+      await measureInPlace(page, emptyPanelBox)
     })
 
     await test.step('completa: os dois passos feitos e a conclusão leva ao capítulo', async () => {
@@ -289,6 +309,11 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(chapterNav.getByRole('button', { name: CHAPTERS.topics.label, exact: true })).toHaveCount(0)
       await expectPromptCopied(page, collectionCopy, promptParts)
       await expectPromptCopied(page, analysisCopy, promptParts)
+
+      await page.reload()
+      const fullPanelBox = await measureInPlace(page, emptyPanelBox)
+      const chapterNavBox = await chapterNav.boundingBox()
+      expect(fullPanelBox.y + fullPanelBox.height).toBeLessThanOrEqual(chapterNavBox!.y)
 
       const [conclusion] = BAKERY_YOUTUBE_RESEARCH.chapters.summary.conclusions
       const { label } = CHAPTERS[conclusion!.evidences[0]!.chapterId]
@@ -306,8 +331,25 @@ test.describe('pesquisa avançada do canal YouTube', () => {
       await expect(detail.locator('[data-numero="Últimos 90 dias"]')).toContainText('não medido')
       await expect(detail).toContainText('Canal não coletado: não há vídeos lidos dele.')
     })
+
+    await test.step('tela estreita: os dois cards empilham sem rolagem lateral', async () => {
+      await page.reload()
+      await expect(findResearchPanel(page)).toBeVisible()
+      await expectStepsStacked(page)
+    })
   })
 })
+
+type PanelBox = Awaited<ReturnType<typeof measureResearchPanel>>
+
+async function measureInPlace(page: Page, referenceBox?: PanelBox) {
+  const viewport = page.viewportSize()!
+  const box = await measureResearchPanel(page)
+  if (referenceBox) expect(Math.abs(box.y - referenceBox.y)).toBeLessThanOrEqual(1)
+  await page.setViewportSize(viewport)
+
+  return box
+}
 
 function findChapter(page: Page, label: string): Locator {
   return page.getByRole('region', { name: label, exact: true })

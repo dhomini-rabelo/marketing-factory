@@ -38,3 +38,33 @@ export async function expectPromptCopied(page: Page, input: CopyPromptInput, exp
   for (const part of expectedParts) expect(promptText).toContain(part)
   expect(promptText).not.toContain('Cally')
 }
+
+const MAX_PANEL_HEIGHT = 225
+
+export async function measureResearchPanel(page: Page) {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await expect(findResearchPanel(page).getByRole('group').first()).toBeVisible()
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    window.scrollTo(0, 0)
+  })
+  const box = await findResearchPanel(page).boundingBox()
+  expect(box!.height).toBeLessThanOrEqual(MAX_PANEL_HEIGHT)
+
+  return box!
+}
+
+export async function expectStepsStacked(page: Page) {
+  await page.setViewportSize({ width: 600, height: 900 })
+  const panel = findResearchPanel(page)
+  const steps = panel.getByRole('group').filter({ has: page.getByRole('heading', { level: 3 }) })
+  const firstBox = await steps.first().boundingBox()
+  const lastBox = await steps.last().boundingBox()
+  expect(lastBox!.y).toBeGreaterThanOrEqual(firstBox!.y + firstBox!.height)
+
+  const measureOverflow = () => panel.evaluate((element) => element.scrollWidth - element.clientWidth)
+  expect(await measureOverflow()).toBe(0)
+  await panel.getByText('Ver prompt', { exact: true }).first().click()
+  await expect(panel.locator('details').first()).toHaveAttribute('open', '')
+  expect(await measureOverflow()).toBe(0)
+}

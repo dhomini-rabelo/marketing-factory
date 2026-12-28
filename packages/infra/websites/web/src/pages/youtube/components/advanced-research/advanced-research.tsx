@@ -4,6 +4,7 @@ import { AdvancedResearchEmpty } from '@/pages/youtube/components/advanced-resea
 import { AdvancedResearchError } from '@/pages/youtube/components/advanced-research/advanced-research-error'
 import { AdvancedResearchLoading } from '@/pages/youtube/components/advanced-research/advanced-research-loading'
 import { ResearchChapters } from '@/pages/youtube/components/advanced-research/research-chapters'
+import { YoutubeResearchPromptPanel } from '@/pages/youtube/components/advanced-research/research-prompts/youtube-research-prompt-panel'
 
 const RESEARCH_NOT_FOUND_CODE = 'YOUTUBE_RESEARCH_NOT_FOUND'
 
@@ -17,10 +18,17 @@ export function AdvancedResearch({ projectId }: AdvancedResearchProps) {
   if (state.isLoading) return <AdvancedResearchLoading />
 
   const isNotCollected = state.error instanceof ApiError && state.error.code === RESEARCH_NOT_FOUND_CODE
-  if (isNotCollected) return <AdvancedResearchEmpty />
-  if (state.data?.chapters) return <ResearchChapters research={state.data} />
-  if (state.isError) return <AdvancedResearchError onRetry={() => actions.refetch()} />
-  if (!state.data) return <AdvancedResearchLoading />
+  const research = !isNotCollected && state.data?.chapters ? state.data : null
 
-  return <AdvancedResearchEmpty />
+  if (!research && !isNotCollected) {
+    if (state.isError) return <AdvancedResearchError onRetry={() => actions.refetch()} />
+    if (!state.data) return <AdvancedResearchLoading />
+  }
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 break-words">
+      <YoutubeResearchPromptPanel research={research} />
+      {research ? <ResearchChapters research={research} /> : <AdvancedResearchEmpty />}
+    </div>
+  )
 }

@@ -8,8 +8,8 @@ import type { MockRoutes } from '@/__tests__/utils/mock-api'
 import { STUDY_RESEARCH } from '@/pages/youtube/__tests__/utils/chapters-fixture'
 import { ADVANCED_PATH, renderYoutubePage } from '@/pages/youtube/__tests__/utils/render-youtube-page'
 
-const COLLECTION_STEP = 'Passo 1 · Coletar no YouTube'
-const ANALYSIS_STEP = 'Passo 2 · Analisar e gravar'
+const COLLECTION_STEP = '1 · Coletar'
+const ANALYSIS_STEP = '2 · Analisar'
 const COPY_COLLECTION = 'Copiar prompt da coleta'
 const COPY_ANALYSIS = 'Copiar prompt da análise'
 const TERMS_WARNING = /contraria os termos de uso do YouTube/
@@ -79,6 +79,14 @@ async function findSteps() {
   const analysisStep = screen.getByRole('group', { name: ANALYSIS_STEP })
 
   return { collectionStep, analysisStep }
+}
+
+function findPanel() {
+  return screen.findByRole('region', { name: 'Status da pesquisa e próximo passo' })
+}
+
+function isBefore(first: Node, second: Node) {
+  return Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING)
 }
 
 describe('YouTube research prompts', () => {
@@ -166,6 +174,41 @@ describe('YouTube research prompts', () => {
     expect(collectionStep).toHaveTextContent('não tem coleta registrada neste app')
     expect(analysisStep).not.toHaveAttribute('data-estado', 'blocked')
     expect(within(analysisStep).queryByRole('button')).not.toBeInTheDocument()
+  })
+
+  it('keeps the cards above the chapter navigation once there is a research', async () => {
+    renderTab({ research: STUDY_RESEARCH, collection: buildCollection() })
+    const panel = await findPanel()
+
+    expect(isBefore(panel, screen.getByRole('navigation', { name: 'Capítulos da pesquisa' }))).toBe(true)
+  })
+
+  it('keeps the cards above the empty message while there is no research', async () => {
+    renderTab()
+    const panel = await findPanel()
+
+    expect(isBefore(panel, screen.getByText(/Nenhuma pesquisa do YouTube gravada/))).toBe(true)
+  })
+
+  it('shows the reason of a blocked collection in the open, before the button', async () => {
+    renderTab({ collection: buildCollection({ status: 'blocked', stopReason: 'limite de buscas.' }) })
+    const { collectionStep } = await findSteps()
+
+    const warning = within(collectionStep).getByText(/^Não tente de novo para contornar/)
+    expect(warning).toBeVisible()
+    expect(warning).toHaveTextContent('O YouTube bloqueou a coleta: limite de buscas.')
+    expect(isBefore(warning, within(collectionStep).getByRole('button', { name: COPY_COLLECTION }))).toBe(true)
+  })
+
+  it('keeps the reason of a partial collection inside "Ver prompt"', async () => {
+    const { user } = renderTab({ collection: buildCollection({ status: 'partial', stopReason: 'limite de buscas' }) })
+    const { collectionStep } = await findSteps()
+    const reason = within(collectionStep).getByText(/A coleta parou antes do fim/)
+    expect(reason).not.toBeVisible()
+
+    await user.click(within(collectionStep).getByText('Ver prompt'))
+
+    expect(reason).toBeVisible()
   })
 
   it('offers no prompt while the collection cannot be read, and recovers on retry', async () => {
