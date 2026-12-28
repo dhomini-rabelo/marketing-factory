@@ -77,6 +77,7 @@ function expectDoneStep(step: HTMLElement) {
   expect(step).toHaveAttribute('data-estado', 'done')
   expect(within(step).queryByText('Próximo passo')).not.toBeInTheDocument()
   expect(within(step).queryByText(NEW_ROUND_NOTE)).not.toBeInTheDocument()
+  expect(within(step).getByRole('button', { name: 'Copiar prompt' })).toHaveClass('bg-ink')
 }
 
 afterEach(() => {
@@ -91,6 +92,7 @@ describe('SeoRoundHeader', () => {
     expectDoneStep(step)
 
     const tabs = await screen.findByRole('navigation', { name: 'Visão geral ou um concorrente' })
+    expect(screen.getByRole('heading', { name: 'Rodada da pesquisa', level: 2 })).toBeInTheDocument()
     expect((await findPanel()).compareDocumentPosition(tabs)).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
     const bar = document.querySelector<HTMLElement>('[data-secao="barra"]')!
     expect(within(bar).queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
@@ -106,6 +108,7 @@ describe('SeoRoundHeader', () => {
     expect(step).toHaveAttribute('data-estado', 'partial')
     expect(within(step).queryByText('Próximo passo')).not.toBeInTheDocument()
     expect(within(step).getByText(NEW_ROUND_NOTE)).toBeInTheDocument()
+    expect(within(step).getByRole('button', { name: 'Copiar prompt' })).toHaveClass('bg-ink')
 
     await user.click(within(step).getByRole('button', { name: 'Copiar prompt' }))
 
@@ -133,7 +136,7 @@ describe('SeoRoundHeader', () => {
   it('follows the last round in the card while an older round is open', async () => {
     const olderSummary: SeoRoundSummary = { ...summary, isLatest: false }
     const latestSummary: SeoRoundSummary = { ...partialSummary, id: 'r2', number: 2 }
-    renderPage(
+    const api = renderPage(
       buildRound(),
       [olderSummary, latestSummary],
       { [`GET ${API_ROUTES.seo.round(PROJECT_ID, 'r1')}`]: { body: buildRound() } },
@@ -142,6 +145,7 @@ describe('SeoRoundHeader', () => {
 
     expect(await screen.findByText('53 páginas lidas')).toBeInTheDocument()
     expect(await findStep()).toHaveAttribute('data-estado', 'partial')
+    expect(api.requestsTo('GET', API_ROUTES.seo.round(PROJECT_ID, 'r1'))).toHaveLength(1)
   })
 
   it('keeps the card while the open round is loading', async () => {

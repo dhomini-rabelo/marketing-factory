@@ -53,7 +53,7 @@ describe('SeoPage research start, without a round', () => {
       expect(step).toHaveAttribute('data-estado', 'not-done')
       expect(within(step).getByText('Próximo passo')).toBeInTheDocument()
       expect(within(step).getByText('Cole no Claude Code.')).toBeInTheDocument()
-      expect(within(step).getByRole('button', { name: 'Copiar prompt' })).toBeInTheDocument()
+      expect(within(step).getByRole('button', { name: 'Copiar prompt' })).toHaveClass('bg-brand')
       expect(screen.getByRole('region', { name: PANEL_TITLE }).compareDocumentPosition(bar)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
       )
@@ -177,6 +177,19 @@ describe('SeoPage research start, hidden', () => {
 
     expect(queryPanel()).not.toBeInTheDocument()
     expect(screen.queryByText('ainda sem rodada')).not.toBeInTheDocument()
+  })
+
+  it('is absent from the advanced research tab when the rounds request fails', async () => {
+    const api = renderSeoTab({
+      tab: 'pesquisa-avancada',
+      routes: { [roundsRoute]: { status: 500, body: { error: { code: 'INTERNAL', message: 'Falhou' } } } },
+    })
+
+    await waitFor(() => expect(api.requestsTo('GET', API_ROUTES.seo.rounds(PROJECT_ID))).toHaveLength(1))
+    await waitFor(() => expect(api.queryClient.isFetching()).toBe(0))
+
+    expect(queryPanel()).not.toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Rodada da pesquisa' })).not.toBeInTheDocument()
   })
 
   it('does not flash the locked prompt while the competitors are still loading', async () => {

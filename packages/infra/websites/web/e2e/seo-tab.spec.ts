@@ -137,7 +137,7 @@ test.describe('aba SEO e navegação do projeto', () => {
       await expect(page.getByRole('button', { name: 'Visão geral' })).toHaveCount(0)
 
       await openSeoTab(page, 'Pesquisa avançada')
-      await expect(main.getByRole('heading', { level: 2 })).toHaveText([TAB_HEADINGS[6], PROMPT_PANEL_TITLE])
+      await expect(main.getByRole('heading', { level: 2 })).toHaveText([TAB_HEADINGS[6], PROMPT_PANEL_TITLE, 'Rodada da pesquisa'])
       await expect(
         page
           .getByRole('region', { name: 'Pesquisa avançada', exact: true })

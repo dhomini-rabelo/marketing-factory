@@ -17,6 +17,7 @@ export function AdvancedResearchBlock() {
       description="Rodada de SEO por concorrente: conteúdo investigado, comparativos e amostra. Escolha a visão geral ou um concorrente."
     >
       {hasRounds && <SeoCollectPanel />}
+      {hasRounds && <h2 className="sr-only">Rodada da pesquisa</h2>}
       <SeoTabProvider>
         <SeoContent />
       </SeoTabProvider>
