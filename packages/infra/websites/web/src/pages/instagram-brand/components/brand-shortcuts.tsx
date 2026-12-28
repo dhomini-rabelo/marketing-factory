@@ -1,4 +1,4 @@
-import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { BRAND_SHEET_SECTIONS } from '@/pages/instagram-brand/utils/brand-sheet-sections'
 
 export function BrandShortcuts() {

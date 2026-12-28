@@ -1,8 +1,9 @@
 import type { TiktokRoundSummary } from '@/api/models/tiktok'
+import { RoundSelect } from '@/layout/components/research/round-select'
 import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { useTiktokRoundId } from '@/pages/channel/tiktok/hooks/use-tiktok-round-id'
+import { buildTiktokRoundOptions } from '@/pages/channel/tiktok/utils/build-tiktok-round-options'
 import { selectTiktokRoundId } from '@/pages/channel/tiktok/utils/round-selection'
-import { formatCalendarDay } from '@/pages/project/utils/format-date'
 
 const COVERAGE_ID = 'coleta'
 
@@ -13,23 +14,11 @@ export function RoundSwitch({ rounds }: { rounds: TiktokRoundSummary[] }) {
 
   return (
     <>
-      <select
-        aria-label="Rodada"
-        value={selected?.id ?? ''}
-        className="rounded-1 border border-line bg-card px-1.5 py-1 font-semibold"
-        onChange={(event) => actions.setRoundId(event.target.value)}
-      >
-        {!selected && (
-          <option value="" disabled>
-            Escolha a rodada
-          </option>
-        )}
-        {rounds.map((round) => (
-          <option key={round.id} value={round.id}>
-            Rodada {formatCalendarDay(round.collectedAt)}
-          </option>
-        ))}
-      </select>
+      <RoundSelect
+        options={buildTiktokRoundOptions(rounds)}
+        selectedId={selected?.id ?? null}
+        onSelect={actions.setRoundId}
+      />
       {selected && (
         <button
           type="button"

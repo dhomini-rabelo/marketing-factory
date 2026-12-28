@@ -1,4 +1,5 @@
 import type { XRoundSummary } from '@/api/models/x'
+import { RoundSelect } from '@/layout/components/research/round-select'
 import { useXRound } from '@/pages/x/contexts/x-round-context'
 import { useXRoundId } from '@/pages/x/hooks/use-x-round-id'
 import { formatXDate } from '@/pages/x/utils/format-x-date'
@@ -22,17 +23,10 @@ export function XRoundPicker({ rounds }: XRoundPickerProps) {
   }
 
   return (
-    <select
-      aria-label="Rodada"
-      className="max-w-full rounded-2 bg-card px-2 py-1 text-[12.5px] font-semibold shadow-1"
-      value={summary.id}
-      onChange={(event) => actions.setRoundId(event.target.value)}
-    >
-      {sortXRounds(rounds).map((round) => (
-        <option key={round.id} value={round.id}>
-          {describeRound(round)}
-        </option>
-      ))}
-    </select>
+    <RoundSelect
+      options={sortXRounds(rounds).map((round) => ({ id: round.id, label: describeRound(round) }))}
+      selectedId={summary.id}
+      onSelect={actions.setRoundId}
+    />
   )
 }

@@ -12,8 +12,8 @@ export const LIBRARY_SECTION: ResearchSection = { id: 'acervo', label: 'Acervo' 
 export const SUMMARY_SECTION: ResearchSection = { id: 'resumo', label: 'Resumo' }
 
 export const RESEARCH_SECTIONS: ResearchSection[] = [
-  LIBRARY_SECTION,
   SUMMARY_SECTION,
+  LIBRARY_SECTION,
   ...RESEARCH_CHAPTERS,
 ]
 

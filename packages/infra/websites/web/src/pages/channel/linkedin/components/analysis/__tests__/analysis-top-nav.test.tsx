@@ -19,7 +19,7 @@ function mountParts(tops: Record<string, number>) {
     const element = document.createElement('div')
     element.id = id
     element.scrollIntoView = vi.fn()
-    element.getBoundingClientRect = () => ({ top }) as DOMRect
+    element.getBoundingClientRect = () => ({ top, height: 400 }) as DOMRect
     document.body.appendChild(element)
     return element
   })
@@ -28,7 +28,7 @@ function mountParts(tops: Record<string, number>) {
 function scrollTo(tops: Record<string, number>) {
   for (const [id, top] of Object.entries(tops)) {
     const element = document.getElementById(id) as HTMLElement
-    element.getBoundingClientRect = () => ({ top }) as DOMRect
+    element.getBoundingClientRect = () => ({ top, height: 400 }) as DOMRect
   }
   act(() => {
     window.dispatchEvent(new Event('scroll'))
@@ -39,7 +39,7 @@ function renderBar(overrides: StateOverrides) {
   render(<AnalysisTopNav analysis={buildResult(overrides)} />)
 }
 
-const NAVIGATION_NAME = 'Barra de navegação da análise'
+const NAVIGATION_NAME = 'Capítulos da pesquisa'
 
 describe('AnalysisTopNav', () => {
   beforeEach(() => {
@@ -90,5 +90,22 @@ describe('AnalysisTopNav', () => {
     await user.click(screen.getByRole('button', { name: 'Recomendação' }))
 
     expect(recommendation.scrollIntoView).toHaveBeenCalledWith({ behavior: 'smooth', block: 'start' })
+  })
+
+  it('moves the focus to the part when the item is clicked', async () => {
+    const user = userEvent.setup()
+    const [, , recommendation] = mountParts({ resumo: 0, 'entre-concorrentes': 800, recomendacao: 1600 })
+    renderBar({ data: buildAnalysis() })
+
+    await user.click(within(screen.getByRole('navigation', { name: NAVIGATION_NAME })).getByRole('button', { name: 'Recomendação' }))
+
+    expect(recommendation).toHaveFocus()
+  })
+
+  it('keeps no empty area beside the parts', () => {
+    renderBar({ data: buildAnalysis() })
+
+    const navigation = screen.getByRole('navigation', { name: NAVIGATION_NAME })
+    expect(navigation.parentElement?.querySelector('[data-secao="barra"]')).toBeNull()
   })
 })

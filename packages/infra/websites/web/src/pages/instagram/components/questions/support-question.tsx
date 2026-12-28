@@ -17,7 +17,7 @@ export function SupportQuestion({ question }: SupportQuestionProps) {
     <li
       id={`pergunta-${question.id}`}
       tabIndex={-1}
-      className="flex scroll-mt-16 flex-wrap items-center gap-2 rounded-3 bg-card px-3.5 py-2.5 shadow-1"
+      className="flex scroll-mt-16 max-xl:scroll-mt-24 flex-wrap items-center gap-2 rounded-3 bg-card px-3.5 py-2.5 shadow-1"
     >
       <span className="font-brand text-[14px] font-extrabold text-brand">{question.id}</span>
       <span className="min-w-0 flex-1 text-[13.5px] font-semibold">{question.question}</span>

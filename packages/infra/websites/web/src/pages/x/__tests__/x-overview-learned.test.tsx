@@ -47,6 +47,12 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
 })
 
+function getSummaryChapter() {
+  const chapter = screen.getAllByRole('region', { name: 'Resumo' })[0]!
+  expect(chapter).toHaveAttribute('id', 'x-visao-geral')
+  return chapter
+}
+
 describe('X overview: conclusions', () => {
   it('shows six numbered conclusions and keeps the others one click away', async () => {
     const titles = ['Abertura', 'A', 'B', 'C', 'D', 'E', 'F', 'G']
@@ -66,7 +72,7 @@ describe('X overview: conclusions', () => {
 
   it('does not repeat the conclusion that already answers at the top of the chapter', async () => {
     const section = await renderSynthesis({ conclusions: ['A', 'B'].map(buildConclusion) })
-    const overview = screen.getByRole('region', { name: 'Visão geral' })
+    const overview = getSummaryChapter()
 
     expect(within(overview).getAllByText('A')).toHaveLength(1)
     expect(within(overview).getAllByText('Apoio de A')).toHaveLength(1)
@@ -90,7 +96,7 @@ describe('X overview: conclusions', () => {
     const scrollIntoView = vi.fn()
     Element.prototype.scrollIntoView = scrollIntoView
     const section = await renderSynthesis({ conclusions: [buildConclusion('A')] })
-    const overview = screen.getByRole('region', { name: 'Visão geral' })
+    const overview = getSummaryChapter()
 
     expect(within(section).queryByRole('article')).not.toBeInTheDocument()
     expect(section).toHaveTextContent('A única conclusão da síntese está no alto do capítulo.')
@@ -104,7 +110,7 @@ describe('X overview: conclusions', () => {
   it('says each claim of a company once, with its proofs, while there is no synthesis', async () => {
     const summary = ['Frase um', 'Frase dois'].map(buildSummaryItem)
     const section = await renderSynthesis(null, buildCompetitor({ summary }))
-    const overview = screen.getByRole('region', { name: 'Visão geral' })
+    const overview = getSummaryChapter()
 
     expect(within(overview).getAllByText('Frase um')).toHaveLength(1)
     await userEvent.click(within(overview).getByText('Ver os posts e as frases'))

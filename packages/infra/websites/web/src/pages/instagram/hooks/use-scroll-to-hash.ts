@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router'
-import { scrollToSection } from '@/pages/instagram/utils/scroll-to-section'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 
 export function useScrollToHash() {
   const { hash } = useLocation()

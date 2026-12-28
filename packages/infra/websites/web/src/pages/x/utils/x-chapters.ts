@@ -14,7 +14,7 @@ export type XChapterId =
 export type XChapterLink = ResearchChapterLink & { question: string }
 
 export const X_CHAPTERS: Record<XChapterId, XChapterLink> = {
-  overview: { anchor: 'x-visao-geral', label: 'Visão geral', question: 'O que o X mostra sobre este mercado?' },
+  overview: { anchor: 'x-visao-geral', label: 'Resumo', question: 'O que o X mostra sobre este mercado?' },
   mentions: {
     anchor: 'x-o-que-falam',
     label: 'O que falam',

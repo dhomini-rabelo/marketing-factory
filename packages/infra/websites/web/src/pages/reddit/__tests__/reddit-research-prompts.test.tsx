@@ -145,7 +145,7 @@ describe('Reddit research prompts', () => {
     renderRedditPage(buildResearchRoutes())
     const panel = await findPanel()
 
-    const bar = await screen.findByRole('navigation', { name: 'Partes da pesquisa' })
+    const bar = await screen.findByRole('navigation', { name: 'Capítulos da pesquisa' })
     expect(isBefore(panel, bar)).toBe(true)
     const prompt = within(panel).getByLabelText('Prompt da coleta')
     expect(prompt).toHaveTextContent(PROJECT_NAME)

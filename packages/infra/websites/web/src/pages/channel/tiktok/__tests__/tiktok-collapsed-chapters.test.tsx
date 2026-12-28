@@ -8,12 +8,12 @@ import {
   type TiktokChapterOpening,
   type TiktokRoundData,
 } from '@/api/models/tiktok-round-data'
+import { ChapterNav } from '@/layout/components/research/chapter-nav'
 import { renderTiktokRound } from '@/pages/channel/tiktok/__tests__/render-tiktok-round'
 import { makeTiktokRoundData, makeTiktokWebEvidence } from '@/pages/channel/tiktok/__tests__/tiktok-round-factory'
 import { CustomersSection } from '@/pages/channel/tiktok/components/chapters/customers/customers-section'
 import { MarketSection } from '@/pages/channel/tiktok/components/chapters/market/market-section'
 import { SummarySection } from '@/pages/channel/tiktok/components/chapters/summary/summary-section'
-import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 
 const CHAPTERS = [
   {
@@ -62,7 +62,7 @@ function getBlock(blockId: string) {
 function renderWithMenu(section: ReactElement, chapterId: string, chapter: string) {
   return renderTiktokRound(
     <>
-      <TopNav items={[{ id: chapterId, label: chapter }]}>{null}</TopNav>
+      <ChapterNav chapters={[{ anchor: chapterId, label: chapter }]} />
       {section}
     </>,
     { data: makeData() },
@@ -70,7 +70,7 @@ function renderWithMenu(section: ReactElement, chapterId: string, chapter: strin
 }
 
 function getMenuButton(chapter: string) {
-  return within(screen.getByRole('navigation', { name: 'Partes da pesquisa' })).getByRole('button', { name: chapter })
+  return within(screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })).getByRole('button', { name: chapter })
 }
 
 beforeEach(() => {

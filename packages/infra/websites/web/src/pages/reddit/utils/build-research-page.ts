@@ -29,7 +29,7 @@ export type ResearchSection = {
   view: PartView
 }
 
-export type ResearchNavItem = {
+type ResearchNavItem = {
   id: string
   name: string
 }

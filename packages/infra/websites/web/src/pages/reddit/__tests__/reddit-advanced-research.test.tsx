@@ -82,7 +82,7 @@ describe('Reddit advanced research', () => {
     ])
     expect(screen.getByText('2 partes')).toBeInTheDocument()
     expect(screen.getByText('2 perguntas sem resposta')).toBeInTheDocument()
-    const bar = within(screen.getByRole('navigation', { name: 'Partes da pesquisa' }))
+    const bar = within(screen.getByRole('navigation', { name: 'Capítulos da pesquisa' }))
     expect(bar.getAllByRole('link').map((link) => link.textContent)).toEqual([
       'Síntese',
       'Público',
@@ -131,6 +131,15 @@ describe('Reddit advanced research', () => {
 
     expect(await screen.findByText('Vaso de barro.')).toBeInTheDocument()
     await waitFor(() => expect(scrolledIds.at(-1)).toBe(CATALOG_APPENDIX.slug))
+  })
+
+  it('should take the focus to the appendix opened from the text', async () => {
+    const view = renderRedditPage(buildResearchRoutes())
+    await findResearch()
+
+    await view.user.click(screen.getByRole('link', { name: 'as notas de campo' }))
+
+    await waitFor(() => expect(document.getElementById(NOTES_APPENDIX.slug)).toHaveFocus())
   })
 
   it('should scroll to the part a link points to', async () => {

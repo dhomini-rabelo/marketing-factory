@@ -1,6 +1,7 @@
 import { useParams } from 'react-router'
 import { useCompetitorsData } from '@/layout/hooks/api/use-competitors-data'
 import { useTiktokRoundsData } from '@/layout/hooks/api/use-tiktok-rounds-data'
+import { ChapterNav } from '@/layout/components/research/chapter-nav'
 import { cn } from '@/layout/utils/styles'
 import { ChannelLoading } from '@/pages/channel/components/channel-loading'
 import { RoundContent } from '@/pages/channel/tiktok/components/round/round-content'
@@ -11,7 +12,6 @@ import { StartContent } from '@/pages/channel/tiktok/components/start/start-cont
 import { TiktokResearchSteps } from '@/pages/channel/tiktok/components/start/tiktok-research-steps'
 import { TiktokFrame } from '@/pages/channel/tiktok/components/tiktok-frame'
 import { TiktokPageContent } from '@/pages/channel/tiktok/components/tiktok-page-content'
-import { TopNav } from '@/pages/channel/tiktok/components/top-nav'
 import { useChapterParts } from '@/pages/channel/tiktok/hooks/use-chapter-parts'
 import { useOpenRound } from '@/pages/channel/tiktok/hooks/use-open-round'
 import { useTiktokScript } from '@/pages/channel/tiktok/hooks/use-tiktok-script'
@@ -53,9 +53,9 @@ export function TiktokAdvancedResearch() {
         <TiktokResearchSteps hasRounds={hasRounds} openRound={openRound} onOpenScript={scriptActions.open} />
       </div>
       {hasRounds && (
-        <TopNav items={chapters.parts}>
+        <ChapterNav chapters={chapters.parts.map(({ id, label }) => ({ anchor: id, label }))} gutter="fluid">
           <RoundSwitch rounds={rounds} />
-        </TopNav>
+        </ChapterNav>
       )}
       <TiktokPageContent>
         {hasRounds ? (

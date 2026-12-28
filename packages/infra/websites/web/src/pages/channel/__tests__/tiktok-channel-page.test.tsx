@@ -178,7 +178,7 @@ function getItemNumbers() {
 }
 
 function getStatusBar() {
-  return screen.getByRole('navigation', { name: 'Partes da pesquisa' }).parentElement as HTMLElement
+  return screen.getByRole('navigation', { name: 'Capítulos da pesquisa' }).parentElement as HTMLElement
 }
 
 function getQueryNumbers() {
@@ -227,7 +227,7 @@ describe('TiktokChannelPage', () => {
 
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
     expect(screen.getByText(EMPTY_TEXT)).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
     expect(screen.queryByRole('region', { name: 'Pesquisa inicial' })).not.toBeInTheDocument()
     expect(screen.queryByText(/^Coletado /)).not.toBeInTheDocument()
     expect(screen.queryByText(analysis.rationale)).not.toBeInTheDocument()
@@ -421,7 +421,7 @@ describe('TiktokChannelPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível carregar a pesquisa do TikTok.')
     expect(screen.getByRole('alert').parentElement).toHaveClass('pt-4')
     expect(screen.getByRole('heading', { level: 1, name: 'TikTok' })).toBeInTheDocument()
-    expect(screen.queryByRole('navigation', { name: 'Partes da pesquisa' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('navigation', { name: 'Capítulos da pesquisa' })).not.toBeInTheDocument()
     expect(queryStep(ANALYSIS_STEP)).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Copiar prompt' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: `▸ ${NEW_SCRIPT_TOGGLE}` })).not.toBeInTheDocument()
@@ -457,7 +457,7 @@ function getStrip() {
 }
 
 function getNavigationLabels() {
-  const navigation = screen.getByRole('navigation', { name: 'Partes da pesquisa' })
+  const navigation = screen.getByRole('navigation', { name: 'Capítulos da pesquisa' })
   return within(navigation).getAllByRole('button').map((button) => button.textContent)
 }
 
@@ -563,6 +563,7 @@ describe('TiktokChannelPage with a saved round', () => {
     const { user } = renderRoundPage({ [roundRoute('gone')]: roundNotFound }, '?round=gone')
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Esta rodada não existe.')
+    expect(screen.getByRole('combobox', { name: 'Rodada' })).toHaveDisplayValue('Escolha a rodada')
     expect(within(getStep(SCRIPT_STEP)).queryByRole('button')).not.toBeInTheDocument()
     expect(within(getStep(ANALYSIS_STEP)).queryByRole('button')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Roteiro d/ })).not.toBeInTheDocument()

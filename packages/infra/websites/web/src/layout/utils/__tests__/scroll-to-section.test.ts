@@ -44,4 +44,31 @@ describe('scrollToSection', () => {
     expect(find('outer').open).toBe(false)
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
+
+  it('takes the focus to the part, making it focusable only when it is not', () => {
+    scrollToSection('part')
+
+    const part = document.getElementById('part')
+    expect(part).toHaveFocus()
+    expect(part).toHaveAttribute('tabindex', '-1')
+
+    part!.setAttribute('tabindex', '0')
+    scrollToSection('part')
+
+    expect(part).toHaveAttribute('tabindex', '0')
+  })
+
+  it('opens the block that holds a whole chapter, but not one deeper inside', () => {
+    document.body.innerHTML = `
+      <section id="chapter">
+        <details id="block" data-chapter-block><summary>capítulo</summary></details>
+        <div><details id="deeper" data-chapter-block></details></div>
+      </section>
+    `
+
+    scrollToSection('chapter')
+
+    expect(find('block').open).toBe(true)
+    expect(find('deeper').open).toBe(false)
+  })
 })

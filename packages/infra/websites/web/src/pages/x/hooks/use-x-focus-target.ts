@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { announceSectionJump } from '@/layout/utils/section-jump'
 import { useXNavigation } from '@/pages/x/contexts/x-navigation-context'
 import { useXFocusKey } from '@/pages/x/hooks/use-x-focus-key'
 
@@ -25,6 +26,7 @@ export function useXFocusTarget<Target extends HTMLElement>(key: string) {
       element.setAttribute('tabindex', '-1')
     }
 
+    announceSectionJump(element.id)
     element.scrollIntoView?.({ block: 'center' })
     element.focus({ preventScroll: true })
   }, [isTarget, focusRequest])

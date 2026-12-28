@@ -223,7 +223,8 @@ describe('X overview: companies side by side', () => {
   it('orders the blocks of the chapter and offers one button for each', async () => {
     renderXRounds([buildReadRound([buildAccount({ mentions: [], signals: [] })])], { indicators })
     await findComparison()
-    const chapter = screen.getByRole('region', { name: 'Visão geral' })
+    const chapter = screen.getAllByRole('region', { name: 'Resumo' })[0]!
+    expect(chapter).toHaveAttribute('id', 'x-visao-geral')
     const titles = [
       'Conclusões',
       'As empresas lado a lado',

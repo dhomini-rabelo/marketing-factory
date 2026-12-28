@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
 import type { DocumentSummary } from '@/api/models/document'
 import { useDocumentData } from '@/layout/hooks/api/use-document-data'
+import { scrollToSection } from '@/layout/utils/scroll-to-section'
 import { AppendixBody } from '@/pages/reddit/components/advanced-research/appendix/appendix-body'
 import { CARD_CLASS } from '@/pages/reddit/components/blocks/card-class-names'
 import { useAppendixContext } from '@/pages/reddit/contexts/appendix-context'
-import { scrollToSection } from '@/pages/reddit/utils/reddit-sections'
 import { cn } from '@/layout/utils/styles'
 
 type AppendixItemProps = {
@@ -28,7 +28,7 @@ export function AppendixItem({ projectId, appendix }: AppendixItemProps) {
   }, [isTarget, isSettled, appendix.slug, clearTarget])
 
   return (
-    <div id={appendix.slug} className={cn(CARD_CLASS, 'scroll-mt-16')}>
+    <div id={appendix.slug} className={cn(CARD_CLASS, 'scroll-mt-16 max-xl:scroll-mt-24')}>
       <h3 className="text-sm font-bold">
         <button
           type="button"

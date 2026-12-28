@@ -67,6 +67,6 @@ describe('aba do concorrente: resumo', () => {
 
     expect(tab.getByText('Sem conta no X')).toBeInTheDocument()
     expect(tab.getByText(/site oficial · rodapé do site/)).toBeInTheDocument()
-    expect(screen.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
+    expect(tab.queryByRole('region', { name: 'Resumo' })).not.toBeInTheDocument()
   })
 })
