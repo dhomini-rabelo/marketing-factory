@@ -184,6 +184,15 @@ test('deixa os cards no topo e baixos sem coleta, com a primeira parte e complet
   await acceptance.check()
   await expectPanelAboveBar(page, emptyBox, shortcuts)
   await expectStepsStacked(page)
+
+  const demo = await createInstagramDemoProjectViaApi(request)
+  await page.goto(`/projects/${demo.id}/channels/instagram`)
+  for (const title of ['1 · Ler com a sua conta', '2 · Assistir e analisar']) {
+    await expect(findStep(page, title).getByText('Feito', { exact: true })).toBeVisible()
+  }
+  await expectPanelAboveBar(page, emptyBox, shortcuts)
+  await acceptance.check()
+  await expectPanelAboveBar(page, emptyBox, shortcuts)
 })
 
 test('escolhe a terceira coleta da lista por cima da barra de atalhos', async ({ page, request }) => {

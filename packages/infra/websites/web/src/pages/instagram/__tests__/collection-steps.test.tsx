@@ -113,6 +113,18 @@ describe('CollectionSteps', () => {
     expect(screen.queryByText(/\d+ (sessão|sessões) ·/)).not.toBeInTheDocument()
   })
 
+  it('should wait inside the panel, without cards, while the progress is loading', async () => {
+    renderSteps({
+      ...buildRoutes(buildInstagramCollectionProgress()),
+      [progressRoute]: () => new Promise<never>(() => {}),
+    })
+
+    const loading = await screen.findByText('Carregando as etapas da coleta...')
+    const panel = within(screen.getByRole('region', { name: PANEL_NAME }))
+    expect(panel.getByRole('status')).toBe(loading)
+    expect(panel.queryByRole('group')).not.toBeInTheDocument()
+  })
+
   it('should tell what each step does, what it delivers and when to move on', async () => {
     const { user } = renderSteps(buildRoutes(null))
     const first = await findStep(FIRST_CARD)
@@ -355,7 +367,7 @@ describe('CollectionSteps', () => {
         }),
         posts: { total: 64, discarded: 0, partial: 0, awaitingRead },
       })
-      renderSteps(buildRoutes(progress))
+      const { user } = renderSteps(buildRoutes(progress))
       const second = await findProgressStep(SECOND_CARD, /^3 sessões ·/)
 
       const shownMarks = ['Parcial', 'Próximo passo'].filter(
@@ -363,6 +375,8 @@ describe('CollectionSteps', () => {
       )
       expect(shownMarks).toEqual(secondMarks)
       expect(second.queryByText(/ainda esperam? leitura/)?.textContent ?? null).toBe(summary)
+      await user.click(second.getByText('Ver prompt'))
+      if (summary) expect(second.getByText(summary)).toBeVisible()
     },
   )
 
